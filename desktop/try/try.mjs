@@ -180,10 +180,10 @@ try {
   await wait(400);
   const plain = await inGame();
   await tell('game on');
-  const seen = await until(inGame, 70000);
-  const refused = seen && !(await tries());
+  const game = await until(inGame, 70000);
+  const refused = game && !(await tries());
   await tell('game off');
-  check('and none while a game is in front, in a window too', !plain && !!seen && refused, [plain, seen, refused]);
+  check('and none while a game is in front, in a window too', !plain && !!game && refused, [plain, game, refused]);
   check('and may again afterwards', !!(await until(async () => !(await inGame()), 70000)));
   /* carried over to the other window */
   await climb('cobble', one.id);
