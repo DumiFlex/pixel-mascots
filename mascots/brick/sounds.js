@@ -38,10 +38,10 @@
       sad: k =>
         k.mix(
           [
-            say(k, 0, 0.14, 220),
+            say(k, 0, 0.14, 262),
             say(k, 0.17, 0.3, [
-              [0, 185],
-              [1, 147],
+              [0, 220],
+              [1, 185],
             ]),
           ],
           { loud: 0.65 },
@@ -152,8 +152,8 @@
       story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
       memo: { 16: 'clink', 27: 'rustle', 50: 'hm', 72: 'happy', 92: 'rustle', 104: 'clink' },
       right: { 10: 'pop', 54: 'happy', 92: 'pop', 124: 'happy' },
-      tungsten: { 58: 'thump', 79: 'click', 100: 'click', 132: 'rubble', 153: 'sad' },
-      bridge: { 14: 'creak', 30: 'squish', 58: 'clang', 76: 'horn', 105: 'happy' },
+      tungsten: { 5: 'slide', 24: 'rustle', 58: 'thump', 79: 'click', 100: 'click', 132: 'rubble', 153: 'sad' },
+      bridge: { 14: 'creak', 30: 'squish', 58: 'clang', 76: 'horn', 105: 'happy', 128: 'horn', 164: 'crumble' },
       click: { 4: 'click', 24: 'click', 36: 'click', 46: 'click' },
       dance: { 1: 'click', 13: 'click', 25: 'click', 37: 'click' },
       hammer: { 10: 'hammer', 26: 'hammer', 42: 'hammer', 63: 'creak', 75: 'pop' },
@@ -214,7 +214,7 @@
       anvil: { 20: 'hm', 38: 'creak', 53: 'clang', 72: 'thump', 100: 'happy', 120: 'squish' },
       qblock: { 6: 'arcade', 45: 'coin', 67: 'arcade', 69: 'coin', 93: 'knock', 116: 'coin', 134: 'happy' },
       golem: { 10: 'toccata', 20: 'scribble', 30: 'creak', 58: 'thump', 74: 'thump', 90: 'thump', 106: 'thump', 130: 'hm' },
-      claw: { 16: 'arcade', 20: 'engine', 60: 'creak', 106: 'thump', 111: 'happy' },
+      claw: { 16: 'arcade', 20: 'whirr', 40: 'clink', 60: 'creak', 106: 'thump', 111: 'happy' },
       copper: {
         15: 'thump',
         20: 'desert',
@@ -269,7 +269,7 @@
       groove: { 4: 'lofi' },
       pebble: { 14: 'knock', 47: 'hm', 64: 'lump', 96: 'happy' },
       load: { 4: 'fire', 34: 'hm' },
-      drill: { 5: 'buzz', 35: 'buzz' },
+      drill: { 0: 'whirr', 14: 'whirr', 35: 'whirr' },
       snore: { 11: 'snore', 36: 'squish', 67: 'snore' },
       block: { 3: 'thump', 22: 'hm' },
       roll: { 4: 'rubble', 29: 'rubble', 46: 'rubble', 61: 'thump' },
@@ -297,7 +297,7 @@
         200: 'happy',
       },
       thinker: { 14: 'tiptoe', 80: 'hm', 81: 'lofi', 110: 'tick', 158: 'click' },
-      shuffle: { 14: 'funk', 94: 'click', 104: 'funk' },
+      shuffle: { 14: 'funk', 39: 'funk', 64: 'funk', 94: 'click', 104: 'funk' },
       dig: {
         8: 'rustle',
         10: 'temple',
@@ -333,7 +333,9 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
+    bag: { first: { 4: 'creak', 15: 'knock' }, last: { 17: 'creak', 5: 'knock' } }, // his front opens, and shuts
     ends: {
+      load: { first: {} },
       work: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
       rush: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
       scribe: {
