@@ -6,6 +6,8 @@
      still()       says whether to hold still; without it the browser's own setting counts
      onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
      coins, owns(pet, kind, id), priceOf(thing), buy(pet, kind, id)   the purse; kind is 'wear', 'colours' or 'foods'
+     backs(pet)  the backgrounds it can stand in front of: { id, kind, scene, open }, and for a trip name and rarity. scene(pet) is
+               the one it has, back(pet, id) picks another, travel(id) pays for a trip, for all of them
      award(id)  gives every mascot what its pack has with `reward: id`, for good; true when that was new
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      cast      more mascots who can't be had here, but may drop by in a scene of somebody else
@@ -47,6 +49,7 @@ import {
   wearing,
   quietMode,
 } from './rules.js';
+import { TRIPS, backsOf } from './backgrounds/list.js';
 import { createAddons } from './addons.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
@@ -150,6 +153,32 @@ export function createMascots({
       if (!x || x.reward || !s.writable || s.owns(id, kind, what) || priceOf(x) > s.coins) return false;
       s.edit(v => {
         v.pets[id].bought[keyOf(kind, what)] = priceOf(x);
+      });
+      s.push();
+      return true;
+    },
+    backs(id) {
+      const { unlocked } = s.settings,
+        paid = s.save.purse.trips;
+      return backsOf(s.pack(id)).map(x => ({ ...x, open: x.kind !== 'trip' || unlocked || x.id in paid || !priceOf(x) }));
+    },
+    /* a trip nobody paid for any more, and it is back at home */
+    scene(id) {
+      const l = s.backs(id);
+      return l.find(x => x.id === s.save.pets[id].back && x.open) || l[0];
+    },
+    back(id, back) {
+      if (!s.writable || !s.backs(id).some(x => x.id === back && x.open)) return false;
+      s.edit(v => {
+        v.pets[id].back = back;
+      });
+      return true;
+    },
+    travel(id) {
+      const x = TRIPS.find(y => y.id === id);
+      if (!x || !s.writable || s.settings.unlocked || id in s.save.purse.trips || priceOf(x) > s.coins) return false;
+      s.edit(v => {
+        v.purse.trips[id] = priceOf(x);
       });
       s.push();
       return true;

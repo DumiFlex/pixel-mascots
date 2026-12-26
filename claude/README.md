@@ -33,6 +33,7 @@ While installing, Claude Code may warn that a hook could approve or rewrite tool
 
 - `/mascots` opens their panel: care, outfits, finds and settings.
 - Pick one up with the mouse and let go, or throw him.
+- Behind each of them in the panel is a place of its own. **Outfits › Backgrounds** has their rooms, a meadow and trips too; a trip costs coins once, and then all of them can go.
 - Sound is off until you turn it on under **Settings › Sound**.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 

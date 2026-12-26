@@ -13,7 +13,7 @@ import { cupboard, emit, layer, letters, point, run, setDensity, under } from '.
 import { createMascots, speak } from './player.js';
 import { menuOf } from './menu.js';
 import { actor } from './actor.js';
-import { picture } from './pictures.js';
+import { picture, scenery } from './pictures.js';
 import { packs } from 'mascots';
 import { Animator } from '../../player/animator.js';
 import { Pet } from '../../player/pet.js';
@@ -284,6 +284,7 @@ function hear() {
 
 /* pictures for the panel, a few at a time. The hooks go on asking until they have them, so one that gets lost comes again */
 const sent = new Map();
+let drawing = false; // what is behind them
 function draws(t) {
   const list = (props.wants || []).filter(w => !(t - sent.get(w) < 1000));
   if (!list.length || box) return;
@@ -291,13 +292,24 @@ function draws(t) {
     t0 = performance.now();
   let size = 0;
   for (const name of list) {
+    if (name.startsWith('land ')) {
+      /* one at a time, for a post may only be so long */
+      if (drawing || size) continue;
+      drawing = true;
+      sent.set(name, t);
+      scenery(name)
+        .then(p => tell({ pictures: { ...box?.pictures, [name]: p } }))
+        .catch(() => {}) // then it stays away, and they stand on a plain wall
+        .finally(() => (drawing = false));
+      continue;
+    }
     const p = picture(packs, name);
     size += p[2].length;
     pictures[name] = p;
     sent.set(name, t);
     if (size > 40000 || performance.now() - t0 > 12) break;
   }
-  tell({ pictures });
+  if (size) tell({ pictures });
 }
 
 /* Turns can follow each other without a pause here, so somebody new may be asked for a step before its first animation */

@@ -20,7 +20,7 @@ export const TABS = [
   ['finds', 'Finds'],
   ['settings', 'Settings'],
 ];
-const RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
+const RACKS = ['head', 'neck', 'hand', 'full', 'colours', 'backs'],
   GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
   KINDS = { games: 'Games', cosy: 'Cosy', pranks: 'Pranks', yours: 'Your own' };
 /* a mod can't install anything itself */
@@ -28,6 +28,8 @@ const HOW = 'Run these two in a terminal, or ask Claude to do it. Then start a n
   UPDATE = ['claude plugin marketplace update dumiflex', 'claude plugin update pixel-mascots@dumiflex'];
 const GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
 
+/* what is asked for once it is theirs, and how trying it on ends */
+const PUTS = { wear: 'put', colours: 'colour', backs: 'back' };
 /* see: what is open and picked, kept by register.js between two drawings
    { pet, tab, rack, kind, finds, trying, cue }
    to: { ask(what, ...), look(change), pic(name), actor(props) }
@@ -38,7 +40,7 @@ const GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
 
    Three kinds of controls, as in every other version (docs/panel.md): tabs (words with a line under the chosen one) show
    something else, answers (one bar) set something, and buttons, which stand alone, do something. */
-export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns, rows, cell, code }) {
+export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, columns, rows, cell, code }) {
   const col = (children, more) => Box({ flexDirection: 'column', ...more, children: children.filter(Boolean) }),
     row = (children, more) =>
       Box({
@@ -59,6 +61,13 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
     height = Math.floor((rows - 1) * cell.h),
     STAGE = height > 760 ? STAGES[0] : STAGES[1];
 
+  /* What is behind them, over all of w by h px: many colours, so it is a whole picture, which Claude shows since 2.1.337.
+     Before that it is the small landscape */
+  const view = (scene, w, h, unit) => {
+    const [columns, rows] = [Math.ceil(w / cell.w), Math.ceil(h / cell.h)],
+      p = to.pic(`land ${scene} ${Math.round((columns * cell.w) / unit)} ${Math.round((rows * cell.h) / unit)}`);
+    return p?.[2] && Image({ source: { png: p[2] }, columns, rows, alt: ' ' });
+  };
   /* a picture out of the stage's drawer, as large as fits into max; until it is there, its room is kept */
   let used = 0;
   const fitOf = (name, max, tall) => {
@@ -307,8 +316,11 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
           height: 112 / cell.h,
           width: width / cell.w,
           overflow: 'hidden',
+          ...(Image ? { backgroundColor: '#251f49' } : {}),
           children: [
-            image({ source: landscape(width, 112, new Date(), { bare: width < 430 }), width, height: 112 }),
+            Image
+              ? over([view('meadow', width, 112, 2)], { left: 0, bottom: 0 })
+              : image({ source: landscape(width, 112, new Date(), { bare: width < 430 }), width, height: 112 }),
             over([image(name, 'Who moves in first?')], { left: 16 / cell.w, top: (width < 430 ? 54 : 14) / cell.h }), // under the moon
           ],
         }),
@@ -349,7 +361,9 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
     label = plate(p.name, p.level || 0, p.part || 0);
   /* or a picture, when that drawing stopped */
   const out = menu.settings.on; // or they are switched off, and there is only the switch
-  const alive = out && to.actor({ pet: p.id, wear, colour, cue: see.cue, cell: code, height: STAGE, ground: GROUND });
+  /* they stand further down in a picture than on the landscape */
+  const ground = Image ? 18 : GROUND;
+  const alive = out && to.actor({ pet: p.id, wear, colour, cue: see.cue, cell: code, height: STAGE, ground });
   /* in a narrow panel the middle is where the name ends */
   const tight = width < 360, // here it is too narrow for a name, a mascot and a purse side by side
     aside = tight ? 132 : width < 520 ? 76 : 0;
@@ -362,7 +376,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
             height: '100%',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            paddingBottom: (GROUND - 6) / code.h,
+            paddingBottom: (ground - 6) / code.h,
             children: [pic(`wear ${p.id} ${wear} ${colour}`, 180, 0, 120)],
           }),
       ],
@@ -378,8 +392,11 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
     height: STAGE / cell.h,
     width: width / cell.w,
     overflow: 'hidden',
+    ...(Image ? { backgroundColor: '#251f49' } : {}),
     children: [
-      image({ source: landscape(width, STAGE, new Date()), width, height: STAGE }, 'A small landscape'),
+      Image
+        ? over([view((trying && see.trying.type === 'backs' ? trying : p).scene, width, STAGE, 2)], { left: 0, bottom: 0 })
+        : image({ source: landscape(width, STAGE, new Date()), width, height: STAGE }, 'A small landscape'),
       ...(out ? onStage() : []),
     ],
   });
@@ -455,7 +472,9 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       children: [
         col([say(trying.name, { weight: 'bold' }), dim(trying.about)], { flexShrink: 1 }),
         row([
-          press('not-now', see.trying.type === 'foods' ? 'Not now' : 'Take off', () => to.look({ trying: null })),
+          press('not-now', { foods: 'Not now', backs: menu.words.backStop }[see.trying.type] || 'Take off', () =>
+            to.look({ trying: null }),
+          ),
           trying.price > menu.coins
             ? dim(`${trying.price - menu.coins} coins short`)
             : press(
@@ -464,7 +483,7 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
                 () => {
                   const { type } = see.trying;
                   to.ask('buy', p.id, type, trying.id);
-                  if (type !== 'foods') to.ask(type === 'wear' ? 'put' : 'colour', p.id, trying.id);
+                  if (type !== 'foods') to.ask(PUTS[type], p.id, trying.id);
                   to.look({ trying: null });
                   if (type !== 'foods') act('party');
                 },
@@ -586,46 +605,55 @@ export function panel({ Box, Text, Button, Svg, Link }, { menu, see, to, columns
       left,
     );
   };
+  const scenery = (x, wide) => {
+    const w = Math.floor(wide - 24 / cell.w);
+    return Box({ width: w, height: 80 / cell.h, children: [Image && view(x.scene, w * cell.w, 80, 1)].filter(Boolean) });
+  };
   const looks = () => {
-    const racks = RACKS.filter(k => (k === 'colours' ? p.colours.length : p.wear.some(x => x.rack === k))),
+    const racks = RACKS.filter(k => p[k]?.length || p.wear.some(x => x.rack === k)),
       rack = racks.includes(see.rack) ? see.rack : racks[0],
-      type = rack === 'colours' ? 'colours' : 'wear',
-      least = width < 520 ? 112 : 128,
+      type = p[rack] ? rack : 'wear',
+      named = k => p.racks[k] || menu.words[k] || 'Colours',
+      least = type === 'backs' ? 168 : width < 520 ? 112 : 128,
       /* two lines of racks when it is narrow, a line or an offer, and the row under the list */
-      room = left - fitTabs(racks.map(k => (k === 'colours' ? 'Colours' : p.racks[k]))).high - SPACE - 60 - SPACE - CHIP - SPACE,
+      room = left - fitTabs(racks.map(named)).high - SPACE - 60 - SPACE - CHIP - SPACE,
       fits = Math.min(8, Math.max(1, Math.floor((room + 8) / 156)) * beside(least)),
-      [list, more] = part(type === 'colours' ? p.colours : p.wear.filter(x => x.rack === rack), fits),
+      [list, more] = part(p[rack] || p.wear.filter(x => x.rack === rack), fits),
       nameOf = x => (type === 'wear' ? `wear ${p.id} ${x.alone} ${p.looks[1]}` : `wear ${p.id} ${p.plain} ${x.id}`),
       /* all of them as large as each other, or a tall hat would shrink who wears it */
-      k = Math.min(...list.map(x => fitOf(nameOf(x), 88, 80)));
+      k = type === 'backs' ? 0 : Math.min(...list.map(x => fitOf(nameOf(x), 88, 80)));
     return [
       words(
         'rack',
-        racks.map(k => [k, k === 'colours' ? 'Colours' : p.racks[k]]),
+        racks.map(k => [k, named(k)]),
         rack,
         k => to.look({ rack: k, trying: null, page: 0 }),
       ),
       offer ||
         dim(
-          menu.settings.unlocked
-            ? 'A hat, a scarf and more can go together.'
-            : 'Click something to try it on. You pay only to keep it.',
+          type === 'backs'
+            ? menu.words.backHelp
+            : menu.settings.unlocked
+              ? 'A hat, a scarf and more can go together.'
+              : 'Click something to try it on. You pay only to keep it.',
         ),
       cards(
         list.map(
           x => wide =>
             card(
               `${type}-${x.id}`,
-              x.price ? `Try on ${x.name}, ${x.price} coins` : x.name,
+              !x.price
+                ? x.name
+                : `${type === 'backs' ? menu.words.backLook.replace('{name}', x.name) : `Try on ${x.name}`}, ${x.price} coins`,
               () => {
                 if (x.price) return tryOn(type, x);
-                to.ask(type === 'wear' ? 'put' : 'colour', p.id, x.id);
+                to.ask(PUTS[type], p.id, x.id);
                 to.look({ trying: null });
               },
               [
-                pic(nameOf(x), 88, k, 80),
+                type === 'backs' ? scenery(x, wide) : pic(nameOf(x), 88, k, 80),
                 say(x.name, { wrap: 'truncate-end', ...(x.name.length > 14 ? { size: 'footnote' } : {}) }),
-                foot(x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours')),
+                foot(x.price ? price(x.price) : dim(type === 'backs' ? (x.on ? 'Here' : ' ') : x.on ? 'Wears it' : 'Yours')),
               ],
               { wide, rare: x.price && x.rare, on: trying ? trying === x : !!x.on },
             ),

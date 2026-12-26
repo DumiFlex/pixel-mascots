@@ -1,73 +1,10 @@
-/* The little stage at the top of the panel: a landscape that follows the season and DSH's light or dark look, and the
-   mascot itself, alive, in whatever it wears or is trying on. */
+/* The little stage at the top of the panel: the place it stands in, and the mascot itself, alive, in whatever it wears or is
+   trying on. */
 import { paint } from '../../player/animator.js';
-import { isWinter, one } from '../../player/rules.js';
+import { SPEED, backdrop, moving } from '../../player/backgrounds/index.js';
+import { one, seasonOf } from '../../player/rules.js';
 
-const DOT = 3, // one drawn pixel of the landscape
-  GROUND = 12, // how high the ground is, in those
-  UNIT = 2; // one drawn pixel of the mascot
-const LAND = {
-  winter: { far: '#a5d0e4', near: '#7fb8a4', tree: '#3f7f63', cap: '#ffffff', top: '#ffffff', low: '#dcebf5', dots: '#c5dcec' },
-  spring: { far: '#a9d6cf', near: '#86c48a', tree: '#4d9a5c', cap: '#f6b9cf', top: '#a4d67a', low: '#8cc466', dots: '#fdf0f5' },
-  summer: { far: '#9fd0c9', near: '#6fb36f', tree: '#3c8a4c', cap: '#5aa85c', top: '#93cb62', low: '#7bb851', dots: '#ffe27a' },
-  autumn: { far: '#d9c3a8', near: '#c99a5e', tree: '#b4602f', cap: '#e08a3a', top: '#d8b36a', low: '#c79c54', dots: '#b4602f' },
-};
-const NIGHT = {
-  winter: { far: '#2e2856', near: '#251f47', tree: '#173336', cap: '#e4e8ff', top: '#c9d0f2', low: '#aab3df', dots: '#e4e8ff' },
-  spring: { far: '#2e2856', near: '#24303f', tree: '#1d4038', cap: '#8d6a94', top: '#3f6a4c', low: '#345a42', dots: '#b9a3cc' },
-  summer: { far: '#2e2856', near: '#213245', tree: '#173a34', cap: '#255244', top: '#386447', low: '#2e553d', dots: '#d9cf7a' },
-  autumn: { far: '#35284f', near: '#3b2a3f', tree: '#58301f', cap: '#8a5230', top: '#6b5237', low: '#5a442f', dots: '#a5683a' },
-};
-const seasonOf = d => (isWinter(d) ? 'winter' : ['spring', 'summer', 'autumn'][Math.floor((d.getMonth() - 2) / 3)]);
-
-function landscape(canvas, dark, season) {
-  const w = (canvas.width = Math.ceil(canvas.clientWidth / DOT) || 1),
-    hi = (canvas.height = Math.ceil(canvas.clientHeight / DOT) || 1),
-    c = (dark ? NIGHT : LAND)[season],
-    base = hi - GROUND,
-    x = canvas.getContext('2d');
-  const box = (colour, a, b, wide, tall) => {
-    x.fillStyle = colour;
-    x.fillRect(Math.round(a), Math.round(b), wide, tall);
-  };
-  const sky = dark ? ['#1d1a3a', '#251f49', '#2f2858', '#3b3263'] : ['#8ec5ec', '#a3d0ef', '#b9dcf3', '#cfe8f7'];
-  sky.forEach((s, i) => box(s, 0, (base * i) / sky.length, w, hi));
-  if (dark) {
-    for (let i = 0; i < w / 4; i++) box(i % 5 ? '#8d86c9' : '#ffffff', (i * 37) % w, (i * 23) % (base * 0.66), 1, 1);
-    const mx = Math.round(w * 0.7);
-    for (let j = -5; j <= 5; j++)
-      for (let i = -5; i <= 5; i++)
-        if (i * i + j * j < 30 && (i - 3) ** 2 + (j + 2) ** 2 > 20) box('#ffe9b0', mx + i, 19 + j, 1, 1);
-  } else
-    for (const [a, b] of [
-      [0.39, 12],
-      [0.1, 27],
-      [0.8, 24],
-    ]) {
-      box('#ffffff', w * a, b, 16, 4);
-      box('#ffffff', w * a + 4, b - 3, 8, 3);
-    }
-  const hill = (colour, up, high, long, off) => {
-    for (let i = 0; i < w; i++) {
-      const y = Math.round(base - up - high * (0.5 + 0.5 * Math.sin((i + off) / long)) - 2 * Math.sin((i + off) / 5));
-      box(colour, i, y, 1, hi - y);
-    }
-  };
-  hill(c.far, 9, 8, 17, 4);
-  hill(c.near, 2, 7, 11, 60);
-  for (const [a, b] of [
-    [14, 8],
-    [24, 11],
-    [w - 16, 9],
-  ]) {
-    for (let i = 0; i < 9; i++) box(c.tree, a - (i >> 1), base - b + i, 1 + 2 * (i >> 1), 1);
-    box(c.cap, a - 1, base - b + 2, 3, 1);
-    box(c.cap, a - 3, base - b + 6, 7, 1);
-  }
-  box(c.top, 0, base, w, GROUND);
-  box(c.low, 0, base + 5, w, GROUND);
-  for (let i = 0; i < w / 5; i++) box(c.dots, (i * 29) % w, base + 2 + (i % 9), season === 'winter' ? 2 : 1, 1);
-}
+const UNIT = 2; // one drawn pixel, of the mascot and of what is behind it
 
 export function createStage({ React, h, t, cue }) {
   /* DSH says nowhere whether it is dark; the colour of its text does */
@@ -103,17 +40,46 @@ export function createStage({ React, h, t, cue }) {
     return dark;
   }
 
-  function Landscape() {
-    const ref = React.useRef(null),
-      dark = useDark(ref);
+  /* What stands still is drawn once, and what moves is on a canvas of its own in front of it */
+  function Backdrop({ scene }) {
+    const back = React.useRef(null),
+      front = React.useRef(null),
+      dark = useDark(back);
     React.useEffect(() => {
-      const draw = () => ref.current && landscape(ref.current, dark, seasonOf(new Date())),
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let f = 0,
+        look = null;
+      const tick = () => moving(scene, f, look).onto(front.current),
+        draw = () => {
+          if (!back.current?.parentNode.clientWidth) return;
+          look = { width: back.current.parentNode.clientWidth / UNIT, season: seasonOf(new Date()), dark };
+          const p = backdrop(scene, look);
+          p.onto(back.current);
+          for (const c of [back.current, front.current])
+            Object.assign(c.style, { width: `${p.w * UNIT}px`, height: `${p.h * UNIT}px`, marginLeft: `${-p.w}px` });
+          tick();
+        },
         see = new ResizeObserver(draw);
-      see.observe(ref.current);
+      see.observe(back.current.parentNode);
       draw();
-      return () => see.disconnect();
-    }, [dark]);
-    return h('canvas', { ref, className: 'pxm-land', 'aria-hidden': true });
+      const go =
+        !still &&
+        setInterval(() => {
+          if (!look || document.hidden) return;
+          f++;
+          tick();
+        }, 1000 / SPEED);
+      return () => {
+        see.disconnect();
+        clearInterval(go);
+      };
+    }, [scene, dark]);
+    return h(
+      React.Fragment,
+      null,
+      h('canvas', { ref: back, className: 'pxm-land', 'aria-hidden': true }),
+      h('canvas', { ref: front, className: 'pxm-land', 'aria-hidden': true }),
+    );
   }
 
   /* It idles by itself, and plays what it is asked to in between: cue = { pet, id, opts, n }, where n goes up each time */
@@ -167,14 +133,14 @@ export function createStage({ React, h, t, cue }) {
     });
   }
 
-  function Stage({ pack, wear, colour, onPoke, name, children }) {
+  function Stage({ pack, scene, wear, colour, onPoke, name, children }) {
     return h(
       'div',
       { className: 'pxm-stage' },
       h(
         'div',
         { className: 'pxm-scene' },
-        h(Landscape),
+        h(Backdrop, { scene: scene || 'meadow' }),
         pack && h(Actor, { pack, wear, colour }),
         pack &&
           onPoke &&

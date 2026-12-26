@@ -32,6 +32,8 @@ export {
   progress,
   putOn,
 } from './rules.js';
+/* what is behind them: draws nothing until asked */
+export * as backgrounds from './backgrounds/index.js';
 /* mascots people make themselves */
 export { LIMITS, FORMAT, GROUPS, NOISES, STATES, TUNES, check, schema, tables } from './format.js';
 export { VOICES, WORDS } from './voices.js';

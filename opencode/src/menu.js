@@ -17,6 +17,7 @@ import {
   rarityOf,
 } from '../../player/rules.js';
 import { hearNews } from './news.js';
+import { nameOf } from '../../player/backgrounds/list.js';
 import { say as t } from '../../plugin/src/words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
@@ -77,7 +78,8 @@ const ASKS = {
   set: (s, change) => s.set(change),
   choose: (s, id) => s.choose(id),
   mute: (s, id, what, off) => s.mute(id, what, off),
-  buy: (s, id, kind, what) => s.buy(id, kind, what),
+  buy: (s, id, kind, what) => (kind === 'backs' ? s.travel(what) : s.buy(id, kind, what)),
+  back: (s, id, what) => s.back(id, what),
   put: (s, id, piece) => s.putOn(id, piece),
   colour: (s, id, colour) => s.colour(id, colour),
   restart: (s, id) => s.restart(id),
@@ -154,7 +156,8 @@ export function menuOf(s, pet) {
         own = s.save.pets[id],
         colour = coloured(pack, own, settings);
       const rack = rackOf(pack),
-        card = { id, name: s.nameOf(id), looks: [s.wears(pack), colour || ''] };
+        scene = s.scene(id),
+        card = { id, name: s.nameOf(id), looks: [s.wears(pack), colour || ''], scene: scene.scene };
       if (id !== (settings.pets.includes(pet) ? pet : settings.pets[0])) return card;
       return {
         ...card,
@@ -174,6 +177,15 @@ export function menuOf(s, pet) {
           ...(s.isOn(id, x.id) ? { on: true } : {}),
         })),
         colours: goods(s, pack, own, 'colours', x => ({ swatch: x.swatch, ...(x.id === colour ? { on: true } : {}) })),
+        /* what is behind it. A trip is paid for once, for all of them */
+        backs: s.backs(id).map(x => ({
+          id: x.id,
+          name: nameOf(x.scene),
+          scene: x.scene,
+          ...(x.rarity ? { rare: RARITY[x.rarity].colour } : {}),
+          ...(x.open ? {} : { price: priceOf(x), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
+          ...(x.id === scene.id ? { on: true } : {}),
+        })),
         acts: (pack.acts || []).map(a => [
           a.id,
           a.name,

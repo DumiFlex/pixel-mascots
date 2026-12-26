@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- They stand somewhere now. Behind each mascot at the top of the panel is a place of its own, drawn pixel by pixel like the mascots, and things move in it: a lava cave for Salty, the rainforest for Rollo, a hot spring for Bruno, the village pond for Gus, the harbour for Moby, a building site for Brick, the sky above the clouds for Nimbo and an evening street for Nook. Under **Outfits › Backgrounds** you can give each of them their room, the meadow with its seasons, or a trip: the beach, a city roof, the desert, a magic forest, the northern lights, the sea floor or the moon. Places and rooms are free. A trip costs coins once, and then all of them can go.
 - Gus leaves your pointer alone while you play. Before, he only stayed away from the screen the game was on, and with a second screen he sat there and took the pointer out of the game.
 - The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.

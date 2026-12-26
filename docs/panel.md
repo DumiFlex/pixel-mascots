@@ -14,9 +14,11 @@ A switch is for on and off, a slider for how much. A button that changes its wor
 
 ## The pages
 
-**Care** (snacks, with this one, all together: _Games_, _Cosy_, _Pranks_; _Windows: Show me_), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_), **Finds** (_Secrets_, _Achievements_), **Settings** (the six below). What is in brackets and slanted is a small tab.
+**Care** (snacks, with this one, all together: _Games_, _Cosy_, _Pranks_; _Windows: Show me_), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_, _Backgrounds_), **Finds** (_Secrets_, _Achievements_), **Settings** (the six below). What is in brackets and slanted is a small tab.
 
 ## On the stage
+
+Whoever is shown stands in front of their background ([player/backgrounds](../player/backgrounds/index.js)), one drawn pixel of it as large as one of the mascot, never stretched: where there is less room, less of it is seen. It moves in DeepSeek Harness and on Windows; OpenCode and Claude show it still. A trip that isn't paid for is tried on like an outfit.
 
 At the top right, from left to right: the coins, _quiet for now_ (the moon), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
 

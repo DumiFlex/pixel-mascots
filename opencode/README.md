@@ -26,6 +26,7 @@ It needs OpenCode 2.6 or newer. The [guide](https://github.com/DumiFlex/pixel-ma
 - The first time, a window asks who moves in. The others follow for coins, which finished answers earn.
 - `/mascots` opens the panel, and so does "Pixel mascots" in the command palette. The three dots beside a mascot do the same.
 - `/feed` gives everybody a snack. In the desktop app, the paw in the title bar opens a small menu for feeding, fetching and tricks; a click anywhere else closes it. In the terminal, one line in the sidebar feeds whoever's turn it is, and its cross takes the line away. Settings › App turns both off and on.
+- Behind each of them in the panel is a place of its own. **Outfits › Backgrounds** has their rooms, a meadow and trips too; a trip costs coins once, and then all of them can go.
 - What you want to watch, like feeding or a trick, closes the panel when it lies over them. Trying on clothes and settings leave it open.
 - Click them, stroke them, pick them up and put them down somewhere else.
 - In the terminal's panel, the arrows or Tab go from button to button, Enter presses, and 1 to 4 change the page.

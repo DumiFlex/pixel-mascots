@@ -1,4 +1,6 @@
 /* Every word the plugin shows. Names of snacks, things and surprises come from the packs. */
+import { NAMES } from '../../player/backgrounds/list.js';
+
 export const WORDS = {
   found: 'You found a secret: {name}',
   badge: 'Achievement: {name}',
@@ -174,6 +176,29 @@ export const WORDS = {
   wear_hand: 'Hand',
   wear_full: 'Costumes',
   colours: 'Colours',
+  backs: 'Backgrounds',
+  backLook: 'Look at {name}',
+  backNow: 'Background: {what}',
+  backHelp: 'It is behind them here. Each mascot has its own.',
+  backTrip: 'A trip is paid for once, and then all of them can go.',
+  backStop: 'Go back',
+  back_cave: NAMES.cave,
+  back_rainforest: NAMES.rainforest,
+  back_spring: NAMES.spring,
+  back_pond: NAMES.pond,
+  back_harbour: NAMES.harbour,
+  back_site: NAMES.site,
+  back_clouds: NAMES.clouds,
+  back_street: NAMES.street,
+  back_room: NAMES.room,
+  back_meadow: NAMES.meadow,
+  back_beach: NAMES.beach,
+  back_city: NAMES.city,
+  back_desert: NAMES.desert,
+  back_woods: NAMES.woods,
+  back_cabin: NAMES.cabin,
+  back_seafloor: NAMES.seafloor,
+  back_moon: NAMES.moon,
   hiddenNow: 'Quiet mode is hiding them right now.',
   /* the groups of the settings, the same in every version */
   group_who: 'Mascots',

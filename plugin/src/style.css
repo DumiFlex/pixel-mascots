@@ -16,7 +16,7 @@
   --pxm-over: color-mix(in srgb, var(--pxm-text) 10%, transparent);
   --pxm-tint: color-mix(in srgb, var(--pxm-accent) 15%, transparent);
   --pxm-ink: #17132b;
-  --pxm-ground: 24px;
+  --pxm-ground: 14px;
   color: var(--pxm-text);
   font: 13px/1.45 var(--pxm-font);
 }
@@ -269,9 +269,8 @@
 }
 .pxm-land {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  bottom: 0;
   image-rendering: pixelated;
 }
 .pxm-actor {
@@ -528,7 +527,7 @@
 .pxm-kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 0 12px;
   border-bottom: 1px solid var(--pxm-line);
 }
 /* this keeps the six groups of the settings in one row, and in languages with longer words the others too */
@@ -601,6 +600,23 @@
   margin: 8px 0 4px;
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
+}
+/* backgrounds are wider than they are high, and shown as they are: never stretched */
+.pxm-views {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+}
+.pxm-ui .pxm-views button.pxm-item {
+  padding: 0 0 9px;
+}
+.pxm-view {
+  align-self: center;
+  flex: none;
+  height: 76px;
+  margin-bottom: 3px;
+  image-rendering: pixelated;
+}
+.pxm-ui .pxm-views .pxm-item[aria-pressed='true'] .pxm-view {
+  clip-path: inset(2px 0 0);
 }
 /* which plugin it came with */
 .pxm-ui .pxm-from {
