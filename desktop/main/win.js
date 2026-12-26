@@ -7,7 +7,8 @@ import path from 'node:path';
 const user = koffi.load('user32.dll'),
   dwm = koffi.load('dwmapi.dll'),
   kernel = koffi.load('kernel32.dll'),
-  version = koffi.load('version.dll');
+  version = koffi.load('version.dll'),
+  registry = koffi.load('advapi32.dll');
 koffi.struct('RECT', { left: 'int32_t', top: 'int32_t', right: 'int32_t', bottom: 'int32_t' });
 koffi.struct('POINT', { x: 'int32_t', y: 'int32_t' });
 koffi.struct('MONITORINFO', { cbSize: 'uint32_t', rcMonitor: 'RECT', rcWork: 'RECT', dwFlags: 'uint32_t' });
@@ -43,6 +44,8 @@ const EnumWindows = user.func('int32_t __stdcall EnumWindows(WindowProc *fn, int
   GetWindowThreadProcessId = user.func('uint32_t __stdcall GetWindowThreadProcessId(intptr_t hwnd, _Out_ uint32_t *pid)'),
   GetCursorPos = user.func('int32_t __stdcall GetCursorPos(_Out_ POINT *point)'),
   SetCursorPos = user.func('int32_t __stdcall SetCursorPos(int32_t x, int32_t y)'),
+  GetClipCursor = user.func('int32_t __stdcall GetClipCursor(_Out_ RECT *rect)'),
+  GetSystemMetrics = user.func('int32_t __stdcall GetSystemMetrics(int32_t index)'),
   GetCursorInfo = user.func('int32_t __stdcall GetCursorInfo(_Inout_ CURSORINFO *info)'),
   GetGUIThreadInfo = user.func('int32_t __stdcall GetGUIThreadInfo(uint32_t thread, _Inout_ GUITHREADINFO *info)'),
   GetDpiForWindow = user.func('uint32_t __stdcall GetDpiForWindow(intptr_t hwnd)'),
@@ -66,6 +69,14 @@ const EnumWindows = user.func('int32_t __stdcall EnumWindows(WindowProc *fn, int
   GetFileVersionInfo = version.func(
     'int32_t __stdcall GetFileVersionInfoW(const char16_t *file, uint32_t none, uint32_t size, _Out_ uint8_t *data)',
   ),
+  RegOpenKeyEx = registry.func(
+    'int32_t __stdcall RegOpenKeyExW(intptr_t key, const char16_t *name, uint32_t options, uint32_t access, _Out_ intptr_t *to)',
+  ),
+  RegEnumKey = registry.func('int32_t __stdcall RegEnumKeyW(intptr_t key, uint32_t index, _Out_ uint16_t *name, uint32_t most)'),
+  RegGetValue = registry.func(
+    'int32_t __stdcall RegGetValueW(intptr_t key, const char16_t *name, const char16_t *value, uint32_t types, void *type, _Out_ uint16_t *data, _Inout_ uint32_t *size)',
+  ),
+  RegCloseKey = registry.func('int32_t __stdcall RegCloseKey(intptr_t key)'),
   VerQueryValue = version.func(
     'int32_t __stdcall VerQueryValueW(const uint8_t *data, const char16_t *what, _Out_ void **value, _Out_ uint32_t *size)',
   );
@@ -83,7 +94,12 @@ const FRAME = 9, // where a window seems to end, without its invisible border
   NOFOCUS = 0x8000000,
   OWNER = 4,
   BEFORE = 3, // the window in front of it
-  LIMITED = 0x1000;
+  LIMITED = 0x1000,
+  ALL_WIDE = 78, // all screens together
+  ALL_HIGH = 79,
+  ME = -2147483647, // HKEY_CURRENT_USER
+  READ = 0x20019,
+  TEXT = 2;
 /* the desktop itself, the taskbar, the start menu and the like */
 const SHELL = new Set([
   'Progman',
@@ -100,7 +116,8 @@ const SHELL = new Set([
   'tooltips_class32',
 ]);
 const MENU = /^(DV2ControlHost|#32768|BaseBar|OpenShell\..*|Windows\.UI\.Core\.CoreWindow)$/; // the Start menu, old and new, and other menus
-const text = (b, n) => b.toString('utf16le', 0, n * 2);
+const text = (b, n) => b.toString('utf16le', 0, n * 2),
+  line = b => b.toString('utf16le').split('\0')[0];
 const box = r => ({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom });
 
 export const handleOf = win => {
@@ -194,15 +211,45 @@ export function cursor() {
   const p = {};
   return GetCursorPos(p) ? p : null;
 }
+/* A program keeps the pointer to a part of the desktop, as games do so it can't slip over to the next screen */
+function fenced() {
+  const r = {};
+  if (!GetClipCursor(r)) return false;
+  return r.right - r.left < GetSystemMetrics(ALL_WIDE) - 2 || r.bottom - r.top < GetSystemMetrics(ALL_HIGH) - 2;
+}
+/* The programs Windows itself takes for games, for its game mode: where they lie, in small letters */
+let games = new Set(),
+  asked = 0;
+function gamesOf() {
+  if (asked && Date.now() - asked < 60000) return games;
+  asked = Date.now();
+  const key = [0];
+  if (RegOpenKeyEx(ME, 'System\\GameConfigStore\\Children', 0, READ, key)) return games;
+  games = new Set();
+  for (let i = 0, b = Buffer.alloc(512); i < 5000 && !RegEnumKey(key[0], i, b, 255); i++) {
+    const file = Buffer.alloc(2048);
+    if (!RegGetValue(key[0], line(b), 'MatchedExeFullPath', TEXT, null, file, [2046])) games.add(line(file).toLowerCase());
+  }
+  RegCloseKey(key[0]);
+  return games;
+}
+/* Is a game in front, in a window of its own or not? One that doesn't even say where it lies is guarded against cheats */
+export function playing() {
+  const hwnd = GetForegroundWindow();
+  if (!hwnd || SHELL.has(classOf(hwnd))) return false;
+  const file = programOf(hwnd);
+  return !file || gamesOf().has(file.toLowerCase());
+}
 /* only for Gus, and only when you let him (thief.js) */
 export const point = (x, y) => !!SetCursorPos(Math.round(x), Math.round(y));
-/* Is the pointer in use? Something is dragged or drawn (a window has it to itself), a menu is open, or a program hides it.
-   Says what it is, or nothing */
+/* Is the pointer in use? Something is dragged or drawn (a window has it to itself), a menu is open, or a program hides it or
+   keeps it in. Says what it is, or nothing */
 export function pointerBusy() {
   const c = { cbSize: koffi.sizeof('CURSORINFO') };
   if (!GetCursorInfo(c)) return 'unknown';
   /* 0: a program hides it, 2: Windows does, because you use touch or a pen, or there is no mouse, as on a server */
   if (!(c.flags & 1) && !(c.flags & 2 && process.env.PIXEL_MASCOTS_NO_MOUSE)) return `hidden ${c.flags}`;
+  if (fenced()) return 'fenced';
   const g = { cbSize: koffi.sizeof('GUITHREADINFO') };
   if (!GetGUIThreadInfo(0, g)) return ''; // nobody has the keyboard
   if (g.capture || g.moving) return 'held';

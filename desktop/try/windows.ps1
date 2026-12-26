@@ -60,6 +60,13 @@ $timer.Add_Tick({
       'normal' { $f = $forms[$c[1]]; $f.FormBorderStyle = 'Sizable'; $f.WindowState = 'Normal' }
       'max' { $forms[$c[1]].WindowState = 'Maximized' }
       'full' { $f = $forms[$c[1]]; $f.WindowState = 'Normal'; $f.FormBorderStyle = 'None'; $f.WindowState = 'Maximized' }
+      'fence' { [System.Windows.Forms.Cursor]::Clip = New-Object System.Drawing.Rectangle ([int]$c[1]), ([int]$c[2]), ([int]$c[3]), ([int]$c[4]) }
+      'unfence' { [System.Windows.Forms.Cursor]::Clip = [System.Drawing.Rectangle]::Empty }
+      'game' { # Windows takes this script for a game, or no longer
+        $key = 'HKCU:\System\GameConfigStore\Children\pixel-mascots-try'
+        if ($c[1] -eq 'on') { [void](New-Item $key -Force); Set-ItemProperty $key MatchedExeFullPath (Get-Process -Id $PID).Path }
+        else { Remove-Item $key -ErrorAction SilentlyContinue }
+      }
       'front' { $forms[$c[1]].Activate(); [void][Win]::SetForegroundWindow($forms[$c[1]].Handle) }
       'new' { New-Window $c[1] $c[2] $c[3] 300 200 'LightPink' }
       'still' { # name x y w h colour frame: over everything, without taking the keyboard

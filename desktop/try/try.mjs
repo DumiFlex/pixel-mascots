@@ -167,6 +167,24 @@ try {
   const back = await steal([-30, 0, 200]);
   check('a firm pull always has it back', back.took && back.freed > 0 && back.freed < 2800, back);
   await until(async () => !(await spotted()).busy, 15000);
+  /* but never while you play: a game that keeps the pointer in, one in a window, and one that fills another screen */
+  const tries = () => page.run(() => pixelMascots.life.play('pointer')),
+    inGame = () => page.run(() => pixelMascots.desk.now.game);
+  await tell('fence 100 100 400 300');
+  await tell('mouse 200 200');
+  await wait(400);
+  const penned = await page.run(() => window.desktop.take());
+  await tell('unfence');
+  check('Gus gets no pointer that a program keeps in', penned === false, penned);
+  await tell('front two');
+  await wait(400);
+  const plain = await inGame();
+  await tell('game on');
+  const game = await until(inGame, 70000);
+  const refused = game && !(await tries());
+  await tell('game off');
+  check('and none while a game is in front, in a window too', !plain && !!game && refused, [plain, game, refused]);
+  check('and may again afterwards', !!(await until(async () => !(await inGame()), 70000)));
   /* carried over to the other window */
   await climb('cobble', one.id);
   Object.assign(
