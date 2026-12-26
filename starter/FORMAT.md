@@ -656,13 +656,14 @@ For the same. They sound alike whoever makes them.
 | `saber` | A sword made of light |
 | `ufo` | Not from here |
 | `engine` | An engine |
+| `whirr` | A small motor |
 | `horn` | A car |
 | `creak` | An old door |
 | `scrape` | Something is pushed along |
 | `splat` | Something soft hits a wall |
 | `snow` | Steps in the snow |
 | `ice` | Skates |
-| `buzz` | A bee |
+| `buzz` | A bee, humming |
 | `moo` | A cow |
 | `baa` | A sheep |
 

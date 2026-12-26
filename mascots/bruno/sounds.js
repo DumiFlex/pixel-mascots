@@ -6,7 +6,7 @@
     [820, 260, 0.45],
     [1700, 500, 0.15],
   ];
-  const hum = (k, at, d, f, o = {}) => k.chip(at, d, f, { w: k.throat(130, CHEST), env: k.DOWN, ...o });
+  const hum = (k, at, d, f, o = {}) => k.chip(at, d, f, { w: k.throat(130, CHEST, 1), env: k.DOWN, ...o });
   const tweet = (k, at, notes, g = 0.4) =>
     notes.map((n, i) =>
       k.chip(
@@ -20,6 +20,8 @@
         { duty: 0.5, g },
       ),
     );
+  /* taking a thing out, whatever it is */
+  const takes = { 3: 'flap', 9: 'rustle', 17: 'flap' };
   PIXEL_MASCOTS.bruno.sounds = {
     hello: 'hello',
     little: 'pup',
@@ -44,26 +46,19 @@
         ),
       hello: k =>
         k.mix([
-          hum(k, 0, 0.13, 147),
+          hum(k, 0, 0.13, 175),
           hum(k, 0.15, 0.34, [
-            [0, 123],
-            [0.3, 131],
-            [1, 98],
+            [0, 147],
+            [0.3, 156],
+            [1, 117],
           ]),
         ]),
+      /* a purr in soft little rolls: a held low note that rattles is a buzz */
       purr: k =>
         k.mix(
           [
-            hum(
-              k,
-              0,
-              0.9,
-              [
-                [0, 87],
-                [0.5, 98],
-                [1, 82],
-              ],
-              { arp: [1, 1, 0.5], env: k.SWELL },
+            [131, 139, 147, 147, 139, 131, 123].map((f, i) =>
+              hum(k, i * 0.125, 0.12, f, { env: k.SWELL, g: [0.5, 0.75, 1, 1, 0.9, 0.7, 0.45][i] }),
             ),
             tweet(k, 0.5, [91, 93], 0.12),
           ],
@@ -224,7 +219,7 @@
       flee: { 5: 'alarm', 17: 'step', 29: 'tweet', 41: 'step' },
       wave: { 2: 'tweet' },
       nuzzle: { 6: 'purr', 26: 'purr' },
-      hearts: { 4: 'purr', 22: 'purr', 38: 'purr' },
+      hearts: { 2: 'purr', 18: 'purr', 34: 'purr' },
       peck: { 18: 'tweet', 30: 'hm' },
       giggle: { 2: 'hm', 9: 'alarm', 20: 'thump', 50: 'tweet' },
       sit: { 6: 'thump', 30: 'hm' },
@@ -324,11 +319,12 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
+    bag: { first: takes, last: { 27: 'flap', 16: 'rustle' } }, // the bird fetches it out of his fur
     ends: {
-      work: { first: { 59: 'tick' }, last: { 13: 'thump' } },
-      rush: { first: { 59: 'tick' }, last: { 13: 'thump' } },
-      scribe: { first: { 46: 'rustle', 66: 'tweet' }, last: { 22: 'rustle' } },
-      read: { first: { 52: 'page' } },
+      work: { first: { ...takes, 59: 'tick' }, last: { 13: 'thump' } },
+      rush: { first: { ...takes, 59: 'tick' }, last: { 13: 'thump' } },
+      scribe: { first: { ...takes, 46: 'rustle', 66: 'tweet' }, last: { 22: 'rustle' } },
+      read: { first: { ...takes, 52: 'page' } },
       party: { first: { 9: 'rustle' } },
     },
     soft: {

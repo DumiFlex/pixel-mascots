@@ -21,7 +21,7 @@ const QUIET = [
 ];
 
 const tunes = tunesOf(KIT);
-const gus = packs.find(p => p.id === 'gus');
+const [gus, nook] = ['gus', 'nook'].map(id => packs.find(p => p.id === id));
 const sane = (name, x) => {
   const most = name === 'dancepop' || tunes[name] ? 9 : 3; // seconds
   const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
@@ -142,7 +142,7 @@ test('a cue is heard when its frame goes by, and what goes round for long is hea
   const n = gus.total('work') - gus.intro('work') - gus.outro('work'),
     round = i => cuesIn(gus, 'work', gus.intro('work') + i * n, gus.intro('work') + i * n + n - 1).length;
   assert.ok(round(0) > 3 && round(3) === round(0) && !round(5) && round(8));
-  assert.deepEqual(cuesIn(gus, 'eat', 0, gus.intro('eat') + 8), ['munch'], 'taking it out first counts for nothing');
+  assert.deepEqual(cuesIn(gus, 'eat', 0, gus.intro('eat') + 8), ['rustle', 'munch'], 'out from under his wing');
   assert.deepEqual(cuesIn({ ...gus, sounds: undefined }, 'honk', 0, 60), []);
 });
 
@@ -783,4 +783,53 @@ test('what is sounding stops when you switch it off, make them quiet or go to an
     assert.equal(s.tune, null);
     end();
   }
+});
+
+/* A buzz is a held note that flips between two pitches, or shakes, faster than you could sing it. Short ones are part of how
+   Gus honks and of the runs of notes such a machine plays, so only what is held counts */
+test('no voice and no noise buzzes', () => {
+  const HONKS = ['honk', 'glad', 'cross', 'sorry', 'protest', 'yelp', 'mutter', 'sneeze', 'blare', 'dancepop'].map(
+      n => `gus ${n}`,
+    ), // his rattle
+    MEANT = [...HONKS, 'nimbo zap', 'nimbo modem', 'bruno song', 'moby horn']; // lightning, a modem, the bird's trill and a ship's horn
+  const bad = [];
+  let now;
+  const kit = {
+    ...KIT,
+    chip: (at, d, f, o = {}) => {
+      const { arp = [1], vib = [0, 0], w } = o,
+        l = [f].flat().map(v => (Array.isArray(v) ? v[1] : v)),
+        noise = w === 'noise' || w === 'metal';
+      if (!noise && d > 0.12 && (new Set(arp).size > 1 || (vib[0] > 12 && vib[1] > 0.4))) bad.push(`${now} flips`);
+      if (!noise && d > 0.12 && w !== KIT.TRI && Math.max(...l) < 100) bad.push(`${now} is too low to be a note`);
+      return KIT.chip(at, d, f, o);
+    },
+  };
+  for (const p of packs)
+    for (const [name, make] of Object.entries(p.sounds.make)) {
+      now = `${p.id} ${name}`;
+      if (!MEANT.includes(now)) make(kit);
+    }
+  assert.deepEqual([...new Set(bad)], []);
+});
+test('taking a thing out and putting it away is heard, whoever does it', () => {
+  for (const p of packs) {
+    const { first, last } = p.sounds.bag,
+      ids = Object.keys(p.anims).filter(id => p.sounds.cues[id] || p.sounds.soft[id]);
+    for (const name of [...Object.values(first), ...Object.values(last)]) assert.ok(recipe(p, name), `${p.id}: ${name}`);
+    for (const id of ids) {
+      const { first: a, last: z } = p.sounds.ends?.[id] || {},
+        n = p.total(id);
+      if (p.intro(id) >= 12 && !a) assert.ok(cuesIn(p, id, 0, p.intro(id) - 1, n).length, `${p.id} ${id} comes out in silence`);
+      if (p.outro(id) >= 12 && !z)
+        assert.ok(cuesIn(p, id, n - p.outro(id), n - 1, n).length, `${p.id} ${id} is put away in silence`);
+    }
+  }
+});
+test("Nook's record plays for as long as it turns", () => {
+  const { gramophone } = nook.sounds.cues,
+    at = +Object.keys(gramophone).find(f => gramophone[f] === 'record'),
+    off = +Object.keys(gramophone).find(f => gramophone[f] === 'scratch'),
+    end = at + (recipe(nook, 'record')(KIT).length / 44100) * nook.fps('gramophone');
+  assert.ok(end > off - 10 && end <= off, `it stops at ${end}, and he takes it off at ${off}`);
 });
