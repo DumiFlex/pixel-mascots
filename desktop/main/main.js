@@ -61,6 +61,8 @@ function start() {
     ceilings = [],
     count = 0,
     said = '',
+    playing = false, // a game is in front
+    game = false, // that, or something has a screen to itself
     shown = null,
     music = false,
     listener = null,
@@ -171,6 +173,7 @@ function start() {
     if (!ready) return false;
     if (fresh) {
       cached = win.windows([hwnd]).map(shakes.still);
+      playing = win.playing();
       if (shown) win.above(hwnd);
     } else {
       /* only the ones that matter right now: what they stand on, and what you may be dragging */
@@ -180,6 +183,7 @@ function start() {
     const s = scale(),
       o = all(),
       map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, scale: s });
+    game = map.full || playing;
     edges = name(map.edges, edges, () => `w${++count}`);
     /* a floor belongs to its screen and keeps its name while other screens come and go, so nobody is moved along with it */
     const named = (l, was) =>
@@ -201,6 +205,7 @@ function start() {
       h: (o.y1 - o.y0) / s,
       at: shown ? [x(shown.x0), y(shown.y0)] : null,
       full: map.full,
+      game,
       screens: map.free.map(m => ({ id: m.id, ...rect(m), work: rect(m.work) })),
       floors: floors.map(line),
       ceilings: ceilings.map(line),
@@ -244,7 +249,7 @@ function start() {
   }, 33);
 
   const pointerBusy = () => {
-    const why = win.pointerBusy();
+    const why = game ? 'in a game' : win.pointerBusy();
     if (why && process.env.PIXEL_MASCOTS_LOG) console.log('pointer in use:', why);
     return why;
   };
