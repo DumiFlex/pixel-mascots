@@ -80,6 +80,10 @@ export const tunesOf = ({ chip, mix, note, TRI, DOWN, FADE, SWELL }) => {
     arcade: () => song(0.09, 'C5 E5 G5 E5 A5:2 G5:2 F5 A5 C6 A5 G5:4 D5 F5 A5 F5 B5:2 A5:2 G5 B5 D6 B5 C6:4 E6 C6 G5 E5 C6:5', 'C3:2 C4:2 C3:2 C4:2 F3:2 F4:2 C3:2 C4:2 D3:2 D4:2 G3:2 G4:2 G3:2 G4:2 C3:2 C4:2 C3:2 G3:2 C3:5', { duty: 0.5, loud: 0.55 }), // prettier-ignore
     /* a table for two */
     accordion: () => song(0.17, 'E5:2 D#5 E5:3 C5:2 A4 E4:3 F4 A4 D5 C5:3 B4:2 G#4 A4:5', 'A2 E3 E3 A2 E3 E3 A2 E3 E3 A2 E3 E3 D3 A3 A3 D3 A3 A3 E3 B3 B3 A2:5', { duty: 0.5, vib: [7, 0.5], lead2: 'C5:2 C5 C5:3 A4:2 E4 C4:3 D4 F4 F4 F4:3 E4:2 E4 E4:5', loud: 0.55 }), // prettier-ignore
+    /* a record of long ago, through a horn. It lasts as long as Nook lets it turn */
+    record: () => song(0.15, 'G4:2 C5:2 E5:2 G5:4 E5:2 F5:2 D5:2 B4:2 A5:4 F5:2 E5:2 D5:2 B4:2 C5:4', 'C3:2 G3:2 G3:2 C3:2 G3:2 G3:2 G2:2 G3:2 G3:2 F2:2 A3:2 A3:2 G2:2 G3:2 G3:2 C3:4', { duty: 0.5, vib: [5, 0.2], drums: 'h..h....h.h.....h...h..h......h.h', loud: 0.5, low: { g: 0.9 } }), // prettier-ignore
+    /* four bars, and then he plays them again: exactly as long as one round of him with his guitar */
+    solo: () => song(1 / 12, 'E4 G4 A4:2 - C5 D5:2 E5:3 G5 E5:2 D5 C5:2 A4 - C5 D5 C5 A4:2 G4:2 E4 G4 A4:4', 'A2:4 A2:4 C3:4 D3:4 F2:4 G2:4 A2:8', { duty: 0.5, vib: [6, 0.2], drums: 'k.h.s.h.k.h.s.h.k.h.s.h.k.h.s.h.', loud: 0.6 }), // prettier-ignore
     /* one leg up, eyes shut */
     dojo: () => song(0.17, 'A4:2 C5 D5:3 E5:2 G5 E5:3 D5:2 C5 A4 G4 A4:8', 'A2:6 A2:6 D3:3 G2:2 A2:8', { duty: 0.125, vib: [5, 0.6], drums: 'k.....k.....k..k.k', loud: 0.6, echo: [0.17, 0.3] }), // prettier-ignore
     /* something is up there */

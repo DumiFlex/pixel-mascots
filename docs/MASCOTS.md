@@ -129,7 +129,9 @@ Give rarities by what the others have: the same thing is equally rare for all of
 
 ## How he sounds
 
-- Every animation has a sound, and every beat you see is heard. What is silent on purpose is named in `QUIET` in `test/sound.test.mjs`. The `intro` and `outro` have theirs too (`ends`).
+- Every animation has a sound, and every beat you see is heard. What is silent on purpose is named in `QUIET` in `test/sound.test.mjs`. The `intro` and `outro` have theirs too: `bag` is what taking out and putting away sounds like for this mascot, `ends` is for the ones that differ.
+- A sound lasts as long as what you see: music as long as the record turns, a drill as long as it drills.
+- Nothing buzzes: no held note under 100 Hz, none that flips between two pitches or shakes more than about ten times a second (`test/sound.test.mjs`).
 - **No footsteps.** Walking, running, carrying and pacing make no step, patter, thump or knock. Running may have a voice, on an early frame: it is heard once, when he sets off. Feet are only heard in a story: `sneak`, `flee`, or a gag of his own.
 - **Music lasts as long as its scene**, on any screen. When something crosses the stage, the scene is as long as the stage is wide: give the tune to an animation that goes round, or use `s.music(name, { loop: true })`. In a scene of a fixed length a tune is heard once per cue, so it gets a second one when it would leave a long silence that is not part of the joke.
 - He has a voice for the carol (`sing`), the height he talks at (`tone`), and a tune to come in with (`enter-<id>` in `player/tunes.js`).
