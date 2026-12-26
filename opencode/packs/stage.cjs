@@ -2569,8 +2569,12 @@ s,this.free(this.x+this.dir*(stays?40:90+Math.random()*260),s))}async wing(s,x){
 this.land(this.world.surface(s.key)||s,way.x),this.way=null,await this.touch(this.pack.states.touchdown?"touchdown":"land")}async pane(){let w=this.world,p=this.pack.pane,s=this.ground,
 {x0,x1}=this.view,far=side2=>side2>0?x1-this.x:this.x-x0,l=[-1,1].filter(side2=>far(side2)>this.half*5),side=l.length?one(l):far(1)>far(-1)?1:-1,wall=()=>side>0?this.view.x1:this.view.
 x0,touching=(id3,f)=>wall()-side*this.front(id3,f),top=Math.min(this.sky,s.y);await this.flap(touching(this.pack.moves.fly.id,0),clamp(s.y-(60+Math.random()*60)*w.unit,top,s.y),!0),
-this.dir=side;let end=this.pack.total(p.hit)-1,v=0;this.play(p.hit),await this.each(n=>{let f=Math.min(end,Math.floor(this.player.f));return this.player.id!==p.hit?!1:(this.x=touching(
-p.hit,f),f>=p.slide&&(this.y+=v=Math.min(2*this.cell,v+.1*this.cell*n)),f>=end||this.y>w.bottom(this.x)-4*this.cell)}),await this.fall(0,60,!1),await this.wait(250);for(let id3 of p.
+this.dir=side;let v=0,under2=null;if(this.play(p.hit,{stay:[p.round,this.pack.total(p.hit)-1]}),await this.each(n=>{if(this.player.id!==p.hit)return!0;let f=Math.floor(this.player.
+f),y=this.y;return this.x=touching(p.hit,f),f<p.slide?!1:(this.y+=v=Math.min(2*this.cell,v+.1*this.cell*n),under2=w.standing(this).filter(q=>!q.hang&&this.x>=q.x0-4&&this.x<=q.x1+4&&
+y<=q.y+3&&this.y>=q.y).sort((a,b)=>a.y-b.y)[0],!!under2||this.y>w.bottom(this.x)-4*this.cell)}),!under2)await this.fall(0,60,!1);else{let room2=Math.max(...p.after.flatMap(id3=>Array.
+from({length:this.pack.total(id3)},(_,f)=>this.front(id3,f)))),[a,b]=p.hop,from=null;this.y=under2.y;let over5=this.play(p.off);await this.each(()=>{if(this.player.id!==p.off)return!0;
+let f=Math.floor(this.player.f);if(under2=w.surface(under2.key)||under2,this.y=under2.y,f<a){let x=touching(p.off,f);return this.x=side>0?Math.min(this.x,x):Math.max(this.x,x),!1}from??=
+this.x;let clear=clamp(wall()-side*(room2+3*this.cell),...this.range(under2));return this.x=from+(clear-from)*clamp((f-a)/(b-a),0,1),f>=b}),this.land(under2,this.x),await over5}for(let id3 of p.
 after.slice(0,-1))await this.play(id3);p.lines&&this.say(one(p.lines),null,3200),this.dir=side,await this.play(p.after.at(-1))}async drop(){if(this.world.still){let to=this.fallback();
 this.land(to,this.free(this.homeX(to),to));return}await this.fall(),this.world.standing(this).some(q=>q.key===this.key)||await this.jump(this.fallback())}touch(state="land"){return this.
 _(Promise.race([this.act(state,{rate:1.5}),this.wait(1200)]))}land(s,x=this.x){let[a,b]=this.range(s);this.on!==s.key&&(this.since=now()),this.on=s.key,this.hopped="",this.stray=0,

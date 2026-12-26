@@ -43,7 +43,7 @@ Object.assign(own, {
   watches: { notice: ['flap', '!'], warn: ['honk'], ouch: ['ruffle'], blame: ['stare', 'Not me!'], gotcha: ['proud', 'Ha!'], laugh: ['party'] }, // what it does while others are on stage
   crowd: { kong: 'scared', scream: 'scared', knife: 'scared', roll: 'dance', flappy: 'laugh', wall: 'laugh', sling: 'laugh', crate: 'scared', choir: 'dance' }, // how the others take his easter eggs
   recalls: { odds: .5, lines: ['Oh. Right. Wings.', 'I can FLY?', 'Meant to do that.', 'Nearly forgot.'] },    // thrown, he sometimes remembers what the wings are for
-  pane: { odds: .05, hit: 'splat', slide: 13, after: ['dizzy', 'honk'], lines: ['Who put that there?', 'I meant to do that.', 'That air was hard.', 'HONK. Move it.', 'Nobody saw that.'] },   // flying, he sometimes finds the side of the window (player/pet.js)
+  pane: { odds: .05, hit: 'splat', slide: 54, round: 66, off: 'topple', hop: [66, 79], after: ['honk'], lines: ['Who put that there?', 'I meant to do that.', 'That air was hard.', 'HONK. Move it.', 'Nobody saw that.'] },   // flying, he sometimes finds the side of the window (player/pet.js)
   shake: { after: ['tantrum'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: LOOKS,
   dress: (outfit, colour) => ({ outfit, colour }),

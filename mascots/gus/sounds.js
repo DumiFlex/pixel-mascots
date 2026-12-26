@@ -79,24 +79,41 @@
           ],
           { loud: 0.85, echo: [0.06, 0.25] },
         ),
-      skid: k =>
+      /* he comes unstuck from himself, slowly: a rubbery creak that goes up as he gets longer */
+      peel: k =>
         k.mix(
           [
-            [0, 0.42, 1500],
-            [0.5, 0.5, 1380],
-            [1.12, 0.75, 1240],
+            [0, 0.42, 300],
+            [0.5, 0.5, 350],
+            [1.08, 0.66, 420],
           ].map(([t, d, f]) =>
             k.chip(
               t,
               d,
               [
                 [0, f],
-                [0.25, f * 1.22],
-                [1, f * 0.72],
+                [1, f * 1.3],
+              ],
+              { duty: 0.25, vib: [6, 0.4], env: k.SWELL },
+            ),
+          ),
+          { loud: 0.3 },
+        ),
+      /* one squeak down the glass */
+      skid: k =>
+        k.mix(
+          [
+            k.chip(
+              0,
+              0.62,
+              [
+                [0, 1500],
+                [0.25, 1780],
+                [1, 1060],
               ],
               { duty: 0.25, vib: [8, 0.5], env: k.SWELL },
             ),
-          ),
+          ],
           { loud: 0.4 },
         ),
       breath: k =>
@@ -362,7 +379,8 @@
       ko: { 3: 'yelp', 21: 'thump', 31: 'rustle', 46: 'cross' },
       faint: { 12: 'yelp', 16: 'thump', 40: 'mutter' },
       slip: { 1: 'yelp', 14: 'flap', 38: 'thump', 60: 'mutter', 84: 'mutter' },
-      splat: { 1: 'pane', 4: 'yelp', 14: 'skid' },
+      splat: { 1: 'pane', 3: 'yelp', 16: 'peel', 56: 'skid', 68: 'skid', 83: 'skid' },
+      topple: { 1: 'rustle', 21: 'yelp', 29: 'thump', 38: 'cross', 66: 'flap', 79: 'thump' },
       takeoff: { 2: 'flap', 16: 'honk' },
       touchdown: { 1: 'flap', 16: 'thump' },
       jump: { 6: 'hop', 12: 'flap', 22: 'thump' },
