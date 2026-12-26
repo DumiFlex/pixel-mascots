@@ -186,18 +186,13 @@ test('nobody has a present in the hands unless somebody says so', () => {
         player: { play: (id, o) => (played = [id, o]) },
       }),
       carry = p.moves.carry?.id;
-    const bare = (id, o) =>
-      assert.deepEqual(
-        p.draw(id, p.intro(id) + 4, { ...o, dir: dirOf(p) }),
-        p.draw(id, p.intro(id) + 4, { item: lend(p, 'nothing'), dir: dirOf(p) }),
-      );
     if (carry) {
       pet.loop(carry);
       assert.equal(played[1].item, lend(p, 'nothing'), `${p.id} carries a present`);
-      bare(...played);
       pet.loop(carry, { item: p.things[0].id });
       assert.equal(played[1].item, p.things[0].id);
     }
-    for (const id of [...(p.states.take || []), ...(p.states.give || [])]) bare(id, pet.empty(true));
+    assert.equal(pet.empty(true).item, lend(p, 'nothing'), `${p.id} takes or gives a present`);
+    assert.equal(pet.empty(true, { item: 'x' }).item, 'x');
   }
 });

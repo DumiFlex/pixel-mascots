@@ -144,9 +144,9 @@ test('the bucket is for whoever played the last trick', () => {
 });
 
 test('whoever is behind something that stands there is behind it, and in front of it once found', () => {
-  const show = {},
-    seeker = { scene: show },
-    hider = { scene: show, under: true },
+  const show = { open: true },
+    seeker = { busy: 'group', scene: show },
+    hider = { busy: 'group', scene: show, under: true },
     tiers = () => wanted([seeker, hider]);
   assert.ok(tiers()[1] < tiers()[0], 'the seeker walks in front of the bush');
   hider.held = true;

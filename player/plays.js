@@ -1070,10 +1070,10 @@ export const PLAYS = {
           await vault(s, x, spots[i], bush, true);
           x.dir = -d;
           x.loop(x.pick('quiet'));
-          await x.over(260, t => (x.sink = 0.42 * t));
+          await x.over(260, t => (x.sink = 0.85 * t)); // so low that no tail looks out beside it
           hidden.add(g);
           await until(x, () => found.has(g), 60000);
-          await x.over(160, t => (x.sink = 0.42 * (1 - t)));
+          await x.over(160, t => (x.sink = 0.85 * (1 - t)));
           x.sink = 0;
           await vault(s, x, spots[i], bush, false); // caught: out it comes, in front of everything
           await x.act('tickle', { rate: 1.2 });
