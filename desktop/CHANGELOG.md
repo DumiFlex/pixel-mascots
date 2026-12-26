@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gus leaves your pointer alone while you play. Before, he only stayed away from the screen the game was on, and with a second screen he sat there and took the pointer out of the game.
 - The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
 - They take less of your processor. A picture that was drawn once is shown again instead of drawn anew, and while they only stand about the app rests between two pictures. Whatever moves is as smooth as before.
