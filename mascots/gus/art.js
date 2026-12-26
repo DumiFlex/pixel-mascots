@@ -233,15 +233,16 @@ Object.assign(HATS, {
 });
 /* the sequins catch the light in turn */
 const SEQUIN = [{ a: WHITE, b: '#ff8fd0' }, { a: '#8a45c9', b: '#ffe08a' }, { a: '#ff8fd0', b: WHITE }, { a: '#ffe08a', b: '#8a45c9' }];
-/* seen from the front his head is two pixels nearer to his beak, and a cap shows both its sides */
-const FRONT = {   // [rows, the column left of his middle, how low]
-  cap: [['......w......', '....hhbbb....', '...hbbbbbbd..', '..hbbbbbbbbd.', '..kkkkkkkkk..', '..kyookyook..', '..kookbkook..', '..bbbbbbbbb..', '.lllllllllll.', 'ddddddddddddd'], 5, 1],
-  flatcap: [['....htthtt...', '..httmttmttt.', '.httmttmttmtt', '.tttttttttttt', '.bbbbbbbbbbbb', '..bbbbbbbbbb.'], 6, 1],
-  rain: [['.....hyy.....', '....hyyyy....', '...hyyyyyd...', '..hyyyyyyyd..', '..ddddddddd..', 'hyyyyyyyyyyyd', '.yyyyyyyyyyd.'], 5, 1],
-  sailor: [['..wwwwwwwww...', '.wwwwwwwwwww..', '.wwwwwwwwwwv..', '..vwwwwwwwv.rr', '..bbbbybbbbrrr', '..bbbyyybbbrr.', '..bbbbybbbbrrr', '..bbbbbbbbb.rr'], 5, 1],
-  postie: [['..hhhhhhh..', '.hbbbybbbs.', 'hbbyyyyybbs', '.bbbyyybbs.', '.bbybbbybs.', '.rrrrrrrqq.', '.kkkkkkkkk.'], 4, 1],
+/* seen from the front his face is in the middle of his head, so a hat's own middle goes there too, and a cap shows both its sides */
+const FRONT = {   // [rows, the column of its middle, how low]
+  cap: [['......w......', '....hhbbb....', '...hbbbbbbd..', '..hbbbbbbbbd.', '..kkkkkkkkk..', '..kyookyook..', '..kookbkook..', '..bbbbbbbbb..', '.lllllllllll.', 'ddddddddddddd'], 6, 1],
+  flatcap: [['....htthtt...', '..httmttmttt.', '.httmttmttmtt', '.tttttttttttt', '.bbbbbbbbbbbb', '..bbbbbbbbbb.'], 7, 1],
+  rain: [['.....hyy.....', '....hyyyy....', '...hyyyyyd...', '..hyyyyyyyd..', '..ddddddddd..', 'hyyyyyyyyyyyd', '.yyyyyyyyyyd.'], 6, 1],
+  sailor: [['..wwwwwwwww...', '.wwwwwwwwwww..', '.wwwwwwwwwwv..', '..vwwwwwwwv.rr', '..bbbbybbbbrrr', '..bbbyyybbbrr.', '..bbbbybbbbrrr', '..bbbbbbbbb.rr'], 6, 1],
+  postie: [['..hhhhhhh..', '.hbbbybbbs.', 'hbbyyyyybbs', '.bbbyyybbs.', '.bbybbbybs.', '.rrrrrrrqq.', '.kkkkkkkkk.'], 5, 1],
 };
-const hatArt = (d, id, x, y, flip, front) => { let [rows, c, pal, low = 0] = HATS[id]; if (front) { x += flip ? 2 : -2; if (FRONT[id]) { [rows, c, low] = FRONT[id]; if (flip) c += 2; } } const w = rows[0].length; inked(d, flip ? x - (w - 1 - c) : x - c, y - rows.length + low, rows, pal, flip); };
+const MID = { santa: 6, tophat: 6, straw: 7, party: 6, crown: 5, bee: 3, glitter: 5, shell: 5, peacock: 3, berry: 3, hen: 4, flamingo: 5, tree: 4, fox: 5 };
+const hatArt = (d, id, x, y, flip, front) => { let [rows, c, pal, low = 0] = HATS[id]; if (front) { c = MID[id] ?? c; if (FRONT[id]) [rows, c, low] = FRONT[id]; } const w = rows[0].length; inked(d, flip ? x - (w - 1 - c) : x - c, y - rows.length + low, rows, pal, flip); };
 /* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
 const LENT = {}, tailor = {
   bite: ['eat', 'bread'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
