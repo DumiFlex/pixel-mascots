@@ -25,6 +25,9 @@
 - They take less of your processor, above all while they stand about: a picture that was drawn once is shown again instead of drawn anew. They look and move as before.
 - Accessories and costumes that looked flat or unfinished are drawn anew. The first are Nook's love lock, firework stand, horseshoe and swallows, Brick's medal and blazer, the scarves of Brick, Nimbo and Rollo, Nimbo's candy floss and propeller hat, Moby's swimming ring and balloons, Gus's cap and bell, Bruno's cow bell and cape of leaves, and Salty's bow.
 - Hats fit their wearers. Gus's sit round his narrow head instead of on top of it, Brick and Nimbo have wide ones that go all the way across, Moby's and Bruno's are pulled down onto the forehead, and Nook's woolly hat and crown are as wide as his roof.
+- Hats of Moby, Bruno, Brick and Nimbo drawn again, big enough for their heads and bent along them, from the side and from the front. Gus's caps have a front of their own, and his eyes stay free under every hat.
+- Salty holds the blade of the hooded knight by its handle, and the carrot of his snowman points where he looks. The overgrown stone, the disco ball, the strawberry goose and the bee are tidier.
+- Five new things for Salty's neck: a neckerchief, a jester collar, a golden bell, a flower garland and a potion on a cord.
 
 ## 1.3.0 — 2026-12-25
 

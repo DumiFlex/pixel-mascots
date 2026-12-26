@@ -14,7 +14,7 @@ export const DRIFTS = {
 /* What has a life of its own while it is worn: a cat that moves its tail, smoke, lights. It doesn't wait for the mascot to come
    round again. test/kept-wear.test.mjs says when one is missing */
 export const LIVELY = {
-  cobble: ['flowers', 'none', 'moss', 'clay', 'disco', 'quartz', 'cauldron'],
+  cobble: ['flowers', 'none', 'moss', 'clay', 'disco', 'quartz', 'cauldron', 'potion'],
   bruno: ['goldbow', 'butterfly'],
   gus: ['glitter', 'peacock', 'hen', 'tree'],
   moby: ['scarf', 'monocle', 'firework', 'cupid', 'meadow', 'balloons'],
