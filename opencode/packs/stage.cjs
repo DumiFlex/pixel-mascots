@@ -1320,14 +1320,14 @@ flip&&(this.player.redraw=!0),this.flip=flip,this.player.step(t,{flip}),!s)retur
 `translate(${crisp(this.x-p.feet.x*k)}px,${crisp(s.y-p.feet.y*k-this.lift)}px)${flip?` translateX(${2*p.feet.x*k}px) scaleX(-1)`:""}`,c.clipPath=cutAt({left:this.x-(flip?p.W-p.feet.
 x:p.feet.x)*k,wide:p.W*k,side:this.side,edge:this.side>0?s.x1:s.x0,flip,low:deep&&(p.H-p.feet.y)*k+deep});let b=this.bubble;if(b){let w=this.world.layer.clientWidth,x=clamp(this.x-
 b.offsetWidth/2,6,Math.max(6,w-b.offsetWidth-6)),y=Math.max(6,s.y-this.lift-(p.body.h+5)*k-b.offsetHeight);b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}}};var showOf=p=>{if(p.busy!=="secret"&&p.busy!=="group")return null;let s=p.scene?.open?p.scene:p.part?.open?p.part:null;return s&&!s.crowd?.has(p)?s:null},shows=pets=>[...new Set(pets.
-map(showOf).filter(Boolean))],wanted=pets=>{let on=pets.some(showOf);return pets.map(p=>{let s=showOf(p);return p.held||s&&(s.thief===p||s.star===p)?3:s||!on?2:1})},owners=new WeakMap,
-carried=(e,p)=>{owners.get(e)!==p&&(owners.set(e,p),p.root.after(e));let z=p.tier??2;e.style.zIndex!=z&&(e.style.zIndex=z)},touch=(p,q)=>!p.gone&&!q.gone&&Math.abs(p.x-q.x)<(p.half+
-q.half)*1.2&&Math.abs(p.y-q.y)<Math.max(p.high,q.high);function order(pets){let want=wanted(pets),main2=p=>p.held||showOf(p),ahead=(a,i,b,j)=>a>b||a===b&&i>j;pets.forEach((p,i)=>{let was=p.
-tier??2,to=want[i];was===to||pets.some((q,j)=>{let at4=q.tier??2;return q!==p&&!main2(p)&&!main2(q)&&ahead(was,i,at4,j)!==ahead(to,i,at4,j)&&touch(p,q)})||(p.tier=to,p.root.classList.
-toggle("pxm-behind",to===1),p.root.classList.toggle("pxm-top",to===3))})}var wide=p=>Math.max(p.half,(p.pack.body.reach||0)*p.cell),middle=(s,pets)=>{let l=pets.filter(p=>showOf(p)===
-s&&!p.gone&&!p.side&&p!==s.apart&&p.key===s.pet.key),u=s.world.unit,a=1/0,b=-1/0;for(let p of l){let r=p===s.pet&&p.busy==="secret"?Math.max(p.half,p.pack.W/2*p.cell*.8):wide(p)+2*
-u;a=Math.min(a,p.x-r),b=Math.max(b,p.x+r)}return[a,b]},outside=(p,[a,b],[x0,x1])=>p.x+p.half<=a||p.x-p.half>=b?void 0:[a-p.half-4,b+p.half+4].filter(x=>x>=x0&&x<=x1).sort((x,y)=>Math.
-abs(x-p.x)-Math.abs(y-p.x))[0];function trim({w,h,px}){let x0=w,x1=0,y0=h,y1=0;px.forEach((c,i)=>{if(!c)return;let x=i%w,y=Math.floor(i/w);x0=Math.min(x0,x),x1=Math.max(x1,x),y0=Math.min(y0,y),y1=Math.max(y1,y)});
+map(showOf).filter(Boolean))],wanted=pets=>{let on=pets.some(showOf);return pets.map(p=>{let s=showOf(p);return s&&p.under&&!p.held?1:p.held||s&&(s.thief===p||s.star===p)?3:s||!on?
+2:1})},owners=new WeakMap,carried=(e,p)=>{owners.get(e)!==p&&(owners.set(e,p),p.root.after(e));let z=p.tier??2;e.style.zIndex!=z&&(e.style.zIndex=z)},touch=(p,q)=>!p.gone&&!q.gone&&
+Math.abs(p.x-q.x)<(p.half+q.half)*1.2&&Math.abs(p.y-q.y)<Math.max(p.high,q.high);function order(pets){let want=wanted(pets),main2=p=>p.held||showOf(p),ahead=(a,i,b,j)=>a>b||a===b&&
+i>j;pets.forEach((p,i)=>{let was=p.tier??2,to=want[i];was===to||pets.some((q,j)=>{let at4=q.tier??2;return q!==p&&!main2(p)&&!main2(q)&&ahead(was,i,at4,j)!==ahead(to,i,at4,j)&&touch(
+p,q)})||(p.tier=to,p.root.classList.toggle("pxm-behind",to===1),p.root.classList.toggle("pxm-top",to===3))})}var wide=p=>Math.max(p.half,(p.pack.body.reach||0)*p.cell),middle=(s,pets)=>{
+let l=pets.filter(p=>showOf(p)===s&&!p.gone&&!p.side&&p!==s.apart&&p.key===s.pet.key),u=s.world.unit,a=1/0,b=-1/0;for(let p of l){let r=p===s.pet&&p.busy==="secret"?Math.max(p.half,
+p.pack.W/2*p.cell*.8):wide(p)+2*u;a=Math.min(a,p.x-r),b=Math.max(b,p.x+r)}return[a,b]},outside=(p,[a,b],[x0,x1])=>p.x+p.half<=a||p.x-p.half>=b?void 0:[a-p.half-4,b+p.half+4].filter(
+x=>x>=x0&&x<=x1).sort((x,y)=>Math.abs(x-p.x)-Math.abs(y-p.x))[0];function trim({w,h,px}){let x0=w,x1=0,y0=h,y1=0;px.forEach((c,i)=>{if(!c)return;let x=i%w,y=Math.floor(i/w);x0=Math.min(x0,x),x1=Math.max(x1,x),y0=Math.min(y0,y),y1=Math.max(y1,y)});
 let n=x1-x0+1,m=y1-y0+1;return{w:n,h:m,px:Array.from({length:n*m},(_,i)=>px[(y0+Math.floor(i/n))*w+x0+i%n])}}var lies=(pack,id3)=>!!pack.hands&&!pack.hands.up&&["umbrella","pinwhee\
 l","marsh"].includes(id3);function borrow(pack,owner,id3,dress){let{hands}=pack;if(!hands)return"";if(pack===owner)return id3;let look2=dress&&owner.thing.length>1?Object.values(dress).
 join(",")+" ":"",name2=owner.id+" "+look2+id3;return hands.items[name2]||lend2(pack,name2,owner.thing(id3,dress)),name2}function lend2({hands},name2,picture6){let pic2=picture6&&trim(
@@ -1524,233 +1524,235 @@ Math.min(near3,x<1||x>44?9:-1)),near3>0?null:near3>-1.2||y===24?"#173a24":(x*7+y
 bbbak",".kabbkkkkbbbbak",".kaaaaaaaaaaaak","..kkkkkkkkkkkk.","......kok......","......kok......",".....kookk.....",".....kokok.....","....kok.kok....","....kok.kok....","...kok...k\
 ok...","...kok...kok...","..kok.....kok..","..kok.....kok..",".kok.......kok.",".kkk.......kkk."),GOAL=pic(26,48,(x,y)=>y<3||x<3?y===0||x===0||y===2&&x>2||x===2&&y>2?"#8e93b5":"#ff\
 ffff":x>24-(47-y)*.12?x<26-(47-y)*.12?"#c9cde4":null:(x+y)%5===0||(x-y+60)%5===0?"#c9cde488":null),put=async(s,l,up=!0)=>{if(await s.carry(380,t=>{let k=up?1-ease(t):ease(t);for(let p of l)
-p.at(p.x,p.y,k*p.h)}),!up)for(let p of l)p.away(0)},stand=(s,picture6,x,cls)=>{let p=s.prop(picture6,x,s.ground.y,cls);return Object.assign(p,{x,y:s.ground.y}),p.at(x,p.y,p.h),p},WHOLE=[
-"water","mug","soup","noodles","jar","drop","battery","cable"],held=(s,picture6,first,lift=.38)=>{let p=s.prop(picture6,-999,-999),it={by:first,away:()=>(it.by=null,p.away(0)),el:p.
-el,at:p.at,h:p.h,tilt:0};return s.tick(()=>{let q=it.by;if(!q)return!1;carried(p.el,q);let{x0,x1}=s.ground,w=picture6.w*s.u,a=q.x+(it.dx?it.dx(q):q.dir*q.reach*.75)-w/2,b=q.y-(it.dy?
-it.dy(q):q.pack.body.h*q.cell*lift+p.h/2);return p.el.style.visibility=q.gone?"hidden":"",p.el.style.transformOrigin="50% 100%",p.el.style.transform=`translate(${crisp(a)}px,${crisp(
-b)}px) rotate(${it.tilt}rad) scaleX(${it.flip?-1:1})`,p.el.style.clipPath=`inset(-40px ${Math.max(0,a+w-x1)}px -40px ${Math.max(0,x0-a)}px)`,!0}),it},toss=(s,it,from,to,ms=520,high=60)=>(it.
-by=null,s.carry(ms,t=>{it.at(lerp(from[0],to[0],t),lerp(from[1],to[1],t)-high*s.u*hill(t))})),splash=(s,x,y,n=14,far=40)=>s.burst(x,y,["#6cc4ec","#c8ecff","#4a8fe0"],n,far*s.u,2*s.
-u),steam=(s,x,y)=>s.bit(x,y,{color:one(["#ffffffcc","#dfe6f0cc"]),size:rnd2(3,6)*s.u,ms:rnd2(900,1500),to:[[rnd2(-6,6)*s.u,-18*s.u,.8],[rnd2(-12,12)*s.u,-38*s.u,0]]}),NOTES2=["#ffd\
-45e","#6cc4ec","#ff7f8f","#8fe07a","#c39bff"],note2=(s,p)=>s.bit(p.x+rnd2(-.6,.6)*p.half,p.y-p.high-4*s.u,{text:one(["♪","♫"]),color:one(NOTES2),size:12+4*s.u,ms:1300,to:[[rnd2(
--8,8)*s.u,-14*s.u,1],[rnd2(-18,18)*s.u,-34*s.u,0]]}),headOf=p=>pieces(p.wears).find(x=>p.pack.slots?.head?.includes(x))||(p.pack.bald?p.pack.wear[0].id:null),hatsOf=p=>(p.pack.slots?.
-head||[]).filter(x=>!x.includes(":")&&x!==p.pack.bald&&x!==p.pack.wear[0].id),single=p=>!p.pack.slots?.full?.includes(p.wears)||p.wears===p.pack.wear[0].id,without=(p,wears)=>{let hat=headOf(
-{pack:p.pack,wears}),off2=putOn(p.pack,wears,p.pack.bald||hat),hand2=p.pack.brings?.[hat];return hand2&&!pieces(wears).some(x=>p.pack.slots.hand?.includes(x))?putOn(p.pack,off2,hand2):
-off2},biggest=(W2,on)=>{let best=[],seen=new Set;return on.forEach((x,i)=>{if(!x||seen.has(i))return;let l=[i];seen.add(i);for(let k of l)for(let d of[-W2-1,-W2,1-W2,-1,1,W2-1,W2,W2+
-1])on[k+d]&&!seen.has(k+d)&&(seen.add(k+d),l.push(k+d));l.length>best.length&&(best=l)}),best},hatPic=(p,on,off2)=>{let P=p.pack,id3=P.states.idle[0],a=P.draw(id3,0,{...P.dress(on,
-p.colour),shadow:!1}),b=P.draw(id3,0,{...P.dress(off2,p.colour),shadow:!1}),hits2=biggest(P.W,a.map((c,i)=>!!c&&c!==b[i])).map(i=>[i%P.W,Math.floor(i/P.W)]);if(!hits2.length)return null;
-let all2=new Set(hits2.map(([x,y])=>y*P.W+x)),xs=hits2.map(q=>q[0]),ys=hits2.map(q=>q[1]),[x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],w=x1-x0+1;
-return{...pic(w,y1-y0+1,(x,y)=>{let i=(y0+y)*P.W+x0+x;return all2.has(i)?a[i]:null}),dx:x0+w/2-P.feet.x,dy:P.feet.y-y1-1}},facing=p=>p.pack.turn==="flip"?p.dir*p.pack.faces:1,crown2=p=>{
-let id3=hatsOf(p)[0],bare=p.pack.bald||p.pack.wear[0].id,h=id3&&hatPic(p,id3,bare);return h?{x:h.dx,y:h.dy}:{x:0,y:p.pack.body.h}},FULL3=1.35,WATER={edge:"#2a63b8",dark:"#4aa8f0",mid:"\
-#8fd6ff",light:"#ffffff"},jet=(s,p)=>{let u=s.u,own2=p.pack.fountain,flow={sp:0,at:null},t0=now(),it={level:0},high=()=>Math.max(0,it.level*(FULL3+.11*Math.sin((now()-t0)/230)+.05*
-Math.sin((now()-t0)/97))),side=()=>(p.mirrored?-1:1)*p.cell,back_=back(p)*.92;return it.middle=()=>p.x+(flow.at?flow.at[0]*side():0),it.foot=()=>p.y-(flow.at?flow.at[1]*p.cell:back_),
-it.top=()=>p.y-(flow.at?flow.at[2]*p.cell:back_+(22*high()+3)*u),it.blow=()=>own2?p.loop(own2,{flow}):p.loop(p.pick("party")),it.away=()=>it.level=0,s.tick(()=>(flow.sp=high(),!0)),
-own2||spray(s,p,it,high,()=>p.y-back_),it},spray=(s,p,it,high,foot)=>{let f=0,draw2=k=>{let on=new Uint8Array(2132),h=Math.round(22*k),top=42-h,q=Math.min(1,h/9),get=(x,y)=>x>=0&&y>=
-0&&x<41&&y<52&&on[y*41+x],set=(x,y)=>{x>=0&&y>=0&&x<41&&y<52&&(on[y*41+x]=1)};for(let j=0;j<=h;j++){let r=1.5+(j<3?.6:0)+.5*Math.sin((j+f*1.6)*.8),wide2=Math.max(2,Math.round(r*2));
-for(let i=0;i<wide2;i++)set(Math.round(20-r)+i,42-j)}let P=[[-7,3.5],[-5,-1.4],[0,-3.4],[5,-1.4],[7,3.5],[3,1.6],[0,2.8],[-3,1.6]].map(([x,y],i)=>[20+x*q,top+y*q+(i===2?Math.sin(f/
-2)*.7:0)]),line3=P.flatMap((_,i)=>{let[a,b,c,d]=[7,0,1,2].map(n=>P[(i+n)%8]);return Array.from({length:10},(_2,n)=>[0,1].map(z=>.5*(2*b[z]+(c[z]-a[z])*(n/10)+(2*a[z]-5*b[z]+4*c[z]-
-d[z])*(n/10)**2+(3*b[z]-a[z]-3*c[z]+d[z])*(n/10)**3)))});for(let y=0;y<52;y++)for(let x=0;x<41;x++){let inside2=!1;line3.forEach(([x1,y1],i)=>{let[x2,y2]=line3[(i+1)%line3.length];
-y1>y!=y2>y&&x<(x2-x1)*(y-y1)/(y2-y1)+x1&&(inside2=!inside2)}),inside2&&set(x,y)}let px=new Array(2132).fill(null),dot=(x,y,c)=>{x>=0&&y>=0&&x<41&&y<52&&(px[Math.round(y)*41+Math.round(
-x)]=c)};for(let y=0;y<52;y++)for(let x=0;x<41;x++)get(x,y)?dot(x,y,!get(x,y+1)||!get(x+1,y)||!get(x+1,y+1)?WATER.dark:!get(x,y-1)||!get(x-1,y-1)?WATER.light:WATER.mid):(get(x-1,y)||
-get(x+1,y)||get(x,y-1)||get(x,y+1))&&dot(x,y,WATER.edge);for(let j=1;j<h-1;j++)(j+f*2)%7<3&&dot(20,42-j,WATER.light);if(h>6)for(let i=0;i<6;i++){let t=(f+i*4)%24/24,x=Math.round(20+
-(i%2?1:-1)*(6+5*t+i*.5)),y=Math.round(top+2+(h+8)*t*t),c=i%3?WATER.mid:WATER.light;if(y<52)for(let[a,b]of[[0,-1],[0,0],[-1,0]])dot(x+a,y+b,c)}return px},col=s.prop({w:41,h:52,px:draw2(
-0)},p.x,p.y,"",{of:p,behind:!0});s.every(1e3/16,()=>f++),s.tick(()=>{let k=high();return col.el.style.visibility=k<.05?"hidden":"",k>=.05&&paint(col.el,41,52,draw2(k)),col.at(it.middle(),
-foot()+9*s.u),!0})},PLAYS2={fountain:{lead:p=>!!p.pack.pranks?.fountain,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,big=l.find(g=>tough(g.pet)),riders=[...mix2(l.filter(g=>g!==
-big)).slice(0,big?2:3),...big?[big]:[]],[a,b]=p.range(),room2=Math.min(110*u,(b-a)/2);await s.walk(clamp(p.x,a+room2,b-room2),"run"),await s.gather(l);let water=jet(s,p),{top,foot}=water;
-for(let g of riders){if(!g.here)continue;let q=g.pet,cheer=state=>{for(let o of l)o!==g&&o.do(x=>(face3(x,p.x),x.loop(x.pick(state))))};cheer("quiet"),water.blow();let up=!1,off2=!1,
-ride=g.do(async x=>{await hop(x,water.middle(),()=>top()+4*u,46*u),up=!0,tough(x)&&splash(s,p.x,foot(),10),x.loop(x.pick("scared"),{shadow:!1}),await x.every(()=>(x.x=water.middle()+
-Math.sin(now()/260)*3*u*water.level,x.y=top()+4*u,off2)),await x.fall(one([-1,1])*rnd2(170,260),-240),tough(x)||await x.walk(x.room()),face3(x,p.x),await x.act(tough(x)?"failed":"t\
-ap",{rate:1.3}),tough(x)&&await x.walk(x.room()),x.loop(x.pick("quiet"))},2e4);await until2(p,()=>up||!g.here,2500),g.here&&(tough(q)?(await s.carry(900,t=>water.level=.14*Math.abs(
-Math.sin(t*9))),p.loop(p.pick("scared")),s.every(110,()=>water.level&&steam(s,p.x+rnd2(-1,1)*q.half,top())),await s.carry(1500,t=>water.level=.1+.05*Math.sin(t*40)),s.burst(p.x,foot(),
-["#ffffff","#c8ecff","#6cc4ec"],26,90*u,3*u),off2=!0,water.level=0,p.loop(p.pick("tickle"))):(await s.carry(900,t=>water.level=ease(t)),q.loop(q.pick("party"),{shadow:!1}),cheer("p\
-arty"),await s.wait(1900),off2=!0,await s.carry(420,t=>water.level=1-ease(t))),await s._(ride))}water.away();for(let g of l)g.do(x=>x.act("tickle",{rate:1.2}));await s._(p.act("don\
-e"));for(let x of everyone(s,l))s.world.count(x,"fountain")}},bath:{lead:p=>!!p.pack.pranks?.bath,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),{x0,x1,y}=s.
-ground,gap=.72,in_=[p],wide2=p.half*2,queue=l.map(g=>g.pet).sort((a,b)=>(a.pack.hot?1:0)-(b.pack.hot?1:0)||size(b)-size(a));for(let q of queue)(wide2+q.half*2*gap<x1-x0-30*u||q.pack.
-hot)&&(in_.push(q),wide2+=q.half*2*gap);wide2=Math.min(wide2,x1-x0-16*u);let mid=clamp(p.x,x0+wide2/2+8*u,x1-wide2/2-8*u),seats=new Map,at4=mid-wide2/2,row3=[...in_].sort((a,b)=>a.
-x-b.x),k=wide2/row3.reduce((n,q)=>n+q.half*2,0);for(let q of row3)seats.set(q,at4+q.half*k),at4+=q.half*2*k;let edge2=q=>q.x<mid?mid-wide2/2-q.half*1.1:mid+wide2/2+q.half*1.1;await s.
-all(row3.map(q=>tell(q,x=>come(x,s,clamp(edge2(x),...x.range())).then(()=>face3(x,mid)))));let box=stand(s,tub2(Math.round(wide2/u)+8),mid,"pxm-front");await put(s,[box]);let hot=0,
-brim=y-TUB*u;s.every(260,()=>steam(s,mid+rnd2(-.45,.45)*wide2,brim)),s.every(70,()=>{hot&&s.bit(mid+rnd2(-.47,.47)*wide2,brim+u,{color:one(["#ffb35c","#ff7a33","#ffffff"]),size:rnd2(
-2,4)*u,ms:420,to:[[rnd2(-3,3)*u,-rnd2(6,16)*u,0]]})});let enter=async x=>{let to=seats.get(x);await x.jump(s.ground,to,{high:44*u}),splash(s,x.x,brim,12,26),face3(x,mid),x.loop(x.pick(
-has3(x,"bathing")?"bathing":"quiet"))},warm=in_.filter(q=>q.pack.hot);for(let q of in_.filter(x=>!x.pack.hot))await tell(q,enter),await s.wait(350);await s.wait(warm.length?1200:3e3);
-for(let q of warm){await tell(q,enter),await s.wait(900),hot=1,box.el.animate([0,1,-1,1,0].map(n=>({marginLeft:n*u+"px"})),{duration:160,iterations:16});for(let x of in_)x!==q&&!has3(
-x,"unmoved")&&(x===p?p.loop(p.pick("scared")):tell(x,z=>z.loop(z.pick("scared"))));await s.wait(1300);let jump=x=>async z=>{splash(s,z.x,brim,10,34);let d=z.x<mid?-1:1,to=z.room(clamp(
-mid+d*(wide2/2+rnd2(.9,1.6)*z.half),...z.range()));await z.jump(s.ground,to,{high:90*u}),await z.act("scared",{rate:1.3}),face3(z,mid),z.loop(z.idle())};await s.all(in_.filter(x=>x!==
-q&&!has3(x,"unmoved")).map(x=>tell(x,jump(x)))),await tell(q,x=>x.act("done")),hot=0}await s.wait(warm.length?700:1500),await put(s,[box],!1);for(let x of in_)s.world.count(x,"bath");
-await s.all(in_.map(x=>tell(x,z=>z.act("tap"),6e3)))}},ride:{lead:p=>!!p.pack.pranks?.ride,with:p=>!tough(p),mood:3,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let[
-a,b]=p.range(),far=p.x-a>b-p.x?a:b,near3=far===a?b:a;await s.walk(Math.abs(far-p.x)<200*s.u?near3:p.x,"run"),await s._(g.do(x=>come(x,s,clamp(p.x-Math.sign(far-p.x)*(p.half+x.half),
-...x.range())))),p.dir=Math.sign(far-p.x)||1,p.loop(p.idle());let up=!1,off2=!1,sudden=Math.random()<.5,ride=g.do(async x=>{await hop(x,p.x,p.y-back(p),34*s.u),x.dir=p.dir,x.loop(x.
-pick("party")),up=!0,await x.every(()=>(x.x=p.x,x.y=p.y-back(p)+Math.abs(Math.sin(now()/150))*1.5*s.u,off2)),await x.fall(p.dir*(sudden?-420:-190),sudden?-420:-200),face3(x,p.x),await x.
-act(sudden?"failed":"meet",{rate:1.2}),await x.walk(x.room())},3e4);if(await until2(p,()=>up||!g.here,2500),!g.here)return;await s.wait(500);let m={...p.pack.moves.walk,rate:1.8};await s.
-_(p.stride(p.x+(far-p.x)*.55,m)),sudden?(off2=!0,await s._(p.stride(far,p.pack.moves.run||m)),await s._(p.act("thinking"))):(await s._(p.stride(far,m)),off2=!0),await s._(ride),face3(
-p,q.x),await s._(p.act("tap")),s.world.count(p,"rides"),s.world.count(q,"rides")}},hat:{lead:p=>!!p.pack.pranks?.hat,with:p=>!!hatsOf(p).length,mood:-2,play:async(s,q)=>{let p=s.pet,
-u=s.u,[g]=s.invite(!0,q);if(!g)return;let on=q.wears;(!single(q)||!headOf(q))&&(on=one(hatsOf(q)));let bare=without(q,on),hat=hatPic(q,on,bare);if(!hat)return;let[a,b]=p.range(),side=q.
-x-a>b-q.x?1:-1,gone=!1,fled=!1,there=!1,again=!1,owner=g.do(async x=>{x.key!==p.key&&await x.jump(p.ground,x.x),x.dir=-side,on!==x.wears&&x.costume(on),await x.act("done"),x.loop(x.
-idle()),await until2(x,()=>gone,15e3),x.costume(bare),await x.act("scared",{rate:1.4}),x.loop(x.pick("thinking")),await until2(x,()=>fled,5e3),face3(x,p.x);let m={...runs(x),rate:(runs(
-x).rate||1)*1.1};x.loop(m.id,{rate:m.rate}),await x.each(n=>{let d=p.x-x.x,gap=(x.half+p.half)*.95;if(x.dir=Math.sign(d)||1,Math.abs(d)<=gap+1)return there;x.x=clamp(x.x+x.dir*Math.
-min(Math.abs(d)-gap,m.speed*x.cell*Math.min(n,4)),...x.range())}),x.loop(x.idle()),await until2(x,()=>again,9e3),x.costume(on===x.wears?void 0:on),await x.act("tap")},4e4),spot2=clamp(
-q.x+side*(q.half+p.half)*.95,a,b);await s.walk(clamp(spot2+side*60*u,a,b)),await s.wait(700),await s._(p.stride(spot2,p.pack.moves.sneak||p.pack.moves.walk)),face3(p,q.x);let grab=p.
-pick(has3(p,"snatch")?"snatch":"take"),got=s.play(grab,{item:null});if(await s.wait(p.pack.total(grab)/p.pack.fps(grab)*1e3*(p.pack.grabs??.45)),!g.here)return;q.costume(bare),gone=
-!0;let it=held(s,hat,p,.6);it.flip=facing(q)<0,await s._(got);let end=side>0?a:b;await s.jump(s.ground,clamp(q.x-side*(q.half+p.half)*1.3,a,b),{high:q.high+12*u}),fled=!0,await s._(
-p.stride(end,p.pack.moves.run||p.pack.moves.walk)),there=!0,p.dir=side;let seat=crown2(p);if(it.dx=z=>facing(z)*seat.x*z.cell,it.dy=z=>seat.y*z.cell+it.h,p.loop(p.pick("quiet")),s.
-burst(p.x,p.y-p.high,["#ffd45e","#ffffff"],10,30*u,2*u),await until2(p,()=>Math.abs(q.x-p.x)<(q.half+p.half)*1.1||!g.here,9e3),!g.here)return;await s.wait(900),p.loop(p.pick("scare\
-d"));let own2=[q.x+facing(q)*hat.dx*q.cell,q.y-hat.dy*q.cell];it.flip=!1,it.el.style.clipPath="",await toss(s,it,[p.x+facing(p)*seat.x*p.cell,p.y-seat.y*p.cell],own2,520,30),again=
-!0,it.el.remove(),await s._(p.act(has3(p,"snubbed")?"snubbed":"failed")),await s._(owner),s.world.count(p,"hats")}},tongue:{lead:p=>!!p.pack.pranks?.tongue&&!!p.pack.tongue,mood:-1,
-play:async(s,q)=>{let p=s.pet,u=s.u,T=p.pack.tongue,[g]=s.invite(!0,q);if(!g)return;let[a,b]=p.range(),side=q.x-a>b-q.x?-1:1,food=one(q.pack.foods),picture6=q.pack.thing(food.id),own2=!!q.
-pack.hands?.items[food.id]&&!!q.pack.states.take;q.key!==p.key&&await s._(g.do(x=>x.jump(p.ground,x.x)));let x0=own2?q.x+side*q.apart(food.id):clamp(q.x+side*(q.half+(picture6.w/2+
-4)*u),a,b),y0=s.ground.y,free2=p.room(clamp(x0+side*rnd2(120,190)*u,a,b)),from=(free2-x0)*side>80*u?free2:clamp(x0+side*150*u,a,b);g.do(x=>{x.dir=side,x.loop(x.idle())}),await s.walk(
-from,"run"),p.dir=-side;let it=s.prop(picture6,x0,y0,"pxm-front");await it.up(380);let enjoys=g.do(async x=>{if(!own2){await x.act("tap",{rate:1.3}),x.loop(x.pick("quiet"));return}
-it.el.style.visibility="hidden",await x.act("take",{item:food.id,dir:side}),x.item=food.id,x.loop(x.pack.moves.carry.id,{item:food.id,rate:.5}),s.says(x,"Yum!",1300);let y=x.y;for(let i=0;i<
-2;i++)await x.over(300,t=>x.y=y-9*u*hill(t));x.y=y,await x.wait(700)});p.loop(p.pick("quiet")),await s._(enjoys),p.loop(T.open),await s.wait(420);let mouth2=()=>[p.x+p.dir*T.at[0]*
-p.cell,p.y-T.at[1]*p.cell],goal=own2?holds(q):[x0,y0-picture6.h/2*u],out=0,full=!1;s.line(T.colour,3*u,()=>{if(out<0)return null;let[mx,my]=mouth2();return[mx,my,lerp(mx,goal[0],out),
-lerp(my,goal[1],out)]},p),await s.carry(170,t=>out=t),full=!0,it.el.style.visibility="",q.item=null,own2&&g.do(x=>x.loop(x.pick("scared"))),await s.carry(300,t=>{out=1-t;let[mx,my]=mouth2();
-it.at(lerp(mx,goal[0],out),lerp(my,goal[1],out)+picture6.h/2*u)}),out=-1,it.away(0);let wonders=g.do(async x=>{own2||await x.act("scared",{rate:1.4}),s.says(x,"…?",1300);for(let d of[
--side,side,-side])x.dir=d,x.loop(x.pick("thinking")),await x.wait(700);x.dir=side,x.loop(x.idle()),await x.wait(900)},12e3);await s._(p.act("tap",{rate:1.2})),full&&has3(p,"hide")?
-await s._(p.act("hide")):await s._(p.act("tickle")),await s._(wonders),await s._(g.do(x=>x.act("failed",{rate:1.2}))),s.world.count(p,"tongue")}},revenge:{lead:p=>!p.world||p!==p.world.
-together.culprit(),with:p=>!p.world||p===p.world.together.culprit(),several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,T=s.world.together,bad3=l.find(g=>g.pet===T.culprit());if(!bad3)
-return;let q=bad3.pet,rest=l.filter(g=>g!==bad3),[a,b]=p.range(),side=p.x<q.x?-1:1,x0=clamp(q.x,a+70*u,Math.max(a+70*u,b-70*u)),hand2=dir=>Math.sign(holds({pack:p.pack,dir,x:0,y:0,
-cell:1})[0]),near3=p.pack.turn==="dir"&&hand2(1)===hand2(-1)?-hand2(1):p.nearer<0?-1:1,sits=row([q,...rest.map(g=>g.pet)],x0,-near3,near3<0?b-x0:x0-a),wet=!1,lies2=!1,done=!1,victim=bad3.
-do(async x=>{if(await come(x,s,x0,"walk"),lies2=!0,x.dir=-side,x.loop(x.pick("asleep")),await until2(x,()=>wet,4e4),await x.fall(0,-620),x.pack.loves?.includes("rain")&&!x.pack.pranks?.
-chase){await x.act("done"),await x.act("party",{rate:1.1}),face3(x,p.x),await x.act("thanks"),done=!0;return}if(tough(x)){s.sound("fire",{x:x.x});for(let i=0;i<26;i++)s.wait(i*60).
-then(()=>steam(s,x.x+rnd2(-1,1)*x.half,x.y-rnd2(.3,1)*x.high));done=!0,x.loop(x.pick("scared")),await x.wait(1600),face3(x,p.x),await x.act("failed");return}for(let i=0,d2=-side;i<
-2;i++,d2=-d2){let[c,e]=x.range();await x.stride(d2>0?Math.min(e,x.x+190*u):Math.max(c,x.x-190*u),runs(x))}await x.walk(x.room()),face3(x,p.x),await x.act("snubbed"in x.pack.states?
-"snubbed":"failed"),done=!0},6e4);rest.forEach(g=>g.do(async x=>{await come(x,s,clamp(sits.get(x),...x.range()),"run"),face3(x,x0),x.loop(x.idle())})),await s.walk(near3<0?a:b,"run"),
-await s.duck(),await s.wait(600);let own2=pail(p),it=own2?null:held(s,PAIL,p,.5),tip2=(a2,full)=>p.loop(p.pack.moves.carry.id,{item:p.item=pail(p,a2,full),rate:.01});p.item=own2||null,
-await s._(until2(p,()=>lies2||!bad3.here,8e3)),await s.rise();let at4=clamp(x0+(p.x<x0?-1:1)*(own2?wide(q)+Math.abs(holds(p)[0]-p.x)+10*u:q.half+p.half+8*u),a,b),d=Math.sign(x0-at4)||
-1,close=clamp(at4-d*40*u,a,b);if(await(own2?s._(p.stride(close,p.pack.moves.carry)):s.walk(close)),await s._(p.stride(at4,own2?{...p.pack.moves.carry,rate:.5}:p.pack.moves.sneak||{
-...p.pack.moves.walk,rate:.6})),p.dir=d,own2?tip2(0,!0):p.loop(p.idle()),await s.wait(900),own2){s.sound("creak",{x:p.x,loud:.5});for(let a2 of[-.3,-.6,-.8])tip2(a2,!0),await s.wait(
-110);await s.wait(260),s.sound("whoosh",{x:p.x});for(let a2 of[-.2,.5])tip2(a2,!0),await s.wait(50);tip2(1.2,!0)}else it.dy=z=>z.high*.9+it.h*.4,await s.carry(260,t=>{it.tilt=d*1.9*
-ease(t)});let[hx,hy]=own2?holds(p):[p.x+d*p.reach*.9,p.y-p.high],[bx,by]=own2?[hx+d*7*p.cell,hy+6*p.cell]:[hx,hy],over5=own2?Math.min(-10*u,s.ground.y-q.high-14*u-by):0;for(let i=0;i<
-60;i++)s.bit(bx+rnd2(-3,3)*u,by,{color:one(["#6cc4ec","#c8ecff","#4a8fe0"]),size:rnd2(2,4)*u,delay:i*5,ms:460,to:[...own2?[[(q.x-bx)*rnd2(.45,.6),over5+rnd2(-4,9)*u,1]]:[],[q.x-bx+
-rnd2(-16,16)*u,s.ground.y-by-rnd2(0,24)*u,.8]]});own2&&s.wait(130).then(()=>tip2(1.9,!1)),await s.wait(330),wet=!0,s.sound("splash",{x:q.x,loud:1}),splash(s,q.x,s.ground.y-q.high*.5,
-44,60),s.every(140,()=>{!done&&!q.gone&&s.bit(q.x+rnd2(-1,1)*q.half,q.y-rnd2(.2,.9)*q.high,{color:"#8fd4f5",size:2*u,ms:480,to:[[0,26*u,0]]})});for(let g of rest)g.do(x=>x.act("tic\
-kle").then(()=>x.loop(x.pick("party"))));await s.wait(500);let left2=null;if(own2){for(let a2 of[1.2,.5,0])tip2(a2,!1),await s.wait(70);let empty2=p.item;p.item=null,await s.play(p.
-pick("give"),{item:empty2,dir:d,had:!0,steady:!0}),left2=s.prop(PAIL,p.x+d*p.lays,s.ground.y)}else await s.carry(240,t=>it.tilt=d*1.9*(1-ease(t))),it.dy=null;p.loop(p.pick("party")),
-await s.wait(own2?1500:2600),own2?await left2.down(260):it.away(),s.burst(p.x+d*(own2?p.lays:p.reach*.75),own2?s.ground.y-6*u:p.y-p.high*.4,["#ffffff","#cfc8d4"],8,24*u,3*u),await s.
-_(victim),T.even(q);for(let x of[p,...rest.map(g=>g.pet)])s.world.count(x,"revenge")}},hide:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,{x0,x1}=s.ground,[a,
-b]=p.range(),left2=p.x-a<b-p.x,d=left2?1:-1,need=Math.max(...l.map(g=>g.pet.half*2))+26*u,n=Math.min(l.length,Math.max(1,Math.floor((x1-x0-p.half*4)/need))),hiders=mix2(l).slice(0,
-n),step2=(x1-x0-p.half*3)/n,winter=s.world.settings.season&&[11,0,1].includes(new Date().getMonth()),spots2=hiders.map((g,i)=>(left2?x0+p.half*3:x1-p.half*3)+d*step2*(i+.5));await s.
-walk(left2?a:b,"run"),p.dir=-d,p.loop(p.pick("quiet"));let kinds=mix2([BUSH,CRATE,winter?SNOWY:BUSH,BUSH,CRATE]),bare=g=>has3(g.pet,"hide"),props=hiders.map((g,i)=>bare(g)?null:stand(
-s,kinds[i%kinds.length],spots2[i],"pxm-front"));await put(s,props.filter(Boolean));let found=new Set,hidden=new Set;hiders.forEach((g,i)=>g.do(async x=>{if(await x.wait(i*200),await come(
-x,s,spots2[i],"run"),x.dir=-d,bare(g)){for(hidden.add(g),await until2(x,()=>p.dir===d,6e4);!found.has(g);)await Promise.race([x.act("hide",{rate:.6}),until2(x,()=>found.has(g),2e4)]);
-return}x.loop(x.pick("quiet")),await x.over(260,t=>x.sink=.42*t),hidden.add(g),await until2(x,()=>found.has(g),6e4),await x.over(160,t=>x.sink=.42*(1-t)),x.sink=0,await x.fall(0,-520),
-await x.act("tickle",{rate:1.2}),x.loop(x.idle())},7e4));for(let g of l)hiders.includes(g)||g.do(x=>(face3(x,p.x),x.loop(x.pick("quiet"))));for(let i=1;i<=10||i<=30&&hiders.some(g=>g.
-here&&!hidden.has(g));i++)p.say(String(i),null,690),s.world.sounds.effect("tick",{x:p.x,pitch:.8+Math.min(i,10)*.06}),await s.wait(700);p.dir=d,l.length<3&&await s._(p.act("meet",{
-rate:1.3}));let best=null;for(let[i,g]of hiders.entries()){if(!g.here)continue;let beside4=clamp(spots2[i]-d*(g.pet.half+p.half*.7),a,b);if(await s.walk(beside4,n>2&&!i?"run":"walk"),
-p.dir=d,p.loop(p.pick("thinking")),s.sound("giggle",{by:g.pet,loud:.5}),await s.wait(n>2?700:1100),bare(g)){best?.here||(best=g),await s.jump(s.ground,clamp(spots2[i]+d*(g.pet.half+
-p.half),a,b),{high:g.pet.high+14*u});continue}found.add(g),s.sound("tada"),props[i].el.animate([0,2,-2,2,0].map(k=>({marginLeft:k*u+"px"})),{duration:200}),await s._(p.act(has3(p,"\
-shout")?"shout":"meet",{rate:1.5})),s.world.count(p,"found")}if(await put(s,props.filter(Boolean),!1),!best?.here)for(let g of hiders)found.add(g);if(best?.here){for(let k of[-d,d,
--d])p.dir=k,p.loop(p.pick("thinking")),await s.wait(700);for(let g of hiders)found.add(g);await s.wait(900),s.burst(best.pet.x,best.pet.y-best.pet.high,NOTES2,20,70*u,2*u),s.sound(
-"tada",{x:best.pet.x});for(let g of l)g.do(x=>x.act(g===best?"party":"tickle"));s.world.count(best.pet,"hidden"),await s._(p.act("failed",{rate:1.2}))}else{for(let g of l)g.do(x=>x.
-act("party"));await s._(p.act("done"))}}},goal:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),{x0,x1,y}=s.ground,mid=(x0+x1)/
-2,right=p.x<mid,d=right?1:-1,keeper=one(l).pet,line3=(right?x1:x0)-d*(30*u+keeper.half),team=all2.filter(q=>q!==keeper),most=Math.max(...team.map(q=>q.half)),queue=team.reduce((n,q)=>n+
-q.half*1.8,0),free2=x1-x0-60*u-keeper.half*2-most*2.2-26*u,spot2=line3-d*clamp(free2-queue,90*u,240*u),k=Math.min(1,Math.max(.4,(free2-Math.abs(line3-spot2))/queue)),places=new Map,
-at4=spot2-d*(most*2.2+26*u);for(let q of team)places.set(q,at4-d*q.half*.9*k),at4-=d*q.half*1.8*k;let net={...GOAL};right?net.px=GOAL.px.map((_,i)=>GOAL.px[i]):net.px=GOAL.px.map((_,i)=>GOAL.
-px[Math.floor(i/26)*26+25-i%26]);let goal=stand(s,net,(right?x1:x0)-d*15*u,"pxm-back"),ready=tell(keeper,async x=>{await come(x,s,line3),x.dir=-d,x.loop(x.idle())});await put(s,[goal]),
-await s.all(team.map(q=>tell(q,async x=>{await come(x,s,clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())}))),await s._(ready);let kid=s.little({x:s.inside((line3+spot2)/
-2)});kid.rise();let ball=s.prop({w:N3,h:N3,px:BALL},spot2,y,"pxm-front");ball.up(),ball.el.style.transformOrigin="50% 50%";let bird=referee(s),cheat=cheater(team.slice(0,3),s);bird&&
-await bird.come((right?x1:x0)-d*15*u,y-net.h*u);let goals=0,plugged=!1;for(let q of team.slice(0,3)){if(q!==p&&!l.find(g=>g.pet===q)?.here)continue;if(ball.at(spot2,y),q===cheat&&bird){
-let near3=line3-d*(keeper.half+44*u);await tell(q,async x=>{await x.walk(spot2-d*x.half*.8);let a=x.x,to2=near3-d*x.half*.8,need=m2=>Math.abs(to2-a)/u/(m2.speed*x.pack.fps(m2.id)*2.4),
-{sneak,walk}=x.pack.moves,m=sneak&&need(sneak)<3?sneak:walk,over5=!1;s.steps.add(()=>{if(x.x===a&&ball.near===void 0)return!0;let b=clamp(x.x+d*x.half*.8,...right?[spot2,near3]:[near3,
-spot2]);return ball.near=b,ball.at(b,y,0,(b-spot2)/(6*u)),!over5&&kid.alive&&Math.abs(b-kid.x)<20*u&&(over5=!0,kid.hop(34)),!ball.stop}),await x.stride(to2,{...m,rate:Math.max(m.rate||
-1,need(m))}),x.loop(x.pick("quiet"))}),ball.stop=!0;let red=await bird.foul(q,tell);if(s.carry(500,t=>ball.at(lerp(near3,spot2,t),y-20*u*hill(t),0,-8*t)),red){tell(q,async x=>{await x.
-walk(clamp(mid-d*9999,...x.range())),x.dir=d,x.loop(sulks(x))}),await s.wait(700);continue}await tell(q,x=>x.walk(clamp(places.get(x),...x.range())))}let plug=!plugged&&keeper.pack.
-plugs&&s.world.odds.rare("plug",s.asked),save=plug||Math.random()<.42,high=rnd2(4,26)*u,into=(right?x1:x0)-d*12*u,hands=line3-d*keeper.half*.6;if(await tell(q,async x=>{await x.walk(
-clamp(spot2-d*(x.half+26*u),...x.range())),x.dir=d,x.loop(x.idle()),await x.wait(400),await x.stride(spot2-d*x.half*.95,x.pack.moves.run||x.pack.moves.walk)}),plug){plugged=!0;let{
-id:id3,x:far,y:up,hits:hits2,out}=keeper.pack.plugs,c=keeper.cell,f=n=>s._(until2(keeper,()=>keeper.player.id!==id3||keeper.player.f>=n,6e3)),mouth2=()=>[keeper.x-d*far*c,y-up*c+(ball.
-h||0)/2];tell(keeper,async x=>{x.dir=-d,await x.play(id3),x.loop(x.idle())}),await s._(until2(keeper,()=>keeper.player.id===id3,3e3)),await f(hits2-10),tell(q,x=>x.act("kick",{rate:1.6})),
-await s.carry(330,t=>{let[a2,b2]=mouth2();ball.at(lerp(spot2,a2,t),lerp(y,b2,t)-14*u*hill(t))}),s.world.sounds.effect("thump",{x:keeper.x,loud:.6}),s.burst(...mouth2(),["#ffffff","\
-#ffd45e"],8,24*u,2*u);let stuck=!0;s.steps.add(()=>stuck&&(ball.at(...mouth2()),!0)),await f(out),stuck=!1,s.world.sounds.effect("boing",{x:keeper.x,loud:.8});let[a,b]=mouth2();await s.
-carry(800,t=>ball.at(lerp(a,spot2,t),lerp(b,y,t*t)-40*u*hill(t),0,-d*12*t)),tell(q,x=>x.act("failed",{rate:1.6})),s.world.count(keeper,"saves"),await s.wait(900),tell(q,async x=>{await x.
-walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())});continue}tell(q,x=>x.act("kick",{rate:1.6})),tell(keeper,async x=>{await x.wait(120),save||Math.random()<.5?await x.
-jump(s.ground,x.x-d*4*u,{high:24*u}):await x.act("scared",{rate:1.6}),x.dir=-d,x.loop(x.idle())});let to=save?hands:into;await s.carry(430,t=>ball.at(lerp(spot2,to,t),y-high*t-16*u*
-hill(t))),save?(s.burst(hands,y-high,["#ffffff","#ffd45e"],8,24*u,2*u),s.sound("groan",{x:mid}),tell(q,x=>x.act("failed",{rate:1.6})),await s.carry(700,t=>ball.at(lerp(hands,spot2+
-d*40*u,t),y-high*(1-t)-50*u*Math.abs(Math.sin(t*7))*(1-t))),s.world.count(keeper,"saves")):(goals++,s.sound("crowd",{x:mid}),s.bit(mid,y-96*u,{text:"GOAL!",color:"#ffd45e",size:30,
-ms:1300,to:[[0,-10,1],[0,-22,0]]}),s.burst(q.x,q.y-q.high,NOTES2,16,60*u,2*u),tell(q,x=>x.act("party",{rate:1.2})),await s.carry(420,t=>ball.at(into,y-high*(1-t)*(1-t))),s.world.count(
-q,"goals")),await s.wait(900),tell(q,async x=>{await x.walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())})}ball.down();let won=goals*2>=Math.min(3,team.length);kid.alive&&
-kid.hop(),await s.all(all2.map(q=>tell(q,x=>x.act(q===keeper!==won?"party":"failed")))),await s.all([put(s,[goal],!1),bird?.leave()])}},copy:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{
-let p=s.pet;await s.gather(l);let mid=(s.ground.x0+s.ground.x1)/2,same2=async(state,o,stay)=>{let rest=l.map((g,i)=>g.do(async x=>{await x.wait(260+i*170),x.dir=p.dir,await x.act(has3(
-x,state)?state:"failed",o),!stay&&(x.dir=p.dir,x.loop(x.idle()))}));await s._(p.act(state,o)),stay||p.loop(p.idle()),await s.all(rest)};p.dir=p.x<mid?1:-1,await same2("hello",{rate:1.3}),
-p.dir=-p.dir,p.loop(p.idle()),await s.wait(500),await same2("kick",{rate:1.2});for(let g of l)g.do(x=>(x.dir=-x.dir,x.loop(x.idle())));p.dir=-p.dir,p.loop(p.pick("thinking")),await s.
-wait(1700),await same2("tickle",{rate:1.2}),await same2(has3(p,"faint")?"faint":"failed",{rate:1.1},!0),has3(p,"revive")&&await s._(p.act("revive",{rate:1.4})),await s._(p.act("don\
-e")),await s.all(l.map(g=>g.do(x=>x.act(has3(x,"revive")?"revive":"tap"))))}},band:{lead:p=>has3(p,"music"),several:!0,whole:!0,mood:2,play:async(s,l,{early=s.world.odds.rare("earl\
-y",s.asked)}={})=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),singer=all2.find(q=>has3(q,"mic"))||all2.find(q=>sings(q.pack.sounds?.plays)),others=mix2(all2).filter(q=>q!==
-singer),tuning=Promise.resolve(s.world.sounds.jam?.(all2));s.risks.push(()=>tuning.then(m=>m?.stop())),await s.gather(l),s.star=singer;let{spots:spots2,dirs}=lineUp(all2,singer,s.ground,
-u),wait=q=>{q.dir=dirs.get(q),q.loop(q.pick(has3(q,"ready")?"ready":"quiet"))},ready=s.all(all2.map(q=>tell(q,async x=>(await come(x,s,clamp(spots2.get(x),...x.range()),"walk"),wait(
-x)))));s.shade(.45);let music=await s._(tuning);await ready,singer&&has3(singer,"mic")?await tell(singer,async x=>(await x.act("mic"),wait(x))):await s.wait(900);let BAR=8*1e3/4,playing=new Map,
-t0=now()+50,at4=q=>q.player.id===playing.get(q),bar=async(n,q)=>{await s.wait(Math.max(0,t0+n*BAR-90-now())),music?.join(q),await s.wait(Math.max(0,t0+n*BAR-now()));let id3=q.pick(
-has3(q,"music")?"music":"party");return playing.set(q,id3),tell(q,x=>x.loop(id3))};music?.again(),s.every(380,()=>{for(let q of playing.keys())at4(q)&&Math.random()<.7&&note2(s,q)}),
-s.every(120,()=>{for(let q of playing.keys())at4(q)?music?.join(q):music?.rest(q)});for(let i=0;i<others.length;i++)await bar(i,others[i]),early&&singer&&has3(singer,"early")&&i===
-Math.min(1,others.length-1)&&tell(singer,async x=>(await x.act("early"),wait(x)));let sung2=Math.ceil((others.length+(early?1:0))/4)*4;early&&sung2<8&&(sung2=8),singer&&await bar(sung2,
-singer),s.every(520,()=>s.burst(one(all2).x+rnd2(-30,30)*u,s.ground.y-rnd2(60,110)*u,NOTES2,10,40*u,2*u)),await s.wait(t0+(sung2+4)*BAR-now()),playing.clear();for(let q of others)tell(
-q,wait);let drop2=singer&&tell(singer,x=>x.act(has3(x,"micdrop")?"micdrop":"done"),7e3);music?.stop(),await s.wait(singer?3e3:400),s.sound("tada"),s.shade(0);for(let q of all2)s.world.
-count(q,"band");await s.all(all2.map(q=>q===singer?drop2:tell(q,x=>x.act("done"),7e3)))}},carol:{lead:()=>!0,several:!0,whole:!0,mood:2,play:async(s,l)=>{let all2=everyone(s,l),tell=teller(
-s,l),u=s.u,singing=new Map;await s.gather(l);let mid=(Math.min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2;s.shade(.45),s.every(110,()=>{let y=s.ground.y;s.bit(rnd2(0,s.w),
-0,{color:one(["#ffffff","#dbe8f4","#f3f6ff"]),size:one([1,2,2,3])*u,ms:rnd2(4200,6800),to:[[rnd2(-20,20)*u,y*.5,.9],[rnd2(-30,30)*u,y,.7]]})});for(let q of all2)tell(q,x=>{Math.abs(
-mid-x.x)>4&&face3(x,mid),x.loop(x.pick("quiet"))});await s.wait(1100);let song=carolFor(all2.map(q=>q.pack.id),heights(all2)),music=Promise.resolve(s.world.sounds.sing?.(all2));s.risks.
-push(()=>music.then(m=>m?.stop())),await s._(music);let t0=now(),line3=-1;for(s.every(230,()=>{for(let[q,on]of singing)on&&Math.random()<.28&&note2(s,q)});now()-t0<song.length*1e3;){
-let t=(now()-t0)/1e3,i=song.words.findLastIndex(w=>w[0]<=t);i>line3&&(line3=i,s.say(song.words[i][1],1e3*((song.words[i+1]?.[0]??song.length)-song.words[i][0])-150));for(let q of all2){
-let on=(song.parts[q.pack.id]||[]).some(([at4,d])=>t>=at4&&t<at4+d);singing.get(q)!==on&&(singing.set(q,on),tell(q,x=>x.loop(x.pick(on?has3(x,"sing")?"sing":"music":"quiet"))))}await s.
-wait(50)}singing.clear(),await s.wait(500),s.shade(0);for(let q of all2)s.burst(q.x,q.y-q.high,NOTES2,14,50*u,2*u),s.world.count(q,"carol");await s.all(all2.map(q=>tell(q,x=>x.act(
-"party",{rate:1.3}),7e3)))}},story:{lead:p=>!!p.pack.pranks?.story&&!!p.pack.anims.campfire,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,{x1,y}=s.ground;await s.walk(Math.
-min(p.x,x1-p.half-56*u),"run"),await s.gather(l,52*u,-22*u),p.dir=1;let watch2=g=>g.do(x2=>(face3(x2,p.x),x2.loop(x2.pick("quiet"))));l.forEach(watch2),s.shade(.62);let dim=s.glow(
-p.x+8*u,y);await s.play("marshmallow",{rate:1.8}),p.loop(p.pick(has3(p,"tale")?"tale":"asleep"));let shape=outline(p.pack,p.pick("party"),8,p.pack.dress(p.wears,p.colour)),left2=(p.
-x-p.view.x0)/u,max=Math.max(1.2,Math.min(3,(y-p.view.y0-10)/(shape.h*u))),lean2=clamp(shape.foot*max-left2,0,24),size2=room(shape,max,lean2+SWAY),wall={...size2,px:cast(shape,size2,
-{size:1})},dark2=s.prop(wall,p.x,y,"pxm-back"),big=1,open2=0,x=p.x,drawn3=0,st=dark2.el.style;s.tick(t=>{if(dark2.at(x,y),t-drawn3<66)return!0;drawn3=t;let k=(big-1)/Math.max(.1,max-
-1);return paint(dark2.el,size2.w,size2.h,cast(shape,size2,{size:big,lean:k*(lean2+SWAY*Math.sin(t/620)),open:open2})),!0}),st.opacity=0,st.transition="opacity .8s",dark2.el.offsetWidth,
-st.opacity=.88;for(let[k,g]of[[.35,null],[.7,one(l)],[1,one(l)]]){let from2=big,to=1+(max-1)*k;g?.do(async x2=>{await x2.act("scared",{rate:1.2}),x2.loop(x2.pick("quiet"))}),await s.
-carry(1500,t=>big=lerp(from2,to,ease(t))),await s.wait(500)}await s.carry(260,t=>open2=lerp(.4,1,t));for(let g of l)g.do(x2=>x2.loop(x2.pick("scared")));await s.wait(1100),s.says({
-x:p.x+lean2/2*u,y:y-33*max*u},"BOO!",1300);let brave=l.find(g=>has3(g.pet,"unmoved"))||l.reduce((m,g)=>size2(g.pet)>size2(m.pet)?g:m),rest=l.filter(g=>g!==brave);brave.do(x2=>(face3(
-x2,p.x),x2.loop(x2.pick(has3(x2,"unmoved")?"unmoved":"scared"))));let pile=rest.map((g,i)=>g.do(async x2=>{await x2.fall(0,-rnd2(420,560));let q=brave.pet,top=q.y-back(q);!i&&!tough(
-x2)?(await hop(x2,q.x,top,40*u,480),x2.loop(x2.pick("scared")),await x2.wait(2600),await x2.fall(-(q.dir||1)*130,-220),await x2.walk(x2.room())):(await x2.jump(s.ground,clamp(q.x+(i%
-2?1:-1)*(q.half+x2.half)*.62,...x2.range()),{high:50*u}),face3(x2,p.x),x2.loop(x2.pick("scared")),await x2.wait(2e3),await x2.walk(x2.room()))},14e3));await s.wait(1600);let from=big,
-there=s.inside(p.x-(p.half+14*u));s.shade(.25),dim(),await s.carry(700,t=>{let k=ease(t);big=lerp(from,.4,k),x=lerp(p.x,there,k),open2=Math.max(0,1-3*t)});let kid=s.little({x:there});
-kid.rise().then(()=>kid.alive&&kid.set("happy")),dark2.away(400),await s._(p.act("tickle")),s.shade(0),await s.all(pile);for(let x2 of everyone(s,l))s.world.count(x2,"story");await s.
-all(l.map(g=>g.do(x2=>x2.act("tickle",{rate:1.3}))))}},photo:{lead:anybody,several:!0,whole:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),[a,b]=p.
-range(),d=p.x-a<b-p.x?-1:1;await s.gather(l,0,d*30*u);let own2=p.x,x=clamp(d<0?Math.min(...all2.map(q=>q.x-q.half))-34*u:Math.max(...all2.map(q=>q.x+q.half))+34*u,s.ground.x0+10*u,
-s.ground.x1-10*u),cam={...CAMERA};d<0&&(cam.px=CAMERA.px.map((_,i)=>CAMERA.px[Math.floor(i/15)*15+14-i%15]));let box=stand(s,cam,x,"pxm-front");await put(s,[box]),await s.walk(clamp(
-x-d*(p.half+8*u),a,b),"run"),p.dir=d,await s._(p.act("take",{rate:1.3,item:p.pack.hands&&lend2(p.pack,"nothing")}));for(let g of l)g.do(z=>(z.dir=d,z.loop(z.pick("party"))));s.every(
-500,()=>s.bit(x,box.y-23*u,{color:"#ff5f6d",size:3*u,ms:240,to:[[0,0,1]]})),await s.walk(own2,"run"),p.dir=d,p.loop(p.pick("party"));let away2=l.length>1&&Math.random()<.6?one(l):null;
-away2?.do(z=>(z.dir=-d,z.loop(z.pick("moment")))),await s.wait(1500);let flash=s.box(0,0,s.w,s.h,"background:#fff;opacity:0;z-index:6;transition:opacity .08s");flash.el.offsetWidth,
-flash.el.style.opacity=.9;let shot=picture4(s,all2);shot.el.style.opacity=0,await s.wait(110),flash.away(500),await s.wait(500);for(let q of all2)tell(q,z=>z.loop(z.idle()));let W2=shot.
-w*shot.k,H3=shot.h*shot.k,cx=clamp((Math.min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2,W2/2+8,s.w-W2/2-8),cy=Math.max(H3/2+W2*.026+16,s.ground.y-Math.max(...all2.map(q=>q.
-high))-H3/2-26*u),at4=(px,py,z,turn)=>{shot.el.style.transform=`translate(${crisp(px-W2/2)}px,${crisp(py-H3/2)}px) rotate(${turn}deg) scale(${z})`};at4(x,box.y-18*u,.08,-14),shot.el.
-style.opacity=1,await s.carry(760,t=>at4(lerp(x,cx,ease(t)),lerp(box.y-18*u,cy,ease(t)),.08+.92*ease(t),-14+11*t)),s.burst(cx,cy,NOTES2,18,W2*.5,2*u),await s.wait(3400);let laugh=s.
-all(all2.map(q=>tell(q,z=>z.act(z===away2?.pet?"failed":"tickle"),7e3)));await s.wait(1500),await s.carry(520,t=>{at4(cx,cy-20*u*ease(t),1-.2*t,-3),shot.el.style.opacity=1-t}),await laugh,
-await put(s,[box],!1);for(let q of all2)s.world.count(q,"photo")}},yawn:{lead:p=>!!p.pack.anims.yawn,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,line3=[...l].sort((a,b)=>Math.abs(
-a.pet.x-p.x)-Math.abs(b.pet.x-p.x)),yawn=x=>x.play(x.pack.anims.yawn?"yawn":x.pick("moment"),{rate:1.1}),dawn=!1;line3.forEach((g,i)=>g.do(async x=>{x.loop(x.idle()),await x.wait(1500+
-i*1300),await yawn(x),x.loop(x.pick("asleep")),await until2(x,()=>dawn,4e4),await x.wait(i*250),await x.act("waking",{rate:1.2})},1)),await s._(yawn(p)),p.loop(p.idle()),await s.wait(
-1500+line3.length*1300+900);let kids=[...s.world.littles].filter(k=>k.pet===p||l.some(g=>g.pet===k.pet)).slice(0,4);for(let i=0;i<4;i++)kids[i]&&s.sound("yawn",{by:kids[i].pet,x:kids[i].
-x,loud:.35,pitch:1.9+i*.12}),await s.wait(325);for(let g of[line3[0],line3.at(-1)])face3(p,g.pet.x),p.loop(p.pick("thinking")),await s.wait(1e3);await s._(yawn(p)),p.loop(p.pick("a\
-sleep")),await s.wait(6e3),dawn=!0,await s._(p.act("waking",{rate:1.2})),await s.wait(line3.length*250+600)}},share:{lead:anybody,mood:4,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(
-!0,q);if(!g)return;let sour=s.world.together.mood(p,q)<-2,d=q.x>p.x?1:-1,foods=p.pack.foods.filter(f=>!WHOLE.includes(f.id)),food=one(foods.length?foods:p.pack.foods),thing=p.pack.
-thing(food.id);g.do(async x=>{x.key!==p.key&&await x.jump(p.ground,x.x),sour?(x.dir=d,await x.act(has3(x,"snubbed")?"snubbed":"failed"),x.dir=d):face3(x,p.x),x.loop(x.idle())}),await s.
-walk(p.nearer<0?p.range()[0]:p.range()[1],"run"),await s.duck(),await s.wait(500);let it=held(s,thing,p,.42);await s.rise();let side=p.x<q.x?-1:1,w=Math.ceil(thing.w/2),off2=(w/2+3)*
-u,mid=clamp(q.x+side*(q.apart("gift")+off2),s.ground.x0,s.ground.x1);await s.walk(clamp(mid+side*(p.apart("gift")+off2),...p.range())),face3(p,q.x),p.loop(p.idle()),await toss(s,it,
-[p.x+p.dir*p.reach*.75,p.y-p.high*.3],[mid,s.ground.y],360,12),await s._(g.do(async x=>{face3(x,p.x),await x.act(sour?"thinking":"tap",{rate:1.3}),x.loop(x.idle())})),it.el.remove();
-let halves=[0,1].map(k=>{let picture6=pic(w,thing.h,(x,y)=>thing.px[y*thing.w+x+k*(thing.w-w)]);return{pet:k===(side>0?1:0)?p:q,picture:picture6,x:mid+(k?off2:-off2),prop:s.prop(picture6,
-mid+(k?1:-1)*(w/2)*u,s.ground.y,"pxm-front")}});await s.carry(300,t=>halves.forEach((h,k)=>h.prop.at(mid+(k?1:-1)*(w/2+3*t)*u,s.ground.y-8*u*hill(t))));let crumbs=(x,y)=>{for(let i=0;i<
-6;i++)s.bit(x,y,{color:one(thing.px.filter(Boolean)),size:2*u,delay:i*40,ms:420,to:[[rnd2(-6,6)*u,14*u,0]]})},bite=async(x,h)=>{if(await x.wait(250),x.pack.hands&&x.pack.states.take){
-let{px}=h.picture,some3=n=>pic(w,thing.h,(i,j)=>j<thing.h*n/3+(n&&i%4<2?1:0)?null:px[j*w+(x.mirrored?w-1-i:i)]),left2=[0,1,2].map(n=>lend2(x.pack,`half ${n}`,some3(n))),none=lend2(
-x.pack,"nothing"),hold2=item=>x.loop(x.pack.moves.carry.id,{item,rate:.01,had:!0,steady:!0}),to=h.x-x.dir*x.apart("gift");Math.abs(to-x.x)>2&&await x.stride(clamp(to,...x.range()),
-x.pack.moves.walk);let{el:el2}=h.prop;if(x.wait(60).then(()=>el2.style.visibility="hidden"),await x.act("take",{item:left2[0],rate:1.2}),hold2(left2[0]),await x.wait(420),x.pack.hands.
-up){let[ax,ay]=bottomOf(x,left2[0]),[bx,by]=mouth(x),low=thing.h/2*u;el2.style.visibility="",hold2(none),await x.over(420,t=>h.prop.at(lerp(ax,bx,t),lerp(ay,by+low,t)-16*u*hill(t),
-0,0,1-.5*t*t)),h.prop.away(0),s.sound("crack",{x:x.x,loud:.4}),crumbs(bx,by),await x.wait(500)}else for(let item of[left2[1],left2[2],none])s.sound("crack",{x:x.x,loud:.4}),crumbs(
-...holds(x)),hold2(item),await x.wait(420);await x.act("tap",{rate:1.1});return}let[hx,hy]=[mid+(h.prop===halves[1].prop?1:-1)*(w/2+3)*u,s.ground.y];await x.over(200,t=>h.prop.at(lerp(
-hx,x.x+x.dir*x.half*.8,ease(t)),lerp(hy,x.y-x.high*.35,ease(t)))),h.prop.away(0),crumbs(x.x+x.dir*x.half*.8,x.y-x.high*.4),await x.act("tap",{rate:1.1})};await s.all(halves.map(h=>h.
-pet===p?s._(bite(p,h)):g.do(x=>bite(x,h))));for(let x of[p,q])s.world.count(x,"shared")}},sit:{lead:anybody,mood:1,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let side=p.
-x<q.x?-1:1;q.key!==p.key&&await s.jump(q.ground),g.do(x=>(face3(x,p.x),x.loop(x.idle()))),await s.walk(clamp(q.x+side*(q.half+p.half)*.86,...p.range())),face3(p,q.x),await s._(p.act(
-"meet")),await s._(g.do(x=>x.act("tap")));let d=p.x<(s.ground.x0+s.ground.x1)/2?1:-1;g.do(x=>(x.dir=d,x.loop(x.pick("quiet")))),p.dir=d,p.loop(p.pick("quiet")),s.every(1500,()=>s.bit(
-(p.x+q.x)/2+rnd2(-8,8)*s.u,p.y-Math.max(p.high,q.high)-2*s.u,{text:"♥",color:"#ff7f9f",size:10+4*s.u,ms:1500,to:[[rnd2(-6,6)*s.u,-14*s.u,1],[rnd2(-10,10)*s.u,-30*s.u,0]]})),await s.
-wait(rnd2(7e3,11e3))}},huff:{lead:anybody,mood:0,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let side=p.x<q.x?-1:1,music;s.world.together.tie(p.id,q.id)==="rivals"&&
-(s.mute([p,q]),music=s.music("showdown",{loop:!0})),q.key!==p.key&&await s._(g.do(x=>x.jump(p.ground,x.x))),g.do(x=>x.loop(x.idle())),await s.walk(clamp(q.x+side*(q.half+p.half)*1.25,
-...p.range())),face3(p,q.x),p.loop(p.pick("scared")),g.do(x=>(face3(x,p.x),x.loop(x.pick("scared")))),await s.wait(900),p.dir=side,p.loop(p.idle()),g.do(x=>(x.dir=-side,x.loop(x.idle()))),
-await s.wait(1100);let sulk3=x=>x.act(has3(x,"snubbed")?"snubbed":"waiting",{rate:1.2});await s.all([s._(sulk3(p)),g.do(sulk3)]),music?.stop(),g.do(x=>x.walk(x.x-side*rnd2(50,110)*
-s.u)),await s.walk(p.x+side*rnd2(60,130)*s.u)}}};function picture4(s,all2){let u=s.u,edge2=4,x0=Math.min(...all2.map(p=>p.x-p.half))-10*u,x1=Math.max(...all2.map(p=>p.x+p.half))+10*
-u,y1=s.ground.y,w=Math.round((x1-x0)/u),tall=Math.round(Math.max(...all2.map(p=>p.high))/u)+16,W2=w+edge2*2,H3=tall+8+edge2+12,c=document.createElement("canvas"),k=Math.max(1,Math.
-min(u*.8,s.w*.6/W2,y1*.55/H3));c.className="pxm-extra pxm-front",c.width=W2,c.height=H3;let g=c.getContext("2d");g.imageSmoothingEnabled=!1;let fill=(col,...r)=>{g.fillStyle=col,g.
-fillRect(...r)};fill("#fffdf4",0,0,W2,H3),["#5b6fb8","#8a86cf","#c99bc4","#f2b8a0"].forEach((col,i)=>fill(col,edge2,edge2+Math.floor(tall*i/4),w,Math.ceil(tall/4))),fill("#4f7a55",
-edge2,edge2+tall,w,8),g.save(),g.beginPath(),g.rect(edge2,edge2,w,tall+8),g.clip();for(let p of all2){let flip=p.mirrored,P=p.pack,fx=edge2+Math.round((p.x-x0)/u),fy=edge2+tall+3;g.
-save(),g.translate(fx,fy),g.scale(flip?-1:1,1),g.drawImage(p.canvas,-P.feet.x,-P.feet.y,P.W,P.H),g.restore()}return g.restore(),s.world.layer.append(c),s.parts.add(c),Object.assign(
-c.style,{width:W2*k+"px",filter:"drop-shadow(0 4px 10px #0008)",zIndex:6}),{el:c,w:W2,h:H3,k}}var rnd3=(a,b)=>a+Math.random()*(b-a),has4=(p,state)=>!!p.pack.states[state],heavy2=p=>p.pack.heavy||0;var runs2=p=>p.pack.moves.flee||p.pack.moves.run||p.pack.moves.walk,sneaks=p=>p.pack.moves.sneak||p.pack.moves.walk,beside2=(p,q,k=.95)=>(p.half+q.half)*k,face4=(p,x)=>{p.dir=x<p.x?
+p.at(p.x,p.y,k*p.h)}),!up)for(let p of l)p.away(0)},STANDS="pxm-stands",stand=(s,picture6,x,cls)=>{let y=s.ground.y+(cls===STANDS?s.u:0),p=s.prop(picture6,x,y,cls);return Object.assign(
+p,{x,y}),p.at(x,p.y,p.h),p},vault=async(s,x,to,thing,under2,high=thing.h+6*s.u)=>{let base=x.y,top=x.y,there=!1;s.tick(()=>there?!1:(top=Math.min(top,x.y),x.y<=top||base-top<high*.7?
+!0:(x.under=under2,!1))),await x.jump(s.ground,to,{high}),there=!0,x.under=under2},WHOLE=["water","mug","soup","noodles","jar","drop","battery","cable"],held=(s,picture6,first,lift=.38)=>{
+let p=s.prop(picture6,-999,-999),it={by:first,away:()=>(it.by=null,p.away(0)),el:p.el,at:p.at,h:p.h,tilt:0};return s.tick(()=>{let q=it.by;if(!q)return!1;carried(p.el,q);let{x0,x1}=s.
+ground,w=picture6.w*s.u,a=q.x+(it.dx?it.dx(q):q.dir*q.reach*.75)-w/2,b=q.y-(it.dy?it.dy(q):q.pack.body.h*q.cell*lift+p.h/2);return p.el.style.visibility=q.gone?"hidden":"",p.el.style.
+transformOrigin="50% 100%",p.el.style.transform=`translate(${crisp(a)}px,${crisp(b)}px) rotate(${it.tilt}rad) scaleX(${it.flip?-1:1})`,p.el.style.clipPath=`inset(-40px ${Math.max(0,
+a+w-x1)}px -40px ${Math.max(0,x0-a)}px)`,!0}),it},toss=(s,it,from,to,ms=520,high=60)=>(it.by=null,s.carry(ms,t=>{it.at(lerp(from[0],to[0],t),lerp(from[1],to[1],t)-high*s.u*hill(t))})),
+splash=(s,x,y,n=14,far=40)=>s.burst(x,y,["#6cc4ec","#c8ecff","#4a8fe0"],n,far*s.u,2*s.u),steam=(s,x,y)=>s.bit(x,y,{color:one(["#ffffffcc","#dfe6f0cc"]),size:rnd2(3,6)*s.u,ms:rnd2(900,
+1500),to:[[rnd2(-6,6)*s.u,-18*s.u,.8],[rnd2(-12,12)*s.u,-38*s.u,0]]}),NOTES2=["#ffd45e","#6cc4ec","#ff7f8f","#8fe07a","#c39bff"],note2=(s,p)=>s.bit(p.x+rnd2(-.6,.6)*p.half,p.y-p.high-
+4*s.u,{text:one(["♪","♫"]),color:one(NOTES2),size:12+4*s.u,ms:1300,to:[[rnd2(-8,8)*s.u,-14*s.u,1],[rnd2(-18,18)*s.u,-34*s.u,0]]}),headOf=p=>pieces(p.wears).find(x=>p.pack.slots?.
+head?.includes(x))||(p.pack.bald?p.pack.wear[0].id:null),hatsOf=p=>(p.pack.slots?.head||[]).filter(x=>!x.includes(":")&&x!==p.pack.bald&&x!==p.pack.wear[0].id),single=p=>!p.pack.slots?.
+full?.includes(p.wears)||p.wears===p.pack.wear[0].id,without=(p,wears)=>{let hat=headOf({pack:p.pack,wears}),off2=putOn(p.pack,wears,p.pack.bald||hat),hand2=p.pack.brings?.[hat];return hand2&&
+!pieces(wears).some(x=>p.pack.slots.hand?.includes(x))?putOn(p.pack,off2,hand2):off2},biggest=(W2,on)=>{let best=[],seen=new Set;return on.forEach((x,i)=>{if(!x||seen.has(i))return;
+let l=[i];seen.add(i);for(let k of l)for(let d of[-W2-1,-W2,1-W2,-1,1,W2-1,W2,W2+1])on[k+d]&&!seen.has(k+d)&&(seen.add(k+d),l.push(k+d));l.length>best.length&&(best=l)}),best},hatPic=(p,on,off2)=>{
+let P=p.pack,id3=P.states.idle[0],a=P.draw(id3,0,{...P.dress(on,p.colour),shadow:!1}),b=P.draw(id3,0,{...P.dress(off2,p.colour),shadow:!1}),hits2=biggest(P.W,a.map((c,i)=>!!c&&c!==
+b[i])).map(i=>[i%P.W,Math.floor(i/P.W)]);if(!hits2.length)return null;let all2=new Set(hits2.map(([x,y])=>y*P.W+x)),xs=hits2.map(q=>q[0]),ys=hits2.map(q=>q[1]),[x0,x1,y0,y1]=[Math.
+min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],w=x1-x0+1;return{...pic(w,y1-y0+1,(x,y)=>{let i=(y0+y)*P.W+x0+x;return all2.has(i)?a[i]:null}),dx:x0+w/2-P.feet.x,dy:P.feet.
+y-y1-1}},facing=p=>p.pack.turn==="flip"?p.dir*p.pack.faces:1,crown2=p=>{let id3=hatsOf(p)[0],bare=p.pack.bald||p.pack.wear[0].id,h=id3&&hatPic(p,id3,bare);return h?{x:h.dx,y:h.dy}:
+{x:0,y:p.pack.body.h}},FULL3=1.35,WATER={edge:"#2a63b8",dark:"#4aa8f0",mid:"#8fd6ff",light:"#ffffff"},jet=(s,p)=>{let u=s.u,own2=p.pack.fountain,flow={sp:0,at:null},t0=now(),it={level:0},
+high=()=>Math.max(0,it.level*(FULL3+.11*Math.sin((now()-t0)/230)+.05*Math.sin((now()-t0)/97))),side=()=>(p.mirrored?-1:1)*p.cell,back_=back(p)*.92;return it.middle=()=>p.x+(flow.at?
+flow.at[0]*side():0),it.foot=()=>p.y-(flow.at?flow.at[1]*p.cell:back_),it.top=()=>p.y-(flow.at?flow.at[2]*p.cell:back_+(22*high()+3)*u),it.blow=()=>own2?p.loop(own2,{flow}):p.loop(
+p.pick("party")),it.away=()=>it.level=0,s.tick(()=>(flow.sp=high(),!0)),own2||spray(s,p,it,high,()=>p.y-back_),it},spray=(s,p,it,high,foot)=>{let f=0,draw2=k=>{let on=new Uint8Array(
+2132),h=Math.round(22*k),top=42-h,q=Math.min(1,h/9),get=(x,y)=>x>=0&&y>=0&&x<41&&y<52&&on[y*41+x],set=(x,y)=>{x>=0&&y>=0&&x<41&&y<52&&(on[y*41+x]=1)};for(let j=0;j<=h;j++){let r=1.5+
+(j<3?.6:0)+.5*Math.sin((j+f*1.6)*.8),wide2=Math.max(2,Math.round(r*2));for(let i=0;i<wide2;i++)set(Math.round(20-r)+i,42-j)}let P=[[-7,3.5],[-5,-1.4],[0,-3.4],[5,-1.4],[7,3.5],[3,1.6],
+[0,2.8],[-3,1.6]].map(([x,y],i)=>[20+x*q,top+y*q+(i===2?Math.sin(f/2)*.7:0)]),line3=P.flatMap((_,i)=>{let[a,b,c,d]=[7,0,1,2].map(n=>P[(i+n)%8]);return Array.from({length:10},(_2,n)=>[
+0,1].map(z=>.5*(2*b[z]+(c[z]-a[z])*(n/10)+(2*a[z]-5*b[z]+4*c[z]-d[z])*(n/10)**2+(3*b[z]-a[z]-3*c[z]+d[z])*(n/10)**3)))});for(let y=0;y<52;y++)for(let x=0;x<41;x++){let inside2=!1;line3.
+forEach(([x1,y1],i)=>{let[x2,y2]=line3[(i+1)%line3.length];y1>y!=y2>y&&x<(x2-x1)*(y-y1)/(y2-y1)+x1&&(inside2=!inside2)}),inside2&&set(x,y)}let px=new Array(2132).fill(null),dot=(x,y,c)=>{
+x>=0&&y>=0&&x<41&&y<52&&(px[Math.round(y)*41+Math.round(x)]=c)};for(let y=0;y<52;y++)for(let x=0;x<41;x++)get(x,y)?dot(x,y,!get(x,y+1)||!get(x+1,y)||!get(x+1,y+1)?WATER.dark:!get(x,
+y-1)||!get(x-1,y-1)?WATER.light:WATER.mid):(get(x-1,y)||get(x+1,y)||get(x,y-1)||get(x,y+1))&&dot(x,y,WATER.edge);for(let j=1;j<h-1;j++)(j+f*2)%7<3&&dot(20,42-j,WATER.light);if(h>6)
+for(let i=0;i<6;i++){let t=(f+i*4)%24/24,x=Math.round(20+(i%2?1:-1)*(6+5*t+i*.5)),y=Math.round(top+2+(h+8)*t*t),c=i%3?WATER.mid:WATER.light;if(y<52)for(let[a,b]of[[0,-1],[0,0],[-1,
+0]])dot(x+a,y+b,c)}return px},col=s.prop({w:41,h:52,px:draw2(0)},p.x,p.y,"",{of:p,behind:!0});s.every(1e3/16,()=>f++),s.tick(()=>{let k=high();return col.el.style.visibility=k<.05?
+"hidden":"",k>=.05&&paint(col.el,41,52,draw2(k)),col.at(it.middle(),foot()+9*s.u),!0})},PLAYS2={fountain:{lead:p=>!!p.pack.pranks?.fountain,several:!0,mood:2,play:async(s,l)=>{let p=s.
+pet,u=s.u,big=l.find(g=>tough(g.pet)),riders=[...mix2(l.filter(g=>g!==big)).slice(0,big?2:3),...big?[big]:[]],[a,b]=p.range(),room2=Math.min(110*u,(b-a)/2);await s.walk(clamp(p.x,a+
+room2,b-room2),"run"),await s.gather(l);let water=jet(s,p),{top,foot}=water;for(let g of riders){if(!g.here)continue;let q=g.pet,cheer=state=>{for(let o of l)o!==g&&o.do(x=>(face3(
+x,p.x),x.loop(x.pick(state))))};cheer("quiet"),water.blow();let up=!1,off2=!1,ride=g.do(async x=>{await hop(x,water.middle(),()=>top()+4*u,46*u),up=!0,tough(x)&&splash(s,p.x,foot(),
+10),x.loop(x.pick("scared"),{shadow:!1}),await x.every(()=>(x.x=water.middle()+Math.sin(now()/260)*3*u*water.level,x.y=top()+4*u,off2)),await x.fall(one([-1,1])*rnd2(170,260),-240),
+tough(x)||await x.walk(x.room()),face3(x,p.x),await x.act(tough(x)?"failed":"tap",{rate:1.3}),tough(x)&&await x.walk(x.room()),x.loop(x.pick("quiet"))},2e4);await until2(p,()=>up||
+!g.here,2500),g.here&&(tough(q)?(await s.carry(900,t=>water.level=.14*Math.abs(Math.sin(t*9))),p.loop(p.pick("scared")),s.every(110,()=>water.level&&steam(s,p.x+rnd2(-1,1)*q.half,top())),
+await s.carry(1500,t=>water.level=.1+.05*Math.sin(t*40)),s.burst(p.x,foot(),["#ffffff","#c8ecff","#6cc4ec"],26,90*u,3*u),off2=!0,water.level=0,p.loop(p.pick("tickle"))):(await s.carry(
+900,t=>water.level=ease(t)),q.loop(q.pick("party"),{shadow:!1}),cheer("party"),await s.wait(1900),off2=!0,await s.carry(420,t=>water.level=1-ease(t))),await s._(ride))}water.away();
+for(let g of l)g.do(x=>x.act("tickle",{rate:1.2}));await s._(p.act("done"));for(let x of everyone(s,l))s.world.count(x,"fountain")}},bath:{lead:p=>!!p.pack.pranks?.bath,several:!0,
+mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),{x0,x1,y}=s.ground,gap=.72,in_=[p],wide2=p.half*2,queue=l.map(g=>g.pet).sort((a,b)=>(a.pack.hot?1:0)-(b.pack.hot?1:0)||size(
+b)-size(a));for(let q of queue)(wide2+q.half*2*gap<x1-x0-30*u||q.pack.hot)&&(in_.push(q),wide2+=q.half*2*gap);wide2=Math.min(wide2,x1-x0-16*u);let mid=clamp(p.x,x0+wide2/2+8*u,x1-wide2/
+2-8*u),seats=new Map,at4=mid-wide2/2,row3=[...in_].sort((a,b)=>a.x-b.x),k=wide2/row3.reduce((n,q)=>n+q.half*2,0);for(let q of row3)seats.set(q,at4+q.half*k),at4+=q.half*2*k;let edge2=q=>q.
+x<mid?mid-wide2/2-q.half*1.1:mid+wide2/2+q.half*1.1;await s.all(row3.map(q=>tell(q,x=>come(x,s,clamp(edge2(x),...x.range())).then(()=>face3(x,mid)))));let box=stand(s,tub2(Math.round(
+wide2/u)+16),mid,STANDS);await put(s,[box]);let hot=0,brim=y-TUB*u;s.every(260,()=>steam(s,mid+rnd2(-.45,.45)*wide2,brim)),s.every(70,()=>{hot&&s.bit(mid+rnd2(-.47,.47)*wide2,brim+
+u,{color:one(["#ffb35c","#ff7a33","#ffffff"]),size:rnd2(2,4)*u,ms:420,to:[[rnd2(-3,3)*u,-rnd2(6,16)*u,0]]})});let enter=async x=>{let to=seats.get(x);await vault(s,x,to,box,!0,44*u),
+splash(s,x.x,brim,12,26),face3(x,mid),x.loop(x.pick(has3(x,"bathing")?"bathing":"quiet"))},warm=in_.filter(q=>q.pack.hot);for(let q of in_.filter(x=>!x.pack.hot))await tell(q,enter),
+await s.wait(350);await s.wait(warm.length?1200:3e3);for(let q of warm){await tell(q,enter),await s.wait(900),hot=1,box.el.animate([0,1,-1,1,0].map(n=>({marginLeft:n*u+"px"})),{duration:160,
+iterations:16});for(let x of in_)x!==q&&!has3(x,"unmoved")&&(x===p?p.loop(p.pick("scared")):tell(x,z=>z.loop(z.pick("scared"))));await s.wait(1300);let jump=x=>async z=>{splash(s,z.
+x,brim,10,34);let d=z.x<mid?-1:1,to=z.room(clamp(mid+d*(wide2/2+rnd2(.9,1.6)*z.half),...z.range()));await vault(s,z,to,box,!1,90*u),await z.act("scared",{rate:1.3}),face3(z,mid),z.
+loop(z.idle())};await s.all(in_.filter(x=>x!==q&&!has3(x,"unmoved")).map(x=>tell(x,jump(x)))),await tell(q,x=>x.act("done")),hot=0}await s.wait(warm.length?700:1500),await put(s,[box],
+!1);for(let x of in_)x.under=!1,s.world.count(x,"bath");await s.all(in_.map(x=>tell(x,z=>z.act("tap"),6e3)))}},ride:{lead:p=>!!p.pack.pranks?.ride,with:p=>!tough(p),mood:3,play:async(s,q)=>{
+let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let[a,b]=p.range(),far=p.x-a>b-p.x?a:b,near3=far===a?b:a;await s.walk(Math.abs(far-p.x)<200*s.u?near3:p.x,"run"),await s._(g.do(x=>come(
+x,s,clamp(p.x-Math.sign(far-p.x)*(p.half+x.half),...x.range())))),p.dir=Math.sign(far-p.x)||1,p.loop(p.idle());let up=!1,off2=!1,sudden=Math.random()<.5,ride=g.do(async x=>{await hop(
+x,p.x,p.y-back(p),34*s.u),x.dir=p.dir,x.loop(x.pick("party")),up=!0,await x.every(()=>(x.x=p.x,x.y=p.y-back(p)+Math.abs(Math.sin(now()/150))*1.5*s.u,off2)),await x.fall(p.dir*(sudden?
+-420:-190),sudden?-420:-200),face3(x,p.x),await x.act(sudden?"failed":"meet",{rate:1.2}),await x.walk(x.room())},3e4);if(await until2(p,()=>up||!g.here,2500),!g.here)return;await s.
+wait(500);let m={...p.pack.moves.walk,rate:1.8};await s._(p.stride(p.x+(far-p.x)*.55,m)),sudden?(off2=!0,await s._(p.stride(far,p.pack.moves.run||m)),await s._(p.act("thinking"))):
+(await s._(p.stride(far,m)),off2=!0),await s._(ride),face3(p,q.x),await s._(p.act("tap")),s.world.count(p,"rides"),s.world.count(q,"rides")}},hat:{lead:p=>!!p.pack.pranks?.hat,with:p=>!!hatsOf(
+p).length,mood:-2,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q);if(!g)return;let on=q.wears;(!single(q)||!headOf(q))&&(on=one(hatsOf(q)));let bare=without(q,on),hat=hatPic(
+q,on,bare);if(!hat)return;let[a,b]=p.range(),side=q.x-a>b-q.x?1:-1,gone=!1,fled=!1,there=!1,again=!1,owner=g.do(async x=>{x.key!==p.key&&await x.jump(p.ground,x.x),x.dir=-side,on!==
+x.wears&&x.costume(on),await x.act("done"),x.loop(x.idle()),await until2(x,()=>gone,15e3),x.costume(bare),await x.act("scared",{rate:1.4}),x.loop(x.pick("thinking")),await until2(x,
+()=>fled,5e3),face3(x,p.x);let m={...runs(x),rate:(runs(x).rate||1)*1.1};x.loop(m.id,{rate:m.rate}),await x.each(n=>{let d=p.x-x.x,gap=(x.half+p.half)*.95;if(x.dir=Math.sign(d)||1,
+Math.abs(d)<=gap+1)return there;x.x=clamp(x.x+x.dir*Math.min(Math.abs(d)-gap,m.speed*x.cell*Math.min(n,4)),...x.range())}),x.loop(x.idle()),await until2(x,()=>again,9e3),x.costume(
+on===x.wears?void 0:on),await x.act("tap")},4e4),spot2=clamp(q.x+side*(q.half+p.half)*.95,a,b);await s.walk(clamp(spot2+side*60*u,a,b)),await s.wait(700),await s._(p.stride(spot2,p.
+pack.moves.sneak||p.pack.moves.walk)),face3(p,q.x);let grab=p.pick(has3(p,"snatch")?"snatch":"take"),got=s.play(grab,{item:null});if(await s.wait(p.pack.total(grab)/p.pack.fps(grab)*
+1e3*(p.pack.grabs??.45)),!g.here)return;q.costume(bare),gone=!0;let it=held(s,hat,p,.6);it.flip=facing(q)<0,await s._(got);let end=side>0?a:b;await s.jump(s.ground,clamp(q.x-side*(q.
+half+p.half)*1.3,a,b),{high:q.high+12*u}),fled=!0,await s._(p.stride(end,p.pack.moves.run||p.pack.moves.walk)),there=!0,p.dir=side;let seat=crown2(p);if(it.dx=z=>facing(z)*seat.x*z.
+cell,it.dy=z=>seat.y*z.cell+it.h,p.loop(p.pick("quiet")),s.burst(p.x,p.y-p.high,["#ffd45e","#ffffff"],10,30*u,2*u),await until2(p,()=>Math.abs(q.x-p.x)<(q.half+p.half)*1.1||!g.here,
+9e3),!g.here)return;await s.wait(900),p.loop(p.pick("scared"));let own2=[q.x+facing(q)*hat.dx*q.cell,q.y-hat.dy*q.cell];it.flip=!1,it.el.style.clipPath="",await toss(s,it,[p.x+facing(
+p)*seat.x*p.cell,p.y-seat.y*p.cell],own2,520,30),again=!0,it.el.remove(),await s._(p.act(has3(p,"snubbed")?"snubbed":"failed")),await s._(owner),s.world.count(p,"hats")}},tongue:{lead:p=>!!p.
+pack.pranks?.tongue&&!!p.pack.tongue,mood:-1,play:async(s,q)=>{let p=s.pet,u=s.u,T=p.pack.tongue,[g]=s.invite(!0,q);if(!g)return;let[a,b]=p.range(),side=q.x-a>b-q.x?-1:1,food=one(q.
+pack.foods),picture6=q.pack.thing(food.id),own2=!!q.pack.hands?.items[food.id]&&!!q.pack.states.take;q.key!==p.key&&await s._(g.do(x=>x.jump(p.ground,x.x)));let x0=own2?q.x+side*q.
+apart(food.id):clamp(q.x+side*(q.half+(picture6.w/2+4)*u),a,b),y0=s.ground.y,free2=p.room(clamp(x0+side*rnd2(120,190)*u,a,b)),from=(free2-x0)*side>80*u?free2:clamp(x0+side*150*u,a,
+b);g.do(x=>{x.dir=side,x.loop(x.idle())}),await s.walk(from,"run"),p.dir=-side;let it=s.prop(picture6,x0,y0,"pxm-front");await it.up(380);let enjoys=g.do(async x=>{if(!own2){await x.
+act("tap",{rate:1.3}),x.loop(x.pick("quiet"));return}it.el.style.visibility="hidden",await x.act("take",{item:food.id,dir:side}),x.item=food.id,x.loop(x.pack.moves.carry.id,{item:food.
+id,rate:.5}),s.says(x,"Yum!",1300);let y=x.y;for(let i=0;i<2;i++)await x.over(300,t=>x.y=y-9*u*hill(t));x.y=y,await x.wait(700)});p.loop(p.pick("quiet")),await s._(enjoys),p.loop(T.
+open),await s.wait(420);let mouth2=()=>[p.x+p.dir*T.at[0]*p.cell,p.y-T.at[1]*p.cell],goal=own2?holds(q):[x0,y0-picture6.h/2*u],out=0,full=!1;s.line(T.colour,3*u,()=>{if(out<0)return null;
+let[mx,my]=mouth2();return[mx,my,lerp(mx,goal[0],out),lerp(my,goal[1],out)]},p),await s.carry(170,t=>out=t),full=!0,it.el.style.visibility="",q.item=null,own2&&g.do(x=>x.loop(x.pick(
+"scared"))),await s.carry(300,t=>{out=1-t;let[mx,my]=mouth2();it.at(lerp(mx,goal[0],out),lerp(my,goal[1],out)+picture6.h/2*u)}),out=-1,it.away(0);let wonders=g.do(async x=>{own2||await x.
+act("scared",{rate:1.4}),s.says(x,"…?",1300);for(let d of[-side,side,-side])x.dir=d,x.loop(x.pick("thinking")),await x.wait(700);x.dir=side,x.loop(x.idle()),await x.wait(900)},12e3);
+await s._(p.act("tap",{rate:1.2})),full&&has3(p,"hide")?await s._(p.act("hide")):await s._(p.act("tickle")),await s._(wonders),await s._(g.do(x=>x.act("failed",{rate:1.2}))),s.world.
+count(p,"tongue")}},revenge:{lead:p=>!p.world||p!==p.world.together.culprit(),with:p=>!p.world||p===p.world.together.culprit(),several:!0,mood:1,play:async(s,l)=>{let p=s.pet,u=s.u,
+T=s.world.together,bad3=l.find(g=>g.pet===T.culprit());if(!bad3)return;let q=bad3.pet,rest=l.filter(g=>g!==bad3),[a,b]=p.range(),side=p.x<q.x?-1:1,x0=clamp(q.x,a+70*u,Math.max(a+70*
+u,b-70*u)),hand2=dir=>Math.sign(holds({pack:p.pack,dir,x:0,y:0,cell:1})[0]),near3=p.pack.turn==="dir"&&hand2(1)===hand2(-1)?-hand2(1):p.nearer<0?-1:1,sits=row([q,...rest.map(g=>g.pet)],
+x0,-near3,near3<0?b-x0:x0-a),wet=!1,lies2=!1,done=!1,victim=bad3.do(async x=>{if(await come(x,s,x0,"walk"),lies2=!0,x.dir=-side,x.loop(x.pick("asleep")),await until2(x,()=>wet,4e4),
+await x.fall(0,-620),x.pack.loves?.includes("rain")&&!x.pack.pranks?.chase){await x.act("done"),await x.act("party",{rate:1.1}),face3(x,p.x),await x.act("thanks"),done=!0;return}if(tough(
+x)){s.sound("fire",{x:x.x});for(let i=0;i<26;i++)s.wait(i*60).then(()=>steam(s,x.x+rnd2(-1,1)*x.half,x.y-rnd2(.3,1)*x.high));done=!0,x.loop(x.pick("scared")),await x.wait(1600),face3(
+x,p.x),await x.act("failed");return}for(let i=0,d2=-side;i<2;i++,d2=-d2){let[c,e]=x.range();await x.stride(d2>0?Math.min(e,x.x+190*u):Math.max(c,x.x-190*u),runs(x))}await x.walk(x.
+room()),face3(x,p.x),await x.act("snubbed"in x.pack.states?"snubbed":"failed"),done=!0},6e4);rest.forEach(g=>g.do(async x=>{await come(x,s,clamp(sits.get(x),...x.range()),"run"),face3(
+x,x0),x.loop(x.idle())})),await s.walk(near3<0?a:b,"run"),await s.duck(),await s.wait(600);let own2=pail(p),it=own2?null:held(s,PAIL,p,.5),tip2=(a2,full)=>p.loop(p.pack.moves.carry.
+id,{item:p.item=pail(p,a2,full),rate:.01});p.item=own2||null,await s._(until2(p,()=>lies2||!bad3.here,8e3)),await s.rise();let at4=clamp(x0+(p.x<x0?-1:1)*(own2?wide(q)+Math.abs(holds(
+p)[0]-p.x)+10*u:q.half+p.half+8*u),a,b),d=Math.sign(x0-at4)||1,close=clamp(at4-d*40*u,a,b);if(await(own2?s._(p.stride(close,p.pack.moves.carry)):s.walk(close)),await s._(p.stride(at4,
+own2?{...p.pack.moves.carry,rate:.5}:p.pack.moves.sneak||{...p.pack.moves.walk,rate:.6})),p.dir=d,own2?tip2(0,!0):p.loop(p.idle()),await s.wait(900),own2){s.sound("creak",{x:p.x,loud:.5});
+for(let a2 of[-.3,-.6,-.8])tip2(a2,!0),await s.wait(110);await s.wait(260),s.sound("whoosh",{x:p.x});for(let a2 of[-.2,.5])tip2(a2,!0),await s.wait(50);tip2(1.2,!0)}else it.dy=z=>z.
+high*.9+it.h*.4,await s.carry(260,t=>{it.tilt=d*1.9*ease(t)});let[hx,hy]=own2?holds(p):[p.x+d*p.reach*.9,p.y-p.high],[bx,by]=own2?[hx+d*7*p.cell,hy+6*p.cell]:[hx,hy],over5=own2?Math.
+min(-10*u,s.ground.y-q.high-14*u-by):0;for(let i=0;i<60;i++)s.bit(bx+rnd2(-3,3)*u,by,{color:one(["#6cc4ec","#c8ecff","#4a8fe0"]),size:rnd2(2,4)*u,delay:i*5,ms:460,to:[...own2?[[(q.
+x-bx)*rnd2(.45,.6),over5+rnd2(-4,9)*u,1]]:[],[q.x-bx+rnd2(-16,16)*u,s.ground.y-by-rnd2(0,24)*u,.8]]});own2&&s.wait(130).then(()=>tip2(1.9,!1)),await s.wait(330),wet=!0,s.sound("spl\
+ash",{x:q.x,loud:1}),splash(s,q.x,s.ground.y-q.high*.5,44,60),s.every(140,()=>{!done&&!q.gone&&s.bit(q.x+rnd2(-1,1)*q.half,q.y-rnd2(.2,.9)*q.high,{color:"#8fd4f5",size:2*u,ms:480,to:[
+[0,26*u,0]]})});for(let g of rest)g.do(x=>x.act("tickle").then(()=>x.loop(x.pick("party"))));await s.wait(500);let left2=null;if(own2){for(let a2 of[1.2,.5,0])tip2(a2,!1),await s.wait(
+70);let empty2=p.item;p.item=null,await s.play(p.pick("give"),{item:empty2,dir:d,had:!0,steady:!0}),left2=s.prop(PAIL,p.x+d*p.lays,s.ground.y)}else await s.carry(240,t=>it.tilt=d*1.9*
+(1-ease(t))),it.dy=null;p.loop(p.pick("party")),await s.wait(own2?1500:2600),own2?await left2.down(260):it.away(),s.burst(p.x+d*(own2?p.lays:p.reach*.75),own2?s.ground.y-6*u:p.y-p.
+high*.4,["#ffffff","#cfc8d4"],8,24*u,3*u),await s._(victim),T.even(q);for(let x of[p,...rest.map(g=>g.pet)])s.world.count(x,"revenge")}},hide:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{
+let p=s.pet,u=s.u,{x0,x1}=s.ground,[a,b]=p.range(),left2=p.x-a<b-p.x,d=left2?1:-1,need=Math.max(...l.map(g=>g.pet.half*2))+26*u,n=Math.min(l.length,Math.max(1,Math.floor((x1-x0-p.half*
+4)/need))),hiders=mix2(l).slice(0,n),step2=(x1-x0-p.half*3)/n,winter=s.world.settings.season&&[11,0,1].includes(new Date().getMonth()),spots2=hiders.map((g,i)=>(left2?x0+p.half*3:x1-
+p.half*3)+d*step2*(i+.5));await s.walk(left2?a:b,"run"),p.dir=-d,p.loop(p.pick("quiet"));let kinds=mix2([BUSH,CRATE,winter?SNOWY:BUSH,BUSH,CRATE]),bare=g=>has3(g.pet,"hide"),props=hiders.
+map((g,i)=>bare(g)?null:stand(s,kinds[i%kinds.length],spots2[i],STANDS));await put(s,props.filter(Boolean));let found=new Set,hidden=new Set;hiders.forEach((g,i)=>g.do(async x=>{await x.
+wait(i*200),await come(x,s,spots2[i],"run"),x.dir=-d;let bush=props[i];if(bare(g)){for(hidden.add(g),await until2(x,()=>p.dir===d,6e4);!found.has(g);)await Promise.race([x.act("hid\
+e",{rate:.6}),until2(x,()=>found.has(g),2e4)]);return}await vault(s,x,spots2[i],bush,!0),x.dir=-d,x.loop(x.pick("quiet")),await x.over(260,t=>x.sink=.42*t),hidden.add(g),await until2(
+x,()=>found.has(g),6e4),await x.over(160,t=>x.sink=.42*(1-t)),x.sink=0,await vault(s,x,spots2[i],bush,!1),await x.act("tickle",{rate:1.2}),x.loop(x.idle())},7e4));for(let g of l)hiders.
+includes(g)||g.do(x=>(face3(x,p.x),x.loop(x.pick("quiet"))));for(let i=1;i<=10||i<=30&&hiders.some(g=>g.here&&!hidden.has(g));i++)p.say(String(i),null,690),s.world.sounds.effect("t\
+ick",{x:p.x,pitch:.8+Math.min(i,10)*.06}),await s.wait(700);p.dir=d,l.length<3&&await s._(p.act("meet",{rate:1.3}));let best=null;for(let[i,g]of hiders.entries()){if(!g.here)continue;
+let beside4=clamp(spots2[i]-d*(g.pet.half+p.half*.7),a,b);if(await s.walk(beside4,n>2&&!i?"run":"walk"),p.dir=d,p.loop(p.pick("thinking")),s.sound("giggle",{by:g.pet,loud:.5}),await s.
+wait(n>2?700:1100),bare(g)){best?.here||(best=g),await s.jump(s.ground,clamp(spots2[i]+d*(g.pet.half+p.half),a,b),{high:g.pet.high+14*u});continue}found.add(g),s.sound("tada"),props[i].
+el.animate([0,2,-2,2,0].map(k=>({marginLeft:k*u+"px"})),{duration:200}),await s._(p.act(has3(p,"shout")?"shout":"meet",{rate:1.5})),s.world.count(p,"found")}if(await put(s,props.filter(
+Boolean),!1),!best?.here)for(let g of hiders)found.add(g);if(best?.here){for(let k of[-d,d,-d])p.dir=k,p.loop(p.pick("thinking")),await s.wait(700);for(let g of hiders)found.add(g);
+await s.wait(900),s.burst(best.pet.x,best.pet.y-best.pet.high,NOTES2,20,70*u,2*u),s.sound("tada",{x:best.pet.x});for(let g of l)g.do(x=>x.act(g===best?"party":"tickle"));s.world.count(
+best.pet,"hidden"),await s._(p.act("failed",{rate:1.2}))}else{for(let g of l)g.do(x=>x.act("party"));await s._(p.act("done"))}}},goal:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{
+let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),{x0,x1,y}=s.ground,mid=(x0+x1)/2,right=p.x<mid,d=right?1:-1,keeper=one(l).pet,line3=(right?x1:x0)-d*(30*u+keeper.half),team=all2.
+filter(q=>q!==keeper),most=Math.max(...team.map(q=>q.half)),queue=team.reduce((n,q)=>n+q.half*1.8,0),free2=x1-x0-60*u-keeper.half*2-most*2.2-26*u,spot2=line3-d*clamp(free2-queue,90*
+u,240*u),k=Math.min(1,Math.max(.4,(free2-Math.abs(line3-spot2))/queue)),places=new Map,at4=spot2-d*(most*2.2+26*u);for(let q of team)places.set(q,at4-d*q.half*.9*k),at4-=d*q.half*1.8*
+k;let net={...GOAL};right?net.px=GOAL.px.map((_,i)=>GOAL.px[i]):net.px=GOAL.px.map((_,i)=>GOAL.px[Math.floor(i/26)*26+25-i%26]);let goal=stand(s,net,(right?x1:x0)-d*15*u,"pxm-back"),
+ready=tell(keeper,async x=>{await come(x,s,line3),x.dir=-d,x.loop(x.idle())});await put(s,[goal]),await s.all(team.map(q=>tell(q,async x=>{await come(x,s,clamp(places.get(x),...x.range())),
+x.dir=d,x.loop(x.idle())}))),await s._(ready);let kid=s.little({x:s.inside((line3+spot2)/2)});kid.rise();let ball=s.prop({w:N3,h:N3,px:BALL},spot2,y,"pxm-front");ball.up(),ball.el.
+style.transformOrigin="50% 50%";let bird=referee(s),cheat=cheater(team.slice(0,3),s);bird&&await bird.come((right?x1:x0)-d*15*u,y-net.h*u);let goals=0,plugged=!1;for(let q of team.
+slice(0,3)){if(q!==p&&!l.find(g=>g.pet===q)?.here)continue;if(ball.at(spot2,y),q===cheat&&bird){let near3=line3-d*(keeper.half+44*u);await tell(q,async x=>{await x.walk(spot2-d*x.half*
+.8);let a=x.x,to2=near3-d*x.half*.8,need=m2=>Math.abs(to2-a)/u/(m2.speed*x.pack.fps(m2.id)*2.4),{sneak,walk}=x.pack.moves,m=sneak&&need(sneak)<3?sneak:walk,over5=!1;s.steps.add(()=>{
+if(x.x===a&&ball.near===void 0)return!0;let b=clamp(x.x+d*x.half*.8,...right?[spot2,near3]:[near3,spot2]);return ball.near=b,ball.at(b,y,0,(b-spot2)/(6*u)),!over5&&kid.alive&&Math.
+abs(b-kid.x)<20*u&&(over5=!0,kid.hop(34)),!ball.stop}),await x.stride(to2,{...m,rate:Math.max(m.rate||1,need(m))}),x.loop(x.pick("quiet"))}),ball.stop=!0;let red=await bird.foul(q,
+tell);if(s.carry(500,t=>ball.at(lerp(near3,spot2,t),y-20*u*hill(t),0,-8*t)),red){tell(q,async x=>{await x.walk(clamp(mid-d*9999,...x.range())),x.dir=d,x.loop(sulks(x))}),await s.wait(
+700);continue}await tell(q,x=>x.walk(clamp(places.get(x),...x.range())))}let plug=!plugged&&keeper.pack.plugs&&s.world.odds.rare("plug",s.asked),save=plug||Math.random()<.42,high=rnd2(
+4,26)*u,into=(right?x1:x0)-d*12*u,hands=line3-d*keeper.half*.6;if(await tell(q,async x=>{await x.walk(clamp(spot2-d*(x.half+26*u),...x.range())),x.dir=d,x.loop(x.idle()),await x.wait(
+400),await x.stride(spot2-d*x.half*.95,x.pack.moves.run||x.pack.moves.walk)}),plug){plugged=!0;let{id:id3,x:far,y:up,hits:hits2,out}=keeper.pack.plugs,c=keeper.cell,f=n=>s._(until2(
+keeper,()=>keeper.player.id!==id3||keeper.player.f>=n,6e3)),mouth2=()=>[keeper.x-d*far*c,y-up*c+(ball.h||0)/2];tell(keeper,async x=>{x.dir=-d,await x.play(id3),x.loop(x.idle())}),await s.
+_(until2(keeper,()=>keeper.player.id===id3,3e3)),await f(hits2-10),tell(q,x=>x.act("kick",{rate:1.6})),await s.carry(330,t=>{let[a2,b2]=mouth2();ball.at(lerp(spot2,a2,t),lerp(y,b2,
+t)-14*u*hill(t))}),s.world.sounds.effect("thump",{x:keeper.x,loud:.6}),s.burst(...mouth2(),["#ffffff","#ffd45e"],8,24*u,2*u);let stuck=!0;s.steps.add(()=>stuck&&(ball.at(...mouth2()),
+!0)),await f(out),stuck=!1,s.world.sounds.effect("boing",{x:keeper.x,loud:.8});let[a,b]=mouth2();await s.carry(800,t=>ball.at(lerp(a,spot2,t),lerp(b,y,t*t)-40*u*hill(t),0,-d*12*t)),
+tell(q,x=>x.act("failed",{rate:1.6})),s.world.count(keeper,"saves"),await s.wait(900),tell(q,async x=>{await x.walk(clamp(places.get(x),...x.range())),x.dir=d,x.loop(x.idle())});continue}
+tell(q,x=>x.act("kick",{rate:1.6})),tell(keeper,async x=>{await x.wait(120),save||Math.random()<.5?await x.jump(s.ground,x.x-d*4*u,{high:24*u}):await x.act("scared",{rate:1.6}),x.dir=
+-d,x.loop(x.idle())});let to=save?hands:into;await s.carry(430,t=>ball.at(lerp(spot2,to,t),y-high*t-16*u*hill(t))),save?(s.burst(hands,y-high,["#ffffff","#ffd45e"],8,24*u,2*u),s.sound(
+"groan",{x:mid}),tell(q,x=>x.act("failed",{rate:1.6})),await s.carry(700,t=>ball.at(lerp(hands,spot2+d*40*u,t),y-high*(1-t)-50*u*Math.abs(Math.sin(t*7))*(1-t))),s.world.count(keeper,
+"saves")):(goals++,s.sound("crowd",{x:mid}),s.bit(mid,y-96*u,{text:"GOAL!",color:"#ffd45e",size:30,ms:1300,to:[[0,-10,1],[0,-22,0]]}),s.burst(q.x,q.y-q.high,NOTES2,16,60*u,2*u),tell(
+q,x=>x.act("party",{rate:1.2})),await s.carry(420,t=>ball.at(into,y-high*(1-t)*(1-t))),s.world.count(q,"goals")),await s.wait(900),tell(q,async x=>{await x.walk(clamp(places.get(x),
+...x.range())),x.dir=d,x.loop(x.idle())})}ball.down();let won=goals*2>=Math.min(3,team.length);kid.alive&&kid.hop(),await s.all(all2.map(q=>tell(q,x=>x.act(q===keeper!==won?"party":
+"failed")))),await s.all([put(s,[goal],!1),bird?.leave()])}},copy:{lead:anybody,several:!0,mood:1,play:async(s,l)=>{let p=s.pet;await s.gather(l);let mid=(s.ground.x0+s.ground.x1)/
+2,same2=async(state,o,stay)=>{let rest=l.map((g,i)=>g.do(async x=>{await x.wait(260+i*170),x.dir=p.dir,await x.act(has3(x,state)?state:"failed",o),!stay&&(x.dir=p.dir,x.loop(x.idle()))}));
+await s._(p.act(state,o)),stay||p.loop(p.idle()),await s.all(rest)};p.dir=p.x<mid?1:-1,await same2("hello",{rate:1.3}),p.dir=-p.dir,p.loop(p.idle()),await s.wait(500),await same2("\
+kick",{rate:1.2});for(let g of l)g.do(x=>(x.dir=-x.dir,x.loop(x.idle())));p.dir=-p.dir,p.loop(p.pick("thinking")),await s.wait(1700),await same2("tickle",{rate:1.2}),await same2(has3(
+p,"faint")?"faint":"failed",{rate:1.1},!0),has3(p,"revive")&&await s._(p.act("revive",{rate:1.4})),await s._(p.act("done")),await s.all(l.map(g=>g.do(x=>x.act(has3(x,"revive")?"rev\
+ive":"tap"))))}},band:{lead:p=>has3(p,"music"),several:!0,whole:!0,mood:2,play:async(s,l,{early=s.world.odds.rare("early",s.asked)}={})=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(
+s,l),singer=all2.find(q=>has3(q,"mic"))||all2.find(q=>sings(q.pack.sounds?.plays)),others=mix2(all2).filter(q=>q!==singer),tuning=Promise.resolve(s.world.sounds.jam?.(all2));s.risks.
+push(()=>tuning.then(m=>m?.stop())),await s.gather(l),s.star=singer;let{spots:spots2,dirs}=lineUp(all2,singer,s.ground,u),wait=q=>{q.dir=dirs.get(q),q.loop(q.pick(has3(q,"ready")?"\
+ready":"quiet"))},ready=s.all(all2.map(q=>tell(q,async x=>(await come(x,s,clamp(spots2.get(x),...x.range()),"walk"),wait(x)))));s.shade(.45);let music=await s._(tuning);await ready,
+singer&&has3(singer,"mic")?await tell(singer,async x=>(await x.act("mic"),wait(x))):await s.wait(900);let BAR=8*1e3/4,playing=new Map,t0=now()+50,at4=q=>q.player.id===playing.get(q),
+bar=async(n,q)=>{await s.wait(Math.max(0,t0+n*BAR-90-now())),music?.join(q),await s.wait(Math.max(0,t0+n*BAR-now()));let id3=q.pick(has3(q,"music")?"music":"party");return playing.
+set(q,id3),tell(q,x=>x.loop(id3))};music?.again(),s.every(380,()=>{for(let q of playing.keys())at4(q)&&Math.random()<.7&&note2(s,q)}),s.every(120,()=>{for(let q of playing.keys())at4(
+q)?music?.join(q):music?.rest(q)});for(let i=0;i<others.length;i++)await bar(i,others[i]),early&&singer&&has3(singer,"early")&&i===Math.min(1,others.length-1)&&tell(singer,async x=>(await x.
+act("early"),wait(x)));let sung2=Math.ceil((others.length+(early?1:0))/4)*4;early&&sung2<8&&(sung2=8),singer&&await bar(sung2,singer),s.every(520,()=>s.burst(one(all2).x+rnd2(-30,30)*
+u,s.ground.y-rnd2(60,110)*u,NOTES2,10,40*u,2*u)),await s.wait(t0+(sung2+4)*BAR-now()),playing.clear();for(let q of others)tell(q,wait);let drop2=singer&&tell(singer,x=>x.act(has3(x,
+"micdrop")?"micdrop":"done"),7e3);music?.stop(),await s.wait(singer?3e3:400),s.sound("tada"),s.shade(0);for(let q of all2)s.world.count(q,"band");await s.all(all2.map(q=>q===singer?
+drop2:tell(q,x=>x.act("done"),7e3)))}},carol:{lead:()=>!0,several:!0,whole:!0,mood:2,play:async(s,l)=>{let all2=everyone(s,l),tell=teller(s,l),u=s.u,singing=new Map;await s.gather(
+l);let mid=(Math.min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2;s.shade(.45),s.every(110,()=>{let y=s.ground.y;s.bit(rnd2(0,s.w),0,{color:one(["#ffffff","#dbe8f4","#f3f6\
+ff"]),size:one([1,2,2,3])*u,ms:rnd2(4200,6800),to:[[rnd2(-20,20)*u,y*.5,.9],[rnd2(-30,30)*u,y,.7]]})});for(let q of all2)tell(q,x=>{Math.abs(mid-x.x)>4&&face3(x,mid),x.loop(x.pick(
+"quiet"))});await s.wait(1100);let song=carolFor(all2.map(q=>q.pack.id),heights(all2)),music=Promise.resolve(s.world.sounds.sing?.(all2));s.risks.push(()=>music.then(m=>m?.stop())),
+await s._(music);let t0=now(),line3=-1;for(s.every(230,()=>{for(let[q,on]of singing)on&&Math.random()<.28&&note2(s,q)});now()-t0<song.length*1e3;){let t=(now()-t0)/1e3,i=song.words.
+findLastIndex(w=>w[0]<=t);i>line3&&(line3=i,s.say(song.words[i][1],1e3*((song.words[i+1]?.[0]??song.length)-song.words[i][0])-150));for(let q of all2){let on=(song.parts[q.pack.id]||
+[]).some(([at4,d])=>t>=at4&&t<at4+d);singing.get(q)!==on&&(singing.set(q,on),tell(q,x=>x.loop(x.pick(on?has3(x,"sing")?"sing":"music":"quiet"))))}await s.wait(50)}singing.clear(),await s.
+wait(500),s.shade(0);for(let q of all2)s.burst(q.x,q.y-q.high,NOTES2,14,50*u,2*u),s.world.count(q,"carol");await s.all(all2.map(q=>tell(q,x=>x.act("party",{rate:1.3}),7e3)))}},story:{
+lead:p=>!!p.pack.pranks?.story&&!!p.pack.anims.campfire,several:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,{x1,y}=s.ground;await s.walk(Math.min(p.x,x1-p.half-56*u),"run"),await s.
+gather(l,52*u,-22*u),p.dir=1;let watch2=g=>g.do(x2=>(face3(x2,p.x),x2.loop(x2.pick("quiet"))));l.forEach(watch2),s.shade(.62);let dim=s.glow(p.x+8*u,y);await s.play("marshmallow",{
+rate:1.8}),p.loop(p.pick(has3(p,"tale")?"tale":"asleep"));let shape=outline(p.pack,p.pick("party"),8,p.pack.dress(p.wears,p.colour)),left2=(p.x-p.view.x0)/u,max=Math.max(1.2,Math.min(
+3,(y-p.view.y0-10)/(shape.h*u))),lean2=clamp(shape.foot*max-left2,0,24),size2=room(shape,max,lean2+SWAY),wall={...size2,px:cast(shape,size2,{size:1})},dark2=s.prop(wall,p.x,y,"pxm-\
+back"),big=1,open2=0,x=p.x,drawn3=0,st=dark2.el.style;s.tick(t=>{if(dark2.at(x,y),t-drawn3<66)return!0;drawn3=t;let k=(big-1)/Math.max(.1,max-1);return paint(dark2.el,size2.w,size2.
+h,cast(shape,size2,{size:big,lean:k*(lean2+SWAY*Math.sin(t/620)),open:open2})),!0}),st.opacity=0,st.transition="opacity .8s",dark2.el.offsetWidth,st.opacity=.88;for(let[k,g]of[[.35,
+null],[.7,one(l)],[1,one(l)]]){let from2=big,to=1+(max-1)*k;g?.do(async x2=>{await x2.act("scared",{rate:1.2}),x2.loop(x2.pick("quiet"))}),await s.carry(1500,t=>big=lerp(from2,to,ease(
+t))),await s.wait(500)}await s.carry(260,t=>open2=lerp(.4,1,t));for(let g of l)g.do(x2=>x2.loop(x2.pick("scared")));await s.wait(1100),s.says({x:p.x+lean2/2*u,y:y-33*max*u},"BOO!",
+1300);let brave=l.find(g=>has3(g.pet,"unmoved"))||l.reduce((m,g)=>size2(g.pet)>size2(m.pet)?g:m),rest=l.filter(g=>g!==brave);brave.do(x2=>(face3(x2,p.x),x2.loop(x2.pick(has3(x2,"un\
+moved")?"unmoved":"scared"))));let pile=rest.map((g,i)=>g.do(async x2=>{await x2.fall(0,-rnd2(420,560));let q=brave.pet,top=q.y-back(q);!i&&!tough(x2)?(await hop(x2,q.x,top,40*u,480),
+x2.loop(x2.pick("scared")),await x2.wait(2600),await x2.fall(-(q.dir||1)*130,-220),await x2.walk(x2.room())):(await x2.jump(s.ground,clamp(q.x+(i%2?1:-1)*(q.half+x2.half)*.62,...x2.
+range()),{high:50*u}),face3(x2,p.x),x2.loop(x2.pick("scared")),await x2.wait(2e3),await x2.walk(x2.room()))},14e3));await s.wait(1600);let from=big,there=s.inside(p.x-(p.half+14*u));
+s.shade(.25),dim(),await s.carry(700,t=>{let k=ease(t);big=lerp(from,.4,k),x=lerp(p.x,there,k),open2=Math.max(0,1-3*t)});let kid=s.little({x:there});kid.rise().then(()=>kid.alive&&
+kid.set("happy")),dark2.away(400),await s._(p.act("tickle")),s.shade(0),await s.all(pile);for(let x2 of everyone(s,l))s.world.count(x2,"story");await s.all(l.map(g=>g.do(x2=>x2.act(
+"tickle",{rate:1.3}))))}},photo:{lead:anybody,several:!0,whole:!0,mood:2,play:async(s,l)=>{let p=s.pet,u=s.u,tell=teller(s,l),all2=everyone(s,l),[a,b]=p.range(),d=p.x-a<b-p.x?-1:1;
+await s.gather(l,0,d*30*u);let own2=p.x,x=clamp(d<0?Math.min(...all2.map(q=>q.x-q.half))-34*u:Math.max(...all2.map(q=>q.x+q.half))+34*u,s.ground.x0+10*u,s.ground.x1-10*u),cam={...CAMERA};
+d<0&&(cam.px=CAMERA.px.map((_,i)=>CAMERA.px[Math.floor(i/15)*15+14-i%15]));let box=stand(s,cam,x,STANDS);await put(s,[box]),await s.walk(clamp(x-d*(p.half+8*u),a,b),"run"),p.dir=d,
+await s._(p.act("take",{rate:1.3,item:p.pack.hands&&lend2(p.pack,"nothing")}));for(let g of l)g.do(z=>(z.dir=d,z.loop(z.pick("party"))));s.every(500,()=>s.bit(x,box.y-23*u,{color:"\
+#ff5f6d",size:3*u,ms:240,to:[[0,0,1]]})),await s.walk(own2,"run"),p.dir=d,p.loop(p.pick("party"));let away2=l.length>1&&Math.random()<.6?one(l):null;away2?.do(z=>(z.dir=-d,z.loop(z.
+pick("moment")))),await s.wait(1500);let flash=s.box(0,0,s.w,s.h,"background:#fff;opacity:0;z-index:6;transition:opacity .08s");flash.el.offsetWidth,flash.el.style.opacity=.9;let shot=picture4(
+s,all2);shot.el.style.opacity=0,await s.wait(110),flash.away(500),await s.wait(500);for(let q of all2)tell(q,z=>z.loop(z.idle()));let W2=shot.w*shot.k,H3=shot.h*shot.k,cx=clamp((Math.
+min(...all2.map(q=>q.x))+Math.max(...all2.map(q=>q.x)))/2,W2/2+8,s.w-W2/2-8),cy=Math.max(H3/2+W2*.026+16,s.ground.y-Math.max(...all2.map(q=>q.high))-H3/2-26*u),at4=(px,py,z,turn)=>{
+shot.el.style.transform=`translate(${crisp(px-W2/2)}px,${crisp(py-H3/2)}px) rotate(${turn}deg) scale(${z})`};at4(x,box.y-18*u,.08,-14),shot.el.style.opacity=1,await s.carry(760,t=>at4(
+lerp(x,cx,ease(t)),lerp(box.y-18*u,cy,ease(t)),.08+.92*ease(t),-14+11*t)),s.burst(cx,cy,NOTES2,18,W2*.5,2*u),await s.wait(3400);let laugh=s.all(all2.map(q=>tell(q,z=>z.act(z===away2?.
+pet?"failed":"tickle"),7e3)));await s.wait(1500),await s.carry(520,t=>{at4(cx,cy-20*u*ease(t),1-.2*t,-3),shot.el.style.opacity=1-t}),await laugh,await put(s,[box],!1);for(let q of all2)
+s.world.count(q,"photo")}},yawn:{lead:p=>!!p.pack.anims.yawn,several:!0,mood:1,play:async(s,l)=>{let p=s.pet,line3=[...l].sort((a,b)=>Math.abs(a.pet.x-p.x)-Math.abs(b.pet.x-p.x)),yawn=x=>x.
+play(x.pack.anims.yawn?"yawn":x.pick("moment"),{rate:1.1}),dawn=!1;line3.forEach((g,i)=>g.do(async x=>{x.loop(x.idle()),await x.wait(1500+i*1300),await yawn(x),x.loop(x.pick("aslee\
+p")),await until2(x,()=>dawn,4e4),await x.wait(i*250),await x.act("waking",{rate:1.2})},1)),await s._(yawn(p)),p.loop(p.idle()),await s.wait(1500+line3.length*1300+900);let kids=[...s.
+world.littles].filter(k=>k.pet===p||l.some(g=>g.pet===k.pet)).slice(0,4);for(let i=0;i<4;i++)kids[i]&&s.sound("yawn",{by:kids[i].pet,x:kids[i].x,loud:.35,pitch:1.9+i*.12}),await s.
+wait(325);for(let g of[line3[0],line3.at(-1)])face3(p,g.pet.x),p.loop(p.pick("thinking")),await s.wait(1e3);await s._(yawn(p)),p.loop(p.pick("asleep")),await s.wait(6e3),dawn=!0,await s.
+_(p.act("waking",{rate:1.2})),await s.wait(line3.length*250+600)}},share:{lead:anybody,mood:4,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q);if(!g)return;let sour=s.world.together.
+mood(p,q)<-2,d=q.x>p.x?1:-1,foods=p.pack.foods.filter(f=>!WHOLE.includes(f.id)),food=one(foods.length?foods:p.pack.foods),thing=p.pack.thing(food.id);g.do(async x=>{x.key!==p.key&&
+await x.jump(p.ground,x.x),sour?(x.dir=d,await x.act(has3(x,"snubbed")?"snubbed":"failed"),x.dir=d):face3(x,p.x),x.loop(x.idle())}),await s.walk(p.nearer<0?p.range()[0]:p.range()[1],
+"run"),await s.duck(),await s.wait(500);let it=held(s,thing,p,.42);await s.rise();let side=p.x<q.x?-1:1,w=Math.ceil(thing.w/2),off2=(w/2+3)*u,mid=clamp(q.x+side*(q.apart("gift")+off2),
+s.ground.x0,s.ground.x1);await s.walk(clamp(mid+side*(p.apart("gift")+off2),...p.range())),face3(p,q.x),p.loop(p.idle()),await toss(s,it,[p.x+p.dir*p.reach*.75,p.y-p.high*.3],[mid,
+s.ground.y],360,12),await s._(g.do(async x=>{face3(x,p.x),await x.act(sour?"thinking":"tap",{rate:1.3}),x.loop(x.idle())})),it.el.remove();let halves=[0,1].map(k=>{let picture6=pic(
+w,thing.h,(x,y)=>thing.px[y*thing.w+x+k*(thing.w-w)]);return{pet:k===(side>0?1:0)?p:q,picture:picture6,x:mid+(k?off2:-off2),prop:s.prop(picture6,mid+(k?1:-1)*(w/2)*u,s.ground.y,"px\
+m-front")}});await s.carry(300,t=>halves.forEach((h,k)=>h.prop.at(mid+(k?1:-1)*(w/2+3*t)*u,s.ground.y-8*u*hill(t))));let crumbs=(x,y)=>{for(let i=0;i<6;i++)s.bit(x,y,{color:one(thing.
+px.filter(Boolean)),size:2*u,delay:i*40,ms:420,to:[[rnd2(-6,6)*u,14*u,0]]})},bite=async(x,h)=>{if(await x.wait(250),x.pack.hands&&x.pack.states.take){let{px}=h.picture,some3=n=>pic(
+w,thing.h,(i,j)=>j<thing.h*n/3+(n&&i%4<2?1:0)?null:px[j*w+(x.mirrored?w-1-i:i)]),left2=[0,1,2].map(n=>lend2(x.pack,`half ${n}`,some3(n))),none=lend2(x.pack,"nothing"),hold2=item=>x.
+loop(x.pack.moves.carry.id,{item,rate:.01,had:!0,steady:!0}),to=h.x-x.dir*x.apart("gift");Math.abs(to-x.x)>2&&await x.stride(clamp(to,...x.range()),x.pack.moves.walk);let{el:el2}=h.
+prop;if(x.wait(60).then(()=>el2.style.visibility="hidden"),await x.act("take",{item:left2[0],rate:1.2}),hold2(left2[0]),await x.wait(420),x.pack.hands.up){let[ax,ay]=bottomOf(x,left2[0]),
+[bx,by]=mouth(x),low=thing.h/2*u;el2.style.visibility="",hold2(none),await x.over(420,t=>h.prop.at(lerp(ax,bx,t),lerp(ay,by+low,t)-16*u*hill(t),0,0,1-.5*t*t)),h.prop.away(0),s.sound(
+"crack",{x:x.x,loud:.4}),crumbs(bx,by),await x.wait(500)}else for(let item of[left2[1],left2[2],none])s.sound("crack",{x:x.x,loud:.4}),crumbs(...holds(x)),hold2(item),await x.wait(
+420);await x.act("tap",{rate:1.1});return}let[hx,hy]=[mid+(h.prop===halves[1].prop?1:-1)*(w/2+3)*u,s.ground.y];await x.over(200,t=>h.prop.at(lerp(hx,x.x+x.dir*x.half*.8,ease(t)),lerp(
+hy,x.y-x.high*.35,ease(t)))),h.prop.away(0),crumbs(x.x+x.dir*x.half*.8,x.y-x.high*.4),await x.act("tap",{rate:1.1})};await s.all(halves.map(h=>h.pet===p?s._(bite(p,h)):g.do(x=>bite(
+x,h))));for(let x of[p,q])s.world.count(x,"shared")}},sit:{lead:anybody,mood:1,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let side=p.x<q.x?-1:1;q.key!==p.key&&await s.
+jump(q.ground),g.do(x=>(face3(x,p.x),x.loop(x.idle()))),await s.walk(clamp(q.x+side*(q.half+p.half)*.86,...p.range())),face3(p,q.x),await s._(p.act("meet")),await s._(g.do(x=>x.act(
+"tap")));let d=p.x<(s.ground.x0+s.ground.x1)/2?1:-1;g.do(x=>(x.dir=d,x.loop(x.pick("quiet")))),p.dir=d,p.loop(p.pick("quiet")),s.every(1500,()=>s.bit((p.x+q.x)/2+rnd2(-8,8)*s.u,p.y-
+Math.max(p.high,q.high)-2*s.u,{text:"♥",color:"#ff7f9f",size:10+4*s.u,ms:1500,to:[[rnd2(-6,6)*s.u,-14*s.u,1],[rnd2(-10,10)*s.u,-30*s.u,0]]})),await s.wait(rnd2(7e3,11e3))}},huff:{
+lead:anybody,mood:0,play:async(s,q)=>{let p=s.pet,[g]=s.invite(!0,q);if(!g)return;let side=p.x<q.x?-1:1,music;s.world.together.tie(p.id,q.id)==="rivals"&&(s.mute([p,q]),music=s.music(
+"showdown",{loop:!0})),q.key!==p.key&&await s._(g.do(x=>x.jump(p.ground,x.x))),g.do(x=>x.loop(x.idle())),await s.walk(clamp(q.x+side*(q.half+p.half)*1.25,...p.range())),face3(p,q.x),
+p.loop(p.pick("scared")),g.do(x=>(face3(x,p.x),x.loop(x.pick("scared")))),await s.wait(900),p.dir=side,p.loop(p.idle()),g.do(x=>(x.dir=-side,x.loop(x.idle()))),await s.wait(1100);let sulk3=x=>x.
+act(has3(x,"snubbed")?"snubbed":"waiting",{rate:1.2});await s.all([s._(sulk3(p)),g.do(sulk3)]),music?.stop(),g.do(x=>x.walk(x.x-side*rnd2(50,110)*s.u)),await s.walk(p.x+side*rnd2(60,
+130)*s.u)}}};function picture4(s,all2){let u=s.u,edge2=4,x0=Math.min(...all2.map(p=>p.x-p.half))-10*u,x1=Math.max(...all2.map(p=>p.x+p.half))+10*u,y1=s.ground.y,w=Math.round((x1-x0)/
+u),tall=Math.round(Math.max(...all2.map(p=>p.high))/u)+16,W2=w+edge2*2,H3=tall+8+edge2+12,c=document.createElement("canvas"),k=Math.max(1,Math.min(u*.8,s.w*.6/W2,y1*.55/H3));c.className=
+"pxm-extra pxm-front",c.width=W2,c.height=H3;let g=c.getContext("2d");g.imageSmoothingEnabled=!1;let fill=(col,...r)=>{g.fillStyle=col,g.fillRect(...r)};fill("#fffdf4",0,0,W2,H3),[
+"#5b6fb8","#8a86cf","#c99bc4","#f2b8a0"].forEach((col,i)=>fill(col,edge2,edge2+Math.floor(tall*i/4),w,Math.ceil(tall/4))),fill("#4f7a55",edge2,edge2+tall,w,8),g.save(),g.beginPath(),
+g.rect(edge2,edge2,w,tall+8),g.clip();for(let p of all2){let flip=p.mirrored,P=p.pack,fx=edge2+Math.round((p.x-x0)/u),fy=edge2+tall+3;g.save(),g.translate(fx,fy),g.scale(flip?-1:1,
+1),g.drawImage(p.canvas,-P.feet.x,-P.feet.y,P.W,P.H),g.restore()}return g.restore(),s.world.layer.append(c),s.parts.add(c),Object.assign(c.style,{width:W2*k+"px",filter:"drop-shado\
+w(0 4px 10px #0008)",zIndex:6}),{el:c,w:W2,h:H3,k}}var rnd3=(a,b)=>a+Math.random()*(b-a),has4=(p,state)=>!!p.pack.states[state],heavy2=p=>p.pack.heavy||0;var runs2=p=>p.pack.moves.flee||p.pack.moves.run||p.pack.moves.walk,sneaks=p=>p.pack.moves.sneak||p.pack.moves.walk,beside2=(p,q,k=.95)=>(p.half+q.half)*k,face4=(p,x)=>{p.dir=x<p.x?
 -1:1},grumble=p=>p.act(has4(p,"snubbed")?"snubbed":"failed",{rate:1.2}),innocent=async(s,p,away2,ms)=>{p.dir=away2,p.loop(p.pick("quiet"));for(let t=0;t<ms;t+=380)s.bit(p.x+p.dir*p.
 half*.8,p.y-p.high,{text:one(["♪","♫"]),color:one(["#ffd45e","#6cc4ec","#ff7f8f"]),size:12+4*s.u,ms:1e3,to:[[p.dir*6*s.u,-12*s.u,1],[p.dir*14*s.u,-28*s.u,0]]}),await s.wait(Math.
 min(380,ms-t))},roomy=(q,[a,b])=>q.x-a>b-q.x?-1:1,PESKY={block:{lead:p=>has4(p,"block")&&!!p.pack.pranks?.block,mood:-1,play:async(s,q)=>{let p=s.pet,u=s.u,[g]=s.invite(!0,q),[a,b]=p.
@@ -2459,52 +2461,53 @@ let up=2+22*k;this.root.animate?.([0,-up,0,-up*.4,0].map((y,i)=>({translate:`0 $
 w=this.world;this.holding=null;for(let f of this.served||[])this.giveBack(f);if(this.served=null,!h||w.gone||this.dead)return;if(h.meal){(!h.eats||this.player.f<this.player.length/
 4)&&this.giveBack(h.meal);return}if(h.carried?this.side||this.sink:h.using&&this.player.f>this.player.length*.7)return;let s=w.surface(h.on||this.key);if(!s)return;this.player.on=!0;
 let t=w.things.drop(this,h.thing,{on:s.key,x:h.x??this.x+this.dir*this.lays,alt:h.x===void 0&&!w.still?this.pack.body.h*this.cell*.38:0});t.known=h.known}async recover(){this.size=
-this.flat=1,this.lane=this.row=0,this.air&&!this.world.water?.holds(this)&&await this.fall(),this.gone&&(this.gone=!1,this.sink=1),this.side?await this.enter(this.side):this.sink&&
-(this.loop(this.idle()),await this.rise())}_(p){let r=this.run;return Promise.resolve(p).then(v=>r===this.run&&!this.world.gone?v:NEVER)}wait(ms){return this._(new Promise(ok=>setTimeout(
-ok,ms)))}over(ms,fn2){return this._(new Promise(ok=>{this.moves.push({t0:now(),ms:this.world.still?1:ms,fn:fn2,ok}),this.world.wake?.()}))}every(tick){return this._(new Promise(ok=>{
-this.moves.push({tick,ok}),this.world.wake?.()}))}each(frames2){return this._(new Promise(ok=>{this.moves.push({frames:frames2,ok}),this.world.wake?.()}))}has(state){return!!(this.
-roof?this.pack.hang?.states[state]:this.pack.states[state])}pick(state){return one(this.roof&&this.pack.hang?.states[state]||this.pack.states[state]||this.pack.states.idle)}idle(){
-return this.pick(this.world.calm()||this.world.together?.hush?.open?"quiet":"idle")}rest(){this.world.gone||this.loop(this.idle())}loop(id3,o={}){let had=o.item&&o.item===this.item;
-this.player.play(id3,{dir:this.dir,...had&&{had,steady:!0},...o,cycles:0})}async play(id3,o={}){this.pack.chains?.[this.player.id]?.includes(id3)||await this.away(),this.seen(id3),
-await this._(this.player.play(id3,{dir:this.dir,...o}))}away(){return this.player.finish()?this._(new Promise(ok=>{this.player.done=ok})):this._()}reaction(on,q,what2){let l=this.pack.
-reacts?.filter(x=>x.on===on&&(!x.of||x.of===q?.id||x.of===`${q?.id}:${what2}`)&&Math.random()<x.often&&(!x.if||this.pack.ok(x.if,this,q)));return l?.length?one(l):null}async respond(x,q){
-let stage2=this.scene=new Scene(this);await stage2._(x.play(stage2,q)),stage2.close(),this.scene===stage2&&(this.scene=null),await this.recover()}act(state,o){let mine=this.pack.reacts&&
-!this.scene&&!this.cast&&!this.roof&&this.reaction(state);if(mine)return this._(this.respond(mine));let next=state==="waking"&&this.pack.wakes?.[this.player.id];if(next)return this.
-play(next,{skip:!0,...o});let id3=this.pick(state);return this.cast&&BRIEF.includes(state)&&(o={rate:clamp(this.pack.total(id3)/this.pack.fps(id3)/3.2,1,1.8),...o}),!this.scene&&!this.
-cast&&this.inwards(id3),this.play(id3,o)}get spread(){let p=this.pack,l=p.feet.x*this.cell,r=(p.W-p.feet.x)*this.cell;return p.faces<0?[l,r]:[r,l]}inwards(id3){let p=this.pack,{x0,
-x1}=this.view,room2=d=>d>0?x1-this.x:this.x-x0;p.turn!=="flip"||this.air||this.side||this.leaving||this.gone||this.item||id3===p.states.takeoff?.[0]||room2(this.dir)<this.spread[0]&&
-room2(-this.dir)>room2(this.dir)&&(this.dir=-this.dir)}async stage(x=this.x){if(this.roof||this.air)return;let[front,back2]=this.spread,[l,r]=this.pack.turn==="flip"?[front,front]:
-this.pack.faces<0?[front,back2]:[back2,front],{x0,x1}=this.view,at4=x0+l<x1-r?clamp(x,x0+l,x1-r):(x0+x1)/2;Math.abs(at4-this.x)>5&&await this.walk(at4===x?at4:this.free(at4)),this.
-inwards()}seen(id3){this.world.watched[this.id]?.has(id3)&&this.world.count(this,"anim:"+id3)}async walk(x,kind){let s=this.ground,[a,b]=this.range(s);x=clamp(x,a,b);let far=Math.abs(
-x-this.x);if(far<5)return;if(this.world.still){this.x=x;return}this.way={key:s.key,x};let P=this.pack,m=this.roof?P.hang.walk:P.moves[kind]||far>260&&!kind&&P.moves.run||P.moves.walk;
-await this.away(),await this.stride(x,this.cast&&!this.roof?this.hurry(far,m):m)}hurry(far,m){let{walk,run:run2,carry}=this.pack.moves,time=m2=>far/(m2.speed*this.cell*this.pack.fps(
-m2.id)*(m2.rate||1));if(![walk,run2,carry].includes(m))return m;m===walk&&run2&&time(m)>SOON&&(m=run2);let k=clamp(time(m)/SOON,1,7),legs=Math.min(k,3);return k>1?{...m,rate:(m.rate||
-1)*legs,speed:m.speed*k/legs}:m}slide(key,to){if(this.way?.key===key&&(this.way.x=to(this.way.x,this.half)),this.held||this.air||this.on!==key)return;let x=this.x;this.x=to(x,this.
-half),this.scene?.busy?(this.moved=(this.moved||0)+Math.abs(this.x-x),this.moved>24&&this.go(()=>this.back())):this.moved=0}async stride(x,m){if(Math.abs(x-this.x)<1)return;this.dir=
-x>this.x?1:-1;let way=this.way={key:this.on,x},goal=()=>this.side||this.leaving||this.air?way.x:clamp(way.x,...this.range()),ice=this.world.together.ice;for(let slips=!0;slips;)this.
-loop(m.id,{rate:m.rate,item:this.item}),slips=!1,await this.each(n=>{let left2=goal()-this.x,d=Math.min(Math.abs(left2),m.speed*this.cell*Math.min(n,4));return this.x+=Math.sign(left2)*
-d,m.ice?ice.lay(this):slips=ice.under(this),slips||Math.abs(goal()-this.x)<1}),slips&&await ice.slip(this);this.way===way&&(this.way=null);let r=this.run,at4=this.x;setTimeout(()=>{
-r===this.run&&this.player.id===m.id&&!this.item&&!this.air&&!this.side&&!this.gone&&!this.leaving&&Math.abs(this.x-at4)<1&&this.rest()},150)}get aside(){return!this.world.still&&!this.
-roof&&!this.air&&!!this.world.surface(this.on)&&this.world.mode()==="off"}get nearer(){return this.world.nearer(this.ground,this.x)}past(side){let s=this.ground;return side>0?s.x1+
-this.half+10*this.cell:s.x0-this.half-10*this.cell}ledge(side){return this.world.ledge(this.ground,side)}loopLeap(){this.loop(this.item?this.pack.moves.carry.id:this.pack.states.leap?
-this.pick("leap"):this.pick("air"),{item:this.item})}async exit(){let side=this.nearer,m=this.pack.moves;if(await this.away(),this.ledge(side)){await this.leapOut(side);return}this.
-side=side,await this.stride(this.past(side),this.item&&m.carry||this.parting&&m.leave||Math.abs(this.past(side)-this.x)>260&&m.run||m.walk),this.gone=!0,this.sink=1,this.side=0,this.
-x=clamp(this.x,...this.range())}async leapOut(side){let s=this.ground,P=this.pack,edge2=side>0?s.x1:s.x0;this.leaving=!0;let wings=this.flies&&!this.item,to=edge2-side*(this.half*.5+
-(wings?this.runup:0));if((to-this.x)*side>0&&await this.stride(to,P.moves.run&&Math.abs(edge2-this.x)>200?P.moves.run:P.moves.walk),this.dir=side,wings)await this.flap(this.outside(
-side),Math.max(Math.min(this.sky,s.y),s.y-180));else{let vy=-560;this.loopLeap(),!this.item&&this.pack.states.leap&&await this.wait(420),this.leaving=!1,this.air=!0,this.on="",await this.
-every(dt=>(vy+=GRAVITY2*dt,this.y+=vy*dt,this.x+=side*210*dt,this.y>this.world.bottom(this.x)+this.high*1.3))}this.gone=!0,this.sink=1,this.land(s,this.x)}async leapIn(side){let s=this.
-ground,[a,b]=this.range(s),x1=side>0?b-6:a+6,v=this.world.view(x1,s.y),x0=clamp(x1+side*(this.half+70),v.x0+this.half,Math.max(v.x0,v.x1-this.half*2)+this.half),y0=this.world.bottom(
-x0)+this.high*1.2,item=this.item;if(this.sink=0,this.gone=!1,this.player.forget(),this.air=!0,this.on="",this.dir=-side,this.flies&&!item)this.y=Math.max(Math.min(v.y0+this.crest,s.
-y),s.y-180),this.x=this.outside(side,v),await this.flap(x1,s.y);else{this.x=x0,this.y=y0,this.loop(item?this.pack.moves.carry.id:this.pick("air"),{item});let up=34*this.world.unit;
-await this.over(clamp(300+Math.sqrt(y0-s.y)*24,460,1e3),t=>{let k=1-t;this.x=lerp(x0,x1,t),this.y=s.y-up*hill(Math.min(1,k*1.6))+(y0-s.y)*Math.max(0,k*1.25-.25)**2})}this.land(s,x1),
-item||await this.touch()}get view(){return this.world.view(this.x,this.y)}get sky(){return this.view.y0+this.crest}outside(side,{x0,x1}=this.view){return side>0?x1+this.half*2:x0-this.
-half*2}get flies(){return!!this.pack.moves.fly&&!this.world.still&&this.world.layer.clientHeight>this.crest*1.15}get runup(){let l=this.pack.lifts;return l?.run===void 0?0:(l.at-l.
-run)*this.pack.moves.run.speed*this.cell}async flap(to,y,through=!1){let way=typeof to=="object"?to:{x:to},m=this.pack.moves.fly,l=this.pack.lifts,s=this.air?null:this.ground;Math.
-abs(way.x-this.x)>4&&(this.dir=way.x>this.x?1:-1);let ahead=s&&(this.dir>0?s.x1-this.x:this.x-s.x0);await this.away(),this.leaving=!1,this.air=!0,this.on="";let fast=this.cast?clamp(
-Math.hypot(way.x-this.x,y-this.y)/(m.speed*this.cell*this.pack.fps(m.id)*(m.rate||1)*1.6)/SOON,1,2.6):1,up=!1,pace=0;l&&s&&this.has("takeoff")&&ahead>=this.runup?(this.act("takeoff",
-{rate:RUNUP}).then(()=>up&&this.loop(m.id,{rate:fast*(m.rate||1)})),await this.each(n=>{let f=this.player.f;return l.run!==void 0&&f>l.run&&(this.x+=this.dir*this.pack.moves.run.speed*
-this.cell*Math.min(n,4)),f>=l.at}),up=!0,pace=this.runup?this.pack.moves.run.speed*this.cell*this.pack.fps("takeoff")*RUNUP:0):this.loop(m.id,{rate:fast*(m.rate||1)});let x0=this.x,
-y0=this.y,far=Math.hypot(way.x-x0,y-y0),high=Math.min(60*this.world.unit,far*.25),time=clamp(far/(m.speed*this.cell*this.pack.fps(m.id)*(m.rate||1)*1.6*fast),up?1.3/fast:.5,5),push=Math.
+this.flat=1,this.lane=this.row=0,this.under=!1,this.air&&!this.world.water?.holds(this)&&await this.fall(),this.gone&&(this.gone=!1,this.sink=1),this.side?await this.enter(this.side):
+this.sink&&(this.loop(this.idle()),await this.rise())}_(p){let r=this.run;return Promise.resolve(p).then(v=>r===this.run&&!this.world.gone?v:NEVER)}wait(ms){return this._(new Promise(
+ok=>setTimeout(ok,ms)))}over(ms,fn2){return this._(new Promise(ok=>{this.moves.push({t0:now(),ms:this.world.still?1:ms,fn:fn2,ok}),this.world.wake?.()}))}every(tick){return this._(
+new Promise(ok=>{this.moves.push({tick,ok}),this.world.wake?.()}))}each(frames2){return this._(new Promise(ok=>{this.moves.push({frames:frames2,ok}),this.world.wake?.()}))}has(state){
+return!!(this.roof?this.pack.hang?.states[state]:this.pack.states[state])}pick(state){return one(this.roof&&this.pack.hang?.states[state]||this.pack.states[state]||this.pack.states.
+idle)}idle(){return this.pick(this.world.calm()||this.world.together?.hush?.open?"quiet":"idle")}rest(){this.world.gone||this.loop(this.idle())}loop(id3,o={}){let had=o.item&&o.item===
+this.item;this.player.play(id3,{dir:this.dir,...had&&{had,steady:!0},...this.empty(id3===this.pack.moves.carry?.id,o),cycles:0})}empty(holds2,o={}){return holds2&&!o.item&&this.pack.
+hands?{...o,item:lend2(this.pack,"nothing")}:o}async play(id3,o={}){this.pack.chains?.[this.player.id]?.includes(id3)||await this.away(),this.seen(id3),await this._(this.player.play(
+id3,{dir:this.dir,...o}))}away(){return this.player.finish()?this._(new Promise(ok=>{this.player.done=ok})):this._()}reaction(on,q,what2){let l=this.pack.reacts?.filter(x=>x.on===on&&
+(!x.of||x.of===q?.id||x.of===`${q?.id}:${what2}`)&&Math.random()<x.often&&(!x.if||this.pack.ok(x.if,this,q)));return l?.length?one(l):null}async respond(x,q){let stage2=this.scene=
+new Scene(this);await stage2._(x.play(stage2,q)),stage2.close(),this.scene===stage2&&(this.scene=null),await this.recover()}act(state,o){let mine=this.pack.reacts&&!this.scene&&!this.
+cast&&!this.roof&&this.reaction(state);if(mine)return this._(this.respond(mine));let next=state==="waking"&&this.pack.wakes?.[this.player.id];if(next)return this.play(next,{skip:!0,
+...o});let id3=this.pick(state);return o=this.empty(["take","give"].includes(state),o),this.cast&&BRIEF.includes(state)&&(o={rate:clamp(this.pack.total(id3)/this.pack.fps(id3)/3.2,
+1,1.8),...o}),!this.scene&&!this.cast&&this.inwards(id3),this.play(id3,o)}get spread(){let p=this.pack,l=p.feet.x*this.cell,r=(p.W-p.feet.x)*this.cell;return p.faces<0?[l,r]:[r,l]}inwards(id3){
+let p=this.pack,{x0,x1}=this.view,room2=d=>d>0?x1-this.x:this.x-x0;p.turn!=="flip"||this.air||this.side||this.leaving||this.gone||this.item||id3===p.states.takeoff?.[0]||room2(this.
+dir)<this.spread[0]&&room2(-this.dir)>room2(this.dir)&&(this.dir=-this.dir)}async stage(x=this.x){if(this.roof||this.air)return;let[front,back2]=this.spread,[l,r]=this.pack.turn===
+"flip"?[front,front]:this.pack.faces<0?[front,back2]:[back2,front],{x0,x1}=this.view,at4=x0+l<x1-r?clamp(x,x0+l,x1-r):(x0+x1)/2;Math.abs(at4-this.x)>5&&await this.walk(at4===x?at4:
+this.free(at4)),this.inwards()}seen(id3){this.world.watched[this.id]?.has(id3)&&this.world.count(this,"anim:"+id3)}async walk(x,kind){let s=this.ground,[a,b]=this.range(s);x=clamp(
+x,a,b);let far=Math.abs(x-this.x);if(far<5)return;if(this.world.still){this.x=x;return}this.way={key:s.key,x};let P=this.pack,m=this.roof?P.hang.walk:P.moves[kind]||far>260&&!kind&&
+P.moves.run||P.moves.walk;await this.away(),await this.stride(x,this.cast&&!this.roof?this.hurry(far,m):m)}hurry(far,m){let{walk,run:run2,carry}=this.pack.moves,time=m2=>far/(m2.speed*
+this.cell*this.pack.fps(m2.id)*(m2.rate||1));if(![walk,run2,carry].includes(m))return m;m===walk&&run2&&time(m)>SOON&&(m=run2);let k=clamp(time(m)/SOON,1,7),legs=Math.min(k,3);return k>
+1?{...m,rate:(m.rate||1)*legs,speed:m.speed*k/legs}:m}slide(key,to){if(this.way?.key===key&&(this.way.x=to(this.way.x,this.half)),this.held||this.air||this.on!==key)return;let x=this.
+x;this.x=to(x,this.half),this.scene?.busy?(this.moved=(this.moved||0)+Math.abs(this.x-x),this.moved>24&&this.go(()=>this.back())):this.moved=0}async stride(x,m){if(Math.abs(x-this.
+x)<1)return;this.dir=x>this.x?1:-1;let way=this.way={key:this.on,x},goal=()=>this.side||this.leaving||this.air?way.x:clamp(way.x,...this.range()),ice=this.world.together.ice;for(let slips=!0;slips;)
+this.loop(m.id,{rate:m.rate,item:this.item}),slips=!1,await this.each(n=>{let left2=goal()-this.x,d=Math.min(Math.abs(left2),m.speed*this.cell*Math.min(n,4));return this.x+=Math.sign(
+left2)*d,m.ice?ice.lay(this):slips=ice.under(this),slips||Math.abs(goal()-this.x)<1}),slips&&await ice.slip(this);this.way===way&&(this.way=null);let r=this.run,at4=this.x;setTimeout(
+()=>{r===this.run&&this.player.id===m.id&&!this.item&&!this.air&&!this.side&&!this.gone&&!this.leaving&&Math.abs(this.x-at4)<1&&this.rest()},150)}get aside(){return!this.world.still&&
+!this.roof&&!this.air&&!!this.world.surface(this.on)&&this.world.mode()==="off"}get nearer(){return this.world.nearer(this.ground,this.x)}past(side){let s=this.ground;return side>0?
+s.x1+this.half+10*this.cell:s.x0-this.half-10*this.cell}ledge(side){return this.world.ledge(this.ground,side)}loopLeap(){this.loop(this.item?this.pack.moves.carry.id:this.pack.states.
+leap?this.pick("leap"):this.pick("air"),{item:this.item})}async exit(){let side=this.nearer,m=this.pack.moves;if(await this.away(),this.ledge(side)){await this.leapOut(side);return}
+this.side=side,await this.stride(this.past(side),this.item&&m.carry||this.parting&&m.leave||Math.abs(this.past(side)-this.x)>260&&m.run||m.walk),this.gone=!0,this.sink=1,this.side=
+0,this.x=clamp(this.x,...this.range())}async leapOut(side){let s=this.ground,P=this.pack,edge2=side>0?s.x1:s.x0;this.leaving=!0;let wings=this.flies&&!this.item,to=edge2-side*(this.
+half*.5+(wings?this.runup:0));if((to-this.x)*side>0&&await this.stride(to,P.moves.run&&Math.abs(edge2-this.x)>200?P.moves.run:P.moves.walk),this.dir=side,wings)await this.flap(this.
+outside(side),Math.max(Math.min(this.sky,s.y),s.y-180));else{let vy=-560;this.loopLeap(),!this.item&&this.pack.states.leap&&await this.wait(420),this.leaving=!1,this.air=!0,this.on=
+"",await this.every(dt=>(vy+=GRAVITY2*dt,this.y+=vy*dt,this.x+=side*210*dt,this.y>this.world.bottom(this.x)+this.high*1.3))}this.gone=!0,this.sink=1,this.land(s,this.x)}async leapIn(side){
+let s=this.ground,[a,b]=this.range(s),x1=side>0?b-6:a+6,v=this.world.view(x1,s.y),x0=clamp(x1+side*(this.half+70),v.x0+this.half,Math.max(v.x0,v.x1-this.half*2)+this.half),y0=this.
+world.bottom(x0)+this.high*1.2,item=this.item;if(this.sink=0,this.gone=!1,this.player.forget(),this.air=!0,this.on="",this.dir=-side,this.flies&&!item)this.y=Math.max(Math.min(v.y0+
+this.crest,s.y),s.y-180),this.x=this.outside(side,v),await this.flap(x1,s.y);else{this.x=x0,this.y=y0,this.loop(item?this.pack.moves.carry.id:this.pick("air"),{item});let up=34*this.
+world.unit;await this.over(clamp(300+Math.sqrt(y0-s.y)*24,460,1e3),t=>{let k=1-t;this.x=lerp(x0,x1,t),this.y=s.y-up*hill(Math.min(1,k*1.6))+(y0-s.y)*Math.max(0,k*1.25-.25)**2})}this.
+land(s,x1),item||await this.touch()}get view(){return this.world.view(this.x,this.y)}get sky(){return this.view.y0+this.crest}outside(side,{x0,x1}=this.view){return side>0?x1+this.
+half*2:x0-this.half*2}get flies(){return!!this.pack.moves.fly&&!this.world.still&&this.world.layer.clientHeight>this.crest*1.15}get runup(){let l=this.pack.lifts;return l?.run===void 0?
+0:(l.at-l.run)*this.pack.moves.run.speed*this.cell}async flap(to,y,through=!1){let way=typeof to=="object"?to:{x:to},m=this.pack.moves.fly,l=this.pack.lifts,s=this.air?null:this.ground;
+Math.abs(way.x-this.x)>4&&(this.dir=way.x>this.x?1:-1);let ahead=s&&(this.dir>0?s.x1-this.x:this.x-s.x0);await this.away(),this.leaving=!1,this.air=!0,this.on="";let fast=this.cast?
+clamp(Math.hypot(way.x-this.x,y-this.y)/(m.speed*this.cell*this.pack.fps(m.id)*(m.rate||1)*1.6)/SOON,1,2.6):1,up=!1,pace=0;l&&s&&this.has("takeoff")&&ahead>=this.runup?(this.act("t\
+akeoff",{rate:RUNUP}).then(()=>up&&this.loop(m.id,{rate:fast*(m.rate||1)})),await this.each(n=>{let f=this.player.f;return l.run!==void 0&&f>l.run&&(this.x+=this.dir*this.pack.moves.
+run.speed*this.cell*Math.min(n,4)),f>=l.at}),up=!0,pace=this.runup?this.pack.moves.run.speed*this.cell*this.pack.fps("takeoff")*RUNUP:0):this.loop(m.id,{rate:fast*(m.rate||1)});let x0=this.
+x,y0=this.y,far=Math.hypot(way.x-x0,y-y0),high=Math.min(60*this.world.unit,far*.25),time=clamp(far/(m.speed*this.cell*this.pack.fps(m.id)*(m.rate||1)*1.6*fast),up?1.3/fast:.5,5),push=Math.
 min(2.5,pace*time/Math.max(1,Math.abs(way.x-x0)));await this.over(1e3*time,t=>{let k=ease(t);this.x=lerp(x0,way.x,t*t*(through?2-t:3-2*t)+push*t*(1-t)**2);let line3=lerp(y0,y,k);this.
 y=Math.max(Math.min(this.sky,line3),line3-high*hill(k)+3*this.cell*Math.sin(t*far*.03)*hill(t))}),up=!1}async enter(side=0){let[a,b]=this.range(),to=clamp(this.x,a,b),m=this.pack.moves;
 if(!side&&this.ledge(this.nearer)){side=this.nearer,await this.leapIn(side);let near3=110+this.half;await this.stride(side>0?Math.max(to,b-near3):Math.min(to,a+near3),this.item?m.carry:
@@ -2638,7 +2641,7 @@ offer())})}async bring(t,item){let w=this.world,[a,b]=this.range(),from=this.x,l
 left2?1:-1,far=item?this.laid(item):this.lays,fits2=x=>w.things.room(x+side*far,this.ground)-side*far;await this.walk(left2?a:b,"run"),await this.duck(),await this.wait(700),this.dir=
 left2?1:-1;let hangs=null;item?(this.item=item,this.holding={thing:t,carried:!0}):(hangs=w.things.drop(this,t),hangs.by=this,w.things.place(hangs)),this.loop(this.pack.moves.carry.
 id,item?{item}:{}),await this.rise(),await this.walk(clamp(fits2(this.free(clamp(from+(left2?1:-1)*Math.random()*room2,a+20,b-20))),a,b),"carry"),this.dir=side,this.item=null,await this.
-_(this.player.play(this.pick("give"),{...item&&{item},dir:this.dir})),this.holding=null,hangs?w.together.put(hangs,!0):w.things.drop(this,t,{x:this.x+this.dir*far})}async approach(t,far,side=0){
+_(this.player.play(this.pick("give"),this.empty(!0,{...item&&{item},dir:this.dir}))),this.holding=null,hangs?w.together.put(hangs,!0):w.things.drop(this,t,{x:this.x+this.dir*far})}async approach(t,far,side=0){
 let s=this.world.surface(t.surface);await this.down(),s&&this.key!==s.key&&await this.jump(s);let[a,b]=this.range(),fits2=k=>t.x+k*far>=a-4&&t.x+k*far<=b+4,back2=side||(this.pack.turn===
 "dir"||this.x<t.x?-1:1);return!fits2(back2)&&fits2(-back2)&&(back2=-back2),await this.walk(t.x+back2*far),!t.live||t.by?!1:(this.dir=t.x>this.x?1:-1,!0)}unwrap(t){this.go(async()=>{
 let w=this.world,{post}=w;if(!await this.approach(t,this.pack.body.reach?this.reach:this.half+6))return;let{version}=post.mail.due()||{},stage2=this.scene=new Scene(this);this.holding=

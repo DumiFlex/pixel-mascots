@@ -133,6 +133,10 @@
 .pxm-layer .pxm-top {
   z-index: 3;
 }
+/* a bush, a tub, a camera: in front of whoever is behind it or in it (`under`), and behind everybody else */
+.pxm-layer .pxm-stands {
+  z-index: 1;
+}
 .pxm-layer .pxm-front {
   z-index: 5;
 }

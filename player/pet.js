@@ -7,7 +7,7 @@ import { Scene } from './scene.js';
 import { Gaze } from './gaze.js';
 import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
 import { Shake, hold } from './shake.js';
-import { spotOf } from './hands.js';
+import { lend, spotOf } from './hands.js';
 import { hatch, pocket, unpack } from './unpack.js';
 import { PAPER } from './post.js';
 
@@ -342,6 +342,7 @@ export class Pet {
   async recover() {
     this.size = this.flat = 1;
     this.lane = this.row = 0;
+    this.under = false;
     if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
       this.gone = false;
@@ -401,7 +402,17 @@ export class Pet {
   }
   loop(id, o = {}) {
     const had = o.item && o.item === this.item; // it has it already, so it doesn't grow in its hand once more
-    this.player.play(id, { dir: this.dir, ...(had && { had, steady: true }), ...o, cycles: 0 });
+    this.player.play(id, {
+      dir: this.dir,
+      ...(had && { had, steady: true }),
+      ...this.empty(id === this.pack.moves.carry?.id, o),
+      cycles: 0,
+    });
+  }
+  /* The drawings for carrying have a present in them when nobody says what it is, for the pages that show them. On the page they
+     live on, nothing said means that its hands are empty */
+  empty(holds, o = {}) {
+    return holds && !o.item && this.pack.hands ? { ...o, item: lend(this.pack, 'nothing') } : o;
   }
   async play(id, o = {}) {
     if (!this.pack.chains?.[this.player.id]?.includes(id)) await this.away(); // it needs the same thing in its hand
@@ -442,6 +453,7 @@ export class Pet {
     const next = state === 'waking' && this.pack.wakes?.[this.player.id];
     if (next) return this.play(next, { skip: true, ...o });
     const id = this.pick(state);
+    o = this.empty(['take', 'give'].includes(state), o);
     /* with others waiting for it nobody takes a bow for seven seconds */
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };
     if (!this.scene && !this.cast) this.inwards(id);
@@ -1724,7 +1736,7 @@ export class Pet {
     await this.walk(clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b), 'carry');
     this.dir = side;
     this.item = null;
-    await this._(this.player.play(this.pick('give'), { ...(item && { item }), dir: this.dir }));
+    await this._(this.player.play(this.pick('give'), this.empty(true, { ...(item && { item }), dir: this.dir })));
     this.holding = null;
     if (hangs) w.together.put(hangs, true);
     else w.things.drop(this, t, { x: this.x + this.dir * far });
