@@ -36,6 +36,7 @@ function stage(t, ids = ['a', 'b', 'c']) {
       together: { put: q => (q.by = null) },
       things: {
         kept,
+        meals: new Set(),
         set: new Set(),
         drop: (p, thing) =>
           kept.add({ thing, x: p.x + 40, surface: 'floor', live: true, el: {}, c: { getContext: () => null, show() {} } }),
@@ -52,6 +53,7 @@ function stage(t, ids = ['a', 'b', 'c']) {
         view: { x0: 0, x1: 1000 },
         cell: 2,
         lays: 40,
+        apart: () => 40,
         key: 'floor',
         on: 'floor',
         ground: FLOOR,

@@ -198,7 +198,7 @@ export function createFocus({ store, time, say, desktop }) {
   async function take(p, t) {
     const w = world(),
       item = held(p, { ...t.thing, id: t.thing.id, pic: t.thing.id === 'letter' ? LETTER : glass(left(), 0) });
-    if (!(await p.approach(t, item ? p.lays : p.half + 6))) return null;
+    if (!(await p.approach(t, item ? p.apart(item) : p.half + 6))) return null;
     t.by = p;
     p.hush();
     if (item) {
@@ -366,7 +366,7 @@ export function createFocus({ store, time, say, desktop }) {
     const w = world();
     /* nobody starts anything of their own now, and whoever has nothing to do goes to sleep */
     for (const p of w.pets) {
-      if (p.busy || p.held || p.air || p.asking || p.status !== 'idle' || w.things.meal?.pet === p) {
+      if (p.busy || p.held || p.air || p.asking || p.status !== 'idle' || [...w.things.meals].some(t => t.pet === p)) {
         if (!p.asleep) beds.delete(p);
         continue;
       }

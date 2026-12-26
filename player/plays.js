@@ -12,7 +12,7 @@ import { ROUND } from './band.js';
 import { cheater, referee, sulks } from './referee.js';
 import { sings } from './band.js';
 import { carolFor } from './carol.js';
-import { holds } from './hands.js';
+import { holds, bottomOf, lend, mouth } from './hands.js';
 import { PAIL, pail } from './pail.js';
 import { carried, wide } from './order.js';
 import { cast, outline, room } from './shadow.js';
@@ -173,12 +173,34 @@ const put = async (s, l, up = true) => {
   });
   if (!up) for (const p of l) p.away(0);
 };
+/* in front of whoever is behind it or in it, and behind everybody else (style.css) */
+const STANDS = 'pxm-stands';
 const stand = (s, picture, x, cls) => {
-  const p = s.prop(picture, x, s.ground.y, cls);
-  Object.assign(p, { x, y: s.ground.y });
+  const y = s.ground.y + (cls === STANDS ? s.u : 0), // as low as their soles, so no foot looks out below it
+    p = s.prop(picture, x, y, cls);
+  Object.assign(p, { x, y });
   p.at(x, p.y, p.h);
   return p;
 };
+/* Over what stands there: from in front of it to behind it or into it, or out again. It changes sides up there, where nothing of
+   the two overlaps, so nobody sees it happen */
+const vault = async (s, x, to, thing, under, high = thing.h + 6 * s.u) => {
+  const base = x.y;
+  let top = x.y,
+    there = false;
+  s.tick(() => {
+    if (there) return false;
+    top = Math.min(top, x.y);
+    if (x.y <= top || base - top < high * 0.7) return true;
+    x.under = under;
+    return false;
+  });
+  await x.jump(s.ground, to, { high });
+  there = true;
+  x.under = under;
+};
+/* nobody can break these in two */
+const WHOLE = ['water', 'mug', 'soup', 'noodles', 'jar', 'drop', 'battery', 'cable'];
 /* something somebody carries in front of him for as long as `by` says who. It ends where the ground ends, like he does */
 export const held = (s, picture, first, lift = 0.38) => {
   const p = s.prop(picture, -999, -999),
@@ -529,7 +551,7 @@ export const PLAYS = {
       }
       const edge = q => (q.x < mid ? mid - wide / 2 - q.half * 1.1 : mid + wide / 2 + q.half * 1.1);
       await s.all(row.map(q => tell(q, x => come(x, s, clamp(edge(x), ...x.range())).then(() => face(x, mid)))));
-      const box = stand(s, tub(Math.round(wide / u) + 8), mid, 'pxm-front');
+      const box = stand(s, tub(Math.round(wide / u) + 16), mid, STANDS);
       await put(s, [box]);
       let hot = 0;
       const brim = y - TUB * u;
@@ -545,7 +567,7 @@ export const PLAYS = {
       });
       const enter = async x => {
         const to = seats.get(x);
-        await x.jump(s.ground, to, { high: 44 * u });
+        await vault(s, x, to, box, true, 44 * u);
         splash(s, x.x, brim, 12, 26);
         face(x, mid);
         x.loop(x.pick(has(x, 'bathing') ? 'bathing' : 'quiet'));
@@ -572,7 +594,7 @@ export const PLAYS = {
           splash(s, z.x, brim, 10, 34);
           const d = z.x < mid ? -1 : 1,
             to = z.room(clamp(mid + d * (wide / 2 + rnd(0.9, 1.6) * z.half), ...z.range()));
-          await z.jump(s.ground, to, { high: 90 * u });
+          await vault(s, z, to, box, false, 90 * u);
           await z.act('scared', { rate: 1.3 });
           face(z, mid);
           z.loop(z.idle());
@@ -583,7 +605,10 @@ export const PLAYS = {
       }
       await s.wait(warm.length ? 700 : 1500);
       await put(s, [box], false);
-      for (const x of in_) s.world.count(x, 'bath');
+      for (const x of in_) {
+        x.under = false;
+        s.world.count(x, 'bath');
+      }
       await s.all(in_.map(x => tell(x, z => z.act('tap'), 6000)));
     },
   },
@@ -746,7 +771,7 @@ export const PLAYS = {
         picture = q.pack.thing(food.id),
         own = !!q.pack.hands?.items[food.id] && !!q.pack.states.take;
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
-      const x0 = own ? q.x + side * q.lays : clamp(q.x + side * (q.half + (picture.w / 2 + 4) * u), a, b),
+      const x0 = own ? q.x + side * q.apart(food.id) : clamp(q.x + side * (q.half + (picture.w / 2 + 4) * u), a, b),
         y0 = s.ground.y;
       const free = p.room(clamp(x0 + side * rnd(120, 190) * u, a, b)),
         from = (free - x0) * side > 80 * u ? free : clamp(x0 + side * 150 * u, a, b);
@@ -1025,7 +1050,7 @@ export const PLAYS = {
       p.loop(p.pick('quiet'));
       const kinds = mix([BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]),
         bare = g => has(g.pet, 'hide');
-      const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], 'pxm-front')));
+      const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], STANDS)));
       await put(s, props.filter(Boolean));
       const found = new Set(),
         hidden = new Set(); // whoever has got there
@@ -1034,6 +1059,7 @@ export const PLAYS = {
           await x.wait(i * 200);
           await come(x, s, spots[i], 'run');
           x.dir = -d;
+          const bush = props[i];
           if (bare(g)) {
             /* it needs nothing to hide behind */
             hidden.add(g);
@@ -1041,13 +1067,15 @@ export const PLAYS = {
             while (!found.has(g)) await Promise.race([x.act('hide', { rate: 0.6 }), until(x, () => found.has(g), 20000)]);
             return;
           }
+          await vault(s, x, spots[i], bush, true);
+          x.dir = -d;
           x.loop(x.pick('quiet'));
-          await x.over(260, t => (x.sink = 0.42 * t));
+          await x.over(260, t => (x.sink = 0.85 * t)); // so low that no tail looks out beside it
           hidden.add(g);
           await until(x, () => found.has(g), 60000);
-          await x.over(160, t => (x.sink = 0.42 * (1 - t)));
+          await x.over(160, t => (x.sink = 0.85 * (1 - t)));
           x.sink = 0;
-          await x.fall(0, -520);
+          await vault(s, x, spots[i], bush, false); // caught: out it comes, in front of everything
           await x.act('tickle', { rate: 1.2 });
           x.loop(x.idle());
         }, 70000),
@@ -1628,11 +1656,11 @@ export const PLAYS = {
         );
       const cam = { ...CAMERA };
       if (d < 0) cam.px = CAMERA.px.map((_, i) => CAMERA.px[Math.floor(i / 15) * 15 + 14 - (i % 15)]);
-      const box = stand(s, cam, x, 'pxm-front');
+      const box = stand(s, cam, x, STANDS);
       await put(s, [box]);
       await s.walk(clamp(x - d * (p.half + 8 * u), a, b), 'run');
       p.dir = d;
-      await s._(p.act('take', { rate: 1.3 }));
+      await s._(p.act('take', { rate: 1.3, item: p.pack.hands && lend(p.pack, 'nothing') })); // only the button
       for (const g of l) g.do(z => ((z.dir = d), z.loop(z.pick('party'))));
       s.every(500, () => s.bit(x, box.y - 23 * u, { color: '#ff5f6d', size: 3 * u, ms: 240, to: [[0, 0, 1]] }));
       await s.walk(own, 'run');
@@ -1729,7 +1757,8 @@ export const PLAYS = {
       if (!g) return;
       const sour = s.world.together.mood(p, q) < -2,
         d = q.x > p.x ? 1 : -1,
-        food = one(p.pack.foods),
+        foods = p.pack.foods.filter(f => !WHOLE.includes(f.id)),
+        food = one(foods.length ? foods : p.pack.foods),
         thing = p.pack.thing(food.id);
       g.do(async x => {
         if (x.key !== p.key) await x.jump(p.ground, x.x);
@@ -1747,8 +1776,10 @@ export const PLAYS = {
       const it = held(s, thing, p, 0.42);
       await s.rise();
       const side = p.x < q.x ? -1 : 1,
-        mid = clamp(q.x + side * (q.half + (thing.w / 2 + 5) * u), s.ground.x0, s.ground.x1);
-      await s.walk(clamp(mid + side * (p.half + (thing.w / 2 + 5) * u), ...p.range()));
+        w = Math.ceil(thing.w / 2),
+        off = (w / 2 + 3) * u, // how far each half ends up from the middle: right where that one picks things up
+        mid = clamp(q.x + side * (q.apart('gift') + off), s.ground.x0, s.ground.x1);
+      await s.walk(clamp(mid + side * (p.apart('gift') + off), ...p.range()));
       face(p, q.x);
       p.loop(p.idle());
       await toss(s, it, [p.x + p.dir * p.reach * 0.75, p.y - p.high * 0.3], [mid, s.ground.y], 360, 12);
@@ -1761,35 +1792,73 @@ export const PLAYS = {
       );
       /* broken in two */
       it.el.remove();
-      const w = Math.ceil(thing.w / 2),
-        halves = [0, 1].map(k => ({
+      const halves = [0, 1].map(k => {
+        const picture = pic(w, thing.h, (x, y) => thing.px[y * thing.w + x + k * (thing.w - w)]);
+        return {
           pet: k === (side > 0 ? 1 : 0) ? p : q,
-          prop: s.prop(
-            pic(w, thing.h, (x, y) => (x + k * (thing.w - w) < thing.w ? thing.px[y * thing.w + x + k * (thing.w - w)] : null)),
-            mid + (k ? 1 : -1) * (w / 2) * u,
-            s.ground.y,
-            'pxm-front',
-          ),
-        }));
+          picture,
+          x: mid + (k ? off : -off),
+          prop: s.prop(picture, mid + (k ? 1 : -1) * (w / 2) * u, s.ground.y, 'pxm-front'),
+        };
+      });
       await s.carry(300, t =>
         halves.forEach((h, k) => h.prop.at(mid + (k ? 1 : -1) * (w / 2 + 3 * t) * u, s.ground.y - 8 * u * hill(t))),
       );
+      const crumbs = (x, y) => {
+        for (let i = 0; i < 6; i++)
+          s.bit(x, y, {
+            color: one(thing.px.filter(Boolean)),
+            size: 2 * u,
+            delay: i * 40,
+            ms: 420,
+            to: [[rnd(-6, 6) * u, 14 * u, 0]],
+          });
+      };
       const bite = async (x, h) => {
         await x.wait(250);
+        if (x.pack.hands && x.pack.states.take) {
+          /* picks it up. One with arms throws it into its mouth, the others have it in their mouth and bite it smaller */
+          const { px } = h.picture,
+            some = n =>
+              pic(w, thing.h, (i, j) =>
+                j < (thing.h * n) / 3 + (n && i % 4 < 2 ? 1 : 0) ? null : px[j * w + (x.mirrored ? w - 1 - i : i)],
+              ),
+            left = [0, 1, 2].map(n => lend(x.pack, `half ${n}`, some(n))),
+            none = lend(x.pack, 'nothing'),
+            hold = item => x.loop(x.pack.moves.carry.id, { item, rate: 0.01, had: true, steady: true }), // it has it: nothing grows in its hand
+            to = h.x - x.dir * x.apart('gift');
+          if (Math.abs(to - x.x) > 2) await x.stride(clamp(to, ...x.range()), x.pack.moves.walk);
+          const { el } = h.prop;
+          x.wait(60).then(() => (el.style.visibility = 'hidden'));
+          await x.act('take', { item: left[0], rate: 1.2 });
+          hold(left[0]);
+          await x.wait(420);
+          if (x.pack.hands.up) {
+            const [ax, ay] = bottomOf(x, left[0]),
+              [bx, by] = mouth(x),
+              low = (thing.h / 2) * u; // it is placed by its bottom
+            el.style.visibility = '';
+            hold(none);
+            await x.over(420, t => h.prop.at(lerp(ax, bx, t), lerp(ay, by + low, t) - 16 * u * hill(t), 0, 0, 1 - 0.5 * t * t));
+            h.prop.away(0);
+            s.sound('crack', { x: x.x, loud: 0.4 });
+            crumbs(bx, by);
+            await x.wait(500);
+          } else
+            for (const item of [left[1], left[2], none]) {
+              s.sound('crack', { x: x.x, loud: 0.4 });
+              crumbs(...holds(x));
+              hold(item);
+              await x.wait(420);
+            }
+          await x.act('tap', { rate: 1.1 });
+          return;
+        }
         /* up to the mouth with it, and in */
         const [hx, hy] = [mid + (h.prop === halves[1].prop ? 1 : -1) * (w / 2 + 3) * u, s.ground.y];
         await x.over(200, t => h.prop.at(lerp(hx, x.x + x.dir * x.half * 0.8, ease(t)), lerp(hy, x.y - x.high * 0.35, ease(t))));
         h.prop.away(0);
-        for (let i = 0; i < 6; i++) {
-          s.bit(x.x + x.dir * x.half * 0.8, x.y - x.high * 0.4, {
-            color: one(thing.px.filter(Boolean)),
-            size: 2 * u,
-            delay: i * 130,
-            ms: 420,
-            to: [[rnd(-6, 6) * u, 14 * u, 0]],
-          });
-        }
-        await x.act('take', { rate: 1.2 });
+        crumbs(x.x + x.dir * x.half * 0.8, x.y - x.high * 0.4);
         await x.act('tap', { rate: 1.1 });
       };
       await s.all(halves.map(h => (h.pet === p ? s._(bite(p, h)) : g.do(x => bite(x, h)))));
