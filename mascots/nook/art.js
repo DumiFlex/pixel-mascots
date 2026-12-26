@@ -1098,6 +1098,16 @@ add('over', 'Waiting', 'Has a look through the roof', { len: 224, keep: 1, stead
       if (grip > .05) { const hx = x + Math.round(gone), hy = RIM - Math.round(7 * grip); part(l, m => { rect(m, hx, hy + 1, 4, 9); rect(m, hx + 1, hy, 2, 1); }, c.g, { n: 1 }); }
       const end = (RIM + 1 + OY) * W; for (let i = 0; i < end; i++) if (l[i]) d[i] = l[i]; }); } });
 again('over', { intro: { len: 30, pose: (f, o) => ({ sunk: lerp(0, downTo(o || {}), go(f, 10, 28)), ly: f > 3 ? 1 : 0, noshadow: f > 10 }) }, outro: { len: 26, pose: (f, o) => ({ sunk: lerp(downTo(o || {}), 0, go(f, 2, 20)), noshadow: f < 16, eye: f > 18 ? 'happy' : 'open' }) } });
+const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+add('mind', YOURS, 'Leaves a lamp on for you', { len: 96, pose: f => ({ light: .8, in: 3, side: Math.round(2 * line2(f)), a1x: 2, a2x: -2, a1y: .4, a2y: .4, ly: 1, lx: line2(f), eye: f > 84 && f < 88 ? 'shut' : 'calm' }) });
+add('well', YOURS, 'Winks with his lamp', { len: 32, once: 1, pose: f => ({ light: f > 6 && f < 12 || f > 16 && f < 24 ? .9 : 0, in: 2 * bump(f, 4, 8, 10, 15), eye: f > 5 && f < 26 ? 'happy' : 'calm' }) });
+
+/* an old typewriter that lives behind the sill. up: how far it still has to come */
+const WRITER = (d, f, down = 0) => { const X = OPX, Y = SILL - 5 + down, b = f < 0 ? 0 : f % 48, back2 = f < 0 ? 0 : go(b, 41, 46), cx = X - 2 + (f < 0 ? 2 : Math.round(4 - 7 * clamp(Math.floor(b / 5) / 8) * (1 - back2) - 0)); const l = (x, y, w, h, c) => { const a = f < 0 ? Math.max(x, X) : x, e = f < 0 ? Math.min(x + w, X + 12) : x + w; rect(d, a, y, e - a, Math.min(h, SILL - y), c); }; if (Y - 4 >= SILL) return;
+  l(cx - 1, Y - 3, 15, 4, INK); l(cx, Y - 2, 13, 2, '#3a3e5c'); l(cx + 1, Y - 2, 11, 1, '#5b6290'); l(cx - 1, Y - 2, 1, 2, '#dfe3f0'); l(cx + 13, Y - 2, 1, 2, '#dfe3f0'); l(cx + 4, Y - 4, 5, 1, PAPER); l(X, Y, 12, 6, INK); l(X, Y + 1, 12, 5, '#2f6f66'); l(X, Y + 1, 12, 1, '#5cc9b8'); for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) l(X + 1 + i * 2 + j, Y + 3 + j * 2, 1, 1, PAPER); };
+const TYPING = f => ({ in: -1, light: .6, ly: 1, a1y: -1 + 2 * tap(f, 10), a2y: -1 + 2 * tap(f + 5, 10), a1x: 1, a2x: -1 });
+add('types', YOURS, 'Types on his old typewriter', { len: 96, keep: 1, pose: f => ({ ...TYPING(f), lx: f % 48 > 40 ? 1 : line2(f), eye: f > 43 && f < 47 ? 'shut' : 'calm', mark: onWall(d => WRITER(d, f)) }), intro: { len: 20, pose: f => ({ ...TYPING(0), light: .6 * go(f, 0, 10), in: 6 * bump(f, 0, 6, 9, 18), a1y: lerp(0, -1, go(f, 8, 18)), mark: onWall(d => WRITER(d, -1, Math.round(12 * (1 - go(f, 5, 18))))) }) } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 /* before a loop he gets his things out (intro), after it he puts them away (outro). Each is a small animation of its own; without an outro the intro runs backwards */
 const intoOf = a => (a?.item ? PULL : a?.intro?.len || 0), awayOf = a => (a?.item ? (a.back === 'gone' ? 0 : PULL) : (a?.outro || a?.intro)?.len || 0);

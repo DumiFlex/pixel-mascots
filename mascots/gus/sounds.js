@@ -331,6 +331,7 @@
         ),
     },
     cues: {
+      well: { 9: 'mutter' },
       mend: { 18: 'creak', 32: 'creak', 46: 'creak', 57: 'mutter', 67: 'pop', 97: 'thump', 100: 'mutter' },
       mic: { 10: 'clink', 14: 'feedback' },
       early: { 0: 'honk', 8: 'honk', 16: 'honk', 57: 'sorry' },
@@ -490,6 +491,7 @@
       ponder: { first: { 8: 'rustle', 25: 'rustle', 42: 'rustle' }, last: { 7: 'rustle', 24: 'rustle', 41: 'rustle' } },
     },
     soft: {
+      types: { 6: 'key', 16: 'key', 26: 'key', 44: 'key', 54: 'key', 72: 'mutter' }, // prettier-ignore
       idle: { 13: 'mutter' },
       sway: { 10: 'rustle', 34: 'rustle', 50: 'rustle', 62: 'rustle' },
       stare: { 26: 'mutter', 50: 'mutter', 72: 'mutter' },

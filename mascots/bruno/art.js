@@ -870,6 +870,16 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+add('mind', YOURS, 'The bird reads along, he dozes', { len: 96, pose: (f, o = {}) => { if (o.gaze) return { ...LIE, hy: 4, ...breathe(f), eye: f < 70 ? 'half' : 'shut', beye: 'open' }; const P = { ...REST, ...LIE, hy: 7, ...breathe(f) }, [x, y] = spot(P, 12, 33); return { ...LIE, hy: 7, ...breathe(f), free: 1, bx: x + 1.5 * line2(f), by2: y, ba: -14 - 6 * line2(f), bf: 1, up: f % 48 > 41 ? 2 * arc((f % 48 - 41) / 7) : 0, eye: f < 70 ? 'half' : 'shut', beye: 'open', lx: -1, ly: 1 }; } });
+add('well', YOURS, 'An ear, and a hop', { len: 32, once: 1, pose: f => ({ ear: f > 3 && f < 9 || f > 12 && f < 17 ? 1 : 0, up: 5 * arc(ramp(f, 8, 15)) + 3 * arc(ramp(f, 16, 21)), flap: f > 8 && f < 14 ? 1 : 0, eye: f > 6 && f < 26 ? 'shut' : 'calm', beye: f > 6 && f < 28 ? 'happy' : 'open' }) });
+
+/* the bird has the letters, he has the space bar */
+const CAPS = [-10, -4, 2], keysFor = (d, x, y, on = -1, space = 0) => { part(d, l => rect(l, x - 13, y - 1, 32, 2), GREY, { tidy: false }); CAPS.forEach((c, i) => { const p = i === on ? 1 : 0; part(d, l => rect(l, x + c - 2 + 1, y - 4 + p, 5, 3), [['#b5443a', '#f0705e', '#ffb3a4'], ['#b9861c', '#f7c344', '#fff0ae'], ['#2f8f86', '#5cc9b8', '#b8f2e6']][i], { tidy: false }); }); part(d, l => rect(l, x + 7, y - 4 + Math.round(space), 11, 3), ['#b9b6d6', '#eceaf8', WHITE], { tidy: false }); };
+ITEMS.keysFor = (d, x, y) => keysFor(d, Math.round(x), Math.round(y));
+const HOPS = [0, 1, 0, 2, 1, 2, 0, 1], BOARD = [0, 55], SPACED = [40, 88];
+add('types', YOURS, 'The bird has the letters, he has the space bar', { len: 96, keep: 1, item: 'keysFor', at: BOARD, high: 5, pose: f => { const s = f % 48, i = Math.min(4, Math.floor(s / 7)), q = f < 48 ? HOPS : [2, 0, 1, 2, 0], g = s < 28 ? (s % 7) / 7 : 0, a = CAPS[q[i]] + 1, b = CAPS[s < 28 ? q[i + 1] : q[4]] + 1, wrap = go(s, 42, 48), n = f < 48 ? 2 : HOPS[0], c = CAPS[n] + 1, h = bump(s, 31, 38, 41, 47), at = ease(clamp((g - .3) / .7)); return { ...breathe(f), free: 1, bx: s < 28 ? lerp(a, b, at) : lerp(CAPS[q[4]] + 1, c, wrap), by2: s < 28 && g < .3 ? 52 : g > 0 ? 51 : s < 42 ? 51 : 51, up: s < 28 ? 5 * arc(clamp((g - .3) / .7)) : 5 * arc(clamp((s - 42) / 6)), bf: s < 28 ? (b < a ? 1 : -1) : s < 42 ? -1 : c < a ? 1 : -1, hx: -1 * h, hy: 4 + 5.4 * h, ha: -6 - 4 * h, lx: -1, ly: 1, beye: s > 38 && s < 44 ? 'happy' : 'open', eye: h > .8 ? 'shut' : 'calm' }; }, bg: (d, f, P) => { const s = f % 48, q = f < 48 ? HOPS : [2, 0, 1, 2, 0], i = Math.min(4, Math.floor(s / 7)); keysFor(d, ...BOARD, s < 28 && s % 7 < 2 ? q[i] : -1, bump(s, 35, 38, 41, 43) > .8 ? 1 : 0); } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;

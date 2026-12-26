@@ -178,6 +178,7 @@
       'build-hammer': { first: { 6: 'rustle', 21: 'rustle', 34: 'clink' }, last: { 5: 'clink', 18: 'rustle', 36: 'rustle' } },
     },
     cues: {
+      well: { 5: 'coo' },
       'team-call': { 6: 'coo', 28: 'coo', 56: 'glad' },
       'team-watch': { 68: 'eek' },
       'team-teach': { 14: 'colours', 34: 'colours', 47: 'coo', 66: 'colours' },
@@ -316,6 +317,7 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     soft: {
+      types: { 1: 'tongue', 9: 'tongue', 17: 'tongue', 25: 'tongue', 33: 'tongue', 41: 'tongue' },
       'idle-calm': { 13: 'coo' },
       'idle-sway': { 13: 'coo' },
       'idle-front': { 13: 'hello' },
