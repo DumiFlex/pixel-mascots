@@ -142,3 +142,15 @@ test('the bucket is for whoever played the last trick', () => {
   assert.equal(t.culprit(), moby, 'they are even now, but the other trick still counts');
   assert.equal(make([rollo, moby]).culprit(), rollo, 'without Gus there is somebody too');
 });
+
+test('whoever is behind something that stands there is behind it, and in front of it once found', () => {
+  const show = { open: true },
+    seeker = { busy: 'group', scene: show },
+    hider = { busy: 'group', scene: show, under: true },
+    tiers = () => wanted([seeker, hider]);
+  assert.ok(tiers()[1] < tiers()[0], 'the seeker walks in front of the bush');
+  hider.held = true;
+  assert.ok(tiers()[1] > tiers()[0], 'picked up by hand it is in front of everything');
+  hider.held = hider.under = false;
+  assert.equal(tiers()[1], tiers()[0]);
+});

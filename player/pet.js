@@ -7,7 +7,7 @@ import { Scene } from './scene.js';
 import { Gaze } from './gaze.js';
 import { HUNGER, ROAM, SMALL, pauseOf } from './odds.js';
 import { Shake, hold } from './shake.js';
-import { spotOf } from './hands.js';
+import { lend, spotOf } from './hands.js';
 import { hatch, pocket, unpack } from './unpack.js';
 import { PAPER } from './post.js';
 
@@ -16,7 +16,8 @@ const PEEKS = 0.35; // how often it looks round the corner before it comes back 
 const RUNUP = 1.4;
 const SOON = 1.7, // seconds: as long as the others wait for somebody without getting bored
   GRAVITY = 2600,
-  THROW = 1500;
+  THROW = 1500,
+  FAR = 12; // drawn pixels: more than that in one go is no stride, and it is simply there
 
 const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
 /* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
@@ -342,6 +343,7 @@ export class Pet {
   async recover() {
     this.size = this.flat = 1;
     this.lane = this.row = 0;
+    this.under = false;
     if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
       this.gone = false;
@@ -377,7 +379,8 @@ export class Pet {
       }),
     );
   }
-  /* frames(n) runs whenever the drawing moves on, so the feet never slide. True ends it. */
+  /* frames(n) runs whenever the drawing moves on, so the legs keep time with the way. True ends it. On the screen it doesn't
+     jump from one of these places to the next but glides there while the picture lasts, see `trail` */
   each(frames) {
     return this._(
       new Promise(ok => {
@@ -401,7 +404,17 @@ export class Pet {
   }
   loop(id, o = {}) {
     const had = o.item && o.item === this.item; // it has it already, so it doesn't grow in its hand once more
-    this.player.play(id, { dir: this.dir, ...(had && { had, steady: true }), ...o, cycles: 0 });
+    this.player.play(id, {
+      dir: this.dir,
+      ...(had && { had, steady: true }),
+      ...this.empty(id === this.pack.moves.carry?.id, o),
+      cycles: 0,
+    });
+  }
+  /* The drawings for carrying have a present in them when nobody says what it is, for the pages that show them. On the page they
+     live on, nothing said means that its hands are empty */
+  empty(holds, o = {}) {
+    return holds && !o.item && this.pack.hands ? { ...o, item: lend(this.pack, 'nothing') } : o;
   }
   async play(id, o = {}) {
     if (!this.pack.chains?.[this.player.id]?.includes(id)) await this.away(); // it needs the same thing in its hand
@@ -442,6 +455,7 @@ export class Pet {
     const next = state === 'waking' && this.pack.wakes?.[this.player.id];
     if (next) return this.play(next, { skip: true, ...o });
     const id = this.pick(state);
+    o = this.empty(['take', 'give'].includes(state), o);
     /* with others waiting for it nobody takes a bow for seven seconds */
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };
     if (!this.scene && !this.cast) this.inwards(id);
@@ -1695,15 +1709,16 @@ export class Pet {
       await this.offer();
     });
   }
-  /* out by the nearer side, back in with it, and down it goes */
-  async bring(t, item) {
+  /* Out by the nearer side, back in with it, and down it goes. at: { left, x } the side, and where it stands when it puts it
+     down, for somebody who has to know that before. x() is asked when it comes back: others may have moved meanwhile */
+  async bring(t, item, at) {
     const w = this.world,
       [a, b] = this.range(),
       from = this.x,
-      left = from - a < b - from,
+      left = at?.left ?? from - a < b - from,
       room = (b - a) * Math.max(0.12, ROAM[w.settings.wander] * 0.5),
       /* the side it holds things on; it stops where there is still room for it on that side */
-      side = this.pack.turn === 'dir' || left ? 1 : -1,
+      side = this.lets(left),
       far = item ? this.laid(item) : this.lays,
       fits = x => w.things.room(x + side * far, this.ground) - side * far;
     await this.walk(left ? a : b, 'run');
@@ -1721,13 +1736,20 @@ export class Pet {
     }
     this.loop(this.pack.moves.carry.id, item ? { item } : {});
     await this.rise();
-    await this.walk(clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b), 'carry');
+    await this.walk(
+      at?.x() ?? clamp(fits(this.free(clamp(from + (left ? 1 : -1) * Math.random() * room, a + 20, b - 20))), a, b),
+      'carry',
+    );
     this.dir = side;
     this.item = null;
-    await this._(this.player.play(this.pick('give'), { ...(item && { item }), dir: this.dir }));
+    await this._(this.player.play(this.pick('give'), this.empty(true, { ...(item && { item }), dir: this.dir })));
     this.holding = null;
     if (hangs) w.together.put(hangs, true);
     else w.things.drop(this, t, { x: this.x + this.dir * far });
+  }
+  /* the side it puts down what it has brought in from there */
+  lets(left) {
+    return this.pack.turn === 'dir' || left ? 1 : -1;
   }
   /* it goes there, and stops beside it: far away from the middle, on the side it comes from (or on `side`), unless there is no room to stand */
   async approach(t, far, side = 0) {
@@ -2013,25 +2035,36 @@ export class Pet {
     this.go(() => this.act('hello'), 'hello');
   }
   /* ---- talking ---- */
+  /* act: what a click on it does. Or what you can answer, [[word, what that does], ...], each with a button of its own */
   say(text, act, ms = 4500, about = null, pic = '') {
     if (this.dead || (this.asking && !about)) return; // small talk never covers a question
     this.hush();
     if (!this.world.settings.bubbles && !act) return;
     this.asking = about;
-    const b = el(act ? 'button' : 'div', 'pxm-say', this.world.layer);
-    if (act)
+    const answers = Array.isArray(act),
+      b = el(act && !answers ? 'button' : 'div', 'pxm-say', this.world.layer);
+    if (act && !answers)
       b.onclick = () => {
         act();
         this.hush();
       };
     else b.setAttribute('role', 'status');
     b.textContent = this.world.line(text);
+    if (answers) {
+      b.own = true;
+      const row = el('div', 'pxm-answers', b);
+      for (const [word, fn] of act)
+        Object.assign(el('button', '', row), { textContent: word }).onclick = () => {
+          fn();
+          this.hush();
+        };
+    }
     if (pic) b.prepend(Object.assign(el('img', 'pxm-pic'), { src: pic, alt: '' }));
     this.bubble = b;
     if (ms)
       setTimeout(() => {
         if (this.bubble !== b) return;
-        if (about) this.world.answered = about;
+        if (about && !answers) this.world.answered = about;
         this.hush();
       }, ms);
     this.placeBubble();
@@ -2048,6 +2081,11 @@ export class Pet {
   get silent() {
     return this.gone || this.held || !!this.side || this.sink > 0.5;
   }
+  /* The question of a chat goes beside it. What brings its own answers hangs over its head like anything it says: beside it
+     lies what that is about */
+  get beside() {
+    return !!this.asking && !this.bubble?.own;
+  }
   /* above the head; what stays until you answer goes beside it, so it never lies on the question itself */
   bubbleAt(x, s) {
     const b = this.bubble,
@@ -2063,7 +2101,7 @@ export class Pet {
         l >= lo &&
         l + wide <= hi &&
         !this.world.pets.some(p => p !== this && p.x + p.half > l && p.x - p.half < l + wide && Math.abs(p.y - this.y) < body);
-    if (this.asking) {
+    if (this.beside) {
       const gap = this.half + 10,
         l = [x + gap, x - gap - wide].find(free);
       if (l !== undefined) return { x: l, y: hang ? top + body * 0.3 : top - body * 0.5 - high / 2 };
@@ -2092,7 +2130,7 @@ export class Pet {
       [w, h] = [b.offsetWidth, b.offsetHeight],
       v = this.view,
       top = v.y0 + 6;
-    if (!this.asking && !this.ground.hang && !this.sink) {
+    if (!this.beside && !this.ground.hang && !this.sink) {
       b.up = Math.max(b.up || 0, this.peak); // it hops while it talks, and the bubble stays over the highest of it
       p.y = Math.max(top, p.y - b.up);
     }
@@ -2114,9 +2152,9 @@ export class Pet {
       if (at) Object.assign(p, { x: sides[at[0]], y: p.y - at[1] });
     } else b.place = null;
     this.said = { x: p.x, y: p.y, w, h };
-    b.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
+    b.style.transform = `translate(${Math.round(p.x + (this.lag || 0))}px,${Math.round(p.y)}px)`;
     /* who says it */
-    const over = !this.asking && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
+    const over = !this.beside && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
     b.classList.toggle('pxm-tail', over);
     if (over) {
       b.style.setProperty('--at', `${Math.round(clamp(this.x - p.x, 14, w - 14))}px`);
@@ -2272,7 +2310,9 @@ export class Pet {
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins });
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins }),
+      from = this.x + this.behind(t);
+    let strode = false;
     if (this.moves.length) {
       const l = this.moves,
         r = this.run;
@@ -2284,11 +2324,16 @@ export class Pet {
           const k = Math.min(1, (t - m.t0) / Math.max(1, m.ms));
           m.fn(k);
           over = k >= 1;
-        } else over = m.tick ? m.tick(dt) : n > 0 && m.frames(n);
+        } else if (m.tick) over = m.tick(dt);
+        else if (n > 0) {
+          over = m.frames(n);
+          strode = true;
+        }
         if (over) m.ok();
         else keep.push(m);
       }
       if (r === this.run) this.moves = [...keep, ...this.moves];
+      if (strode) this.trail = this.follow(t, from - this.x);
     }
     if (!this.held && !this.air) {
       const s = this.world.surface(this.on);
@@ -2324,6 +2369,21 @@ export class Pet {
     this.shake?.step();
     this.scene?.step(t);
     this.put(dt);
+  }
+  /* A run is about 16 pictures a second. Moved with each of them only, it stands still for a dozen pictures of a fast screen and
+     is six pixels further on in the next one: to an eye that goes along with it that looks smeared. So what is seen comes
+     after it, evenly. off: how far what is seen is away from where it is now */
+  follow(t, off) {
+    if (!this.world.glides || this.world.still || !off || Math.abs(off) > FAR * this.cell) return null;
+    return { off, since: t, ms: 1000 / (this.pack.fps(this.player.id) * this.player.rate) };
+  }
+  behind(t) {
+    const q = this.trail;
+    if (!q) return 0;
+    const left = 1 - (t - q.since) / q.ms;
+    if (left > 0 && !this.held) return q.off * Math.min(1, left);
+    this.trail = null;
+    return 0;
   }
   /* it looks at the pointer, in its own way. Gives nothing while it has something better to do */
   watch(dt, look) {
@@ -2390,9 +2450,13 @@ export class Pet {
       deep = this.air && !this.held && !this.pulled ? w.behind(this.x, this.y) : 0, // it jumped down behind the taskbar
       hide = this.gone || w.mode() === 'hidden';
     this.flip = flip;
+    const lag = (this.lag = this.behind(w.last)),
+      at = this.x + lag; // where it is seen
+    if (dt > 0) this.pace = Math.hypot(at - (this.was?.[0] ?? at), this.y - (this.was?.[1] ?? this.y)) / dt;
+    this.was = [at, this.y];
     const key = [
       this.close,
-      crisp(this.x),
+      crisp(at),
       crisp(this.y),
       c,
       this.high,
@@ -2421,20 +2485,20 @@ export class Pet {
       this.root.style.zIndex = this.row || '';
       s.width = p.W * c + 'px';
       s.height = p.H * c + 'px';
-      s.transform = `translate(${crisp(this.x - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
+      s.transform = `translate(${crisp(at - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
       s.clipPath =
         roof && off >= 1
           ? `inset(${feet.y * c + off}px -40px -40px)`
           : cutAt({
-              left: this.x - (flip ? p.W - feet.x : feet.x) * c,
+              left: at - (flip ? p.W - feet.x : feet.x) * c,
               wide: p.W * c,
               side,
               edge,
               flip,
               low: off + deep < 1 ? 0 : Math.max(0, (p.H - feet.y) * c + off + deep),
             });
-      const x0 = side < 0 ? Math.max(this.x - bw / 2, edge) : this.x - bw / 2,
-        x1 = side > 0 ? Math.min(this.x + bw / 2, edge) : this.x + bw / 2;
+      const x0 = side < 0 ? Math.max(at - bw / 2, edge) : at - bw / 2,
+        x1 = side > 0 ? Math.min(at + bw / 2, edge) : at + bw / 2;
       h.width = Math.max(0, x1 - x0) + 'px';
       h.height = Math.max(14, bh) + 'px';
       h.transform = `translate(${crisp(x0)}px,${crisp(top)}px)`;

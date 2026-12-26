@@ -16,6 +16,7 @@ export const wanted = pets => {
   const on = pets.some(showOf);
   return pets.map(p => {
     const s = showOf(p);
+    if (s && p.under && !p.held) return BEHIND; // it is behind what stands there (stand() in plays.js)
     return p.held || (s && (s.thief === p || s.star === p)) ? TOP : s || !on ? AMONG : BEHIND;
   });
 };

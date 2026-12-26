@@ -42,6 +42,8 @@
     );
   const FAR = [0.24, 0.18];
   const meal = { 13: 'gulp', 26: 'munch', 38: 'munch' };
+  /* taking a thing out, whatever it is */
+  const takes = { 5: 'gulp', 9: 'pop' };
   PIXEL_MASCOTS.moby.sounds = {
     hello: 'song',
     little: 'calf',
@@ -358,7 +360,7 @@
       horn: { 9: 'horn' },
       bubbles: { 8: 'bubbles', 24: 'bubbles', 40: 'bubbles', 56: 'pop', 68: 'pop' },
       slap: again([9, 20, 31], 'slap'),
-      shower: { 4: 'spout' },
+      shower: { 4: 'spout', 26: 'bubbles', 50: 'spout', 74: 'bubbles' },
       sonar: { 3: 'sonar' },
       coin: { 6: 'puff', 18: 'spout', 28: 'spout', 40: 'coin' },
       wave: { 2: 'hm' },
@@ -374,7 +376,7 @@
       dance: { 1: 'happy' },
       proud: { 3: 'fanfare' },
       heropose: { 6: 'fanfare', 32: 'waves', 56: 'happy' },
-      smash: { 8: 'hm', 28: 'boom', 34: 'crumble', 64: 'hm' },
+      smash: { 8: 'hm', 28: 'boom', 34: 'crumble', 61: 'hm' },
       tantrum: { 1: 'sad', 20: 'puff' },
       dizzy: { 2: 'sad' },
       sulk: { 4: 'sad' },
@@ -425,7 +427,7 @@
       dick: { 12: 'shanty', 20: 'waves', 44: 'creak', 62: 'spout', 104: 'splash' },
       ship: { 18: 'creak', 34: 'horn', 60: 'shanty', 64: 'clang', 106: 'bubbles' },
       jonah: { 11: 'knock', 26: 'creak', 48: 'yelp', 77: 'hm', 100: 'pop' },
-      petunia: { 4: 'wind', 24: 'slide', 46: 'wind', 76: 'yelp', 93: 'boom', 113: 'aww' },
+      petunia: { 4: 'wind', 24: 'slide', 46: 'wind', 76: 'yelp', 93: 'boom', 106: 'aww' },
       leap: { 24: 'spout', 34: 'romance', 74: 'splash', 90: 'happy' },
       birds: { 30: 'squeak', 59: 'squeak', 87: 'creak', 95: 'yelp', 119: 'thump' },
       rainbow: { 20: 'spout', 40: 'twinkle', 44: 'banana', 96: 'happy' },
@@ -447,7 +449,7 @@
       fluent: { 15: 'hm', 40: 'calf', 60: 'calf', 76: 'call', 112: 'calf', 129: 'giggle' },
       letter: { 15: 'boing', 31: 'squeak', 44: 'squeak', 58: 'squeak', 70: 'boing', 84: 'boing', 113: 'pop', 125: 'thump' },
       crane: { 14: 'dojo', 15: 'wind', 73: 'yelp', 80: 'whoosh', 84: 'slap', 122: 'thump' },
-      busstop: { 14: 'bossa', 26: 'drip', 60: 'drip', 79: 'engine', 98: 'creak', 108: 'hm' },
+      busstop: { 14: 'bossa', 26: 'drip', 60: 'drip', 79: 'engine', 98: 'creak', 108: 'hm', 160: 'slide' },
       noodle: { 10: 'accordion', 46: 'slurp', 71: 'slurp', 98: 'giggle' },
       dune: {
         2: 'wind',
@@ -477,7 +479,7 @@
       snowwhale: { 12: 'snow', 13: 'snowtune', 30: 'snow', 50: 'thump', 90: 'happy' },
       skate: { 1: 'waltz', 2: 'ice', 26: 'ice' },
       off: { 1: 'yawn', 22: 'bubbles', 32: 'thump', 46: 'hm' },
-      getup: { 5: 'hm', 22: 'thump', 26: 'splash', 37: 'happy' },
+      getup: { 5: 'hm', 22: 'thump', 26: 'splash', 29: 'happy' },
       eat: { 13: 'gulp', 26: 'munch', 38: 'munch', 50: 'hm', 60: 'puff' },
       'eat-krill': { 13: 'gulp', 26: 'munch', 38: 'munch', 50: 'gulp', 60: 'puff' },
       'eat-kelp': { 13: 'gulp', 26: 'munch', 38: 'munch', 50: 'slurp', 62: 'puff' },
@@ -489,11 +491,13 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
+    bag: { first: takes, last: { 7: 'gulp' } }, // out of his mouth, and back into it
     ends: {
-      work: { first: { 47: 'tick' }, last: { 13: 'thump' } },
-      rush: { first: { 47: 'tick' }, last: { 13: 'thump' } },
+      snore: { first: {}, last: {} },
+      work: { first: { ...takes, 47: 'tick' }, last: { 13: 'thump' } },
+      rush: { first: { ...takes, 47: 'tick' }, last: { 13: 'thump' } },
       scribe: { first: { 32: 'puff', 46: 'pop' }, last: { 22: 'gulp', 33: 'puff' } },
-      read: { first: { 40: 'page' } },
+      read: { first: { ...takes, 40: 'page' } },
     },
     soft: {
       idle: { 15: 'hm' },

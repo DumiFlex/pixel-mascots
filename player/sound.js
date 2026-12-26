@@ -10,6 +10,8 @@
      soft    the same for what they do all day (walk, think, type, sleep): softer, unless you asked for that animation
      plays   its instrument in the band (band.js), for a mascot somebody made; `key` is what its sounds are kept under
      ends    { animation: { first: { frame: sound }, last: { … } } }: while it takes a prop out, and puts it away
+     bag     { first: { frame: sound }, last: { frames before the end: sound } }: the same for every animation that has none of its
+             own there. first: {} in `ends` is none at all
      make    { sound: k => k.mix([...]) }, k being KIT below. What isn't in there is looked for in SHARED. */
 import { BEAT, leadOf, loop, loudOf, partOf, sings } from './band.js';
 import { castCarol, hum } from './carol.js';
@@ -220,10 +222,10 @@ export const SHARED = {
   scribble: () => mix([0, 0.1, 0.2, 0.31].map((t, i) => chip(t, 0.07, i % 2 ? [[0, 5200], [1, 8000]] : [[0, 8000], [1, 5000]], { w: 'noise', env: SWELL })), { loud: 0.42 }), // prettier-ignore
   page: () => mix([chip(0, 0.16, [[0, 3000], [0.6, 9000], [1, 5000]], { w: 'noise', env: SWELL }), chip(0.15, 0.03, 2600, { w: 'noise', env: FADE })], { loud: 0.55 }), // prettier-ignore
   rustle: () => mix([0, 0.07, 0.17, 0.25].map((t, i) => chip(t, 0.06, 3200 + 1400 * (i % 3), { w: 'noise', env: SWELL })), { loud: 0.5 }), // prettier-ignore
-  snore: () => mix([chip(0, 0.7, [[0, 62], [1, 78]], { w: TRI, arp: [1, 1.3], pace: 2, env: SWELL }), chip(0.85, 0.5, [[0, 1500], [1, 700]], { w: 'noise', env: SWELL, g: 0.4 })], { loud: 0.5 }), // prettier-ignore
+  snore: () => mix([chip(0, 0.75, [[0, 700], [0.7, 1500], [1, 900]], { w: 'noise', env: SWELL, g: 0.5 }), chip(0, 0.7, [[0, 131], [0.6, 185], [1, 165]], { w: TRI, env: SWELL }), chip(0.85, 0.5, [[0, 1500], [1, 700]], { w: 'noise', env: SWELL, g: 0.4 })], { loud: 0.45 }), // prettier-ignore
   camera: () => mix([chip(0, 0.025, 7000, { w: 'metal', env: FADE }), chip(0.07, 0.05, [[0, 9000], [1, 3000]], { w: 'noise', env: FADE }), chip(0.2, 0.22, [[0, 1500], [1, 4200]], { duty: 0.125, env: FADE, g: 0.35 })], { loud: 0.7 }), // prettier-ignore
   bell: () => mix([chip(0, 0.5, note(88), { w: TRI, env: FADE }), chip(0, 0.3, note(100), { duty: 0.25, env: FADE, g: 0.3 })], { loud: 0.55, echo: [0.16, 0.25] }), // prettier-ignore
-  gong: () => mix([chip(0, 1.1, [[0, 112], [1, 106]], { duty: 0.25, vib: [6, 0.3], env: FADE }), chip(0, 0.7, 900, { w: 'metal', env: FADE, g: 0.4 })], { loud: 0.75, echo: [0.21, 0.3] }), // prettier-ignore
+  gong: () => mix([chip(0, 1.1, [[0, 224], [1, 214]], { w: TRI, vib: [5, 0.2], env: FADE, g: 1.2 }), chip(0, 0.8, [[0, 604], [1, 590]], { w: TRI, env: FADE, g: 0.35 }), chip(0, 0.12, 900, { w: 'metal', env: DOWN, g: 0.4 })], { loud: 0.7, echo: [0.21, 0.3] }), // prettier-ignore
   twinkle: () => mix([91, 95, 98, 103].map((n, i) => chip(i * 0.07, 0.12, note(n), { duty: 0.5, env: FADE, g: 0.8 })), { loud: 0.45, echo: [0.13, 0.35] }), // prettier-ignore
   tick: () => mix([chip(0, 0.02, 1800, { duty: 0.5 }), chip(0.25, 0.02, 1350, { duty: 0.5 })], { loud: 0.35 }), // prettier-ignore
   crackle: () => mix([0, 0.06, 0.19, 0.24, 0.41, 0.52].map((t, i) => chip(t, 0.03, 2400 + 1300 * ((i * 2) % 5), { w: 'noise', env: FADE, g: 1 - (i % 3) * 0.25 })), { loud: 0.4 }), // prettier-ignore
@@ -236,14 +238,15 @@ export const SHARED = {
   bubbles: () => mix([0, 0.09, 0.21, 0.29].map((t, i) => chip(t, 0.06, [[0, 380 + 130 * ((i * 3) % 4)], [1, 900 + 200 * ((i * 3) % 4)]], { w: TRI, env: DOWN })), { loud: 0.5 }), // prettier-ignore
   waves: () => mix([chip(0, 1.2, [[0, 1400], [0.45, 5200], [1, 1100]], { w: 'noise', env: SWELL })], { loud: 0.4 }), // prettier-ignore
   wind: () => mix([chip(0, 1.1, [[0, 900], [0.3, 2300], [0.6, 1500], [0.8, 2600], [1, 800]], { w: 'noise', env: SWELL })], { loud: 0.4 }), // prettier-ignore
-  engine: () => mix([chip(0, 0.7, [[0, 55], [0.3, 92], [1, 78]], { duty: 0.25, arp: [1, 1.03, 0.97], env: SWELL }), chip(0, 0.7, 700, { w: 'noise', g: 0.3, env: SWELL })], { loud: 0.6 }), // prettier-ignore
+  engine: () => mix([...[0, 0.13, 0.25, 0.36, 0.47, 0.58].map((t, i) => chip(t, 0.09, [[0, 1500 - 60 * i], [1, 700]], { w: 'noise', env: DOWN, g: 0.8 })), ...[0, 0.13, 0.25, 0.36, 0.47, 0.58].map(t => chip(t, 0.1, [[0, 210], [1, 120]], { w: TRI, env: DOWN, g: 1.2 }))], { loud: 0.55 }), // prettier-ignore
+  whirr: () => mix([chip(0, 0.75, [[0, 330], [0.25, 620], [0.8, 660], [1, 390]], { w: TRI, env: SWELL }), chip(0, 0.75, [[0, 660], [0.25, 1240], [0.8, 1320], [1, 780]], { w: TRI, env: SWELL, g: 0.3 }), chip(0, 0.75, [[0, 2200], [0.3, 4200], [1, 2400]], { w: 'noise', env: SWELL, g: 0.3 })], { loud: 0.36 }), // prettier-ignore
   boing: () => mix([chip(0, 0.4, [[0, 180], [0.12, 520], [0.3, 260], [0.5, 430], [0.75, 300], [1, 360]], { duty: 0.25, env: DOWN })], { loud: 0.6 }), // prettier-ignore
   whistle: () => mix([chip(0, 0.18, [[0, 1100], [1, 1900]], { w: TRI }), chip(0.22, 0.32, [[0, 1900], [0.3, 2100], [1, 1250]], { w: TRI, env: DOWN })], { loud: 0.5 }), // prettier-ignore
   slide: () => mix([chip(0, 0.6, [[0, 1500], [1, 240]], { w: TRI, env: DOWN })], { loud: 0.55 }), // prettier-ignore
   drum: () => mix([0, 0.16, 0.24, 0.4].map((t, i) => chip(t, 0.1, [[0, i % 3 ? 260 : 170], [1, 60]], { w: TRI, g: 1.4, env: DOWN })).concat([0.08, 0.32].map(t => chip(t, 0.04, 9000, { w: 'noise', env: FADE, g: 0.5 }))), { loud: 0.7 }), // prettier-ignore
-  saber: () => mix([chip(0, 0.6, [[0, 90], [0.3, 180], [0.7, 120], [1, 130]], { duty: 0.25, arp: [1, 1.5], env: SWELL }), chip(0, 0.3, [[0, 2000], [1, 7000]], { w: 'noise', g: 0.2, env: SWELL })], { loud: 0.6 }), // prettier-ignore
+  saber: () => mix([...[1, 1.012].map(q => chip(0, 0.6, [[0, 165 * q], [0.3, 330 * q], [0.7, 220 * q], [1, 233 * q]], { w: TRI, env: SWELL })), chip(0, 0.6, [[0, 330], [0.3, 660], [0.7, 440], [1, 466]], { duty: 0.5, env: SWELL, g: 0.18 }), chip(0, 0.3, [[0, 2000], [1, 7000]], { w: 'noise', g: 0.2, env: SWELL })], { loud: 0.55 }), // prettier-ignore
   laser: () => mix([chip(0, 0.26, [[0, 2600], [1, 260]], { duty: 0.25, env: DOWN })], { loud: 0.5 }), // prettier-ignore
-  creak: () => mix([chip(0, 0.6, [[0, 130], [0.4, 210], [0.6, 180], [1, 290]], { duty: 0.125, arp: [1, 0], env: SWELL })], { loud: 0.45 }), // prettier-ignore
+  creak: () => mix([chip(0, 0.6, [[0, 430], [0.35, 700], [0.55, 590], [1, 930]], { w: TRI, vib: [7, 0.5], env: SWELL }), chip(0, 0.6, [[0, 860], [0.35, 1400], [0.55, 1180], [1, 1860]], { w: TRI, vib: [7, 0.5], env: SWELL, g: 0.25 }), chip(0, 0.05, 1900, { w: 'noise', env: DOWN, g: 0.35 })], { loud: 0.34 }), // prettier-ignore
   snow: () => mix([0, 0.05, 0.1].map((t, i) => chip(t, 0.07, 1500 + 500 * i, { w: 'noise', env: FADE })), { loud: 0.45 }), // prettier-ignore
   ice: () => mix([chip(0, 0.5, [[0, 5000], [0.5, 8500], [1, 4000]], { w: 'noise', env: SWELL, g: 0.6 }), chip(0.05, 0.3, [[0, 1900], [1, 2300]], { duty: 0.125, env: SWELL, g: 0.2 })], { loud: 0.65 }), // prettier-ignore
   fire: () => mix([chip(0, 0.8, [[0, 700], [0.2, 2400], [1, 900]], { w: 'noise', vib: [9, 2], env: FADE })], { loud: 0.6 }), // prettier-ignore
@@ -251,14 +254,14 @@ export const SHARED = {
   squeak: () => mix([chip(0, 0.09, [[0, 1300], [1, 2300]], { duty: 0.5 }), chip(0.12, 0.09, [[0, 2200], [1, 1300]], { duty: 0.5, env: DOWN })], { loud: 0.45 }), // prettier-ignore
   ufo: () => mix([chip(0, 1, [[0, 620], [1, 760]], { w: TRI, vib: [7, 3.5], env: SWELL })], { loud: 0.5, echo: [0.17, 0.3] }), // prettier-ignore
   organ: () => mix([[45, 57, 60, 64], [44, 56, 59, 64]].flatMap((l, i) => l.map(n => chip(i * 0.4, i ? 0.7 : 0.38, note(n + 12), { duty: 0.5, env: DOWN, g: 0.6 }))), { loud: 0.75, echo: [0.18, 0.3] }), // prettier-ignore
-  suspense: () => mix([tune(0, [[45, 10], [48, 10], [46, 10], [51, 26]], { duty: 0.25 })], { loud: 0.65, echo: [0.2, 0.3] }), // prettier-ignore
+  suspense: () => mix([tune(0, [[57, 10], [60, 10], [58, 10], [63, 26]], { w: TRI, g: 1.2 }), tune(0, [[69, 10], [72, 10], [70, 10], [75, 26]], { duty: 0.5, g: 0.16 })], { loud: 0.6, echo: [0.2, 0.3] }), // prettier-ignore
   waltz: () => mix([tune(0, [[76, 12], [79, 6], [83, 12], [81, 6], [79, 18]], { duty: 0.5 }), tune(0, [[52, 6], [64, 6], [64, 6], [50, 6], [62, 6], [62, 24]], { w: TRI })], { loud: 0.55 }), // prettier-ignore
   riff: () => mix([tune(0, [[64, 6], [67, 6], [null, 3], [69, 6], [67, 3], [72, 14]], { duty: 0.25 }), tune(0, [[40, 9], [40, 6], [45, 9], [43, 14]], { w: TRI, g: 1.4 })], { loud: 0.6 }), // prettier-ignore
   ditty: () => mix([tune(0, [[72, 9], [74, 5], [76, 9], [81, 5], [79, 14], [76, 5], [77, 9], [74, 5], [72, 9], [71, 5], [72, 30]], { w: TRI, vib: [6, 0.25], g: 1.2 }), tune(0, [48, 60, 53, 57, 55, 59, 48].map(n => [n, 14]), { duty: 0.125, g: 0.4 })], { loud: 0.6 }), // prettier-ignore
   funk: () => mix([tune(0, [[41, 7], [null, 7], [41, 4], [44, 7], [46, 7], [null, 5], [41, 5], [51, 7], [48, 7], [null, 4], [46, 5], [41, 24]], { w: TRI, g: 1.6 }), ...[0, 0.47, 0.93, 1.4].map((t, i) => (i % 2 ? chip(t, 0.12, 3200, { w: 'noise', env: DOWN, g: 0.7 }) : chip(t, 0.12, [[0, 180], [1, 45]], { w: TRI, env: DOWN, g: 1.6 }))), chip(0.7, 0.07, note(75), { duty: 0.25, arp: [1, 1.2, 1.5] }), chip(1.17, 0.07, note(75), { duty: 0.25, arp: [1, 1.2, 1.5] })], { loud: 0.75 }), // prettier-ignore
   techno: () => mix([...[0, 1, 2, 3, 4, 5].map(i => chip(i * 0.44, 0.13, [[0, 190], [1, 42]], { w: TRI, env: DOWN, g: 1.7 })), ...[0, 1, 2, 3, 4, 5].map(i => chip(i * 0.44 + 0.22, 0.05, 9000, { w: 'noise', env: DOWN, g: 0.4 })), ...[57, 57, 60, 57, 64, 57, 62, 60, 57, 57, 60, 57, 67, 64, 62, 60, 57, 57, 60, 57, 64, 69].map((n, i) => chip(i * 0.11, 0.09, note(n), { duty: 0.25, env: DOWN, g: 0.7 }))], { loud: 0.7 }), // prettier-ignore
   surfrock: () => mix([tune(0, [[64, 5], [64, 5], [67, 5], [67, 5], [71, 5], [71, 5], [74, 5], [74, 5], [73, 5], [73, 5], [69, 5], [69, 5], [71, 28]], { duty: 0.125, vib: [9, 0.3] }), tune(0, [[40, 10], [47, 10], [43, 10], [47, 10], [45, 10], [45, 10], [40, 28]], { w: TRI, g: 1.4 })], { loud: 0.65, echo: [0.14, 0.3] }), // prettier-ignore
-  moo: () => mix([chip(0, 0.9, [[0, 150], [0.2, 185], [0.7, 175], [1, 120]], { duty: 0.25, vib: [5, 0.3], env: SWELL })], { loud: 0.6 }), // prettier-ignore
+  moo: () => mix([chip(0, 0.9, [[0, 196], [0.2, 247], [0.7, 233], [1, 165]], { w: throat(233, [[420, 180, 1], [900, 260, 0.3]], 0.9), vib: [5, 0.25], env: SWELL })], { loud: 0.6 }), // prettier-ignore
   baa: () => mix([chip(0, 0.6, [[0, 360], [0.2, 420], [1, 350]], { duty: 0.125, vib: [9, 1.2], env: DOWN })], { loud: 0.5 }), // prettier-ignore
   lullaby: () => mix([tune(0, [[79, 12], [76, 12], [74, 12], [72, 26]], { w: TRI })], { loud: 0.45, echo: [0.2, 0.35] }), // prettier-ignore
   strings: () => mix([chip(0, 0.5, note(69), { duty: 0.5, vib: [6, 0.4], env: SWELL }), chip(0.42, 0.5, note(68), { duty: 0.5, vib: [6, 0.4], env: SWELL }), chip(0.84, 0.9, note(64), { duty: 0.5, vib: [6, 0.4], env: SWELL })], { loud: 0.5, echo: [0.17, 0.25] }), // prettier-ignore
@@ -269,12 +272,13 @@ export const SHARED = {
   aww: () => mix([tune(0, [[62, 14], [61, 14], [60, 14]], { duty: 0.25, vib: [5, 0.2] }), chip(0.7, 0.7, [[0, note(59)], [1, note(56)]], { duty: 0.25, vib: [7, 0.8], env: DOWN })], { loud: 0.55 }), // prettier-ignore
   slurp: () => mix([chip(0, 0.4, [[0, 900], [0.8, 3800], [1, 5200]], { w: 'noise', arp: [1, 0.6], env: SWELL })], { loud: 0.45 }), // prettier-ignore
   scrape: () => mix([chip(0, 0.4, [[0, 900], [0.5, 1500], [1, 800]], { w: 'metal', arp: [1, 0.8], env: SWELL })], { loud: 0.4 }), // prettier-ignore
-  buzz: () => mix([chip(0, 0.45, [[0, 190], [0.5, 230], [1, 175]], { duty: 0.125, vib: [22, 0.7], env: SWELL })], { loud: 0.4 }), // prettier-ignore
+  buzz: () => mix([chip(0, 0.5, [[0, 370], [0.5, 440], [1, 350]], { w: TRI, vib: [7, 0.6], env: SWELL }), chip(0.03, 0.44, [[0, 745], [0.5, 884], [1, 704]], { w: TRI, vib: [7, 0.6], env: SWELL, g: 0.25 })], { loud: 0.36 }), // prettier-ignore
   horn: () => mix([chip(0, 0.16, 392, { duty: 0.25 }), chip(0, 0.16, 494, { duty: 0.25 }), chip(0.22, 0.3, 392, { duty: 0.25, env: DOWN }), chip(0.22, 0.3, 494, { duty: 0.25, env: DOWN })], { loud: 0.65 }), // prettier-ignore
 };
 
 /* ---- playing them ---- */
-const LATE = 1500, // a sound that couldn't start for this long is no longer about anything
+const TAKES = 12, // frames: whatever takes less is not taking something out
+  LATE = 1500, // a sound that couldn't start for this long is no longer about anything
   IDLE = 60000,
   ROUNDS = 4, // what goes round and round is heard this often, and then only now and again
   VOICES = 4,
@@ -305,11 +309,15 @@ export function cuesIn(pack, id, from, to, all = Infinity) {
   const ends = pack.sounds?.ends?.[id];
   if (!cues && !ends) return [];
   const a = pack.intro(id),
-    len = pack.total(id) - a - pack.outro(id),
+    z = pack.outro(id),
+    len = pack.total(id) - a - z,
     out = [],
-    end = all - pack.outro(id);
-  for (let f = from; ends && f <= to; f++) {
-    const name = f < a ? ends.first?.[f] : f >= end && ends.last?.[f - end];
+    end = all - z,
+    { bag } = pack.sounds;
+  for (let f = from; (ends || bag) && f <= to; f++) {
+    let name;
+    if (f < a) name = ends?.first ? ends.first[f] : a >= TAKES && bag?.first?.[f];
+    else if (f >= end) name = ends?.last ? ends.last[f - end] : z >= TAKES && bag?.last?.[all - f];
     if (name) out.push(name);
   }
   for (let f = Math.max(a, from); cues && f <= to && f < end; f++) {

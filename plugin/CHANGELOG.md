@@ -19,6 +19,8 @@
 - What they hold is in front of what they wear. Brick's bow tie, moustache and medal, Nimbo's bow tie and post bag, Bruno's iron mask and Moby's monocle used to cover books, snacks and gifts. Nimbo's rain cloud floats above his hat, and Rollo no longer puts reading glasses over his heart or star glasses.
 - Moby's tail is dressed properly. The giant's trousers have a waistband and torn legs, the sand of the island runs out along his back, and the scarf goes around the tail. They used to stop in a straight line.
 - Gus carries whole things. After he got something out from under his wing, he could walk about with a slice of a book.
+- Hide and seek looks right: whoever hides hops behind the bush or the crate, whoever seeks walks past in front of it, and whoever is found hops out in front. The bath tub works the same way, and nobody is behind the camera anymore when they walk up to it for the group photo.
+- Nobody has a present in their hands anymore that nobody gave them, for example while they set the camera for the group photo.
 - Fixed: mascots in the Windows app fell over the taskbar and out of the screen. They walked off its end when a second screen was there, fell through when you let go of them on it, and dropped in front of it when a program needed the screen. Now they land on it, or go down behind it.
 - Fixed: what falls stays on what it falls on. With two screens of different heights, a feather or a yuzu could fall past the taskbar, and so could the crumbs somebody loses when you shake them.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
@@ -28,6 +30,9 @@
 - Hats of Moby, Bruno, Brick and Nimbo drawn again, from the side and from the front. Moby has a new woolly hat, Santa hat, pirate hat and Viking helmet, and Bruno a proper king's crown. Gus's caps have a front of their own, every hat sits in the middle of his head when he looks at you, and his eyes stay free.
 - Salty holds the blade of the hooded knight by its handle, and the carrot of his snowman points where he looks. The overgrown stone, the disco ball, the strawberry goose and the bee are tidier.
 - Five new things for Salty's neck: a neckerchief, a jester collar, a golden bell, a flower garland and a potion on a cord.
+- Walking and running they glide along. Before, they moved on with every new drawing only, a dozen or so times a second, and on a fast screen their edges looked blurred or doubled.
+- Salty has a rounder, smoother voice, and the thing behind him in his scary story no longer buzzes: it howls softly, and there is a thump when it opens its mouth. We went through all eight for buzzing and smoothed creaking doors, engines, snoring, Bruno's purr, Gus's yawn and a few more.
+- More of what you see is heard. Taking something out and putting it away has a sound, for everybody in their own way. Nook's record plays for as long as it turns, where it used to stop after a second, and Salty's guitar, Brick's drill and dance, Moby's shower and a dozen others no longer go silent halfway.
 
 ## 1.3.0 — 2026-12-25
 

@@ -60,6 +60,8 @@ Go through every move with a thing in it picture by picture and check all of the
 - Small ones, visitors and things on the ground climb up from behind the edge everybody stands on, a few steps away from him, and walk from there. They leave by going down behind it again.
 - Clothes end like clothes do: with a hem, a fringe or a torn edge that follows the body, never in a straight cut across it.
 - What a mascot has on stays with it. Nook's hats belong to the house: when he looks out of the roof, a hand pushes the hat off the hatch and pulls it back later. It never turns up on somebody else's head. The house goes down once and stays at that height: what opens is the roof, the hatch, or the bow of the love lock and then its hatch.
+- What stands on the ground, such as a bush, a tub or a camera (`stand(…, STANDS)` in `player/plays.js`), is behind everybody who is not behind it or in it. They get there with `vault`: over it, and the sides change up in the air. Whoever is found or climbs out is in front of it again.
+- Carrying nothing means empty hands. A drawing never shows a present because nobody said what it holds.
 - What belongs in the sky, such as a moon, rises from behind him.
 - A tool doesn't float: somebody holds it.
 
@@ -127,7 +129,9 @@ Give rarities by what the others have: the same thing is equally rare for all of
 
 ## How he sounds
 
-- Every animation has a sound, and every beat you see is heard. What is silent on purpose is named in `QUIET` in `test/sound.test.mjs`. The `intro` and `outro` have theirs too (`ends`).
+- Every animation has a sound, and every beat you see is heard. What is silent on purpose is named in `QUIET` in `test/sound.test.mjs`. The `intro` and `outro` have theirs too: `bag` is what taking out and putting away sounds like for this mascot, `ends` is for the ones that differ.
+- A sound lasts as long as what you see: music as long as the record turns, a drill as long as it drills.
+- Nothing buzzes: no held note under 100 Hz, none that flips between two pitches or shakes more than about ten times a second (`test/sound.test.mjs`).
 - **No footsteps.** Walking, running, carrying and pacing make no step, patter, thump or knock. Running may have a voice, on an early frame: it is heard once, when he sets off. Feet are only heard in a story: `sneak`, `flee`, or a gag of his own.
 - **Music lasts as long as its scene**, on any screen. When something crosses the stage, the scene is as long as the stage is wide: give the tune to an animation that goes round, or use `s.music(name, { loop: true })`. In a scene of a fixed length a tune is heard once per cue, so it gets a second one when it would leave a long silence that is not part of the joke.
 - He has a voice for the carol (`sing`), the height he talks at (`tone`), and a tune to come in with (`enter-<id>` in `player/tunes.js`).

@@ -173,11 +173,31 @@ const put = async (s, l, up = true) => {
   });
   if (!up) for (const p of l) p.away(0);
 };
+/* in front of whoever is behind it or in it, and behind everybody else (style.css) */
+const STANDS = 'pxm-stands';
 const stand = (s, picture, x, cls) => {
-  const p = s.prop(picture, x, s.ground.y, cls);
-  Object.assign(p, { x, y: s.ground.y });
+  const y = s.ground.y + (cls === STANDS ? s.u : 0), // as low as their soles, so no foot looks out below it
+    p = s.prop(picture, x, y, cls);
+  Object.assign(p, { x, y });
   p.at(x, p.y, p.h);
   return p;
+};
+/* Over what stands there: from in front of it to behind it or into it, or out again. It changes sides up there, where nothing of
+   the two overlaps, so nobody sees it happen */
+const vault = async (s, x, to, thing, under, high = thing.h + 6 * s.u) => {
+  const base = x.y;
+  let top = x.y,
+    there = false;
+  s.tick(() => {
+    if (there) return false;
+    top = Math.min(top, x.y);
+    if (x.y <= top || base - top < high * 0.7) return true;
+    x.under = under;
+    return false;
+  });
+  await x.jump(s.ground, to, { high });
+  there = true;
+  x.under = under;
 };
 /* nobody can break these in two */
 const WHOLE = ['water', 'mug', 'soup', 'noodles', 'jar', 'drop', 'battery', 'cable'];
@@ -531,7 +551,7 @@ export const PLAYS = {
       }
       const edge = q => (q.x < mid ? mid - wide / 2 - q.half * 1.1 : mid + wide / 2 + q.half * 1.1);
       await s.all(row.map(q => tell(q, x => come(x, s, clamp(edge(x), ...x.range())).then(() => face(x, mid)))));
-      const box = stand(s, tub(Math.round(wide / u) + 8), mid, 'pxm-front');
+      const box = stand(s, tub(Math.round(wide / u) + 16), mid, STANDS);
       await put(s, [box]);
       let hot = 0;
       const brim = y - TUB * u;
@@ -547,7 +567,7 @@ export const PLAYS = {
       });
       const enter = async x => {
         const to = seats.get(x);
-        await x.jump(s.ground, to, { high: 44 * u });
+        await vault(s, x, to, box, true, 44 * u);
         splash(s, x.x, brim, 12, 26);
         face(x, mid);
         x.loop(x.pick(has(x, 'bathing') ? 'bathing' : 'quiet'));
@@ -574,7 +594,7 @@ export const PLAYS = {
           splash(s, z.x, brim, 10, 34);
           const d = z.x < mid ? -1 : 1,
             to = z.room(clamp(mid + d * (wide / 2 + rnd(0.9, 1.6) * z.half), ...z.range()));
-          await z.jump(s.ground, to, { high: 90 * u });
+          await vault(s, z, to, box, false, 90 * u);
           await z.act('scared', { rate: 1.3 });
           face(z, mid);
           z.loop(z.idle());
@@ -585,7 +605,10 @@ export const PLAYS = {
       }
       await s.wait(warm.length ? 700 : 1500);
       await put(s, [box], false);
-      for (const x of in_) s.world.count(x, 'bath');
+      for (const x of in_) {
+        x.under = false;
+        s.world.count(x, 'bath');
+      }
       await s.all(in_.map(x => tell(x, z => z.act('tap'), 6000)));
     },
   },
@@ -1027,7 +1050,7 @@ export const PLAYS = {
       p.loop(p.pick('quiet'));
       const kinds = mix([BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]),
         bare = g => has(g.pet, 'hide');
-      const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], 'pxm-front')));
+      const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], STANDS)));
       await put(s, props.filter(Boolean));
       const found = new Set(),
         hidden = new Set(); // whoever has got there
@@ -1036,6 +1059,7 @@ export const PLAYS = {
           await x.wait(i * 200);
           await come(x, s, spots[i], 'run');
           x.dir = -d;
+          const bush = props[i];
           if (bare(g)) {
             /* it needs nothing to hide behind */
             hidden.add(g);
@@ -1043,13 +1067,15 @@ export const PLAYS = {
             while (!found.has(g)) await Promise.race([x.act('hide', { rate: 0.6 }), until(x, () => found.has(g), 20000)]);
             return;
           }
+          await vault(s, x, spots[i], bush, true);
+          x.dir = -d;
           x.loop(x.pick('quiet'));
-          await x.over(260, t => (x.sink = 0.42 * t));
+          await x.over(260, t => (x.sink = 0.85 * t)); // so low that no tail looks out beside it
           hidden.add(g);
           await until(x, () => found.has(g), 60000);
-          await x.over(160, t => (x.sink = 0.42 * (1 - t)));
+          await x.over(160, t => (x.sink = 0.85 * (1 - t)));
           x.sink = 0;
-          await x.fall(0, -520);
+          await vault(s, x, spots[i], bush, false); // caught: out it comes, in front of everything
           await x.act('tickle', { rate: 1.2 });
           x.loop(x.idle());
         }, 70000),
@@ -1557,6 +1583,7 @@ export const PLAYS = {
         await s.carry(1500, t => (big = lerp(from, to, ease(t))));
         await s.wait(500);
       }
+      s.sound('sting', { x: p.x, loud: 0.9 });
       await s.carry(260, t => (open = lerp(0.4, 1, t)));
       for (const g of l) g.do(x => x.loop(x.pick('scared')));
       await s.wait(1100);
@@ -1629,7 +1656,7 @@ export const PLAYS = {
         );
       const cam = { ...CAMERA };
       if (d < 0) cam.px = CAMERA.px.map((_, i) => CAMERA.px[Math.floor(i / 15) * 15 + 14 - (i % 15)]);
-      const box = stand(s, cam, x, 'pxm-front');
+      const box = stand(s, cam, x, STANDS);
       await put(s, [box]);
       await s.walk(clamp(x - d * (p.half + 8 * u), a, b), 'run');
       p.dir = d;

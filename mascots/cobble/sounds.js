@@ -2,10 +2,10 @@
 {
   const again = (l, what) => Object.fromEntries(l.map(f => [f, what]));
   const ROCK = [
-    [480, 200, 1],
-    [1150, 300, 0.6],
-    [2400, 500, 0.3],
+    [430, 190, 1],
+    [1000, 280, 0.35],
   ];
+  /* One steady round note a word, from a to b. A low note with a lot on top of it, or one that flips between two pitches, is a buzz */
   const word = (k, at, d, a, b, o = {}) =>
     k.chip(
       at,
@@ -14,7 +14,7 @@
         [0, a],
         [1, b],
       ],
-      { w: k.throat(130, ROCK, 0.4), arp: [1, 1, 0.92], env: k.DOWN, ...o },
+      { w: k.throat(Math.max(200, (a + b) / 2), ROCK, 0.9), env: k.DOWN, ...o },
     );
   const gravel = (k, at, n, g = 0.3) =>
     Array.from({ length: n }, (_, i) =>
@@ -23,18 +23,18 @@
   PIXEL_MASCOTS.cobble.sounds = {
     hello: 'hello',
     little: 'pebble',
-    tone: 50,
+    tone: 57,
     sing: (k, n, d) =>
-      word(k, 0, d, k.note(n), k.note(n), { w: k.throat(k.note(n), ROCK, 0.5), arp: [1], vib: [4, 0.15], env: k.sung(d) }),
+      word(k, 0, d, k.note(n), k.note(n), { w: k.throat(k.note(n), ROCK, 0.8), vib: [4, 0.15], env: k.sung(d) }),
     make: {
       pebble: k => k.mix([word(k, 0, 0.07, 330, 440), word(k, 0.1, 0.11, 392, 294), gravel(k, 0.04, 2, 0.3)], { loud: 0.55 }),
-      hello: k => k.mix([word(k, 0, 0.13, 98, 117), word(k, 0.16, 0.24, 147, 98), gravel(k, 0.05, 3, 0.15)], { loud: 0.65 }),
+      hello: k => k.mix([word(k, 0, 0.13, 175, 208), word(k, 0.16, 0.24, 262, 175), gravel(k, 0.05, 3, 0.1)], { loud: 0.65 }),
       laugh: k =>
-        k.mix([0, 1, 2, 3].map(i => [word(k, i * 0.125, 0.08, 165 - i * 8, 117), gravel(k, i * 0.125 + 0.03, 1, 0.2)]).flat(), {
+        k.mix([0, 1, 2, 3].map(i => [word(k, i * 0.125, 0.08, 294 - i * 14, 208), gravel(k, i * 0.125 + 0.03, 1, 0.14)]).flat(), {
           loud: 0.65,
         }),
-      grunt: k => k.mix([word(k, 0, 0.17, 110, 82, { arp: [1, 0.84] }), gravel(k, 0.05, 3, 0.2)], { loud: 0.85 }),
-      wah: k => k.mix(word(k, 0, 0.3, 262, 131, { vib: [14, 1.2] }), { loud: 0.85 }),
+      grunt: k => k.mix([word(k, 0, 0.17, 208, 156), gravel(k, 0.05, 3, 0.14)], { loud: 0.7 }),
+      wah: k => k.mix(word(k, 0, 0.3, 440, 220, { vib: [7, 0.5] }), { loud: 0.75 }),
       yawn: k =>
         k.mix(
           [
@@ -42,13 +42,13 @@
               0,
               0.9,
               [
-                [0, 87],
-                [0.35, 139],
-                [1, 62],
+                [0, 156],
+                [0.35, 247],
+                [1, 123],
               ],
-              { w: k.throat(130, ROCK, 0.4), arp: [1, 1, 0.92], env: k.SWELL },
+              { w: k.throat(200, ROCK, 0.9), env: k.SWELL },
             ),
-            gravel(k, 0.3, 8, 0.1),
+            gravel(k, 0.3, 8, 0.07),
           ],
           { loud: 0.75 },
         ),
@@ -107,8 +107,7 @@
                 [1, 1568],
               ],
               {
-                duty: 0.125,
-                arp: [1, 1.5],
+                duty: 0.5,
                 env: [
                   [0, 0.2],
                   [1, 0.8],
@@ -125,7 +124,7 @@
           { loud: 0.55, echo: [0.12, 0.3] },
         ),
       chip: k => k.mix(gravel(k, 0, 6, 0.7), { loud: 0.55 }),
-      munch: k => k.mix([gravel(k, 0, 3, 0.8), word(k, 0, 0.05, 98, 82, { g: 0.5 })], { loud: 0.6 }),
+      munch: k => k.mix([gravel(k, 0, 3, 0.8), word(k, 0, 0.05, 196, 165, { g: 0.5 })], { loud: 0.6 }),
       steam: k =>
         k.mix(
           k.chip(
@@ -141,7 +140,7 @@
         ),
       sneeze: k =>
         k.mix([
-          word(k, 0, 0.36, 87, 196, {
+          word(k, 0, 0.36, 165, 330, {
             env: [
               [0, 0.1],
               [1, 0.9],
@@ -156,7 +155,7 @@
             ],
             { w: 'noise', env: k.FADE, g: 1.1 },
           ),
-          word(k, 0.42, 0.13, 262, 110),
+          word(k, 0.42, 0.13, 392, 196),
           gravel(k, 0.55, 7, 0.4),
         ]),
       rocket: k =>
@@ -189,34 +188,28 @@
             .flat(),
           { loud: 0.7 },
         ),
-      sad: k => k.mix([word(k, 0, 0.2, 147, 131), word(k, 0.24, 0.42, 123, 78, { vib: [7, 0.5] })], { loud: 0.62 }),
+      sad: k => k.mix([word(k, 0, 0.2, 262, 233), word(k, 0.24, 0.42, 220, 147, { vib: [5, 0.3] })], { loud: 0.62 }),
+      /* big, and mostly air: no rattle in it */
       roar: k =>
         k.mix(
           [
-            k.chip(
-              0,
-              0.8,
-              [
-                [0, 110],
-                [0.3, 165],
-                [1, 55],
-              ],
-              { duty: 0.25, arp: [1, 0.75, 1.12], env: k.SWELL },
-            ),
-            k.chip(
-              0.1,
-              0.7,
-              [
-                [0, 900],
-                [0.4, 2600],
-                [1, 500],
-              ],
-              { w: 'noise', env: k.SWELL, g: 0.8 },
-            ),
+            k.chip(0, 0.85, [[0, 165], [0.3, 277], [1, 110]], { w: k.throat(220, ROCK, 1), env: k.SWELL }), // prettier-ignore
+            k.chip(0, 0.85, [[0, 1100], [0.35, 3000], [1, 600]], { w: 'noise', env: k.SWELL, g: 0.7 }), // prettier-ignore
           ],
-          { loud: 1 },
+          { loud: 0.85 },
+        ),
+      /* what the thing behind him in his story says */
+      ghost: k =>
+        k.mix(
+          [
+            k.chip(0, 1.15, [[0, 294], [0.4, 466], [0.65, 440], [1, 277]], { w: k.TRI, vib: [5, 0.45], env: k.SWELL }), // prettier-ignore
+            k.chip(0, 1.15, [[0, 588], [0.4, 932], [0.65, 880], [1, 554]], { w: k.TRI, vib: [5, 0.45], env: k.SWELL, g: 0.25 }), // prettier-ignore
+            k.chip(0, 1.15, [[0, 1300], [0.45, 2600], [1, 1000]], { w: 'noise', env: k.SWELL, g: 0.2 }), // prettier-ignore
+          ],
+          { loud: 0.6, echo: [0.19, 0.3] },
         ),
     },
+    bag: { first: { 5: 'rustle' }, last: { 8: 'rustle' } }, // under his hat, and back
     cues: {
       run: { 34: 'grunt' },
       roll: { 4: 'crumble', 16: 'thump', 24: 'crumble' },
@@ -280,7 +273,7 @@
       take: { 12: 'grunt' },
       fishing: { 12: 'whoosh', 36: 'creak', 60: 'drip', 76: 'bubbles', 84: 'creak', 101: 'wah', 120: 'splash' },
       marshmallow: { 4: 'lofi', 10: 'crackle', 22: 'crackle', 46: 'munch', 64: 'crackle', 80: 'crackle' },
-      tale: { 12: 'tiptoe', 58: 'roar', 83: 'wah' },
+      tale: { 12: 'tiptoe', 60: 'ghost', 83: 'wah' },
       drink: { 13: 'gulp', 36: 'gulp' },
       call: { 8: 'thump', 20: 'thump', 26: 'whistle', 34: 'pebble' },
       tapcall: { 8: 'knock', 20: 'knock', 34: 'pebble' },
@@ -297,7 +290,7 @@
       tempted: { 27: 'gem', 40: 'grunt', 60: 'munch', 66: 'wah' },
       cairn: { 6: 'knock', 20: 'knock', 42: 'knock', 67: 'crumble', 90: 'sad' },
       guitar: { 0: 'part' },
-      solo: { 8: 'riff', 40: 'thump' },
+      solo: { 0: 'solo' },
       melt: { 24: 'bubbles', 42: 'bubbles', 59: 'bubbles', 74: 'bubbles', 91: 'chip' },
       scarves: { 8: 'magicshow', 10: 'rustle', 40: 'rustle', 80: 'pop', 87: 'laugh' },
       cake: { 13: 'fanfare', 38: 'munch', 52: 'munch', 64: 'laugh' },
@@ -315,7 +308,7 @@
       flee: { 2: 'wah', 24: 'thump' },
       getup: { 12: 'grunt', 32: 'chip' },
       flake: { 27: 'gem', 44: 'slurp', 59: 'laugh' },
-      snowman: { 5: 'snow', 6: 'snowtune', 46: 'snow', 68: 'thump', 74: 'laugh' },
+      snowman: { 5: 'snow', 6: 'snowtune', 46: 'snow', 68: 'thump', 74: 'laugh', 88: 'snow' },
       snowball: { 8: 'snow', 31: 'whoosh', 57: 'laugh' },
       lights: { 4: 'snowtune', 20: 'tick', 40: 'tick', 46: 'twinkle', 84: 'laugh' },
       carols: { 5: 'lullaby', 36: 'pebble' },

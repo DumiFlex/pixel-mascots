@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { packs } from '../dist/pixel-mascots.mjs';
 import { Animator } from '../player/animator.js';
-import { spotOf } from '../player/hands.js';
+import { lend, spotOf } from '../player/hands.js';
 import { Pet } from '../player/pet.js';
 
 const used = p => [
@@ -175,4 +175,24 @@ test('a snack comes down on their own side of whoever stands beside them', () =>
   p.serve(p.pack.foods.find(f => f.id === 'cookie'));
   const [{ x }] = things.meals;
   assert.ok(x < 230, `it lies at ${x}`);
+});
+
+test('nobody has a present in the hands unless somebody says so', () => {
+  for (const p of packs.filter(p => p.hands)) {
+    let played;
+    const pet = Object.assign(Object.create(Pet.prototype), {
+        pack: p,
+        dir: dirOf(p),
+        player: { play: (id, o) => (played = [id, o]) },
+      }),
+      carry = p.moves.carry?.id;
+    if (carry) {
+      pet.loop(carry);
+      assert.equal(played[1].item, lend(p, 'nothing'), `${p.id} carries a present`);
+      pet.loop(carry, { item: p.things[0].id });
+      assert.equal(played[1].item, p.things[0].id);
+    }
+    assert.equal(pet.empty(true).item, lend(p, 'nothing'), `${p.id} takes or gives a present`);
+    assert.equal(pet.empty(true, { item: 'x' }).item, 'x');
+  }
 });

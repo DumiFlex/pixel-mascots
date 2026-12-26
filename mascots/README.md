@@ -170,6 +170,7 @@ PIXEL_MASCOTS.gus.sounds = {
 ```
 
 - `cues`: frames count from where the animation itself begins, without taking a prop out, so they are the ones in `art.js`. One that goes round and round is only heard the first time
+- `bag`: `{ first: { 5: 'rustle' }, last: { 8: 'rustle' } }`, what taking a thing out and putting it away sounds like, for every animation with an `intro` or `outro` of 12 frames or more. `first` counts from the start, `last` back from the end. `ends: { read: { first: { 40: 'page' } } }` is for one that differs, and `first: {}` there is silence
 - `make`: `k.chip(start, seconds, pitch, { w, duty, arp, vib, env, g })` is one voice. `w` is `'pulse'`, `'noise'`, `'metal'`, `k.TRI`, or a wave of your own from `k.table(fn)` or `k.throat(pitch, form)`. A pitch or `env` can be a line, `[[0, 300], [1, 500]]`. `k.tune(start, [[note, frames], ...])` plays a melody, and `k.mix(parts, { loud, echo })` puts it all together, as loud as everybody else
 - About 60 sounds are there for everybody, from `coin` and `thump` to `camera` and `thunder` (`SHARED` in `player/sound.js`)
 - Tunes for easter eggs are in `player/tunes.js`, all of them our own: no known melodies, not even a few notes. A tune stops when its animation ends

@@ -2,12 +2,18 @@
 
 ## Unreleased
 
+- **A focus timer.** Under **Time** in the panel, or in the menu of the icon by the clock: 15 to 90 minutes, up to four times, with breaks in between. One of them brings an hourglass and works beside you, the others sleep, and in the break everybody gets up and has something.
+- **Reminders.** Somebody brings you a letter at the time you set, once, every day or Monday to Friday. It lies there until you press **Done** or **In 10 minutes**. When nobody can be seen, Windows shows it.
+- Gus leaves your pointer alone while you play. Before, he only stayed away from the screen the game was on, and with a second screen he sat there and took the pointer out of the game.
 - The app tells you about new versions: a mascot brings a parcel, and the panel has a line with **Download** and **What is new**. For that it asks GitHub once a day and sends nothing about you. **Settings › App › Tell me about new versions** turns it off, and says which version is running.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
 - They take less of your processor. A picture that was drawn once is shown again instead of drawn anew, and while they only stand about the app rests between two pictures. Whatever moves is as smooth as before.
 - After a click on the taskbar it no longer lies over their feet.
 - Switched off, they take about a quarter less memory than before. The panel takes a moment longer to open then.
 - They stop dancing about a second after the music stops, where they used to go on for several, and they hear music that was already playing when the app started.
+- Walking and running they glide along. Before, they moved on with every new drawing only, a dozen or so times a second, and on a fast screen their edges looked blurred or doubled. Whoever runs, flies or falls now also gets every picture your screen can show.
+- Salty has a rounder, smoother voice, and the thing behind him in his scary story no longer buzzes: it howls softly, and there is a thump when it opens its mouth. We went through all eight for buzzing and smoothed creaking doors, engines, snoring, Bruno's purr, Gus's yawn and a few more.
+- More of what you see is heard. Taking something out and putting it away has a sound, for everybody in their own way. Nook's record plays for as long as it turns, where it used to stop after a second, and Salty's guitar, Brick's drill and dance, Moby's shower and a dozen others no longer go silent halfway.
 
 ## 0.1.0
 
