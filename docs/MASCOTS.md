@@ -119,6 +119,7 @@ Give rarities by what the others have: the same thing is equally rare for all of
 
 ## With the others
 
+- While you type: `mind`, sitting with you and looking down at the text, in rounds and without a sound. When the text is somewhere else the drawing gets `gaze` (or `lx` and `ly`), and then nothing may stay behind that only makes sense for a text below. `types`, typing along in his own way, and `well`, a small nod of about a second once you are done (states of the same names). None of them ever looks as if he had read what you wrote.
 - The band: an instrument nobody else has (`player/band.js`, its picture in `player/pictures.js`) that he plays while the others play theirs, and a turn to begin the carol (`player/carol.js`).
 - Whom he gets on with from the start (`BORN` in `player/rules.js`), and his lines in `site/together.js`.
 - His own things others can take (`props`), and how he holds theirs (`hands`).

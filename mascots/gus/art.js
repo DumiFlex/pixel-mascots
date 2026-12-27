@@ -186,6 +186,7 @@ const COLOURS = {
 const REST = {
   sunk: 0,                                            // how far he is down behind the edge he stands on, see peeping
   dx: 0, dy: 0, rot: 0, zoom: 1,          // all of him: moved, turned
+  thin: 0, long: 0,                       // pressed flat against a wall in front of him, and drawn out along it, see pressed
   by: 0, lean: 0, sq: 0,         // body lower, body turned round the hips, squashed
   hx: 0, hy: 0, ha: 0, face: 1,  // head, its tilt, and which way it looks (1 ahead, -1 back)
   beak: 0, lx: 0, ly: 0,         // beak open, eye looking
@@ -291,16 +292,22 @@ const SUITS = {
 const headOn = (P, wide) => { const l = layer(); curve(l, neck(P), wide ? 15 : 10, wide ? 11 : 6.6); if (wide) ell(l, 24.6 + P.hx, 26.6 + P.hy, 6.6, 6.2, 2); else ell(l, 24 + P.hx, 27 + P.hy, 4.7, 4.3, 2); return l; };
 /* his head as it was in picture was, back on top of whatever has been drawn since */
 const uncover = (d, was, top) => { const now = d.slice(); for (let i = W; i < d.length; i++) if (now[i] !== was[i]) { if (top[i] > 1) d[i] = was[i]; else if (top[i - 1] > 1 || top[i + 1] > 1 || top[i - W] > 1 || top[i + W] > 1) d[i] = INK; } };
+/* Pressed against a wall in front of him, which is at x = GLASS: narrower by `thin`, longer along it by `long`. His face and his
+   feet don't give, they only turn with him (`firm`), so his eyes and his beak keep their shape */
+const GLASS = 27;
+let TILT = 0;
+const pressed = (P, fn) => { if (!P.thin && !P.long) return fn(); const o = M, a = 1 - P.thin, b = 1 + P.long; M = [o[0] * a, o[1] * b, o[2] * a, o[3] * b, GLASS + (o[4] - GLASS) * a, 43 + (o[5] - 43) * b]; TILT = P.rot; try { fn(); } finally { M = o; } };
+const firm = (P, x, y, fn) => { if (!P.thin && !P.long) return fn(); const o = M, c = Math.cos(TILT), s = Math.sin(TILT), [u, v] = at(x, y); M = [c, s, -s, c, u - c * x + s * y, v - s * x - c * y]; try { fn(); } finally { M = o; } };
 function figure(d, P, o = {}) {
   P.dx = Math.round(P.dx); P.dy = Math.round(P.dy); P.hx = Math.round(P.hx); P.hy = Math.round(P.hy); P.by = Math.round(P.by);
   const f = o.f || 0, on = wears(o), own = COLOURS[o.colour] || COLOURS.white, suit = SUITS[on.find(k => SUITS[k])], [BODY, WING, LINE, ORANGE] = [0, 1, 2, 3].map(i => suit?.c[i] || own[i]), wet = on.includes('rain'), low = v => (P.rot || P.dy > 0 ? v : Math.min(v, 55 - P.dy)), hem = P.rot || P.dy ? 4 * fold(P) : Math.max(0, P.by - 1.4);     // how much shorter his cape hangs when he sits
   if (suit?.sheet && P.face < .2 && P.hx > 2.5 && P.hy > 2) P.hy = Math.round(P.hy - Math.min(7, P.hx * .55));     // under a sheet his head must stick up from his back, or he is one lump
-  inFrame(P.dx, P.dy, P.rot, 38, 43, () => {
-    for (const [x, u, v] of [[41, P.l1x, P.l1y], [33, P.l2x, P.l2y]]) {
-      const [hx, hy] = hips(P, x + 1, 47), X = x + u, Y = 54 + Math.round(v); if (hy > 52 && v > -2) { part(d, l => rect(l, X - 4, Y, 7, 2), wet ? RUBBER : ORANGE); continue; }
-      if (wet) { boot(d, hx, hy, X, Y, P.toe * (v < -.5 ? 1 : 0), ORANGE); continue; }
+  pressed(P, () => inFrame(P.dx, P.dy, P.rot, 38, 43, () => {
+    for (const [x, u, v] of [[41, P.l1x, P.l1y], [33, P.l2x, P.l2y]]) firm(P, x + u, 54 + v, () => {
+      const [hx, hy] = hips(P, x + 1, 47), X = x + u, Y = 54 + Math.round(v); if (hy > 52 && v > -2) { part(d, l => rect(l, X - 4, Y, 7, 2), wet ? RUBBER : ORANGE); return; }
+      if (wet) { boot(d, hx, hy, X, Y, P.toe * (v < -.5 ? 1 : 0), ORANGE); return; }
       part(d, l => { line(l, hx - .6, hy, X, Y - 1, 1, 2); const t = P.toe * (v < -.5 ? 1 : 0); blob(l, [[X - 4.4, Y + .4 + t], [X + .6, Y - 1], [X + 2.6, Y], [X + 2.6, Y + 1.9], [X - 5, Y + 1.9 + t]]); }, ORANGE);
-    }
+    });
     const body = fn => inFrame(0, P.by, P.lean * DEG, 39, 47, fn), w = P.wing, far = P.far || w;
     if (far > .15) body(() => part(d, l => blob(l, raised(far, 40, 41.4, .84)), [WING[0], mix(WING[0], WING[1], .55), WING[1]]));
     if (suit?.back) body(() => suit.back(d, P, o)); suit?.behind?.(d, P);
@@ -321,7 +328,7 @@ function figure(d, P, o = {}) {
     for (const k of on) if (LENT[k]) { const [x, y] = along(neck(P), .4); hung(d, x - 3 * clamp(P.face, -1, 1), y, LENT[k], P.face < 0); }
     if (under && P.hy > 4) { const h = headOn(P), was = d.slice(); for (let i = W; i < d.length; i++) if (shape[i]) { if (h[i] > 1) d[i] = under[i]; else if (was[i] !== under[i] && (h[i - 1] > 1 || h[i + 1] > 1 || h[i - W] > 1 || h[i + W] > 1)) d[i] = INK; } }     // bent down, his head lies over what he wears round his neck
     if (!(P.tuck > .6) || suit?.sheet || on.includes('vampire')) head(d, P, o, ORANGE);
-  });
+  }));
 }
 const STRIPE = ['#1f3f7a', '#2f62b8', '#6fa0ea'];
 const tie = (d, P, low) => { const [x, y] = along(neck(P), .38), g = -clamp(P.face, -1, 1), s = g < 0 ? -1 : 1, X = u => x + g * 3.4 + s * u, v = -P.vx * s; part(d, l => blob(l, [[X(-1.4), y + 1], [X(1.8), y + 1], [X(4.4) + v, low(y + 10)], [X(1) + v * 1.4, low(y + 14.4)], [X(-3.4) + v, low(y + 10)]]), STRIPE, { n: 1 }); for (const [a, b] of [[5, .5], [8.4, .8], [11.4, 1]]) { const w = Math.min(3, 1 + a * .24), q = low(y + a); line(d, X(-w) + v * b, q, X(w) + v * b, q - 1.6, GOLD[1]); } part(d, l => poly(l, [[X(-2.6), y - 2], [X(2.8), y - 2], [X(1.6), y + 2], [X(-1.4), y + 2]]), STRIPE, { tidy: false }); };
@@ -354,7 +361,7 @@ const mantle = (d, P, up) => { const v = clamp(P.vx * -1.4, -2, 6), u = clamp(P.
 function cape(d, P, low, clasp) {
   const [nx, ny] = along(neck(P), .2);
   if (clasp) { part(d, l => blob(l, [[nx - 5.4, ny - 3], [nx + 5, ny - 4], [nx + 6, ny + 1], [nx, ny + 3.4], [nx - 6, ny + 2]]), NAVY, { n: 1 }); const by = P.rot || P.dy ? ny + 6 : Math.min(ny + 6, 51.6); part(d, l => ell(l, nx - 1.6, by, 3.4, 2.6), GOLD, { tidy: false }); art(d, nx - 3, by - 1, ['#.#.#', '#####', '.#.#.'], { '#': INK }); return; }
-  const w = Math.max(0, P.wing), v = P.vx * -1.2, u = P.vy * -.8, end = 58 + v + 4 * w;
+  const w = clamp(P.wing), v = P.vx * -1.2, u = P.vy * -.8, end = 58 + v + 4 * w;
   const B = (a, b) => { const [x, z] = hips(P, a, b); return [x, low(z)]; }, t = Math.min(0, P.tail);
   part(d, l => blob(l, [[nx - 1, ny - 3], B(36, 36 - 3 * w), B(48, 34 - 4 * w + u), B(56, 33 - 5 * w + u + t), B(end + 1, 38 - 4 * w + u + t), B(end + 2, 43 - 2 * w + u), B(end - 3, 42 + u), B(end - 5, 47 + u), B(end - 10, 44 + u), B(end - 14, 49 + u), B(end - 19, 45), [nx + 6, ny + 3]]), NAVY, { n: 2 });
 }
@@ -374,7 +381,7 @@ const sheet = (l, P, body, low) => { const v = clamp(P.vx * -1.2, -3, 5); body((
 const sheetMarks = (d, P, body) => body(() => { for (const [a, b, c, e] of [[32, 43, 30, 48], [41, 41, 40, 48], [50, 40, 53, 47]]) line(d, a, b, c, Math.min(e, 52 - P.by), '#b9c6e8'); part(d, l => rect(l, 44, 41, 4, 4), ['#ff9db0'], { ink: '#c2607a', tidy: false }); });
 function head(d, P, o, ORANGE) {
   const fc = P.face, b = clamp(P.beak), e = P.eye || 'calm', suit = SUITS[wears(o).find(k => SUITS[k])];
-  inFrame(P.hx, P.hy, P.ha * DEG, 24, 27, () => {
+  firm(P, 24 + P.hx, 27 + P.hy, () => inFrame(P.hx, P.hy, P.ha * DEG, 24, 27, () => {
     const X = x => 24 + (x - 24) * fc, jaw = b * 34 * DEG, q = (x, y, a) => { const u = x - 19, v = y - 28; return [X(19 + u * Math.cos(a) - v * Math.sin(a)), 28 + u * Math.sin(a) + v * Math.cos(a)]; }, side = Math.abs(fc) > .45;
     const inBeak = o.held && d.slice(); if (!side) { o.held?.(d); beakOn(d, b, ORANGE); }
     else {
@@ -390,7 +397,7 @@ function head(d, P, o, ORANGE) {
     if (hat === 'glitter') Object.assign(HATS.glitter[2], SEQUIN[Math.floor((o.f || 0) / 8) % 4]);
     if (hat) { if (M[0] < .85) hatArt(d, hat, 24, 22, fc < 0, !side); else { const k = clamp(P.tuck), [u, v] = at(24, 21.6), [m, n] = at(24, 27); still(() => hatArt(d, hat, Math.round(lerp(u, m, k) + (P.hatx || 0)), Math.round(lerp(v, n - 4.6, k) + (P.haty || 0)), fc < 0, !side)); } /* asleep it sits over his head, not over the top of his tilted one */ }
     if (holds) holds.forEach((c, i) => { if (c) d[i] = c; }); o.onHead?.(d, X);
-  });
+  }));
 }
 let LEVEL = null;     // small eyes stay straight when his head tilts a little
 /* seen from the front he has two, each with its outer edge at x; m is the way to his beak */
@@ -625,7 +632,28 @@ add('drag', 'You pick it up', 'Flaps and kicks', { pose: f => ({ dy: -8, rot: 6 
 add('fall', 'You pick it up', 'Forgets he can fly', { pose: f => ({ dy: -8, rot: -14 * DEG, wing: 1.05 + .1 * wave(f, 8), l1y: 3, l2y: 4, l1x: 3, beak: 1, eye: 'wide', hy: -1, noshadow: 1 }) });
 /* what a clean window does to a bird: he comes in flying, folds up against it and slides down, flat on his front. The
    window is at the left end of the picture (SPLAT.at in the pack) */
-add('splat', 'Getting around', 'Meets the window', { len: 48, once: 1, hold: 1, pose: f => { const k = go(f, 0, 7), b = bump(f, 0, 2, 4, 9), F = FLY(3), j = f > 12 ? Math.sin(f * .9) * .6 : 0; return { dx: lerp(0, -9, k), dy: lerp(F.dy, -9, k), rot: 74 * DEG * k + j * DEG, sq: 3 * b, hx: lerp(F.hx, -1, k) + 5 * b, hy: lerp(F.hy, 15, k), ha: -26 * k, face: 1, wing: lerp(.5, .3, k) + .5 * b + .06 * j, far: 0, beak: lerp(0, .6, b), l1x: lerp(F.l1x, 1, k), l2x: lerp(F.l2x, 3, k), l1y: -5 + 6 * k, l2y: -5 + 7 * k, eye: f < 3 ? 'wide' : 'x', noshadow: 1 }; }, fx: (d, f, P, o) => { for (let i = 0; i < 3; i++) plume(d, f - 1 - i * 2, 26 + i * 6, 22 + i % 2 * 6, i % 2 ? 1 : .6, o); if (f > 9) stars3(d, f, 31, 10); } });
+/* Now and then he finds the side of the window, like a concertina: everything he is arrives where his beak is. That is how he
+   stays for a moment, then he slowly unrolls along the glass, and then he goes down it (from `slide`, round and round from
+   `round` on for as long as the wall is high, see pane in player/pet.js) */
+const HITS = { rot: 0, dy: -12, hx: -7, hy: 9, wing: .5, l1x: 9, l2x: 13, l1y: -5, l2y: -5, eye: 'wide' };
+const BUNCHED = { rot: 0, dy: -9, hx: 9, hy: 12, wing: .85, far: .65, l1x: 4, l2x: 8, l1y: -5, l2y: -5, thin: .42, long: .15, eye: 'x' };
+const FLAT = { rot: 106 * DEG, dy: -15, hy: 22, ha: -18, wing: 1.75, far: 1.2, l1x: -5, l2x: 8, l1y: -5, l2y: -5, thin: .27, long: .06, eye: 'x' };
+const DRAGGED = { ...FLAT, dy: -17, hx: -3, wing: 2, thin: .3, long: .15 };
+const smack = (d, k, x, y) => { if (k >= 0 && k < 5) for (const a of [-70, -35, 0, 35, 70]) { const c = Math.cos(a * DEG), n = Math.sin(a * DEG), r = 7 + k * 5; line(d, x + c * r, y + n * r, x + c * (r + 5 - k), y + n * (r + 5 - k), WHITE); } };
+/* small feathers knocked off him: flung away from the wall, then they rock down and thin out, for he is high up */
+const DOWN = [[0, 3], [1.7, 1], [1.5, -2], [0, -3.6], [-1.5, -1.6], [-1.3, 1]];
+const knocked = (d, k, x, y, vx, vy, i, o) => { if (k < 0 || k > 30) return; const b = ramp(k, 0, 8), q = b * (2 - b), n = Math.max(0, k - 5), w = layer(), thin = 1 - ramp(k, 20, 31), sway = Math.sin(k / 4 + i * 2);
+  inFrame(x + vx * q + sway * 3 * q, y + vy * q + n * .8, sway + i, 0, 0, () => part(w, l => blob(l, DOWN), coat(o), { tidy: false }));
+  w.forEach((c, j) => { if (c && (thin === 1 || !d[j])) d[j] = thin === 1 ? c : c.slice(0, 7) + Math.round(255 * thin).toString(16).padStart(2, '0'); }); };
+const SQUEAKS = [56, 68, 83];
+const squeak = (d, k, x, y) => { if (k >= 0 && k < 5) for (const n of [-1, 1]) line(d, x + k, y + n * (3 + k), x + 2 + k, y + n * (5 + k), WHITE); };
+add('splat', 'Getting around', 'Meets the window', { len: 96, once: 1, hold: 1, pose: f => ({ ...glide(f, [0, HITS], [1, { ...HITS, hx: 2, hy: 10, thin: .15 }], [3, BUNCHED], [13, BUNCHED], [44, FLAT], [54, FLAT], [66, DRAGGED], [95, DRAGGED]), tail: f > 56 && f % 6 < 3 ? 1 : 0, noshadow: 1 }),
+  fx: (d, f, P, o) => { smack(d, f - 1, 28, 32); [[34, 26, 17, -14], [38, 34, 25, -3], [37, 36, 20, 2], [40, 30, 27, -20]].forEach((q, i) => knocked(d, f - 2 - i % 2, ...q, i, o)); for (const s of SQUEAKS) squeak(d, f - s, 38, 20); } });
+/* at the foot of the wall: he sits on his tail, tips over backwards (his head lies on his hat, if he has one),
+   counts the stars and hops up again */
+const TAILED = { ...FLAT, dy: -6, hx: 0, hy: 19, wing: 1.2, far: .9, thin: .16, long: -.08 }, UPSET = { rot: Math.PI, dy: 5, hy: 11, hx: -2, wing: .12, far: 0, l1x: -4, l2x: 5, l1y: 1, l2y: 2, eye: 'x' };
+add('topple', 'Getting around', 'Slides down and tips over', { len: 96, once: 1, pose: (f, o) => { const OVER = wears(o || {}).some(k => HATS[k]) ? { ...UPSET, hy: 16 } : UPSET; return { ...glide(f, [0, DRAGGED], [6, TAILED], [14, { ...TAILED, eye: 'wide' }], [20, { ...TAILED, rot: 96 * DEG, thin: 0, long: 0, wing: .9, eye: 'wide' }], [29, { ...OVER, eye: 'wide' }], [31, OVER], [60, OVER], [65, { ...OVER, eye: 'open' }], [69, { ...OVER, rot: 135 * DEG, dy: -5, hy: 8, wing: .6, eye: 'open' }], [73, { rot: 64 * DEG, dy: -10, wing: 1, hy: 4, l1y: 3, l2y: 3, eye: 'shut' }], [79, { rot: 0, eye: 'mad' }], [95, { rot: 0, eye: 'mad' }]), noshadow: f < 20 ? 1 : 0 }; },
+  fx: (d, f, P, o) => { dust(d, f - 29, 42, 18); if (f > 30 && f < 64) stars3(d, f, 60, 36, 8 * bump(f, 30, 34, 59, 63)); dust(d, f - 79, 38, 12); } });
 add('land', 'You pick it up', 'Lands on his belly', { once: 1, pose: f => { const k = 1 - go(f, 16, 26); return { dy: f < 2 ? -4 : 0, by: 6 * k, hy: 20 * k * (f < 2 ? .5 : 1), hx: -7 * k, wing: .5 * (1 - go(f, 2, 10)), eye: f < 14 ? 'x' : f < 30 ? 'wide' : f < 44 ? 'mad' : 'calm', lean: f > 28 && f < 40 ? 4 * Math.sin(f * 2) : 0, face: 1 }; }, fx: (d, f) => dust(d, f - 1, 36, 16) });
 
 // getting around
@@ -732,6 +760,7 @@ add('skate', 'In winter', 'Slides over the ice', { len: 48, speed: 2.6, bg: (d, 
 add('off', 'Switched off', 'Goes to bed', { len: 64, once: 1, hold: 1, pose: f => { const a = bump(f, 2, 10, 14, 22), k = go(f, 24, 40); return { beak: a, ha: 24 * a + 30 * k, hy: 13 * k, hx: 12 * k, face: 1 - 2 * k, by: 6 * k, tuck: +(k > .7), eye: a > .3 || k > .4 ? 'shut' : 'calm' }; } });
 /* upside down, nothing sinks into the floor: a hat is squashed flat */
 A.faint.post = d => { for (let y = FLOOR + OY + 2; y < H; y++) for (let x = 0; x < W; x++) if (d[y * W + x]?.length === 7) d[y * W + x] = null; for (let i = (FLOOR + OY + 1) * W; i < (FLOOR + OY + 2) * W; i++) if (d[i]?.length === 7) d[i] = INK; return d; };
+A.topple.post = (d, f) => (f > 2 && f < 73 ? A.faint.post(d) : d);
 const EXTRA = { gosling, feather, coat, mirror };
 
 // together with the others
@@ -922,11 +951,22 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+const PEEK = reach(-3, 44, 6, { lean: -9 });
+add('mind', YOURS, 'Peeks, and was never looking', { len: 96, pose: (f, o = {}) => (o.gaze ? { away: bump(f, 60, 66, 86, 95), eye: f > 60 && f < 63 ? 'wide' : f > 66 && f < 86 ? 'half' : 'open' } : { ...glide(f, [0, {}], [6, {}], [18, PEEK], [34, { ...PEEK, hx: PEEK.hx + 1 }], [56, { ...PEEK, hx: PEEK.hx + 5 }], [60, { ...PEEK, hx: PEEK.hx + 5 }], [66, { hy: -1, hx: 1, face: -1, ha: 8 }], [86, { hy: -1, hx: 1, face: -1, ha: 8 }], [96, {}]), ly: f > 14 && f < 61 ? 1 : f > 63 && f < 88 ? -1 : 0, lx: f < 60 ? -1 + 1.6 * ramp(f, 34, 56) : 1, eye: f > 60 && f < 63 ? 'wide' : f > 66 && f < 86 ? 'half' : 'open', beak: 0 }) });
+add('well', YOURS, 'One nod. That will do', { len: 32, once: 1, pose: f => ({ hy: 4 * bump(f, 4, 9, 12, 18) - 1.5 * bump(f, 0, 4, 5, 9), ha: -10 * bump(f, 4, 9, 12, 18), wing: .12 * bump(f, 16, 20, 23, 29), eye: f > 5 && f < 18 ? 'shut' : 'half' }) });
+
+/* one key. It is off somebody's keyboard */
+const keycap = (d, x, y, k = 0) => { const Y = y - 1 + Math.round(2 * k); part(d, l => rect(l, x - 8, y - 1, 17, 2), GREY, { tidy: false }); part(d, l => poly(l, [[x - 7, Y - 1], [x + 7, Y - 1], [x + 6, Y - 10], [x - 6, Y - 10]]), ['#b9b6d6', '#eceaf8', WHITE], { tidy: false }); rect(d, x - 5, Y - 9, 11, 7, WHITE); word(d, x - 1, Y - 8, 'H', '#3b3560'); };
+ITEMS.keycap = (d, x, y) => keycap(d, Math.round(x), Math.round(y));
+const MINE = [0, 55], PECKED = [6, 16, 26, 44, 54], hitAt = f => Math.max(...PECKED.map(s => bump(f, s - 5, s, s + 1, s + 5)));
+add('types', YOURS, 'Has one key. It was yours', { len: 96, keep: 1, item: 'keycap', at: MINE, high: 11, bg: (d, f) => keycap(d, ...MINE, hitAt(f) > .75 ? 1 : 0), pose: f => { const k = hitAt(f), D = { ...reach(3, lerp(36, 44.5, k), -50), lean: -5 }; return { ...glide(f, [0, D], [62, D], [70, { hx: -1, hy: -3, ha: -10, wing: .22 }], [86, { hx: -1, hy: -3, ha: -10, wing: .22 }], [96, D]), eye: f > 66 && f < 90 ? 'shut' : k > .7 ? 'half' : 'open', ly: f < 62 ? 1 : 0, lx: -1, tail: f > 66 && f < 86 ? wave(f, 6) : 0 }; } });
+
 const fpsOf = id => A[id].fps || FPS, ANIMS = Object.keys(A);
 const inLen = id => (A[id]?.item ? PULL : 0) + (A[id]?.intro?.len || 0), outLen = id => (A[id]?.item && A[id].back !== 'gone' ? PULL : 0) + (A[id]?.outro?.len || 0);
 const total = (id, cycles = 1, inHand) => inLen(id) + outLen(id) - (inHand && A[id].item ? PULL : 0) + A[id].len * cycles;
 /* he has a neck for it: beak and all go where the pointer is, right round to his back. o: where, k: how much (player/gaze.js) */
-const GAZE = (P, { k, x, y }) => { const s = clamp(-x * 2.6, -1, 1), up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, s, k); P.ha = lerp(P.ha, s * Math.abs(s) * (26 * up - 24 * low), k); P.hx = lerp(P.hx, (s > 0 ? -3 * low - 1 : 4) * Math.abs(s), k); P.hy = lerp(P.hy, 5 * low - 2 * up, k); P.lx = P.ly = 0; P.hatx = -0.8 * s * up * k; P.haty = -1.4 * up * Math.abs(s) * k; if (k > .5 && P.eye === 'calm') P.eye = 'open'; };   // his hat tips up when he looks up, clear of his beak
+const GAZE = (P, { k, x, y }) => { if (P.away) { x = lerp(x, x < 0 ? 1 : -1, P.away); y = lerp(y, -.5, P.away); } const s = clamp(-x * 2.6, -1, 1), up = clamp(-y, 0, 1), low = clamp(y, 0, 1); P.face = lerp(P.face, s, k); P.ha = lerp(P.ha, s * Math.abs(s) * (26 * up - 24 * low), k); P.hx = lerp(P.hx, (s > 0 ? -3 * low - 1 : 4) * Math.abs(s), k); P.hy = lerp(P.hy, 5 * low - 2 * up, k); P.lx = P.ly = 0; P.hatx = -0.8 * s * up * k; P.haty = -1.4 * up * Math.abs(s) * k; if (k > .5 && P.eye === 'calm') P.eye = 'open'; };   // his hat tips up when he looks up, clear of his beak
 /* the pose at frame f of an animation: numbers from REST, plus a few words such as eye */
 function poseAt(id, f, o = {}) {
   const a = A[id], L = a.len, n = o.cycles || 1, P = { ...REST }; if (o.undo) f = total(id, n, o.inHand) - 1 - f; let part = a, phase = 'loop', g = f, it = null, k = 1;

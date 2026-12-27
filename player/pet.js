@@ -1108,8 +1108,9 @@ export class Pet {
     await this.touch(this.pack.states.touchdown ? 'touchdown' : 'land');
   }
   /* The window is very clean, and a bird only finds out when it is there: flat against it, down it, off it. `pane` in the
-     pack: { odds, hit, slide, after, lines }: the drawing it hits the glass with, the frame from which it slides, what it does on
-     the ground afterwards, and what it says to the glass with the last of that */
+     pack: { odds, hit, slide, round, off, hop, after, lines }: the drawing it hits the glass with, the frame from which it slides,
+     the one from which that goes round until it is down, how it gets off the wall at the bottom, the frames of that in which it
+     hops clear of it, what it does afterwards, and what it says to the glass with the last of that */
   async pane() {
     const w = this.world,
       p = this.pack.pane,
@@ -1123,18 +1124,50 @@ export class Pet {
       top = Math.min(this.sky, s.y);
     await this.flap(touching(this.pack.moves.fly.id, 0), clamp(s.y - (60 + Math.random() * 60) * w.unit, top, s.y), true);
     this.dir = side;
-    const end = this.pack.total(p.hit) - 1;
-    let v = 0;
-    this.play(p.hit);
+    let v = 0,
+      under = null;
+    this.play(p.hit, { stay: [p.round, this.pack.total(p.hit) - 1] });
     await this.each(n => {
-      const f = Math.min(end, Math.floor(this.player.f));
-      if (this.player.id !== p.hit) return false;
+      if (this.player.id !== p.hit) return true;
+      const f = Math.floor(this.player.f),
+        y = this.y;
       this.x = touching(p.hit, f);
-      if (f >= p.slide) this.y += v = Math.min(2 * this.cell, v + 0.1 * this.cell * n);
-      return f >= end || this.y > w.bottom(this.x) - 4 * this.cell;
+      if (f < p.slide) return false;
+      this.y += v = Math.min(2 * this.cell, v + 0.1 * this.cell * n);
+      /* the first thing down there that reaches as far as the wall */
+      under = w
+        .standing(this)
+        .filter(q => !q.hang && this.x >= q.x0 - 4 && this.x <= q.x1 + 4 && y <= q.y + 3 && this.y >= q.y)
+        .sort((a, b) => a.y - b.y)[0];
+      return !!under || this.y > w.bottom(this.x) - 4 * this.cell;
     });
-    await this.fall(0, 60, false);
-    await this.wait(250);
+    /* nothing to sit down on: it drops off the glass */
+    if (!under) await this.fall(0, 60, false);
+    else {
+      /* it stays at the wall until it hops, nearer to it than anybody stands, and then it has room for whatever comes next */
+      const room = Math.max(...p.after.flatMap(id => Array.from({ length: this.pack.total(id) }, (_, f) => this.front(id, f)))),
+        [a, b] = p.hop;
+      let from = null;
+      this.y = under.y;
+      const over = this.play(p.off);
+      await this.each(() => {
+        if (this.player.id !== p.off) return true;
+        const f = Math.floor(this.player.f);
+        under = w.surface(under.key) || under;
+        this.y = under.y;
+        if (f < a) {
+          const x = touching(p.off, f);
+          this.x = side > 0 ? Math.min(this.x, x) : Math.max(this.x, x);
+          return false;
+        }
+        from ??= this.x;
+        const clear = clamp(wall() - side * (room + 3 * this.cell), ...this.range(under));
+        this.x = from + (clear - from) * clamp((f - a) / (b - a), 0, 1);
+        return f >= b;
+      });
+      this.land(under, this.x);
+      await over;
+    }
     for (const id of p.after.slice(0, -1)) await this.play(id);
     if (p.lines) this.say(one(p.lines), null, 3200);
     this.dir = side;
@@ -1229,7 +1262,11 @@ export class Pet {
     }
     if (this.busy === 'work' && status !== 'waiting' && was !== 'waiting') return; // see turnTo
     if (this.busy === 'act' && was !== 'idle' && status !== 'waiting') return; // a step out of the way: it works on after that
-    this.go(() => this.work(), 'work');
+    const sat = this.busy === 'mind';
+    this.go(async () => {
+      if (sat && status !== 'waiting') await this.world.company.nod(this); // you have sent it
+      await this.work();
+    }, 'work');
   }
   /* what it should be seen doing. Many tool calls are over in a blink, and still each of them happened */
   get doing() {
@@ -1390,7 +1427,7 @@ export class Pet {
         return;
       }
     }
-    if (this.ducks && ['', 'work', 'sleep'].includes(this.busy)) return this.duckDown();
+    if (this.ducks && ['', 'work', 'sleep', 'mind'].includes(this.busy)) return this.duckDown();
     if (!this.asleep && t - (this.ate ??= t) >= 60000) {
       this.ate = t;
       if (this.own.empty < HUNGRY) {
@@ -1477,7 +1514,7 @@ export class Pet {
   }
   /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
   makeWay(t) {
-    if ((this.busy && !['work', 'sleep', 'hello'].includes(this.busy)) || this.gone) {
+    if ((this.busy && !['work', 'sleep', 'hello', 'mind'].includes(this.busy)) || this.gone || this.passing === this.run) {
       this.inWay = 0;
       return false;
     }
@@ -2296,8 +2333,9 @@ export class Pet {
   step(t, dt, look) {
     /* Rollo's eyes go along in nearly everything he does; the others look with more than their eyes, and only while they
        have nothing else to do */
-    const eyes =
-        look && !this.asleep && this.pack.gaze?.eyes
+    const minds = this.world.company?.look(this, dt),
+      eyes =
+        look && this.busy !== 'mind' && !this.asleep && this.pack.gaze?.eyes
           ? {
               lx: clamp((look.x - this.x) / 160, -1.4, 1.4) * (this.pack.turn === 'flip' && this.flip ? -1 : 1),
               ly: clamp((look.y - this.y + this.pack.body.h * this.cell * 0.6) / 160, -1, 1),
@@ -2310,7 +2348,7 @@ export class Pet {
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins }),
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), ...minds, flip, room: this.margins }),
       from = this.x + this.behind(t);
     let strode = false;
     if (this.moves.length) {

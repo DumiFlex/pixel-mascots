@@ -147,6 +147,7 @@
         ),
     },
     cues: {
+      well: { 11: 'click' },
       run: { 20: 'click' },
       flee: { 2: 'yelp', 14: 'knock', 26: 'yelp', 38: 'knock' },
       story: { 6: 'page', 25: 'page', 49: 'page', 60: 'happy', 73: 'page' },
@@ -335,6 +336,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: { 4: 'creak', 15: 'knock' }, last: { 17: 'creak', 5: 'knock' } }, // his front opens, and shuts
     ends: {
+      types: { first: { 2: 'slide' }, last: { 5: 'slide' } },
       load: { first: {} },
       work: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
       rush: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
@@ -346,6 +348,7 @@
       hammer: { first: { 4: 'creak', 15: 'knock' } },
     },
     soft: {
+      types: { 0: 'key', 6: 'key', 12: 'key', 18: 'key', 24: 'key', 30: 'key', 36: 'key', 42: 'key', 48: 'key', 54: 'key', 60: 'key', 66: 'key', 72: 'key', 78: 'key', 84: 'key', 90: 'key' }, // prettier-ignore
       idle: { 3: 'hm' },
       sway: { 25: 'knock' },
       stare: { 29: 'hm', 74: 'hm' },

@@ -262,12 +262,13 @@ async function begin() {
   setInterval(() => ask(open), 500);
   desktop.on('freed', () => life?.freed());
   desktop.on('tug', p => life?.tugged(p));
+  let front = null; // where the window in front is
   let playing = false; // it may have started before anybody was here
   const start = () => {
     store.mount(layer);
     world = store.world;
     shelf.start();
-    life = createLife({ store, desk, own: () => own, say, desktop, hush: () => focus.on });
+    life = createLife({ front: () => front, store, desk, own: () => own, say, desktop, hush: () => focus.on });
     life.music(playing);
     store.known = true;
     store.tell();
@@ -294,6 +295,7 @@ async function begin() {
     store.world?.wake();
     if (open) frame();
   });
+  desktop.on('front', r => (front = r ?? undefined));
   desktop.on('idle', s => life?.idle(s));
   desktop.on('music', on => {
     playing = on;

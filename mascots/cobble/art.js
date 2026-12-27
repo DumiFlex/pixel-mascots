@@ -1182,6 +1182,22 @@ Object.entries({ idle: 12, sway: 14, stars: 12, yawn: 15, charge: 18, load: 18, 
 const SOLO = { conduct: 'crew', tapcall: 'call', cheer: 'thanks' };   // the same, with a crew of its own to look after
 for (const k in SOLO) Object.defineProperty(A, k, { value: { ...A[SOLO[k]], bg: null, fx: null } });
 const fpsOf = id => A[id].fps || FPS;
+/* ---- while you type ---- */
+const standing = P => { const { age, left } = P._, k = Math.min(age, left); return [ease(ramp(k, 0, 6)), ease(ramp(k, 5, 11))]; };
+const YOURS = 'While you type', go = (f, a, b) => ease(ramp(f, a, b)), line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+const lit = (d, x, y, k) => { for (let v = 0; v < 48 - y; v++) { const w = 1.5 + v * .42; for (let u = Math.ceil(-w); u <= w; u++) if (v > 3) put(d, x + u, y + v, '#ffc45a' + (Math.abs(u) > w - 1.5 ? '22' : Math.abs(u) > w * .55 ? '44' : '66')); } for (let u = -14; u <= 14; u++) { put(d, x + u, 48, '#ffe9b0' + (Math.abs(u) > 10 ? '66' : 'cc')); if (Math.abs(u) < 12) put(d, x + u, 49, '#ffe9b077'); } };
+add('mind', YOURS, 'Holds a light for you', { len: 96, pose: (f, o = {}) => ({ ...(o.gaze ? { ...staff(0, 0), high: 1 } : staff(-2, 7, -10)), lx: -.3 + 1 * line2(f), ly: 1, tx: -2, hy: 0, tilt: -1, br: wave(f, 1) > .3 ? 1 : 0, gem: 1.5, glow: .7, mouth: f > 70 ? 'smile' : 'dot' }), bg: (d, f, P) => { if (P.high) return; const [x, y] = gemAt(P); lit(d, Math.round(x), Math.round(y) + 3, 1); } });
+add('well', YOURS, 'Tips his hat', { len: 32, once: 1, pose: f => { const k = bump(f, 2, 9, 18, 27); return { ax: lerp(43, 44, k), ay: lerp(39, 23, k), hy: -5 * k, tilt: 1.6 * k, eye: k > .3 ? 'happy' : 'open', gem: 1 + k }; } });
+
+/* a tablet with six runes; a rune he touches glows and cools down again. lit: how warm each one is */
+const RUNES = [['#.#', '.#.', '#.#'], ['.#.', '###', '.#.'], ['#..', '##.', '#.#'], ['###', '..#', '###'], ['.#.', '#.#', '#.#'], ['##.', '.##', '##.']], TABLET = [50, 47];
+const tablet = (d, x, y, lit = () => 0, up = 1) => { x = Math.round(x); y = Math.round(y); if (up < 1) { const w = Math.round(lerp(2, 8, up)); part(d, l => rect(l, x - w, y - 13, w * 2, 14, '#5d596b')); line(d, [[x - w + 1, y - 13], [x + w - 2, y - 13]], '#8f8a9c'); if (up > .4) for (let i = 0; i < 6; i++) rect(d, Math.round(x + (i % 3 - 1) * w * .6), y - 10 + (i > 2 ? 5 : 0), 1, 3, '#2c2933'); return; } part(d, l => poly(l, [[x - 8, y], [x + 8, y], [x + 8, y - 11], [x + 6, y - 14], [x - 5, y - 14], [x - 8, y - 12]], '#5d596b')); line(d, [[x - 6, y - 13], [x + 5, y - 13]], '#8f8a9c'); rect(d, x + 7, y - 10, 1, 10, '#45414f'); rect(d, x - 7, y - 1, 15, 1, '#45414f');
+  RUNES.forEach((r, i) => { const k = lit(i), u = x - 6 + (i % 3) * 5, v = y - 11 + (i > 2 ? 5 : 0); if (k > .3) rect(d, u - 1, v - 1, 5, 5, mix('#5d596b', '#c2521f', k * .7)); art(d, u, v, r, { '#': mix('#2c2933', '#ffd27a', k) }); }); };
+ITEMS.tablet = (d, x, y) => tablet(d, x, y, undefined, 0);
+const RUNED = [[0, 0], [8, 4], [16, 2], [24, 3], [36, 1], [44, 5], [52, 0], [60, 4], [76, 3], [84, 2]], runeAt = i => [TABLET[0] - 5 + (i % 3) * 5, TABLET[1] - 8 + (i > 2 ? 5 : 0)];
+const warmth = f => i => Math.max(0, ...RUNED.filter(r => r[1] === i).map(r => { const k = ((f - r[0] - 4) % 96 + 96) % 96; return k < 16 ? 1 - k / 16 : 0; }));
+add('types', YOURS, 'Taps the runes', { len: 96, keep: 1, item: 'tablet', at: TABLET, pose: f => { let n = RUNED.length - 1; while (n && f < RUNED[n][0]) n--; const next = RUNED[(n + 1) % RUNED.length], a = runeAt(RUNED[n][1]), b = runeAt(next[1]), g = f - RUNED[n][0], t = go(g, 6, 9), len = ((next[0] - RUNED[n][0]) + 96) % 96, u = go(g, len - 4, len), down = bump(g, 1, 4, 5, 8); return { ax: lerp(a[0], b[0], u) - 3 + 2 * down, ay: lerp(a[1], b[1], u) - 2 + 2 * down, tx: 2, lx: 1.4, ly: .6, mouth: len > 9 && g > 6 ? 'smile' : 'side', gem: 1 + .8 * down, br: g < 5 ? 1 : 0 }; }, bg: (d, f, P) => tablet(d, ...TABLET, warmth(f), standing(P)[0]) });
+
 const ANIMS = Object.keys(A), total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (inHand ? 1 : 2) : 0) + A[id].len * cycles;
 
 const JOIN = { call: ['crew', 'conduct'], crew: ['crew', 'thanks'], carry: ['give'], run: ['walk', 'carry'], walk: ['run'], take: ['eat', 'toss', 'unwrap'], fly: ['moonride'] };   // the second goes on with what is around the first
