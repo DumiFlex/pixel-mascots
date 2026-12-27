@@ -794,7 +794,7 @@
        "epic",
        "legendary"
       ],
-      "description": "Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"
+      "description": "Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start"
      },
      "season": {
       "enum": [
@@ -889,7 +889,7 @@
        "epic",
        "legendary"
       ],
-      "description": "Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"
+      "description": "Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start"
      },
      "season": {
       "enum": [
@@ -955,7 +955,7 @@
        "epic",
        "legendary"
       ],
-      "description": "Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start"
+      "description": "Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start"
      },
      "season": {
       "enum": [

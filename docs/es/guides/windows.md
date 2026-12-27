@@ -23,6 +23,7 @@ Para probarlas sin instalar, elige el archivo zip, descomprímelo y abre **Pixel
 - Allí están también las pantallas que pueden usar. **Settings › App** dice si arrancan con Windows.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.
 - **Time** en el panel tiene un temporizador de concentración con pausas: una mascota trabaja a tu lado con un reloj de arena mientras las demás duermen. Ahí están también los recordatorios. A la hora que pongas, alguien trae una carta, y se queda ahí hasta que respondas.
+- Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él y una de ellas lo abre. **Settings › Progress** dice cuánto falta para el siguiente y qué puede llevar.
 - ¿Mejor que no haya nadie? Desactiva **Settings › Mascots › Show mascots** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 
 <img src="../../guides/images/windows.png" width="320" alt="El panel de la app: Salty de pudin de Navidad, y sombreros para probar">

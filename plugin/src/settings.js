@@ -1,6 +1,8 @@
 /* The settings, in six small tabs. */
 import { CHOICES, MAX_HELPERS, MAX_THINGS } from '../../player/rules.js';
+import { PARCELS } from '../../player/parcels.js';
 import { unitOf } from '../../player/util.js';
+import { snailLine } from './words.js';
 import { createOwn } from './own.js';
 
 const CREDITS = 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md';
@@ -282,7 +284,11 @@ export function createSettings(kit) {
         hours(),
         !kit.alone && tick('quietTyping', t('quietTyping')),
       ],
-      progress: () => [tick('unlocked', t('unlocked'), t('unlockedHelp')), tick('snacks', t('earn'))],
+      progress: () => [
+        tick('snail', t('snail'), snailLine(s.snail, PARCELS)),
+        tick('unlocked', t('unlocked'), t('unlockedHelp')),
+        tick('snacks', t('earn')),
+      ],
       app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp'))],
     };
     const now = picked.settings,

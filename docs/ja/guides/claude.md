@@ -38,6 +38,7 @@ claude plugin install pixel-mascots --marketplace DumiFlex/claude-plugins
 - `/mascots` でパネルが開きます。お世話、服、見つけたもの、設定があります。
 - マウスで持ち上げて放したり、投げたりできます。
 - 音は、**Settings › Sound** でオンにするまで出ません。
+- 作業しているあいだに、郵便かたつむりが包みを届けます。1日に2回までで、中身はおやつ、ときどきコイン、たまに身につけるものです。クリックすると誰かが開けてくれます。次の包みまでの時間と中身の確率は **Settings › Progress** で見られます。
 - 誰もいないほうがいいですか？**Settings › Mascots › Show mascots** をオフにすると、またオンにするまで全員いなくなります。レベルと服は残ります。
 
 ## 更新と削除

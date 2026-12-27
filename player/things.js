@@ -176,6 +176,7 @@ export class Things {
   }
   turn(t, flip) {
     t.flip = flip;
+    t.c.style.transformOrigin = '50% 50%';
     t.c.style.transform = flip ? 'scaleX(-1)' : '';
   }
   place(t) {

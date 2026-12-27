@@ -512,6 +512,8 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         ],
         sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],
         progress: () => [
+          tick('snail', t('snail')),
+          say(menu.snail, { dim: true }),
           section(tick('unlocked', t('unlocked')), tick('snacks', t('earn'))),
           line(
             t('sAgain'),

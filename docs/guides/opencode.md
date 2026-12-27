@@ -40,6 +40,7 @@ Then close OpenCode and start it again. The desktop app asks once whether to ena
 - In the desktop app, the paw in the title bar has feeding, fetching and tricks.
 - In the terminal they are real pictures where it can show them (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 or newer), and block characters everywhere else.
 - In the way? **Settings › Sound** in the panel has a quiet mode.
+- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, and one of them opens it. **Settings › Progress** says how far away the next one is and what can be in it.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 ## Update and remove

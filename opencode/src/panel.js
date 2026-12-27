@@ -1038,6 +1038,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],
       progress: () => [
+        tick('snail', t('snail'), menu.snail),
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
         tick('snacks', t('earn')),
         field('again', t('sAgain'), t('againHelp'), again()),

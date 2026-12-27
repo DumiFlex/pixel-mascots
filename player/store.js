@@ -23,12 +23,15 @@
                update() starts it, and without a version `key` names it. newer: that, with `hid` when you closed the line about
                it, or null; dismiss() closes it. Off with the setting `updates`, see post.js
      extend(description)  what another plugin brings, see addons.js; gives { react, say, remove }. addons: what there is
+     snail     { runsOn, hush } where the snail post comes, see parcels.js: how many seconds you count as active after you last did
+               something. hush() is true while it is to wait with its bundle. The rarest things cost more there. store.snail: how far it is, or null
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import {
   KINDS,
   MASCOT_PRICE,
   bought,
   cleanSave,
+  coloured,
   cleanSettings,
   coinsOf,
   dayOf,
@@ -51,6 +54,7 @@ import {
 } from './rules.js';
 import { TRIPS, backsOf } from './backgrounds/list.js';
 import { createAddons } from './addons.js';
+import { cleanSnail, gather, owned, pick, topUp, used, wayTo } from './parcels.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
 import { DAY } from './util.js';
@@ -73,6 +77,7 @@ export function createMascots({
   heard,
   naps,
   glides,
+  snail = null,
   starter = false,
   cast = [],
 }) {
@@ -103,6 +108,11 @@ export function createMascots({
         /* full or blocked: a linked store still has it */
       }
     };
+  const save0 = cleanSave(read('save'), packs);
+  if (snail) {
+    save0.snail ||= cleanSnail();
+    topUp(save0, coinsOf(save0));
+  }
   let remote = null,
     alone = null, // the voices while there is no world
     soon = 0,
@@ -118,7 +128,7 @@ export function createMascots({
     world: null,
     writable: true,
     settings: null,
-    save: cleanSave(read('save'), packs),
+    save: save0,
     subscribe: fn => {
       ears.add(fn);
       return () => ears.delete(fn);
@@ -142,7 +152,14 @@ export function createMascots({
     get coins() {
       return coinsOf(s.save);
     },
-    priceOf,
+    /* the snail post: { k how far it has come, 0 to 1, ready, left: active seconds to go, done: no more today }. null: it doesn't
+       come here */
+    get snail() {
+      if (!snail || !s.settings.snail) return null;
+      const way = wayTo(s.save.snail, dayOf(new Date()));
+      return way ? { ...way, done: false } : { k: 0, ready: false, left: 0, done: true };
+    },
+    priceOf: x => priceOf(x, !!snail),
     owns(id, kind, what) {
       const x = s.pack(id)[kind].find(y => y.id === what);
       return !!x && bought(kind, x, s.save.pets[id], s.settings);
@@ -150,9 +167,9 @@ export function createMascots({
     /* false when it is theirs already, or there are not enough coins */
     buy(id, kind, what) {
       const x = KINDS.includes(kind) && s.pack(id)?.[kind].find(y => y.id === what);
-      if (!x || x.reward || !s.writable || s.owns(id, kind, what) || priceOf(x) > s.coins) return false;
+      if (!x || x.reward || !s.writable || s.owns(id, kind, what) || s.priceOf(x) > s.coins) return false;
       s.edit(v => {
-        v.pets[id].bought[keyOf(kind, what)] = priceOf(x);
+        v.pets[id].bought[keyOf(kind, what)] = s.priceOf(x);
       });
       s.push();
       return true;
@@ -160,7 +177,7 @@ export function createMascots({
     backs(id) {
       const { unlocked } = s.settings,
         paid = s.save.purse.trips;
-      return backsOf(s.pack(id)).map(x => ({ ...x, open: x.kind !== 'trip' || unlocked || x.id in paid || !priceOf(x) }));
+      return backsOf(s.pack(id)).map(x => ({ ...x, open: x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x) }));
     },
     /* a trip nobody paid for any more, and it is back at home */
     scene(id) {
@@ -176,9 +193,9 @@ export function createMascots({
     },
     travel(id) {
       const x = TRIPS.find(y => y.id === id);
-      if (!x || !s.writable || s.settings.unlocked || id in s.save.purse.trips || priceOf(x) > s.coins) return false;
+      if (!x || !s.writable || s.settings.unlocked || id in s.save.purse.trips || s.priceOf(x) > s.coins) return false;
       s.edit(v => {
-        v.purse.trips[id] = priceOf(x);
+        v.purse.trips[id] = s.priceOf(x);
       });
       s.push();
       return true;
@@ -437,6 +454,7 @@ export function createMascots({
         mail,
         naps,
         glides,
+        parcels,
       }));
       today();
       const day = setInterval(today, 600000),
@@ -485,7 +503,12 @@ export function createMascots({
         write('settings', next);
         fit();
       } else {
-        const next = mergeSaves(s.save, value, packs);
+        const other = cleanSave(value, packs);
+        if (snail) {
+          other.snail ||= cleanSnail();
+          topUp(other, coinsOf(other));
+        }
+        const next = mergeSaves(s.save, other, packs);
         if (same(next, s.save)) return;
         for (const p of packs) s.save.pets[p.id] = next.pets[p.id];
         s.save.met = next.met;
@@ -494,6 +517,7 @@ export function createMascots({
         s.save.bonds = next.bonds;
         s.save.purse = next.purse;
         if (next.pace) s.save.pace = next.pace;
+        if (next.snail) s.save.snail = next.snail;
         s.save.away = next.away;
         fit();
       }
@@ -515,6 +539,60 @@ export function createMascots({
     },
     opened() {
       s.set({ post: { ...about(s.offered), done: true, hid: false } });
+    },
+  };
+  /* what the snail post asks for, see snailpost.js */
+  const parcels = snail && {
+    runsOn: snail.runsOn,
+    hush: snail.hush || (() => false),
+    due: () => (s.snail?.done ? null : s.snail),
+    /* so many active seconds more */
+    gather(sec) {
+      const had = s.save.snail.since;
+      gather(s.save.snail, sec, dayOf(new Date()));
+      s.keep();
+      if (s.save.snail.since !== had) s.push();
+    },
+    /* What is in it. All of it is theirs from now on, whatever happens while it is being opened. who(pack) says who opens it */
+    open(who) {
+      const { save, settings } = s,
+        out = pick(
+          s.world.pets.map(p => p.pack),
+          save,
+          settings,
+        ),
+        date = dayOf(new Date()),
+        day = save.snail.since || date,
+        first = used(save.snail, date, !!out.find);
+      /* the coin of the day, unless it turned up by itself because the snail wasn't there yet */
+      if (first && !settings.unlocked && save.purse.day < day) {
+        out.coins++;
+        Object.assign(save.purse, { day, lucky: 0 });
+      }
+      save.purse.found += out.coins;
+      if (out.find) owned(save, out.find);
+      const pet = who(out.find?.pack);
+      out.snacks = Array.from({ length: out.snacks }, () => {
+        const f = s.world.treat(pet);
+        s.world.snack(pet, f);
+        return f;
+      });
+      if (out.coins) s.world.count(pet, 'coin');
+      s.keep();
+      s.push();
+      s.tell();
+      return { ...out, pet };
+    },
+    /* What they look like with it on, [outfit, colour], or null: a snack isn't worn, and nobody would see a colour under a costume */
+    look({ pack, kind, thing }) {
+      const own = s.save.pets[pack.id],
+        wear = wearing(pack, own, s.settings);
+      if (kind === 'wear') return [putOn(pack, wear, thing.id), coloured(pack, own, s.settings)];
+      return kind === 'colours' && !pieces(wear).some(x => pack.slots?.full?.includes(x)) ? [wear, thing.id] : null;
+    },
+    wear({ pack, kind, thing }) {
+      if (kind === 'colours') s.colour(pack.id, thing.id);
+      else s.putOn(pack.id, thing.id);
     },
   };
   const lift = id => {
@@ -553,7 +631,8 @@ export function createMascots({
         );
     }
     for (const p of w.pets) p.dressUp();
-    if (s.save.purse.day === date || !w.pets.length) return;
+    /* where the snail post comes, the coin of the day is in its first parcel */
+    if (s.save.purse.day === date || !w.pets.length || s.snail) return;
     Object.assign(s.save.purse, { day: date, lucky: 0 });
     w.coin(w.pets[Math.floor(Math.random() * w.pets.length)], t('coinToday'));
   };
