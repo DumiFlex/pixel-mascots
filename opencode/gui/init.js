@@ -130,7 +130,7 @@ h:32,px:variant==="link"?8:12,...variant==="link"?{mr:-8}:{},gap:6,align:"center
 accent-hover"}:variant==="link"||variant==="bare"?{hover:"surface-hover"}:{fill:"surface-1",hover:"surface-3",press:"surface-press"},onPress:run,...more},children||[say2(text,{noWrap:!0,
 weight:variant==="soft"?"regular":"medium",color:variant==="primary"?"#ffffff":variant==="link"?"accent":"text-strong"})]),kinds=(id,list,now,pick)=>ui2.col({key:`kinds ${id}`,w:"f\
 ull",shrink:!1},[ui2.box({key:"line",pin:{left:0,right:0,bottom:0},h:1,fill:"border-weak"}),ui2.row({key:"tabs",wrap:!0,w:"full"},list.map(([k,name])=>ui2.col({key:`${id}-${k}`,role:"\
-tab",label:name,h:32,mr:16,justify:"between",shrink:!1,cursor:"pointer",onPress:()=>pick(k)},[ui2.box({h:30,align:"center"},[say2(name,{noWrap:!0,color:k===now?"text-strong":"text-\
+tab",label:name,h:32,mr:12,justify:"between",shrink:!1,cursor:"pointer",onPress:()=>pick(k)},[ui2.box({h:30,align:"center"},[say2(name,{noWrap:!0,color:k===now?"text-strong":"text-\
 base",weight:k===now?"medium":"regular"})]),ui2.box({w:"full",h:2,...k===now?{fill:"accent"}:{}})])))]),answers=(id,list,now,pick)=>ui2.row({key:`answers ${id}`,w:"full",radius:4,fill:"\
 surface-1"},list.map(([k,name])=>ui2.box({key:`${id}-${k}`,role:"button",label:name,h:32,px:6,grow:1,align:"center",justify:"center",radius:4,cursor:"pointer",...k===now?{fill:"acc\
 ent-subtle",border:"accent"}:{hover:"surface-2",press:"surface-press"},onPress:()=>pick(k)},[say2(name,{noWrap:!0,weight:k===now?"medium":"regular"})]))),cards=(list,most)=>{let n=across<
@@ -140,17 +140,17 @@ surface-2",press:"surface-press",border:on?"accent":"border-weak",borderWidth:on
 (on?"accent":"border-weak")})]),small=text=>say2(text,{size:12,lineHeight:16,textAlign:"center",maxLines:2,w:"full"}),bar=(part2,w,colour="accent")=>ui2.box({w,h:6,fill:"surface-2"},
 [ui2.box({w:Math.max(0,Math.round((typeof w=="number"?w:across-120)*Math.min(1,part2))),h:6,fill:colour})]),looksOf=x=>`wear ${x.id} ${x.looks[0]} ${x.looks[1]}`,PAW=["..##.##..","\
 ..##.##..","##.....##","##.###.##","..#####..",".#######.",".#######.","..##.##.."],ICON={close:["#.....#",".#...#.","..#.#..","...#...","..#.#..",".#...#.","#.....#"],sound:["...#\
-...","..##..#","####.#.","####.#.","####.#.","..##..#","...#..."],mute:["...#...","..##...","####.#.","####..#","####.#.","..##...","...#..."],sun:["...#...",".#...#.","..###..","#\
-.###.#","..###..",".#...#.","...#..."],moon:["..###..",".##....","##.....","##.....","##....#",".#####.","..###.."]},dots=(lines,fill,at=0)=>lines.flatMap((l,y)=>[...l].map((c,x)=>c===
-"#"&&ui2.box({key:`${x} ${y}`,pin:{left:at+x*2,top:at+y*2},w:2,h:2,fill})).filter(Boolean)),icon=(key,name,label,run,lit)=>ui2.box({key,role:"button",label,help:label,w:32,h:32,radius:4,
-fill:lit?"#ffc04d":`${INK}b0`,hover:lit?"#ffd27d":INK,cursor:"pointer",onPress:run},dots(ICON[name],lit?INK:"#ffffff",9)),landOf=()=>{let[w,h]=[Math.ceil(across/CELL),Math.ceil(STAGE/
-CELL)];return[`land ${tryingOf()?.scene||p?.scene||"meadow"} ${w} ${h} ${dark?"dark":"light"}`,w,h]},stage=()=>{let[land,w,h]=landOf(),rests=menu&&menu.settings.quiet!=="off",l=[ui2.
-box({key:"sky",pin:{left:0,top:0},w:across,h:STAGE,fill:dark?"#251f49":"#a3d0ef"})];if(none.has(land)||l.push(ui2.box({key:"land",pin:{left:0,top:0}},[portrait("land",land,w*CELL,h*
-CELL)])),p&&onStage){let[n,...place]=onStage,k=CELL,poses=shelf.show("actor",n,place);poses.length&&l.push(ui2.box({key:"shadow",pin:{left:across/2-18,top:STAGE-LOW-4},w:36,h:4,fill:"\
-#00000033"}),...poses.map(([image,[W,H,fx,fy],opacity])=>ui2.image({key:`actor ${nameOf(image,opacity)}`,...AT_ONCE,image,pin:{left:Math.round(across/2-fx*k),top:STAGE-LOW-fy*k},w:W*
-k,h:H*k,fit:"fill",opacity})),ui2.box({key:"tap",role:"button",label:`Say hello to ${p.name}`,pin:{left:across/2-48,top:STAGE-LOW-128},w:96,h:128,cursor:"pointer",onPress:()=>(ask(
+...","..##..#","####.#.","####.#.","####.#.","..##..#","...#..."],mute:["...#....","..##....","####.#.#","####..#.","####.#.#","..##....","...#...."],sun:["...#...",".#...#.","..##\
+#..","#.###.#","..###..",".#...#.","...#..."],moon:["..###..",".##....","##.....","##.....","##....#",".#####.","..###.."]},dots=(lines,fill,at=0)=>lines.flatMap((l,y)=>[...l].map(
+(c,x)=>c==="#"&&ui2.box({key:`${x} ${y}`,pin:{left:at+x*2,top:at+y*2},w:2,h:2,fill})).filter(Boolean)),icon=(key,name,label,run,lit)=>ui2.box({key,role:"button",label,help:label,w:32,
+h:32,radius:4,fill:lit?"#ffc04d":`${INK}b0`,hover:lit?"#ffd27d":INK,cursor:"pointer",onPress:run},dots(ICON[name],lit?INK:"#ffffff",9)),landOf=()=>{let[w,h]=[Math.ceil(across/CELL),
+Math.ceil(STAGE/CELL)];return[`land ${tryingOf()?.scene||p?.scene||"meadow"} ${w} ${h} ${dark?"dark":"light"}`,w,h]},stage=()=>{let[land,w,h]=landOf(),rests=menu&&menu.settings.quiet!==
+"off",l=[ui2.box({key:"sky",pin:{left:0,top:0},w:across,h:STAGE,fill:dark?"#251f49":"#a3d0ef"})];if(none.has(land)||l.push(ui2.box({key:"land",pin:{left:0,top:0}},[portrait("land",
+land,w*CELL,h*CELL)])),p&&onStage){let[n,...place]=onStage,k=CELL,poses=shelf.show("actor",n,place);poses.length&&l.push(ui2.box({key:"shadow",pin:{left:across/2-18,top:STAGE-LOW-4},
+w:36,h:4,fill:"#00000033"}),...poses.map(([image,[W,H,fx,fy],opacity])=>ui2.image({key:`actor ${nameOf(image,opacity)}`,...AT_ONCE,image,pin:{left:Math.round(across/2-fx*k),top:STAGE-
+LOW-fy*k},w:W*k,h:H*k,fit:"fill",opacity})),ui2.box({key:"tap",role:"button",label:`Say hello to ${p.name}`,pin:{left:across/2-48,top:STAGE-LOW-128},w:96,h:128,cursor:"pointer",onPress:()=>(ask(
 "tap"),ask("hello",p.id))}))}return l.push(ui2.col({key:"plate",pin:{left:PAD,top:12},gap:5},p?[named("name",p.name,2,"#ffffff",INK),ui2.box({w:108,h:8,fill:`${INK}99`},[ui2.box({w:Math.
-round(108*(p.part||0)),h:6,fill:"#ffc04d"})]),p.level&&ui2.row([ui2.box({px:6,pt:3,pb:2,radius:4,fill:`${INK}d9`},[named("level",`Level ${p.level}`,1.25,"#ffffff")])])].filter(Boolean):
+round(108*(p.part||0)),h:6,fill:"#ffc04d"})]),p.level&&ui2.row([ui2.box({px:6,pt:3,pb:2,radius:4,fill:`${INK}d9`},[named("level",`Level ${p.level}`,1.5,"#ffffff")])])].filter(Boolean):
 [pixels("Who moves in first?",2,"#ffffff",INK)]),ui2.row({key:"tools",pin:{right:12,top:12},gap:6,align:"center"},[menu&&p&&ui2.row({h:32,px:10,gap:7,align:"center",radius:4,fill:`${INK}\
 b0`,label:`${menu.coins} coins`},[coin(),pixels(menu.coins,1.5,"#ffffff")]),menu&&p&&icon("moon",rests?"moon":"sun",rests?"They sit still. Let them walk again":"They walk about. Le\
 t them sit still",()=>ask("set",{quiet:rests?"off":"calm"}),rests),menu&&p&&icon("sound",menu.settings.sound?"sound":"mute",menu.settings.sound?"Turn sounds off":"Turn sounds on",()=>ask(

@@ -232,7 +232,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               role: 'tab',
               label: name,
               h: 32,
-              mr: 16,
+              mr: 12, // so all six kinds of outfits stay on one line
               justify: 'between',
               shrink: false,
               cursor: 'pointer',
@@ -326,7 +326,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
   const ICON = {
     close: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
     sound: ['...#...', '..##..#', '####.#.', '####.#.', '####.#.', '..##..#', '...#...'],
-    mute: ['...#...', '..##...', '####.#.', '####..#', '####.#.', '..##...', '...#...'],
+    mute: ['...#....', '..##....', '####.#.#', '####..#.', '####.#.#', '..##....', '...#....'], // crossed out
     sun: ['...#...', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '...#...'],
     moon: ['..###..', '.##....', '##.....', '##.....', '##....#', '.#####.', '..###..'],
   };
@@ -408,7 +408,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               p.level &&
                 ui.row([
                   ui.box({ px: 6, pt: 3, pb: 2, radius: 4, fill: `${INK}d9` }, [
-                    named('level', `Level ${p.level}`, 1.25, '#ffffff'),
+                    named('level', `Level ${p.level}`, 1.5, '#ffffff'),
                   ]),
                 ]),
             ].filter(Boolean)
