@@ -564,7 +564,10 @@ const goods = {
   name: [text(40), 'What people see', true],
 };
 const shop = {
-  rarity: [word(Object.keys(RARITY)), 'Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start'],
+  rarity: [
+    word(Object.keys(RARITY)),
+    'Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start',
+  ],
   season: [word(Object.keys(SEASONS)), 'A present once this season has begun'],
 };
 const egg = {

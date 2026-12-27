@@ -38,6 +38,7 @@ Then start a new session in the Code tab. A session that is already open doesn't
 - `/mascots` opens their panel: care, outfits, finds and settings.
 - Pick one up with the mouse and let go, or throw him.
 - Sound is off until you turn it on under **Settings › Sound**.
+- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, and one of them opens it. **Settings › Progress** says how far away the next one is and what can be in it.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 ## Update and remove

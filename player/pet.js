@@ -2039,14 +2039,23 @@ export class Pet {
   dressUp() {
     this.hit.ariaLabel = this.more.ariaLabel = this.world.t('open', { name: this.name });
     const s = this.world.settings,
-      wear = wearing(this.pack, this.own, s),
-      colour = coloured(this.pack, this.own, s);
+      own = [wearing(this.pack, this.own, s), coloured(this.pack, this.own, s)];
+    /* you picked something else meanwhile */
+    if (this.tries && own.join() !== this.tries.over.join()) this.tries = null;
+    const [wear, colour] = this.tries?.look || own;
     if (wear === this.wears && colour === this.colour) return;
     this.wears = wear;
     this.colour = colour;
     this.player.dress = this.pack.dress(wear, colour);
     this.measure();
     this.player.redraw = true;
+  }
+  /* It has something on for a while to see how it looks, [outfit, colour], and nothing of that is saved. Without one it is back in
+     its own clothes */
+  tryOn(look) {
+    const s = this.world.settings;
+    this.tries = look && { look, over: [wearing(this.pack, this.own, s), coloured(this.pack, this.own, s)] };
+    this.dressUp();
   }
   /* dressed up for one scene; without a name it gets its own clothes back */
   costume(wear) {

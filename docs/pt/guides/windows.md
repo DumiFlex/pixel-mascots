@@ -23,6 +23,7 @@ Para experimentar sem instalar, escolha o arquivo zip, descompacte e abra o **Pi
 - As telas que eles podem usar também ficam lá. **Settings › App** diz se começam junto com o Windows.
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois.
 - **Time**, no painel, tem um temporizador de foco com pausas: um dos mascotes trabalha ao seu lado com uma ampulheta enquanto os outros dormem. Os lembretes também estão lá. Na hora marcada, alguém traz uma carta, e ela fica ali até você responder.
+- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela e um deles abre. **Settings › Progress** diz quanto falta para a próxima e o que pode vir nela.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 <img src="../../guides/images/windows.png" width="320" alt="O painel do app: Salty como pudim de Natal, e chapéus para experimentar">

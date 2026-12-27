@@ -11,6 +11,7 @@ import { icon } from './icons.js';
 import { Pet } from './pet.js';
 import { Scene } from './scene.js';
 import { Crew } from './little.js';
+import { SnailPost } from './snailpost.js';
 import { Ball, Things } from './things.js';
 import { Tag } from './tag.js';
 import { Together } from './together.js';
@@ -69,6 +70,7 @@ export class World {
     heard,
     avoid = () => [],
     mail = null,
+    parcels = null,
     naps = null,
     glides = true,
   }) {
@@ -120,6 +122,7 @@ export class World {
     this.things = new Things(this);
     this.tag = new Tag(this);
     this.post = new Post(this, mail);
+    this.snailpost = new SnailPost(this, parcels);
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.sounds = new Sounds(this);
@@ -392,6 +395,7 @@ export class World {
       if (!was || !shifted(was, s)) continue;
       const to = (x, half) => carriedAlong(x, was, s, half);
       for (const p of this.pets) p.slide(s.key, to);
+      this.snailpost.slide(s.key, to);
       for (const l of this.littles)
         if (l.surface === s.key) {
           l.x = to(l.x, 0);
@@ -662,7 +666,7 @@ export class World {
   /* very rarely it is a coin that turns up, and never more than so many a day */
   lucky(odds = 1 / 15) {
     const { purse } = this.save;
-    if (this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > odds) return false;
+    if (this.snailpost.on || this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > odds) return false;
     purse.lucky++;
     return true;
   }
@@ -875,6 +879,7 @@ export class World {
     this.safely(() => this.crew.step(t));
     this.safely(() => this.together.step(t));
     for (const l of [...this.littles]) this.safely(() => l.step(t));
+    this.safely(() => this.snailpost.step(t));
     this.safely(() => this.toy?.step(dt, t));
     this.safely(() => this.things.step(dt));
     this.safely(() => this.tag.step(t));
@@ -891,6 +896,7 @@ export class World {
     this.safely(() => this.company.step(t));
     this.ask();
     this.safely(() => this.post.step(t));
+    this.safely(() => this.snailpost.think(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
     if (hidden !== this.layer.classList.contains('pxm-hidden')) {
@@ -901,6 +907,7 @@ export class World {
   dispose() {
     this.water?.end();
     this.sounds.close();
+    this.snailpost.clear();
     for (const t of [...this.things.meals]) this.things.lift(t);
     this.gone = true;
     clearTimeout(this.dozes);

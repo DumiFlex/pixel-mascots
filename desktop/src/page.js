@@ -53,6 +53,7 @@ async function begin() {
     starter: true,
     places: desk.places,
     screens: desk.screens,
+    snail: { runsOn: 30, hush: () => focus.on },
     naps: () => !open && LEAST, // every edge they stand on comes with a message, see 'desk'
     /* nothing to be heard over a film, or while you are away */
     heard: () => !locked && !!desk.now?.at && !desk.now.full,
