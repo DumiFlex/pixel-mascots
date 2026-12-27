@@ -325,8 +325,12 @@
 .pxm-id > span {
   display: inline-block;
   margin: 5px 0 0 2px;
-  letter-spacing: 1px; /* room for the dark edge of the letters */
+  padding: 3px 6px 2px;
+  border-radius: 4px;
+  background: rgb(23 19 43 / 0.85); /* like the buttons beside it: backgrounds can be busy right here */
+  letter-spacing: 1px;
   word-spacing: 2px;
+  text-shadow: none;
 }
 .pxm-ui .pxm-name {
   display: block;
@@ -605,8 +609,19 @@
 .pxm-views {
   grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
 }
-.pxm-ui .pxm-views button.pxm-item {
+.pxm-ui .pxm-views button.pxm-item,
+.pxm-ui .pxm-views:has(.pxm-price) button.pxm-item:not(:has(.pxm-price)) {
   padding: 0 0 9px;
+}
+/* name and price in one line, so a card without a price has no gap where it would be */
+.pxm-views .pxm-item > .pxm-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 7px;
+  min-height: 20px;
+  padding: 0 4px;
 }
 .pxm-view {
   align-self: center;

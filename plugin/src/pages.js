@@ -450,8 +450,7 @@ export function createPages(kit) {
             },
           },
           h(View, { scene: x.scene }),
-          h('span', null, backName(x)),
-          !x.open && h(Coins, { n: priceOf(x) }),
+          h('span', { className: 'pxm-line' }, backName(x), !x.open && h(Coins, { n: priceOf(x) })),
         );
       }),
     );

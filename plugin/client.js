@@ -12439,8 +12439,12 @@ id3,a2,got),p});var style_default2=`/* DSH's own colours, handed to the player a
 .pxm-id > span {
   display: inline-block;
   margin: 5px 0 0 2px;
-  letter-spacing: 1px; /* room for the dark edge of the letters */
+  padding: 3px 6px 2px;
+  border-radius: 4px;
+  background: rgb(23 19 43 / 0.85); /* like the buttons beside it: backgrounds can be busy right here */
+  letter-spacing: 1px;
   word-spacing: 2px;
+  text-shadow: none;
 }
 .pxm-ui .pxm-name {
   display: block;
@@ -12719,8 +12723,19 @@ id3,a2,got),p});var style_default2=`/* DSH's own colours, handed to the player a
 .pxm-views {
   grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
 }
-.pxm-ui .pxm-views button.pxm-item {
+.pxm-ui .pxm-views button.pxm-item,
+.pxm-ui .pxm-views:has(.pxm-price) button.pxm-item:not(:has(.pxm-price)) {
   padding: 0 0 9px;
+}
+/* name and price in one line, so a card without a price has no gap where it would be */
+.pxm-views .pxm-item > .pxm-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 7px;
+  min-height: 20px;
+  padding: 0 4px;
 }
 .pxm-view {
   align-self: center;
@@ -13493,13 +13508,13 @@ void 0:1}),h("span",null,x.name),!open3&&h(Coins,{n:priceOf(x)}))})))}let backNa
 id);return h("div",{className:"pxm-grid pxm-views"},s.backs(pack.id).map(x=>{let tried=trying.now?.type==="backs"&&trying.now.x.id===x.id;return h("button",{key:x.id,type:"button",
 className:`pxm-item${x.open?"":" pxm-shop"}`,style:x.kind==="trip"?{"--rare":RARITY[rarityOf(x)].colour}:void 0,title:x.kind==="trip"?`${backName(x)}, ${rarity(x)}`:backName(x),"ar\
 ia-label":x.open?backName(x):`${t("backLook",{name:backName(x)})}, ${t("coins",{n:priceOf(x)})}`,"aria-pressed":tried||scene.id===x.id&&!trying.now,disabled:x.open&&!s.writable,onClick:()=>{
-trying.now=x.open||tried?null:{pet:pack.id,type:"backs",x},x.open&&s.back(pack.id,x.id),s.tell()}},h(View,{scene:x.scene}),h("span",null,backName(x)),!x.open&&h(Coins,{n:priceOf(x)}))}))}
-function Till({pack}){let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:null;if(!now2&&picked.looks==="backs")return h(Offer,{foot:!0,title:t("ba\
-ckNow",{what:backName(s.scene(pack.id))}),sub:t("backHelp")});if(!now2){let wears=s.wears(pack).split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).map(w=>w.name);return h(Offer,
-{foot:!0,title:t("wearsNow",{what:names.join(", ")}),sub:t(s.settings.unlocked?"pickHelp":"tryHelp")})}let{x,type}=now2,trip=type==="backs",name=trip?backName(x):x.name;return h(Offer,
-{foot:!0,title:name,sub:trip?`${rarity(x)}. ${t("backTrip")}`:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},t(trip?"backStop":"tryStop")),h(Buy,{n:priceOf(
-x),name,onBuy:()=>{(trip?s.travel(x.id):s.buy(pack.id,type,x.id))&&(trying.now=null,trip?s.back(pack.id,x.id):type==="colours"?s.colour(pack.id,x.id):s.putOn(pack.id,x.id),act(pack,
-"party"),s.tell())}}))}return{Care,Finds,Looks,Till}}var CROSS2="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z";function createPieces({
+trying.now=x.open||tried?null:{pet:pack.id,type:"backs",x},x.open&&s.back(pack.id,x.id),s.tell()}},h(View,{scene:x.scene}),h("span",{className:"pxm-line"},backName(x),!x.open&&h(Coins,
+{n:priceOf(x)})))}))}function Till({pack}){let s=useStore(),own2=s.save.pets[pack.id],now2=trying.now?.pet===pack.id?trying.now:null;if(!now2&&picked.looks==="backs")return h(Offer,
+{foot:!0,title:t("backNow",{what:backName(s.scene(pack.id))}),sub:t("backHelp")});if(!now2){let wears=s.wears(pack).split("+"),names=pack.wear.filter(w=>wears.includes(w.id)).map(w=>w.
+name);return h(Offer,{foot:!0,title:t("wearsNow",{what:names.join(", ")}),sub:t(s.settings.unlocked?"pickHelp":"tryHelp")})}let{x,type}=now2,trip=type==="backs",name=trip?backName(
+x):x.name;return h(Offer,{foot:!0,title:name,sub:trip?`${rarity(x)}. ${t("backTrip")}`:about(x)},h("button",{type:"button",onClick:()=>{trying.now=null,s.tell()}},t(trip?"backStop":
+"tryStop")),h(Buy,{n:priceOf(x),name,onBuy:()=>{(trip?s.travel(x.id):s.buy(pack.id,type,x.id))&&(trying.now=null,trip?s.back(pack.id,x.id):type==="colours"?s.colour(pack.id,x.id):s.
+putOn(pack.id,x.id),act(pack,"party"),s.tell())}}))}return{Care,Finds,Looks,Till}}var CROSS2="M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z";function createPieces({
 React,h,t,useStore}){function Pic({data,max,k}){let ref=React.useRef(null);return k||=Math.max(1,Math.floor(max/Math.max(data.w,data.h)*2)/2),React.useEffect(()=>{paint(ref.current,
 data.w,data.h,data.px),sharp(ref.current,k)},[data,k]),h("canvas",{ref,className:"pxm-pic","aria-hidden":!0,style:{width:data.w*k,height:data.h*k}})}let cut3=(pack,px,wide4,tall,hangs,whole3)=>{
 let w=Math.min(pack.W,wide4),hi=Math.min(pack.H,tall),feet=hangs?pack.hang.feet:pack.feet,x0=Math.max(0,Math.min(pack.W-w,Math.round(feet.x-w/2))),y0=hangs?feet.y:Math.max(0,feet.y+
