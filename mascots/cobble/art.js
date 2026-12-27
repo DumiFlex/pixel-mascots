@@ -148,7 +148,7 @@ Object.assign(STAFF, {
 Object.assign(STAFF, {
   lamp: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#c98a1c', '#ffc23d', '#ffe08a', '#fffbe6'], tip: [0, -6], whole: (pl, g) => {      // a street lamp. Somebody will miss it
     ['....0....', '...010...', '..01110..', '.0111110.', '.0gGGGg0.', '.0gGWGg0.', '..0gGg0..', '..0ggg0..', '..00000..', '...010...'].forEach((row, j) => [...row].forEach((k, i) => { const c = { 0: '#23262e', 1: '#8b93a5', g: g[1], G: g[2], W: g[3] }[k]; if (c) pl(i - 4, j - 10, c); })); } },
-  blade: { solid: 1, wood: ['#1f5fd0', '#8fc8ff', '#ffffff'], gem: ['#2f8fff', '#7db8ff', '#c4e2ff', '#ffffff'], tip: [0, -3], hilt: .58, whole: (pl, g) => { for (const [u, v, k] of [[0, -4, 2], [-1, -3, 2], [0, -3, 3], [1, -3, 1], [-1, -2, 2], [0, -2, 3], [1, -2, 1], [-1, -1, 2], [0, -1, 3], [1, -1, 1]]) pl(u, v, g[k]); } },
+  blade: { solid: 1, wood: ['#1f5fd0', '#8fc8ff', '#ffffff'], gem: ['#2f8fff', '#7db8ff', '#c4e2ff', '#ffffff'], tip: [0, -3], hilt: 1, whole: (pl, g) => { for (const [u, v, k] of [[0, -4, 2], [-1, -3, 2], [0, -3, 3], [1, -3, 1], [-1, -2, 2], [0, -2, 3], [1, -2, 1], [-1, -1, 2], [0, -1, 3], [1, -1, 1]]) pl(u, v, g[k]); } },
 });
 Object.assign(STAFF, {
   mic: { solid: 1, wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#59607a', '#8f99b8', '#c9d3ee', '#ffffff'], tip: [0, -5], top: ['..222..', '.23212.', '2321212', '2212121', '1121210', '.12120.', '.wwwww.', '..www..'] },
@@ -166,7 +166,7 @@ const SKIN = {
   chick: [['#b8741a', '#e6a52a', '#ffd34d', '#ffe588', '#fff6c8'], '#e6a52a'], beach: [['#8f9ac0', '#c3cbe6', '#f6f8ff', '#ffffff', '#ffffff'], '#c3cbe6'], acorn: [['#6b3d1c', '#9a5c2a', '#c98544', '#e6ad6c', '#ffd9a0'], '#9a5c2a'], snow: [['#8fa3c9', '#c3d2ee', '#f2f7ff', '#ffffff', '#ffffff'], '#c3d2ee'], pudding: [['#3a1f1a', '#5a3226', '#7d4a34', '#a56a4a', '#cf9a74'], '#5a3226'], cauldron: [['#15161f', '#262835', '#3a3d4f', '#565b73', '#8289a6'], '#7be04a'],
 };
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'amulet', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie'] };
+const SLOTS = { neck: ['scarf', 'bow', 'jester', 'bandana', 'bell', 'lei', 'amulet', 'potion', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie'] };
 const OPEN_TOP = ['none', 'party', 'flowers', 'crown', 'postie'];   // the stone shows round it
 const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full === 'postie' ? { head: 'postcap', neck: 'satchel' } : full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
@@ -325,7 +325,7 @@ Object.assign(NEW_HATS, {
 /* what is painted on his stone, before his face goes on. dome: his top is round, without a vent */
 const TILE = ['#8fe8ff', '#ff9ad0', '#ffe08a', '#c4a6ff'];
 const PAINT = {
-  disco: { dome: 1, on(d, P, T, g, f) { dyed(d, 17 + T, 44 + g, (x, y, c) => { const v = y - T + 60, w = Math.max(6, 15.5 - ((y - 32 - T / 2) / 12.5) ** 2 * 7), u = Math.asin(Math.max(-1, Math.min(1, (x - 26) / w))) * 5.4 + 40; const face = Math.abs(x - 26.5 - P.tx) < 11 && y > 26 + T && y < 39 + g; if (v % 4 === 0) return face ? '#93a0c8' : '#5b6488'; const i = Math.floor(u / 1.9), j = Math.floor(v / 4); if (Math.floor((Math.asin(Math.max(-1, Math.min(1, (x - 27) / w))) * 5.4 + 40) / 1.9) !== i) return face ? '#93a0c8' : '#7480a6'; if (face) return hash(i + j * 9 + Math.floor(f / 16)) > .85 ? '#d3dcf4' : c; const n = hash(i * 7.3 + j * 3.1 + Math.floor((f + j * 5 + i * 3) / 16) * .37); return n > .86 ? '#ffffff' : n > .6 ? mix(c, TILE[(i * 3 + j) & 3], .75) : n < .2 ? mix(c, '#5b6488', .5) : c; }); } },
+  disco: { dome: 1, on(d, P, T, g, f) { dyed(d, 17 + T, 44 + g, (x, y, c) => { const v = y - T + 60, w = Math.max(6, 15.5 - ((y - 32 - T / 2) / 12.5) ** 2 * 7), u = Math.asin(Math.max(-1, Math.min(1, (x - 26) / w))) * 5.4 + 40; const face = Math.abs(x - 26.5 - P.tx) < 11 && y > 26 + T && y < 39 + g; if (v % 4 === 0) return face ? '#93a0c8' : '#5b6488'; const i = Math.floor(u / 2.7), j = Math.floor(v / 4); if (Math.floor((Math.asin(Math.max(-1, Math.min(1, (x - 27) / w))) * 5.4 + 40) / 2.7) !== i) return face ? '#93a0c8' : '#7480a6'; if (face) return hash(i + j * 9 + Math.floor(f / 16)) > .85 ? '#d3dcf4' : c; const n = hash(i * 7.3 + j * 3.1 + Math.floor((f + j * 5 + i * 3) / 16) * .37); return n > .9 ? '#ffffff' : n > .74 ? TILE[(i * 3 + j) & 3] : x < 26 - w * .5 ? '#cbd6f2' : x > 26 + w * .55 ? '#8792ba' : '#a6b3d6'; }); } },
   quartz: { dome: 1, on(d, P, T, g) { for (const l of [[[11, 31 + T], [17, 26 + T], [16, 38 + g], [20, 43 + g]], [[17, 26 + T], [26, 23 + T], [36, 26 + T], [41, 31 + T]], [[36, 26 + T], [37, 38 + g], [31, 44 + g]], [[16, 38 + g], [11, 34 + g]], [[37, 38 + g], [41, 35 + g]], [[20, 43 + g], [26, 40 + g], [31, 44 + g]]]) line(d, l, '#ffd3e6'); dyed(d, 24 + T, 44 + g, (x, y, c) => (x > 37 && y > 28 + T && c !== '#ffd3e6' ? '#c65a92' : x < 16 && y < 36 + g && y > 28 + T && c !== '#ffd3e6' ? '#ffc4de' : null)); } },
   cactus: { dome: 1, on(d, P, T, g) { for (const x of [-12, -7, 0, 7, 12]) { const l = [[26 + x * .45, 19 + T], [26 + x * .95, 25 + T], [26 + x * 1.06, 33 + T], [26 + x * .8, 41 + g]]; if (Math.abs(x) > 6) line(d, l, '#2f8049'); } for (const [x, y] of [[14, 27], [13, 34], [16, 40], [22, 22], [30, 21], [37, 25], [39, 31], [38, 37], [33, 41], [25, 42], [19, 24], [34, 23]]) { const v = y + (y > 32 ? g : T); put(d, x, v, '#fffbe0'); put(d, x - 1, v - 1, '#fffbe0'); put(d, x + 1, v - 1, '#fffbe0'); } } },
   chick: { dome: 1, on(d, P, T, g) { dyed(d, 36 + g, 44 + g, (x, y) => (((x - 26) / 9) ** 2 + ((y - 43 - g) / 6) ** 2 < 1 ? '#ffe588' : null)); for (const [x, y] of [[14, 33], [16, 38], [36, 40], [38, 34], [21, 41], [31, 42]]) line(d, [[x, y + g], [x + 1, y + 1 + g], [x + 2, y + g]], '#e6a52a'); } },
@@ -362,9 +362,41 @@ const NECK = {
     part(d, t => { rect(t, x, y, 13, 8, RED[1]); line(t, [[x, y], [x + 11, y]], RED[3]); line(t, [[x, y + 1], [x, y + 6]], RED[2]); line(t, [[x + 1, y + 7], [x + 12, y + 7], [x + 12, y + 1]], RED[0]); line(t, [[x + 1, y + 4], [x + 11, y + 4]], RED[0]); });
     art(d, x + 4, y + 2, ['..w..', 'wyyyy', '.yyy.', 'yy.yy'], { y: '#ffc83d', w: '#fff0b0' });
   },
-  bow(d, g, c) {
-    const x = 26 + c, y = 41 + g;
-    part(d, t => { poly(t, [[x - 1, y], [x - 7, y - 3], [x - 7, y + 3]], RED[2]); poly(t, [[x + 1, y], [x + 7, y - 3], [x + 7, y + 3]], RED[1]); line(t, [[x - 7, y - 3], [x - 3, y - 1]], RED[3]); rect(t, x - 1, y - 1, 3, 3, RED[2]); put(t, x - 1, y - 1, RED[3]); });
+  bow(d, g, c, P, f) {
+    const x = 26 + c, y = 41 + g, w = Math.round(wave(f, 48) * .6 - P.dx * .2), e = Math.min(y + 7, P.sit ? 45 : 48);
+    for (const m of [-1, 1]) part(d, t => { poly(t, [[x + m, y + 1], [x + 3 * m, y + 1], [x + 6 * m + w, e - 1], [x + 4 * m + w, e], [x + 2 * m + w, e - 1]], RED[m < 0 ? 1 : 0]); });
+    for (const m of [-1, 1]) part(d, t => { poly(t, [[x + m, y - 1], [x + 5 * m, y - 4], [x + 8 * m, y - 4], [x + 9 * m, y - 2], [x + 9 * m, y + 2], [x + 8 * m, y + 3], [x + 5 * m, y + 3], [x + m, y + 1]], RED[m < 0 ? 2 : 1]); line(t, [[x + 4 * m, y - 3], [x + 8 * m, y - 4]], RED[3]); line(t, [[x + 2 * m, y], [x + 5 * m, y]], RED[0]); line(t, [[x + 5 * m, y + 3], [x + 8 * m, y + 3], [x + 9 * m, y + 2]], RED[0]); });
+    part(d, t => { rect(t, x - 1, y - 2, 3, 4, RED[2]); rect(t, x + 1, y - 1, 1, 3, RED[1]); put(t, x - 1, y - 2, RED[3]); });
+  },
+  /* a cowboy's neckerchief: rolled round him, its corner hanging down in front, the knot out of sight behind him */
+  bandana(d, g, c, P, f) {
+    const C = ['#1f6b4a', '#2f9a68', '#6fd09a', '#eafff2'], w = wave(f, 48) * .6 - P.dx * .2, e = Math.min(48 + g / 2, P.sit ? 45 : 48);
+    const band = [[12, 36 + g], [18, 38 + g], [26, 39 + g], [34, 38 + g], [41, 35 + g], [41, 39 + g], [35, 41 + g], [26, 42 + g], [17, 41 + g], [12, 39 + g]];
+    part(d, t => { poly(t, [[15 + c, 40 + g], [37 + c, 40 + g], [27 + c + w, e], [25 + c + w, e]], C[1]); poly(t, [[31 + c, 40 + g], [37 + c, 40 + g], [27 + c + w, e]], C[0]); for (const [x, y] of [[20, 42], [26, 42], [32, 42], [23, 44], [29, 44], [26, 46]]) if (y + g < e) put(t, x + c, y + g, C[3]); });
+    part(d, t => { poly(t, band, C[1]); line(t, [[13, 37 + g], [19, 39 + g], [26, 40 + g], [32, 39 + g]], C[2]); line(t, [[17, 41 + g], [26, 42 + g], [35, 41 + g], [40, 39 + g]], C[0]); }, band);
+  },
+  /* fresh flowers all the way round */
+  lei(d, g, c, P, f) {
+    const L = [['#ff7aa8', '#c93f72', '#ffd4e2'], ['#ffffff', '#c9cbe6', '#ffffff'], ['#ffc531', '#c98a1b', '#ffefad'], ['#b07cf0', '#7a4cc0', '#e2ccff']], sway = Math.round(wave(f, 48) * .5 - P.dx * .1);
+    for (const [x, y] of [[14, 40], [21, 43], [30, 43], [38, 40]]) part(d, t => { rect(t, x + c - 1, y + g, 3, 2, '#3f9a55'); put(t, x + c, y + g + 1, '#2c7a4b'); });
+    [[12, 37], [40, 36], [16, 39], [36, 38], [21, 41], [31, 41], [26, 42]].forEach(([x, y], i) => part(d, t => { const [a, b, h] = L[[0, 2, 1, 3, 2, 0, 1][i]], u = x + (i > 1 ? c : 0) + (i > 3 ? sway : 0), v = y + g; rect(t, u - 1, v - 2, 3, 5, a); rect(t, u - 2, v - 1, 5, 3, a); put(t, u - 1, v - 2, h); put(t, u - 2, v - 1, h); put(t, u + 1, v + 2, b); put(t, u + 2, v + 1, b); put(t, u, v, a === '#ffc531' ? '#e0701c' : '#ffc531'); }));
+  },
+  /* a big golden bell on a red collar; it swings when he moves */
+  bell(d, g, c, P, f) {
+    const band = [[12, 36 + g], [18, 38 + g], [26, 39 + g], [34, 38 + g], [41, 35 + g], [41, 38 + g], [35, 41 + g], [26, 42 + g], [17, 41 + g], [12, 39 + g]], x = 26 + c + Math.round(wave(f, 48) * .6 - P.dx * .25), y = Math.min(43 + g, 43.4);
+    part(d, t => { poly(t, band, RED[1]); line(t, [[13, 37 + g], [19, 39 + g], [26, 40 + g], [32, 39 + g]], RED[2]); line(t, [[17, 41 + g], [26, 42 + g], [35, 41 + g], [40, 38 + g]], RED[0]); for (const u of [16, 21, 31, 36]) put(t, u + c, 39 + g + (u > 18 && u < 34 ? 1 : 0), GOLD[2]); }, band);
+    part(d, t => { ell(t, x, y, 4.4, 4.2, GOLD[2]); rect(t, x - 4, y + 1, 9, 1, GOLD[0]); line(t, [[x + 2, y - 3], [x + 4, y - 1], [x + 4, y + 2], [x + 2, y + 4]], GOLD[1]); line(t, [[x - 3, y - 1], [x - 1, y - 3]], GOLD[3]); rect(t, x - 1, y + 2, 2, 2, INK); });
+  },
+  /* a jester's collar: points in two colours, each with a little bell that lags behind */
+  jester(d, g, c, P, f) {
+    const C = [['#7a2fa8', '#a04fd6', '#cf95f2'], ['#1f8f8a', '#36c4b8', '#a0f0e4']], w = Math.round(wave(f, 48) * .6 - P.dx * .2), at = u => [u, 38.6 + g - ((u - 26) / 15) ** 2 * 2.4 - (u > 26 ? (u - 26) * .06 : 0)];
+    for (const [i, u] of [[0, 14], [4, 38], [1, 20], [3, 32], [2, 26]]) { const k = C[i & 1], [x, y1] = at(u + (i && i < 4 ? c : 0)), y = y1, e = Math.min(45.4, y + (i === 2 ? 7.6 : 6.6)); part(d, t => { poly(t, [[x - 4, y], [x + 4, y], [x + w, e]], k[1]); poly(t, [[x + 1, y], [x + 4, y], [x + w, e]], k[0]); line(t, [[x - 3, y + 1], [x - 1 + w * .5, y + 4]], k[2]); }); part(d, t => { rect(t, Math.round(x) + w - 1, Math.round(e) - 1, 2, 2, GOLD[2]); put(t, Math.round(x) + w, Math.round(e), GOLD[1]); }); }
+  },
+  /* a little bottle of something green on a cord; it bubbles */
+  potion(d, g, c, P, f) {
+    const x = 26 + c + Math.round(wave(f, 48) * .5 - P.dx * .2), y = Math.min(44 + g, P.sit ? 43 : 44), b = Math.floor(f / 6) % 4;
+    for (const l of [[[12, 36 + g], [18, 39 + g], [x - 1, 40 + g]], [[41, 35 + g], [35, 39 + g], [x + 1, 40 + g]]]) { line(d, l.map(([u, v]) => [u, v + 1]), '#3b281e'); line(d, l, '#d9a566'); }
+    part(d, t => { rect(t, x - 1, y - 6, 3, 2, '#c99a5c'); rect(t, x + 1, y - 6, 1, 2, '#8a5a3b'); rect(t, x - 1, y - 4, 3, 1, '#dff6ff'); ell(t, x, y, 4.4, 4, '#dff6ff'); for (let v = -1; v < 5; v++) for (let u = -4; u < 5; u++) if ((u / 4) ** 2 + (v / 4) ** 2 < 1.1) put(t, x + u, y + v, v < 0 ? '#b6ffa0' : u > 1 || v > 2 ? '#2f9a3c' : '#5fdc4a'); line(t, [[x - 3, y - 1], [x - 2, y - 3]], '#ffffff'); put(t, x + (b % 2 ? 1 : -1), y + 2 - b, '#eaffdf'); });
   },
   amulet(d, g, c, P) {
     const x = 26 + c, y = 43 + g, on = Math.max(.15, Math.min(1, P.glow));
@@ -396,7 +428,8 @@ function mossTop(d, T) {
 const SUITS = {
   pudding() {},
   /* a carrot, and a scarf */
-  snow: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2); NECK.scarf(d, g, Math.round(P.tx / 2), P, o.f || 0); part(d, t => { rect(t, x - 1, y - 2, 3, 2, '#ff9a2e'); rect(t, x - 1, y - 1, 5, 1, '#ff9a2e'); rect(t, x - 1, y, 3, 1, '#e0701c'); }); },
+  snow: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2); NECK.scarf(d, g, Math.round(P.tx / 2), P, o.f || 0); const s = Math.abs(P.tx) > .8 ? Math.sign(P.tx) : Math.abs(P.lx) > .8 ? Math.sign(P.lx) : 0;          // the carrot points where he looks, and at you when he looks at you
+    part(d, t => { if (!s) { rect(t, x - 1, y - 2, 3, 3, '#ff9a2e'); rect(t, x - 1, y, 3, 1, '#e0701c'); put(t, x + 1, y - 1, '#e0701c'); put(t, x - 1, y - 2, '#ffc27a'); return; } for (let i = -1; i < 5; i++) { const h = i < 1 ? 3 : i < 3 ? 2 : 1; for (let j = 0; j < h; j++) put(t, x + s * i, y - 1 + j + (h < 2 ? 1 : 0), j === h - 1 && h > 1 ? '#e0701c' : i === 2 ? '#ffc27a' : '#ff9a2e'); } }); },
   disco() {}, quartz() {}, cactus() {}, beach() {}, acorn() {}, cauldron() {},
   /* a beak where his mouth was */
   chick: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2), b = ['open', 'o', 'yawn', 'grin'].includes(o.mouth) ? 2 : 0; rect(d, x - 3, y + 1, 8, 5, '#ffd34d'); if (b) part(d, t => { rect(t, x - 1, y + 2, 4, 2, '#8a2f1c'); rect(t, x - 1, y + 4, 4, 1, '#e07a1c'); }); part(d, t => { rect(t, x - 1, y - 1, 4, 1, '#ffb84a'); rect(t, x - 2, y, 6, 1, '#ff9a2e'); rect(t, x - 1, y + 1, 4, 1, '#e07a1c'); if (!b) rect(t, x, y + 2, 2, 1, '#c96414'); }); },
@@ -404,7 +437,7 @@ const SUITS = {
   moss: (d, P, T, g) => {
     const u = T + Math.min(0, Math.round(P.hy));          // the fringe hangs from the cap, so it goes up with it
     dyed(d, 24 + u, 29 + u, (x, y) => { const low = 26 + u + [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 0, 1][x % 12]; return x > 16 && x < 37 && y > 26 + u || y > low ? null : x < 24 ? MOSS[2] : MOSS[1]; });
-    dyed(d, 37 + g, 45, (x, y) => (x < 17 && y > 38 + g || x > 34 && y > 37 + g || (x * 7 + y * 3) % 23 < 2) && y < 45 ? (x < 17 ? MOSS[2] : MOSS[(x + y) % 5 ? 1 : 0]) : null);
+    dyed(d, 37 + g, 45, (x, y) => y > 40 + g + [1, 0, 0, 1, 2, 3, 2, 1, 2, 3, 3, 2][x % 12] - (x < 18 ? 3 : x > 33 ? 2 : 0) && y < 45 ? (x < 19 ? MOSS[2] : x > 34 || y > 43 ? MOSS[0] : MOSS[1]) : null);
     part(d, t => { put(t, 37, 40 + g, '#ffd45e'); rect(t, 36, 39 + g, 3, 1, '#ffb0c8'); rect(t, 36, 41 + g, 3, 1, '#ffb0c8'); put(t, 36, 40 + g, '#ffb0c8'); put(t, 38, 40 + g, '#ffb0c8'); });
   },
   /* a robe, crossed over his chest, and a belt */
@@ -454,6 +487,11 @@ const ON_TOP = ['party', 'flowers', 'crown', 'disco', 'quartz', 'cactus', 'beach
 const STUCK = ['disco', 'quartz', 'cactus', 'beach', 'cauldron', 'pudding'], OPENS = ['coin', 'hattoss', 'pop', 'crystals', 'dragon', 'scarves'];
 function figure(d, P, o) {
   if (P.hy > 1.5 && !o.melt && ON_TOP.includes(P.hat || o.outfit)) P = { ...P, hy: 1.5 };
+  /* a blade has its handle where his hand is, with nothing sticking out under it but the end of the handle */
+  let handle = 0; if (STAFF[P.staff]?.hilt && P.rod !== 'none' && P.rod !== 'saber') {
+    const x = lerp(P.s0x, P.s1x, P.grip), y = lerp(P.s0y, P.s1y, P.grip), n = Math.hypot(P.s1x - P.s0x, P.s1y - P.s0y) || 1, u = (P.s1x - P.s0x) / n, v = (P.s1y - P.s0y) / n, long = Math.max(8, n * P.grip + 4);
+    P = { ...P, s0x: x - u * long, s0y: y - v * long, s1x: x + u * 6, s1y: y + v * 6, grip: long / (long + 6) }; handle = (long - 5) / (long + 6);
+  }
   ox = OX + Math.round(P.dx); oy = OY + Math.round(P.dy);
   const skin = SKIN[o.full], tone = i => mix(mix(mix(skin ? skin[0][i] : ROCK[i], HOT[i], P.heat), '#6a6a70', P.cold * .5), CLAY[i], P.clay), R = [0, 1, 2, 3, 4].map(tone);
   const cool = mix(COLD, CLAY[1], P.clay), lava = skin ? skin[1] : P.glow <= 0 ? cool : P.glow < 1 ? mix(cool, L1, P.glow) : mix(L1, L2, P.glow - 1), core = skin ? R[4] : P.glow < 1 ? mix(cool, L2, P.glow) : mix(L2, WHITE, P.glow - 1);
@@ -470,7 +508,7 @@ function figure(d, P, o) {
     const stick = t => {
       const [[a, b], [c, e]] = S.map(p => p.map(r)); poly(t, flat ? [[a, b - 1], [a, b + 1], [c, e + 1], [c, e - 1]] : [[a - 1, b], [a + 1, b], [c + 1, e], [c - 1, e]], look.wood[1]);
       line(t, flat ? [[a, b - 1], [c, e - 1]] : [[a - 1, b], [c - 1, e]], look.wood[2]);
-      if (look.hilt) for (let i = 0, n = Math.max(Math.abs(c - a), Math.abs(e - b)); i <= n; i++) if (i > n * look.hilt) for (const w of [-1, 0, 1]) pl2(t, lerp(a, c, i / n) + (flat ? 0 : w), lerp(b, e, i / n) + (flat ? w : 0), i < n * look.hilt + 1 || i > n - 2 ? '#e0a52a' : i % 3 ? (w < 0 ? '#aab2c2' : '#6b7484') : '#23262e');
+      if (handle) for (let i = 0, n = Math.max(Math.abs(c - a), Math.abs(e - b)); i <= n; i++) if (i > n * handle) for (const w of i < n * handle + 1 ? [-2, -1, 0, 1, 2] : [-1, 0, 1]) pl2(t, lerp(a, c, i / n) + (flat ? 0 : w), lerp(b, e, i / n) + (flat ? w : 0), i < n * handle + 1 || i > n - 1 ? '#e0a52a' : i % 3 ? (w < 0 ? '#aab2c2' : '#6b7484') : '#23262e');
       if (look.stripe) { const n = Math.max(Math.abs(c - a), Math.abs(e - b)); for (let i = 0; i <= n; i++) for (const w of [-1, 0, 1]) pl2(t, lerp(a, c, i / n) + (flat ? 0 : w), lerp(b, e, i / n) + (flat ? w : 0), (((i + w + 60) / 2.6) | 0) % 2 ? look.stripe : w < 0 ? '#d9cdd4' : '#fff8f4'); }
     }, pl2 = put;
     const head = t => { const pal = { 0: g[0], 1: g[1], 2: g[2], 3: g[3], w: look.wood[1] }, up = look.top, h = up.length, w = up[0].length >> 1, q = pl(t); up.forEach((row, j) => [...row].forEach((k, i) => { if (pal[k]) q(i - w, j - h - 1 + (look.join || 0), pal[k]); })); };
@@ -1144,6 +1182,22 @@ Object.entries({ idle: 12, sway: 14, stars: 12, yawn: 15, charge: 18, load: 18, 
 const SOLO = { conduct: 'crew', tapcall: 'call', cheer: 'thanks' };   // the same, with a crew of its own to look after
 for (const k in SOLO) Object.defineProperty(A, k, { value: { ...A[SOLO[k]], bg: null, fx: null } });
 const fpsOf = id => A[id].fps || FPS;
+/* ---- while you type ---- */
+const standing = P => { const { age, left } = P._, k = Math.min(age, left); return [ease(ramp(k, 0, 6)), ease(ramp(k, 5, 11))]; };
+const YOURS = 'While you type', go = (f, a, b) => ease(ramp(f, a, b)), line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
+const lit = (d, x, y, k) => { for (let v = 0; v < 48 - y; v++) { const w = 1.5 + v * .42; for (let u = Math.ceil(-w); u <= w; u++) if (v > 3) put(d, x + u, y + v, '#ffc45a' + (Math.abs(u) > w - 1.5 ? '22' : Math.abs(u) > w * .55 ? '44' : '66')); } for (let u = -14; u <= 14; u++) { put(d, x + u, 48, '#ffe9b0' + (Math.abs(u) > 10 ? '66' : 'cc')); if (Math.abs(u) < 12) put(d, x + u, 49, '#ffe9b077'); } };
+add('mind', YOURS, 'Holds a light for you', { len: 96, pose: (f, o = {}) => ({ ...(o.gaze ? { ...staff(0, 0), high: 1 } : staff(-2, 7, -10)), lx: -.3 + 1 * line2(f), ly: 1, tx: -2, hy: 0, tilt: -1, br: wave(f, 1) > .3 ? 1 : 0, gem: 1.5, glow: .7, mouth: f > 70 ? 'smile' : 'dot' }), bg: (d, f, P) => { if (P.high) return; const [x, y] = gemAt(P); lit(d, Math.round(x), Math.round(y) + 3, 1); } });
+add('well', YOURS, 'Tips his hat', { len: 32, once: 1, pose: f => { const k = bump(f, 2, 9, 18, 27); return { ax: lerp(43, 44, k), ay: lerp(39, 23, k), hy: -5 * k, tilt: 1.6 * k, eye: k > .3 ? 'happy' : 'open', gem: 1 + k }; } });
+
+/* a tablet with six runes; a rune he touches glows and cools down again. lit: how warm each one is */
+const RUNES = [['#.#', '.#.', '#.#'], ['.#.', '###', '.#.'], ['#..', '##.', '#.#'], ['###', '..#', '###'], ['.#.', '#.#', '#.#'], ['##.', '.##', '##.']], TABLET = [50, 47];
+const tablet = (d, x, y, lit = () => 0, up = 1) => { x = Math.round(x); y = Math.round(y); if (up < 1) { const w = Math.round(lerp(2, 8, up)); part(d, l => rect(l, x - w, y - 13, w * 2, 14, '#5d596b')); line(d, [[x - w + 1, y - 13], [x + w - 2, y - 13]], '#8f8a9c'); if (up > .4) for (let i = 0; i < 6; i++) rect(d, Math.round(x + (i % 3 - 1) * w * .6), y - 10 + (i > 2 ? 5 : 0), 1, 3, '#2c2933'); return; } part(d, l => poly(l, [[x - 8, y], [x + 8, y], [x + 8, y - 11], [x + 6, y - 14], [x - 5, y - 14], [x - 8, y - 12]], '#5d596b')); line(d, [[x - 6, y - 13], [x + 5, y - 13]], '#8f8a9c'); rect(d, x + 7, y - 10, 1, 10, '#45414f'); rect(d, x - 7, y - 1, 15, 1, '#45414f');
+  RUNES.forEach((r, i) => { const k = lit(i), u = x - 6 + (i % 3) * 5, v = y - 11 + (i > 2 ? 5 : 0); if (k > .3) rect(d, u - 1, v - 1, 5, 5, mix('#5d596b', '#c2521f', k * .7)); art(d, u, v, r, { '#': mix('#2c2933', '#ffd27a', k) }); }); };
+ITEMS.tablet = (d, x, y) => tablet(d, x, y, undefined, 0);
+const RUNED = [[0, 0], [8, 4], [16, 2], [24, 3], [36, 1], [44, 5], [52, 0], [60, 4], [76, 3], [84, 2]], runeAt = i => [TABLET[0] - 5 + (i % 3) * 5, TABLET[1] - 8 + (i > 2 ? 5 : 0)];
+const warmth = f => i => Math.max(0, ...RUNED.filter(r => r[1] === i).map(r => { const k = ((f - r[0] - 4) % 96 + 96) % 96; return k < 16 ? 1 - k / 16 : 0; }));
+add('types', YOURS, 'Taps the runes', { len: 96, keep: 1, item: 'tablet', at: TABLET, pose: f => { let n = RUNED.length - 1; while (n && f < RUNED[n][0]) n--; const next = RUNED[(n + 1) % RUNED.length], a = runeAt(RUNED[n][1]), b = runeAt(next[1]), g = f - RUNED[n][0], t = go(g, 6, 9), len = ((next[0] - RUNED[n][0]) + 96) % 96, u = go(g, len - 4, len), down = bump(g, 1, 4, 5, 8); return { ax: lerp(a[0], b[0], u) - 3 + 2 * down, ay: lerp(a[1], b[1], u) - 2 + 2 * down, tx: 2, lx: 1.4, ly: .6, mouth: len > 9 && g > 6 ? 'smile' : 'side', gem: 1 + .8 * down, br: g < 5 ? 1 : 0 }; }, bg: (d, f, P) => tablet(d, ...TABLET, warmth(f), standing(P)[0]) });
+
 const ANIMS = Object.keys(A), total = (id, cycles = 1, inHand) => (A[id].item ? PULL * (inHand ? 1 : 2) : 0) + A[id].len * cycles;
 
 const JOIN = { call: ['crew', 'conduct'], crew: ['crew', 'thanks'], carry: ['give'], run: ['walk', 'carry'], walk: ['run'], take: ['eat', 'toss', 'unwrap'], fly: ['moonride'] };   // the second goes on with what is around the first

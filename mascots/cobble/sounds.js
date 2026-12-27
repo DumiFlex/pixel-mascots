@@ -211,6 +211,7 @@
     },
     bag: { first: { 5: 'rustle' }, last: { 8: 'rustle' } }, // under his hat, and back
     cues: {
+      well: { 10: 'rustle' },
       run: { 34: 'grunt' },
       roll: { 4: 'crumble', 16: 'thump', 24: 'crumble' },
       hello: { 6: 'hello', 24: 'rustle', 40: 'rustle' },
@@ -323,6 +324,7 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     soft: {
+      types: { 2: 'gem', 11: 'gem', 19: 'gem', 27: 'gem', 39: 'gem', 47: 'gem', 55: 'gem', 63: 'gem', 79: 'gem', 87: 'gem' }, // prettier-ignore
       idle: { 12: 'grunt' },
       sway: { 13: 'lullaby' },
       stars: { 12: 'twinkle' },

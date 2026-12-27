@@ -110,6 +110,7 @@ export function menuOf(s, pet) {
         'quiet',
         'bubbles',
         'eyes',
+        'company',
         'shake',
         'snacks',
         'hunger',
