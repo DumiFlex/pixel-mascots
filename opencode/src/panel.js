@@ -405,7 +405,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           ? [
               named('name', p.name, 2, '#ffffff', INK),
               ui.box({ w: 108, h: 8, fill: `${INK}99` }, [ui.box({ w: Math.round(108 * (p.part || 0)), h: 6, fill: '#ffc04d' })]),
-              p.level && named('level', `Level ${p.level}`, 1.25, '#ffffff', INK),
+              p.level &&
+                ui.row([
+                  ui.box({ px: 6, pt: 3, pb: 2, radius: 4, fill: `${INK}d9` }, [
+                    named('level', `Level ${p.level}`, 1.25, '#ffffff'),
+                  ]),
+                ]),
             ].filter(Boolean)
           : [pixels('Who moves in first?', 2, '#ffffff', INK)],
       ),
@@ -678,10 +683,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               ui.box({ key: 'view', pin: { left: 0, right: 0, top: 0 }, h: 76, clip: true, align: 'center' }, [
                 pic(`land ${x.scene} ${VIEW} 76 light`, VIEW, 76, 1),
               ]),
-              small(x.name),
-              x.price ? price(x.price) : dim(x.on ? 'Here' : ' '),
+              ui.row({ key: 'name', h: 20, gap: 7, align: 'center' }, [small(x.name), x.price && price(x.price)].filter(Boolean)),
             ],
-            { wide, h: 126, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
+            { wide, h: 108, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
           ),
       ),
       3,
