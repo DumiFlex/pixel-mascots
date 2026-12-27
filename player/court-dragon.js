@@ -377,6 +377,7 @@ const dragon = {
     it.eyes = 'happy';
     it.tongue = 'lick';
     it.lap = -0.6;
+    await s.wait(150);
     const wet = gusTo('licked');
     await s.carry(520, t => ((it.lap = -0.6 + 1.5 * ease(t)), (it.P.hy = 8 - 6 * ease(t)), (it.P.bow = 0.7 * (1 - ease(t)))));
     it.tongue = '';
