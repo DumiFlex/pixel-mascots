@@ -210,13 +210,23 @@ function answer(e, wait) {
   if (!p) return;
   setTimeout(() => {
     if (p.dead || !p.world) return;
-    p.go(() => p.act('hello'));
     e.querySelector('.hi')?.remove();
     const hi = Object.assign(document.createElement('span'), { className: 'hi', textContent: ANSWERS[e.dataset.id] });
     e.append(hi);
-    const half = hi.offsetWidth / 2 + 4;
-    hi.style.left = `${Math.max(half, Math.min(e.clientWidth - half, p.x))}px`;
-    setTimeout(() => hi.remove(), 2800);
+    /* whoever was out comes in first, and the words come along */
+    const half = hi.offsetWidth / 2 + 4,
+      follow = () => {
+        if (!hi.isConnected) return;
+        hi.style.left = `${Math.max(half, Math.min(e.clientWidth - half, p.x))}px`;
+        requestAnimationFrame(follow);
+      };
+    follow();
+    let last = setTimeout(() => hi.remove(), 8000);
+    p.go(() => {
+      clearTimeout(last);
+      last = setTimeout(() => hi.remove(), 2800);
+      return p.act('hello');
+    });
   }, wait);
 }
 /* pressed before anybody has moved in, it is answered as soon as they have */
