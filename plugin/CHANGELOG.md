@@ -60,7 +60,8 @@
 - Seven new ones for games they have always played: winning a race, saving a shot at the goal, the band, the tower, heroes, stories and the campfire. New medals and further steps are for the shelf, they give no experience.
 - When something happens, they no longer all run out of the way at once and stare. Everybody notices in their own time and looks first. Only who is in the way makes room. Gus comes as close as he can, Nook does the housework in between, Bruno has a scratch, Rollo's eyes are there at once and the rest of him isn't so sure. Some exchange a look, some have seen enough and go on with their day.
 - Softer moves: they get going and slow down when they walk, with their legs in time, and turning round takes a moment.
-- Nobody steps aside for somebody who only comes past, only to step back again a moment later. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.
+- Nobody steps aside for somebody who only comes past, only to step back again a moment later. Nobody walks past all the others to get out of the way when it is over in a moment either. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.
+- When something enormous walks past Rollo, the ground shakes more the closer it is, and stops when it is gone.
 - Salty has a rounder, smoother voice, and the thing behind him in his scary story no longer buzzes: it howls softly, and there is a thump when it opens its mouth. We went through all eight for buzzing and smoothed creaking doors, engines, snoring, Bruno's purr, Gus's yawn and a few more.
 - More of what you see is heard. Taking something out and putting it away has a sound, for everybody in their own way. Nook's record plays for as long as it turns, where it used to stop after a second, and Salty's guitar, Brick's drill and dance, Moby's shower and a dozen others no longer go silent halfway.
 - Salty moves like a rock with a big hat. He plants his staff and tips from one foot to the other when he walks, holds on to his hat when he runs, and waving, saying hello, stretching and thanking the pebbles are new too. The hat is always a moment late.
@@ -78,6 +79,7 @@
 - Moby heaves himself along like a seal now, fins ahead and then a flop on his belly, waddles when he paces, and waves with the fin you can see all of.
 - Every meal of Moby's is a little show: he juggles the shrimp on his fountain, sucks the krill in and lets the water out at the top, slurps long seaweed until it slaps his nose, finds out about wasabi, and gets a cold head from ice cream.
 - Making one of your own is much easier: [the page for it](https://dumiflex.github.io/pixel-mascots/make.html) is a workshop now. Put it together from parts or turn a drawing into one, draw in the browser, drag hats to where they belong, and pick tricks, secrets and clothes instead of writing them. Then add it under Settings as before.
+- Nook fits into the row at the top of the panel, with all of the hut in the picture. The smoke above the chimney no longer takes the room.
 
 ## 1.3.0 — 2026-12-25
 

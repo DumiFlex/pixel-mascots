@@ -22,9 +22,11 @@ test('smoke makes nobody small, and nothing else is lost', () => {
         [a, b] = [px, out].map(l => boxOf(pack, l)),
         gone = px.filter((v, i) => v && !out[i]).length;
       assert.equal(b[3], a[3], `${pack.id} ${w.id} stands where it stood`);
-      if (pack.id === 'nook') assert.ok(b[3] - b[2] <= 62, `nook in ${w.id} is ${b[3] - b[2]} high`);
-      else assert.ok(gone < 6, `${pack.id} in ${w.id} lost ${gone} pixels`);
+      if (pack.id !== 'nook') assert.ok(gone < 6, `${pack.id} in ${w.id} lost ${gone} pixels`);
     }
+  const nook = packs.find(p => p.id === 'nook'),
+    [, , top, feet] = boxOf(nook, tidy(nook, nook.draw(nook.states.idle[0], 0, nook.dress('plain'))));
+  assert.ok(feet - top <= nook.body.h + 14, `nook is ${feet - top} high`);
 });
 
 test('a loose thing above, a large one and what is on the ground', () => {

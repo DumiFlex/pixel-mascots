@@ -369,7 +369,7 @@ export function createUi(React, store, marks, start, more) {
               colour: coloured(p, s.save.pets[x], s.settings),
               pad: 6,
               k: Math.min(1, Math.floor((40 / Math.max(p.body.w, p.body.h)) * 4) / 4) || 0.25,
-              tall: 44,
+              tall: 48,
             }),
           );
         }),

@@ -456,8 +456,8 @@
 .pxm-crew {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
-  max-height: 162px;
+  gap: 1px;
+  max-height: 172px;
   padding: 6px 8px 0;
   overflow: hidden auto;
   flex: none;
@@ -468,7 +468,7 @@
   display: grid;
   place-items: end center;
   min-width: 40px;
-  height: 48px;
+  height: 54px;
   padding: 0 1px 4px;
   overflow: hidden;
   background: none;

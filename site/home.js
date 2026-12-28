@@ -1,29 +1,19 @@
 /* The front page: a house with somebody in each room. Everything is drawn in the pixels the mascots are drawn in, and each
    of those is a whole number of pixels of the screen. */
-import { createMascots, css, packs } from '../dist/pixel-mascots.mjs';
-import { ROOM, room, workshop } from './rooms.js?v=131';
-import { OVER, SHOP, cloud, earth, kerb, outside, plan, roof, shop, street, walls } from './outside.js?v=131';
+import { room, workshop } from './rooms.js?v=131';
+import { OVER, cloud, earth, kerb, outside, plan, roof, shop, street, walls } from './outside.js?v=131';
 import { hash } from './pixels.mjs?v=131';
 
 const $ = id => document.getElementById(id),
   all = q => [...document.querySelectorAll(q)],
   main = document.querySelector('main'),
   root = document.documentElement;
-document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
 
-/* ---- how large a pixel is, and how many rooms go beside each other ---- */
+/* ---- how large a pixel is, and how many rooms go beside each other: size.js knows ---- */
 let u = 2,
   cols = 0,
   seen = '';
 const worlds = new Map();
-function measure() {
-  const dpr = devicePixelRatio || 1,
-    wide = main.clientWidth * dpr,
-    fit = (c, spare) => Math.max(1, Math.floor(wide / (plan(c).w + spare))) / dpr,
-    four = fit(4, OVER * 2 + 4);
-  cols = four >= 1.3 ? 4 : 2;
-  u = cols === 4 ? Math.min(four, 3) : Math.min(fit(2, 4), Math.floor(2.5 * dpr) / dpr);
-}
 const put = (canvas, picture) => {
   picture.onto(canvas);
   canvas.style.width = `${picture.w * u}px`;
@@ -34,15 +24,10 @@ const once = new Map(),
   kept = (key, make) => once.get(key) || (once.set(key, make()), once.get(key));
 
 function draw() {
-  measure();
+  let left;
+  ({ u, cols, left } = window.houseSize());
   const f = plan(cols),
-    dpr = devicePixelRatio || 1,
-    left = Math.round(((main.clientWidth - f.w * u) / 2) * dpr) / dpr;
-  root.style.setProperty('--u', `${u}px`);
-  root.style.setProperty('--wide', `${f.w * u}px`);
-  root.style.setProperty('--left', `${left}px`);
-  document.body.dataset.cols = cols;
-  const key = [cols, u].join();
+    key = [cols, u].join();
   if (key !== seen) {
     seen = key;
     const top = put(
@@ -54,15 +39,12 @@ function draw() {
       $('walls'),
       kept(`walls${cols}`, () => walls(cols)),
     );
-    $('rooms').style.height = `${f.h * u}px`;
-    all('.room').forEach((e, i) => {
-      const { x, y } = f.at(i);
-      Object.assign(e.style, { left: `${x * u}px`, top: `${y * u}px`, width: `${ROOM.w * u}px`, height: `${ROOM.h * u}px` });
+    all('.room').forEach(e =>
       put(
         e.querySelector('canvas'),
         kept(e.dataset.id, () => room(e.dataset.id)),
-      );
-    });
+      ),
+    );
     all('.shop').forEach(e =>
       put(
         e.querySelector('canvas'),
@@ -108,7 +90,7 @@ const FIRST = {
     nook: 'wave',
   },
   pets = () => [...worlds.values()].map(w => w.world?.pets[0]).filter(Boolean);
-function moveIn(e) {
+function moveIn(e, { createMascots, packs }) {
   const id = e.dataset.id,
     floor = e.querySelector('.floor');
   const mascots = createMascots({
@@ -143,9 +125,10 @@ const doors = new IntersectionObserver(
       let w = worlds.get(id);
       if (isIntersecting && !w?.stop) {
         const fresh = !w;
-        if (fresh) worlds.set(id, (w = moveIn(e)));
+        if (fresh) worlds.set(id, (w = moveIn(e, player)));
         w.stop = w.mount(e.querySelector('.layer'));
         w.world.unit = u;
+        e.classList.add('lit');
         const p = w.world.pets[0];
         if (fresh && p.pack.anims[FIRST[id]]) p.go(() => p.play(FIRST[id]));
       } else if (!isIntersecting && w?.stop) {
@@ -156,7 +139,16 @@ const doors = new IntersectionObserver(
   },
   { rootMargin: '60px' },
 );
-all('.room').forEach(e => doors.observe(e));
+/* they are a big file, and the house doesn't wait for it: a room is dark until somebody is home */
+let player;
+import('../dist/pixel-mascots.mjs').then(
+  all8 => {
+    player = all8;
+    document.head.append(Object.assign(document.createElement('style'), { textContent: player.css }));
+    all('.room').forEach(e => doors.observe(e));
+  },
+  () => all('.room').forEach(e => e.classList.add('lit')),
+);
 
 $('bell').onclick = () => {
   const l = pets();

@@ -1,5 +1,6 @@
 /* Salty's stage: basalt columns under the stars. You can knock on the columns and draw in the sky, it snows while he
    is dressed for it, and some words you send him mean more than others. The page itself is friend.js. */
+import { ZOOM } from './pixels.mjs?v=131';
 const hash = n => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);
@@ -78,10 +79,10 @@ export function setup(page) {
   };
   /* a sheet as big as the sky, in the same big pixels */
   const clean = c => {
-    const w = Math.ceil(stage.clientWidth / 3),
-      h = Math.ceil(floor() / 3);
+    const w = Math.ceil(stage.clientWidth / ZOOM),
+      h = Math.ceil(floor() / ZOOM);
     if (c.width !== w || c.height !== h) Object.assign(c, { width: w, height: h });
-    c.style.height = `${h * 3}px`;
+    c.style.height = `${h * ZOOM}px`;
     const x = c.getContext('2d');
     x.clearRect(0, 0, w, h);
     return { x, w, h };
@@ -146,8 +147,8 @@ export function setup(page) {
       const a = Math.random() * Math.PI * 2,
         v = speed * (0.3 + Math.random() * 0.7);
       sparks.push({
-        x: x / 3,
-        y: y / 3,
+        x: x / ZOOM,
+        y: y / ZOOM,
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v - up,
         g,
@@ -173,8 +174,8 @@ export function setup(page) {
       kind = Math.floor(Math.random() * little.names.length);
     hole.className = 'tenant';
     hole.ariaHidden = 'true';
-    Object.assign(hole.style, { left: `${mid - little.w * 1.5}px`, top: `${y - little.h * 3}px`, height: `${little.h * 3}px` });
-    c.style.width = `${little.w * 3}px`;
+    Object.assign(hole.style, { left: `${mid - (little.w * ZOOM) / 2}px`, top: `${y - little.h * ZOOM}px`, height: `${little.h * ZOOM}px` });
+    c.style.width = `${little.w * ZOOM}px`;
     hole.append(c);
     back.after(hole);
     let n = 0;
@@ -208,9 +209,9 @@ export function setup(page) {
     const b = stage.getBoundingClientRect(),
       x = e.clientX - b.left,
       y = e.clientY - b.top,
-      i = Math.floor(x / 3 / WIDE),
-      edge = top(Math.floor(floor() / 3), i) * 3,
-      mid = (i + 0.5) * WIDE * 3;
+      i = Math.floor(x / ZOOM / WIDE),
+      edge = top(Math.floor(floor() / ZOOM), i) * ZOOM,
+      mid = (i + 0.5) * WIDE * ZOOM;
     if (y > floor()) return;
     world.touched = performance.now();
     if (performance.now() - before > 6000) knocks = dots = 0;
