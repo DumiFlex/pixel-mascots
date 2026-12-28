@@ -85,7 +85,7 @@ const MAKE = {
   /* one moment out of an animation */
   play: (pack, id, wear) =>
     shapes(cut(pack, pack.draw(id, Math.floor(pack.total(id) * 0.55), pack.dress(wear, pack.colours[0]?.id)), 14)),
-  badge: (pack, id, got) => shapes(pack.badge(id, got === 'got')),
+  badge: (pack, id, got) => shapes(pack.badge(id, got !== 'none' && got)),
 };
 /* what is behind them, the meadow by day or by night, as it is outside: a mod isn't told whether Claude is light or dark.
    name: 'land beach 210 90'. This one takes a moment */

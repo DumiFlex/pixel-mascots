@@ -1,7 +1,8 @@
 /* What is under the stage: looking after a mascot, dressing it, and what has been found. */
-import { achievementsOf, secretsOf } from '../../player/book.js';
+import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import { icon } from '../../player/icons.js';
 import { RARITY, bought, byRarity, coloured, hungry, one, onShow, rarityOf } from '../../player/rules.js';
+import { language } from './words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
@@ -295,9 +296,13 @@ export function createPages(kit) {
       h(
         'div',
         { key: a.id, role: 'listitem', className: `pxm-find${a.got ? '' : ' pxm-later'}` },
-        h('img', { src: icon(pack.id, a.id, a.got), alt: '', width: 48, height: 48 }),
-        h('span', null, h('b', null, a.name), h('small', null, a.how), !a.got && a.of > 1 && h(Bar, { part: a.n / a.of })),
-        h('small', { className: 'pxm-find-do' }, a.got ? t('reached') : a.of > 1 ? t('progressOf', { n: a.n, all: a.of }) : ''),
+        h('img', { src: icon(pack.id, a.id, a.metal), alt: t(`medal_${a.metal || 'none'}`), width: 60, height: 60 }),
+        h('span', null, h('b', null, a.name), h('small', null, a.how), !a.done && a.of > 1 && h(Bar, { part: a.n / a.of })),
+        h(
+          'small',
+          { className: 'pxm-find-do' },
+          a.done ? medalDay(a.at, language()) || t('reached') : a.of > 1 ? t('progressOf', { n: a.n, all: a.of }) : '',
+        ),
       );
     return h(
       React.Fragment,

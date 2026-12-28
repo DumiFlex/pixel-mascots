@@ -620,3 +620,70 @@ test('stereo stays when you chose it, and starting over forgets that', () => {
   s.reset();
   assert.deepEqual([s.settings.ears, s.settings.ownEars], ['single', undefined]);
 });
+/* ---- the medals ---- */
+const medal = (own, id, p = cobble) => achievementsOf(p, own).find(a => a.id === id);
+test('what counts goes from bronze to gold, and only today’s number earns experience', () => {
+  const own = fresh().pets.cobble,
+    feed = n => {
+      own.n.feed = n;
+      return collect(cobble, own, new Date(2026, 11, 26)).find(a => a.id === 'fed-50');
+    };
+  assert.equal(feed(9), undefined);
+  assert.deepEqual(
+    [medal(own, 'fed-50').got, medal(own, 'fed-50').metal, medal(own, 'fed-50').how],
+    [false, '', 'Give 10 snacks'],
+  );
+  assert.deepEqual([feed(10).metal, own.badges.includes('fed-50')], ['bronze', false]);
+  assert.equal(medal(own, 'fed-50').how, 'Give 50 snacks');
+  const silver = feed(50);
+  assert.deepEqual([silver.metal, silver.earns, own.badges.includes('fed-50')], ['silver', true, true]);
+  const gold = feed(250);
+  assert.deepEqual([gold.metal, gold.earns], ['gold', false]);
+  const a = medal(own, 'fed-50');
+  assert.deepEqual([a.done, a.n, a.of, a.at], [true, 250, 250, '2026-12-26']);
+  assert.equal(feed(251), undefined);
+});
+test('nothing anybody has earned is lost with the medals, and nobody hears of old news', () => {
+  const save = cleanSave(
+      { pets: { cobble: { badges: ['days-7', 'fed-50', 'grown'], n: { feed: 260, won: 2, tap: 30 } } } },
+      packs,
+    ),
+    own = save.pets.cobble;
+  assert.deepEqual([...own.badges].sort(), ['days-7', 'fed-50', 'grown', 'won']);
+  assert.deepEqual(
+    ['days-7', 'fed-50', 'grown', 'won', 'tap-100'].map(id => medal(own, id).metal),
+    ['bronze', 'gold', 'gold', 'bronze', 'bronze'],
+  );
+  assert.deepEqual(
+    collect(cobble, own).filter(a => a.steps),
+    [],
+  );
+  /* once more through the save changes nothing */
+  assert.deepEqual(cleanSave(JSON.parse(JSON.stringify(save)), packs).pets.cobble.medals, own.medals);
+});
+test('a step stays when the days in a row start over, and two copies keep the better one', () => {
+  const a = fresh(),
+    b = fresh();
+  a.pets.cobble.days = 14;
+  collect(cobble, a.pets.cobble, new Date(2026, 11, 20));
+  a.pets.cobble.days = 1;
+  assert.equal(medal(a.pets.cobble, 'days-7').metal, 'silver');
+  b.pets.cobble.days = 7;
+  collect(cobble, b.pets.cobble, new Date(2026, 11, 2));
+  for (const m of [mergeSaves(a, b, packs), mergeSaves(b, a, packs)])
+    assert.deepEqual(m.pets.cobble.medals['days-7'], { step: 2, at: '2026-12-20' });
+});
+test('every achievement that has steps says the number of the next one, and today’s is one of them', () => {
+  for (const p of packs)
+    for (const a of achievementsOf(p, fresh().pets[p.id])) {
+      const of = a.when.count ? a.when.of : a.when.days;
+      if (a.steps > 1 && of > 1) assert.match(a.how, new RegExp(`(^|\\D)${a.of}(\\D|$)`), `${p.id}: ${a.id}`);
+      assert.ok(a.steps === 1 || a.steps === 3, a.id);
+    }
+});
+test('a new achievement gives a medal but no experience', () => {
+  const own = fresh().pets.cobble;
+  own.n.won = 1;
+  const [a] = collect(cobble, own);
+  assert.deepEqual([a.id, a.metal, a.earns], ['won', 'bronze', false]);
+});

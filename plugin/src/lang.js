@@ -73,7 +73,7 @@ export function createTongue(langs = LANGS) {
       if (next === id) return;
       id = next;
       texts = langs[id]?.texts || {};
-      speak(langs[id]?.words);
+      speak(langs[id]?.words, id);
       done = new WeakSet();
       fresh(store);
       for (const p of store.world?.pets || []) p.dressUp(); // what a screen reader says of them

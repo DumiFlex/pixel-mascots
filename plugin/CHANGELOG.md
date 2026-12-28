@@ -52,6 +52,9 @@
 - Salty holds the blade of the hooded knight by its handle, and the carrot of his snowman points where he looks. The overgrown stone, the disco ball, the strawberry goose and the bee are tidier.
 - Five new things for Salty's neck: a neckerchief, a jester collar, a golden bell, a flower garland and a potion on a cord.
 - Walking and running they glide along. Before, they moved on with every new drawing only, a dozen or so times a second, and on a fast screen their edges looked blurred or doubled.
+- Achievements are medals now, and every one of them is drawn anew. Round ones are the same for everybody, six-sided ones only this mascot has.
+- Most achievements go on after the first time: bronze, silver, gold. Give 10 snacks, then 50, then 250. What you had earned stays yours, you may even open the page and find a few in gold already. The page says how far you are, and on which day you got a medal.
+- Seven new ones for games they have always played: winning a race, saving a shot at the goal, the band, the tower, heroes, stories and the campfire. New medals and further steps are for the shelf, they give no experience.
 - When something happens, they no longer all run out of the way at once and stare. Everybody notices in their own time and looks first. Only who is in the way makes room. Gus comes as close as he can, Nook does the housework in between, Bruno has a scratch, Rollo's eyes are there at once and the rest of him isn't so sure. Some exchange a look, some have seen enough and go on with their day.
 - Softer moves: they get going and slow down when they walk, with their legs in time, and turning round takes a moment.
 - Nobody steps aside for somebody who only comes past, only to step back again a moment later. Nobody walks past all the others to get out of the way when it is over in a moment either. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.

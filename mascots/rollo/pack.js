@@ -60,7 +60,7 @@ Object.assign(R, {
     { id: 'dodge', name: 'Takes his time', hint: 'Everything gets very slow' }, { id: 'giant', name: 'Something enormous', hint: 'The ground shakes' }, { id: 'pipe', name: 'Through the pipe', hint: 'It comes out somewhere else' }, { id: 'chomp', name: 'Eats all the dots', hint: 'Round and hungry' }, { id: 'runner', name: 'No internet', hint: 'What he does when the connection is gone' }, { id: 'wire', name: 'Secret agent', hint: 'Nobody touches the floor', needs: 'ceiling' },
   ].map(s => ({ play: SCENES[s.id], ...s })),
   achievements: [
-    { id: 'hats', name: 'Well dressed', how: 'Try on every hat', when: { each: SLOTS.head.filter(x => !['bunny', 'toadstool', 'wreath', 'witch'].includes(x)).map(x => 'wear:' + x) } },
+    { id: 'hats', name: 'Hat trick', how: 'Try on every hat', when: { each: SLOTS.head.filter(x => !['bunny', 'toadstool', 'wreath', 'witch'].includes(x)).map(x => 'wear:' + x) } },
     { id: 'hat', name: 'Never trust the hat', how: 'See all three things that live in it', when: { secretsOf: ['hat-rabbit', 'hat-tentacle', 'hat-snake'] } }, { id: 'coffee-10', name: 'Coffee break', how: 'Give him 10 coffees', when: { count: 'item:mug', of: 10 } }, { id: 'fish-1', name: 'Something bit', how: 'See him catch a fish', when: { count: 'anim:fish-catch', of: 1 } },
     { id: 'fish-huff-5', name: 'Not his day', how: 'See him catch nothing 5 times', when: { count: 'anim:fish-huff', of: 5 } }, { id: 'colours', name: 'Every colour', how: 'Try on all of his colours', when: { each: ['green', 'teal', 'amber', 'pink', 'violet', 'coral', 'blue'].map(c => 'colour:' + c) } },
   ],
