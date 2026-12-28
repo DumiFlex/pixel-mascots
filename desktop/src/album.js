@@ -4,6 +4,7 @@ import { bestOf, boxOf, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
 import {
   BOOK,
+  FACE,
   TAB,
   alone,
   asks,
@@ -421,7 +422,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
                 people.map(([id, name, , wear, colour]) => [
                   id,
                   name,
-                  smallOf(face, id, wear, colour, besides(people.length) - 5, 23),
+                  smallOf(face, id, wear, colour, besides(people.length) - 5, FACE),
                 ]),
                 null,
                 id => ({ dress: id }),
