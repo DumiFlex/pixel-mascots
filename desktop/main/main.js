@@ -89,6 +89,13 @@ if (process.argv.includes('--forget-tools')) {
 } else if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(start);
 
+/* A try-out can't press OK in Electron's box about a mistake, and would wait for ever */
+if (process.env.PIXEL_MASCOTS_LOG)
+  process.on('uncaughtException', e => {
+    console.error(e);
+    app.exit(1);
+  });
+
 async function start() {
   try {
     await win.begin();
