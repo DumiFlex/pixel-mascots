@@ -75,6 +75,7 @@
 - Bruno's bird waves with a flag when they need you, and Bruno lifts a paw. When they knock, the bird taps on the glass three times, and what Bruno leaves on it is the print of his nose.
 - Moby heaves himself along like a seal now, fins ahead and then a flop on his belly, waddles when he paces, and waves with the fin you can see all of.
 - Every meal of Moby's is a little show: he juggles the shrimp on his fountain, sucks the krill in and lets the water out at the top, slurps long seaweed until it slaps his nose, finds out about wasabi, and gets a cold head from ice cream.
+- Making one of your own is much easier: [the page for it](https://dumiflex.github.io/pixel-mascots/make.html) is a workshop now. Put it together from parts or turn a drawing into one, draw in the browser, drag hats to where they belong, and pick tricks, secrets and clothes instead of writing them. Then add it under Settings as before.
 
 ## 1.3.0 — 2026-12-25
 

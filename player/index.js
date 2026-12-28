@@ -40,5 +40,7 @@ export { VOICES, WORDS } from './voices.js';
 export { INSTRUMENTS } from './band.js';
 export { custom } from './custom.js';
 export { Gaze } from './gaze.js';
-export { edit, open, written } from './open.js';
+export { edit, open, pixels, sizeOf, tagsOf, unzip, written, zip } from './open.js';
+export { MOVES, mover } from './moves.js';
+export { PICS } from './pictures.js';
 export { createShelf } from './shelf.js';

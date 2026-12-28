@@ -1,4 +1,4 @@
-/* The Looking tab of make.html: click where its eyes are, choose drawings for where the pointer can be, and try it with the
+/* The eyes in the workshop on make.html, under Fit: click where its eyes are, choose drawings for where the pointer can be, and try it with the
    real one. Everything is written into the file at once. */
 import { eyeAt } from './eyes.mjs?v=131';
 import { Gaze, paint, written } from '../dist/pixel-mascots.mjs';
@@ -243,7 +243,7 @@ export function lookLab({ make, text, change, own }) {
         make('div', { className: 'frame' }, ui.live),
         make('p', {
           className: 'note',
-          textContent: 'Move the pointer round it. The one up there on the stage looks as well, until it has seen enough.',
+          textContent: 'Move the pointer round it. The one on the stage looks as well, until it has seen enough.',
         }),
       ),
       make(

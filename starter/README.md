@@ -1,16 +1,18 @@
 # Make a mascot of your own
 
+The easiest way is the [workshop](https://dumiflex.github.io/pixel-mascots/make.html) on the website: put one together from parts, turn a drawing into one, or draw it there, then dress it and teach it tricks. You never see the text behind it unless you want to. This folder is for drawing in a program of your own and writing the text by hand.
+
 A mascot is one or more pictures and a text file, `mascot.json`. No programming: what it can do is a list of steps, and nothing in it is ever run as a program.
 
 1. Take `mascot.json`, `morel.png`, `bee.png` and `bits.png` from this folder, or [as one file](../site/morel.mascot).
 2. Draw your own sheet: a row for each animation, its pictures side by side, all cells the same size, looking to the right on a clear background. Only `idle` and `walk` are needed. Everything else is played with those until you draw it.
 3. Change `mascot.json`. Every field and every step is in [FORMAT.md](FORMAT.md).
-4. Drop the files on [the page for making your own](https://dumiflex.github.io/pixel-mascots/make.html). It says what is wrong and where, lets you try everything, and saves it as a `.mascot`.
-5. In DeepSeek Harness: the mascots' **Settings**, then **Add a mascot**.
+4. Drop the files on [the workshop](https://dumiflex.github.io/pixel-mascots/make.html). It says what is wrong and where, lets you try and change everything, and saves it as a `.mascot`.
+5. In DeepSeek Harness or the app for Windows and Linux: the mascots' **Settings**, then **Add a mascot**. For ChatGPT, the workshop makes a pet out of it.
 
 A `.mascot` is a zip with those files in it. You can also drop a Codex pet (a sheet of 1536 by 1872 and its `pet.json`), or a sheet from Aseprite with the JSON it exports, where every tag is an animation.
 
-Morel is drawn plainly on purpose. It uses nearly every field and every step once, so you can look up how something is written: on [the page](https://dumiflex.github.io/pixel-mascots/make.html) each button shows the lines behind it.
+Morel is drawn plainly on purpose. It uses nearly every field and every step once, so you can look up how something is written. In [the workshop](https://dumiflex.github.io/pixel-mascots/make.html), under **Begin** and **Open one**, you can take him apart; the text behind him is under **Take it home**.
 
 | File        | What is in it                                                          |
 | ----------- | ---------------------------------------------------------------------- |
@@ -32,7 +34,7 @@ Morel is drawn plainly on purpose. It uses nearly every field and every step onc
 
 ## Sounds
 
-Nobody has to record anything. Under **Sounds** on [the page](https://dumiflex.github.io/pixel-mascots/make.html) you choose and hear everything, and this is what it writes:
+Nobody has to record anything. Under **Sound** in [the workshop](https://dumiflex.github.io/pixel-mascots/make.html) you choose and hear everything, and this is what it writes:
 
 ```json
 "sound": { "voice": "frog", "pitch": 2, "speed": 1.1, "plays": "guitar", "enters": "surfrock" }
@@ -46,7 +48,7 @@ Nobody has to record anything. Under **Sounds** on [the page](https://dumiflex.g
 
 ## Looking at the pointer
 
-It does that by itself: it leans over a little, and never turns round for the pointer. With `looks` it can do more, from version 1.2.0 of the plugin on. Under **Looking** on [the page](https://dumiflex.github.io/pixel-mascots/make.html) you click where the eyes are and try it with your own pointer. This is what it writes:
+It does that by itself: it leans over a little, and never turns round for the pointer. With `looks` it can do more, from version 1.2.0 of the plugin on. Under **Fit** in [the workshop](https://dumiflex.github.io/pixel-mascots/make.html) you click where the eyes are and try it with your own pointer. This is what it writes:
 
 ```json
 "looks": { "eyes": [[18, 24, 4, 5], [23, 24, 4, 5]], "quick": 3 }

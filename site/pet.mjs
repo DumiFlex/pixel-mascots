@@ -248,7 +248,7 @@ export function petOf(pack, { wear = pack.wear[0].id, colour = pack.colours[0]?.
       ink = () => (turned ? mirrored(make(), pack.W) : make()),
       key = `${a} ${f}`,
       pic = cut(row ? once(`${key} ${side}`, ink) : ink(), key, turned);
-    if (!SIGNS[id] || plays.signs === false || TALKS[pack.id].includes(a)) return pic;
+    if (!SIGNS[id] || plays.signs === false || TALKS[pack.id]?.includes(a)) return pic;
     const turn = Math.floor(t * 3) % 3,
       sign = signAt(row, a),
       out = [...pic.px];
