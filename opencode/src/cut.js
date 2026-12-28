@@ -40,6 +40,13 @@ export function held({ w, h, px, rows: [from, to] = [0, h] }, k, [cw, ch], top =
   return out;
 }
 
+/* The lowest row of the screen stays without pictures. Sixel is drawn in bands of 6 pixels, so a picture is often a little
+   higher than its cells. At the bottom there is no room for that, and Windows Terminal scrolls the whole screen up by a row,
+   every time, and OpenCode knows nothing of it */
+export const FREE = 1;
+/* whether a piece that starts at row y of a screen of so many rows may be shown */
+export const fits = (y, h, rows) => y >= 0 && y + h <= rows - FREE;
+
 /* Whether a character that is drawn as a block fills this spot of its cell (x and y from 0 to 1). null: it is no block */
 export function filled(code, x, y) {
   if (code === 0x2580) return y < 0.5;

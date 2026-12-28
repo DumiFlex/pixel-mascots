@@ -12,6 +12,8 @@ import { show } from './show.js';
 
 export * as book from './book.js';
 export * as little from './little.js';
+export * as clothes from './clothes.js';
+export { wornBy } from './facts.js';
 export { backdrop, lookOf };
 export { partsOf, show };
 

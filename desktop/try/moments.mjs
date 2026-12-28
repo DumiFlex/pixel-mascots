@@ -145,6 +145,11 @@ try {
   await until(() => has('Meadow'), 10000);
   await press('Meadow');
   check('another background is kept', !!(await until(async () => list()[0]?.back === 'meadow', 10000)), list()[0]?.back);
+  await press('Gus');
+  check('a wardrobe', !!(await until(() => has('As it was'), 10000)));
+  await shot('4-wardrobe');
+  await press('As it was');
+  await press('Done');
   await press('Close');
   check('and back to the cards', !!(await until(async () => (await has('Cards')) && !(await has('Meadow')), 10000)));
 

@@ -11,7 +11,8 @@ import { cleanOwn, files } from '../desktop/main/files.js';
 import { cleanMoment, journal } from '../desktop/main/journal.js';
 import { fileName, kindOf } from '../desktop/main/pictures.js';
 import { createDiary, dayKey, known, news } from '../desktop/src/diary.js';
-import { lookOf } from '../desktop/src/pictures/facts.js';
+import * as clothes from '../desktop/src/pictures/clothes.js';
+import { lookOf, wornBy } from '../desktop/src/pictures/facts.js';
 import { apart, hidden } from '../desktop/src/pick.js';
 import { gif } from '../desktop/src/pictures/gif.js';
 import { share } from '../desktop/src/pictures/share.js';
@@ -190,6 +191,95 @@ test('a picture knows the poses it was drawn from, and goes without when somethi
     assert.equal(one.add(moment(10 + i, { poses })), true, 'the picture itself is fine');
     assert.equal('poses' in one.film(id(10 + i)), false);
   });
+});
+
+test('what you put on somebody in a picture stays, and so does how it was', t => {
+  const from = folder(t),
+    one = journal(from),
+    first = one.all().moments.length;
+  assert.equal(first, 0);
+  one.add(moment(1, { box: [40, 60, 120, 160], wears: '' }));
+  const was = { box: [40, 60, 120, 160], wears: '' };
+  one.change(id(1), { clothes: { gus: 'sailor+scarf' }, was, box: [40, 50, 120, 160], wears: 'sailor hat' });
+  const [m] = journal(from).all().moments;
+  assert.deepEqual([m.clothes, m.was, m.box, m.wears], [{ gus: 'sailor+scarf' }, was, [40, 50, 120, 160], 'sailor hat']);
+  one.change(id(1), { clothes: {}, was: null, ...was });
+  const [back] = journal(from).all().moments;
+  assert.deepEqual([back.clothes, back.was, back.box, back.wears], [undefined, undefined, was.box, '']);
+  for (const bad of [{ gus: '<b>' }, { gus: 7 }, 'sailor', [1], null])
+    assert.equal('clothes' in cleanMoment({ ...m, clothes: bad }), false);
+  assert.equal('clothes' in cleanMoment({ ...m, was: null }), false, 'without a way back it is as it was');
+});
+
+test('the wardrobe has only what is theirs, and what the picture shows', () => {
+  const gus = packs.find(p => p.id === 'gus'),
+    kinds = (...x) =>
+      Object.fromEntries(clothes.racks(gus, id => ['sailor', 'santa'].includes(id), ...x).map(([k, l]) => [k, l.map(i => i.id)]));
+  const bare = gus.wear[0].id;
+  assert.deepEqual(Object.keys(kinds()), ['head']);
+  assert.deepEqual(kinds().head.sort(), [bare, 'sailor', 'santa'].sort());
+  assert.ok(kinds('tophat').head.includes('tophat'), 'what they wear in it is there too');
+
+  const now = clothes.change(gus, bare, 'head', 'sailor');
+  assert.equal(now, 'sailor');
+  assert.ok(clothes.wearsIt(gus, now, 'head', 'sailor') && !clothes.wearsIt(gus, now, 'head', bare));
+  assert.equal(clothes.change(gus, now, 'head', bare), bare, 'the first one takes it off');
+  assert.equal(wornBy(gus, now), 'sailor hat');
+  assert.equal(wornBy(gus, bare), '');
+});
+
+test('somebody who loses the hat in the middle of a picture loses the new one too', () => {
+  const gus = packs.find(p => p.id === 'gus'),
+    bare = gus.wear[0].id;
+  assert.equal(clothes.instead(gus, 'santa', 'sailor', 'santa'), 'sailor');
+  assert.equal(clothes.instead(gus, 'santa', 'sailor', bare), bare);
+  assert.equal(clothes.instead(gus, 'santa', 'sailor', 'tophat'), 'tophat', 'one of a friend stays');
+});
+
+test('a picture is drawn again in other clothes, and nobody is cut off at the side', () => {
+  const gus = packs.find(p => p.id === 'gus'),
+    bare = gus.wear[0].id,
+    of = () => gus,
+    colour = gus.colours[0].id,
+    film = (x, own = {}) => ({
+      still: 0,
+      cuts: [0],
+      poses: {
+        things: [],
+        frames: [
+          [
+            {
+              pet: 'gus',
+              shown: ['idle', 0, { ...gus.dress(bare, colour), dir: -1, ...own }],
+              wears: [bare, colour],
+              m: [1, 0, 0, 1, x, 90],
+            },
+          ],
+        ],
+      },
+    });
+  const [plain] = clothes.parts(film(100), 0, {}, [], of),
+    [hat] = clothes.parts(film(100), 0, { gus: 'tophat' }, [], of);
+  assert.equal(hat.wears[0], 'tophat');
+  assert.equal(hat.shown[2].dir, -1, 'the pose stays');
+  assert.equal(hat.m[4], 100);
+  const top = p => clothes.places([p])[0][1][1];
+  assert.ok(top(hat) < top(plain), 'a hat makes them taller');
+  assert.deepEqual(clothes.boxWith([90, 150, 150, 160], [hat])[1], Math.round(top(hat)));
+
+  /* right at the edge, where something wider would be cut */
+  const right = x => clothes.places(clothes.parts(film(100), 0, x, [], of))[0][1][2],
+    edge = 100 + 264 - right({}),
+    wide = gus.wear.find(w => right({ gus: w.id }) > right({})),
+    [moved] = clothes.parts(film(edge), 0, { gus: wide.id }, [], of);
+  assert.ok(moved.m[4] < edge);
+  assert.equal(clothes.places([moved])[0][1][2], 264);
+
+  /* a scene that dresses them itself */
+  const list = clothes.racks(gus, () => true).find(([k]) => k === 'full')[1],
+    [hero] = clothes.parts(film(100, { outfit: 'caped' }), 0, {}, [], of);
+  assert.equal(clothes.shows(plain, bare, 'full', list), true);
+  assert.equal(clothes.shows(hero, bare, 'full', list), false);
 });
 
 test('another file is no backup', () => {

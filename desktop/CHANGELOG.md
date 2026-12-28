@@ -6,6 +6,8 @@
 - The snail no longer stands about while you work. It keeps going while you type, focus or have it quiet, puts the bundle down and leaves. The bundle waits until you click it, and one of them folds the cloth up afterwards. When the edge it lies on goes, it falls onto the next one.
 - Click the snail while it still has the bundle on its back, and it puts it down right there for somebody to open.
 - You can pick the snail up like a mascot and put it down somewhere else. It hides in its shell and holds on to the bundle. When it has a long way home, it slides there in its shell.
+- **Dress them in the book.** Click somebody in a picture, or their face under **What they wear**, and pick from everything they own: they put it on in the picture itself, in every pose. **As it was** brings back what they really wore. It works for pictures taken from now on; older ones don’t remember how everybody stood.
+- Fixed: switching to another mascot in the panel could stop the picture at the top, now and then. And one button under **Everybody** had no proper name: it is **Visit the small house**.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
 - Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
 

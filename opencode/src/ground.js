@@ -13,11 +13,15 @@ const card = (b, deep = 3) => {
   return null;
 };
 
-/* the part of the screen they live on: everything under the tabs */
-export function pageOf(host, w, h) {
+/* the part of the screen they live on: everything under the tabs. free: so many rows at the bottom of the screen are left out */
+export function pageOf(host, w, h, free = 0) {
+  const low = h - free;
   for (let b = host.parent; b; b = b.parent)
-    if (b.x === 0 && b.width === w && b.height >= h - 3) return { x: 0, y: Math.max(0, b.y), w, h: Math.min(b.height, h - b.y) };
-  return { x: 0, y: 0, w, h };
+    if (b.x === 0 && b.width === w && b.height >= h - 3) {
+      const y = Math.max(0, b.y);
+      return { x: 0, y, w, h: Math.min(b.y + b.height, low) - y };
+    }
+  return { x: 0, y: 0, w, h: low };
 }
 /* The list of messages that belongs to the message box our host stands on: { list, cards } */
 export function messagesOf(host) {
@@ -110,6 +114,6 @@ export function depths(page, box, foot, least) {
     { x: page.x, y: low, w: a - page.x },
     { x: a, y: box.y, w: b - a },
     { x: b, y: low, w: end - b },
-    ...(foot ? [{ x: end, y: foot.y, w: page.x + page.w - end }] : []),
+    ...(foot ? [{ x: end, y: Math.min(foot.y, low), w: page.x + page.w - end }] : []),
   ].filter(q => q.w > 0);
 }
