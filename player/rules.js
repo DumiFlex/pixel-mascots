@@ -1,4 +1,5 @@
 /* The rules that need no page: settings, levels, and what is saved. */
+import { cleanMedals, mergeMedals } from './book.js';
 import { cleanPace, mergePace } from './odds.js';
 import { cleanSnail, mergeSnail } from './parcels.js';
 
@@ -383,7 +384,7 @@ export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
      snail: how far the snail post is, from parcels.js, where there is one,
      purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, trips: { <background>: paid }, day, lucky: found by luck that day },
      away: the same as pets, for mascots that are not here right now,
-     pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, back: '' for its own place or another background, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
+     pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, back: '' for its own place or another background, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], medals: { <achievement>: { step, at } }, n: { <counter>: n }, day, days } } } */
 const counters = raw =>
   Object.fromEntries(
     Object.entries(raw && typeof raw === 'object' ? raw : {})
@@ -471,6 +472,7 @@ export function cleanSave(raw, packs) {
       day: isDay(q.day) ? q.day : '',
       days: count(q.days),
     };
+    out.pets[p.id].medals = cleanMedals(q.medals, p, out.pets[p.id]);
     /* from before the coins: what its level had opened stays its own */
     const own = out.pets[p.id],
       all = Object.fromEntries(KINDS.flatMap(k => p[k].map(x => [keyOf(k, x.id), x])));
@@ -553,6 +555,7 @@ export function mergeSaves(a, b, packs) {
     );
     for (const k of ['secrets', 'badges'])
       z[k] = p[k === 'badges' ? 'achievements' : k].map(s => s.id).filter(s => x[k].includes(s) || y[k].includes(s));
+    z.medals = mergeMedals(x.medals, y.medals);
     z.bought = { ...y.bought, ...x.bought };
     const late = x.day > y.day ? x : x.day < y.day ? y : x.days > y.days ? x : y;
     [z.day, z.days] = [late.day, late.days];

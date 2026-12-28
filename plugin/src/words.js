@@ -121,6 +121,7 @@ export const WORDS = {
   all_revenge: 'Get even',
   all_peck: 'Set the bird on somebody',
   all_nest: 'Move into a hat',
+  all_squatter: 'Take over a nest',
   all_spell: 'Enchant a snack',
   all_setfree: 'Let the fish go',
   all_morning: 'Say good morning',
@@ -129,6 +130,7 @@ export const WORDS = {
   all_goal: 'Play football',
   all_copy: 'Copycat',
   all_band: 'Start a band',
+  all_listen: 'Listen to music',
   all_carol: 'Sing a carol',
   all_story: 'Tell a scary story',
   all_photo: 'Take a group photo',
@@ -161,7 +163,11 @@ export const WORDS = {
   byItselfOf: '{name} plays by itself',
   replay: 'Show {name} again',
   achievements: 'Achievements',
-  achievementsHelp: 'Each one gives a little experience.',
+  achievementsHelp: 'Every one is a medal. Most start in bronze and go on to silver and gold.',
+  medal_none: 'Not earned yet',
+  medal_bronze: 'Bronze',
+  medal_silver: 'Silver',
+  medal_gold: 'Gold',
   reached: 'Reached',
   progressOf: '{n} of {all}',
   wardrobe: 'Outfits',
@@ -381,10 +387,14 @@ export const WORDS = {
   forgetDo: 'Send',
 };
 /* another language, see lang.js. What it doesn't have stays English */
-let other = {};
-export const speak = words => {
+let other = {},
+  tongue = 'en';
+export const speak = (words, id = 'en') => {
   other = words || {};
+  tongue = id;
 };
+/* which one that is, for days and numbers */
+export const language = () => tongue;
 export const say = (k, v = {}) => (other[k] ?? WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
 
 /* what the settings say about the snail post: how far it is, and what may be in a bundle */

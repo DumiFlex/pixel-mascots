@@ -144,6 +144,27 @@
             .concat(hum(k, 0, 0.06, 110)),
           { loud: 0.6 },
         ),
+      nibble: k =>
+        k.mix(
+          [0, 0.07, 0.14, 0.21].map((t, i) => k.chip(t, 0.035, 2600 + 500 * (i % 2), { w: 'noise', env: k.FADE })),
+          { loud: 0.45 },
+        ),
+      spit: k =>
+        k.mix(
+          [
+            k.chip(0, 0.05, 5200, { w: 'noise', env: k.FADE }),
+            k.chip(
+              0.03,
+              0.07,
+              [
+                [0, 700],
+                [1, 1500],
+              ],
+              { duty: 0.5, env: k.FADE, g: 0.5 },
+            ),
+          ],
+          { loud: 0.5 },
+        ),
       song: k =>
         k.mix(
           [
@@ -213,12 +234,14 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 9: 'tweet' },
       trumpet: { 0: 'part' },
       run: { 20: 'tweet' },
       load: { 2: 'patter', 8: 'tweet', 20: 'patter', 32: 'tweet', 40: 'patter' },
       flee: { 5: 'alarm', 17: 'step', 29: 'tweet', 41: 'step' },
-      wave: { 2: 'tweet' },
+      wave: { 2: 'tweet', 14: 'rustle', 26: 'rustle', 38: 'rustle' },
       nuzzle: { 6: 'purr', 26: 'purr' },
       hearts: { 2: 'purr', 18: 'purr', 34: 'purr' },
       peck: { 18: 'tweet', 30: 'hm' },
@@ -229,9 +252,10 @@
       chirp: { 1: 'song' },
       hiccup: again([12, 34, 56, 70], 'hiccup'),
       butterfly: { 6: 'tweet', 22: 'flap', 34: 'flap', 70: 'flap', 84: 'hm' },
-      ...Object.fromEntries(
-        ['eat', 'eat-corn', 'eat-grass', 'eat-yuzu'].map(a => [a, { ...again([10, 30, 50], 'munch'), 78: 'hm' }]),
-      ),
+      eat: { 10: 'spit', 26: 'munch', 38: 'spit', 54: 'munch', 66: 'spit', 82: 'munch', 92: 'hm', 105: 'rustle' },
+      'eat-corn': { ...again([13, 21, 29, 45, 53], 'nibble'), 38: 'tweet', 67: 'munch', 76: 'hm' },
+      'eat-grass': { 6: 'creak', 18: 'spit', 46: 'munch', 60: 'munch', 76: 'munch', 100: 'hm' },
+      'eat-yuzu': { 8: 'spit', 13: 'alarm', 26: 'alarm', 58: 'munch', 72: 'munch', 92: 'squeak', 105: 'hm' },
       drink: { 14: 'sip', 34: 'slurp', 52: 'sip', 76: 'hm', 90: 'purr' },
       tummy: { 8: 'tummy' },
       full: { 6: 'hm' },
@@ -244,7 +268,7 @@
       call: { 4: 'hello', 26: 'pup', 46: 'pup', 66: 'tweet' },
       hey: { 4: 'hello' },
       ask: { 4: 'hm' },
-      knock: { 12: 'knock' },
+      knock: { 8: 'knock', 15: 'knock', 22: 'knock', 34: 'squeak', 50: 'squeak' },
       wake: { 6: 'tweet', 20: 'tweet', 34: 'hm', 48: 'tweet' },
       stretch: { 16: 'yawn', 44: 'creak', 60: 'hm' },
       oops: { 4: 'alarm', 34: 'tweet', 54: 'hm' },
@@ -322,6 +346,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 27: 'flap', 16: 'rustle' } }, // the bird fetches it out of his fur
     ends: {
+      tunes: { first: { 3: 'tweet', 17: 'rustle', 24: 'tweet', 44: 'thump' }, last: { 8: 'tweet', 32: 'rustle' } },
       work: { first: { ...takes, 59: 'tick' }, last: { 13: 'thump' } },
       rush: { first: { ...takes, 59: 'tick' }, last: { 13: 'thump' } },
       scribe: { first: { ...takes, 46: 'rustle', 66: 'tweet' }, last: { 22: 'rustle' } },

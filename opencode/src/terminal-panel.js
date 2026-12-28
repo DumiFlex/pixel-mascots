@@ -393,10 +393,10 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           : [...p.badges]
               .sort((a, b) => !!b.got - !!a.got || b.n / b.of - a.n / a.of)
               .map(a => {
-                const far = a.got || a.of < 2 ? '' : ` (${a.n} of ${a.of})`;
+                const far = a.done || a.of < 2 ? '' : ` (${a.n} of ${a.of})`;
                 return rich
                   ? withPic(
-                      `badge ${p.id} ${a.id} ${a.got ? 'got' : 'not'}`,
+                      `badge ${p.id} ${a.id} ${a.metal || 'none'}`,
                       say(a.name, { bold: a.got }),
                       say(a.how + far, { dim: true }),
                     )

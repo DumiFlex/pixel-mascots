@@ -18,13 +18,15 @@ const asleep = p =>
   !(p.heed && !p.heed.steady) &&
   !(p.part && p.part.open) &&
   p.busy !== 'group' &&
-  !(p.gaze && (p.gaze.k > 0.001 || p.gaze.qk > 0.001 || p.gaze.mid.k > 0.001 || p.gaze.back));
+  !(p.gaze && (p.gaze.k > 0.001 || p.gaze.qk > 0.001 || p.gaze.mid.k > 0.001));
 export function calm(w, t) {
   return (
     t - w.stirred > QUIET &&
     !w.parting.size &&
     !w.littles.size &&
     !w.toy &&
+    !w.nest?.hop &&
+    !(w.nest?.alt > 0) &&
     !w.snailpost?.moving &&
     !w.water &&
     !w.tag.on &&

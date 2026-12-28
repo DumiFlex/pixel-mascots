@@ -331,6 +331,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 9: 'mutter' },
       mend: { 18: 'creak', 32: 'creak', 46: 'creak', 57: 'mutter', 67: 'pop', 97: 'thump', 100: 'mutter' },
       mic: { 10: 'clink', 14: 'feedback' },
@@ -392,7 +394,10 @@
       scream: { 14: 'mutter', 44: 'wail', 76: 'wail', 110: 'mutter' },
       preen: { 9: 'rustle', 24: 'rustle', 40: 'rustle', 50: 'rustle', 60: 'rustle' },
       butterfly: { 12: 'twinkle', 24: 'flap', 34: 'flap', 49: 'snap', 66: 'mutter' },
-      nest: { 5: 'rustle', 23: 'rustle', 34: 'rustle', 44: 'mutter', 54: 'rustle', 72: 'rustle', 91: 'thump' },
+      nest: { 9: 'rustle', 20: 'rustle', 28: 'rustle', ...again([40, 48, 56], 'rustle'), 70: 'rustle', 75: 'glad', 112: 'rustle', 126: 'rustle' },
+      brood: { 34: 'mutter', 132: 'mutter' },
+      unnest: { 10: 'hiss', ...again([17, 26, 35], 'crumble'), 52: 'rustle', 76: 'rustle', 90: 'mutter' },
+      sweep: { 9: 'rustle', 18: 'mutter', 27: 'whoosh', 41: 'whoosh', 56: 'hiss', 64: 'whoosh', 86: 'rustle' },
       ask: { 5: 'mutter' },
       mine: { 6: 'snap', 30: 'snap' },
       dizzy: { 3: 'cross' },
@@ -480,6 +485,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 13: 'rustle' } }, // from under his wing, and back
     ends: {
+      tunes: { first: { 10: 'rustle', 14: 'yelp', 24: 'rustle', 33: 'thump' }, last: { 10: 'thump', 19: 'rustle', 28: 'yelp' } },
       nest: { first: { 9: 'rustle', 26: 'rustle', 42: 'rustle' }, last: { 9: 'rustle', 26: 'rustle', 46: 'rustle' } },
       work: { first: { ...takes, 45: 'tick' }, last: { 19: 'knock' } },
       rush: { first: { ...takes, 45: 'tick' }, last: { 19: 'knock' } },

@@ -22,19 +22,21 @@
 - After a click on the taskbar it no longer lies over their feet.
 - Switched off, they take about a quarter less memory than before. The panel takes a moment longer to open then.
 - They stop dancing about a second after the music stops, where they used to go on for several, and they hear music that was already playing when the app started.
+- They follow your pointer with their head or their eyes only. When it was behind them, the whole mascot used to swap to the other side a moment later; now it stays the way it stands.
 - Walking and running they glide along. Before, they moved on with every new drawing only, a dozen or so times a second, and on a fast screen their edges looked blurred or doubled. Whoever runs, flies or falls now also gets every picture your screen can show.
 - When something happens, they no longer all run out of the way at once and stare. Everybody notices in their own time and looks first. Only who is in the way makes room. Gus comes as close as he can, Nook does the housework in between, Bruno has a scratch, Rollo's eyes are there at once and the rest of him isn't so sure. Some exchange a look, some have seen enough and go on with their day.
 - Softer moves: they get going and slow down when they walk, with their legs in time, and turning round takes a moment.
 - Nobody steps aside for somebody who only comes past, only to step back again a moment later. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.
 - Salty has a rounder, smoother voice, and the thing behind him in his scary story no longer buzzes: it howls softly, and there is a thump when it opens its mouth. We went through all eight for buzzing and smoothed creaking doors, engines, snoring, Bruno's purr, Gus's yawn and a few more.
 - More of what you see is heard. Taking something out and putting it away has a sound, for everybody in their own way. Nook's record plays for as long as it turns, where it used to stop after a second, and Salty's guitar, Brick's drill and dance, Moby's shower and a dozen others no longer go silent halfway.
+- Achievements are medals now, all drawn anew. Most go on from bronze to silver and gold, the page says how far you are and when you got one, and what you had earned stays yours. There are seven new ones for games they have always played.
 
 ## 0.1.0
 
 The first version, for trying out. For Windows 10 and 11.
 
 - The eight mascots live on your desktop: they walk along the taskbar and the top edges of your windows, ride along when you move one, and jump from one to the next.
-- They leave a screen that shows a game or a film, dance while music plays, and hold still while animations are turned off in Windows.
+- They leave a screen that shows a game or a film, listen along while music plays (they nod to it, all to the same beat, and now and then take out headphones, a boombox or a gramophone), and hold still while animations are turned off in Windows.
 - You feed them, dress them and find their secrets in the same panel as everywhere else. Right-click a mascot, or use the icon by the clock.
 - You decide which screens and which programs they may use, and one switch sends everybody away.
 - Nothing is sent anywhere. The app never reads titles or contents of your windows and never listens to the keyboard.

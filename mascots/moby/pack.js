@@ -7,7 +7,7 @@ const SOLO = Object.fromEntries([4, 5.4, 7].map((r, i) => ['bubble' + i, () => {
 SOLO.probe = f => { const l = kit.layer(), g = ['#8a8c9c', '#5a5b67', '#c3c6d4'], low = 3 + 2 * Math.sin(f / 9); kit.part(l, q => { kit.rect(q, 6, 12, 60, 13); kit.ell(q, 6, 18.5, 5, 6); kit.ell(q, 66, 18.5, 5, 6); }, ['#23273c', '#3a4060', '#6b7299'], { tidy: false }); for (const x of [14, 26, 45, 57]) kit.rect(l, x, 12, 1, 13, '#23273c'); for (let i = 0; i < 9; i++) kit.rect(l, 10 + i * 6.4, 17, 2, 2, (f >> 2) % 9 === i ? '#8fe6ff' : '#23273c'); kit.line(l, 36, 25, 36, 29 + low, g[1]); kit.part(l, q => kit.ell(q, 36, 31 + low, 3.4, 3.4), f % 16 < 8 ? ['#3a9fc9', '#8fe6ff', '#ffffff'] : ['#2b5f9e', '#5bb8ff', '#c9ecff'], { tidy: false }); return l; };
 const KIDS = ['blue', 'orca', 'narwhal', 'beluga', 'pink'];
 Object.assign(own, {
-  about: 'Our take on DeepSeek: a small whale. Everything you lose is probably in him', basedOn: { what: 'the DeepSeek whale', owner: 'DeepSeek' }, inspiredBy: 'Docker\'s whale', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 42, h: 30, over: 8, reach: 33 }, turn: 'flip', faces: -1,
+  about: 'Our take on DeepSeek: a small whale. Everything you lose is probably in him', basedOn: { what: 'the DeepSeek whale', owner: 'DeepSeek' }, inspiredBy: 'Docker\'s whale', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 9, w: 42, h: 30, over: 8, reach: 33 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 3.5, patience: 18 }, // how it looks at the pointer, see player/gaze.js
   peeks: .05, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
@@ -16,7 +16,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'sink', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sonar', 'dig'], subagents: ['sonar', 'song', 'work'], calling: ['horn'], thanks: ['proud'], compacting: ['gulp', 'load'],
     waiting: ['wave', 'horn', 'slap', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'squirt'],
     hungry: ['hungry', 'tummy', 'beg', 'wilt'], full: ['full'], kick: ['slap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'song', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['tuba'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['tuba-wait'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
+    music: ['tuba'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['tuba-wait'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   glide: [20, 36],
   pace: { id: 'pace', speed: ANIM.pace.speed },
