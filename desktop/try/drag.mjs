@@ -15,9 +15,18 @@ const { dir, data, ps, tell, launch, connect } = begin({ exe, port: 9338, own: {
 let app = null,
   chat = null;
 try {
+  /* under Wayland: a program that runs through X11, as ours does. GNOME hands nothing over from one kind to the other */
   chat = spawn(
     electron,
-    [...(linux ? ['--no-sandbox'] : []), fileURLToPath(new URL('chat', import.meta.url)), got, '20', '60', '260', '320'],
+    [
+      ...(linux ? ['--no-sandbox', '--ozone-platform=x11'] : []),
+      fileURLToPath(new URL('chat', import.meta.url)),
+      got,
+      '20',
+      '60',
+      '260',
+      '320',
+    ],
     { stdio: 'inherit' },
   );
   check('a chat is there', !!(await until(async () => fs.existsSync(`${got}.on`), 30000)));
