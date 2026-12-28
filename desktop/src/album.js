@@ -439,7 +439,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       ],
       people,
       keys: m.waits ? [[t('keepIn'), { yes: true }, keep, true], ...sends(1 - keep)] : sends(1, true),
-      more: says ? null : [t(v.sure ? 'book_sure' : m.waits ? 'book_toss' : 'book_out'), { remove: true }],
+      more: says ? null : [t(v.sure ? 'book_sure' : 'book_toss'), { remove: true }],
       says: word ? wrap(word) : null,
       close: { close: true },
       strip: last > 1 && {
@@ -471,6 +471,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         v.kept ? [t('book_open'), { open: true }, keep, true] : [t('keepIn'), { keep: true }, keep, true],
         ...sends(1 - keep),
       ],
+      more: v.kept || says ? null : [t('book_toss'), { close: true }],
       says: says || v.as === 'card' ? wrap(says || t(`keep_${r.kind}`)) : null,
       close: { close: true },
       strip: {
@@ -974,7 +975,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
             onChange: e => writeDay(v.day, { note: e.target.value }),
           }),
       ),
-      book && shut({ top: 44 * k - 40, right: half ? -6 : (BOOK.w - 700) * k }),
+      book && shut({ top: 44 * k - 40, right: half ? 0 : (BOOK.w - 700) * k }),
     );
   }
   return {

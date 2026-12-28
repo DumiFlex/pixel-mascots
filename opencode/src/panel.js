@@ -573,7 +573,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       x.sealed
         ? press('letter', t('sealedGo'), () => look({ tab: 'about', trying: null, page: 0 }), { variant: 'primary' })
         : x.price > menu.coins
-          ? dim(`${x.price - menu.coins} coins short`)
+          ? dim(`${x.price - menu.coins} ${x.price - menu.coins === 1 ? 'coin' : 'coins'} short`)
           : press(
               'buy',
               `Buy for ${x.price} coins`,

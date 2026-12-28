@@ -3,7 +3,7 @@
 import { aim, cutOut, round } from './cut.js';
 import { factsOf, lookOf, recordOf } from './facts.js';
 import { FORMATS, little as small } from './formats.js';
-import { moveUp } from '../pick.js';
+import { apart, moveUp } from '../pick.js';
 import { partsOf, posesOf } from './poses.js';
 import { gif } from './gif.js';
 import { SMALL, TITLE } from './grid.js';
@@ -23,7 +23,7 @@ export const ready = () => Promise.all([document.fonts.load(`19px '${TITLE}'`), 
 
 /* moment i of the list, cut out. film: also what came right before and after it */
 export function take({ list: all, i, only, store, now, film = true }) {
-  const list = moveUp(all, i),
+  const list = apart(moveUp(all, i), i),
     m = list[i],
     lead = only || m.on?.by || m.crew[0]?.id,
     at = aim(m, lead);
@@ -73,8 +73,9 @@ export const strip = (r, cuts, n) => ({
   down: 62 - r.ground,
 });
 /* a few of the last seconds, small: n sheets, what is behind them, and how far down the mascots go on it */
-export function thumbs({ list, at, only, from, to, n, look }) {
-  const lead = only || list[at].on?.by || list[at].crew[0]?.id,
+export function thumbs({ list: all, at, only, from, to, n, look }) {
+  const list = apart(moveUp(all, at), at),
+    lead = only || list[at].on?.by || list[at].crew[0]?.id,
     where = aim(list[at], lead),
     down = 62 - look.ground;
   const one = i => cutOut(list[i], where, lead);

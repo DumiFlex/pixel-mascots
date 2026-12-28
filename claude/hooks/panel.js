@@ -502,7 +502,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
           trying.sealed
             ? press('letter', menu.words.sealedGo, () => to.look({ tab: 'about', trying: null, page: 0 }), { variant: 'primary' })
             : trying.price > menu.coins
-              ? dim(`${trying.price - menu.coins} coins short`)
+              ? dim(`${trying.price - menu.coins} ${trying.price - menu.coins === 1 ? 'coin' : 'coins'} short`)
               : press(
                   'buy',
                   `Buy for ${trying.price} ${trying.price === 1 ? 'coin' : 'coins'}`,

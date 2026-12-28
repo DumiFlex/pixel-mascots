@@ -1,5 +1,5 @@
 /* The rooms of the house on the front page, one for each mascot, 134 by 104 pixels. Whoever lives there stands on GROUND. */
-import { INK, Picture, hash, mix, tones } from './pixels.mjs?v=131';
+import { INK, Picture, hash, mix, tones } from './pixels.mjs?v=132';
 
 export const ROOM = { w: 134, h: 104, ground: 95 };
 const { w: W, h: H } = ROOM,

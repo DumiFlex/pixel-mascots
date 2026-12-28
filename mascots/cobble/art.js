@@ -78,26 +78,27 @@ const gemAt = P => { const flat = Math.abs(P.s0x - P.s1x) > Math.abs(P.s0y - P.s
 const OPEN = ['.kkkk.', 'k....k', 'k....k', 'k....k', 'k....k', 'k....k', '.wwww.'], IRIS = ['wwbb', 'wwkb', 'bkko', 'bkko', 'woow'];
 const EYES = {
   shut: ['......', '......', '......', 'k....k', '.kkkk.'], happy: ['......', '......', '.kkkk.', 'k....k'],
-  pin: ['.kkkk.', 'kwwwwk', 'kwwwwk', 'kwkkwk', 'kwwwwk', 'kwwwwk', '.wwww.'], star: ['..yy..', '..yy..', 'yyyyyy', '.yyyy.', '.yyyy.', 'yy..yy'],
+  pin: ['.kkkk.', 'kwwwwk', 'kwwwwk', 'kwkkwk', 'kwkkwk', 'kwwwwk', '.wwww.'], star: ['.kkkk.', 'kkwkkk', 'kwwwkk', 'kkwkkk', 'kbkkwk', 'kboobk', '.wwww.'],
   wide: ['.kkkk.', 'kwwwwk', 'kwbbwk', 'kwkkwk', 'kwbbwk', 'kwwwwk', '.wwww.'], dizzy: ['.kkkk.', 'kwwwwk', 'kwkkwk', 'kwkwwk', 'kwkkkk', 'kwwwwk', '.wwww.'],
 };
 const MOUTH = {
   smile: [0, 0, ['k..k', '.kk.']], flat: [0, 1, ['kkkk']], dot: [1, 1, ['kk']], o: [1, 0, ['kk', 'kk']], sad: [0, 0, ['.kk.', 'k..k']],
   open: [0, 0, ['kkkk', 'krrk', '.kk.']], grin: [-1, 0, ['kkkkkk', 'kwwwwk', '.krrk.', '..kk..']], yawn: [0, -1, ['.kk.', 'krrk', 'krrk', 'krrk', '.kk.']], wavy: [-1, 0, ['.k..k.', 'k.kk.k']], side: [1, 0, ['..k', 'kk.']],
-  hm: [0, 0, ['..kk', 'kk..']], smirk: [-1, 0, ['.....k', 'kkkkk.']], frown: [-1, 0, ['.kkkk.', 'k....k']], gasp: [0, 0, ['.kk.', 'krrk', 'krrk', '.kk.']], teeth: [-2, 0, ['.kkkkkk.', 'kwkwwkwk', 'kwkwwkwk', '.kkkkkk.']],
-  laugh: [-2, 0, ['kkkkkkkk', 'kwwwwwwk', '.krrrrk.', '..krrk..', '...kk...']], roar: [-1, 0, ['kkkkkk', 'kwrrwk', 'krrrrk', 'kwrrwk', '.kkkk.']], tongue: [-1, 0, ['kkkkkk', '.krrk.', '.krrk.', '..kk..']],
+  hm: [0, 0, ['..kk', 'kk..']], smirk: [-1, 0, ['.....k', '.kkkk.']], frown: [-1, 0, ['.kkkk.', 'k....k']], gasp: [0, 0, ['.kk.', 'krrk', 'krrk', '.kk.']], grit: [-2, 0, ['.kk..kk.', 'k..kk..k']],
+  laugh: [-1, 0, ['kkkkkk', 'kwwwwk', 'krrrrk', '.kkkk.']], roar: [-1, 0, ['.kkkk.', 'krrrrk', 'krrrrk', 'krttrk', '.kkkk.']], tongue: [-1, 0, ['k....k', 'kkkkkk', '..kttk', '...kk.']], wobble: [-1, 0, ['.kk...', 'k..kk.']],
 };
+/* how far the lid comes down over the left eye, from the outside to the nose. The eyes stay large: they are what you see of him first */
+const LID = { sly: [2, 2, 2, 2, 2, 2], worry: [3, 2, 2, 1, 1, 0], cross: [0, 1, 1, 2, 2, 3] };
 function eye(d, x, y, mode, lx, ly, right, rock) {
   const pal = { k: INK, w: WHITE, b: '#b9541a', o: '#ec8a35', y: '#ffd36b' };
-  if (mode === 'squeeze') return art(d, x, y + 1, right ? ['.....k', '...kk.', '.kk...', '...kk.', '.....k'] : ['k.....', '.kk...', '...kk.', '.kk...', 'k.....'], pal);
+  if (mode === 'squeeze') return art(d, x, y + 1, right ? ['...kkk', '.kkk..', 'kk....', '.kkk..', '...kkk'] : ['kkk...', '..kkk.', '....kk', '..kkk.', 'kkk...'], pal);
   if (EYES[mode]) return art(d, x, y, EYES[mode], pal);
-  art(d, x, y, OPEN, pal);
+  art(d, x, y, OPEN, pal); if (mode === 'worry') ly = 1; if (mode === 'sly') ly = 0;
   lx = Math.max(-1, Math.min(1, Math.round(lx))); ly = Math.max(-1, Math.min(1, Math.round(ly)));
   for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) put(d, x + 1 + i, y + 1 + j, pal[IRIS[j - ly]?.[i - lx] || 'w']);
   if (mode === 'half') { rect(d, x, y, 6, 3, rock); rect(d, x, y + 3, 6, 1, INK); }
-  if (mode === 'sly') { rect(d, x, y, 6, 2, rock); rect(d, x, y + 2, 6, 1, INK); }
-  if (mode === 'sly' || mode === 'soft') { rect(d, x, y + 5, 6, 2, rock); rect(d, x + 1, y + 5, 4, 1, INK); put(d, x, y + 6, INK); put(d, x + 5, y + 6, INK); }
-  if (mode === 'cross' || mode === 'worry') for (let i = 0; i < 6; i++) { const k = Math.round((right === (mode === 'cross') ? 5 - i : i) * .6); for (let j = 0; j < k; j++) put(d, x + i, y + j, rock); put(d, x + i, y + k, INK); put(d, x + i, y + k + 1, INK); }
+  if (LID[mode]) for (let i = 0; i < 6; i++) { const k = LID[mode][right ? 5 - i : i]; if (k) { rect(d, x + i, y, 1, k, rock); put(d, x + i, y + k, INK); if (mode === 'cross') put(d, x + i, y + k + 1, INK); } }
+  if (mode === 'soft') { rect(d, x, y + 6, 6, 1, rock); rect(d, x + 1, y + 5, 4, 1, INK); put(d, x, y + 6, INK); put(d, x + 5, y + 6, INK); }
 }
 
 /* ---- what he wears: the staff and the hat change together ---- */
@@ -561,7 +562,7 @@ function figure(d, P, o) {
   if ((P.hat || o.outfit) === 'hood' && !o.ball && !o.melt && P.hy < -1) { const u = T + r(P.hy); poly(d, [[14, 32 + T], [14, 29 + u], [18, 24 + u], [34, 24 + u], [39, 29 + u], [39, 32 + T]], ROBE[3]); }
 
   // body
-  if (P.moai) ground(d, t => { const a = oy; oy += r(P.low || 0); moai(t, P.look, o); oy = a; }); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt; if (skin && PAINT[o.full].dome) sunk(d, g, R); const n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0 }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
+  if (P.moai) ground(d, t => { const a = oy; oy += r(P.low || 0); moai(t, P.look, o); oy = a; }); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt; if (skin && PAINT[o.full].dome) sunk(d, g, R); const n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0, t: '#ff8f5a' }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
   const g = by, body = [[15, 24 + T], [37, 24 + T], [41, 30 + T], [41, 36 + g], [36, 42 + g], [28, 44 + g], [19, 43 + g], [12, 38 + g], [11, 30 + T]];
   part(d, t => {
     poly(t, body, R[2]); poly(t, [[12, 28 + T], [16, 27 + T], [15, 36 + g], [18, 43 + g], [12, 38 + g], [11, 31 + T]], R[3]);
@@ -576,9 +577,9 @@ function figure(d, P, o) {
 
   // face
   const fy = by + r(P.br / 2), lx = P.lx, ly = P.ly;
-  eye(d, 18 + tx, 28 + fy, o.eye, lx, ly, false, R[2]); eye(d, 29 + tx, 28 + fy, o.eye2 || o.eye, lx, ly, true, R[2]);
-  if (P.cry) for (const [x, n] of [[19, 0], [33, 11]]) { const k = ((P._?.g || 0) + n) % 24; if (k < 13) { const y = 35 + fy + (k >> 1); put(d, x + tx, y, L2); put(d, x + tx, y + 1, L1); } }   // a rock weeps lava
-  const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + fy + my, m, { k: INK, w: WHITE, r: L0 });
+  eye(d, 18 + tx, 28 + fy, o.eye, lx, ly, false, R[2]); eye(d, 29 + tx, 28 + fy, o.eye, lx, ly, true, R[2]);
+  if (P.cry) for (const [x, n] of [[19, 0], [33, 11]]) { const k = ((P._?.g || 0) + n) % 24; if (k < 13) { const y = 35 + fy + (k >> 1); rect(d, x + tx, y, 2, 2, '#ffd36b'); put(d, x + tx, y - 1, '#ffd36b'); } }   // a rock weeps lava
+  const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + fy + my, m, { k: INK, w: WHITE, r: L0, t: '#ff8f5a' });
   for (const x of [16, 34]) { const b = o.blush ? 3 : 2; rect(d, x + tx + (x < 20 ? 1 : 3 - b), 36 + fy, b, o.blush || 1, o.blush ? '#ff8f5a' : skin ? '#ff8fa8' : lava); }
 
   }
@@ -604,7 +605,7 @@ function figure(d, P, o) {
   o.behindHat?.(d);
 
   if (P.beard || o.neck === 'beard' && !o.ball && !o.melt) { const all = d; if (P.beard < 1) d = layer(); const y = by, m0 = P.beard ? 0 : 3, q = P.beard ? 0 : r(P.tx / 2);          // worn as a piece it stays under the eyes
-    part(d, t => { poly(t, [[14 + q, 34 + m0 + y], [22 + q, 33 + m0 + y], [26 + q, 35 + (m0 && 2) + y], [30 + q, 33 + m0 + y], [38 + q, 34 + m0 + y], [36, 41 + y], [30, Math.min(47 + y, 45)], [26, Math.min(50 + y, 47)], [22, Math.min(46 + y, 45)], [16, 41 + y]], '#c9c6d2'); for (const x of [19, 24, 28, 33]) line(t, [[x, 38 + y], [x + (x < 26 ? 2 : -2), Math.min(45 + y, 45)]], '#9c99a8'); }); const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + y + my, m, { k: INK, w: WHITE, r: L0 }); if (d !== all) { const low = Math.round(31 + 17 * P.beard + oy) * W; for (let i = 0; i < low; i++) if (d[i]) all[i] = d[i]; d = all; } }
+    part(d, t => { poly(t, [[14 + q, 34 + m0 + y], [22 + q, 33 + m0 + y], [26 + q, 35 + (m0 && 2) + y], [30 + q, 33 + m0 + y], [38 + q, 34 + m0 + y], [36, 41 + y], [30, Math.min(47 + y, 45)], [26, Math.min(50 + y, 47)], [22, Math.min(46 + y, 45)], [16, 41 + y]], '#c9c6d2'); for (const x of [19, 24, 28, 33]) line(t, [[x, 38 + y], [x + (x < 26 ? 2 : -2), Math.min(45 + y, 45)]], '#9c99a8'); }); const [mx, my, m] = MOUTH[o.mouth]; art(d, 25 + tx + mx, 35 + y + my, m, { k: INK, w: WHITE, r: L0, t: '#ff8f5a' }); if (d !== all) { const low = Math.round(31 + 17 * P.beard + oy) * W; for (let i = 0; i < low; i++) if (d[i]) all[i] = d[i]; d = all; } }
   if (P.band) { part(d, t => { rect(t, 13, 24 + T, 27, 3, RED[2]); rect(t, 13, 24 + T, 27, 1, RED[3]); }); part(d, t => { line(t, [[41, 25 + T], [45, 27 + T + wave(o.f || 0, 4)], [48, 26 + T]], RED[2]); line(t, [[41, 26 + T], [44, 30 + T], [46, 31 + T + wave(o.f || 0, 4)]], RED[1]); }); }
 
   if (P.geo) geodeEgg(d, ...P.geo);
@@ -1332,30 +1333,30 @@ const ANIMS = Object.keys(A), total = (id, cycles = 1, inHand) => (A[id].item ? 
 const JOIN = { call: ['crew', 'conduct'], crew: ['crew', 'thanks'], carry: ['give'], run: ['walk', 'carry'], walk: ['run'], take: ['eat', 'toss', 'unwrap'], fly: ['moonride'] };   // the second goes on with what is around the first
 /* what is under the hat turns, and the hat tips after it. k: how much, x and y where (player/gaze.js) */
 const GAZE = (P, { k, x, y }) => { P.tx = lerp(P.tx, 3 * x, k); P.lx = 1.8 * x * k; P.ly = 1.3 * y * k; P.tilt += (x < 0 ? 1.2 : 1.6) * x * k; P.hx += (x < 0 ? .3 : 1) * x * k; P.hy += (y < 0 ? 1.4 * y : -.6 * y) * k - .5 * Math.abs(x) * k; P.tipx += (y < 0 ? -1.6 * x : 1.2 * x) * k; };
-/* What he feels, where the pose alone doesn't say it: from which frame on, his eyes, his mouth, and the other eye if it does something else.
+/* What he feels, where the pose alone doesn't say it: from which frame on, his eyes and his mouth.
    '' leaves what the pose has. `cry` is worried eyes with drops of lava. */
 const FELT = {
   hatslip: [[0, '', 'flat'], [30, 'half', 'frown'], [43, 'half', 'hm']], relight: [[3, 'worry', 'frown'], [34, 'star', 'grin']], chip: [[8, 'worry', 'gasp'], [24, 'worry', 'frown'], [38, 'soft', 'smile']],
-  load: [[0, 'worry', 'teeth'], [36, 'soft', 'smirk']], charge: [[0, 'shut', 'hm'], [22, 'squeeze', 'teeth'], [40, 'soft', 'o']], think: [[0, '', 'hm']], ponder: [[0, 'sly', 'side'], [24, 'worry', 'hm']],
-  work: [[0, 'sly', 'smirk']], scribe: [[0, 'half', 'side'], [30, 'soft', 'smirk']], turbo: [[0, 'cross', 'teeth']], juggle: [[0, 'worry', 'tongue']], read: [[0, 'half', 'flat'], [22, 'open', 'o'], [32, 'half', 'hm']], search: [[0, 'sly', 'hm']],
-  cast: [[0, 'sly', 'smirk'], [10, 'cross', 'teeth'], [15, 'cross', 'roar'], [30, 'soft', 'smirk']], ask: [[0, 'worry', 'o']], 'tap-foot': [[0, 'half', 'frown']], fireworks: [[6, 'star', 'laugh'], [40, '', 'grin']], coin: [[32, 'star', 'grin']],
-  hattoss: [[10, 'wide', 'gasp'], [34, 'happy', 'laugh'], [44, 'happy', 'smile']], cold: [[0, 'cry', 'frown']], grumpy: [[0, 'cross', 'frown'], [14, 'cross', 'teeth'], [24, 'cross', 'frown'], [38, 'cross', 'teeth']],
-  bow: [[10, 'soft', 'smirk', 'happy'], [30, 'soft', 'smile']], giggle: g => ['squeeze', g % 6 < 3 ? 'laugh' : 'grin'], pop: [[2, 'worry', 'hm'], [8, 'squeeze', 'teeth'], [18, 'pin', 'roar'], [36, 'half', 'tongue'], [46, 'happy', 'grin']],
-  drag: g => ['pin', g % 24 < 12 ? 'gasp' : 'teeth'], fall: [[0, 'pin', 'gasp']], land: [[0, 'squeeze', 'teeth'], [6, 'half', 'frown'], [15, 'half', 'hm']], run: [[0, 'cross', 'teeth']], fly: [[0, 'soft', 'smirk']], peek: [[0, 'sly', 'dot']],
+  load: [[0, 'squeeze', 'grit'], [36, 'soft', 'smirk']], charge: [[0, 'shut', 'hm'], [22, 'squeeze', 'grit'], [40, 'soft', 'o']], think: [[0, '', 'hm']], ponder: [[0, 'sly', 'side'], [24, 'worry', 'hm']],
+  work: [[0, 'sly', 'smirk']], scribe: [[0, 'half', 'side'], [30, 'soft', 'smirk']], turbo: [[0, 'cross', 'grin']], juggle: [[0, 'worry', 'tongue']], read: [[0, 'half', 'flat'], [22, 'open', 'o'], [32, 'half', 'hm']], search: [[0, 'sly', 'hm']],
+  cast: [[0, 'sly', 'smirk'], [10, 'cross', 'grit'], [15, 'cross', 'roar'], [30, 'soft', 'smirk']], ask: [[0, 'worry', 'o']], 'tap-foot': [[0, 'half', 'frown']], fireworks: [[6, 'star', 'laugh'], [40, '', 'grin']], coin: [[32, 'star', 'grin']],
+  hattoss: [[10, 'wide', 'gasp'], [34, 'happy', 'laugh'], [44, 'happy', 'smile']], cold: [[0, 'cry', 'frown']], grumpy: [[0, 'cross', 'frown'], [14, 'cross', 'roar'], [24, 'cross', 'frown'], [38, 'cross', 'roar']],
+  giggle: g => ['happy', g % 6 < 3 ? 'laugh' : 'grin'], pop: [[2, 'worry', 'hm'], [8, 'squeeze', 'grit'], [18, 'pin', 'roar'], [36, 'half', 'tongue'], [46, 'happy', 'grin']],
+  drag: g => ['pin', g % 24 < 12 ? 'gasp' : 'grit'], fall: [[0, 'pin', 'gasp']], land: [[0, 'squeeze', 'grit'], [6, 'half', 'frown'], [15, 'half', 'hm']], run: [[0, 'cross', 'gasp']], fly: [[0, 'soft', 'smirk']], peek: [[0, 'sly', 'dot']],
   tale: [[0, 'sly', ''], [58, 'half', ''], [80, 'pin', '']], call: [[0, 'cross', '']], crew: [[0, 'cross', ''], [24, 'sly', '']], 'fish-robbed': [[9, 'pin', 'gasp'], [28, 'cross', 'roar'], [62, 'cry', 'frown']], toss: [[14, 'star', '']],
   unwrap: [[0, 'sly', 'smirk'], [24, 'star', 'gasp'], [36, 'star', 'laugh'], [50, 'happy', 'smile']], rumble: [[8, 'worry', 'wavy']], crave: g => g % 24 > 8 && g % 24 < 19 ? ['star', 'tongue'] : ['worry', 'flat'],
-  lowfire: [[4, 'half', 'frown'], [26, 'squeeze', 'teeth'], [46, 'cry', 'frown'], [64, 'half', 'flat']], plate: [[0, '', 'o'], [14, 'wide', 'gasp'], [32, 'cry', 'frown']], tempted: [[0, 'star', 'tongue'], [16, 'worry', 'hm'], [52, 'squeeze', 'teeth'], [72, 'sly', 'smirk']],
-  slam: [[0, 'sly', 'smirk'], [8, 'cross', 'teeth'], [20, 'cross', 'roar'], [31, 'soft', 'smirk']], sneeze: [[3, 'worry', 'hm'], [10, 'squeeze', 'gasp'], [20, 'squeeze', 'roar'], [26, 'wide', 'o'], [36, 'half', 'flat']], crystals: [[16, 'soft', 'smirk']],
-  cairn: [[0, 'half', 'tongue'], [44, 'sly', 'smirk'], [62, 'pin', 'gasp'], [76, 'cry', 'frown']], solo: g => ['squeeze', g % 16 < 8 ? 'tongue' : 'teeth'], overload: [[10, 'worry', 'flat'], [20, 'worry', 'teeth'], [34, 'squeeze', 'teeth'], [47, '', '']],
-  knock: [[0, 'cross', 'o'], [26, 'half', 'frown'], [40, 'worry', 'flat']], twirl: [[0, 'sly', 'smirk']], scarves: [[10, 'worry', 'hm'], [36, 'cross', 'teeth'], [62, 'wide', 'o'], [80, 'happy', 'grin']], pushups: g => g > 32 ? ['cross', 'teeth'] : g % 16 < 8 ? ['squeeze', 'teeth'] : ['worry', 'o'],
-  gauge: [[0, 'sly', 'flat'], [22, 'worry', 'teeth'], [40, 'soft', 'o']], guess: [[0, 'sly', 'hm'], [30, 'happy', 'grin'], [58, 'worry', 'frown'], [80, 'happy', 'smile']], uphill: [[25, 'squeeze', 'teeth'], [55, 'cross', 'teeth'], [80, '', ''], [100, 'cry', 'frown'], [126, 'soft', 'smirk']],
-  scared: [[0, 'pin', 'teeth']], flee: g => ['pin', g % 12 < 6 ? 'gasp' : 'teeth'], slip: [[8, 'pin', 'gasp'], [24, '', ''], [58, 'half', 'frown']], getup: [[28, 'squeeze', 'teeth'], [42, 'half', 'flat']], leap: [[0, 'cross', 'teeth']], 'cheer-all': g => ['squeeze', g % 12 < 6 ? 'laugh' : 'grin'],
+  lowfire: [[4, 'half', 'frown'], [26, 'squeeze', 'grit'], [46, 'cry', 'frown'], [64, 'half', 'flat']], plate: [[0, '', 'o'], [14, 'wide', 'gasp'], [32, 'cry', 'frown']], tempted: [[0, 'star', 'tongue'], [16, 'worry', 'hm'], [52, 'squeeze', 'grit'], [72, 'sly', 'smirk']],
+  slam: [[0, 'sly', 'smirk'], [8, 'cross', 'grit'], [20, 'cross', 'roar'], [31, 'soft', 'smirk']], sneeze: [[3, 'worry', 'hm'], [10, 'squeeze', 'gasp'], [20, 'squeeze', 'roar'], [26, 'wide', 'o'], [36, 'half', 'flat']], crystals: [[16, 'soft', 'smirk']],
+  cairn: [[0, 'half', 'tongue'], [44, 'sly', 'smirk'], [62, 'pin', 'gasp'], [76, 'cry', 'frown']], solo: g => ['squeeze', g % 16 < 8 ? 'tongue' : 'grit'], overload: [[10, 'worry', 'flat'], [20, 'worry', 'grit'], [34, 'squeeze', 'grit'], [47, '', '']],
+  knock: [[0, 'cross', 'o'], [26, 'half', 'frown'], [40, 'worry', 'flat']], twirl: [[0, 'sly', 'smirk']], scarves: [[10, 'worry', 'hm'], [36, 'cross', 'grit'], [62, 'wide', 'o'], [80, 'happy', 'grin']], pushups: g => g > 32 ? ['cross', 'grit'] : g % 16 < 8 ? ['squeeze', 'grit'] : ['worry', 'o'],
+  gauge: [[0, 'sly', 'flat'], [22, 'worry', 'grit'], [40, 'soft', 'o']], guess: [[0, 'sly', 'hm'], [30, 'happy', 'grin'], [58, 'worry', 'frown'], [80, 'happy', 'smile']], uphill: [[25, 'squeeze', 'grit'], [55, 'cross', 'grit'], [80, '', ''], [100, 'cry', 'frown'], [126, 'soft', 'smirk']],
+  scared: [[0, 'pin', 'grit']], flee: g => ['pin', g % 12 < 6 ? 'gasp' : 'grit'], slip: [[8, 'pin', 'gasp'], [24, '', ''], [58, 'half', 'frown']], getup: [[28, 'squeeze', 'grit'], [42, 'half', 'flat']], leap: [[0, 'cross', 'grit']], 'cheer-all': g => ['squeeze', g % 12 < 6 ? 'laugh' : 'grin'],
   flake: [[12, 'star', '']], snowball: [[60, 'half', 'frown'], [70, 'sly', 'smirk']], slide: g => g % 24 < 12 ? ['pin', 'gasp'] : ['happy', 'grin'],
 };
 const LIDS = ['worry', 'sly', 'soft', 'half', 'cry', 'cross'];
 const feel = (P, id, g) => {
-  const t = FELT[id], [eye, mouth, other] = !t ? [] : typeof t === 'function' ? t(g) : (t.findLast(t => g >= t[0]) || []).slice(1);
-  if (eye) { P.eye = LIDS.includes(eye) && (g % 48 === 30 || g % 48 === 31) ? 'shut' : eye === 'cry' ? 'worry' : eye; P.eye2 = other; P.cry = eye === 'cry'; } if (mouth) P.mouth = mouth;
+  const t = FELT[id], [eye, mouth] = !t ? [] : typeof t === 'function' ? t(g) : (t.findLast(t => g >= t[0]) || []).slice(1);
+  if (eye) { P.eye = LIDS.includes(eye) && (g % 48 === 30 || g % 48 === 31) ? 'shut' : eye === 'cry' ? 'worry' : eye; P.cry = eye === 'cry'; } if (mouth) P.mouth = mouth;
 };
 /* ---- one frame ----
    Returns the pose (numbers and words) at frame f of an animation. */
@@ -1393,7 +1394,7 @@ function render(P, o = {}) {
   if (phase === 'loop' && a.bg) props(l => a.bg(l, g, P, o)); a.always?.(d, f, P, a.item ? k : fire(id, f, o));
   const tuck = phase === 'loop' && a.held && !o.joined && o.outfit !== 'hood' && g < 5;     // still under his hat
   const thing = () => { if (tuck) return a.fx(d, g, P, o, f); ITEMS[phase === 'out' && a.back || a.item](d, it.x, it.y, f); };
-  figure(d, P, { ...o, sit: P.sit, hold: P.hold, eye: P.eye, eye2: P.eye2, mouth: P.mouth, blush: P.blush, ball: P.ball, melt: P.melt, under: phase === 'loop' && a.under ? l => { const x = ox, y = oy; a.under(l, g, P); ox = x; oy = y; } : null, front: P.front, f, behindHat: tuck || it?.under && it.k > .28 ? () => { const x = ox, y = oy; ox = OX; oy = OY; thing(); ox = x; oy = y; } : null });
+  figure(d, P, { ...o, sit: P.sit, hold: P.hold, eye: P.eye, mouth: P.mouth, blush: P.blush, ball: P.ball, melt: P.melt, under: phase === 'loop' && a.under ? l => { const x = ox, y = oy; a.under(l, g, P); ox = x; oy = y; } : null, front: P.front, f, behindHat: tuck || it?.under && it.k > .28 ? () => { const x = ox, y = oy; ox = OX; oy = OY; thing(); ox = x; oy = y; } : null });
   // a hood is open at the front, so things come out in front of it
   if (it && (!it.under || o.outfit === 'hood' && it.k > .42)) thing(); if (phase === 'loop' && a.fx && !tuck) props(l => a.fx(l, g, P, o, f));
   if (a.fist && !it?.under) { const c = ROCK.map((c, i) => mix(mix(c, HOT[i], P.heat), CLAY[i], P.clay)); knuckles(d, P.ax, P.ay, c, c[0]); }

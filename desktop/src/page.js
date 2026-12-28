@@ -18,7 +18,7 @@ import { createHung } from './hung.js';
 import { createLife } from './life.js';
 import { Moments, going } from './moments.js';
 import { createNews } from './news.js';
-import { frame as framed, pick } from './pick.js';
+import { frame as framed, hidden, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
 import { Photographer } from './photographer.js';
 import { print, sheet } from './print.js';
@@ -419,7 +419,7 @@ async function begin() {
   window.pixelMascots = {
     say,
     store,
-    moments: Object.assign(moments, { framed, going, pick, pictures, print, sheet }),
+    moments: Object.assign(moments, { framed, going, hidden, pick, pictures, print, sheet }),
     desk,
     focus,
     news,

@@ -20,6 +20,7 @@
     "buyFor": "{name}を{n}枚で買う",
     "buy": "買う",
     "short": "あと{n}枚足りません",
+    "shortOne": "あと1枚足りません",
     "free_newyear": "お正月は無料",
     "free_valentine": "バレンタインは無料",
     "free_spring": "春は無料",
