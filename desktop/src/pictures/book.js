@@ -22,12 +22,12 @@ export const PAGE = { x: PX, y: PY, w: PW, h: PH };
 export const LEFT = PX + 18,
   RIGHT = MID + 20;
 
-/* a mascot, or only the top of it, cut to size. wear: what it has on */
-export function pose(pack, id, f, wear = pack.wear[0].id, part, colour = pack.colours[0]?.id) {
+/* a mascot in its own picture, and the box around it. wear: what it has on */
+function drawn(pack, id, f, wear = pack.wear[0].id, colour = pack.colours[0]?.id) {
   if (!pack.anims[id]) id = [pack.states.idle].flat(2).find(x => pack.anims[x]);
-  const [c] = make(pack.W, pack.H);
+  const [c, g] = make(pack.W, pack.H);
   paint(c, pack.W, pack.H, pack.draw(id, f, { dir: -1, ...pack.dress?.(wear, colour) }));
-  const { data } = c.getContext('2d').getImageData(0, 0, pack.W, pack.H);
+  const { data } = g.getImageData(0, 0, pack.W, pack.H);
   let [a, b, r, d] = [pack.W, pack.H, 0, 0];
   for (let y = 0, i = 3; y < pack.H; y++)
     for (let x = 0; x < pack.W; x++, i += 4)
@@ -37,6 +37,12 @@ export function pose(pack, id, f, wear = pack.wear[0].id, part, colour = pack.co
         b = Math.min(b, y);
         d = y + 1;
       }
+  return [c, data, [a, b, r, d]];
+}
+/* cut to size, or only the top of it */
+export function pose(pack, id, f, wear, part, colour) {
+  const [c, , box] = drawn(pack, id, f, wear, colour);
+  let [a, b, r, d] = box;
   if (part) {
     a += Math.round(part[0] * (r - a));
     r = a + Math.min(part[1], r - a);
@@ -758,14 +764,21 @@ function buttons(p, keys, c, y, w) {
 }
 /* somebody from head to foot */
 export const doll = (pack, wear, colour) => pose(pack, 'idle', 0, wear, undefined, colour);
-/* and only the head, on white paper */
+/* Only the face, on white paper. It is where the mouth is, whatever they have on their head, so a tall hat is cut and never
+   the face */
 export function face(pack, wear, colour, w, h) {
-  const c = head(pack, w - 4, h - 2, wear, colour),
+  const [all, , [left, top]] = drawn(pack, 'idle', 0, wear, colour),
+    [ahead, up] = pack.mouth || [pack.body.w * 0.4, pack.body.h * 0.5],
     [o, x] = make(w, h);
   box(x, '#fffdf7', 0, 0, w, h);
-  x.drawImage(c, Math.round((w - c.width) / 2), h - c.height);
+  x.drawImage(
+    all,
+    -Math.max(left - 3, Math.round(pack.feet.x - ahead - w * 0.42)),
+    -Math.min(pack.feet.y + 1 - h, Math.max(top - 2, Math.round(pack.feet.y - up - h * 0.62))),
+  );
   return o;
 }
+export const FACE = 32; // how high such a picture is
 /* from one of them to the next, when all n are in one row */
 export const besides = n => Math.min(45, Math.floor(224 / n));
 const SHELVES = 186; // how high all of them are together
@@ -853,7 +866,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   const { w: cw } = laid.print,
     w = below ? Math.max(270, cw) : 222,
     ROW = below ? 6 : 5, // small pictures
-    tall = ([, l, , , faces]) => (faces ? 41 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
+    tall = ([, l, , , faces]) => (faces ? FACE + 18 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
     asks = 95 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
     win = windowFor({ laid, cut, w, tall: asks, below, foot: strip ? 68 : 0 }),
@@ -880,7 +893,8 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
     const [what, l, on, does, faces] = row,
       // all of them stay in one row, however many they are
       step = faces ? besides(l.length) : 45,
-      wide = step - 3;
+      wide = step - 3,
+      high = faces ? FACE : 23;
     p.small(what, c, q + 6, { colour: SOFT, size: 8.4 });
     if (l[0][2]) {
       p.small(l.find(([v]) => v === on)?.[1] || '', c + w - 3, q + 6, { colour: INK, size: 8.4, align: 'right' });
@@ -888,13 +902,13 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
         const f = c - 1 + (faces ? k : k % ROW) * step,
           g = q + 11 + (faces ? 0 : Math.floor(k / ROW) * 28),
           is = v === on;
-        soft(x, DARK, f, g, wide, 25, 1);
-        p.lies.push({ picture, x: f + 1, y: g + 1, w: wide - 2, h: 23 });
+        soft(x, DARK, f, g, wide, high + 2, 1);
+        p.lies.push({ picture, x: f + 1, y: g + 1, w: wide - 2, h: high });
         if (is)
           [GOLD[2], GOLD[1], DARK].forEach((colour, n) =>
-            line(p.top, colour, f - n + 1, g - n + 1, wide - 2 + 2 * n, 23 + 2 * n),
+            line(p.top, colour, f - n + 1, g - n + 1, wide - 2 + 2 * n, high + 2 * n),
           );
-        spot(p, does(v), f, g, wide, 25, word, { on: is, lit: [1, 1, 1, 1] });
+        spot(p, does(v), f, g, wide, high + 2, word, { on: is, lit: [1, 1, 1, 1] });
       });
       q += tall(row);
       continue;
