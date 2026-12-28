@@ -31,3 +31,5 @@ const SCENES = {
   wall: async s => { s.say('Good wall.', 3000); await s.play('idle', { cycles: 2 }); await s.play('hearts'); },
   space: async s => { s.say('He was up there too.', 4000); await s.play('ride'); },
 };
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+const MISHAP = s => s.play('airlift');

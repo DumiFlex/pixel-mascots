@@ -81,3 +81,17 @@ const SCENES = {
   wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; s.burst(s.pet.x, s.pet.y - 26 * s.u, DROPS, 18, 60, 2 * s.u); await s.play('dizzy'); s.say('My screen is fine. Nobody asked, but it is fine.', 3500); await s.play('drizzle'); },
   space: async s => { s.say('Up there I am just fog.', 4000); await s.play('signal'); await s.play('fluff'); },
 };
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+const MISHAP = async s => {
+  const p = s.pet, u = s.u;
+  await s.play('takeoff');
+  const { side, hold } = await s.glass('blown', { big: 'plastered', speed: 170, pace: t => t * t * (1.6 - .6 * t) });
+  s.sound('splat');
+  let v = 0, wet = 0;                                                                // how fast he slides, and drops still to come
+  const on = await s.cling('plastered', hold, (f, n) => {
+    if (f > 24 && f < 116) for (wet += n * .8; wet > 1; wet--) s.bit((side > 0 ? p.view.x1 : p.view.x0) - side * (5 + rnd(15)) * u, p.y - 2 * u, { color: DROPS[rnd(3) | 0], size: 2 * u, to: [[0, 400 * u]], ms: 1500 });
+    v = f < 40 ? 0 : Math.min(f < 118 ? .9 : 3, v + .05 * n); return v * n;
+  });
+  if (!on) await s.descend();
+  await s.beside('puddled', side, hold);
+};

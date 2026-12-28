@@ -285,6 +285,7 @@
       fall: { 1: 'alarm' },
       land: { 1: 'thump', 26: 'hm' },
       jump: { 7: 'hop', 23: 'thump' },
+      airlift: { 6: 'munch', 28: 'flap', 40: 'flap', 52: 'flap', 64: 'flap', 76: 'flap', 92: 'thump', 106: 'purr', 126: 'tweet' },
       leap: { 9: 'hop' },
       ball: { 16: 'knock', 28: 'hop', 40: 'knock', 52: 'hop', 64: 'knock', 76: 'hop', 81: 'thump' },
       coin: { 22: 'tweet', 44: 'coin' },

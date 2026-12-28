@@ -1,401 +1,78 @@
 /* What the player needs to know about Nimbo the cloud. The drawing is in art.js, the longer secrets are in secrets.js. The format is described in ../README.md. */
-const own = PIXEL_MASCOTS.nimbo,
-  { kit, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = own;
-const { lerp } = kit,
-  SNOWY = ['beanie', 'santa', 'scarf'],
-  LOOKS = own.SLOTS;
+const own = PIXEL_MASCOTS.nimbo, { kit, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = own;
+const { lerp } = kit, SNOWY = ['beanie', 'santa', 'scarf'], LOOKS = own.SLOTS;
 /* windows nobody opened, for one of the secrets */
-const SOLO = Object.fromEntries(
-  [
-    ['#3f7fe0', '#ffd84d'],
-    ['#d62f5f', '#5de08a'],
-    ['#2ea06a', '#ff9dbd'],
-    ['#8a5fc0', '#5bb8ff'],
-  ].map(([c, k], i) => [
-    'popup' + i,
-    () => {
-      const l = kit.layer(),
-        x = PIC_W / 2 - LEFT - 23,
-        y = PIC_H / 2 - TOP - 15;
-      kit.whole(x + 23, y + 15, () => {
-        kit.rect(l, x - 1, y - 1, 48, 32, kit.INK);
-        kit.rect(l, x, y, 46, 30, '#eef1f8');
-        kit.rect(l, x, y, 46, 7, c);
-        kit.rect(l, x + 38, y + 1, 6, 5, '#ff5d73');
-        for (const [a, b] of [
-          [0, 0],
-          [1, 1],
-          [2, 2],
-          [2, 0],
-          [0, 2],
-        ])
-          kit.rect(l, x + 40 + a - 0, y + 2 + b, 1, 1, kit.WHITE);
-        kit.part(
-          l,
-          q =>
-            i % 2
-              ? kit.ell(q, x + 11, y + 18, 6, 6)
-              : kit.poly(q, [
-                  [x + 4, y + 25],
-                  [x + 11, y + 11],
-                  [x + 18, y + 25],
-                ]),
-          [k, k, kit.WHITE],
-          { tidy: false },
-        );
-        for (const [j, w] of [
-          [12, 20],
-          [16, 16],
-        ])
-          kit.rect(l, x + 22, y + j, w, 2, '#a9b2c8');
-        kit.rect(l, x + 24, y + 21, 14, 6, c);
-      });
-      return l;
-    },
-  ]),
-);
+const SOLO = Object.fromEntries([['#3f7fe0', '#ffd84d'], ['#d62f5f', '#5de08a'], ['#2ea06a', '#ff9dbd'], ['#8a5fc0', '#5bb8ff']].map(([c, k], i) => ['popup' + i, () => { const l = kit.layer(), x = PIC_W / 2 - LEFT - 23, y = PIC_H / 2 - TOP - 15; kit.whole(x + 23, y + 15, () => { kit.rect(l, x - 1, y - 1, 48, 32, kit.INK); kit.rect(l, x, y, 46, 30, '#eef1f8'); kit.rect(l, x, y, 46, 7, c); kit.rect(l, x + 38, y + 1, 6, 5, '#ff5d73'); for (const [a, b] of [[0, 0], [1, 1], [2, 2], [2, 0], [0, 2]]) kit.rect(l, x + 40 + a - 0, y + 2 + b, 1, 1, kit.WHITE); kit.part(l, q => (i % 2 ? kit.ell(q, x + 11, y + 18, 6, 6) : kit.poly(q, [[x + 4, y + 25], [x + 11, y + 11], [x + 18, y + 25]])), [k, k, kit.WHITE], { tidy: false }); for (const [j, w] of [[12, 20], [16, 16]]) kit.rect(l, x + 22, y + j, w, 2, '#a9b2c8'); kit.rect(l, x + 24, y + 21, 14, 6, c); }); return l; }]));
 /* who turns the wheel behind his screen */
-SOLO.hammy = (f = 0) => {
-  const l = kit.layer(),
-    u = PIC_W / 2 - LEFT,
-    v = PIC_H / 2 - TOP,
-    h = f % 6 < 3 ? 1 : 0,
-    fur = ['#a4552a', '#d9803f', '#f4a968'];
-  kit.whole(u, v, () => {
-    for (const x of [-4, 3]) kit.rect(l, u + x + (h ? 1 : -1), v + 4, 3, 2, '#ff9dbd');
-    kit.part(
-      l,
-      q => {
-        kit.ell(q, u + 1, v, 7, 5);
-        kit.ell(q, u - 5, v - 2, 4.6, 4.4);
-        kit.rect(q, u - 5, v - 8, 3, 3);
-      },
-      fur,
-      { tidy: false },
-    );
-    kit.ell(l, u - 6, v + 1, 2.4, 1.8, '#fff0dc');
-    kit.rect(l, u - 7, v - 3, 2, 2, kit.INK);
-    kit.rect(l, u - 10, v - 1, 1, 1, '#ff9dbd');
-    kit.rect(l, u + 9, v - 1, 1, 2, '#ff9dbd');
-  });
-  return l;
-};
+SOLO.hammy = (f = 0) => { const l = kit.layer(), u = PIC_W / 2 - LEFT, v = PIC_H / 2 - TOP, h = f % 6 < 3 ? 1 : 0, fur = ['#a4552a', '#d9803f', '#f4a968']; kit.whole(u, v, () => { for (const x of [-4, 3]) kit.rect(l, u + x + (h ? 1 : -1), v + 4, 3, 2, '#ff9dbd'); kit.part(l, q => { kit.ell(q, u + 1, v, 7, 5); kit.ell(q, u - 5, v - 2, 4.6, 4.4); kit.rect(q, u - 5, v - 8, 3, 3); }, fur, { tidy: false }); kit.ell(l, u - 6, v + 1, 2.4, 1.8, '#fff0dc'); kit.rect(l, u - 7, v - 3, 2, 2, kit.INK); kit.rect(l, u - 10, v - 1, 1, 1, '#ff9dbd'); kit.rect(l, u + 9, v - 1, 1, 2, '#ff9dbd'); }); return l; };
 const hats = LOOKS.head.filter(c => !['luckypig', 'arrow', 'frog', 'chicks', 'flamingo', 'owl', 'ghost', 'antlers'].includes(c));
 Object.assign(own, {
-  about: 'Our take on ChatGPT: a small cloud with a screen for a face',
-  basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' },
-  feet: { x: 37 + LEFT, y: GROUND + 1 + TOP },
-  body: { seat: 6, w: 40, h: 38, over: 8, reach: 24 },
-  turn: 'flip',
-  faces: -1,
-  anims: kit.infoOf(),
-  draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)),
-  intro: kit.introOf,
-  outro: kit.outroOf,
-  hold: id => ANIM[id]?.up,
-  undo: true,
-  stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE,
-  fps: id => ANIM[id]?.fps || RATE,
+  about: 'Our take on ChatGPT: a small cloud with a screen for a face', basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' }, feet: { x: 37 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 6, w: 40, h: 38, over: 8, reach: 24 }, turn: 'flip', faces: -1,
+  anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, hold: id => ANIM[id]?.up, undo: true, stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 7, patience: 16 }, // how it looks at the pointer, see player/gaze.js
-  peeks: 0.03, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
+  peeks: .03, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
-    idle: ['idle', 'idle', 'sway', 'roof', 'stare', 'hover'],
-    quiet: ['quiet', 'roof'],
-    bedtime: ['off'],
-    peek: ['peek'],
-    over: ['over'],
-    moment: ['jump', 'drink', 'drizzle', 'spark', 'emoji', 'signal', 'lowbatt', 'fluff', 'bow', 'yawn', 'sneeze', 'ball'],
-    thinking: ['think', 'ponder', 'storm', 'pace'],
-    writing: ['work', 'rush', 'scribe'],
-    tool: ['search', 'cables', 'read'],
-    subagents: ['cables', 'signal', 'work'],
-    calling: ['thunder'],
-    thanks: ['bow'],
-    compacting: ['zip', 'load'],
-    waiting: ['wave', 'ping', 'thunder', 'ask', 'knock'],
-    done: ['party', 'dance', 'proud', 'tick'],
-    failed: ['tantrum', 'dizzy', 'faint', 'error', 'sulk'],
-    asleep: ['sleep', 'snore'],
-    waking: ['wake', 'stretch'],
-    tap: ['hearts', 'nuzzle', 'touch'],
-    tickle: ['ruffle', 'zap', 'rainon'],
-    hungry: ['hungry', 'tummy', 'beg', 'fade'],
-    full: ['full'],
-    kick: ['zap'],
-    growing: ['grow'],
-    hello: ['wave'],
-    coin: ['coin'],
-    meet: ['wave', 'emoji', 'nuzzle', 'dance'],
-    give: ['give'],
-    take: ['take'],
-    drag: ['drag'],
-    shaken: ['shaken'],
-    woozy: ['woozy'],
-    air: ['fall'],
-    land: ['land'],
-    music: ['keys'],
-    listen: ['tunes'],
-    nod: ['nod'],
-    mind: ['mind'],
-    types: ['types'],
-    well: ['well'],
-    ready: ['keys-wait'],
-    scared: ['scared'],
-    slip: ['slip'],
-    faint: ['down'],
-    revive: ['getup'],
-    shout: ['thunder'],
-    party: ['dance'],
-    leap: ['diving'],
-    hero: ['heropose'],
-    takeoff: ['takeoff'],
-    touchdown: ['touchdown'],
-    pour: ['pour'],
-    sing: ['sing'],
-    dine: ['dine'],
-    homage: ['homage'],
+    idle: ['idle', 'idle', 'sway', 'roof', 'stare', 'hover'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'drizzle', 'spark', 'emoji', 'signal', 'lowbatt', 'fluff', 'bow', 'yawn', 'sneeze', 'ball'],
+    thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['cables', 'signal', 'work'], calling: ['thunder'], thanks: ['bow'], compacting: ['zip', 'load'],
+    waiting: ['wave', 'ping', 'thunder', 'ask', 'knock'], done: ['party', 'dance', 'proud', 'tick'], failed: ['tantrum', 'dizzy', 'faint', 'error', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'touch'], tickle: ['ruffle', 'zap', 'rainon'],
+    hungry: ['hungry', 'tummy', 'beg', 'fade'], full: ['full'], kick: ['zap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'emoji', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
+    music: ['keys'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'], dine: ['dine'], homage: ['homage'],
   },
   glide: [26, 38],
-  pace: { id: 'walk', speed: ANIM.walk.speed }, // slower than when it is going somewhere
-  moves: Object.fromEntries(
-    [
-      ['walk', { rate: 1.7 }],
-      ['run', { rate: 1.7 }],
-      ['carry', { rate: 1.7 }],
-      ['sneak'],
-      ['roll', { level: 2 }],
-      ['fly', { rate: 1.7, level: 3 }],
-      ['flee', { hidden: true }],
-      ['skate', { wear: SNOWY, ice: true }],
-    ].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }]),
-  ),
-  cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [52, 32], word: 'ZAP', sparks: true, tell: 'spark' },
-  heavy: 0,
-  pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 }, // what he starts with the others
-  foods: [
-    { id: 'cookie', name: 'Cookie', eat: 'eat' },
-    { id: 'battery', name: 'Battery', eat: 'eat-battery' },
-    { id: 'cable', name: 'Charging cable', eat: 'eat-cable' },
-    { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' },
-    { id: 'donut', name: 'Doughnut', eat: 'eat-donut' },
-    { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' },
-    { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' },
-  ],
+  pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
+  mishap: { odds: .05, level: 3, play: MISHAP },
+  moves: Object.fromEntries([['walk', { rate: 1.7 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.7 }], ['sneak'], ['roll', { level: 2 }], ['fly', { rate: 1.7, level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
+  cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [52, 32], word: 'ZAP', sparks: true, tell: 'spark' }, heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
+  foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'battery', name: 'Battery', eat: 'eat-battery' }, { id: 'cable', name: 'Charging cable', eat: 'eat-cable' }, { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' }, { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' }],
   things: [
-    { id: 'ball', name: 'Ball', use: 'ball', quick: true },
-    { id: 'pad', name: 'Game pad', use: 'game', quick: true },
-    { id: 'plug', name: 'Power bank', use: 'charge', quick: true },
-    { id: 'pinwheel', name: 'Pinwheel', use: 'breeze', quick: true },
-    { id: 'plant', name: 'Thirsty plant', use: 'garden', quick: true },
-    { id: 'camera', name: 'Camera', use: 'photo', quick: true },
-    { id: 'umbrella', name: 'Umbrella', use: 'shelter', quick: true },
-    { id: 'paperplane', name: 'Paper plane', use: 'throw', quick: true },
-    { id: 'chip', name: 'Old chip', use: 'recall', quick: true, says: true },
-    { id: 'usb', name: 'Lost USB stick', use: 'spark', gives: 'friend' },
-    { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
-    { id: 'book', name: 'Book', use: 'story', quick: true },
+    { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'pad', name: 'Game pad', use: 'game', quick: true }, { id: 'plug', name: 'Power bank', use: 'charge', quick: true }, { id: 'pinwheel', name: 'Pinwheel', use: 'breeze', quick: true }, { id: 'plant', name: 'Thirsty plant', use: 'garden', quick: true }, { id: 'camera', name: 'Camera', use: 'photo', quick: true },
+    { id: 'umbrella', name: 'Umbrella', use: 'shelter', quick: true }, { id: 'paperplane', name: 'Paper plane', use: 'throw', quick: true }, { id: 'chip', name: 'Old chip', use: 'recall', quick: true, says: true }, { id: 'usb', name: 'Lost USB stick', use: 'spark', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' }, { id: 'book', name: 'Book', use: 'story', quick: true },
   ],
-  charges: { play: 'charge', cut: 'cutoff', item: 'bank', at: 41, from: 55, to: 104 },
-  chains: { charge: ['cutoff'] }, // somebody may pull the plug: what plays then, what is left on the ground and how far in front of him
-  props: {
-    berry: { ...kit.crop(l => kit.BERRY(l, -7, 55, 0)), from: [-34.5, 0], grip: [8, 12] },
-    hydrants: o => kit.crop(l => kit.HYDRANTS(l, 36, 55, o)),
-  }, // what others take from him, and what he is asked together with somebody
+  charges: { play: 'charge', cut: 'cutoff', item: 'bank', at: 41, from: 55, to: 104 }, chains: { charge: ['cutoff'] },      // somebody may pull the plug: what plays then, what is left on the ground and how far in front of him
+  props: { berry: { ...kit.crop(l => kit.BERRY(l, -7, 55, 0)), from: [-34.5, 0], grip: [8, 12] }, hydrants: o => kit.crop(l => kit.HYDRANTS(l, 36, 55, o)) }, // what others take from him, and what he is asked together with somebody
   thing: id => kit.crop(l => kit.ITEMS[id](l, ...(id === 'cable' || id === 'plug' ? [2, 55] : [30, 50]))), // the power bank those hang on stands where it stands
   wear: [
-    { id: 'plain', name: 'Just cloud' },
-    { id: 'propeller', name: 'Propeller cap', rarity: 'common' },
-    { id: 'tophat', name: 'Top hat', rarity: 'common' },
-    { id: 'party', name: 'Party hat', rarity: 'common' },
-    { id: 'dish', name: 'Satellite dish', rarity: 'uncommon' },
-    { id: 'bulb', name: 'Bright idea', rarity: 'uncommon' },
-    { id: 'wizard', name: 'Wizard hat', rarity: 'rare' },
-    { id: 'crown', name: 'Crown', rarity: 'rare' },
-    { id: 'goblin', name: 'Certainly not a goblin', rarity: 'rare' },
-    { id: 'bowtie', name: 'Bow tie', rarity: 'common' },
-    { id: 'headset', name: 'Headset', rarity: 'uncommon' },
-    { id: 'shades', name: 'Sunglasses', rarity: 'uncommon' },
-    { id: 'notes', name: 'Sticky notes', rarity: 'uncommon' },
-    { id: 'bolts', name: 'Lightning earrings', rarity: 'rare' },
-    { id: 'beanie', name: 'Woolly hat', rarity: 'common', season: 'winter' },
-    { id: 'scarf', name: 'Scarf', rarity: 'common', season: 'winter' },
-    { id: 'santa', name: 'Santa hat', rarity: 'uncommon', season: 'christmas', auto: false },
-    { id: 'antlers', name: 'Decorated antlers', rarity: 'uncommon', season: 'christmas' },
-    { id: 'luckypig', name: 'Lucky pig', rarity: 'uncommon', season: 'newyear' },
-    { id: 'arrow', name: 'Hit by an arrow', rarity: 'uncommon', season: 'valentine' },
-    { id: 'frog', name: 'Weather frog', rarity: 'common', season: 'spring' },
-    { id: 'chicks', name: 'Three chicks', rarity: 'uncommon', season: 'easter' },
-    { id: 'flamingo', name: 'Flamingo on one leg', rarity: 'uncommon', season: 'summer' },
-    { id: 'owl', name: 'Sleepy owl', rarity: 'common', season: 'autumn' },
-    { id: 'ghost', name: 'A very small ghost', rarity: 'uncommon', season: 'halloween' },
-    { id: 'lantern', name: 'Paper lantern', rarity: 'epic', season: 'newyear' },
-    { id: 'floss', name: 'Candy floss', rarity: 'epic', season: 'valentine' },
-    { id: 'rainbow', name: 'End of the rainbow', rarity: 'epic', season: 'spring' },
-    { id: 'bush', name: 'Bush with hidden eggs', rarity: 'epic', season: 'easter' },
-    { id: 'scoop', name: 'Scoop of ice cream', rarity: 'epic', season: 'summer' },
-    { id: 'gale', name: 'Autumn gale', rarity: 'epic', season: 'autumn' },
-    { id: 'brain', name: 'All brain, no jar', rarity: 'epic', season: 'halloween' },
-    { id: 'beard', name: 'Father Christmas', rarity: 'legendary', season: 'christmas' },
-    { id: 'afro', name: 'King of disco', rarity: 'epic' },
-    { id: 'boxed', name: 'Still in the box', rarity: 'epic' },
-    { id: 'thunder', name: 'Hero of lightning', rarity: 'legendary' },
+    { id: 'plain', name: 'Just cloud' }, { id: 'propeller', name: 'Propeller cap', rarity: 'common' }, { id: 'tophat', name: 'Top hat', rarity: 'common' }, { id: 'party', name: 'Party hat', rarity: 'common' }, { id: 'dish', name: 'Satellite dish', rarity: 'uncommon' }, { id: 'bulb', name: 'Bright idea', rarity: 'uncommon' }, { id: 'wizard', name: 'Wizard hat', rarity: 'rare' }, { id: 'crown', name: 'Crown', rarity: 'rare' }, { id: 'goblin', name: 'Certainly not a goblin', rarity: 'rare' },
+    { id: 'bowtie', name: 'Bow tie', rarity: 'common' }, { id: 'headset', name: 'Headset', rarity: 'uncommon' }, { id: 'shades', name: 'Sunglasses', rarity: 'uncommon' }, { id: 'notes', name: 'Sticky notes', rarity: 'uncommon' }, { id: 'bolts', name: 'Lightning earrings', rarity: 'rare' },
+    { id: 'beanie', name: 'Woolly hat', rarity: 'common', season: 'winter' }, { id: 'scarf', name: 'Scarf', rarity: 'common', season: 'winter' }, { id: 'santa', name: 'Santa hat', rarity: 'uncommon', season: 'christmas', auto: false }, { id: 'antlers', name: 'Decorated antlers', rarity: 'uncommon', season: 'christmas' }, { id: 'luckypig', name: 'Lucky pig', rarity: 'uncommon', season: 'newyear' }, { id: 'arrow', name: 'Hit by an arrow', rarity: 'uncommon', season: 'valentine' }, { id: 'frog', name: 'Weather frog', rarity: 'common', season: 'spring' }, { id: 'chicks', name: 'Three chicks', rarity: 'uncommon', season: 'easter' }, { id: 'flamingo', name: 'Flamingo on one leg', rarity: 'uncommon', season: 'summer' }, { id: 'owl', name: 'Sleepy owl', rarity: 'common', season: 'autumn' }, { id: 'ghost', name: 'A very small ghost', rarity: 'uncommon', season: 'halloween' },
+    { id: 'lantern', name: 'Paper lantern', rarity: 'epic', season: 'newyear' }, { id: 'floss', name: 'Candy floss', rarity: 'epic', season: 'valentine' }, { id: 'rainbow', name: 'End of the rainbow', rarity: 'epic', season: 'spring' }, { id: 'bush', name: 'Bush with hidden eggs', rarity: 'epic', season: 'easter' }, { id: 'scoop', name: 'Scoop of ice cream', rarity: 'epic', season: 'summer' }, { id: 'gale', name: 'Autumn gale', rarity: 'epic', season: 'autumn' }, { id: 'brain', name: 'All brain, no jar', rarity: 'epic', season: 'halloween' }, { id: 'beard', name: 'Father Christmas', rarity: 'legendary', season: 'christmas' },
+    { id: 'afro', name: 'King of disco', rarity: 'epic' }, { id: 'boxed', name: 'Still in the box', rarity: 'epic' }, { id: 'thunder', name: 'Hero of lightning', rarity: 'legendary' },
     { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
     { id: 'court', name: 'Minstrel', rarity: 'legendary', reward: 'tip' },
   ],
-  colours: [
-    { id: 'sky', name: 'Sky' },
-    { id: 'fair', name: 'Fair weather', rarity: 'common' },
-    { id: 'storm', name: 'Storm', rarity: 'common' },
-    { id: 'dusk', name: 'Dusk', rarity: 'uncommon' },
-    { id: 'mint', name: 'Mint', rarity: 'uncommon' },
-    { id: 'lilac', name: 'Lilac', rarity: 'rare' },
-    { id: 'terminal', name: 'Terminal', rarity: 'epic' },
-  ].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
+  colours: [{ id: 'sky', name: 'Sky' }, { id: 'fair', name: 'Fair weather', rarity: 'common' }, { id: 'storm', name: 'Storm', rarity: 'common' }, { id: 'dusk', name: 'Dusk', rarity: 'uncommon' }, { id: 'mint', name: 'Mint', rarity: 'uncommon' }, { id: 'lilac', name: 'Lilac', rarity: 'rare' }, { id: 'terminal', name: 'Terminal', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
   costume: 'thunder', // what he wears among the heroes
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
-  mouth: [5, 14],
-  swim: { id: 'walk', deep: 12, say: 'I made this.' },
-  watches: {
-    notice: ['ping'],
-    warn: ['wave', '$!'],
-    ouch: ['scared', 'Need help?'],
-    blame: ['think', 'Really?'],
-    gotcha: ['tick', 'Case closed.'],
-    laugh: ['fluff'],
-  }, // what it does while others are on stage
+  mouth: [5, 14], swim: { id: 'walk', deep: 12, say: 'I made this.' },
+  watches: { notice: ['ping'], warn: ['wave', '$!'], ouch: ['scared', 'Need help?'], blame: ['think', 'Really?'], gotcha: ['tick', 'Case closed.'], laugh: ['fluff'] }, // what it does while others are on stage
   onlooker: { wakes: 0.3, nosy: 0.8, shy: 0.5, own: ['signal', 'fluff'] }, // while others are on stage: he wants to help, from not too near
-  crowd: {
-    twister: 'scared',
-    zeus: 'scared',
-    thumbs: 'scared',
-    bsod: 'laugh',
-    sheep: 'laugh',
-    clocktower: 'scared',
-    hamster: 'laugh',
-    strawberry: 'laugh',
-    goblins: 'scared',
-    chart: 'laugh',
-  }, // how the others take his easter eggs
+  crowd: { twister: 'scared', zeus: 'scared', thumbs: 'scared', bsod: 'laugh', sheep: 'laugh', clocktower: 'scared', hamster: 'laugh', strawberry: 'laugh', goblins: 'scared', chart: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#8fd6ff', '#5b9bec', '#ffffff'], after: 'drizzle' },
-  slots: LOOKS,
-  slotNames: { neck: 'Face and front' },
+  slots: LOOKS, slotNames: { neck: 'Face and front' },
   dress: (outfit, colour) => ({ outfit, colour }),
   secrets: [
-    { id: 'clip', name: 'It only wants to help', hint: 'It looks like you are looking for a secret' },
-    { id: 'bsod', name: 'The oldest colour of trouble', hint: 'Have you tried turning him off and on again?', play: SCENES.bsod },
-    { id: 'dialup', name: 'Get off the phone', hint: 'A song from before the internet was quiet' },
-    { id: 'captcha', name: 'A very personal question', hint: 'He has to prove that he is not one' },
-    { id: 'hal', name: 'The calmest voice on board', hint: 'There is a door he would rather not open' },
-    { id: 'thumbs', name: 'He will be back', hint: 'It gets very hot at the end of the film' },
-    { id: 'kinto', name: 'Somebody small needs a lift', hint: 'Only the pure of heart can ride him' },
-    { id: 'zeus', name: 'The management', hint: 'He gets a promotion, and a beard', play: SCENES.zeus },
-    { id: 'kite', name: 'A man, a kite and a key', hint: 'A bad day to be outside, a good day for science' },
-    { id: 'clocktower', name: 'Four minutes past ten', hint: 'Somebody needs exactly one bolt of lightning' },
-    { id: 'twister', name: 'There goes the farm', hint: 'He turns round too fast' },
-    { id: 'weather', name: 'And tomorrow, more of him', hint: 'It is right after the news' },
-    { id: 'poppins', name: 'The wind is from the east', hint: 'Somebody comes down with a bag and an umbrella' },
-    { id: 'sheep', name: 'One of the flock', hint: 'Are they real, or do they run on batteries?' },
-    { id: 'shapes', name: 'What do you see in him?', hint: 'Lie on the grass and look up' },
-    { id: 'hamster', name: 'What he runs on', hint: 'Look behind the screen', play: SCENES.hamster },
-    { id: 'snake', name: 'The smallest garden', hint: 'Everybody played it on the bus', play: SCENES.snake },
-    { id: 'starry', name: 'That famous night', hint: 'The sky over a small town, in thick paint' },
-    {
-      id: 'corner',
-      name: 'Exactly in the corner',
-      hint: 'Everybody has waited for this in front of a television',
-      play: SCENES.corner,
-    },
-    {
-      id: 'rival',
-      name: 'The one with the corners',
-      hint: 'There is somebody he does not like to talk about',
-      play: SCENES.rival,
-    },
-    { id: 'popups', name: 'You have won nothing', hint: 'Close them all, quickly', play: SCENES.popups, byHand: true },
-    { id: 'wall', name: 'Not a scratch', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall },
-    {
-      id: 'space',
-      name: 'Higher than weather goes',
-      hint: 'Throw him straight up, out of sight',
-      on: 'space',
-      play: SCENES.space,
-    },
-    { id: 'snowfall', name: 'It comes out white', hint: 'He needs something warm to wear', wear: SNOWY },
-    { id: 'angel', name: 'An angel with no shoulders', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
-    { id: 'strawberry', name: 'A hard question about a berry', hint: 'He can count. Letters are something else' },
-    { id: 'goblins', name: 'A word he may not say', hint: 'He was asked never to talk about them' },
-    { id: 'chart', name: 'Bigger is a feeling', hint: 'He has prepared a slide' },
+    { id: 'clip', name: 'It only wants to help', hint: 'It looks like you are looking for a secret' }, { id: 'bsod', name: 'The oldest colour of trouble', hint: 'Have you tried turning him off and on again?', play: SCENES.bsod }, { id: 'dialup', name: 'Get off the phone', hint: 'A song from before the internet was quiet' }, { id: 'captcha', name: 'A very personal question', hint: 'He has to prove that he is not one' },
+    { id: 'hal', name: 'The calmest voice on board', hint: 'There is a door he would rather not open' }, { id: 'thumbs', name: 'He will be back', hint: 'It gets very hot at the end of the film' }, { id: 'kinto', name: 'Somebody small needs a lift', hint: 'Only the pure of heart can ride him' },
+    { id: 'zeus', name: 'The management', hint: 'He gets a promotion, and a beard', play: SCENES.zeus }, { id: 'kite', name: 'A man, a kite and a key', hint: 'A bad day to be outside, a good day for science' }, { id: 'clocktower', name: 'Four minutes past ten', hint: 'Somebody needs exactly one bolt of lightning' }, { id: 'twister', name: 'There goes the farm', hint: 'He turns round too fast' },
+    { id: 'weather', name: 'And tomorrow, more of him', hint: 'It is right after the news' }, { id: 'poppins', name: 'The wind is from the east', hint: 'Somebody comes down with a bag and an umbrella' }, { id: 'sheep', name: 'One of the flock', hint: 'Are they real, or do they run on batteries?' },
+    { id: 'shapes', name: 'What do you see in him?', hint: 'Lie on the grass and look up' }, { id: 'hamster', name: 'What he runs on', hint: 'Look behind the screen', play: SCENES.hamster }, { id: 'snake', name: 'The smallest garden', hint: 'Everybody played it on the bus', play: SCENES.snake }, { id: 'starry', name: 'That famous night', hint: 'The sky over a small town, in thick paint' },
+    { id: 'corner', name: 'Exactly in the corner', hint: 'Everybody has waited for this in front of a television', play: SCENES.corner }, { id: 'rival', name: 'The one with the corners', hint: 'There is somebody he does not like to talk about', play: SCENES.rival }, { id: 'popups', name: 'You have won nothing', hint: 'Close them all, quickly', play: SCENES.popups, byHand: true },
+    { id: 'wall', name: 'Not a scratch', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Higher than weather goes', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space }, { id: 'snowfall', name: 'It comes out white', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'angel', name: 'An angel with no shoulders', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
+    { id: 'strawberry', name: 'A hard question about a berry', hint: 'He can count. Letters are something else' }, { id: 'goblins', name: 'A word he may not say', hint: 'He was asked never to talk about them' }, { id: 'chart', name: 'Bigger is a feeling', hint: 'He has prepared a slide' },
     /* the thank-you for a tip: only with the costume that comes with it, and it is never counted as missing */
     { id: 'ballad', name: 'Requests are not taken', hint: 'The minstrel only knows one song', wear: ['court'], reward: 'tip' },
   ],
   /* whose easter egg he can take over, and what he makes of it */
-  copies: {
-    'bruno:rain': 'steal-rain',
-    'rollo:runner': 'steal-runner',
-    'gus:singin': 'steal-singin',
-    'moby:rainbow': 'steal-rainbow',
-  },
+  copies: { 'bruno:rain': 'steal-rain', 'rollo:runner': 'steal-runner', 'gus:singin': 'steal-singin', 'moby:rainbow': 'steal-rainbow' },
   achievements: [
-    { id: 'drizzle-25', name: 'Chance of rain', how: 'See him drizzle 25 times', when: { count: 'anim:drizzle', of: 25 } },
-    { id: 'cookies-10', name: 'Accept all', how: 'Give him 10 cookies', when: { count: 'feed:cookie', of: 10 } },
-    { id: 'plant-5', name: 'Green fingers', how: 'Give him the plant 5 times', when: { count: 'item:plant', of: 5 } },
-    { id: 'pad-5', name: 'High score', how: 'Give him the game pad 5 times', when: { count: 'item:pad', of: 5 } },
-    { id: 'hats', name: 'Head in the clouds', how: 'Try on every hat', when: { each: hats.map(c => 'wear:' + c) } },
-    {
-      id: 'thrown',
-      name: 'Cloud storage',
-      how: 'Throw him into the wall and into space',
-      when: { secretsOf: ['wall', 'space'] },
-    },
-    {
-      id: 'retro',
-      name: 'Born in the nineties',
-      how: 'Find the paperclip, the blue screen, the phone line and the snake',
-      when: { secretsOf: ['clip', 'bsod', 'dialup', 'snake'] },
-    },
-    {
-      id: 'skies',
-      name: 'Every kind of weather',
-      how: 'Try on all of his colours',
-      when: { each: Object.keys(SKINS).map(c => 'colour:' + c) },
-    },
+    { id: 'drizzle-25', name: 'Chance of rain', how: 'See him drizzle 25 times', when: { count: 'anim:drizzle', of: 25 } }, { id: 'cookies-10', name: 'Accept all', how: 'Give him 10 cookies', when: { count: 'feed:cookie', of: 10 } }, { id: 'plant-5', name: 'Green fingers', how: 'Give him the plant 5 times', when: { count: 'item:plant', of: 5 } }, { id: 'pad-5', name: 'High score', how: 'Give him the game pad 5 times', when: { count: 'item:pad', of: 5 } },
+    { id: 'hats', name: 'Head in the clouds', how: 'Try on every hat', when: { each: hats.map(c => 'wear:' + c) } }, { id: 'thrown', name: 'Cloud storage', how: 'Throw him into the wall and into space', when: { secretsOf: ['wall', 'space'] } }, { id: 'retro', name: 'Born in the nineties', how: 'Find the paperclip, the blue screen, the phone line and the snake', when: { secretsOf: ['clip', 'bsod', 'dialup', 'snake'] } }, { id: 'skies', name: 'Every kind of weather', how: 'Try on all of his colours', when: { each: Object.keys(SKINS).map(c => 'colour:' + c) } },
   ],
-  post: ['Air mail for you.'], // beside a parcel nobody has opened yet (player/post.js)
-  sayings: [
-    'It says: out of memory.',
-    'Holiday pictures. None of them is mine.',
-    'A password. It is "password".',
-    'Final version 2, really final.',
-    'It is empty, but it feels backed up.',
-    'One file: read me. I did.',
-  ],
+  post: ['Air mail for you.'],    // beside a parcel nobody has opened yet (player/post.js)
+  sayings: ['It says: out of memory.', 'Holiday pictures. None of them is mine.', 'A password. It is "password".', 'Final version 2, really final.', 'It is empty, but it feels backed up.', 'One file: read me. I did.'],
   /* the small clouds */
   little: {
-    names: ['sky', 'fair', 'dusk', 'mint', 'storm'],
-    w: 34,
-    h: 24,
-    feet: { x: 17, y: 23 },
-    gap: 22,
-    scale: 1,
-    speed: 20,
-    fps: RATE,
-    total: (i, state) => (state === 'happy' ? 24 : 48),
-    draw: (i, state, f, { dir, like } = {}) => ({
-      ...kit.as(like, () =>
-        kit.picture(34, 24, l => {
-          const air = state === 'jumping',
-            glad = state === 'happy' || state === 'done';
-          kit.baby(l, 1, 0, f, {
-            kind: i % 5,
-            walk: state === 'walking' || air,
-            up: state === 'happy' ? Math.round(3 * Math.abs(Math.sin(f / 3))) : 0,
-            happy: glad,
-            arms: glad && f % 12 < 7,
-          });
-          if (state === 'working') kit.task(l, i, -10, 0, f);
-        }),
-      ),
-      flip: dir > 0,
-    }),
+    names: ['sky', 'fair', 'dusk', 'mint', 'storm'], w: 34, h: 24, feet: { x: 17, y: 23 }, gap: 22, scale: 1, speed: 20, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
+    draw: (i, state, f, { dir, like } = {}) => ({ ...kit.as(like, () => kit.picture(34, 24, l => { const air = state === 'jumping', glad = state === 'happy' || state === 'done'; kit.baby(l, 1, 0, f, { kind: i % 5, walk: state === 'walking' || air, up: state === 'happy' ? Math.round(3 * Math.abs(Math.sin(f / 3))) : 0, happy: glad, arms: glad && f % 12 < 7 }); if (state === 'working') kit.task(l, i, -10, 0, f); })), flip: dir > 0 }),
   },
 });

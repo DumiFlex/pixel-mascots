@@ -118,3 +118,9 @@ const SCENES = {
   wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; s.burst(s.pet.x, s.pet.y - 20 * s.u, DUST, 16, 60, 2 * s.u); await s.play('stare'); s.say('Hello, wall. You look well.', 3500); await s.play('knock'); },
   space: async s => { s.say('From up there you can see one thing that people built. It was me.', 4500); await s.play('dizzy'); await s.play('proud'); },
 };
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+const MISHAP = async s => {
+  await s.play('takeoff'); await s.soar('fly', { up: 90 }); await s.play('pops');
+  s.quake(Math.min(1, .3 + await s.descend('plummet') / 200));
+  await s.play('thunk');
+};

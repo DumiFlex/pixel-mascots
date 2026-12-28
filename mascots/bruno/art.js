@@ -686,6 +686,17 @@ const LEAFED = { yuzu: 5, winter: 7, santa: 8, straw: 9, towel: 9, flowers: 3, p
 add('sneak', 'Getting around', 'Nobody will notice', { speed: .5, pose: (f, o) => ({ ...step(f, .5, 24, 2), nohat: suitOf(o)?.wings, by: 2, hy: 6, hx: -2, eye: 'open', lx: f < 24 ? -1 : 1, back: 1, beye: 'open', onbush: 1, ba: -8 }), fx: (d, f, P, o) => { const [x, y] = spot(P, 26, 23); bush(d, x, y - leafed(o)); } });
 add('swim', 'Getting around', 'Swims', { speed: .9, keep: 1, pose: f => ({ dy: 15, hy: 1 + (wave(f, 2) > 0 ? 1 : 0), ha: 4, eye: 'calm', noshadow: 1, ba: 4 * wave(f, 2) }), post: (d, f) => { pond(d, 1, 49, f); for (const s of [0, 12]) { const k = (f + s) % 24; line(d, 4 - k * .5, 51 + (s ? 2 : 0), 8 + k * .3, 51 + (s ? 2 : 0), '#c8ecff'); } return d; } });
 add('float', 'Getting around', 'Floats along', { speed: 1.4, pose: f => ({ dy: 1 + (wave(f, 2) > 0 ? 1 : 0), ha: 4, eye: 'calm', noshadow: 1, ba: 4 * wave(f, 2), f1x: 3 * wave(f, 3), f2x: -3 * wave(f, 3), f3x: -3 * wave(f, 3), f4x: 3 * wave(f, 3) }) });
+/* His bird can fly, so he can fly. It takes him by the scruff and pulls as hard as it can, and he goes on chewing */
+const TOW = f => -Math.round(3 * go(f, 34, 38) + 2 * go(f, 46, 50) + 2 * go(f, 58, 63)) * (f < 92 ? 1 - ramp(f, 88, 91) : 0), SCRUFF = 47;
+add('airlift', 'Getting around', 'The bird tries to carry him', { len: 160, once: 1, keep: 1, pose: (f, o) => {
+  const dy = TOW(f), up = Math.min(1, -dy / 3), pull = f > 26 && f < 90, gone = f > 92 && f < 128, shake = pull ? (f % 4 < 2 ? 0 : 1) : 0, thud = bump(f, 90, 92, 94, 101);
+  return { ...breathe(f), dy, chew: f > 6 && f < 150 ? chewing(f) : 0, cheek: f > 6 && f < 150 && f % 8 < 4 ? 1 : 0, f1y: 2 * up, f2y: 2 * up, f3y: 2 * up, f4y: 2 * up, f1x: -up, f2x: up * wave(f, 2), noshadow: 0, sq: thud, by: 2 * thud, eye: f % 52 < 3 && f > 40 ? 'shut' : 'calm', ...away(f, bump(f, 4, 16, 140, 154), SCRUFF + (pull && f % 8 < 4 ? 1 : 0), 22 + dy - (pull ? 2 + shake : 0) + 2 * thud, { fly: f < 26 || pull || f > 134, bf: 1, ba: pull ? 8 : 0 }), ...(gone ? { flap: 0, by2: 25 + (f % 12 < 6 ? 0 : 1) } : {}), bo: gone ? (f % 12 < 7 ? 1 : 0) : pull && f % 16 < 8 ? 1 : 0, beye: gone ? (f < 122 ? 'x' : 'open') : f > 84 && f < 93 ? 'wide' : pull ? 'shut' : 'open' };
+}, fx: (d, f, P, o) => {
+  if (f > 26 && f < 90) { const y = 26 + P.dy, C = (COLOURS[o.colour] || Object.values(COLOURS)[0])[0][1]; if (!suitOf(o)) for (let j = 0; j < 4; j++) rect(d, SCRUFF - (j >> 1), y - 4 + j, 1 + (j >> 1) * 2, 1, j ? C : INK); }
+  if (f > 40 && f < 90) sweat(d, f, SCRUFF + 6, 10 + P.dy);
+  dust(d, f - 91, 38, 22);
+} });
+/* and he never knew */
 add('jump', 'Getting around', 'Jumps, somehow', { len: 36, once: 1, pose: f => { const j = f > 7 && f < 23 ? arc((f - 7) / 16) : 0, c = bump(f, 0, 5, 6, 8) + bump(f, 22, 24, 25, 33); return { by: 3 * c, hy: 2 * c, dy: -18 * j, lean: f < 15 ? 8 * j : -5 * j, f1y: j, f2x: 5 * j, f4x: 5 * j, f1x: -4 * j, f3x: -4 * j, eye: j ? 'open' : 'calm', up: 7 * bump(f, 14, 20, 24, 32), flap: f > 13 && f < 32 ? beat(f) : 0, beye: 'open' }; }, fx: (d, f) => dust(d, f - 23, 38, 16) });
 add('roof', 'Getting around', 'Enjoys the view', { len: 96, pose: f => ({ ...LIE, hy: 4, ...breathe(f), face: keys(f, [0, 1], [30, 1], [36, 0], [70, 0], [76, 1]), ly: 1, eye: f > 50 && f < 54 ? 'shut' : 'calm', ba: -12 }) });
 add('peek', 'Getting around', 'Peeks round the corner', { len: 96, pose: f => { const k = bump(f, 8, 20, 70, 82); return { hx: lerp(3, -5, k), hy: 1, by: 0, eye: k > .5 ? 'open' : 'calm', lx: k > .8 ? flip(f, 14) : 0, ba: -14 * k }; } });

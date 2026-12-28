@@ -133,6 +133,113 @@ export class Scene {
   pane() {
     return this._(this.pet.pane());
   }
+  /* It leaves the ground: up and along, in drawn pixels, to the side with more room and never higher than the drawing fits under
+     the top of the window, nor the drawing `big` that comes next. Gives the side */
+  async soar(id, { up = 80, along = 90, ms = 2200, big = id, side = this.side(along * this.u + this.pet.half * 2) } = {}) {
+    const p = this.pet,
+      { x: x0, y: y0 } = p,
+      wide = Math.max(p.half, p.front(id, 0)),
+      x1 = this.inside(x0 + side * along * this.u, wide),
+      y1 = Math.min(y0, Math.max(p.view.y0 + p.crestOf(big) + 2 * this.u, y0 - up * this.u));
+    p.dir = side;
+    this.show(x0, y0);
+    this.set(id);
+    await this.carry(ms, t => {
+      p.x = lerp(x0, x1, t);
+      p.y = lerp(y0, y1, ease(t));
+    });
+    return side;
+  }
+  /* To the side of what can be seen until a drawing touches it there, `speed` drawn pixels a second. Gives the side, and
+     hold(id, f), where it has to be for that frame of another drawing to touch it too */
+  async glass(id, { up = 60, speed = 110, pace = t => t, big = id, clear = this.pet.half * 5 } = {}) {
+    const p = this.pet,
+      { x: x0, y: y0 } = p,
+      { x0: a, x1: b } = p.view,
+      sides = b - x0 < x0 - a ? [1, -1] : [-1, 1], // the nearer one, unless it stands right in front of it
+      side = sides.find(k => (k > 0 ? b - x0 : x0 - a) > clear) || sides[1],
+      hold = (what, f) => (side > 0 ? p.view.x1 : p.view.x0) - side * p.front(what, f),
+      y1 = p.air ? y0 : Math.min(y0, Math.max(p.view.y0 + p.crestOf(big) + 2 * this.u, y0 - up * this.u));
+    p.dir = side;
+    this.show(x0, y0);
+    this.set(id);
+    const far = Math.abs(hold(id, 0) - x0);
+    await this.carry(clamp((far / this.u / speed) * 1000, 700, 6000), t => {
+      const id = p.player.id; // the pack may have moved on to another picture
+      p.x = lerp(x0, hold(id, Math.floor(p.player.f) % p.pack.total(id)), pace(t));
+      p.y = lerp(y0, y1, ease(Math.min(1, t * 1.6)));
+    });
+    return { side, hold };
+  }
+  /* Plays `id` against the wall it has come to, touching it in every picture. move(f, n) is told that it is n pictures further and
+     gives how far it goes down for that, in drawn pixels; true says that it lets go here. It ends on what is below as well */
+  async cling(id, hold, move) {
+    const p = this.pet;
+    let on = null;
+    p.play(id, { stay: [p.pack.total(id) - 8, p.pack.total(id) - 1] }); // it goes on moving until it is down
+    await this._(
+      p.each(n => {
+        if (p.player.id !== id) return true;
+        const f = Math.floor(p.player.f),
+          y = p.y,
+          down = move(Math.min(f, p.pack.total(id) - 1), n);
+        p.x = hold(id, Math.min(f, p.pack.total(id) - 1));
+        if (down === true) return true;
+        p.y += (down || 0) * this.u;
+        on = this.world
+          .standing(p)
+          .filter(q => !q.hang && p.x >= q.x0 - 4 && p.x <= q.x1 + 4 && y <= q.y + 3 && p.y >= q.y)
+          .sort((a, b) => a.y - b.y)[0];
+        return !!on || p.y > this.world.bottom(p.x);
+      }),
+    );
+    if (on) p.land(on, p.x);
+    return on;
+  }
+  /* Plays `id` on the ground beside the wall and keeps as far off it as the drawing needs; at the end it stands where there is room */
+  async beside(id, side, hold) {
+    const p = this.pet,
+      n = p.pack.total(id),
+      x0 = p.x,
+      [a, b] = p.range(),
+      x1 = clamp(x0, a, b),
+      done = p.play(id);
+    p.x = side > 0 ? Math.min(x0, hold(id, 0)) : Math.max(x0, hold(id, 0));
+    p.each(() => {
+      if (!this.open || p.player.id !== id) return true;
+      const f = Math.min(n - 1, Math.floor(p.player.f)),
+        off = hold(id, f),
+        x = lerp(x0, x1, ease(clamp((f - n * 0.55) / (n * 0.35), 0, 1)));
+      p.x = side > 0 ? Math.min(x, off) : Math.max(x, off);
+      return false;
+    });
+    await this._(done);
+    p.x = x1;
+  }
+  /* It comes down onto the first thing below it, with the drawing `id`. fast: the most it falls in a second, in drawn pixels, for
+     somebody who only sinks. stay: the frames it goes round between once it is that far */
+  async descend(id, { fast = 1e9, stay } = {}) {
+    const p = this.pet,
+      y0 = p.y;
+    let v = 0,
+      s = null;
+    if (stay) p.play(id, { stay });
+    else if (id) this.set(id);
+    await this._(
+      p.every(dt => {
+        const y = p.y;
+        v = Math.min(v + 2400 * dt, fast * this.u);
+        p.y += v * dt;
+        s = this.world
+          .standing(p)
+          .filter(q => !q.hang && p.x >= q.x0 - 4 && p.x <= q.x1 + 4 && y <= q.y + 3 && p.y >= q.y)
+          .sort((a, b) => a.y - b.y)[0];
+        return !!s || p.y > this.world.bottom(p.x);
+      }),
+    );
+    p.land(s || this.world.surface('floor', p.x), p.x);
+    return (p.y - y0) / this.u;
+  }
   quake(force = 1) {
     this.world.sounds.effect('boom', { x: this.pet.x });
     this.world.quake(this.pet, force, true);
@@ -396,7 +503,7 @@ export class Scene {
     e.classList.add(thief ? 'pxm-top' : 'pxm-among');
     top[behind ? 'before' : 'after'](e);
   }
-  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), up(), down(), away() } with x, y its bottom middle.
+  /* a still picture of the pack's: a pipe, a cookie on the ground. Returns { el, at(x, y), show(px), up(), down(), away() } with x, y its bottom middle.
      of: the mascot it belongs to, or several, see among(). cell: how large one of its pixels is, when that isn't the usual */
   prop(pic, x, y, cls = '', { of, behind, cell } = {}) {
     const c = el('canvas', 'pxm-extra ' + cls, this.world.layer),
@@ -422,6 +529,7 @@ export class Scene {
       at,
       h,
       away,
+      show: px => paint(c, pic.w, pic.h, px), // another picture of the same size
       /* a thing that lies on the ground comes up from behind its edge, and goes down there again */
       up: (ms = 320) => this.carry(ms, t => at(...last, h * (1 - ease(t)))),
       down: (ms = 320) => this.carry(ms, t => at(...last, h * ease(t))).then(() => away(0)),
