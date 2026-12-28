@@ -42,17 +42,17 @@ const THINGS = [
 ];
 const JOBS = ['hammer', 'read', 'think'];
 PIXEL_MASCOTS.cobble = {
-  id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
+  id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { seat: 5, w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
   anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
   draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
-  gaze: { speed: 4.5, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
+  gaze: { speed: 4.5, patience: 16 }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'stars'], quiet: ['idle'], bedtime: ['stone'], peek: ['peek'], over: ['over'], snowy: ['snowman', 'lights', 'carols'], moment: ['hatslip', 'relight', 'chip', 'yawn', 'firefly', 'twirl', 'sneeze', 'glow', 'cairn', 'pushups', 'solo', 'slam', 'fishing', 'marshmallow', 'bubble'],
     thinking: ['think', 'ponder', 'deep', 'guess'], writing: ['work', 'scribe', 'turbo', 'juggle', 'gauge'], tool: ['read', 'search', 'cast'], subagents: ['conduct'], calling: ['tapcall'], thanks: ['cheer'], compacting: ['quantize', 'charge', 'load'],
     waiting: ['wave', 'ask', 'knock', 'tap-foot'], done: ['fireworks', 'hattoss', 'dance'], failed: ['cold', 'dizzy', 'grumpy', 'overload'], asleep: ['sleep', 'campfire'], tale: ['tale'], waking: ['wake', 'stretch'], tap: ['hearts', 'bow'], tickle: ['giggle', 'pop'],
     hungry: ['rumble', 'crave', 'lowfire', 'plate', 'tempted'], full: ['stuffed', 'hearts', 'crystals'], kick: ['giggle'], growing: ['charge', 'glow'], hello: ['hello'], coin: ['coin'], meet: ['bow', 'hearts', 'wave', 'dance'], give: ['give'], take: ['take'], woozy: ['dizzy'], drag: ['drag'], shaken: ['shaken'], air: ['fall'], land: ['land'],
-    music: ['guitar'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['guitar-wait'], scared: ['scared'], sing: ['sing'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer-all'], hero: ['hero'], slip: ['slip'], catch: ['fish-show'], robbed: ['fish-robbed'], stomp: ['slam'], // for scenes with the others
+    music: ['guitar'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['guitar-wait'], scared: ['scared'], sing: ['sing'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer-all'], hero: ['hero'], slip: ['slip'], catch: ['fish-show'], robbed: ['fish-robbed'], stomp: ['slam'], // for scenes with the others
   },
   glide: [32, 50],
   moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, broom: { id: 'fly', speed: 3, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },

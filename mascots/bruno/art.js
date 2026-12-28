@@ -256,7 +256,7 @@ const spot = (P, x, y) => { let r; still(() => inAll(P, () => inHead(P, () => { 
 /* just in front of his mouth, for what he holds there */
 const tip = P => spot(P, Math.abs(P.face) < .45 ? 26 : 28 - 18 * Math.sign(P.face), 38);
 const SUITLOW = ['gift', 'pig', 'melon', 'hedgehog', 'sheep'], hatted = o => (!!hatOf(o) && hatOf(o) !== 'nest') || wears(o).includes('frog') || (!!suitOf(o) && !suitOf(o).bird && !SUITLOW.includes(wears(o).find(k => SUITS[k])));
-const perch = (P, o) => { const h = spot(P, 27, hatOf(o) === 'nest' ? 18.4 : 20), k = hatted(o) ? 1 : P.back; let b; still(() => inAll(P, () => inBody(P, () => { const a = P.aside || 0; b = at(50 + a, 27 + P.sq + .3 * a); }))); return [lerp(h[0], b[0], k), lerp(h[1], b[1], k)]; };
+const perch = (P, o) => { const h = P.band ? spot(P, 29.5, 16) : spot(P, 27, hatOf(o) === 'nest' ? 18.4 : 20), k = hatted(o) ? 1 : P.back; let b; still(() => inAll(P, () => inBody(P, () => { const a = P.aside || 0; b = at(50 + a, 27 + P.sq + .3 * a); }))); return [lerp(h[0], b[0], k), lerp(h[1], b[1], k)]; };
 // down to the ground he flies round in front of the nose, not across the face
 const birdAt = (P, o) => { const [x, y] = perch(P, o); const s = P.free > 0 && P.free < 1 ? Math.sin(Math.PI * P.free) : 0, round = P.bx < 34 && P.by2 > y + 14 ? s : 0; return [Math.max(-8, lerp(x, P.bx, P.free) - 21 * round), lerp(y, P.by2, P.free) - 5 * round - P.up - (hatted(o) && P.free > 0 && P.free < 1 && P.bx < 34 ? 24 * Math.sin(Math.PI * P.free) : 0)]; };
 const MINI = { postie: [['.bbbbb.', 'bbyybbb', '.rrrrr.', 'kkk....'], POST], pig: [['.kkkk.', '.kkkk.', '.kkkk.', 'kkkkkk'], { k: HATTER[1] }], bunny: [['.p.p.p.', 'wwwwwww', 'pwpwpwp', 'w.w.w.w'], { w: '#8fdcd6', p: '#ffe08a' }], melon: [['...g..', '..gg..'], { g: '#2f8a45' }], hedgehog: [['...k..', '.bbbb.', 'bdbdbb', 'dbdbdb'], { k: '#5b3a29', b: '#94643a', d: '#5b3a29' }], gift: [['rr.rr', 'rrRrr', 'r.R.r'], { r: '#ffd34d', R: '#c98a1b' }], butterfly: [['o...o', '.k.k.', '.k.k.'], { o: '#ff9a2e', k: INK }], horns: [['r....r', 'rr..rr'], { r: REDS[1] }], rose: [['.rr..', 'rdrr.', 'rrdrg', '.rrg.'], { r: REDS[1], d: REDS[0], g: '#46b06a' }], basket: [['..pp..', '.pppp.', 'wywywy', 'pppppp', '.bbbb.'], { p: '#ff8fab', w: WHITE, y: '#ffe08a', b: '#5fb8e8' }], santa: [['..hrr.', '.hrrrw', 'wwwww.'], { h: REDS[2], r: REDS[1], w: WHITE }], winter: [['..ww..', '.pppp.', 'vvvvvv'], { w: WHITE, p: '#8b62e0', v: '#b496f5' }], yuzu: [['..g..', '.ooo.', 'ooooo', '.ooo.'], { g: '#46b06a', o: '#ffb02e' }],
@@ -409,6 +409,7 @@ function head(d, P, o, [B, N, MZ], [F] = [B]) {
     if (iron) visor(d, e, b, P); if (P.shades) shades(d, P.shades, 15, 38, 27);
   } else {
     if (!wears(o).includes('frog') && !suitOf(o)?.hood) part(d, l => ell(l, X(25.5), 20.5 + (ear < 0 ? 1 : 0), 2.6, 3), B === LINEN[0] ? [F[0], mix(F[0], F[1], .5)] : [N[0], N[1]]);
+    o.far?.(d);
     if (b > .1) part(d, l => blob(l, T([[26, 38], [28, 42], [23, 44 + b * 2.4], [16, 43.6 + b * 4], [12.6, 42.6 + b * 4], [12, 40.4 + b * 4], [18, 39 + b * 2]])), B, { n: 2 });
     const linen = B === LINEN[0], face = part(d, l => blob(l, T([[13, 26], [20, 22], [29, 20], [37, 23], [39.6, 31], [37.6, 40], [30, 44], [b > .1 ? 22 : 19, 44 - (b > .1 ? 3 : 0)], [11, 42 - (b > .1 ? 3 : 0)], [9, 34]])), B, { n: 3 }); if (linen) { wrap(d, face, l => { for (const [a, b, c, e] of [[14, 24, 38, 20], [18, 27, 40, 24], [30, 20, 41, 34], [32, 33, 41, 38], [18, 35, 34, 45], [26, 44, 41, 33]]) line(l, X(a), b, X(c), e); }); part(d, l => blob(l, T([[16, 27.4], [24, 26.4], [32.6, 27], [33, 31], [28, 34], [18, 34]])), F, { ink: LINEN[0][0] }); }
     part(d, l => ell(l, X(34.5), 21.5 + ear, 3, 3.3), iron ? B : F); R(34, 21 + ear, 1, 2, iron ? B[0] : DK);
@@ -418,7 +419,7 @@ function head(d, P, o, [B, N, MZ], [F] = [B]) {
     if (iron) { mask(d, T, R, e, b, P); o.held?.(d); } else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
   const suit = suitOf(o); if (wears(o).includes('frog')) hood(d, X, front, e, ear); if (suit?.hood) hood(d, X, front, e, ear, suit.c[0]); if (e === 'wide' && (suit?.hood || wears(o).includes('frog'))) { if (front) for (const x of [17, 31]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4); else eye(d, 24, 30, e, lx, ly, s, skin, 6, X); } /* wide eyes lie over the edge of a hood */
-  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); if (hat) hat(d, X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } P.wig?.(d, X, front); o.onHead?.(d, X);
+  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); if (!suit?.tag) o.near?.(d); if (hat) hat(d, X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } if (suit?.tag) o.near?.(d); P.wig?.(d, X, front); o.onHead?.(d, X);
 }
 /* the helmet from the side: one gold plate from the brow to the chin, a slit of light for an eye, a bolt where it hinges */
 /* a hood round his face, with the frog's own eyes on top */
@@ -956,6 +957,30 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const notesUp = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+const CANS = ['#1f7f86', '#38b6b8', '#9be8e0'], BAND = ['#4a4c5c', '#7a7c8e', '#c3c6d4'];
+/* Headphones. (x, y) is where the bird holds the band, right in the middle of it. From the front, open 1, a cup hangs on either side; from the side, open 0, one cup hides the other, and `tilt` (in degrees) swings the cups forward. `side` draws only what is behind his head, 'far', or in front of it, 'near' */
+const cans = (d, x, y, { open = 1, tilt = 0, side } = {}) => {
+  const a = tilt * DEG, w = 5 * open, nx = x + w - 8 * Math.sin(a), ny = y + 8 * Math.cos(a), cup = (u, v, r) => { part(d, l => ell(l, u, v, r, r + 1), CANS, { tidy: false }); };
+  if (side !== 'near' && open > .25) { cup(x - w, ny - .5, 2.4); part(d, l => curve(l, [[x - w, y + 4], [x - w + .6, y + .2], [x + w - .6, y + .2], [x + w, y + 4]], 2, 2), BAND, { tidy: false }); }
+  if (side !== 'far') { part(d, l => curve(l, open > .25 ? [[nx - .4, y + 2.6], [nx, y + 3], [nx, ny - 3], [nx, ny - 2]] : [[x, y + 1], [x, y + 1], [nx, ny - 2 * Math.cos(a)], [nx, ny]], 2, 2), BAND, { tidy: false }); cup(nx, ny, 3.2); rect(d, nx - 1, ny - 2, 2, 4, CANS[2]); }
+};
+/* The band goes over his head, and the bird dances on it. Under a hat or a hood there is no room for that: there it goes round the back of his neck */
+const nape = o => !!hatOf(o) || wears(o).includes('frog') || (!wears(o).includes('butterfly') && !!(suitOf(o)?.top || suitOf(o)?.hood)), CROWN = [29.5, 16], NAPE = [42, 24, 65];
+const worn = side => (d, f, P, o) => (nape(o) ? cans(d, NAPE[0], NAPE[1], { open: 0, tilt: NAPE[2], side }) : cans(d, ...CROWN, { side }));
+/* Bruno hardly moves. The bird does it for him */
+const hears = (f, o) => { const n = Math.floor(f / 8), g = f % 8, k = kick(f); const [bx, by2] = nape(o) ? NAPE : CROWN; return { band: nape(o) ? 0 : 1, bx, by2, hy: Math.round(1.4 * kick(f, 16)), lean: .8 * sway(f), eye: 'shut', up: 5 * arc(clamp(g / 6)), ba: 13 * (n % 2 ? 1 : -1) * (1 - .4 * k), bf: n % 8 > 3 ? -1 : 1, flap: n > 5 ? .5 + .5 * Math.sin(f * TAU / 4) : 0, bo: n > 5 && g < 5 ? 1 : 0, beye: 'happy' }; };
+/* The bird fetches them from behind his back and only comes in front again where nothing of him is in the way */
+const fetches = (f, o) => { const n = nape(o), P = { ...REST, o, band: n ? 0 : 1 }, [x, y] = perch({ ...REST, o }, o), [ex, ey] = perch(P, o); return n ? oneGo(f / 51, [[0, x, y], [.1, 51, 14], [.24, 50, 33], [.32, 50, 33], [.54, 52, 1], [.62, 50, 2], [.76, 49, 19], [.86, NAPE[0], NAPE[1]], [.91, NAPE[0], NAPE[1]], [1, ex, ey]]) : oneGo(f / 51, [[0, x, y], [.12, 52, 8], [.26, 50, 33], [.34, 50, 33], [.56, 50, 0], [.76, CROWN[0], 1], [.92, ...CROWN], [1, ...CROWN]]); };
+const onWay = { over: 39, nape: 32 }, puts = side => (d, f, P, o) => { const n = nape(o); if (f < (n ? onWay.nape : onWay.over)) return; if (n) { if (f > 44) worn(side)(d, f, P, o); else cans(d, P.bx, P.by2, { open: 0, tilt: NAPE[2] * go(f, 37, 43), side }); } else if (f > 47) worn(side)(d, f, P, o); else cans(d, P.bx, P.by2, { side }); };
+add('tunes', 'Listening to music', 'Listens, and the bird goes wild', { len: 64, keep: 1, pose: hears, far: worn('far'), near: worn('near'), bg: (d, f) => notesUp(d, f, [[0, 14, 28, -1, 0, 3], [16, 48, 26, 1, 1, 0], [32, 16, 28, -1, 1, 1]]),
+  intro: { len: 52, pose: (f, o) => { const n = nape(o), way = fetches(f, o); return { free: 1, band: !n && f > 25 ? 1 : 0, bx: way[0], by2: way[1], bz: f > 6 && f < (n ? 26 : 36) ? 'under' : 0, flap: f < 1 || f > 48 ? 0 : beat(f), bf: f > 1 && f < 10 ? -1 : 1, eye: f > 44 ? 'shut' : 'calm' }; }, far: puts('far'), near: puts('near'),
+    mid: (d, f, P, o) => { if (f > 14 && f < (nape(o) ? 26 : 36)) cans(d, P.bx, P.by2); }, fx: (d, f, P, o) => { const n = nape(o); if (f >= (n ? 26 : 36) && f < (n ? onWay.nape : onWay.over)) cans(d, P.bx, P.by2, { open: n ? 1 - go(f, 26, 31) : 1 }); } } });
+add('nod', 'Listening to music', 'His ear keeps time', { len: 64, pose: f => ({ ear: f % 16 > 7 && f % 16 < 11 ? 1 : 0, hy: Math.round(1.2 * kick(f)), lean: 1.2 * sway(f), eye: 'shut', up: f % 16 < 7 ? 2.4 * arc((f % 16) / 7) : 0, ba: 8 * sway(f), beye: 'happy' }), bg: (d, f) => notesUp(d, f, [[0, 15, 28, -1, 0, 0], [32, 46, 26, 1, 1, 1]]) });
 const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
 add('mind', YOURS, 'The bird reads along, he dozes', { len: 96, pose: (f, o = {}) => { if (o.gaze) return { ...LIE, hy: 4, ...breathe(f), eye: f < 70 ? 'half' : 'shut', beye: 'open' }; const P = { ...REST, ...LIE, hy: 7, ...breathe(f) }, [x, y] = spot(P, 12, 33); return { ...LIE, hy: 7, ...breathe(f), free: 1, bx: x + 1.5 * line2(f), by2: y, ba: -14 - 6 * line2(f), bf: 1, up: f % 48 > 41 ? 2 * arc((f % 48 - 41) / 7) : 0, eye: f < 70 ? 'half' : 'shut', beye: 'open', lx: -1, ly: 1 }; } });
 add('well', YOURS, 'An ear, and a hop', { len: 32, once: 1, pose: f => ({ ear: f > 3 && f < 9 || f > 12 && f < 17 ? 1 : 0, up: 5 * arc(ramp(f, 8, 15)) + 3 * arc(ramp(f, 16, 21)), flap: f > 8 && f < 14 ? 1 : 0, eye: f > 6 && f < 26 ? 'shut' : 'calm', beye: f > 6 && f < 28 ? 'happy' : 'open' }) });
@@ -994,7 +1019,7 @@ function render(P, o = {}) {
   LOOK = o;
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], q = P._.part, now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];
   if (now && q.bg) props(l => q.bg(l, g, P, o)); const thing = l => still(() => { if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](l, it.x, it.y); });
-  const him = (l, w) => figure(l, P, { ...o, f, held: now && q.held ? l => still(() => q.held(l, g, P, o)) : it?.beak ? thing : null, onHead: now && q.onHead ? (l, X) => q.onHead(l, X, g, P, o) : null, behind: it?.under ? thing : now && q.mid ? l => q.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); seal(own).forEach((c, i) => { if (c) d[i] = c; }); if (it && !it.under && !it.beak) it.size !== 0 && grow(d, it.size ?? 1, it.x, it.y, thing);
+  const him = (l, w) => figure(l, P, { ...o, f, held: now && q.held ? l => still(() => q.held(l, g, P, o)) : it?.beak ? thing : null, far: now && q.far ? l => q.far(l, g, P, o) : null, near: now && q.near ? l => q.near(l, g, P, o) : null, onHead: now && q.onHead ? (l, X) => q.onHead(l, X, g, P, o) : null, behind: it?.under ? thing : now && q.mid ? l => q.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); seal(own).forEach((c, i) => { if (c) d[i] = c; }); if (it && !it.under && !it.beak) it.size !== 0 && grow(d, it.size ?? 1, it.x, it.y, thing);
   if (now && q.fx) props(l => q.fx(l, g, P, o)); if (o.shadow !== false && !P.noshadow) shadow(d, SHADE + P.dx + (P.sx || 0), Math.max(5, WIDE + Math.min(0, P.dy) * .3), 1 + P.dy / 40);
   const all = now && q.post && !o.nopost ? q.post(d, g, P, o) : d; return P.sunk > .4 ? peeping(all, P, q.edge && now ? l => q.edge(l, g, P, o) : null) : all;
 }

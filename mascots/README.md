@@ -41,6 +41,8 @@ PIXEL_MASCOTS.pip = {
   H: 80, // size of a drawing
   feet: { x: 50, y: 70 }, // where it touches the ground
   body: { w: 30, h: 40, over: 8 }, // what you can press; over: how far a hat sticks out above it
+  // body.seat (optional): how far above the ground it sits in a nest somebody built, 6 without it
+  // body.back (optional): how high its back is, where somebody can sit on top of it. Without it that is just under its head
   // lays (optional): how far from it a thing it brings ends up, when that isn't reach
   // reach (optional): how far in front of it things lie when it puts down, picks up or eats
   turn: 'dir', // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
@@ -77,9 +79,9 @@ PIXEL_MASCOTS.pip = {
 
 ### Looking at the pointer
 
-While it has nothing to do, a mascot looks at the pointer when that comes near. `player/gaze.js` works out where to and how much; the drawing gets `gaze: { k, x, y, qk, qx, qy }`: `k` from 0 to 1 is how much of it is looking, `x` and `y` from -1 to 1 are where to, and the ones with a `q` are the same but quicker, for a part that sees everything first (Bruno's bird). Move whatever shows it best: the eyes when they are large, else the neck, the head or the whole body. Do it in the pose, so that hats and costumes move along.
+While it has nothing to do, a mascot looks at the pointer when that comes near. `player/gaze.js` works out where to and how much; the drawing gets `gaze: { k, x, y, qk, qx, qy }`: `k` from 0 to 1 is how much of it is looking, `x` and `y` from -1 to 1 are where to, and the ones with a `q` are the same but quicker, for a part that sees everything first (Bruno's bird). Move whatever shows it best: the eyes when they are large, else the neck, the head or the whole body. Do it in the pose, so that hats and costumes move along. The body keeps the direction it has, so `x` of 1 means looking right back over its shoulder, for as long as the pointer stays there: look at that one with every hat and costume.
 
-`gaze` in the pack is its temper: `speed` (5), `patience` (seconds until it has seen enough, 14), `turns` (whether it turns round to what is behind it, true). `eyes: true` is for eyes that follow all the time, like Rollo's, and `gaze: false` is for one that doesn't care.
+`gaze` in the pack is its temper: `speed` (5) and `patience` (seconds until it has seen enough, 14). `eyes: true` is for eyes that follow all the time, like Rollo's, and `gaze: false` is for one that doesn't care.
 
 ### `states`
 
@@ -130,6 +132,7 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 - `cheats: true` (optional): it is tempted to cheat in races and football three times as often as the others, see `player/referee.js`
 - `plugs` (optional): an animation in which the ball gets stuck when it keeps goal: `{ id, x, y, hits, out }`, where the ball sits (in drawn pixels in front of its feet and above them) and the frames in which it goes in and comes out
 - `glide` (optional, needs the state `slip`): `[from, to]`, the frames of `slip` in which it lies there. When you throw it onto ice at an angle it slides along like that, and then gets up
+- `nest` (optional): something it builds that stays on the page when it goes, see `player/nest.js`. `build`, `sits` and `apart` are the animations in which it builds it, sits in it and takes it apart from beside it (`gap`: how far away it stands then). They draw it themselves, and leave it out with the option `laid`, once it lies on the page. `pic(high)` gives the two pictures of it, `far` behind whoever sits in it and `near` in front, `left(id, f)` how much of it there is when the animation is interrupted, and `torn(f)` how high it still is. `tools` are the animations with which it drives somebody out, with the frames that hit, and `quiet` those of them that make no noise. `mine`, `back`, `spite` and `top` are what it says
 - `shake` (optional): what happens when you hold it and shake it. `bits` are the colours of the crumbs that fly off (or `dress => [colours]`, when they follow what it wears), `flicker: true` changes its colour at every turn, `out` are the ids of its things that can fall out (all of them without it), `from: 'mouth'` lets them come out of its mouth, `after` is what it plays once it's no longer dizzy. The states `shaken` (in your hand) and `woozy` (on the ground again) are optional too
 - `heavy` (optional): 0 to 1. What it lands on shakes and everybody there feels it: a wobble far away, a hop nearer, thrown off right beside it, all of it less for those who are heavy themselves, and not at all for whoever is heavier
 - `quakes` (optional): animations in which it hits the ground itself, and on which frame, such as `{ slam: 23 }`. The others feel that like a landing
