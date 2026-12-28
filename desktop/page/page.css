@@ -76,9 +76,10 @@ body {
     animation: none;
   }
 }
-/* the tabs share the whole width */
+/* the tabs share the whole width. There is one more than elsewhere, for the time */
 #panel .pxm-tabs button {
-  flex: 1;
+  flex: 1 1 auto;
+  padding-inline: 5px;
   text-align: center;
 }
 /* everything begins and ends on the same two lines */
