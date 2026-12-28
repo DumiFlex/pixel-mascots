@@ -422,7 +422,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           m = { ...rest, id: newId(), as: v.as, fresh: true },
           ok = await desktop.store({ ...m, cuts: cuts.map(c => c.toDataURL()) });
         if (ok) {
-          const { ms, still, ...plain } = m;
+          const { ms, still, poses, ...plain } = m;
           book = { ...book, moments: [...book.moments, plain] };
           changed();
         }
@@ -789,8 +789,8 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       if (!k) return null;
       const r = pictures.take({ list: shots, i: last ? shots.length - 1 : k.at, only: on?.by, store, now: new Date() });
       if (!r) return null;
-      const { cuts, ms, still, ...plain } = { ...r, id: newId(), as: 'photo', fresh: true, waits: true, taker: by },
-        ok = await desktop.store({ ...plain, ms, still, cuts: cuts.map(c => c.toDataURL()) });
+      const { cuts, ms, still, poses, ...plain } = { ...r, id: newId(), as: 'photo', fresh: true, waits: true, taker: by },
+        ok = await desktop.store({ ...plain, ms, still, poses, cuts: cuts.map(c => c.toDataURL()) });
       if (!ok) return null;
       book = { ...book, moments: [...book.moments, plain] };
       films.set(plain.id, Promise.resolve({ cuts, ms, still }));

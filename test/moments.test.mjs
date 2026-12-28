@@ -157,6 +157,40 @@ test('a backup brings everything back, and nothing of what was there stays', t =
   assert.equal(fs.existsSync(path.join(to, 'moments', `${id(7)}.json`)), false);
 });
 
+test('a picture knows the poses it was drawn from, and goes without when something is wrong with them', t => {
+  const [from, to] = [folder(t), folder(t)],
+    m = [1, 0, 0, 1, 12, 40.5],
+    gus = { pet: 'gus', shown: ['honk', 12, { hat: 'santa', dir: -1 }], wears: ['santa', 'white'], m },
+    frame = [
+      gus,
+      { thing: 0, m, clip: [0, 0, 5, 9], fade: 0.5 },
+      { text: '♪', colour: 'red', size: 9.5, m },
+      { colour: 'red', wide: 2, tall: 2, m },
+    ],
+    poses = { things: [PNG], frames: [frame, [gus]] },
+    one = journal(from);
+  assert.equal(one.add(moment(1, { poses })), true);
+  assert.deepEqual(journal(from).film(id(1)).poses, poses);
+  assert.equal('poses' in one.all().moments[0], false, 'the list has none in it');
+  files(from).write('settings', { on: true });
+  files(from).write('save', { pets: {} });
+  const two = journal(to);
+  backups.restore(backups.unpacked(backups.packed(files(from), one, '0.1.0', AT)), files(to), two, AT);
+  assert.deepEqual(two.film(id(1)).poses, poses, 'and they are in the backup');
+
+  const wrong = [
+    { things: [PNG], frames: [frame] }, // fewer than there are pictures
+    { things: [], frames: [frame, []] }, // a thing that isn't there
+    { things: ['data:text/html,x'], frames: [[], []] },
+    { things: [], frames: [[{ ...gus, m: [1, 2] }], []] },
+    { things: [], frames: [[{ ...gus, shown: ['honk'] }], []] },
+  ];
+  wrong.forEach((poses, i) => {
+    assert.equal(one.add(moment(10 + i, { poses })), true, 'the picture itself is fine');
+    assert.equal('poses' in one.film(id(10 + i)), false);
+  });
+});
+
 test('another file is no backup', () => {
   const zip = x => gzipSync(JSON.stringify(x));
   for (const bad of [
