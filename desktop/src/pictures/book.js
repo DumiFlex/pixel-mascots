@@ -173,6 +173,8 @@ function layers(p) {
   p.over = make(p.w, p.h)[0];
   p.top = p.over.getContext('2d');
 }
+/* lit: the part of it that lights up when it is pointed at, [left, top, right, bottom] in from its edges. Not over an outline, and
+   not beside what is drawn there. fold: the side the corner of a page is folded on */
 const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
 
 /* ---- the open book, with nothing on it yet ---- */
@@ -197,7 +199,7 @@ export function open(tab, t) {
         ? ['.w...w.', 'wwwwwww', 'w.....w', 'w.w.w.w', 'w.....w', 'w.w.w.w', 'wwwwwww']
         : ['..wwwww', '..w...w', 'wwwww.w', 'w...w.w', 'w...w.w', 'w...www', 'wwwww..'];
     dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
-    spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on });
+    spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on, lit: [0, 1, 1, 1] });
     p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
   });
   leather(x, BX, BY, BW, BH);
@@ -376,6 +378,13 @@ const ICONS = {
 };
 const INKS = { k: DARK, w: '#ffffff', y: '#ffd45e', r: '#e2495b' };
 
+/* a small red label over what is new */
+function label(p, text, a, b, w) {
+  soft(p.top, DARK, a, b, w, 13, 2);
+  soft(p.top, '#e2574c', a + 1, b + 1, w - 2, 11, 2);
+  p.high = [...(p.high || []), { text, x: a + w / 2, y: b + 9.2, colour: '#ffffff', align: 'center', size: 7.4, most: w - 6 }];
+}
+
 /* ---- a day ---- */
 const SCATTER = {
   winter: [FLAKE, { w: '#a9c4ea' }],
@@ -407,6 +416,7 @@ export function dayPages(day, t) {
   const stick = (m, as, a, b) => {
     put(p, as.laid, as.cut, a, b);
     spot(p, { take: m.id }, a, b, as.laid.print.w, as.laid.print.h, m.name);
+    if (m.waits) label(p, t('book_waits'), a + as.laid.print.w - 34, b - 5, 40);
   };
   const [big, ...rest] = day.moments;
   if (big) {
@@ -479,7 +489,7 @@ function turn(p, [back, on] = [], t) {
         const c = i + q > n - 3 ? '#c5aa7c' : i + q > n - 6 ? '#fffaf0' : i + q > n - 12 ? '#f1e3c4' : '#e6d5b0';
         box(p.top, c, a - side * i, b - q);
       }
-    spot(p, { turn: side }, side < 0 ? PX : a - 38, b - 38, 39, 39, t(`book_${k}`));
+    spot(p, { turn: side }, side < 0 ? PX : a - 38, b - 38, 39, 39, t(`book_${k}`), { fold: side });
   }
 }
 
@@ -532,7 +542,9 @@ export function cardPages({ who, crew, slots, kept, page, turns }, t) {
     box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, TAB.w - 8, 1);
     tabs[1].drawImage(m.head, a + Math.round((TAB.w - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
   });
-  crew.forEach((m, i) => spot(p, { who: m.id }, PX + 8 + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id }));
+  crew.forEach((m, i) =>
+    spot(p, { who: m.id }, PX + 8 + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
+  );
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
   book[1].drawImage(p.c, 0, 0);
@@ -570,12 +582,7 @@ export function cardPages({ who, crew, slots, kept, page, turns }, t) {
         spot(p, { take: s.id }, a, b, w, 132, s.name);
         front(p, a, b, w);
         if (s.fresh) {
-          soft(p.top, DARK, a + w - 24, b - 7, 30, 13, 2);
-          soft(p.top, '#e2574c', a + w - 23, b - 6, 28, 11, 2);
-          p.high = [
-            ...(p.high || []),
-            { text: t('book_new'), x: a + w - 9, y: b + 2.2, colour: '#ffffff', align: 'center', size: 7.4 },
-          ];
+          label(p, t('book_new'), a + w - 24, b - 7, 30);
         }
       } else if (s?.shape) {
         soft(x, '#dfcda5', a + 4, b + 4, 80, 124, 2);
@@ -652,7 +659,7 @@ export function cover({ crew, name, count, since }, t) {
       if (e > f) box(x, '#ffffff1c', wx + f, wy + j, e - f, 1);
     }
   }
-  spot(p, { tab: 'days' }, a, b, w, h, t('book_open'));
+  spot(p, { tab: 'days' }, a, b, w, h, t('book_open'), { lit: [w, 0, 0, 0] }); // the pointer says enough
   /* pressed into the leather in gold */
   const mid = wx + ww / 2;
   soft(x, LEATHER[0], mid - 87, b + 31, 174, 52, 5);
@@ -685,13 +692,13 @@ export function cover({ crew, name, count, since }, t) {
    rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
    they lie side by side, five in a row   keys: [word, what it does, how large]
    strip: { cuts, laid, at }: the last seconds, to choose the moment from */
-export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close }) {
+export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames }) {
   const { w: cw, h: ch } = laid.print,
     w = 222,
     FIVE = 5,
     tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / FIVE) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
-    high = Math.max(ch, 114 + taken),
+    high = Math.max(ch, 98 + taken + 12 * (says?.length || 0) + (more ? 16 : 0)),
     W = 40 + cw + 20 + w,
     H = 40 + high + (strip ? 74 : 0),
     p = new Print(W, H),
@@ -707,7 +714,18 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   soft(x, PAPER, 8, 7, W - 16, H - 17, 3);
   p.lies.push({ laid, cut, x: a, y: b });
   under(x, a + 1, b + 1, cw - 2, ch - 2);
-  const n = p.title(name, c, 33, { colour: INK, most: w - 26 });
+  const n = p.title(name, c, 33, { colour: INK, most: w - (renames ? 42 : 26) });
+  /* a pencil: the name can be another one */
+  if (renames) {
+    dots(
+      x,
+      ['.....kk', '....kyk', '...kyk.', '..kyk..', '.kyk...', 'kwk....', 'kk.....'],
+      { k: SOFT, y: '#f3c74b', w: '#fffdf7' },
+      W - 46,
+      18,
+    );
+    p.name = { x: c - 3, y: 16, w: w - 24, h: 22 };
+  }
   const y = 33 + (n - 1) * 14;
   p.small(when, c, y + 15, { colour: SOFT, size: 9, most: w });
   dots(x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, 18);
@@ -727,7 +745,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
         p.lies.push({ picture, x: f + 1, y: g + 1, w: 40, h: 23 });
         if (is)
           [GOLD[2], GOLD[1], DARK].forEach((colour, n) => line(p.top, colour, f - n + 1, g - n + 1, 40 + 2 * n, 23 + 2 * n));
-        spot(p, does(v), f, g, 42, 25, word, { on: is });
+        spot(p, does(v), f, g, 42, 25, word, { on: is, lit: [1, 1, 1, 1] });
       });
       q += tall(row);
       continue;
@@ -741,7 +759,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
         soft(x, '#fffdf7', f + 1, q + 13, m - 2, 16, 2);
       }
       p.small(word, f + m / 2, q + 24, { colour: v === on ? INK : SOFT, align: 'center', size: 9, most: m - 6 });
-      spot(p, does(v), f, q + 12, m, 18, word, { on: v === on });
+      spot(p, does(v), f, q + 12, m, 18, word, { on: v === on, lit: [1, 1, 1, 1] });
     });
     q += tall(row);
   }
@@ -754,14 +772,15 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
     soft(x, main ? '#d99a2b' : SHADE, k + 1, r + 1, m - 2, 22, 2);
     soft(x, main ? '#f3c74b' : '#fffdf7', k + 1, r + 1, m - 2, 19, 2);
     p.small(word, k + m / 2, r + 14, { colour: INK, align: 'center', size: 9.6, most: m - 8 });
-    spot(p, does, k, r, m, 24, word);
+    spot(p, does, k, r, m, 24, word, { lit: [1, 1, 1, 2] });
     k += m + 6;
   }
   r += 40;
   if (says) says.forEach((l, i) => p.small(l, c, r + i * 12, { colour: SOFT, size: 8.6, most: w }));
   if (more) {
-    p.small(more[0], c + w / 2, r, { colour: '#b3483f', align: 'center', size: 9 });
-    spot(p, more[1], c + 40, r - 12, w - 80, 18, more[0]);
+    if (says) r += says.length * 12 + 4;
+    p.small(more[0], c, r, { colour: '#b3483f', size: 9 });
+    spot(p, more[1], c - 4, r - 12, w - 80, 18, more[0]);
   }
   if (strip) {
     const top = 26 + high + 6,
@@ -786,6 +805,36 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
     p.small(strip.words[0], a, top + 52, { colour: SOFT, size: 8.4 });
     p.small(strip.words[1], W / 2, top + 52, { colour: SOFT, size: 8.4, align: 'center' });
     p.small(strip.words[2], W - 19, top + 52, { colour: SOFT, size: 8.4, align: 'right' });
+  }
+  return p;
+}
+
+/* what somebody asks with who took a picture: what it says, the picture, and the answers. keys: [word, what it is, how wide, main] */
+export function asks({ laid, cut, word, keys }) {
+  const { w: cw, h: ch } = laid.print,
+    W = Math.max(176, cw + 24),
+    H = ch + 66,
+    p = new Print(W, H),
+    { x } = p,
+    a = Math.round((W - cw) / 2);
+  layers(p);
+  soft(x, DARK, 0, 0, W, H, 3);
+  soft(x, PAPER, 1, 1, W - 2, H - 2, 2);
+  box(x, SHADE, 3, H - 3, W - 6, 1);
+  p.title(word, W / 2, 20, { colour: INK, align: 'center', most: W - 16, lines: 1 });
+  under(x, a + 1, 28, cw - 2, ch - 1);
+  p.lies.push({ laid, cut, x: a, y: 27 });
+  const room = Math.min(W - 16, 184) - 8;
+  let k = Math.round((W - room - 8) / 2);
+  for (const [text, does, size, main] of keys) {
+    const m = Math.round(room * size),
+      y = H - 31;
+    soft(x, DARK, k, y, m, 23, 3);
+    soft(x, main ? '#d99a2b' : SHADE, k + 1, y + 1, m - 2, 21, 2);
+    soft(x, main ? '#f3c74b' : '#fffdf7', k + 1, y + 1, m - 2, 18, 2);
+    p.small(text, k + m / 2, y + 14, { colour: INK, align: 'center', size: 9.6, most: m - 6 });
+    spot(p, does, k, y, m, 23, text, { lit: [1, 1, 1, 2] });
+    k += m + 4;
   }
   return p;
 }

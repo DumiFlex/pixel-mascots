@@ -163,6 +163,25 @@ const CAMERA = sketch(
   '.kok.......kok.',
   '.kkk.......kkk.',
 );
+const LIGHT = sketch(
+  { w: '#ffffff', y: '#fff2ad' },
+  '.....w.....',
+  '.w...w...w.',
+  '..w..y..w..',
+  '...yywyy...',
+  '...ywwwy...',
+  'wwywwwwwyww',
+  '...ywwwy...',
+  '...yywyy...',
+  '..w..y..w..',
+  '.w...w...w.',
+  '.....w.....',
+);
+/* the light of a camera, at the camera and nowhere else: nobody wants the whole screen to blink */
+export const flash = (s, x, y) => {
+  const e = s.prop(LIGHT, x, y + (LIGHT.h / 2) * s.u, 'pxm-front pxm-snap');
+  setTimeout(() => e.away(140), 120);
+};
 const GOAL = pic(26, 48, (x, y) => {
   if (y < 3 || x < 3) return y === 0 || x === 0 || (y === 2 && x > 2) || (x === 2 && y > 2) ? '#8e93b5' : '#ffffff';
   if (x > 26 - 2 - (47 - y) * 0.12) return x < 26 - (47 - y) * 0.12 ? '#c9cde4' : null;
@@ -179,7 +198,7 @@ export const put = async (s, l, up = true) => {
 /* in front of whoever is behind it or in it, and behind everybody else (style.css) */
 const STANDS = 'pxm-stands';
 export const stand = (s, picture, x, cls) => {
-  const y = s.ground.y + (cls === STANDS ? s.u : 0), // as low as their soles, so no foot looks out below it
+  const y = s.ground.y + (cls?.startsWith(STANDS) ? s.u : 0), // as low as their soles, so no foot looks out below it
     p = s.prop(picture, x, y, cls);
   Object.assign(p, { x, y });
   p.at(x, p.y, p.h);
@@ -1713,7 +1732,7 @@ export const PLAYS = {
         );
       const cam = { ...CAMERA };
       if (d < 0) cam.px = CAMERA.px.map((_, i) => CAMERA.px[Math.floor(i / 15) * 15 + 14 - (i % 15)]);
-      const box = stand(s, cam, x, STANDS);
+      const box = stand(s, cam, x, `${STANDS} pxm-snap`);
       await put(s, [box]);
       await s.walk(clamp(x - d * (p.half + 8 * u), a, b), 'run');
       p.dir = d;
@@ -1726,13 +1745,10 @@ export const PLAYS = {
       const away = l.length > 1 && Math.random() < 0.6 ? one(l) : null; // there is always one
       away?.do(z => ((z.dir = -d), z.loop(z.pick('moment'))));
       await s.wait(1500);
-      const flash = s.box(0, 0, s.w, s.h, 'background:#fff;opacity:0;z-index:6;transition:opacity .08s');
-      void flash.el.offsetWidth;
-      flash.el.style.opacity = 0.9;
+      flash(s, x - d * 2 * u, box.y - 16 * u);
       const shot = picture(s, all);
       shot.el.style.opacity = 0; // still in the camera
       await s.wait(110);
-      flash.away(500);
       await s.wait(500);
       for (const q of all) tell(q, z => z.loop(z.idle()));
       /* it comes out of the camera, and everybody wants to see it */

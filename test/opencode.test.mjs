@@ -869,8 +869,8 @@ test('a drawing is used again wherever they stand, unless it asks how much room 
       total: (id, n = 1) => 12 * n,
       draw: (id, f, { room }) => [++drawn, id, f, id === 'speak' ? room[0] : 0],
     }),
-    at = (id, f, left) => pack.draw(id, f, { cycles: 1e6, room: [left, 100, 50] });
-  thrift.turn(1);
+    /* a turn for each, or on a busy computer the time for new pictures is over and the last one stays */
+    at = (id, f, left) => (thrift.turn(1), pack.draw(id, f, { cycles: 1e6, room: [left, 100, 50] }));
   const first = at('walk', 3, 10);
   assert.equal(at('walk', 3, 11), first, 'a step further');
   assert.equal(at('walk', 15, 12), first, 'the next round of a walk');
