@@ -1,18 +1,24 @@
 /* What a moment can be made into: a postcard, an instant photo, or a collecting card that follows what was caught. Each gives
    a Print (grid.js), and where the mascots go in its window.
-     facts   what is written on it: { name, who, kind, date, day, clock, wears, season, seen, nr, line }
+     facts   what is written on it: { name, who, kind, date, day, clock, wears, where, seen, nr, line }
      cut     { box, ground }: where they are on their own sheet (cut.js), and the row they stand on there */
 import { DARK, Print, box, dots, grain, line, make, mix } from './grid.js';
-import { scenery } from './scenery.js';
+import { backdrop } from './backdrop.js';
 import { SHEET } from './cut.js';
 
-/* Behind them the scenery, with its ground under their feet. When they are high up, the picture goes up with them */
-function behind(w, h, floor, feet, cut, look, top = 6) {
+/* Behind them the background, with its ground under their feet. When they are high up, the picture goes up with them.
+   paint: what else lies behind them   at(ms): the same picture, that much later */
+function behind(w, h, feet, cut, look, top = 6, paint = () => {}) {
   const { box: b, ground } = cut;
   let dy = feet - ground;
   if (b[1] + dy < top) dy = Math.min(top - b[1], h - 4 - b[3]);
-  const down = Math.max(0, dy - (feet - ground));
-  return { under: scenery({ w, h, floor: floor + down, ...look }), dx: Math.round(w / 2 - SHEET.w / 2), dy: Math.round(dy) };
+  dy = Math.round(dy);
+  const at = ms => {
+    const c = backdrop({ w, h, feet: ground + dy, ms, ...look });
+    paint(c.getContext('2d'));
+    return c;
+  };
+  return { under: at(0), at, dx: Math.round(w / 2 - SHEET.w / 2), dy };
 }
 const paper = (w, h) => {
   const p = new Print(w, h);
@@ -35,7 +41,7 @@ export function photo({ facts, cut, look }) {
   const w = wideOf(cut) > 94 ? (wideOf(cut) > 168 ? 254 : 172) : 98,
     h = 100,
     p = paper(w + 18, 140),
-    { under, dx, dy } = behind(w, h, 76, 88, cut, look),
+    { under, ...at } = behind(w, h, 88, cut, look),
     [over, x] = make(w, h);
   /* light on the glass */
   for (let j = 0; j < h; j++) {
@@ -49,7 +55,7 @@ export function photo({ facts, cut, look }) {
   p.window(9, 9, under, over);
   const n = p.title(facts.name, p.w / 2, 125, { align: 'center', colour: '#3b3448', most: w, lines: 1 });
   p.small(facts.date, p.w / 2, n > 1 ? 137 : 135, { align: 'center', colour: '#9a92a6', size: n > 1 ? 6.4 : 7.4 });
-  return { print: p, dx, dy };
+  return { print: p, ...at };
 }
 
 /* a stamp with a face on it, and the mark of the day across it */
@@ -84,18 +90,29 @@ function stamp(x, a, b, face, day, ink) {
   return { x: a - 19, y: b + 29, day };
 }
 export function postcard({ facts, cut, look, face }) {
-  const p = paper(316, 212),
-    { under, dx, dy } = behind(300, 170, 122, 150, cut, { ...look, sun: 0.44 }, 12),
-    [over, x] = make(300, 170);
-  line(x, '#00000014', 0, 0, 300, 170);
-  const ink = look.time === 'night' ? '#d9d4ff' : '#2b2357',
-    mark = stamp(x, 241, 6, face, facts.day, ink);
+  /* a small one where nobody needs more room, so they aren't lost in it */
+  const large = wideOf(cut) > 176 || highOf(cut) > 96,
+    [w, h] = large ? [300, 170] : [226, 128],
+    who = Math.max(52, Math.min(106, facts.who.length * 4.6)), // about as wide as the names are
+    p = paper(w + 16, h + 42),
+    { under, ...at } = behind(w, h, h - 16, cut, look, 12),
+    [over, x] = make(w, h);
+  line(x, '#00000014', 0, 0, w, h);
+  const ink = dim(under, w - 90, 10, 60, 44) ? '#d9d4ff' : '#2b2357',
+    mark = stamp(x, w - 59, 6, face, facts.day, ink);
   p.window(8, 8, under, over);
   p.small(mark.day, mark.x + 8, mark.y + 8, { align: 'center', colour: ink, size: 6.6 });
-  p.title(facts.name, 14, 200, { colour: '#3b3448', most: 176, lines: 1 });
-  p.small(facts.who, 302, 191, { align: 'right', colour: '#7d758b', size: 8, most: 106 });
-  p.small(facts.date, 302, 201, { align: 'right', colour: '#b0a9ba' });
-  return { print: p, dx, dy };
+  p.title(facts.name, 14, h + 30, { colour: '#3b3448', most: w - 18 - who, lines: 1 });
+  p.small(facts.who, w + 2, h + 21, { align: 'right', colour: '#7d758b', size: 8, most: 106 });
+  p.small(facts.date, w + 2, h + 31, { align: 'right', colour: '#b0a9ba' });
+  return { print: p, ...at };
+}
+/* whether it is dark there */
+function dim(c, x, y, w, h) {
+  const { data } = c.getContext('2d').getImageData(x, y, w, h);
+  let n = 0;
+  for (let i = 0; i < data.length; i += 4) n += data[i] + 2 * data[i + 1] + data[i + 2];
+  return n / (w * h) < 460;
 }
 
 /* ---- the collecting card ---- */
@@ -158,7 +175,7 @@ const GEM = ['..k..', '.kwk.', 'kwcsk', '.ksk.', '..k..'],
   ICONS = {
     when: ['.kkk.', 'kwkwk', 'kwkkk', 'kwwwk', '.kkk.'],
     wears: ['.kkk.', 'kycck', 'kkykk', 'kcyck', 'kkkkk'],
-    season: ['..k..', '.kyk.', 'kyyyk', '.kyk.', '..k..'],
+    where: ['.kkk.', 'krrrk', 'krwrk', '.krk.', '..k..'],
     seen: ['kk.kk', 'krkrk', 'krrrk', '.krk.', '..k..'],
   },
   INK = { k: DARK, w: '#ffffff', y: '#ffd45e', c: '#c98647', r: '#e2495b' };
@@ -200,10 +217,8 @@ export function card({ facts, cut, look, words }) {
     ky = low ? 148 : 136;
     first = low ? 163 : 152;
     const feet = ky - 11;
-    at = behind(iw, ih, Math.round(ih * (low ? 0.7 : 0.62)), feet, cut, look, 24);
-    const y = at.under.getContext('2d'),
-      cy = feet - (low ? 70 : 30);
-    /* rays behind it */
+    const cy = feet - (low ? 70 : 30),
+      [rays, y] = make(iw, feet);
     for (let j = 0; j < feet; j++)
       for (let i = 0; i < iw; i++) {
         const d = Math.hypot(i - iw / 2, j - cy);
@@ -213,7 +228,7 @@ export function card({ facts, cut, look, words }) {
         y.globalAlpha = v * (ray ? 0.5 : 0.32);
         box(y, '#ffdf94', i, j);
       }
-    y.globalAlpha = 1;
+    at = behind(iw, ih, feet, cut, look, 24, q => q.drawImage(rays, 0, 0));
     const [over, o] = make(iw, ih);
     to = o;
     o.translate(-8, -8);
@@ -240,7 +255,7 @@ export function card({ facts, cut, look, words }) {
       h = tall ? 112 : 82;
     ky = tall ? 144 : 114;
     first = tall ? 160 : 130;
-    at = behind(w, h, Math.round(h * (tall ? 0.86 : 0.74)), Math.round(h * (tall ? 0.94 : 0.86)), cut, look);
+    at = behind(w, h, Math.round(h * (tall ? 0.94 : 0.88)), cut, look);
     const [over, o] = make(w, h);
     if (facts.kind !== 'everyday')
       for (let j = 0; j < h; j++) {
@@ -278,7 +293,7 @@ export function card({ facts, cut, look, words }) {
         ? []
         : [
             ['wears', facts.wears],
-            ['season', facts.season],
+            ['where', facts.where],
           ]),
   ].filter(r => r[1]);
   rows.forEach(([k, v], i) => {
@@ -311,7 +326,7 @@ export function little({ facts, cut, look }) {
   box(p.x, m.plate, 6, 6, W - 12, 120);
   box(p.x, DARK, 6, 92, W - 12, 1);
   /* who doesn't fit is looked at from further away: the whole window shows more, and then it is made smaller */
-  const at = behind((W - 12) * s, 86 * s, Math.round(66 * s), Math.round(76 * s), cut, look);
+  const at = behind((W - 12) * s, 86 * s, Math.round(76 * s), cut, look);
   p.window(6, 6, at.under);
   p.far = s;
   p.small(facts.name, W / 2, 107, { align: 'center', colour: m.ink, size: 8.6, most: W - 18 });

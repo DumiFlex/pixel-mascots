@@ -11,6 +11,7 @@ import { cleanOwn, files } from '../desktop/main/files.js';
 import { cleanMoment, journal } from '../desktop/main/journal.js';
 import { fileName, kindOf } from '../desktop/main/pictures.js';
 import { createDiary, dayKey, known, news } from '../desktop/src/diary.js';
+import { lookOf } from '../desktop/src/pictures/facts.js';
 import { gif } from '../desktop/src/pictures/gif.js';
 import { share } from '../desktop/src/pictures/share.js';
 import { shortcutOf } from '../desktop/src/settings.js';
@@ -87,6 +88,31 @@ test('only a real moment gets into the book', t => {
   assert.deepEqual(b.all(), { moments: [], days: {} });
   assert.equal(cleanMoment(moment(1, { name: 'x'.repeat(500), more: 1 })).name.length, 80);
   assert.equal('more' in cleanMoment(moment(1, { more: 1 })), false);
+});
+
+test('a moment keeps the background you chose for it', t => {
+  const dir = folder(t),
+    b = journal(dir);
+  b.add(moment(1, { back: 'pond' }));
+  b.add(moment(2));
+  b.change(id(1), { back: 'room:gus' });
+  b.change(id(1), { as: 'photo' });
+  assert.deepEqual(
+    journal(dir)
+      .all()
+      .moments.map(m => m.back),
+    ['room:gus', undefined],
+  );
+  for (const back of ['../x', 'Room', 'room:', 7, null])
+    assert.equal('back' in cleanMoment(moment(3, { back })), false, String(back));
+  /* what isn't drawn here is somewhere that is */
+  assert.equal(lookOf(moment(1, { back: 'moon' })).scene, 'moon');
+  assert.equal(lookOf(moment(1, { back: 'constructor' })).scene, 'pond');
+  assert.equal(lookOf(moment(1, { by: 'somebody' })).scene, 'meadow');
+});
+
+test('a card has a word for everything on it', () => {
+  for (const x of ['when', 'where', 'wears', 'seen', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
 });
 
 test('a backup brings everything back, and nothing of what was there stays', t => {
