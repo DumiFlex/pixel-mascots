@@ -30,6 +30,15 @@ test('a background leaves no gap, at any width', () => {
       assert.equal(clear(p), 0, `${x} at ${width}`);
     }
 });
+test('with one mascot or with eight of them: narrow, wide and tall pictures are filled too', () => {
+  for (const x of SCENES)
+    for (const [w, h] of [
+      [84, 200],
+      [640, 104],
+      [420, 260],
+    ])
+      assert.equal(clear(cut(x, w, h, { f: 6 })), 0, `${x} at ${w} x ${h}`);
+});
 test('something moves in each, over what stands still and never instead of it', () => {
   for (const x of SCENES) {
     const before = sum(backdrop(x)),

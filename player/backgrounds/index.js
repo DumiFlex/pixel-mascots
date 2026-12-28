@@ -7,17 +7,20 @@
    look: { width, season, dark }. A picture is HIGH pixels high and at least WIDE wide, and whoever is in it stands in the
    middle with their feet on row FEET. One pixel of it is one pixel of a mascot. */
 import { FEET, HIGH, Picture, WIDE, sheet } from './brushes.js';
+import { cave } from './cave.js';
 import { live, SPEED } from './live.js';
 import { meadow } from './meadow.js';
 import * as places from './places.js';
 import { rooms } from './rooms.js';
+import { seafloor } from './sea.js';
+import { site } from './site.js';
 import * as trips from './trips.js';
 export { FEET, HIGH, SPEED, WIDE };
 export { NAMES, OWN, TRIPS, backsOf, nameOf } from './list.js';
 
-const DRAW = { meadow };
-for (const id of ['cave', 'rainforest', 'spring', 'pond', 'harbour', 'site', 'clouds', 'street']) DRAW[id] = places[id];
-for (const id of ['beach', 'city', 'desert', 'woods', 'cabin', 'seafloor', 'moon']) DRAW[id] = trips[id];
+const DRAW = { meadow, cave, seafloor, site };
+for (const id of ['rainforest', 'spring', 'pond', 'harbour', 'clouds', 'street']) DRAW[id] = places[id];
+for (const id of ['beach', 'city', 'desert', 'woods', 'cabin', 'moon']) DRAW[id] = trips[id];
 for (const id in rooms) DRAW['room:' + id] = rooms[id];
 export const SCENES = Object.keys(DRAW);
 

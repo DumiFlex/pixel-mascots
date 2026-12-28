@@ -1,7 +1,10 @@
 /* What moves in each background, drawn on an empty sheet above it. f counts up, SPEED times a second; what comes back does so
    after a while of its own, so nothing ever jumps. Pictures that stand still show f = 0. */
-import { HIGH, INK, L, R, WIDE, across, along, hash, mix, mod, within } from './brushes.js';
-import { bricks, lavafall, steam, waterfall } from './places.js';
+import { HIGH, INK, L, R, T, WIDE, across, along, hash, mix, mod, within } from './brushes.js';
+import { lavafall } from './cave.js';
+import { brink, floors, lantern, steam, waterfall } from './places.js';
+import { bricks, drum, jib } from './site.js';
+import { aurora } from './trips.js';
 
 export const SPEED = 6;
 const SIDE = (WIDE - 134) / 2; // where a room begins
@@ -139,14 +142,12 @@ export const live = {
   spring(p, f, below) {
     within(p, below, water, () => glints(p, f, 9, [98, 84, 66, 5], '#d4fbe4'));
     [
-      [70, 34, 1],
-      [92, 40, 3],
-      [116, 36, 5],
-      [137, 30, 2],
-      [80, 26, 6],
-      [105, 28, 0],
+      [72, 30, 1],
+      [93, 36, 3],
+      [113, 26, 0],
+      [130, 32, 5],
     ].forEach(([x, h, s]) => steam(p, x, 82, h, s, '#fff4f0', f));
-    for (let i = 0; i < 4; i++) leafDown(p, f, i, [4, 28, 62, 66], ['#f2703a', '#e0452f', '#ff9a4a']);
+    for (let i = 0; i < 7; i++) leafDown(p, f, i, [4, 28, 80, 66], ['#ffc4d8', '#ff9ec0', '#ffe4ee']);
     within(p, below, night, () => twinkle(p, f, 6, 24, '#ffffff', 4));
   },
   cave(p, f, below) {
@@ -163,7 +164,7 @@ export const live = {
     /* a little airship makes its round */
     const long = R - L + 60,
       at = p.ox,
-      y = Math.round(Math.sin(f / 14) * 1.4);
+      y = Math.round(Math.sin(f / 14) * 1.4 + T * 0.3) - 4;
     p.ox += Math.round(L - 100 + mod(f * 0.3 + 88 - L, long));
     p.part(t => {
       t.ell(88, 32 + y, 12, 5, '#e8705a');
@@ -184,11 +185,21 @@ export const live = {
     p.rect(86, 40 + y, 1, 1, '#ffe9a0');
     p.rect(89, 40 + y, 1, 1, '#ffe9a0');
     p.ox = at;
+    /* the dish calls out: rings that travel up to the left, and then a rest */
+    const sent = mod(f, 30);
+    for (let k = 0; k < 2; k++) {
+      const r = sent - k * 4 + 3;
+      if (r < 4 || r > 14) continue;
+      for (let i = -r; i <= r; i++)
+        for (let j = -r; j <= 0; j++)
+          if (i <= 0 && Math.round(Math.hypot(i, j)) === r && Math.abs(i - j) < r * 0.75)
+            p.put(18 + i, 34 + j, r < 9 ? '#a8f0ff' : '#a8f0ff90');
+    }
     if (mod(f, 12) < 6) p.rect(37, 25, 3, 3, '#7a2f4a');
     else p.ell(38, 26, 5, 5, '#ff5a6e50');
   },
   rainforest(p, f, below) {
-    waterfall(p, f, 37, 77);
+    waterfall(p, f, brink(), 77);
     within(p, below, water, () => glints(p, f, 8, [150, 87, 40, 3.4], '#e4fff4'));
     sparks(p, f, 9, [126, 86, 32, 12], ['#ffffff', '#e4faff', '#b8e8f0']);
     fly(p, f, 100 + Math.sin(f / 17) * 26, 50 + Math.sin(f / 7) * 8, '#3f8af0', '#a8dcff');
@@ -208,56 +219,46 @@ export const live = {
   harbour(p, f, below) {
     within(p, below, water, () => sea(p, f, 18, 66, 82, '#c8ecf8'));
     for (let i = 0; i < 3; i++) gull(p, f, i, 34 + i * 5);
-    const on = mod(f, 24) < 9;
-    p.rect(160, 25, 3, 6, on ? '#ffffff' : '#ffd86a');
-    if (on) p.ell(161, 28, 10, 7, '#fff2b038');
+    const on = mod(f, 24) < 9,
+      { x, y } = lantern();
+    p.rect(x - 1, y - 4, 3, 7, on ? '#ffffff' : '#ffd86a');
+    if (on) p.ell(x, y - 1, 11, 8, '#fff2b038');
   },
   site(p, f) {
     /* the load goes up and down and swings a little */
     const lift = Math.round((1 - Math.cos(f / 22)) * 3),
       dx = Math.round(Math.sin(f / 9) * 1.4),
-      x = 93 + dx,
-      y = 43 + lift;
-    p.line(
-      [
-        [93, 37],
-        [x, y],
-      ],
-      INK,
-    );
-    p.line(
-      [
-        [x, y],
-        [x - 7, y + 5],
-      ],
-      INK,
-    );
-    p.line(
-      [
-        [x, y],
-        [x + 8, y + 5],
-      ],
-      INK,
-    );
-    p.part(t => bricks(t, x - 9, y + 6, 19, 8, '#d0603c', 5));
-    p.wood(x - 10, y + 14, 21, 2, '#c89058');
-    /* the drum turns */
-    for (let i = 0; i < 3; i++) {
-      const a = mod(f / 14 + i / 3, 1);
+      x = 88 + dx,
+      y = jib() + 13 + lift;
+    p.block(85, jib() + 5, 7, 2, '#5a5f74');
+    p.rect(88, jib() + 8, 1, y - jib() - 8, INK);
+    p.block(x - 1, y - 2, 3, 3, '#e8a13c');
+    for (const [from, to] of [
+      [x - 1, x - 8],
+      [x + 1, x + 8],
+    ])
       p.line(
         [
-          [153 + a * 15, 73],
-          [150 + a * 21, 79],
+          [from, y + 2],
+          [to, y + 7],
         ],
-        '#b45a1c',
+        INK,
       );
-    }
-    gull(p, f, 1, 28);
+    p.part(t => bricks(t, x - 9, y + 8, 19, 8, '#d0603c', 5));
+    p.wood(x - 10, y + 16, 21, 2, '#c89058');
+    /* the drum turns: what is welded on it goes round */
+    drum(p, (s, u) => {
+      if (Math.abs(u) > 0.94) return null;
+      const a = mod(Math.asin(u) / 6.283 - f / 26 + s * 0.012, 0.25);
+      if (s > -3.4 && s < 0.6) return Math.abs(s + 1.4) < 1 || mod(a * 24, 1) > 0.5 ? null : '#c4c2cc';
+      return a < 0.022 && s > 1 && s < 11 ? '#a8501c' : a > 0.022 && a < 0.04 && s > 1 && s < 11 ? '#ffc888' : null;
+    });
+    gull(p, f, 1, 24);
   },
   street(p, f, below) {
     within(p, below, night, () => twinkle(p, f, 18, 40, '#ffffff', 31));
-    smoke(p, f, 24, 32, '#a8a4d0', 18);
-    smoke(p, f + 9, 76, 37, '#a8a4d0', 16);
+    smoke(p, f, 24, 32 - floors(0), '#a8a4d0', 18);
+    smoke(p, f + 9, 76, 37 - floors(2), '#a8a4d0', 16);
     /* moths round the lamp */
     for (let i = 0; i < 3; i++)
       p.put(148 + Math.sin(f / 3 + i * 2) * (5 + i * 2), 45 + Math.cos(f / 2.3 + i * 4) * (5 + i), '#fff6d8');
@@ -298,6 +299,7 @@ export const live = {
     /* a wave runs up the sand and back */
     const u = (1 - Math.cos(f / 9)) / 2;
     for (let x = L; x < R; x++) {
+      if (R > WIDE + 24 && ((x > -76 && x < -52) || (x > -28 && x < -6) || (x > 208 && x < 253) || x > 258)) continue;
       if ((x > 16 && x < 31) || (x > 41 && x < 75) || (x > 160 && x < 167)) continue;
       const s = 81 + Math.sin(x / 21) * 2 + Math.sin(x / 7) * 0.8 + u * 5;
       p.rect(x, s, 1, 1, u > 0.12 ? '#ffffff' : '#ffffff80');
@@ -432,8 +434,15 @@ export const live = {
       const x = L + mod(hash(i) * (R - L) + f * (0.3 + hash(i + 1) * 0.5), R - L),
         a = Math.sin(f / 11 + i * 2);
       if (a < 0) continue;
-      for (let k = 0; k < 4; k++)
-        for (let j = 0; j < 20; j++) p.put(x + k, 27 + Math.sin((x + k) / 26 + 3) * 7 - j, '#b8ffdc' + (j < 6 ? '38' : '20'));
+      for (let k = 0; k < 6; k++) {
+        const long = (k < 1 || k > 4 ? 11 : k === 2 ? 23 : 17) - T * 0.2;
+        for (let j = 0; j < long; j++)
+          p.put(
+            x + k,
+            aurora() + Math.sin((x + k) / 26 + 3) * 7 - j,
+            '#b8ffdc' + (j < long * 0.3 ? '34' : j < long * 0.7 ? '22' : '12'),
+          );
+      }
     }
     for (let i = 0; i < across(34); i++) {
       const u = mod(f / (40 + hash(i) * 40) + hash(i + 5), 1);
