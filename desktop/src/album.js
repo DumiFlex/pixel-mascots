@@ -761,7 +761,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             onChange: e => writeDay(v.day, { note: e.target.value }),
           }),
       ),
-      book && shut({ top: 44 * k - 40, right: half ? -6 : (BOOK.w - 700) * k }),
+      book && shut({ top: 44 * k - 40, right: half ? 0 : (BOOK.w - 700) * k }),
     );
   }
   return {

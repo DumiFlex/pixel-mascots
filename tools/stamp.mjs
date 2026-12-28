@@ -14,7 +14,7 @@ const PAGE = 'site/pages/gus.html',
 
 function restamp() {
   const v = stamp(read(PAGE)) + 1,
-    files = [...readdirSync(new URL('site/pages/', root)).map(f => `site/pages/${f}`), ...readdirSync(new URL('site/', root)).filter(f => /\.m?js$/.test(f)).map(f => `site/${f}`)]; // prettier-ignore
+    files = ['tools/guides.mjs', ...readdirSync(new URL('site/pages/', root)).map(f => `site/pages/${f}`), ...readdirSync(new URL('site/', root)).filter(f => /\.m?js$/.test(f)).map(f => `site/${f}`)]; // prettier-ignore
   for (const f of files) {
     const was = read(f),
       is = was.replace(/\?v=\d+/g, `?v=${v}`);

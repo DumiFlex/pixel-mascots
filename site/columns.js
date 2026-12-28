@@ -1,6 +1,6 @@
 /* Salty's stage: basalt columns under the stars. You can knock on the columns and draw in the sky, it snows while he
    is dressed for it, and some words you send him mean more than others. The page itself is friend.js. */
-import { ZOOM } from './pixels.mjs?v=131';
+import { ZOOM } from './pixels.mjs?v=132';
 const hash = n => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);

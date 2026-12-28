@@ -1,9 +1,9 @@
 /* Fit: where the hat, the scarf, the stick and the food go, and where it stands. Each of them is lying there already: drag it.
    Below that its eyes. */
-import { ART } from './workshop-ideas.mjs?v=131';
-import { bounds } from './workshop-sheet.mjs?v=131';
-import { titleOf } from './workshop-draw.js?v=131';
-import { lookLab } from './look-lab.js?v=131';
+import { ART } from './workshop-ideas.mjs?v=132';
+import { bounds } from './workshop-sheet.mjs?v=132';
+import { titleOf } from './workshop-draw.js?v=132';
+import { lookLab } from './look-lab.js?v=132';
 
 const SPOTS = {
     head: ['Hats', ART['top-hat'], [7, 10], 1],

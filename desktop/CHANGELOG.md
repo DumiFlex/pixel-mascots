@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0
+
 - Fixed: the button for quiet at the top of the panel shows a sun while they are up and a moon while it is quiet. It was always a moon.
 - **They live on Linux too**, as a `.deb` and an AppImage. On any desktop under X11 they do everything they do on Windows. On KDE Plasma 6 under Wayland only Gus with the pointer, shaking windows and shortcuts are missing. On GNOME under Wayland they live along the bottom and the top of the screen, because no program is told there where windows are.
 - **Company while you type.** They settle down and look to the window in front, one of them types along now and then, and after a long stretch you get a small nod. The app asks the system how long ago you last did something, and whether the pointer moved: it never hears a key, so scrolling with a still mouse can look like typing to them. While you write on another screen they leave you alone. **Settings › Behaviour › Keep me company while I type** turns it off.

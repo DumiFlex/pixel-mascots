@@ -1,6 +1,6 @@
 /* The page with the emojis and GIFs of all eight. The emojis are small pictures and there at once. The GIFs together weigh
    more than 150 MB, so they are drawn here by the player, which only comes when somebody wants to see them. */
-import { MASCOTS, NAMES, emojisOf } from './emojis.js?v=131';
+import { MASCOTS, NAMES, emojisOf } from './emojis.js?v=132';
 
 const $ = id => document.getElementById(id),
   still = matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -18,7 +18,7 @@ const button = (textContent, onclick, ...kids) => {
   b.append(textContent);
   return b;
 };
-const face = id => make('img', { src: `site/${id}.svg?v=131`, alt: '', width: 32, height: 32 });
+const face = id => make('img', { src: `site/${id}.svg?v=132`, alt: '', width: 32, height: 32 });
 
 /* ---- what is chosen, also in the address: #gifs-salty ---- */
 let kind = 'emojis',
@@ -58,7 +58,7 @@ let player = null,
   coming = null,
   gifs = [];
 const load = () =>
-  (coming ||= Promise.all([import('../dist/pixel-mascots.mjs'), import('./kinds.mjs?v=131')]).then(([p, { byKind }]) => {
+  (coming ||= Promise.all([import('../dist/pixel-mascots.mjs'), import('./kinds.mjs?v=132')]).then(([p, { byKind }]) => {
     player = p;
     gifs = MASCOTS.flatMap(id => {
       const pack = p.packs.find(x => x.id === id);
