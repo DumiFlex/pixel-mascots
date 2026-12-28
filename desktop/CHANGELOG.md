@@ -9,6 +9,7 @@
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then. And one button under **Everybody** had no proper name: it is **Visit the small house**.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
 - Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
+- Fixed: when you pull a window away in one short yank, whoever stands on it falls off every time. Now and then they held on.
 
 ## 0.2.0
 

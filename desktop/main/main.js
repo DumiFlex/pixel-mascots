@@ -286,11 +286,12 @@ async function start() {
     const now = JSON.stringify(desk);
     if (now === said) return false;
     said = now;
-    if (shown) send('desk', desk); // while nobody can see them, time stands still
+    if (shown) send('desk', { ...desk, since: Date.now() - lastLook }); // while nobody can see them, time stands still
     return true;
   }
   let lastAll = 0,
     lastMove = 0,
+    lastLook = 0,
     lastScreens = 0;
   function turn() {
     clearTimeout(timer);
@@ -304,6 +305,7 @@ async function start() {
       const fresh = t - lastAll >= ALL;
       if (fresh) lastAll = t;
       if (look(fresh)) lastMove = t;
+      lastLook = t;
     } catch (e) {
       console.error('pixel mascots:', e);
     }
