@@ -5,11 +5,11 @@ import { factsOf, lookOf, recordOf } from './facts.js';
 import { FORMATS, little } from './formats.js';
 import { gif } from './gif.js';
 import { SMALL, TITLE } from './grid.js';
-import { scenery } from './scenery.js';
+import { backdrop } from './backdrop.js';
 import { show } from './show.js';
 
 export * as book from './book.js';
-export { scenery };
+export { backdrop, lookOf };
 export { show };
 
 export const KINDS = Object.keys(FORMATS);
@@ -50,7 +50,14 @@ export const moving = (r, as, o) => {
     laid = layOut(r, as, o),
     to = show(laid, r.cuts[0], k),
     { width: w, height: h } = to[0];
-  return gif(w, h, i => r.cuts[i] && show(laid, r.cuts[i], k, to)[1].getImageData(0, 0, w, h).data, r.ms, o.rest);
+  let ms = 0;
+  const next = i => {
+    if (!r.cuts[i]) return null;
+    show(laid, r.cuts[i], k, to, ms);
+    ms += r.ms[i];
+    return to[1].getImageData(0, 0, w, h).data;
+  };
+  return gif(w, h, next, r.ms, o.rest);
 };
 /* a few of the last seconds, small: n sheets, what is behind them, and how far down the mascots go on it */
 export function thumbs({ list, at, only, from, to, n, look }) {
@@ -61,7 +68,7 @@ export function thumbs({ list, at, only, from, to, n, look }) {
   return {
     one, // for the one that is chosen
     cuts: Array.from({ length: n }, (_, i) => one(Math.round(from + (i / (n - 1)) * (to - from)))),
-    back: scenery({ w: 150, h: 72, floor: 54, ...lookOf(look) }),
+    back: backdrop({ w: 150, h: 72, feet: 62, ...lookOf(look) }),
     down,
   };
 }

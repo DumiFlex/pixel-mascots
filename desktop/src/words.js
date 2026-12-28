@@ -140,7 +140,7 @@ export const WORDS = {
 
   card_when: 'When',
   card_wears: 'Wears',
-  card_season: 'Season',
+  card_where: 'Where',
   card_seen: 'Caught',
   card_everyday: 'Everyday',
   card_together: 'Together',
@@ -202,6 +202,8 @@ export const WORDS = {
   book_out: 'Take it out of the book',
   book_sure: 'Really? Press once more',
   book_as: 'Save it as',
+  book_where: 'Background',
+  book_room: '{name}’s room',
   book_picture: 'Picture',
   as_postcard: 'Postcard',
   as_photo: 'Photo',

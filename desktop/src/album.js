@@ -3,7 +3,7 @@
 import { bestOf, boxOf, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
 import { BOOK, alone, cardPages, cover, dayPages, pose, printBook } from './pictures/book.js';
-import { seasonAt } from './pictures/scenery.js';
+import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
 import { cardsOf, daysOf, wideAsPhoto } from './shelves.js';
 
@@ -76,6 +76,10 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     const p = store.pack(id);
     return p && pose(p, 'idle', 0, undefined, HEADS[id] || [0, 34, 30]);
   };
+  const placeOf = scene => {
+    const [what, id] = scene.split(':');
+    return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
+  };
   const lay = (r, as) => pictures.layOut(r, as, { t, seen: before(r), face: as === 'postcard' ? face(r.by) : null });
   const dateOf = at => {
     const d = new Date(at);
@@ -95,13 +99,14 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         since: l.length ? t('book_since', { day: dateOf(Math.min(...l.map(m => m.at))) }) : t('book_hint'),
         crew: {
           view(w, hi) {
-            const c = pictures.scenery({ w, h: hi, floor: 124, season: seasonAt(new Date()), time: 'dusk', seed: 12, sun: 0.36 }),
-              x = c.getContext('2d'),
-              /* in rows, the large ones behind, and nobody in front of a face */
-              l2 = all.map(p => pose(p, 'idle', 0, store.wears(p))).sort((a, b) => b.height - a.height),
+            /* in rows, the large ones behind, and nobody in front of a face */
+            const l2 = all.map(p => pose(p, 'idle', 0, store.wears(p))).sort((a, b) => b.height - a.height),
               rows = Math.max(l2.length > 2 ? 2 : 1, Math.ceil(l2.length / 5)),
               each = Math.ceil(l2.length / rows),
-              deep = rows > 1 ? Math.min(42, 42 / (rows - 1)) : 0;
+              deep = rows > 1 ? Math.min(42, 42 / (rows - 1)) : 0,
+              feet = hi - (rows > 1 ? 20 + 28 : 28), // the last row stands well below where the meadow begins
+              c = pictures.backdrop({ w, h: hi, feet, scene: 'meadow', season: seasonAt(new Date()) }),
+              x = c.getContext('2d');
             for (let r = 0; r < rows; r++) {
               const row = l2.slice(r * each, (r + 1) * each),
                 y = hi - 14 - Math.round((rows - 1 - r) * deep) - (rows > 1 ? 0 : 14),
@@ -221,7 +226,20 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     );
   }
   const AS = ['postcard', 'photo', 'card'];
-  const choices = v => [
+  /* where it can have been: at home with anybody who is in it, on the meadow, and wherever a trip was paid for */
+  const small = new Map();
+  const placesOf = r => {
+    const all = r.who.filter(id => store.pack(id)).flatMap(id => store.backs(id).filter(x => x.open)),
+      order = ['place', 'room', 'meadow', 'trip'],
+      scenes = [...all].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(x => x.scene),
+      { season, dark, scene: now } = pictures.lookOf(r);
+    return [...new Set([...scenes, now])].map(scene => {
+      const key = [scene, season, dark].join();
+      if (!small.has(key)) small.set(key, pictures.backdrop({ w: 80, h: 46, feet: 41, scene, season, dark }));
+      return [scene, placeOf(scene), small.get(key)];
+    });
+  };
+  const choices = (v, r) => [
     [t('book_as'), AS.map(a => [a, t(`as_${a}`)]), v.as, as => ({ as })],
     [
       t('book_picture'),
@@ -232,6 +250,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       v.moving,
       moving => ({ moving }),
     ],
+    [t('book_where'), placesOf(r), pictures.lookOf(r).scene, back => ({ back })],
   ];
   const wrap = text => {
     const out = [''];
@@ -251,7 +270,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       cut: f.cuts[f.still],
       name: m.name,
       under: `${m.names[0]}${m.names.length > 1 ? ` +${m.names.length - 1}` : ''}, ${whenOf(m)}`,
-      rows: choices(v),
+      rows: choices(v, m),
       keys: v.moving
         ? [[t('save'), { save: true }, 1, true]]
         : [
@@ -267,9 +286,10 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   function drawKeep(v) {
     const r = (v.rec = v.recs[v.at] ||= pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: false }));
     if (!r) return null;
+    if (v.back) r.back = v.back;
     v.laid = lay(r, v.as);
-    if (!v.thumbs || v.kind !== r.kind) {
-      v.kind = r.kind;
+    if (!v.thumbs || v.where !== r.back) {
+      v.where = r.back;
       v.thumbs = pictures.thumbs({ list: v.shots, at: v.at, only: v.only, from: v.from, to: v.to, n: THUMBS, look: r });
     }
     const ago = Math.round((v.shots.at(-1).t - v.shots[v.from].t) / 1000);
@@ -278,7 +298,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       cut: r.cuts[r.still],
       name: t('keepNow'),
       under: `${r.names[0]}${r.names.length > 1 ? ` +${r.names.length - 1}` : ''}, ${whenOf(r)}`,
-      rows: choices(v),
+      rows: choices(v, r),
       keys: [
         v.kept ? [t('book_open'), { open: true }, 0.52, true] : [t('keepIn'), { keep: true }, 0.52, true],
         [t('save'), { save: true }, 0.24],
@@ -301,7 +321,11 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     view = next;
     tell();
   };
-  const full = v => (v.shots ? pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: true }) : v.rec);
+  const full = v => {
+    if (!v.shots) return v.rec;
+    const r = pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: true });
+    return r && { ...r, back: v.back || r.back };
+  };
   const made = (v, as) => {
     const r = full(v),
       o = { t, seen: before(r), face: as === 'postcard' ? face(r.by) : null };
@@ -314,8 +338,8 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     if ('tab' in what) return go({ tab: what.tab });
     if ('who' in what) return go({ tab: 'cards', who: what.who });
     if ('turn' in what) return go({ ...v, i: v.i + what.turn });
-    if ('as' in what || 'moving' in what) {
-      if (what.as && (v.take || v.kept)) change(v.take || v.kept, { as: what.as });
+    if ('as' in what || 'moving' in what || 'back' in what) {
+      if (!('moving' in what) && (v.take || v.kept)) change(v.take || v.kept, what);
       return go({ ...v, ...what, sure: false });
     }
     if (what.take) {
@@ -383,14 +407,16 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         c = ref.current;
       if (!r || !c) return undefined;
       let i = r.still,
+        ms = 0,
         timer = 0;
       const to = pictures.show(v.laid, r.cuts[i], Math.max(1, Math.round(k * d))),
         x = c.getContext('2d');
       c.width = to[0].width;
       c.height = to[0].height;
       const next = () => {
-        pictures.show(v.laid, r.cuts[i], Math.max(1, Math.round(k * d)), to);
+        pictures.show(v.laid, r.cuts[i], Math.max(1, Math.round(k * d)), to, ms);
         x.drawImage(to[0], 0, 0);
+        ms += r.ms[i];
         timer = setTimeout(next, r.ms[i]);
         i = (i + 1) % r.cuts.length;
       };

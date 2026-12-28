@@ -22,7 +22,7 @@ Para probarlas sin instalar, elige el archivo zip, descomprímelo y abre **Pixel
 - **Settings › Places** dice de cada programa, en **Programs**, si pueden estar sobre sus ventanas. DeepSeek Harness queda fuera desde el principio, porque puede tener sus propias mascotas.
 - Allí están también las pantallas que pueden usar. **Settings › App** dice si arrancan con Windows.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.
-- **Care** en el panel tiene **Keep this moment**: una postal, una foto instantánea o un cromo de lo que acaban de hacer, fijo o en movimiento. Lo que guardas va a un libro con una página para cada día y bolsillos para los cromos.
+- **Care** en el panel tiene **Keep this moment**: una postal, una foto instantánea o un cromo de lo que acaban de hacer, fijo o en movimiento. Detrás puedes poner cualquier fondo que tengas. Lo que guardas va a un libro con una página para cada día y bolsillos para los cromos.
 - **Settings › App** tiene un atajo de teclado para mandarlas fuera o traerlas de vuelta, otro para guardar un momento y una copia de seguridad de todo en un solo archivo.
 - **Time** en el panel tiene un temporizador de concentración con pausas: una mascota trabaja a tu lado con un reloj de arena mientras las demás duermen. Ahí están también los recordatorios. A la hora que pongas, alguien trae una carta, y se queda ahí hasta que respondas.
 - Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él y una de ellas lo abre. **Settings › Progress** dice cuánto falta para el siguiente y qué puede llevar.

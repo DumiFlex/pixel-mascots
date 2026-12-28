@@ -1,6 +1,7 @@
 /* What a moment is called, and what is written on its picture. All of it from what is saved with it, so a picture can be made
    again later. */
-import { seasonAt, timeAt } from './scenery.js';
+import { backgrounds } from '../../../player/index.js';
+import { lookAt } from './backdrop.js';
 
 const two = n => String(n).padStart(2, '0');
 export const dayOf = d => `${two(d.getDate())}/${two(d.getMonth() + 1)}`;
@@ -107,6 +108,7 @@ export function recordOf({ m, at, store, now = new Date() }) {
     names: (at.who.length ? at.who : [lead]).map(id => store.nameOf(id)),
     wears: dressed.map(x => x.name.toLowerCase()).join(', '),
     said: m.said || '',
+    back: store.scene(lead).scene,
     ...(egg && { nr: [pack.secrets.indexOf(egg) + 1, pack.secrets.length] }), // the pocket it has in the book
   };
 }
@@ -122,20 +124,12 @@ export function factsOf(r, t, seen = 0) {
     day: dayOf(d),
     clock: clockOf(d),
     wears: r.wears || t('nothing'),
-    season: t(`in_${seasonAt(d)}`),
+    where: t(`back_${lookOf(r).scene.split(':')[0]}`),
     seen: seen ? t('seenAgain', { n: seen + 1 }) : t('seenFirst'),
     line: r.said && r.said.length < 44 ? `“${r.said}”` : '',
     nr: r.nr ? r.nr.join('/') : r.who.length > 1 ? t('friendsN', { n: r.who.length }) : '',
   };
 }
-export const lookOf = r => {
-  const d = new Date(r.at),
-    seed = Math.floor(r.at / 1000) % 9973;
-  return {
-    season: seasonAt(d),
-    time: timeAt(d),
-    seed,
-    sun: seed % 2 ? 0.8 : 0.2,
-    snowing: seasonAt(d) === 'winter' && seed % 3 === 0,
-  };
-};
+/* where it is. A moment from before there was a choice is at home with the one it is about */
+export const lookOf = r =>
+  lookAt([r.back, backgrounds.OWN[r.by]].find(x => backgrounds.SCENES.includes(x)) || 'meadow', new Date(r.at));

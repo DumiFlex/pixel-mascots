@@ -1,6 +1,6 @@
 /* The room of each mascot in the house on the website. The room itself is 134 pixels wide and stands in the middle; walls, floor
    and what is in EXTRA go on to both sides. */
-import { HIGH, INK, Picture, WIDE, hash, mix, mod, sheet, tones } from './brushes.js';
+import { B, HIGH, INK, Picture, T, WIDE, hash, mix, mod, sheet, tones } from './brushes.js';
 
 const WALL = 80,
   SIDE = (WIDE - 134) / 2;
@@ -20,13 +20,19 @@ const shell = (p, id, o) => {
   wide(p, () => walls(p, o));
   EXTRA[id](p);
 };
-function walls(p, { wall, skirt, floor, stone }) {
-  p.rect(0, 0, W, WALL, wall[0]);
-  wall[1]?.(p);
+/* tile: after how many rows the wall begins anew, for as much of it as there is above */
+function walls(p, { wall, skirt, floor, stone, tile = 1 }) {
+  const { oy } = p;
+  for (let k = Math.ceil(-T / tile); k >= 0; k--) {
+    p.oy = oy - k * tile;
+    p.rect(0, 0, W, WALL, wall[0]);
+    wall[1](p, k);
+  }
+  p.oy = oy;
   const [a, b, c] = tones(floor);
-  p.rect(0, WALL, W, HIGH - WALL, b);
+  p.rect(0, WALL, W, B - WALL, b);
   /* boards that run towards you, wider in front; stone: slabs instead */
-  for (let y = WALL; y < HIGH; y++) {
+  for (let y = WALL; y < B; y++) {
     const near = (y - WALL) / (HIGH - WALL),
       open = 1 + near * 0.55;
     if (stone && [3, 9, 17].includes(y - WALL)) p.rect(0, y, W, 1, a);
@@ -45,9 +51,9 @@ function walls(p, { wall, skirt, floor, stone }) {
 }
 /* corners and the ceiling are darker, and so is the floor right at the front */
 const dim = (p, strong = 0.5) =>
-  wide(p, () => p.shade((x, y) => strong * Math.max(1 - x / 26, 1 - (W - 1 - x) / 26, y < 16 ? 1 - y / 16 : 0) ** 1.4));
+  wide(p, () => p.shade((x, y) => strong * Math.max(1 - x / 26, 1 - (W - 1 - x) / 26, y < T + 16 ? 1 - (y - T) / 16 : 0) ** 1.4));
 const beam = (p, c) => {
-  wide(p, () => p.wood(-2, -2, W + 4, 7, c));
+  wide(p, () => p.wood(-2, T - 2, W + 4, 7, c));
 };
 /* a thing on the floor throws a shadow on it */
 const under = (p, x, y, w) => {
@@ -61,7 +67,7 @@ function frame(p, x, y, w, h, c, view) {
   p.part(q => q.rect(x + 2, y + 2, w - 4, h - 4, '#000000'), tones(c)[0]);
   for (let j = 0; j < t.h; j++)
     for (let i = 0; i < t.w; i++)
-      p.data.set(t.data.subarray((j * t.w + i) * 4, (j * t.w + i) * 4 + 4), ((y + 2 + j) * p.w + x + 2 + i + p.ox) * 4);
+      p.data.set(t.data.subarray((j * t.w + i) * 4, (j * t.w + i) * 4 + 4), ((y + 2 + j + p.oy) * p.w + x + 2 + i + p.ox) * 4);
 }
 function pane(p, x, y, w, h, c, view) {
   frame(p, x, y, w, h, c, view);
@@ -75,7 +81,7 @@ function pane(p, x, y, w, h, c, view) {
   p.block(x - 2, y + h, w + 4, 3, c);
 }
 const lamp = (p, x, y, c, light = '#ffd98a') => {
-  p.rect(x, 5, 1, y - 5, INK);
+  p.rect(x, T + 5, 1, y - T - 5, INK);
   p.part(t => {
     const [a, b, d] = tones(c);
     for (let j = 0; j < 7; j++) {
@@ -175,6 +181,7 @@ const view = (t, l) => l.forEach((c, i) => t.rect(0, Math.floor((i * t.h) / l.le
 /* ---- Salty: a wizard's study with a fire that is part of the rock ---- */
 function cobble(p) {
   shell(p, 'cobble', {
+    tile: 18,
     wall: [
       '#4a3a4a',
       q => {
@@ -281,6 +288,7 @@ function cobble(p) {
 /* ---- Rollo: half jungle, half desk ---- */
 function rollo(p) {
   shell(p, 'rollo', {
+    tile: 30,
     wall: [
       '#2f7258',
       q => {
@@ -392,7 +400,7 @@ function rollo(p) {
   wide(p, () => {
     p.part(t => {
       for (let x = 0; x < W; x++) {
-        const y = 9 + Math.round(1.5 * Math.sin(x / 13));
+        const y = T + 9 + Math.round(1.5 * Math.sin(x / 13));
         t.rect(x, y, 1, 4, '#6e4a30');
         t.put(x, y, '#9a6d48');
         t.put(x, y + 3, '#4a3022');
@@ -403,8 +411,8 @@ function rollo(p) {
         long = i % 3 === 1 ? 15 + hash(i + 3) * 10 : 5 + hash(i + 8) * 5;
       for (let j = 0; j < long; j++) {
         const at = x + Math.sin(j / 4 + i) * 1.4;
-        p.put(at, 13 + j, '#2f6a35');
-        if (j % 3 === 1) p.part(t => t.rect(at + (j % 2 ? 1 : -3), 13 + j, 2, 2, j % 2 ? '#7cc45a' : '#5aa848'), '#1d4527');
+        p.put(at, T + 13 + j, '#2f6a35');
+        if (j % 3 === 1) p.part(t => t.rect(at + (j % 2 ? 1 : -3), T + 13 + j, 2, 2, j % 2 ? '#7cc45a' : '#5aa848'), '#1d4527');
       }
     }
   });
@@ -415,6 +423,7 @@ function rollo(p) {
 /* ---- Bruno: a bath house with all the time in the world ---- */
 function bruno(p) {
   shell(p, 'bruno', {
+    tile: 76,
     wall: [
       '#c08a58',
       q => {
@@ -465,7 +474,7 @@ function bruno(p) {
   }
   p.glow(72, 34, 52, 44, '#ffd9a0', 0.4);
   /* paper lantern */
-  p.rect(21, 5, 1, 7, INK);
+  p.rect(21, T + 5, 1, 7 - T, INK);
   p.part(t => {
     t.ell(21, 21, 8, 9, '#e8583c');
     t.ell(19, 19, 5, 6, '#ff8a5c');
@@ -533,6 +542,7 @@ function bruno(p) {
 /* ---- Gus: everything in here belongs to somebody else ---- */
 function gus(p) {
   shell(p, 'gus', {
+    tile: 14,
     wall: [
       '#7fa9b8',
       q => {
@@ -698,6 +708,7 @@ function gus(p) {
 /* ---- Moby: below deck ---- */
 function moby(p) {
   shell(p, 'moby', {
+    tile: 40,
     wall: [
       '#2f5f8c',
       q => {
@@ -728,13 +739,13 @@ function moby(p) {
       [10, '#4d7f8a'],
     ]) {
       const [a, b, d, e] = tones(c);
-      p.rect(0, y - 1, W, 1, INK);
-      p.rect(0, y, W, 5, b);
-      p.rect(0, y + 1, W, 1, e);
-      p.rect(0, y, W, 1, d);
-      p.rect(0, y + 4, W, 1, a);
-      p.rect(0, y + 5, W, 1, INK);
-      for (let x = 20 + y * 2; x < W; x += 48) p.block(x, y - 1, 4, 7, c);
+      p.rect(0, T + y - 1, W, 1, INK);
+      p.rect(0, T + y, W, 5, b);
+      p.rect(0, T + y + 1, W, 1, e);
+      p.rect(0, T + y, W, 1, d);
+      p.rect(0, T + y + 4, W, 1, a);
+      p.rect(0, T + y + 5, W, 1, INK);
+      for (let x = 20 + y * 2; x < W; x += 48) p.block(x, T + y - 1, 4, 7, c);
     }
   });
   const hole = (cx, cy, r) => {
@@ -825,24 +836,26 @@ function moby(p) {
 /* ---- Brick: he is still building it ---- */
 function brick(p) {
   shell(p, 'brick', {
+    tile: 78,
     wall: [
       '#e2c69a',
-      q => {
+      (q, k) => {
         for (let i = 0; i < W / 2; i++)
           q.rect(hash(i) * W, hash(i + 100) * WALL, 3 + hash(i + 7) * 8, 1, i % 2 ? '#d6b684' : '#eed6ae');
         /* the plaster only got this far */
         const c = ['#b4553a', '#c4633f', '#a84a34', '#cf7450'];
-        for (let r = 0; r < 14; r++)
+        for (let r = k ? 14 : Math.floor(T / 6); r < 14; r++)
+          // all the rows at once
           for (let i = -1; i < W / 11; i++) {
             const x = i * 11 + (r % 2) * 5,
               y = r * 6,
               edge = W / 2 - 58 - r * 3.4 + hash(r) * 7;
             if (x > edge && x < W / 2 + 34 + r * 1.8 + hash(r + 9) * 5) continue;
-            const k = c[Math.floor(hash(r * 7 + i * 3) * 4)];
+            const one = c[Math.floor(hash(r * 7 + i * 3) * 4)];
             q.rect(x - 1, y - 1, 12, 7, '#8f7a68');
-            q.rect(x, y, 10, 5, k);
-            q.rect(x, y, 10, 1, mix(k, '#ffd9b0', 0.35));
-            q.rect(x, y + 4, 10, 1, mix(k, INK, 0.3));
+            q.rect(x, y, 10, 5, one);
+            q.rect(x, y, 10, 1, mix(one, '#ffd9b0', 0.35));
+            q.rect(x, y + 4, 10, 1, mix(one, INK, 0.3));
           }
       },
     ],
@@ -978,6 +991,7 @@ const rack = (p, x, seed) => {
 /* ---- Nimbo: where the cloud really is ---- */
 function nimbo(p) {
   shell(p, 'nimbo', {
+    tile: 28,
     wall: [
       '#574f96',
       q => {
@@ -1072,6 +1086,7 @@ function nimbo(p) {
 /* ---- Nook: a house in a house, and very tidy ---- */
 function nook(p) {
   shell(p, 'nook', {
+    tile: 13,
     wall: [
       '#c9c0aa',
       q => {
@@ -1198,7 +1213,7 @@ function nook(p) {
 
 /* ---- what stands to the left and right of it all ---- */
 const lantern = (p, x, y) => {
-  p.rect(x, 5, 1, y, INK);
+  p.rect(x, T + 5, 1, y - T, INK);
   p.part(t => {
     t.ell(x, y + 9, 8, 9, '#e8583c');
     t.ell(x - 2, y + 7, 5, 6, '#ff8a5c');
@@ -1447,8 +1462,8 @@ const ROOMS = { cobble, rollo, bruno, gus, moby, brick, nimbo, nook };
 export const rooms = Object.fromEntries(
   Object.entries(ROOMS).map(([id, draw]) => [
     id,
-    more => {
-      const p = sheet(more);
+    (more, { up, down } = {}) => {
+      const p = sheet(more, up, down);
       p.ox += SIDE;
       draw(p);
       p.ox -= SIDE;

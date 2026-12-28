@@ -635,12 +635,16 @@ export function cover({ crew, name, count, since }, t) {
 }
 
 /* One of them by itself, and beside it what can be done with it: taken out of the book, or about to go in.
-   rows: [what it is about, [[value, word] …], which one is on, what a press does]   keys: [word, what it does, how large]
+   rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
+   they lie side by side, five in a row   keys: [word, what it does, how large]
    strip: { cuts, laid, at }: the last seconds, to choose the moment from */
 export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close }) {
   const { w: cw, h: ch } = laid.print,
     w = 222,
-    high = Math.max(ch, 206),
+    FIVE = 5,
+    tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / FIVE) : 40),
+    taken = rows.reduce((n, r) => n + tall(r), 0),
+    high = Math.max(ch, 114 + taken),
     W = 40 + cw + 20 + w,
     H = 40 + high + (strip ? 74 : 0),
     p = new Print(W, H),
@@ -661,10 +665,26 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   p.small(when, c, y + 15, { colour: SOFT, size: 9, most: w });
   dots(x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, 18);
   spot(p, close, W - 31, 12, 18, 18, 'close');
-  rows.forEach(([what, l, on, does], i) => {
-    const q = y + 28 + i * 40,
+  let q = y + 28;
+  for (const row of rows) {
+    const [what, l, on, does] = row,
       wide = (w - 4) / l.length;
     p.small(what, c, q + 6, { colour: SOFT, size: 8.4 });
+    if (l[0][2]) {
+      p.small(l.find(([v]) => v === on)?.[1] || '', c + w - 3, q + 6, { colour: INK, size: 8.4, align: 'right' });
+      l.forEach(([v, word, picture], k) => {
+        const f = c - 1 + (k % FIVE) * 45,
+          g = q + 11 + Math.floor(k / FIVE) * 28,
+          is = v === on;
+        soft(x, DARK, f, g, 42, 25, 1);
+        p.lies.push({ picture, x: f + 1, y: g + 1, w: 40, h: 23 });
+        if (is)
+          [GOLD[2], GOLD[1], DARK].forEach((colour, n) => line(p.top, colour, f - n + 1, g - n + 1, 40 + 2 * n, 23 + 2 * n));
+        spot(p, does(v), f, g, 42, 25, word, { on: is });
+      });
+      q += tall(row);
+      continue;
+    }
     soft(x, SHADE, c - 1, q + 11, w - 2, 20, 2);
     l.forEach(([v, word], k) => {
       const f = Math.round(c + k * wide),
@@ -676,10 +696,11 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
       p.small(word, f + m / 2, q + 24, { colour: v === on ? INK : SOFT, align: 'center', size: 9, most: m - 6 });
       spot(p, does(v), f, q + 12, m, 18, word, { on: v === on });
     });
-  });
+    q += tall(row);
+  }
   const room = w - 2 - 6 * (keys.length - 1);
   let k = c - 1,
-    r = y + 28 + rows.length * 40 + 6;
+    r = q + 6;
   for (const [word, does, size, main] of keys) {
     const m = Math.round(room * size);
     soft(x, DARK, k, r, m, 24, 3);
@@ -704,7 +725,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
         m = Math.floor(each) - 3;
       box(x, DARK, f, top, m, 38);
       const [see, v] = make((m - 2) * 2, 72);
-      v.drawImage(strip.back, 0, 0);
+      v.drawImage(strip.back, Math.round((see.width - strip.back.width) / 2), 0);
       if (q) v.drawImage(q, Math.round(see.width / 2 - 132), strip.down);
       p.lies.push({ picture: see, x: f + 1, y: top + 1, w: m - 2, h: 36 });
     };

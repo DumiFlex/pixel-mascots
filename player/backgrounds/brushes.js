@@ -1,11 +1,13 @@
 /* Brushes for the backgrounds: one whole pixel at a time, in the manner of the mascots.
    Everything is placed as if the picture were WIDE pixels across. When it is wider, L is below 0 and R beyond WIDE, and
-   what goes from edge to edge runs from L to R. */
+   what goes from edge to edge runs from L to R. In the same way a taller one begins at T, above 0, and ends at B. */
 export const WIDE = 194,
   HIGH = 104,
   FEET = 97; // where a mascot stands
 export let L = 0,
-  R = WIDE;
+  R = WIDE,
+  T = 0,
+  B = HIGH;
 const INK = '#17131c',
   rgb = new Map(),
   parse = c => {
@@ -14,11 +16,14 @@ const INK = '#17131c',
     return v;
   };
 export { INK };
-export function sheet(more = 0) {
+export function sheet(more = 0, up = 0, down = 0) {
   L = -more;
   R = WIDE + more;
-  const p = new Picture(WIDE + more * 2, HIGH);
+  T = -up;
+  B = HIGH + down;
+  const p = new Picture(WIDE + more * 2, B - T);
   p.ox = more;
+  p.oy = up;
   return p;
 }
 export const hash = n => {
@@ -49,7 +54,7 @@ export class Picture {
   constructor(w, h) {
     this.w = w = Math.ceil(w);
     this.h = h = Math.ceil(h);
-    this.ox = 0;
+    this.ox = this.oy = 0;
     this.only = null; // where drawing is allowed at all, see within
     this.data = new Uint8ClampedArray(w * h * 4);
     this.box = [w, h, -1, -1]; // what has been drawn on
@@ -57,7 +62,7 @@ export class Picture {
   /* colours are #rrggbb, or #rrggbbaa to let through what is behind */
   put(x, y, c) {
     x = Math.round(x) + this.ox;
-    y = Math.round(y);
+    y = Math.round(y) + this.oy;
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     if (this.only && !this.only((y * this.w + x) * 4)) return;
     const e = this.box;
@@ -113,10 +118,11 @@ export class Picture {
   /* what fn draws gets a line of ink round it, like the mascots have */
   part(fn, ink = INK) {
     const t = new Picture(this.w, this.h),
-      { w, h, ox } = this;
+      { w, h, ox, oy } = this;
     t.ox = ox;
+    t.oy = oy;
     fn(t);
-    this.ox = 0;
+    this.ox = this.oy = 0;
     const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && t.data[(y * w + x) * 4 + 3];
     const [x0, y0, x1, y1] = t.box;
     for (let y = Math.max(0, y0 - 1); y <= Math.min(h - 1, y1 + 1); y++)
@@ -126,6 +132,7 @@ export class Picture {
         else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) this.put(x, y, ink);
       }
     this.ox = ox;
+    this.oy = oy;
   }
   /* a solid block, light from the upper left */
   block(x, y, w, h, c, ink) {
@@ -155,6 +162,7 @@ export class Picture {
   /* light falls off in even steps, with a pattern between them, so it stays pixel art */
   glow(cx, cy, rx, ry, c, strong = 0.5, steps = 5) {
     cx += this.ox;
+    cy += this.oy;
     const [r, g, b] = parse(c),
       d = this.data;
     for (let y = Math.max(0, Math.ceil(cy - ry)); y <= Math.min(this.h - 1, cy + ry); y++)
@@ -176,7 +184,7 @@ export class Picture {
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++) {
         const i = (y * this.w + x) * 4,
-          t = step(at(x, y), x, y, 8);
+          t = step(at(x, y - this.oy), x, y, 8);
         if (t <= 0 || !d[i + 3]) continue;
         d[i] += (r - d[i]) * t;
         d[i + 1] += (g - d[i + 1]) * t;
@@ -204,7 +212,7 @@ export const th = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 /* sky: even bands, mixed only where they meet */
 export function sky(p, cols, to, from = 0) {
   const n = cols.length;
-  for (let y = from; y < to; y++) {
+  for (let y = from || T; y < to; y++) {
     const v = ((y - from) / (to - from)) * n - 0.5;
     for (let x = L; x < R; x++) p.put(x, y, cols[Math.max(0, Math.min(n - 1, Math.floor(v + 0.5 + (th(x, y) - 0.5) * 0.5)))]);
   }
@@ -221,9 +229,10 @@ export const rough = (x, seed, long) =>
 export const disc = (p, x, y, r, c) => p.ell(x, y, r + 0.3, r + 0.3, c);
 export function stars(p, n, top, cols, seed = 1) {
   n = across(n);
-  for (let i = 0; i < n; i++) {
+  /* as many again for each piece of sky above */
+  for (let i = 0; i < n * (1 - T / top); i++) {
     const x = along(hash(i * 3 + seed)),
-      y = hash(i * 7 + seed + 2) * top,
+      y = i < n ? hash(i * 7 + seed + 2) * top : T + hash(i * 7 + seed + 2) * (3 - T),
       k = hash(i * 5 + seed + 4);
     p.put(x, y, cols[k > 0.75 ? 0 : k > 0.35 ? 1 : 2]);
     if (k > 0.95)
@@ -250,6 +259,28 @@ export function puff(p, blobs, cols, low, lx = 0.55, ly = -0.8) {
       v = i * lx + j * ly + (th(x, y) - 0.5) * 0.16;
     p.put(x, y, v > 0.68 ? cols[0] : v > 0.12 ? cols[1] : v > -0.42 ? cols[2] : cols[3]);
   }
+}
+/* more clouds, for as much sky as there is above */
+export function high(p, cols) {
+  for (let j = -8, k = 0; j > T + 4; j -= 24, k++)
+    for (let i = -1; i < (R - L) / 100; i++) {
+      if (hash(k * 11 + i * 5 + 3) > 0.62) continue;
+      const x = L + 40 + i * 100 + hash(k * 7 + i) * 70,
+        y = Math.max(T + 10, j - hash(k * 3 + i * 9) * 14),
+        r = 3.2 + hash(k * 5 + i * 3 + 2) * 2.6;
+      puff(
+        p,
+        [
+          [x, y, r],
+          [x + r * 1.5, y - r * 0.6, r * 1.3],
+          [x + r * 3.2, y - r * 0.1, r * 1.05],
+          [x + r * 4.4, y + r * 0.4, r * 0.7],
+          [x - r * 1.2, y + r * 0.5, r * 0.6],
+        ],
+        cols,
+        y + r * 0.9,
+      );
+    }
 }
 /* leaves in a crown */
 export function crown(p, x, y, r, c, seed = 1) {
