@@ -234,6 +234,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 9: 'tweet' },
       trumpet: { 0: 'part' },
       run: { 20: 'tweet' },
@@ -344,6 +346,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 27: 'flap', 16: 'rustle' } }, // the bird fetches it out of his fur
     ends: {
+      tunes: { first: { 3: 'tweet', 17: 'rustle', 24: 'tweet', 44: 'thump' }, last: { 8: 'tweet', 32: 'rustle' } },
       work: { first: { ...takes, 59: 'tick' }, last: { 13: 'thump' } },
       rush: { first: { ...takes, 59: 'tick' }, last: { 13: 'thump' } },
       scribe: { first: { ...takes, 46: 'rustle', 66: 'tweet' }, last: { 22: 'rustle' } },

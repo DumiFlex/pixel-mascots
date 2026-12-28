@@ -65,6 +65,7 @@
     },
     bag: { first: { 5: 'rummage', 12: 'pop' }, last: { 10: 'rummage' } }, // he goes and gets it, and takes it back in
     ends: {
+      tunes: { first: { 2: 'creak', 14: 'click', 19: 'click' }, last: { 14: 'click', 20: 'creak' } },
       types: { first: { 8: 'creak', 18: 'thump' }, last: { 4: 'creak' } },
       bell: { first: got, last: thrown },
       sign: { first: { ...got, 30: 'slide' }, last: thrown },
@@ -85,6 +86,8 @@
       nightcap: { first: { 6: 'yawn', 34: 'click' } },
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 6: 'click', 16: 'click' },
       run: { 10: 'rummage' },
       shovel: { 8: 'rustle', 18: 'whoosh', 35: 'rustle', 45: 'whoosh', 62: 'rustle', 72: 'happy', 86: 'whoosh', 92: 'floor', 99: 'grumble' },

@@ -331,6 +331,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 9: 'mutter' },
       mend: { 18: 'creak', 32: 'creak', 46: 'creak', 57: 'mutter', 67: 'pop', 97: 'thump', 100: 'mutter' },
       mic: { 10: 'clink', 14: 'feedback' },
@@ -480,6 +482,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 13: 'rustle' } }, // from under his wing, and back
     ends: {
+      tunes: { first: { 10: 'rustle', 14: 'yelp', 24: 'rustle', 33: 'thump' }, last: { 10: 'thump', 19: 'rustle', 28: 'yelp' } },
       nest: { first: { 9: 'rustle', 26: 'rustle', 42: 'rustle' }, last: { 9: 'rustle', 26: 'rustle', 46: 'rustle' } },
       work: { first: { ...takes, 45: 'tick' }, last: { 19: 'knock' } },
       rush: { first: { ...takes, 45: 'tick' }, last: { 19: 'knock' } },

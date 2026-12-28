@@ -169,6 +169,7 @@
     },
     bag: { first: { 7: 'rustle' }, last: { 7: 'rustle' } }, // from behind him, with a foot or his tail
     ends: {
+      tunes: { first: { 5: 'rustle', 12: 'tick' }, last: { 2: 'tick', 8: 'rustle' } },
       hide: { first: {}, last: {} },
       snowman: { last: { 1: 'snow' } },
       'work-laptop': { first: { 7: 'rustle', 17: 'creak', 27: 'tick' }, last: { 9: 'tick', 20: 'rustle' } },
@@ -178,6 +179,8 @@
       'build-hammer': { first: { 6: 'rustle', 21: 'rustle', 34: 'clink' }, last: { 5: 'clink', 18: 'rustle', 36: 'rustle' } },
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 5: 'coo' },
       'team-call': { 6: 'coo', 28: 'coo', 56: 'glad' },
       'team-watch': { 68: 'eek' },

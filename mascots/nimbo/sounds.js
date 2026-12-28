@@ -188,6 +188,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 8: 'ping' },
       run: { 20: 'data' },
       flee: { 2: 'yelp', 14: 'whoosh', 26: 'yelp', 38: 'whoosh' },
@@ -335,6 +337,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 20: 'fill' } }, // out of his fluff, and back into it
     ends: {
+      tunes: { first: { 5: 'tick', 9: 'fill' }, last: { 8: 'data', 13: 'tick' } },
       read: { first: { ...takes, 40: 'page' } },
       zip: { first: { 12: 'rustle', 18: 'rustle', 24: 'rustle' }, last: { 5: 'rustle', 13: 'rustle', 21: 'gulp' } },
       sulk: { first: { 11: 'pop', 20: 'rain' } },
