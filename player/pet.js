@@ -23,6 +23,8 @@ const SOON = 1.7, // seconds: as long as the others wait for somebody without ge
 /* what it looks round from, with its head, while something goes on */
 const STANDS = ['idle', 'quiet'];
 const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
+/* how far apart two stand who rest beside each other, in the room their bodies need: a bill or a tail sticks out a little */
+const BESIDE = 1.1;
 /* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
 const COIN_AT = 34.5;
 export class Pet {
@@ -184,7 +186,8 @@ export class Pet {
     const [a, b] = this.range(s),
       mine = this.world.pets.indexOf(this),
       /* side by side, each with the room it needs */
-      along = this.world.pets.slice(0, Math.max(0, mine)).reduce((sum, p) => sum + p.half + this.half + 14 * this.world.unit, 0),
+      row = this.world.pets.slice(0, Math.max(0, mine)),
+      along = row.length ? row.reduce((sum, p) => sum + p.half * 2 + 14 * this.world.unit, this.half - row[0].half) : 0,
       side = this.world.settings.side,
       at = this.own.at;
     if (at !== null && s.place === this.own.place) return a + (b - a) * at;
@@ -206,10 +209,10 @@ export class Pet {
   room(x = this.x) {
     const [a, b] = this.range(),
       l = this.world.pets.filter(q => q !== this && !q.gone && (q.heading || q.on) === this.key),
-      gap = at => l.reduce((n, q) => Math.min(n, Math.abs(q.bound - at) / (q.half + this.half)), 0.95);
+      gap = at => l.reduce((n, q) => Math.min(n, Math.abs(q.bound - at) / (q.half + this.half)), BESIDE);
     let best = clamp(x, a, b),
       most = gap(best);
-    for (let d = 8; most < 0.95 && d < b - a; d += 8)
+    for (let d = 8; most < BESIDE && d < b - a; d += 8)
       for (const at of [x - d, x + d])
         if (at >= a && at <= b && gap(at) > most + 0.02) {
           best = at;

@@ -79,7 +79,7 @@ export const extra =
           { className: 'pxm-row' },
           [
             ...(own().can.windows ? ['catch', 'hide'] : []),
-            'dance',
+            'listen',
             ...(life()?.goose && own().can.pointer ? ['pointer'] : []),
           ].map(x =>
             h(

@@ -78,6 +78,7 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Party', 'party'],
         ['Group photo', 'photo'],
         ['Start a band', 'band'],
+        ['Listen to music', 'listen'],
         ['Sing a carol', 'carol'],
         ['Light a campfire', 'campfire'],
         ['Tell a scary story', 'story'],
@@ -214,7 +215,7 @@ $('who').append(...faces);
 
 /* who they are, and what they do to each other */
 const WHO = {
-    cobble: ['./', 'A small boulder with a big hat. So heavy that everybody jumps when he lands.'],
+    cobble: ['salty.html', 'A small boulder with a big hat. So heavy that everybody jumps when he lands.'],
     rollo: ['rollo.html', 'A chameleon with a long tongue. Turns invisible when somebody is after him.'],
     bruno: ['bruno.html', 'A capybara, and the bird that lives on him. Nothing upsets either of them.'],
     gus: ['gus.html', 'A goose. Most of the trouble below is his.'],
