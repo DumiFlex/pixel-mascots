@@ -119,8 +119,8 @@ const SCENES = {
   },
   /* something enormous walks past. It is only a shadow, and you will not believe whose */
   giant: async s => {
-    const p = s.pet, u = s.u, on = s.ground, k = 6, half = 34 * u * k; await s.walk((on.x0 + on.x1) / 2); p.dir = 1; s.every(1000, () => s.shake(5)); s.set('look'); await s.wait(1000); s.shade(.4); s.set('egg-freeze'); const T = 5000, g = s.actor('walk', T, t => ({ x: s.w + half - (s.w + half * 2) * t, y: on.y - DOWN * u * k, fade: Math.min(.8, t * 6, (1 - t) * 6) }), { tint: '#0d0a1c' }, k);
-    await s.wait(T / 2); p.dir = -1; await g; s.shade(0); await s.wait(500); p.dir = 1; const l = s.little({ x: on.x1 - 40 }); await s._(l.rise()); await s._(l.walk(p.x + 66)); await s._(l.play('tap-hearts')); await s.play('tap-nuzzle');
+    const p = s.pet, u = s.u, on = s.ground, k = 6, half = 34 * u * k; await s.walk((on.x0 + on.x1) / 2); p.dir = 1; let near = 0; s.every(1000, () => near < 0 || s.shake(2 + 4 * near)); s.set('look'); await s.wait(1000); s.shade(.4); s.set('egg-freeze'); const T = 5000, g = s.actor('walk', T, t => { near = 1 - Math.abs(2 * t - 1); return { x: s.w + half - (s.w + half * 2) * t, y: on.y - DOWN * u * k, fade: Math.min(.8, t * 6, (1 - t) * 6) }; }, { tint: '#0d0a1c' }, k);
+    await s.wait(T / 2); p.dir = -1; await g; near = -1; s.shade(0); await s.wait(500); p.dir = 1; const l = s.little({ x: on.x1 - 40 }); await s._(l.rise()); await s._(l.walk(p.x + 66)); await s._(l.play('tap-hearts')); await s.play('tap-nuzzle');
   },
   /* down one pipe, up another, and not quite the same size */
   pipe: async s => {
