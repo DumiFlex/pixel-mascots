@@ -70,6 +70,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `sound.js`              | Makes the sounds and decides when one is heard                  |
 | `tunes.js`              | The tunes of the easter eggs, all our own                       |
 | `carol.js`              | The carol in parts, and who gets which                          |
+| `beat.js`               | Listening to music together: one beat for all, and their places |
 | `company.js`            | Keeping you company while you type                              |
 | `reach.js`              | How much room a mascot takes, measured from its drawing         |
 | `band.js`               | What the band plays, with an instrument for everybody           |

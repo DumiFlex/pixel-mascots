@@ -147,6 +147,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 11: 'click' },
       run: { 20: 'click' },
       flee: { 2: 'yelp', 14: 'knock', 26: 'yelp', 38: 'knock' },
@@ -336,6 +338,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: { 4: 'creak', 15: 'knock' }, last: { 17: 'creak', 5: 'knock' } }, // his front opens, and shuts
     ends: {
+      tunes: { first: { 4: 'creak', 15: 'knock', 21: 'tick' }, last: { 6: 'creak', 14: 'knock' } },
       types: { first: { 2: 'slide' }, last: { 5: 'slide' } },
       load: { first: {} },
       work: { first: { 4: 'creak', 15: 'knock', 44: 'tick' }, last: { 14: 'knock' } },
