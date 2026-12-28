@@ -1379,9 +1379,9 @@ rop":"done"),7e3);music?.stop(),await s.wait(singer?3e3:400),s.sound("tada"),s.s
 act("done"),7e3)))}},listen:{lead:p=>has3(p,"nod"),with:q=>has3(q,"nod"),several:!0,mood:1,play:async(s,l)=>{let w=s.world,all=everyone(s,l),tell2=teller(s,l),real=!!w.hears,width=all.
 reduce((n,q)=>n+q.half*3,0),floor=w.together.stage(s.pet,width),{spots:spots2,dirs,gear}=places(all,floor,s.u,others(w,all,floor.key));await s.all(all.map(q=>tell2(q,async x=>{let to=clamp(
 spots2.get(x),...x.range(floor));x.key!==floor.key?await x.jump(floor,to):Math.abs(to-x.x)>3&&await x.walk(to),x.dir=dirs.get(x),nod(x)})));let quiet=0,on3=()=>(!real||w.hears?quiet=
-0:quiet||=now(),!quiet||now()-quiet<800),start2=Math.ceil((now()+300)/BAR)*BAR,step3=gear.size>5?BAR/2:BAR,end=start2+(gear.size+1)*step3+(real?rnd3(16,30)*1e3:5*BAR);await s.wait(
-start2-now());let music=!real&&s.asked&&s.music("groove",{loop:!0});for(s.every(BAR/2,()=>{for(let q of all)!has3(q,"listen")&&!q.gone&&q.player.id===q.pick("nod")&&note2(s,q)}),await s.
-all(mix3([...gear]).map((q,i)=>tell2(q,async x=>(await listen2(x,start2+(i+1)*step3,end,on3),nod(x)),end-start2+9e3)));on3()&&now()<end;)await s.wait(200);music?.stop?.(),await s.wait(
+0:quiet||=now(),!quiet||now()-quiet<800),start2=Math.ceil((now()+300)/BAR)*BAR,step3=gear.size>5?BAR/2:BAR,end=start2+(gear.size+1)*step3+(real?rnd3(8,14)*1e3:5*BAR);await s.wait(start2-
+now());let music=!real&&s.asked&&s.music("groove",{loop:!0});for(s.every(BAR/2,()=>{for(let q of all)!has3(q,"listen")&&!q.gone&&q.player.id===q.pick("nod")&&note2(s,q)}),await s.all(
+mix3([...gear]).map((q,i)=>tell2(q,async x=>(await listen2(x,start2+(i+1)*step3,end,on3),nod(x)),end-start2+9e3)));on3()&&now()<end;)await s.wait(200);music?.stop?.(),await s.wait(
 BAR/4)}},carol:{lead:()=>!0,several:!0,whole:!0,mood:2,play:async(s,l)=>{let all=everyone(s,l),tell2=teller(s,l),u=s.u,singing=new Map;await s.gather(l);let mid=(Math.min(...all.map(
 q=>q.x))+Math.max(...all.map(q=>q.x)))/2;s.shade(.45),s.every(110,()=>{let y=s.ground.y;s.bit(rnd3(0,s.w),0,{color:one(["#ffffff","#dbe8f4","#f3f6ff"]),size:one([1,2,2,3])*u,ms:rnd3(
 4200,6800),to:[[rnd3(-20,20)*u,y*.5,.9],[rnd3(-30,30)*u,y,.7]]})});for(let q of all)tell2(q,x=>{Math.abs(mid-x.x)>4&&face3(x,mid),x.loop(x.pick("quiet"))});await s.wait(1100);let song=carolFor(

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **They don't get stuck on your music.** They join in for a moment when it starts, and then go back to their own life. After that one or two of them listen along every few minutes, and seldom all together. When something plays in a browser or a video player they stay calmer still: a glance at the start, then one of them every half hour or so. A pause or an advert no longer starts it all over again.
 - **Dress them in the book.** Click somebody in a picture, or their face under **What they wear**, and pick from everything they own: they put it on in the picture itself, in every pose. **As it was** brings back what they really wore. It works for pictures taken from now on; older ones don’t remember how everybody stood.
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then. And one button under **Everybody** had no proper name: it is **Visit the small house**.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.

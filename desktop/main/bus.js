@@ -1,6 +1,7 @@
 /* What a Linux desktop says over D-Bus, the line its programs talk on: how long you have been away, that the screen is locked,
    whether music plays, and on KDE where the windows are (kwin.js). Without it all of that stays quiet. */
 import { createRequire } from 'node:module';
+import { plays } from './plays.js';
 
 const dbus = createRequire(import.meta.url)('dbus-native');
 const PROPS = 'org.freedesktop.DBus.Properties',
@@ -57,12 +58,8 @@ export const locks = (line, tell) => Promise.all(LOCKS.map(s => line.on(s, 'Acti
 
 /* Is anything playing? Every player says so itself; what it plays isn't asked for */
 export async function players(line, tell) {
-  const plays = new Map(); // the address of a player: whether it plays
-  let last = null;
-  const say = () => {
-    const is = [...plays.values()].includes(true);
-    if (is !== last) tell((last = is));
-  };
+  const now = plays(tell), // by the address of a player
+    names = new Map(); // and what is there
   const owner = name =>
     line.ask('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'GetNameOwner', 's', [name]);
   const status = x => plain(x) === 'Playing';
@@ -70,24 +67,25 @@ export async function players(line, tell) {
     const id = await owner(name),
       s = await line.ask(name, '/org/mpris/MediaPlayer2', PROPS, 'Get', 'ss', [`${PLAYER}.Player`, 'PlaybackStatus']);
     if (!id) return;
-    plays.set(id, status(s));
-    say();
+    names.set(id, name.slice(PLAYER.length + 1));
+    now.set(id, status(s), { id: names.get(id) });
   };
   await line.on(PROPS, 'PropertiesChanged', ([face, changed], m) => {
     if (face !== `${PLAYER}.Player`) return;
     const s = Array.isArray(changed) ? changed.find(([k]) => k === 'PlaybackStatus')?.[1] : changed?.PlaybackStatus;
     if (s === undefined) return;
-    plays.set(m.sender, status(s));
-    say();
+    if (names.has(m.sender)) now.set(m.sender, status(s), { id: names.get(m.sender) });
   });
-  await line.on('org.freedesktop.DBus', 'NameOwnerChanged', ([name, old, now]) => {
+  await line.on('org.freedesktop.DBus', 'NameOwnerChanged', ([name, old, is]) => {
     if (!name.startsWith(`${PLAYER}.`)) return;
-    if (old) plays.delete(old);
-    if (now) meet(name);
-    say();
+    if (old) {
+      names.delete(old);
+      now.gone(old);
+    }
+    if (is) meet(name);
   });
   for (const n of (await line.bus.listNames().catch(() => [])) || []) if (n.startsWith(`${PLAYER}.`)) await meet(n);
-  say();
+  now.say();
 }
 /* a value that says of what kind it is: the library gives it with or without that */
 export const plain = x => (x && typeof x === 'object' ? dbus.variantValue(x) : x);

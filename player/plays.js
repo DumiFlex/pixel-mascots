@@ -1516,7 +1516,7 @@ export const PLAYS = {
       };
       const start = Math.ceil((now() + 300) / BAR) * BAR,
         step = gear.size > 5 ? BAR / 2 : BAR,
-        end = start + (gear.size + 1) * step + (real ? rnd(16, 30) * 1000 : 5 * BAR);
+        end = start + (gear.size + 1) * step + (real ? rnd(8, 14) * 1000 : 5 * BAR);
       await s.wait(start - now());
       const music = !real && s.asked && s.music('groove', { loop: true });
       s.every(BAR / 2, () => {

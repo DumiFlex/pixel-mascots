@@ -37,7 +37,8 @@ export const WORDS = {
   windows: 'Play with windows',
   windowsHelp: 'Ride along, fall off when you pull hard, play catch, hide behind them',
   music: 'Listen to your music',
-  musicHelp: 'The app only learns whether something plays, not what',
+  musicHelp:
+    'Now and then, and less while you watch something. The app only learns whether something plays and in which program, not what',
   pointer: 'Gus may take your pointer',
   pointerHelp:
     'Now and then he flies off with it for a moment. Pull the mouse and he pulls back, but a firm pull always wins. Never while you drag, type or play',
