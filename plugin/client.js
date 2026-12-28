@@ -15881,21 +15881,21 @@ dot.height=1;let x=dot.getContext("2d",{willReadFrequently:!0}),later2=0,read4=(
 g,b]=x.getImageData(0,0,1,1).data;set(r2*.3+g*.6+b*.1>128)},look2=()=>{clearTimeout(later2),later2=setTimeout(read4,60)};read4();let see=new MutationObserver(look2),media=matchMedia(
 "(prefers-color-scheme: dark)");for(let e2 of[document.documentElement,document.body])see.observe(e2,{attributes:!0});return media.addEventListener("change",look2),()=>{clearTimeout(
 later2),see.disconnect(),media.removeEventListener("change",look2)}},[]),dark2}function Backdrop({scene}){let back3=React.useRef(null),front=React.useRef(null),dark2=useDark(back3);
-return React.useEffect(()=>{let still2=matchMedia("(prefers-reduced-motion: reduce)").matches,f=0,look2=null,tick=()=>moving(scene,f,look2).onto(front.current),draw3=()=>{if(!back3.
-current?.parentNode.clientWidth)return;look2={width:back3.current.parentNode.clientWidth/UNIT,season:seasonOf(new Date),dark:dark2};let p=backdrop(scene,look2);p.onto(back3.current);
-for(let c of[back3.current,front.current])Object.assign(c.style,{width:`${p.w*UNIT}px`,height:`${p.h*UNIT}px`,marginLeft:`${-p.w}px`});tick()},see=new ResizeObserver(draw3);see.observe(
-back3.current.parentNode),draw3();let go=!still2&&setInterval(()=>{!look2||document.hidden||(f++,tick())},1e3/SPEED);return()=>{see.disconnect(),clearInterval(go)}},[scene,dark2]),
-h(React.Fragment,null,h("canvas",{ref:back3,className:"pxm-land","aria-hidden":!0}),h("canvas",{ref:front,className:"pxm-land","aria-hidden":!0}))}function Actor({pack,wear,colour:colour3}){
-let ref=React.useRef(null),now2=React.useRef(null),still2=React.useMemo(()=>matchMedia("(prefers-reduced-motion: reduce)").matches,[]),idle2=()=>{let l=pack.states.idle;return{id:Math.
-random()<.7?l[0]:one(l),f:0,opts:{}}};return now2.current?.pack!==pack.id&&(now2.current={pack:pack.id,seen:cue.n,...idle2()}),React.useEffect(()=>{let dress=pack.dress(wear,colour3),
-timer=0,show2=()=>{let m=now2.current,own3=m.opts.wear?pack.dress(m.opts.wear,colour3):dress,long=pack.total(m.id);paint(ref.current,pack.W,pack.H,pack.draw(m.id,Math.min(m.f,long-
-1),{...own3,...m.opts,lying:m.opts.skip,cycles:1}))},step3=()=>{if(!ref.current)return;let m=now2.current;cue.n!==m.seen?(m.seen=cue.n,cue.pet===pack.id&&pack.anims[cue.id]&&Object.
-assign(m,{id:cue.id,opts:cue.opts,f:cue.opts.skip?pack.intro(cue.id):0,asked:!0}),still2&&(m.f=Math.floor(pack.total(m.id)*.55))):still2?m.asked&&Object.assign(m,idle2(),{asked:!1}):
-!document.hidden&&++m.f>=pack.total(m.id)&&Object.assign(m,idle2(),{asked:!1}),show2(),timer=setTimeout(step3,still2?m.asked?1800:400:1e3/pack.fps(m.id))};return show2(),timer=setTimeout(
-step3,1e3/pack.fps(now2.current.id)),()=>clearTimeout(timer)},[pack,wear,colour3]),h("canvas",{ref,className:"pxm-pic pxm-actor","aria-hidden":!0,style:{width:pack.W*UNIT,height:pack.
-H*UNIT,marginLeft:-pack.feet.x*UNIT,bottom:`calc(var(--pxm-ground) - ${(pack.H-pack.feet.y)*UNIT}px)`}})}function Stage({pack,scene,wear,colour:colour3,onPoke,name,children}){return h(
-"div",{className:"pxm-stage"},h("div",{className:"pxm-scene"},h(Backdrop,{scene:scene||"meadow"}),pack&&h(Actor,{pack,wear,colour:colour3}),pack&&onPoke&&h("button",{type:"button",
-className:"pxm-poke","aria-label":t("poke",{name}),style:{width:(pack.body.w+8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z",THROUGH="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z";function createUi(React,store,marks,start,more){
+return React.useEffect(()=>{let still2=matchMedia("(prefers-reduced-motion: reduce)").matches,f=0,look2=null,tick=()=>front.current&&moving(scene,f,look2).onto(front.current),draw3=()=>{
+if(!back3.current?.parentNode.clientWidth)return;look2={width:back3.current.parentNode.clientWidth/UNIT,season:seasonOf(new Date),dark:dark2};let p=backdrop(scene,look2);p.onto(back3.
+current);for(let c of[back3.current,front.current])Object.assign(c.style,{width:`${p.w*UNIT}px`,height:`${p.h*UNIT}px`,marginLeft:`${-p.w}px`});tick()},see=new ResizeObserver(draw3);
+see.observe(back3.current.parentNode),draw3();let go=!still2&&setInterval(()=>{!look2||document.hidden||(f++,tick())},1e3/SPEED);return()=>{see.disconnect(),clearInterval(go)}},[scene,
+dark2]),h(React.Fragment,null,h("canvas",{ref:back3,className:"pxm-land","aria-hidden":!0}),h("canvas",{ref:front,className:"pxm-land","aria-hidden":!0}))}function Actor({pack,wear,
+colour:colour3}){let ref=React.useRef(null),now2=React.useRef(null),still2=React.useMemo(()=>matchMedia("(prefers-reduced-motion: reduce)").matches,[]),idle2=()=>{let l=pack.states.
+idle;return{id:Math.random()<.7?l[0]:one(l),f:0,opts:{}}};return now2.current?.pack!==pack.id&&(now2.current={pack:pack.id,seen:cue.n,...idle2()}),React.useEffect(()=>{let dress=pack.
+dress(wear,colour3),timer=0,show2=()=>{let m=now2.current,own3=m.opts.wear?pack.dress(m.opts.wear,colour3):dress,long=pack.total(m.id);paint(ref.current,pack.W,pack.H,pack.draw(m.id,
+Math.min(m.f,long-1),{...own3,...m.opts,lying:m.opts.skip,cycles:1}))},step3=()=>{if(!ref.current)return;let m=now2.current;cue.n!==m.seen?(m.seen=cue.n,cue.pet===pack.id&&pack.anims[cue.
+id]&&Object.assign(m,{id:cue.id,opts:cue.opts,f:cue.opts.skip?pack.intro(cue.id):0,asked:!0}),still2&&(m.f=Math.floor(pack.total(m.id)*.55))):still2?m.asked&&Object.assign(m,idle2(),
+{asked:!1}):!document.hidden&&++m.f>=pack.total(m.id)&&Object.assign(m,idle2(),{asked:!1}),show2(),timer=setTimeout(step3,still2?m.asked?1800:400:1e3/pack.fps(m.id))};return show2(),
+timer=setTimeout(step3,1e3/pack.fps(now2.current.id)),()=>clearTimeout(timer)},[pack,wear,colour3]),h("canvas",{ref,className:"pxm-pic pxm-actor","aria-hidden":!0,style:{width:pack.
+W*UNIT,height:pack.H*UNIT,marginLeft:-pack.feet.x*UNIT,bottom:`calc(var(--pxm-ground) - ${(pack.H-pack.feet.y)*UNIT}px)`}})}function Stage({pack,scene,wear,colour:colour3,onPoke,name,
+children}){return h("div",{className:"pxm-stage"},h("div",{className:"pxm-scene"},h(Backdrop,{scene:scene||"meadow"}),pack&&h(Actor,{pack,wear,colour:colour3}),pack&&onPoke&&h("but\
+ton",{type:"button",className:"pxm-poke","aria-label":t("poke",{name}),style:{width:(pack.body.w+8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var MOON="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z",THROUGH="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z";function createUi(React,store,marks,start,more){
 let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={
 now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id3,opts={})=>{let l=pack.anims[id3]?[id3]:pack.states[id3]||[];l.length&&Object.assign(
 cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn2=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),

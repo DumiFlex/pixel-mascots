@@ -2,7 +2,7 @@
    by its own events, and the last answers are kept here, so nobody has to wait for one. Titles and contents are never asked
    for and no key is listened to. In real screen pixels. */
 import { createRequire } from 'node:module';
-import { workOf } from './work.js';
+import { listOf, workOf } from './work.js';
 
 const x11 = createRequire(import.meta.url)('x11'),
   { StructureNotify, SubstructureNotify, PropertyChange } = x11.eventMask;
@@ -54,12 +54,7 @@ export async function connect() {
   if (fixes) await of(fixes, 'QueryVersion', 5, 0);
   if (randr) await of(randr, 'QueryVersion', 1, 2);
 
-  const get = async (id, name, most = 1024) => {
-    const p = await ask('GetProperty', 0, id, atoms[name] || name, 0, 0, most);
-    if (!p?.data) return [];
-    if (p.format !== 32) return p.data;
-    return Array.from({ length: p.data.length >> 2 }, (_, i) => p.data.readUInt32LE(i * 4));
-  };
+  const get = async (id, name, most = 1024) => listOf(await ask('GetProperty', 0, id, atoms[name] || name, 0, 0, most));
   const known = new Map(); // every window of a program: { id, app, x0, y0, x1, y1, desk, type, ... }
   let order = [],
     front = 0,

@@ -9,3 +9,10 @@ export function workOf(m, all, struts) {
   }
   return work;
 }
+/* What a window says about itself: a list of numbers, or text as it came. What was never said comes as empty text, also where
+   numbers belong: at login, before the desktop has listed its windows */
+export function listOf(p) {
+  if (!p?.data?.length) return [];
+  if (p.format !== 32) return p.data;
+  return Array.from({ length: p.data.length >> 2 }, (_, i) => p.data.readUInt32LE(i * 4));
+}
