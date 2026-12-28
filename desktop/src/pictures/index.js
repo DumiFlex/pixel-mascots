@@ -34,8 +34,8 @@ export function take({ list, i, only, store, now, film = true }) {
 }
 const words = t => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });
 /* as: postcard, photo, card or little */
-export const layOut = (r, as, { t, seen, face }) =>
-  (as === 'little' ? little : FORMATS[as])({ facts: factsOf(r, t, seen), cut: r, look: lookOf(r), words: words(t), face });
+export const layOut = (r, as, { t, face }) =>
+  (as === 'little' ? little : FORMATS[as])({ facts: factsOf(r, t), cut: r, look: lookOf(r), words: words(t), face });
 
 export const png = (r, as, o) =>
   new Promise((done, no) =>

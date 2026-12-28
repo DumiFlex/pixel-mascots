@@ -392,7 +392,7 @@ export function dayPages(day, t) {
     tape(p, RIGHT + 14 + 38, PY + 185, 40, 'stripes');
   }
   /* what you wrote takes the room that is left */
-  const top = PY + (two ? 276 : wide || one ? 214 : 60),
+  const top = PY + (two ? 80 + two.card.laid.print.h : wide || one ? 214 : 60),
     from = three || two ? RIGHT + 146 : RIGHT + 4,
     n = Math.floor((PY + PH - 24 - top) / 17) + 1,
     long = RIGHT + 288 - from;

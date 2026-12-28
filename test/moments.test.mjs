@@ -112,7 +112,7 @@ test('a moment keeps the background you chose for it', t => {
 });
 
 test('a card has a word for everything on it', () => {
-  for (const x of ['when', 'where', 'wears', 'seen', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
+  for (const x of ['when', 'where', 'wears', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
 });
 
 test('a backup brings everything back, and nothing of what was there stays', t => {

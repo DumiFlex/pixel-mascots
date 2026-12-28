@@ -69,18 +69,20 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     book = { ...book, moments: book.moments.map(m => (m.id === id ? { ...m, ...value } : m)) };
     desktop.say('book', 'change', id, value);
   };
-  /* how often this easter egg was in the book before */
-  const before = r =>
-    r.kind === 'egg' ? book.moments.filter(m => m.kind === 'egg' && m.of === r.of && m.by === r.by && m.at < r.at).length : 0;
   const face = id => {
     const p = store.pack(id);
     return p && pose(p, 'idle', 0, undefined, HEADS[id] || [0, 34, 30]);
+  };
+  /* whoever is on a stamp is on it whole; only the feet of a very tall one are below its edge */
+  const stamped = id => {
+    const p = store.pack(id);
+    return p && pose(p, 'idle', 0, undefined, [0, 80, 48]);
   };
   const placeOf = scene => {
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
   };
-  const lay = (r, as) => pictures.layOut(r, as, { t, seen: before(r), face: as === 'postcard' ? face(r.by) : null });
+  const lay = (r, as) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null });
   const dateOf = at => {
     const d = new Date(at);
     return `${d.getDate()} ${t(`mon_${d.getMonth()}`)} ${d.getFullYear()}`;
@@ -328,7 +330,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   };
   const made = (v, as) => {
     const r = full(v),
-      o = { t, seen: before(r), face: as === 'postcard' ? face(r.by) : null };
+      o = { t, face: as === 'postcard' ? stamped(r.by) : null };
     return v.moving ? pictures.moving(r, as, o) : pictures.png(r, as, o);
   };
   const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');

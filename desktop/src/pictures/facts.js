@@ -113,8 +113,8 @@ export function recordOf({ m, at, store, now = new Date() }) {
   };
 }
 const join = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
-/* the words for a picture of it. t: words.js; seen: how many times this one was kept before */
-export function factsOf(r, t, seen = 0) {
+/* the words for a picture of it. t: words.js */
+export function factsOf(r, t) {
   const d = new Date(r.at);
   return {
     kind: r.kind,
@@ -125,9 +125,7 @@ export function factsOf(r, t, seen = 0) {
     clock: clockOf(d),
     wears: r.wears || t('nothing'),
     where: t(`back_${lookOf(r).scene.split(':')[0]}`),
-    seen: seen ? t('seenAgain', { n: seen + 1 }) : t('seenFirst'),
-    line: r.said && r.said.length < 44 ? `“${r.said}”` : '',
-    nr: r.nr ? r.nr.join('/') : r.who.length > 1 ? t('friendsN', { n: r.who.length }) : '',
+    nr: r.nr ? t('nrOf', { n: r.nr[0], all: r.nr[1] }) : r.who.length > 1 ? t('friendsN', { n: r.who.length }) : '',
   };
 }
 /* where it is. A moment from before there was a choice is at home with the one it is about */
