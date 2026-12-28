@@ -2,7 +2,7 @@
    goes the way he goes. His picture looks to the left, so that way is the smaller x. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GAITS, H, W, draw, footOf, roundOf } from '../player/dragon.js';
+import { GAITS, H, Lance, W, draw, footOf, roundOf } from '../player/dragon.js';
 
 const FEET = [
   [true, false],
@@ -51,4 +51,20 @@ test('nothing of him, his tongue or what he carries is cut off by the edge of hi
     for (let y = 0; y < H; y++) assert.ok(!px[y * W] && !px[y * W + W - 1], `cut at the side: ${JSON.stringify(pose)}`);
     for (let x = 0; x < W; x++) assert.ok(!px[x], `cut at the top: ${JSON.stringify(pose)}`);
   }
+});
+
+test('the lance is seen until the screen ends, not only over what they stand on', () => {
+  const style = {},
+    ctx = { putImageData() {}, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) },
+    s = {
+      u: 2,
+      ground: { x0: 200, x1: 600, y: 300 },
+      world: { view: () => ({ x0: 0, y0: 0, x1: 1000, y1: 400 }) },
+      prop: () => ({ el: { style, getContext: () => ctx } }),
+    },
+    pole = new Lance(s, []),
+    cut = x => (pole.show(x, 200, 0), style.clipPath.match(/[\d.]+/g).reduce((a, n) => a + Number(n), 0));
+  assert.equal(cut(800), 0);
+  assert.equal(cut(100), 0);
+  assert.ok(cut(1000) > 0);
 });

@@ -40,8 +40,13 @@
 <script type="module">
   import { createMascots, css, packs } from '../../dist/pixel-mascots.mjs';
   const $ = id => document.getElementById(id),
-    { cast, at = {}, wear } = window.TAKE;
+    { cast, at = {}, wear, ledge } = window.TAKE;
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  /* something shorter than the screen to stand on, like a message box: its [left, right, bottom, height] */
+  if (ledge) {
+    const [left, right, bottom, height] = ledge;
+    Object.assign($('ground').style, { inset: `auto ${right}px ${bottom}px ${left}px`, height: `${height}px`, borderRadius: '14px' });
+  }
   const mascots = createMascots({
     packs,
     key: 'film',

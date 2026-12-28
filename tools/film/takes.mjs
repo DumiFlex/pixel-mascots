@@ -39,6 +39,16 @@ export const TAKES = {
     seconds: 93.5,
     start: together('dragon'),
   },
+  /* the same on a message box, which ends long before the screen does: --width 1200 --height 380 */
+  'dragon-box': {
+    cast: ['moby', 'cobble', 'bruno', 'gus'],
+    at: { moby: 0.08, cobble: 0.2, bruno: 0.3, gus: 0.42 },
+    wear: 'court',
+    before: 1,
+    seconds: 100,
+    ledge: [215, 215, 40, 70],
+    start: together('dragon'),
+  },
   /* the knight's own secret, close up: --width 450 --height 123 */
   joust: { cast: ['gus'], wear: 'court', before: 1, seconds: 11, start: `film.pet('gus').secret('joust')` },
   /* everybody else's, the same way */

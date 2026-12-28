@@ -760,6 +760,15 @@ export function draw(P) {
 const round = (v, n) => Math.round(v * n) / n;
 
 /* Something that flies, falls and lies about: the lance, turning round its grip. a is how far its tip points up */
+/* What of it you see: all there is on the screens they are on, however short the thing is that they stand on. dir: which way
+   the picture looks, it is drawn to the left */
+const within = (s, x, w, dir) => {
+  const { x0, x1 } = (s.sight ||= s.world.view((s.ground.x0 + s.ground.x1) / 2, s.ground.y - 1)),
+    l = Math.max(0, x0 - x),
+    r = Math.max(0, x + w - x1);
+  return `inset(0 ${dir < 0 ? r : l}px 0 ${dir < 0 ? l : r}px)`;
+};
+
 export class Lance {
   constructor(s, of) {
     Object.assign(this, { s, x: 0, y: 0, a: 0, dir: 1, prop: s.prop(lance(0), 0, 0, '', { of }) });
@@ -771,17 +780,16 @@ export class Lance {
   show(x = this.x, y = this.y, a = this.a) {
     Object.assign(this, { x, y, a });
     const e = this.prop.el,
-      { u, ground } = this.s,
+      { u } = this.s,
       p = lance(a),
       half = (p.w * u) / 2,
       /* the grip is where it is held, the picture has its middle in the middle */
-      m = x + this.dir * Math.cos(a) * 9 * u,
-      [l, r] = [Math.max(0, ground.x0 - m + half), Math.max(0, m + half - ground.x1)];
+      m = x + this.dir * Math.cos(a) * 9 * u;
     paint(e, p.w, p.h, p.px);
     e.style.visibility = '';
     e.style.transformOrigin = '50% 50%';
     e.style.transform = `translate(${crisp(m - half)}px,${crisp(y - Math.sin(a) * 9 * u - half)}px) scaleX(${-this.dir})`;
-    e.style.clipPath = `inset(0 ${this.dir < 0 ? r : l}px 0 ${this.dir < 0 ? l : r}px)`;
+    e.style.clipPath = within(this.s, m - half, half * 2, this.dir);
   }
   fly(x, y, ms, { high = 30, a = this.a } = {}) {
     const [x0, y0, a0] = [this.x, this.y, this.a];
@@ -864,7 +872,7 @@ export class Dragon {
   show() {
     const t = now() / 1000 + this.mind,
       { P, s } = this,
-      { u, ground } = s,
+      { u } = s,
       says = mouthOf(this.voice, now()),
       /* nose on the ground: it goes up a little with every sniff */
       nose = this.sniffing ? this.breathes('sniff', SNIFFS, 0.1, 620, 0.7) : 0,
@@ -924,13 +932,10 @@ export class Dragon {
       if (!p) this.kept.set(key, (p = draw(q)));
       paint(e, W, H, p.px);
     }
-    /* he comes from behind the side of what they stand on */
-    const a = this.x - this.dir * (this.dir > 0 ? W - MIDDLE : MIDDLE) * u * this.dir,
-      l = Math.max(0, ground.x0 - a),
-      r = Math.max(0, a + W * u - ground.x1);
+    const a = this.x - this.dir * (this.dir > 0 ? W - MIDDLE : MIDDLE) * u * this.dir;
     e.style.transformOrigin = '50% 50%';
     e.style.transform = `translate(${crisp(a)}px,${crisp(this.y - FLOOR * u)}px) scaleX(${-this.dir})`;
-    e.style.clipPath = `inset(0 ${this.dir < 0 ? r : l}px 0 ${this.dir < 0 ? l : r}px)`;
+    e.style.clipPath = within(s, a, W * u, this.dir);
   }
   /* One breath after another, each with its own sound at the very moment it moves him: 1 while there is one, 0 between them.
      when: in one round of so many ms, in seconds */
@@ -1061,6 +1066,42 @@ export class Dragon {
     });
     this.going = null;
     await this.to({ brake: 0 }, 200);
+  }
+  /* On his wings, which are far too small for him: he works like mad, and with every beat he goes up a bit and sinks again.
+     out: he leaps off the end of what they stand on, or else he comes in and lands. high: how far above the ground he is out there */
+  async flies(x, { out = false, high = 34, loud = 0.6 } = {}) {
+    const { s, P } = this,
+      { u } = s,
+      ground = this.s.ground.y,
+      from = this.x,
+      far = Math.abs(x - from) / u,
+      ms = clamp(far * 4.6, 420, 2600),
+      beats = Math.max(1, Math.round(ms / 230)),
+      /* the way up takes him just as long wherever he goes */
+      rise = Math.min(1, 520 / ms);
+    let n = -1;
+    if (out) s.sound('hop', { x: from });
+    this.going = null;
+    this.flaps = 0;
+    await s.carry(ms, t => {
+      const up = out ? t : 1 - t,
+        k = t * beats;
+      if (Math.floor(k) > n && n < beats - 1) {
+        n++;
+        s.sound('flap', { x: this.x, loud, pitch: 0.75 });
+      }
+      this.x = lerp(from, x, t);
+      this.y = ground - u * (high * ease(part(up / rise)) + 5 * Math.sin(k * Math.PI * 2 - 1) * part(up / rise));
+      P.wing = 0.5 + 0.5 * Math.cos(k * Math.PI * 2);
+      P.fly = part((up * ms) / 160);
+      P.nod = (out ? 0.12 : -0.12) * part(up / rise);
+    });
+    Object.assign(P, { wing: 0, fly: 0, nod: 0 });
+    this.x = x;
+    if (out) return;
+    this.y = ground;
+    s.sound('thump', { x, loud: 0.8 });
+    this.dust(2);
   }
   /* off the ground with all four: he ducks, he is up, and he comes down on bent legs */
   async jump(high = 12, ms = 340) {

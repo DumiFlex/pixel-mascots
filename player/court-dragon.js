@@ -37,9 +37,14 @@ const dragon = {
     const tell = teller(s, l),
       others = everyone(s, l).slice(1),
       { x0, x1 } = s.ground,
-      d = gus.x > (x0 + x1) / 2 ? -1 : 1, // which side he comes from
+      /* which side he comes from: where the screen ends, if one of the two does */
+      half = gus.x > (x0 + x1) / 2 ? -1 : 1,
+      d = !world.exits(s.ground, half) && world.exits(s.ground, -half) ? -half : half,
       side = d > 0 ? x1 : x0,
-      off = side + d * 110 * u, // out of sight
+      sight = world.view((x0 + x1) / 2, s.ground.y - 1),
+      end = d > 0 ? Math.max(sight.x1, x1) : Math.min(sight.x0, x0), // of all you can see
+      off = end + d * 110 * u, // out of sight
+      brink = Math.abs(end - side) > 12 ? side - d * 24 * u : null, // they stand on something shorter: from here he flies
       quiet = q => q.loop(q.pick('quiet')),
       gusTo = id => s.play(id),
       /* how much the crowd behind him takes */
@@ -81,12 +86,31 @@ const dragon = {
       it = new Dragon(s, off, -d, [gus, ...others]),
       pole = new Lance(s, [gus]),
       near = it.stand(DOWN, ...HELD, at[0], -d); // and where he stands to put it there
+    /* All the way out of sight and back, however far that is from the end of what they stand on */
+    const away = async ({ eye = null, rounds, gait = 'gallop' } = {}) => {
+        if (gait === 'gallop') await it.up(180);
+        else await it.turn(d);
+        it.eye = eye;
+        const o = { gait, rounds, stop: false },
+          to = off + (it.hold === 'log' ? (d * LOG * u) / 2 : 0);
+        if (brink === null) return it.go(to, o);
+        if ((brink - it.x) * d > 0) await it.go(brink, o);
+        await it.flies(to, { out: true, high: it.hold === 'log' ? 20 : 34 });
+      },
+      back = async (x, { sniffs, ...o } = {}) => {
+        it.dir = -d;
+        if (brink !== null) {
+          await it.flies(brink, { high: it.hold === 'log' ? 20 : 34 });
+          if (o.heavy) rumble(0.8);
+        }
+        if (x !== undefined) await it.run(x, o);
+      };
     s.risks.push(() => (it.gone = true));
     s.eyes = () => it.x;
     pole.prop.el.style.zIndex = 6;
     it.eyes = 'wide';
     calm(); // but this is worth a scream
-    await s._(it.run(near + d * 26 * u, { slide: 34, heavy: true }));
+    await s._(back(near + d * 26 * u, { slide: 34, heavy: true }));
     calm = s.mute(others);
     it.eye = gus;
     s.sound('drumroll', { loud: 0.5 });
@@ -108,8 +132,7 @@ const dragon = {
     await s.carry(340, () => {});
     it.pants = false;
     /* he runs until the point is between his teeth */
-    const back = home,
-      from = gus.x,
+    const from = gus.x,
       [hold] = on({ x: 0, y: 0, dir: d, cell: gus.cell }, 12.5, 33.4),
       meet = it.head(...HELD, { ...it.P, ...SNAP })[0] - hold;
     await s.carry(Math.max(260, (Math.abs(meet - from) / u / 95) * 1000), t => (gus.x = from + (meet - from) * t));
@@ -159,7 +182,7 @@ const dragon = {
       }
     };
     const pick = async () => {
-      await s.walk(back);
+      await s.walk(home);
       gus.dir = d;
       const has = gusTo('picks');
       await s.wait(690);
@@ -187,7 +210,7 @@ const dragon = {
     };
     s.set(gus.pick('quiet'));
     /* the first two steps back to where he stood, so that there is room to put it down */
-    const step = s.walk(back);
+    const step = s.walk(home);
     await s._(it.go(near, { back: it.x * d < near * d }));
     await step;
     gus.dir = d;
@@ -196,30 +219,22 @@ const dragon = {
     for (const q of others) tell(q, x => ((x.dir = d), quiet(x)));
     await pick();
     s.says(gus, 'Shoo!', 1100, { as: 'cross' });
-    const spot = clamp(near + d * 150 * u, ...[x0 + 14 * u, x1 - 14 * u]);
-    const { lands, has } = await hurl(spot, 1150, 146),
-      /* where he has to stand for it to be right under his mouth */
-      over = it.stand(DOWN, ...HELD, spot, d);
-    /* he is round before it is down, and off as soon as it doesn't come down on his nose any more */
-    await s._(it.turn(d));
-    await lands;
-    const there = s._(it.run(over, { slide: 14, eye: pole }));
-    s.sound('clatter', { x: spot, loud: 0.9 });
-    pole.a = -Math.PI * 3;
-    pole.show(spot, gus.y - 3 * u);
-    await has;
+    /* far out of sight, wherever that is. He is round before it is gone, and off as soon as it doesn't come down on his nose */
+    const reach = Math.abs(end - gus.x) / u,
+      fling = high => hurl(end + d * 60 * u, clamp(700 + reach * 1.1, 1050, 2200), high),
+      first = await fling(146),
+      after = s._(it.turn(d).then(() => away({ eye: pole })));
+    await first.lands;
+    pole.hide();
+    s.sound('clatter', { x: end, loud: 0.5 });
+    await first.has;
     gus.dir = d;
     s.set(gus.pick('quiet'));
-    const fetch = async () => {
-      await s._(it.to({ ...DOWN, ...WIDE }, 280));
-      take('lance');
-      await s.wait(80);
-      await s._(it.up(260));
-    };
-    await there;
-    await fetch();
+    await after;
+    await s.wait(500);
+    it.hold = 'lance';
     it.flaps = 0.4;
-    await s._(it.run(near, { slide: 20 }));
+    await s._(back(near, { slide: 20 }));
     it.flaps = 0;
     it.eye = gus;
     await drop();
@@ -231,7 +246,7 @@ const dragon = {
     await s.wait(1320);
     it.pants = false;
     /* he is off so fast that he is out of sight before he misses it */
-    const search = it.run(off);
+    const search = away();
     await s._(trick);
     s.set('sniggers');
     for (const [i, q] of others.entries())
@@ -241,8 +256,10 @@ const dragon = {
     /* it must be here somewhere: he comes back with his nose on the ground */
     it.joy = 0;
     it.eyes = 'look';
+    await s._(back());
     it.dir = -d;
-    Object.assign(it.P, SNIFF);
+    if (brink === null) Object.assign(it.P, SNIFF);
+    else await s._(it.to(SNIFF, 260));
     it.eye = { x: home, y: gus.y };
     it.sniffing = true;
     for (const [far, ms] of [
@@ -275,8 +292,8 @@ const dragon = {
 
     /* this time it goes where nobody finds it again */
     await s.wait(300);
-    const last = await hurl(side + d * 60 * u, 1050, 146),
-      gone = s._(it.run(off, { eye: pole }));
+    const last = await fling(170),
+      gone = s._(away({ eye: pole }));
     await s.all([last.lands, last.has]);
     pole.hide();
     gus.dir = d;
@@ -297,7 +314,7 @@ const dragon = {
     it.hold = 'log';
     it.joy = 1;
     const far = near + d * 26 * u;
-    await s._(it.run(far, { slide: 26, heavy: true }));
+    await s._(back(far, { slide: 26, heavy: true }));
     it.eye = gus;
     await s.wait(380);
     await s._(it.to({ hy: 9, hx: -4, bow: 0.8 }, 340));
@@ -335,11 +352,11 @@ const dragon = {
     await s.wait(500);
     it.eyes = 'look';
     it.P.ear = 0;
-    await s._(it.run(off, { rounds: 2.9 }));
+    await s._(away({ rounds: 2.9 }));
     await s.wait(500);
     it.hold = 'lance';
     it.joy = 1;
-    await s._(it.run(near, { slide: 20 }));
+    await s._(back(near, { slide: 20 }));
     it.eye = gus;
     await drop();
     await pick();
@@ -411,10 +428,10 @@ const dragon = {
     wood.away(0);
     s.sound('snap', { x: it.x });
     await s._(it.to({ hy: 0, hx: 0, bow: 0 }, 260));
-    const away = it.go(off + (d * LOG * u) / 2, { gait: 'trot', stop: false }); // the proud way, with a stick like that
+    const leaves = away({ gait: 'trot' }); // the proud way, with a stick like that
     await s.wait(500);
     for (const q of [gus, ...others]) tell(q, async x => (await x.act('hello', { rate: 1.2 }), quiet(x)), 3000);
-    await s._(away);
+    await s._(leaves);
     it.leave();
     for (const q of [gus, ...others]) world.count(q, 'dragon');
     await s.wait(500);
