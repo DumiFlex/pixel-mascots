@@ -1,4 +1,4 @@
-/* Drags pictures out of the book into another program, with the real pointer, so only where nobody is working:
+/* Drags pictures out of the book into another program and opens Windows' share window, with the real pointer, so only where nobody is working:
      node desktop/try/drag.mjs "…/Pixel Mascots.exe" pictures */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -82,6 +82,19 @@ try {
       'the window is itself again',
       !!(await until(() => page.run(() => !!document.querySelector('.pxm-book:not(.pxm-aside)')), 5000)),
     );
+  }
+  /* Windows' own share window. What is in it belongs to Windows, so it is only looked at */
+  const shares = await page.run(async () => (await desktop.begin()).own.can.share);
+  console.log(`     a share window: ${shares}`);
+  if (shares) {
+    await name('Share');
+    await until(() => page.run(() => document.querySelector('.pxm-said').textContent !== 'One moment …'), 30000);
+    const said = await page.run(() => document.querySelector('.pxm-said').textContent);
+    check('it opens', said === '', said);
+    await wait(4000);
+    await tell(`shot ${path.join(out, 'share.png')}`);
+    await tell('keys {ESC}');
+    await wait(1500);
   }
   await name('Close');
   check('and its buttons still work', !!(await until(() => page.run(() => !document.querySelector('.pxm-book')), 5000)));

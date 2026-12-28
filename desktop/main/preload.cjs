@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('desktop', {
   copy: (bytes, name) => ipcRenderer.invoke('copy', bytes, name),
   hold: (bytes, name, small) => ipcRenderer.invoke('hold', bytes, name, small),
   drag: () => ipcRenderer.invoke('drag'),
+  share: (bytes, name, x, y) => ipcRenderer.invoke('share', bytes, name, x, y),
   backup: () => ipcRenderer.invoke('backup'),
   restore: () => ipcRenderer.invoke('restore'),
   links: () => ipcRenderer.invoke('links'),

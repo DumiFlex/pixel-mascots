@@ -58,7 +58,7 @@ const image = src =>
   });
 
 /* room(): { w, h } of the screen it is on   moments: the last seconds (moments.js) */
-export function createAlbum({ React, store, desktop, moments, t, room, changed = () => {} }) {
+export function createAlbum({ React, store, desktop, moments, shares, t, room, changed = () => {} }) {
   const h = React.createElement;
   let book = { moments: [], days: {} },
     view = null, // what is open: { tab, i, who, take, sure, note } or { shots, … }
@@ -330,6 +330,12 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     if (!seen.has(key)) seen.set(key, make(store.pack(id), wear, colour, ...size));
     return seen.get(key);
   };
+  /* the ways out of here, on so much of the row. first: they are what the window is for */
+  const keep = shares ? 0.4 : 0.52;
+  const sends = (room, first) => {
+    const l = [...(shares ? ['share'] : []), 'copy', 'save'];
+    return l.map((k, i) => [t(k), { [k]: true }, room / l.length, !!first && !i]);
+  };
   /* somebody chooses what one of them wears in it */
   function drawWardrobe(v, m, f, people) {
     const [id, name, , wear, colour, all] = people.find(p => p[0] === v.dress),
@@ -431,16 +437,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           : []),
       ],
       people,
-      keys: m.waits
-        ? [
-            [t('keepIn'), { yes: true }, 0.52, true],
-            [t('save'), { save: true }, 0.24],
-            [t('copy'), { copy: true }, 0.24],
-          ]
-        : [
-            [t('copy'), { copy: true }, 0.5, true],
-            [t('save'), { save: true }, 0.5],
-          ],
+      keys: m.waits ? [[t('keepIn'), { yes: true }, keep, true], ...sends(1 - keep)] : sends(1, true),
       more: says ? null : [t(v.sure ? 'book_sure' : m.waits ? 'book_toss' : 'book_out'), { remove: true }],
       says: word ? wrap(word) : null,
       close: { close: true },
@@ -470,9 +467,8 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       under: `${r.names[0]}${r.names.length > 1 ? ` +${r.names.length - 1}` : ''}, ${whenOf(r)}`,
       rows: choices(v, r),
       keys: [
-        v.kept ? [t('book_open'), { open: true }, 0.52, true] : [t('keepIn'), { keep: true }, 0.52, true],
-        [t('save'), { save: true }, 0.24],
-        [t('copy'), { copy: true }, 0.24],
+        v.kept ? [t('book_open'), { open: true }, keep, true] : [t('keepIn'), { keep: true }, keep, true],
+        ...sends(1 - keep),
       ],
       says: says || v.as === 'card' ? wrap(says || t(`keep_${r.kind}`)) : null,
       close: { close: true },
@@ -581,6 +577,11 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       const bytes = await made(v, v.as);
       const called = calledOf(v);
       if (what.copy) return word(t(!(await desktop.copy(bytes, called)) ? 'copiedNot' : v.moving ? 'copiedFile' : 'copied'));
+      if (what.share) {
+        const b = document.querySelector('.pxm-out')?.getBoundingClientRect(),
+          ok = b && (await desktop.share(bytes, called, b.left + b.width / 2, b.top + b.height / 2));
+        return word(ok ? '' : t('shareNot'));
+      }
       const name = await desktop.save(bytes, called);
       return word(name ? t('savedAs', { file: name }) : name === false ? t('savedNot') : '');
     } catch (e) {

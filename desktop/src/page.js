@@ -115,6 +115,7 @@ async function begin() {
       store,
       desktop,
       moments,
+      shares: !!can.share,
       t: say,
       changed: () => peek.say(),
       room: () => {

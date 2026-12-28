@@ -46,7 +46,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)),
   ALL = 250; // ms between two looks at everything
 const icon = f => path.join(here, '../icons', f),
   linux = process.platform === 'linux',
-  win = await import(linux ? './linux.js' : './win.js');
+  win = await import(linux ? './linux.js' : './win.js'),
+  sharing = linux ? null : await import('./share.js').catch(() => null); // not every Windows has a window for it
 
 /* On Linux it starts itself again, because Electron's own way goes wrong there twice. An AppImage is a disk that is put in each
    time it starts, so that file has to be started, and Electron's helper may ask for no rights, without which only root can put
@@ -510,7 +511,7 @@ async function start() {
       e.sender === overlay?.webContents && fn(...a);
   const about = () => ({
     ...own,
-    can: win.can,
+    can: { ...win.can, share: !!sharing?.can() },
     startup: !app.isPackaged ? null : win.startup ? win.startup.get() : app.getLoginItemSettings().openAtLogin,
     still: systemPreferences.getAnimationSettings().prefersReducedMotion,
     version: app.getVersion(),
@@ -791,6 +792,19 @@ async function start() {
     } finally {
       dragged = false;
       if (overlay && !overlay.isDestroyed()) touchable(last);
+    }
+  });
+  /* Windows' own share window, over the picture: x and y are its middle on the page */
+  answer('share', async (bytes, name, x, y) => {
+    const id = kindOf(bytes);
+    if (!sharing || !id || !shown || ![x, y].every(Number.isFinite)) return false;
+    try {
+      const file = alone(path.join(data, 'shared'), bytes, name, id);
+      await sharing.share(file, fileName(name), shown.x0 + x * scale(), shown.y0 + y * scale());
+      return true;
+    } catch (e) {
+      console.error('pixel mascots:', e.message);
+      return false;
     }
   });
   const BACKUP = { id: 'mascots', name: 'Pixel Mascots backup' };

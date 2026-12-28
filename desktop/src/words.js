@@ -255,6 +255,8 @@ export const WORDS = {
   copied: 'Copied. Paste it into a chat or a picture.',
   copiedFile: 'Copied. Paste it into a chat or a folder.',
   copiedNot: 'That didn’t work. Try Save.',
+  share: 'Share',
+  shareNot: 'Windows didn’t open its share window. Try Copy.',
   makes: 'One moment …',
   dragOut: 'Drag it into a chat or a folder',
   dragNow: 'Now you can drag it.',
