@@ -1,6 +1,7 @@
 /* The snail post in numbers. While you work a snail is on its way with a bundle, and how far it has come is how long you have
    been active. Every number is in here, and test/parcels.test.mjs plays through what comes out of them. */
 import { KINDS, bought, keyOf, priceOf, rarityOf } from './rules.js';
+import { due as treasure } from './treasures.js';
 
 const MINUTE = 60;
 export const PARCELS = {
@@ -32,11 +33,14 @@ export function finds(packs, save, settings) {
           out[rarityOf(thing)].push({ pack, kind, thing });
   return out;
 }
-/* What is in the next one: { snacks: how many, coins, find: { pack, kind, thing } or null }. dry: how many in a row had nothing to
+/* What is in the next one: { snacks: how many, coins, find: { pack, kind, thing } or null, award }. award: the find
+   is a treasure (treasures.js), which takes the place of what else would have been in it. dry: how many in a row had nothing to
    keep. Never a second one of anything: when there is nothing left of a rarity it is a coin instead */
 export function pick(packs, save, settings, rnd = Math.random) {
   const [a, b] = PARCELS.snacks,
-    out = { snacks: a + Math.floor(rnd() * (b - a + 1)), coins: 0, find: null };
+    out = { snacks: a + Math.floor(rnd() * (b - a + 1)), coins: 0, find: null },
+    special = treasure(packs, save, save.snail.all + 1);
+  if (special) return { ...out, award: special.award, find: special.all[Math.floor(rnd() * special.all.length)] };
   if (settings.unlocked) return out; // there is nothing left to give
   const all = finds(packs, save, settings),
     { odds } = PARCELS,
@@ -93,12 +97,18 @@ export function gather(s, sec, today) {
   s.since = today;
   return true;
 }
-/* It is opened. Gives whether it was the first of its day, the one with the coin of the day. One that has waited since yesterday
+/* It is opened. found: there was something in it to keep, or null when that doesn't count. Gives whether it was the first of its day, the one with the coin of the day. One that has waited since yesterday
    still is yesterday's */
 export function used(s, today, found) {
   const day = s.since || today,
     n = s.day === day ? s.n : 0;
-  Object.assign(s, { sec: 0, since: '', day: s.day > day ? s.day : day, all: s.all + 1, dry: found ? 0 : s.dry + 1 });
+  Object.assign(s, {
+    sec: 0,
+    since: '',
+    day: s.day > day ? s.day : day,
+    all: s.all + 1,
+    dry: found === null ? s.dry : found ? 0 : s.dry + 1,
+  });
   if (s.day === day) s.n = n + 1;
   return !n;
 }

@@ -40,7 +40,7 @@ Schließe OpenCode und starte es neu. Die Desktop-App fragt einmal, ob sie das P
 - In der Desktop-App gibt es über die Pfote in der Titelleiste Füttern, Bringen und Tricks.
 - Im Terminal sind es echte Bilder, wo es sie anzeigen kann (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 oder neuer), und überall sonst Blockzeichen.
 - Sind sie im Weg? Unter **Settings › Sound** im Panel gibt es einen Ruhemodus.
-- Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, und eins von ihnen macht es auf. **Settings › Progress** sagt, wie weit das nächste noch weg ist und was drin sein kann.
+- Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, und eins von ihnen macht es auf. **Settings › Progress** sagt, wie weit das nächste noch weg ist und was drin sein kann. In manchen Bündeln steckt etwas, das man nicht kaufen kann, zum Beispiel eine Baskenmütze oder eine Propellermütze, für jedes von ihnen in der passenden Größe.
 - Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 ## Aktualisieren und entfernen
