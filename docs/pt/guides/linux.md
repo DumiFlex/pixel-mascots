@@ -4,7 +4,7 @@
 
 Um app só deles: eles andam na parte de baixo da tela e na borda de cima das suas janelas, seja qual for o programa.
 
-<img src="../../guides/images/linux.png" width="800" alt="Uma área de trabalho Linux: Salty e Rollo estão em cima de duas janelas, Bruno e Gus andam na barra de baixo">
+<img src="../../guides/images/linux.gif" width="800" alt="Uma área de trabalho Linux: Salty e Rollo estão em cima de duas janelas, Bruno e Gus andam na barra de baixo">
 
 É uma primeira versão de teste para computadores de 64 bits com processador Intel ou AMD. Foi testada com Xfce, GNOME e KDE Plasma em um ambiente de teste, não com todas as distribuições.
 

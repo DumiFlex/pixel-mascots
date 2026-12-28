@@ -39,3 +39,24 @@ test('the server hands out pages and nothing from outside', async () => {
     server.close();
   }
 });
+
+/* The front page takes its places from size.js and home.css before the drawings are there, so it doesn't jump when they come */
+test('the front page has the sizes of the house that is drawn', () => {
+  const read = f => readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8'),
+    [, w, h] = /export const ROOM = \{ w: (\d+), h: (\d+)/.exec(read('rooms.js')),
+    [, body] = /export const plan = (cols => \{[\s\S]*?\n\};)/.exec(read('outside.js')),
+    plan = new Function('ROOM', `return ${body}`)({ w: +w, h: +h }),
+    css = read('home.css');
+  for (const cols of [4, 2]) {
+    const f = plan(cols),
+      { x: side, y: top } = f.at(0),
+      step = f.at(1).x - side,
+      down = f.at(cols).y - top;
+    assert.match(read('size.js'), new RegExp(`WIDE = \\{.*${cols}: ${f.w}\\b`));
+    const rooms = new RegExp(`${cols === 2 ? "\\[data-cols='2'\\] #rooms" : '\\n#rooms'} \\{([^}]*)`).exec(css)[1];
+    assert.ok(rooms.includes(`--step: ${step};`) && rooms.includes(`--side: ${side};`), `${cols} columns: ${rooms}`);
+    assert.ok(rooms.includes(`height: calc(var(--u) * ${f.h});`), `${cols} columns: ${rooms}`);
+    assert.ok(css.includes(`(${top} + var(--row) * ${down})`));
+  }
+  assert.ok(css.includes(`.room { position: absolute; width: calc(var(--u) * ${w}); height: calc(var(--u) * ${h});`));
+});

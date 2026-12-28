@@ -4,7 +4,7 @@
 
 An app of their own: they walk along the bottom of the screen and the top edges of your windows, whatever program you use.
 
-<img src="images/linux.png" width="800" alt="A Linux desktop: Salty and Rollo stand on two windows, Bruno and Gus walk along the panel at the bottom">
+<img src="images/linux.gif" width="800" alt="A Linux desktop: Salty and Rollo stand on two windows, Bruno and Gus walk along the panel at the bottom">
 
 It is a first test version, for 64-bit computers with an Intel or AMD processor. It was tried on Xfce, GNOME and KDE Plasma in a test environment, not on every distribution.
 
