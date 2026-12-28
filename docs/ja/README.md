@@ -15,7 +15,7 @@
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-**[Salty](https://dumiflex.github.io/pixel-mascots/)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**、**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** を実際に見るか、**[全員をまとめて](https://dumiflex.github.io/pixel-mascots/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
+**[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**、**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** を実際に見るか、**[全員をまとめて](https://dumiflex.github.io/pixel-mascots/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
 
 ## どこで暮らすか
 
@@ -62,7 +62,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="ガーと鳴く"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="ウィンドウを引っぱってくる"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="ひなたちと行進"></p>
 
-アニメーションは 133 種類あり、どれも [`mascots/gus/gifs/`](../../mascots/gus/gifs) に GIF があります。
+アニメーションは 136 種類あり、どれも [`mascots/gus/gifs/`](../../mascots/gus/gifs) に GIF があります。
 
 ## Moby
 

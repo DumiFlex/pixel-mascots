@@ -11,6 +11,7 @@ import { cleanOwn, files } from '../desktop/main/files.js';
 import { cleanMoment, journal } from '../desktop/main/journal.js';
 import { fileName, kindOf } from '../desktop/main/pictures.js';
 import { createDiary, dayKey, known, news } from '../desktop/src/diary.js';
+import { lookOf } from '../desktop/src/pictures/facts.js';
 import { gif } from '../desktop/src/pictures/gif.js';
 import { share } from '../desktop/src/pictures/share.js';
 import { shortcutOf } from '../desktop/src/settings.js';
@@ -87,6 +88,45 @@ test('only a real moment gets into the book', t => {
   assert.deepEqual(b.all(), { moments: [], days: {} });
   assert.equal(cleanMoment(moment(1, { name: 'x'.repeat(500), more: 1 })).name.length, 80);
   assert.equal('more' in cleanMoment(moment(1, { more: 1 })), false);
+});
+
+test('a moment keeps the background you chose for it', t => {
+  const dir = folder(t),
+    b = journal(dir);
+  b.add(moment(1, { back: 'pond' }));
+  b.add(moment(2));
+  b.change(id(1), { back: 'room:gus' });
+  b.change(id(1), { as: 'photo' });
+  assert.deepEqual(
+    journal(dir)
+      .all()
+      .moments.map(m => m.back),
+    ['room:gus', undefined],
+  );
+  for (const back of ['../x', 'Room', 'room:', 7, null])
+    assert.equal('back' in cleanMoment(moment(3, { back })), false, String(back));
+  /* what isn't drawn here is somewhere that is */
+  assert.equal(lookOf(moment(1, { back: 'moon' })).scene, 'moon');
+  assert.equal(lookOf(moment(1, { back: 'constructor' })).scene, 'pond');
+  assert.equal(lookOf(moment(1, { by: 'somebody' })).scene, 'meadow');
+});
+
+test('a picture somebody took waits a week for your answer, and what you choose for it stays', t => {
+  const dir = folder(t),
+    b = journal(dir, AT);
+  assert.ok(b.add(moment(1, { waits: true, taker: 'rollo' })));
+  assert.ok(b.add(moment(2, { waits: true, taker: 'nook' })));
+  assert.ok(b.add(moment(3)));
+  b.change(id(2), { waits: false, pic: 0, name: 'Our best one', by: 'nobody' });
+  const [, two] = journal(dir, AT + 6 * 864e5).all().moments;
+  assert.deepEqual([two.waits, two.pic, two.name, two.taker, two.by], [undefined, 0, 'Our best one', 'nook', 'gus']);
+  b.change(id(2), { name: '' });
+  assert.equal(b.all().moments[1].name, 'Our best one', 'it always has a name');
+  assert.deepEqual(names(journal(dir, AT + 8 * 864e5)), [id(2), id(3)]);
+  assert.ok(!fs.existsSync(path.join(dir, 'moments', `${id(1)}.json`)), 'its pictures are gone as well');
+});
+test('a card has a word for everything on it', () => {
+  for (const x of ['when', 'where', 'wears', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
 });
 
 test('a backup brings everything back, and nothing of what was there stays', t => {
@@ -202,7 +242,29 @@ test('an easter egg has a pocket of its own, and a wide card takes two', () => {
   const w = moment(9, { box: [0, 0, 200, 90] }),
     s = moment(8);
   assert.deepEqual(fill([s, s, w]), [[s, s, null, w, null]]);
+  assert.deepEqual(fill([s, s, w, s]), [[s, s, s, w, null]], 'a small one goes where a wide one has no room');
   assert.deepEqual(fill([]), [Array(6).fill(null)]);
+  /* whatever is caught, no page has more on it than it has pockets, and nobody is left out */
+  for (let bits = 0; bits < 256; bits++) {
+    const got = eggs.flatMap((e, i) => (bits & (1 << i) ? [{ ...egg(20 + i, e.id), box: [0, 0, 200, 90] }] : [])),
+      pages = cardsOf(got, 'gus', eggs).map(p => p.eggs),
+      size = x => (x?.m ? 2 : 1);
+    for (const p of pages)
+      assert.equal(
+        p.reduce((n, x) => n + size(x), 0),
+        6,
+        bits,
+      );
+    assert.deepEqual(
+      new Set(
+        pages
+          .flat()
+          .filter(Boolean)
+          .map(x => x.nr),
+      ).size,
+      8,
+    );
+  }
 });
 
 test('the diary has what is new, once, and leaves out who has only just moved in', () => {

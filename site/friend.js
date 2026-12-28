@@ -1,6 +1,7 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
+import { redraw as scene } from './scene.js?v=131';
 import { FRIENDS } from './friends.js?v=131';
 import { chatgpt } from './chatgpt.js?v=131';
 import { emojis } from './emojis.js?v=131';
@@ -21,26 +22,18 @@ const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.cr
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 document.head.append(make('style', { textContent: css }));
 
-/* ---- what is behind him, drawn small and scaled up ---- */
-function scene() {
-  const c = $('scene'), k = 3, w = (c.width = Math.ceil(stage.clientWidth / k)), h = (c.height = Math.ceil(stage.clientHeight / k)), x = c.getContext('2d');
-  about.scene({ w, h, base: Math.floor((stage.clientHeight - 74) / k), box: (col, a, b, cw, ch) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), cw, ch); } });
-}
-
 /* ---- the mascot ---- */
 const mascots = createMascots({
   packs: [pack], cast: packs, key: sameLevel(`pixel-mascots-page-${id}`),
-  defaults: { pets: [id], places: about.branch ? ['box', 'ceiling'] : ['box'], size: 'huge', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
+  defaults: { pets: [id], places: about.branch ? ['box', 'ceiling'] : ['box'], size: 'medium', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
   places: [{ id: 'box', elements: () => [$('box')] }, ...(about.branch ? [{ id: 'ceiling', hang: true, elements: () => [$('branch')] }] : [])],
   t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, needsYou: 'Say something?', open: v.name })[key] || '',
 });
 mascots.edit(v => { const own = v.pets[id]; for (const f of pack.foods) own.snacks[f.id] = 99; });
-if (mascots.settings.size !== (stage.clientWidth < 600 ? 'large' : 'huge')) mascots.set({ size: stage.clientWidth < 600 ? 'large' : 'huge' });
+if (mascots.settings.size !== 'medium') mascots.set({ size: 'medium' });
 const own = () => mascots.save.pets[id];
 mascots.mount(layer);
 const world = mascots.world, me = () => mascots.pet(id);
-scene();
-new ResizeObserver(scene).observe(stage);
 const show = () => stage.scrollIntoView({ block: 'center' });
 
 /* ---- the pretend chat ---- */
@@ -59,7 +52,7 @@ $('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); 
 const button = (text, onclick, ...before) => { const b = make('button', { type: 'button' }, ...before, text); b.onclick = () => { world.touched = performance.now(); onclick(b); }; return b; };
 let deck = [];
 const secret = key => { const s = pack.secrets.find(x => x.id === key); if (s.wear && !s.wear.some(x => me().wears.split('+').includes(x))) mascots.wear(id, s.wear[0]); me().secret(s.id); };
-const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); secret(deck.pop().id); };
+const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand && !s.reward).sort(() => Math.random() - 0.5); secret(deck.pop().id); };
 $('play').prepend(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
 $('do').append(
   button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Make it go wrong', () => ask('Can you do the impossible?', true)), button('Sleep', () => me().sleep()));
@@ -79,7 +72,7 @@ function finds() {
   panels.count('Secrets', `${s.filter(x => x.found).length}/${s.length}`);
   $('hints').replaceChildren(...s.map(x => row(x.found, x.found ? x.name : '', x.hint)));
   panels.count('Achievements', `${a.filter(x => x.got).length}/${a.length}`);
-  $('badges').replaceChildren(...a.map(x => { const li = row(x.got, x.name, x.how + (x.got || x.of === 1 ? '' : ` (${x.n} of ${x.of})`)); li.prepend(Object.assign(make('img'), { src: badge(id, x.id, x.got), alt: '', width: 48, height: 48 })); return li; }));
+  $('badges').replaceChildren(...a.map(x => { const li = row(x.got, x.name, x.how + (x.done || x.of === 1 ? '' : ` (${x.n}\u00a0of\u00a0${x.of})`)); li.prepend(Object.assign(make('img'), { src: badge(id, x.id, x.metal), alt: '', width: 60, height: 60 })); return li; }));
 }
 let drawn = '';
 const refresh = () => { marks.forEach(f => f()); const key = JSON.stringify([own().secrets, own().badges, own().n]); if (key !== drawn) { drawn = key; finds(); } };
@@ -143,3 +136,4 @@ const page = { stage, mascots, me, scene, say, secret, paint: (c, pic) => paint(
 about.setup?.(page);
 say('it', about.hello);
 window.friend = { mascots, me };
+stage.classList.remove('waiting');

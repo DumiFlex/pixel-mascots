@@ -152,7 +152,7 @@ export class Animator {
   }
   /* Puts the prop away from wherever it is now, so nothing vanishes. False when there is nothing to put away. */
   finish(rate = 2, now = performance.now()) {
-    if (!this.id) return false; // nothing has been drawn yet, so there is nothing to put away
+    if (!this.id || this.opts.laid) return false; // nothing has been drawn yet, or what he has with him lies on the page (nest.js)
     const p = this.pack,
       [into, last, thrown = Infinity] = p.hold?.(this.id) || [0, Infinity], // from where to where in the loop it has the thing in its hand, and when it lets go of it
       round = p.total(this.id) - p.intro(this.id) - p.outro(this.id),
@@ -201,11 +201,16 @@ export class Animator {
       this.f -= back;
       f -= back;
     }
+    /* its mouth goes with what you hear, not with the pictures of the animation */
+    const open = this.says?.(now) || 0;
+    if (open !== this.open) this.redraw = true;
+    this.open = open;
     if (f <= this.f && !this.redraw) return 0;
     this.redraw = false;
     const n = this.f < 0 ? 1 : Math.max(0, f - this.f),
       len = this.length;
     if (f > this.f) this.heard?.(this.f + 1, Math.min(f, len - 1));
+    this.open = this.says?.(now) || 0;
     this.f = f;
     if (f >= len) {
       const id = this.id;
@@ -232,6 +237,7 @@ export class Animator {
   }
   draw(f, look) {
     const o = { ...this.dress, ...this.opts, ...look, cycles: this.cycles };
+    if (this.open) o.talk = this.open;
     if (this.mix < 1) {
       this.mix = Math.min(1, this.mix + 1 / STEPS);
       o.from = this.from;

@@ -15,10 +15,12 @@ import { SnailPost } from './snailpost.js';
 import { Ball, Things } from './things.js';
 import { Tag } from './tag.js';
 import { Together } from './together.js';
+import { Manners } from './manners.js';
 import { Sounds } from './sound.js';
 import { Company } from './company.js';
 import { Odds } from './odds.js';
 import { order } from './order.js';
+import { Nest } from './nest.js';
 import { Post } from './post.js';
 
 const STEP = 28, // px between two cards they just step over
@@ -121,10 +123,12 @@ export class World {
     this.odds = new Odds(this);
     this.things = new Things(this);
     this.tag = new Tag(this);
+    this.nest = new Nest(this);
     this.post = new Post(this, mail);
     this.snailpost = new SnailPost(this, parcels);
     this.crew = new Crew(this);
     this.together = new Together(this);
+    this.manners = new Manners(this);
     this.sounds = new Sounds(this);
     this.company = new Company(this);
     this.offs = [];
@@ -398,6 +402,7 @@ export class World {
       if (!was || !shifted(was, s)) continue;
       const to = (x, half) => carriedAlong(x, was, s, half);
       for (const p of this.pets) p.slide(s.key, to);
+      this.nest.slide(s.key, to);
       this.snailpost.slide(s.key, to);
       for (const l of this.littles)
         if (l.surface === s.key) {
@@ -501,7 +506,8 @@ export class World {
   /* is there room for one more? */
   roomy(pet, s) {
     const l = this.pets.filter(p => p !== pet && !p.gone && (p.heading || p.on) === s.key);
-    return l.reduce((sum, p) => sum + p.half * 1.7, pet.half * 1.7) <= s.x1 - s.x0;
+    const taken = this.nest.on && this.nest.key === s.key && !this.nest.sitter ? this.nest.half * 1.7 : 0;
+    return l.reduce((sum, p) => sum + p.half * 1.7, pet.half * 1.7 + taken) <= s.x1 - s.x0;
   }
   standing(pet) {
     const l = this.surfaces().filter(s => this.settings.places.includes(s.place) && (!s.hang || pet.pack.hang));
@@ -534,6 +540,7 @@ export class World {
       x = at && at.x - b.left,
       y = at && at.y - b.top,
       t = now();
+    this.nest.yield(at, x, y);
     for (const p of this.pets) {
       const up = at && (p.roof ? y - p.y : p.y - y), // how far from its feet, towards its head
         far = at && x - p.x,
@@ -569,6 +576,7 @@ export class World {
     return free(true) ?? free(false);
   }
   crowded(p, x, s) {
+    if (this.nest.crowds(p, x, s)) return true;
     return this.pets.some(
       q =>
         q !== p &&
@@ -719,8 +727,8 @@ export class World {
   check(p) {
     const l = collect(p.pack, p.own);
     for (const a of l) {
-      this.earn(p, 'badge');
-      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id));
+      if (a.earns) this.earn(p, 'badge');
+      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id, a.metal));
     }
     this.store();
   }
@@ -879,6 +887,7 @@ export class World {
     this.safely(() => this.slide());
     for (const p of [...this.pets, ...this.parting]) this.safely(() => p.step(t, dt, look), p);
     this.safely(() => order(this.pets));
+    this.safely(() => this.nest.step(dt));
     this.safely(() => this.crew.step(t));
     this.safely(() => this.together.step(t));
     for (const l of [...this.littles]) this.safely(() => l.step(t));
@@ -896,6 +905,7 @@ export class World {
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still
     for (const p of this.pets) this.safely(() => p.think(t), p);
+    this.safely(() => this.manners.step());
     this.safely(() => this.company.step(t));
     this.ask();
     this.safely(() => this.post.step(t));

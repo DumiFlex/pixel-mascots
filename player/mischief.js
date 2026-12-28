@@ -1,7 +1,7 @@
 /* Mischief that needs nobody in particular, one entry per scene, in the same shape as in plays.js. It is meant well every
    time, or so they say. What a scene needs is in the pack: `rider` is somebody small who lives on it and can fly, `fishes`
    goes fishing, a head slot in `slots` wears hats. */
-import { clamp, one } from './rules.js';
+import { clamp, onShow, one } from './rules.js';
 import { crisp, ease, hill, lerp, now } from './util.js';
 import { paint } from './animator.js';
 import { borrow, mouth } from './hands.js';
@@ -101,7 +101,7 @@ const bounds = (P, l) => {
   return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
 };
 /* It takes off, and he is drawn without it until it is home again, or until the scene is over */
-const release = (s, p) => {
+export const release = (s, p) => {
   const P = p.pack,
     { id, without: bare } = P.rider,
     dress = P.dress(p.wears, p.colour),
@@ -529,7 +529,7 @@ export const MISCHIEF = {
         u = s.u,
         S = p.pack.spell,
         [g] = s.invite(true, q),
-        food = one(q.pack.foods),
+        food = one(q.pack.foods.filter(f => onShow('foods', f, q.own))),
         plate = q.pack.thing(food.id);
       if (!g) return;
       const gap = near(p, q) + 62 * u,

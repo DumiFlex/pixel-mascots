@@ -56,6 +56,7 @@ import {
 import { TRIPS, backsOf } from './backgrounds/list.js';
 import { createAddons } from './addons.js';
 import { cleanSnail, gather, owned, pick, topUp, used, wayTo } from './parcels.js';
+import { nextAt, treasures } from './treasures.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
 import { DAY } from './util.js';
@@ -83,6 +84,7 @@ export function createMascots({
   cast = [],
 }) {
   packs = [...packs];
+  for (const p of packs) treasures(p);
   places = [...places];
   defaults = { ...defaults, ...(defaults.places && { places: [...defaults.places] }) };
   /* the ones people added themselves live here without waiting for room */
@@ -153,12 +155,17 @@ export function createMascots({
     get coins() {
       return coinsOf(s.save);
     },
-    /* the snail post: { k how far it has come, 0 to 1, ready, left: active seconds to go, done: no more today }. null: it doesn't
+    /* the snail post: { k how far it has come, 0 to 1, ready, left: active seconds to go, done: no more today,
+       had: how many there were, next: the one with something in it that can't be bought, or 0 }. null: it doesn't
        come here */
     get snail() {
       if (!snail || !s.settings.snail) return null;
       const way = wayTo(s.save.snail, dayOf(new Date()));
-      return way ? { ...way, done: false } : { k: 0, ready: false, left: 0, done: true };
+      return {
+        ...(way ? { ...way, done: false } : { k: 0, ready: false, left: 0, done: true }),
+        had: s.save.snail.all,
+        next: nextAt(packs, s.save),
+      };
     },
     priceOf: x => priceOf(x, !!snail),
     owns(id, kind, what) {
@@ -178,7 +185,11 @@ export function createMascots({
     backs(id) {
       const { unlocked } = s.settings,
         paid = s.save.purse.trips;
-      return backsOf(s.pack(id)).map(x => ({ ...x, open: x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x) }));
+      /* what comes with an award is there to be seen before, but only the award opens it */
+      return backsOf(s.pack(id)).map(x => ({
+        ...x,
+        open: x.reward ? s.save.awards.includes(x.reward) : x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x),
+      }));
     },
     /* a trip nobody paid for any more, and it is back at home */
     scene(id) {
@@ -224,6 +235,25 @@ export function createMascots({
           'looks',
         );
       return [...got.values()].some(l => l.length);
+    },
+    /* "I left a tip", on trust: whoever lives here puts on what comes with it, and they celebrate. False when it was known */
+    get tipped() {
+      return s.save.awards.includes('tip');
+    },
+    thank() {
+      if (s.tipped) return false;
+      s.award('tip');
+      for (const p of packs) {
+        const best = p.wear.find(x => x.reward === 'tip');
+        if (best && s.met.includes(p.id)) s.wear(p.id, best.id);
+      }
+      for (const p of s.world?.pets || [])
+        if (!p.gone && !p.held)
+          p.go(async () => {
+            await p.down();
+            await p.act('party');
+          });
+      return true;
     },
     /* the levels there are, and how many the next one waits for; null when everybody is here */
     get next() {
@@ -564,14 +594,20 @@ export function createMascots({
         ),
         date = dayOf(new Date()),
         day = save.snail.since || date,
-        first = used(save.snail, date, !!out.find);
+        first = used(save.snail, date, out.award ? null : !!out.find);
       /* the coin of the day, unless it turned up by itself because the snail wasn't there yet */
       if (first && !settings.unlocked && save.purse.day < day) {
         out.coins++;
         Object.assign(save.purse, { day, lucky: 0 });
       }
       save.purse.found += out.coins;
-      if (out.find) owned(save, out.find);
+      if (out.award) {
+        /* everybody has one of his own from now on, and of a snack there is one to begin with */
+        save.awards.push(out.award);
+        for (const p of packs)
+          for (const x of rewards(p, save.pets[p.id], save.awards))
+            if (p.foods.includes(x)) save.pets[p.id].snacks[x.id] = Math.max(1, save.pets[p.id].snacks[x.id] || 0);
+      } else if (out.find) owned(save, out.find);
       const pet = who(out.find?.pack);
       out.snacks = Array.from({ length: out.snacks }, () => {
         const f = s.world.treat(pet);

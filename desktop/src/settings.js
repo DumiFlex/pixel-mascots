@@ -79,7 +79,7 @@ export const extra =
           { className: 'pxm-row' },
           [
             ...(own().can.windows ? ['catch', 'hide'] : []),
-            'dance',
+            'listen',
             ...(life()?.goose && own().can.pointer ? ['pointer'] : []),
           ].map(x =>
             h(
@@ -103,7 +103,6 @@ export const extra =
           'div',
           { className: 'pxm-row' },
           h('button', { type: 'button', disabled: off, onClick: () => set(!snap()) }, t('keepNow')),
-          h('button', { type: 'button', onClick: () => openBook() }, t('book_open')),
         ),
         h('p', null, t(no ? 'keepNobody' : 'keepNowHelp')),
       );
@@ -282,6 +281,8 @@ export const extra =
         own().can.windows && tick(off, 'windows', 'windowsHelp'),
         tick(off, 'music', 'musicHelp'),
         life()?.goose && own().can.pointer && tick(off, 'pointer', 'pointerHelp'),
+        tick(off, 'photos', 'photosHelp'),
+        tick(off || !own().photos, 'askMe', 'askMeHelp'),
         tick(off, 'night'),
         life()?.battery && tick(off, 'power'),
         h(Tools, { off }),
@@ -293,6 +294,7 @@ export const extra =
         null,
         own().startup !== null && tick(off, 'startup'),
         (own().still || own().move) && tick(off, 'move', 'moveHelp'),
+        tick(off, 'frame', 'frameHelp'),
         own().can.private && tick(off, 'private', 'privateHelp'),
         own().can.keys && h(Shortcut, { which: 'away' }),
         own().can.keys && h(Shortcut, { which: 'keep' }),

@@ -99,7 +99,16 @@
         ),
       ping: k => k.mix([beep(k, 0, 0.12, 1319), beep(k, 0.12, 0.35, 1760)], { loud: 0.65, echo: [0.18, 0.3] }),
       error: k =>
-        k.mix([beep(k, 0, 0.12, 349), beep(k, 0.15, 0.26, [[0, 262], [1, 247]])], { loud: 0.65 }),
+        k.mix(
+          [
+            beep(k, 0, 0.12, 349),
+            beep(k, 0.15, 0.26, [
+              [0, 262],
+              [1, 247],
+            ]),
+          ],
+          { loud: 0.65 },
+        ),
       data: k =>
         k.mix(
           [0, 1, 2, 3, 4, 5, 6].map(i =>
@@ -188,6 +197,11 @@
         ),
     },
     cues: {
+      homage: { 6: 'whoosh', 46: 'happy' },
+      dine: { 14: 'pop', 22: 'data', 32: 'pop', 41: 'happy' },
+      ballad: { 14: 'whoosh', 28: 'strings', 63: 'pop', 86: 'pop', 128: 'knock', 131: 'boing', 150: 'whoosh' },
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 8: 'ping' },
       run: { 20: 'data' },
       flee: { 2: 'yelp', 14: 'whoosh', 26: 'yelp', 38: 'whoosh' },
@@ -196,7 +210,7 @@
       strawberry: { 28: 'pop', 71: 'happy', 114: 'ping', 130: 'ping', 146: 'ping', 177: 'happy' },
       goblins: { 13: 'hm', 47: 'boing', 89: 'boing', 130: 'boing', 145: 'hm', 181: 'yelp' },
       chart: { 35: 'pop', 45: 'pop', 55: 'pop', 89: 'fanfare', 130: 'slide', 158: 'hm', 188: 'slide' },
-      wave: { 2: 'hm' },
+      wave: { 2: 'hm', 11: 'wisp' },
       ask: { 4: 'hm' },
       hearts: { 4: 'hm', 16: 'ping', 36: 'ping' },
       nuzzle: { 6: 'hm', 26: 'hm' },
@@ -228,7 +242,7 @@
       dizzy: { 2: 'sad' },
       faint: { 4: 'yelp', 18: 'thump', 36: 'wind' },
       search: { 3: 'data' },
-      load: { 3: 'data' },
+      load: { 5: 'fill', 40: 'data', 86: 'ping' },
       yawn: { 5: 'yawn', 38: 'wind' },
       sneeze: { 19: 'pop', 21: 'wind', 34: 'thunder' },
       wake: { 4: 'yelp', 17: 'thump', 34: 'hm' },
@@ -245,6 +259,9 @@
       down: { 1: 'yelp', 16: 'poof' },
       slip: { 1: 'yelp', 22: 'poof', 38: 'fill' },
       diving: { 5: 'whoosh', 20: 'thump' },
+      blown: { 0: 'wind', 16: 'wind', 32: 'wind' },
+      plastered: { 4: 'yelp', 22: 'rain', 44: 'squeak', 66: 'rain', 88: 'squeak', 108: 'drip' },
+      puddled: { 2: 'splat', 24: 'sad', 44: 'slurp', 60: 'slurp', 76: 'fill', 116: 'happy' },
       takeoff: { 6: 'whoosh' },
       touchdown: { 14: 'poof' },
       jump: { 7: 'hop', 25: 'poof' },
@@ -324,17 +341,18 @@
       starry: { 14: 'musicbox', 60: 'wind', 106: 'twinkle', 107: 'musicbox', 152: 'hm' },
       snowfall: { 13: 'hm', 38: 'snowtune', 39: 'snow', 90: 'twinkle', 111: 'snowtune', 147: 'happy' },
       angel: { 11: 'whoosh', 23: 'wind', 40: 'twinkle', 60: 'twinkle', 61: 'choir', 102: 'bell', 115: 'happy', 146: 'ping' },
-      eat: { 39: 'pop', 50: 'data', 70: 'pop', 88: 'happy' },
+      eat: { 39: 'pop', 50: 'data', 70: 'pop', 88: 'rustle', 100: 'happy' },
       'eat-battery': { 39: 'pop', 50: 'data', 70: 'zap', 88: 'happy' },
-      'eat-drop': { 39: 'pop', 50: 'data', 70: 'gulp', 88: 'happy' },
-      'eat-donut': { 39: 'pop', 50: 'data', 70: 'pop', 88: 'happy' },
+      'eat-drop': { 39: 'pop', 50: 'data', 60: 'gulp', 70: 'rain', 104: 'happy' },
+      'eat-donut': { 39: 'pop', 50: 'slurp', 70: 'pop', 88: 'happy' },
       'eat-jar': { 39: 'pop', 50: 'data', 70: 'thunder', 88: 'happy' },
-      'eat-cone': { 39: 'pop', 50: 'data', 70: 'slurp', 88: 'happy' },
+      'eat-cone': { 39: 'pop', 50: 'data', 62: 'snow', 88: 'happy' },
     },
     /* what he does all day: softer, unless you asked to see it */
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 20: 'fill' } }, // out of his fluff, and back into it
     ends: {
+      tunes: { first: { 5: 'tick', 9: 'fill' }, last: { 8: 'data', 13: 'tick' } },
       read: { first: { ...takes, 40: 'page' } },
       zip: { first: { 12: 'rustle', 18: 'rustle', 24: 'rustle' }, last: { 5: 'rustle', 13: 'rustle', 21: 'gulp' } },
       sulk: { first: { 11: 'pop', 20: 'rain' } },
@@ -343,10 +361,10 @@
     soft: {
       types: { 9: 'drip', 16: 'drip', 23: 'drip', 30: 'drip', 43: 'drip', 50: 'drip', 57: 'drip', 64: 'drip', 71: 'drip', 85: 'drip', 92: 'drip' }, // prettier-ignore
       idle: { 3: 'hm' },
-      sway: { 28: 'hm', 70: 'wind' },
-      stare: { 29: 'hm', 52: 'data', 74: 'hm' },
+      sway: { 24: 'wind', 72: 'wind' },
+      stare: { 10: 'squeak', 44: 'hm', 52: 'data', 88: 'poof' },
       read: { 20: 'page', 44: 'page', 62: 'ping' },
-      sneak: { 12: 'step', 36: 'step' },
+      sneak: { 12: 'wisp' },
       roof: { 22: 'hm' },
       peek: { 15: 'hm' },
       hover: { 19: 'wind', 60: 'wind' },

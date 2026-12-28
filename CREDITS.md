@@ -16,6 +16,7 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 
 - Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. [Desktop Goose](https://samperson.itch.io/desktop-goose) is by samperson: stealing the pointer, dragging in a window and leaving notes. [Untitled Goose Game](https://goose.game) is by House House: the knife, the bell and a goose with no regrets.
 - Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. His name and the containers on his back are a nod to Moby Dock.
+- The website is set in [Jersey 10](https://github.com/scfried/soft-type-jersey) by Sarah Cadigan-Fried and [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) by the Braille Institute, both under the SIL Open Font License. Their licences lie beside them in `site/fonts/`.
 
 ## Nods in easter eggs and costumes
 

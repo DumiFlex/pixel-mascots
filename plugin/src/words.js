@@ -56,6 +56,7 @@ export const WORDS = {
   finds: 'Finds',
   looks: 'Outfits',
   settings: 'Settings',
+  about: 'About',
   close: 'Close',
   name: 'Name',
   rename: 'Click to give it another name',
@@ -121,6 +122,7 @@ export const WORDS = {
   all_revenge: 'Get even',
   all_peck: 'Set the bird on somebody',
   all_nest: 'Move into a hat',
+  all_squatter: 'Take over a nest',
   all_spell: 'Enchant a snack',
   all_setfree: 'Let the fish go',
   all_morning: 'Say good morning',
@@ -129,6 +131,7 @@ export const WORDS = {
   all_goal: 'Play football',
   all_copy: 'Copycat',
   all_band: 'Start a band',
+  all_listen: 'Listen to music',
   all_carol: 'Sing a carol',
   all_story: 'Tell a scary story',
   all_photo: 'Take a group photo',
@@ -143,6 +146,8 @@ export const WORDS = {
   all_behind: 'Tap and hide',
   all_shove: 'Shove somebody along',
   all_steal: 'Steal the show',
+  all_court: 'Spend a day at court',
+  all_dragon: 'Meet the dragon',
   friendsWith: 'Friends with {names}.',
   rivalsWith: 'Not on speaking terms with {names}.',
   noTies: 'Nobody is a friend or a rival yet. That comes with what they do together.',
@@ -161,12 +166,19 @@ export const WORDS = {
   byItselfOf: '{name} plays by itself',
   replay: 'Show {name} again',
   achievements: 'Achievements',
-  achievementsHelp: 'Each one gives a little experience.',
+  achievementsHelp: 'Every one is a medal. Most start in bronze and go on to silver and gold.',
+  medal_none: 'Not earned yet',
+  medal_bronze: 'Bronze',
+  medal_silver: 'Silver',
+  medal_gold: 'Gold',
   reached: 'Reached',
   progressOf: '{n} of {all}',
   wardrobe: 'Outfits',
   tryOn: 'Try on {name}',
   tryStop: 'Take off',
+  sealed: 'A thank-you for a tip',
+  sealedTip: 'Tip',
+  sealedGo: 'Read their letter',
   wearsNow: 'Wears: {what}',
   tryHelp: 'Click something to try it on. You pay only to keep it.',
   pickHelp: 'A hat, a scarf and more can go together.',
@@ -203,6 +215,7 @@ export const WORDS = {
   back_cabin: NAMES.cabin,
   back_seafloor: NAMES.seafloor,
   back_moon: NAMES.moon,
+  back_throne: NAMES.throne,
   hiddenNow: 'Quiet mode is hiding them right now.',
   /* the groups of the settings, the same in every version */
   group_who: 'Mascots',
@@ -213,6 +226,17 @@ export const WORDS = {
   group_app: 'App',
   sWho: 'Who is here',
   sCredits: 'Credits',
+  sTips: 'Leave a tip',
+  letterTo: 'Dear you,',
+  letter:
+    'we live here for free, and that stays so. DumiFlex draws us, builds our toys and cleans up after Gus. If you like having us around, a tip makes all of us very proud.',
+  letterFrom: 'From all of us',
+  tipAsk: 'Did you leave one? Then we dress up for you.',
+  tipped: 'I left a tip',
+  tipThanks: 'Thank you! We put on our finest: a royal costume for each of us, under Outfits.',
+  website: 'Website',
+  problem: 'Report a problem',
+  impressum: 'Impressum',
   sOwn: 'Your own mascots',
   ownHelp:
     'Add one that somebody made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.',
@@ -346,6 +370,7 @@ export const WORDS = {
   snailLeft: 'The next bundle is {n} active minutes away.',
   snailReady: 'A bundle is waiting to be opened.',
   snailDone: 'That was all for today. The snail sets out again tomorrow.',
+  snailNext: 'Bundle {next} has something in it that can’t be bought. You have had {had}.',
   snailOdds:
     'Always {a} to {b} snacks. On top: coins {coins} %, common {common} %, uncommon {uncommon} %, rare {rare} %, epic {epic} %, legendary {legendary} %. Nothing comes twice, and at least one bundle in {sure} has something to keep.',
   hunger: 'Get peckish now and then',
@@ -381,17 +406,26 @@ export const WORDS = {
   forgetDo: 'Send',
 };
 /* another language, see lang.js. What it doesn't have stays English */
-let other = {};
-export const speak = words => {
+let other = {},
+  tongue = 'en';
+export const speak = (words, id = 'en') => {
   other = words || {};
+  tongue = id;
 };
+/* which one that is, for days and numbers */
+export const language = () => tongue;
 export const say = (k, v = {}) => (other[k] ?? WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
 
 /* what the settings say about the snail post: how far it is, and what may be in a bundle */
 export function snailLine(way, { odds, snacks: [a, b], sure }) {
   const minutes = way && Math.max(1, Math.ceil(way.left / 60)),
     now = way && (way.ready ? say('snailReady') : way.done ? say('snailDone') : say('snailLeft', { n: minutes }));
-  return [say('snailHelp'), now, say('snailOdds', { a, b, sure, ...odds, coins: odds.coin + odds.coins })]
+  return [
+    say('snailHelp'),
+    now,
+    way?.next && say('snailNext', way),
+    say('snailOdds', { a, b, sure, ...odds, coins: odds.coin + odds.coins }),
+  ]
     .filter(Boolean)
     .join(' ');
 }

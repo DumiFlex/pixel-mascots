@@ -10,15 +10,19 @@ import { createUi } from '../../plugin/src/ui.js';
 import { WORDS, say } from '../../plugin/src/words.js';
 import { createAlbum } from './album.js';
 import { createAsk } from './ask.js';
+import { createAsked } from './asked.js';
 import { createDesk } from './desk.js';
 import { createDiary } from './diary.js';
 import { createFocus } from './focus.js';
+import { createHung } from './hung.js';
 import { createLife } from './life.js';
-import { Moments } from './moments.js';
+import { Moments, going } from './moments.js';
 import { createNews } from './news.js';
 import { frame as framed, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
+import { Photographer } from './photographer.js';
 import { print, sheet } from './print.js';
+import { createPeek } from './peek.js';
 import { reach } from './reach.js';
 import { extra } from './settings.js';
 import { timePage } from './time.js';
@@ -31,7 +35,8 @@ Object.assign(WORDS, MINE);
 /* nobody finishes answers here, they keep you company */
 for (const p of packs)
   for (const a of p.achievements)
-    if (a.id === 'answers-100') Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours' });
+    if (a.id === 'answers-100')
+      Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours', steps: [25, 100, 500], per: 0.4 });
 
 /* About 60 pictures a second are enough while they walk about or stand, also on a screen that shows 180: every one of them costs
    something, and this app is always open. But whoever runs, flies or falls gets every picture there is, or its edges look
@@ -47,7 +52,7 @@ window.cancelAnimationFrame = id => (id < 0 ? never(-id) : clearTimeout(id));
 async function begin() {
   const kept = await desktop.begin(),
     layer = $('mascots'),
-    desk = createDesk({ layer, marks: $('desk') }),
+    desk = createDesk({ layer, marks: $('desk'), over: [$('shot'), $('hung')] }),
     { can } = kept.own;
   if (can.linux) Object.assign(WORDS, LINUX);
   if (!can.windows) Object.assign(WORDS, NO_WINDOWS);
@@ -111,6 +116,7 @@ async function begin() {
       desktop,
       moments,
       t: say,
+      changed: () => peek.say(),
       room: () => {
         if (!open) seat(true);
         const { offsetWidth: w, offsetHeight: h } = $('book');
@@ -118,8 +124,8 @@ async function begin() {
       },
     });
   /* what is asked for in the panel comes in its place */
-  const openBook = tab => {
-      album.show(tab);
+  const openBook = (tab, from) => {
+      album.show(tab, from);
       store.show(null);
     },
     snap = only => {
@@ -127,6 +133,8 @@ async function begin() {
       if (ok) store.show(null);
       return ok;
     };
+  /* the book looks out from behind the panel, and comes up when you point at it */
+  const peek = createPeek({ root: $('peek'), album, open: from => openBook('', from), t: say });
   const ui = createUi(
     React,
     store,
@@ -183,7 +191,7 @@ async function begin() {
     if (s && (fresh || !spot || spot.all !== all))
       spot = { ...((!fresh && desk.screens().find(q => q.id === spot?.id)) || s), all };
     if (spot)
-      for (const id of ['panel', 'book'])
+      for (const id of ['panel', 'book', 'peek'])
         Object.assign($(id).style, {
           left: `${spot.work.x0 - x}px`,
           top: `${spot.work.y0 - y}px`,
@@ -193,6 +201,7 @@ async function begin() {
   };
   const frame = () => {
     const is = !!document.querySelector(OURS);
+    peek.behind(document.querySelector('.pxm-panel:not(.pxm-first)'));
     if (is) {
       const fresh = !open;
       if (fresh) desktop.say('panel', true);
@@ -384,14 +393,39 @@ async function begin() {
   });
   desktop.on('snap', () => album.open || snap());
   moments.start();
+  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe });
+  const hung = createHung({
+    root: $('hung'),
+    desk,
+    store,
+    album,
+    own: () => own,
+    put: frameAt => desktop.say('own', { frameAt }),
+    open: () => openBook('days'),
+    t: say,
+  });
+  setInterval(hung.step, 500);
+  const photographer = new Photographer({
+    world: () => store.world,
+    list: () => moments.list,
+    on: () => own.photos && !focus.on && !open,
+    known: (id, egg) => !!store.save.pets?.[id]?.secrets?.includes(egg),
+    taken: x => asked.show(x),
+    asking: () => asked.busy,
+    missed: () => asked.missed,
+  });
+  photographer.start();
   window.pixelMascots = {
     say,
     store,
-    moments: Object.assign(moments, { framed, pick, pictures, print, sheet }),
+    moments: Object.assign(moments, { framed, going, pick, pictures, print, sheet }),
     desk,
     focus,
     news,
     album,
+    photographer,
+    asked,
+    hung,
     diary,
     get life() {
       return life;

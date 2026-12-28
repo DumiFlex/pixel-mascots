@@ -3,7 +3,6 @@ import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.m
 import { portrait } from './wardrobe.js?v=131';
 import { tabs } from './tabs.js?v=131';
 import { sameLevel, sounds } from './sounds.js?v=131';
-import { TOGETHER } from './friends.js?v=131';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -16,28 +15,9 @@ const $ = id => document.getElementById(id),
   };
 document.head.append(make('style', { textContent: css }));
 
-function scene() {
-  const c = $('scene'),
-    k = 3,
-    w = (c.width = Math.ceil(stage.clientWidth / k)),
-    h = (c.height = Math.ceil(stage.clientHeight / k)),
-    x = c.getContext('2d');
-  TOGETHER({
-    w,
-    h,
-    base: Math.floor((stage.clientHeight - $('box').offsetHeight) / k),
-    box: (col, a, b, cw, ch) => {
-      x.fillStyle = col;
-      x.fillRect(Math.round(a), Math.round(b), cw, ch);
-    },
-  });
-}
-scene();
-new ResizeObserver(scene).observe(stage);
-
 const ids = packs.map(p => p.id),
   small = stage.clientWidth < 700,
-  size = small ? 'small' : stage.clientWidth < 1200 ? 'medium' : 'large';
+  size = small ? 'small' : 'medium';
 const mascots = createMascots({
   packs,
   key: sameLevel('pixel-mascots-page-together'),
@@ -78,6 +58,7 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Party', 'party'],
         ['Group photo', 'photo'],
         ['Start a band', 'band'],
+        ['Listen to music', 'listen'],
         ['Sing a carol', 'carol'],
         ['Light a campfire', 'campfire'],
         ['Tell a scary story', 'story'],
@@ -117,6 +98,7 @@ const here = () => world.pets.filter(p => !p.gone),
         ['Get even', 'revenge'],
         ['Set the bird on somebody', 'peck'],
         ['Move into a hat', 'nest'],
+        ['Take over a nest', 'squatter'],
         ['Enchant a snack', 'spell'],
         ['Juggle a hat', 'hatjet'],
         ['Say good morning', 'morning'],
@@ -149,6 +131,7 @@ const LEADS = {
   hat: 'gus',
   peck: 'bruno',
   nest: 'bruno',
+  squatter: 'gus',
   spell: 'cobble',
   setfree: 'moby',
   morning: 'moby',
@@ -214,7 +197,7 @@ $('who').append(...faces);
 
 /* who they are, and what they do to each other */
 const WHO = {
-    cobble: ['./', 'A small boulder with a big hat. So heavy that everybody jumps when he lands.'],
+    cobble: ['salty.html', 'A small boulder with a big hat. So heavy that everybody jumps when he lands.'],
     rollo: ['rollo.html', 'A chameleon with a long tongue. Turns invisible when somebody is after him.'],
     bruno: ['bruno.html', 'A capybara, and the bird that lives on him. Nothing upsets either of them.'],
     gus: ['gus.html', 'A goose. Most of the trouble below is his.'],
@@ -252,6 +235,7 @@ const WHO = {
       'peck',
     ],
     ['A hat is a good nest', 'The bird moves in, and Bruno has to talk it out of there.', 'nest'],
+    ['Somebody sits in his nest', 'Gus built it himself, and he has a broom. Bruno and Brick stay where they are.', 'squatter'],
     ['Salty helps with the snacks', 'One wave of the staff. What comes out is never what anybody ordered.', 'spell'],
     ['Moby lets the fish go', 'Somebody sat there all day for it. They get a shell instead.', 'setfree'],
     ['Moby is up early', 'He has a foghorn, and he wishes everybody a good morning.', 'morning'],
@@ -399,3 +383,4 @@ $('copy').onclick = async () => {
   setTimeout(() => ($('copy').textContent = 'Copy'), 1800);
 };
 window.friend = { mascots };
+stage.classList.remove('waiting');

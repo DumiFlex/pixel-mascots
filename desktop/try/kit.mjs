@@ -66,18 +66,42 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       },
       stdio: 'inherit',
     });
+  /* Taken hold of too early, before the app has loaded its page, the line can stay silent for good. A new one answers */
   async function connect() {
+    for (let i = 0; i < 4; i++) {
+      const page = await attach();
+      if (page) return page;
+      console.log('the page doesn’t answer, once more');
+    }
+    throw new Error('the page never came');
+  }
+  async function attach() {
     const target = await until(
-      async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'),
+      /* one question can stay unanswered for good, and fetch would wait five minutes for it */
+      async () =>
+        (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(5000) })).json()).find(
+          t => t.type === 'page',
+        ),
       60000,
     );
     if (!target) throw new Error('the app has no page');
     const ws = new WebSocket(target.webSocketDebuggerUrl),
       waits = new Map();
     let n = 0;
-    await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
+    const open = await Promise.race([
+      new Promise(ok => ((ws.onopen = () => ok(true)), (ws.onerror = () => ok(false)))),
+      wait(10000),
+    ]);
+    if (!open) {
+      ws.close();
+      return null;
+    }
     ws.onmessage = e => {
       const m = JSON.parse(e.data);
+      if (m.method === 'Runtime.exceptionThrown') {
+        const { text, exception } = m.params.exceptionDetails;
+        check('nothing goes wrong on the page', false, exception?.description || text);
+      }
       waits.get(m.id)?.(m);
     };
     /* an answer that never comes is a mistake, not a reason to wait for hours */
@@ -101,8 +125,11 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       });
     /* a question from before the page was there can get lost */
     const there = () => send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true }, 2000);
-    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 30000)))
-      throw new Error('the page never came');
+    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 10000))) {
+      ws.close();
+      return null;
+    }
+    await send('Runtime.enable'); // from here on it says what goes wrong there by itself
     return {
       close: () => ws.close(),
       send,

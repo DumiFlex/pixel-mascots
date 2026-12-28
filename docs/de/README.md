@@ -15,7 +15,7 @@ Kleine lebendige Maskottchen, in Code gezeichnet. Keine Bilder, keine Bibliothek
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-Sieh dir **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** und **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live an, oder **[alle auf einmal](https://dumiflex.github.io/pixel-mascots/together.html)**: klicken, werfen, eine Nachricht schicken, anklicken, was sie dir bringen, oder sie einfach machen lassen und zuschauen.
+Sieh dir **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** und **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live an, oder **[alle auf einmal](https://dumiflex.github.io/pixel-mascots/together.html)**: klicken, werfen, eine Nachricht schicken, anklicken, was sie dir bringen, oder sie einfach machen lassen und zuschauen.
 
 ## Wo sie leben
 
@@ -62,7 +62,7 @@ Eine Gans. Er weiß, was er getan hat.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Honkt"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Zerrt ein Fenster herein"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Marschiert mit den Küken"></p>
 
-Es gibt 133 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Es gibt 136 Animationen, jede auch als GIF in [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 

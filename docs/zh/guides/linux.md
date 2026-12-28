@@ -4,7 +4,7 @@
 
 一个独立的应用：无论你用什么程序，它们都会沿着屏幕底部和窗口的上边缘走。
 
-<img src="../../guides/images/linux.png" width="800" alt="Linux 桌面：Salty 和 Rollo 站在两个窗口上，Bruno 和 Gus 沿着底部的面板走">
+<img src="../../guides/images/linux.gif" width="800" alt="Linux 桌面：Salty 和 Rollo 站在两个窗口上，Bruno 和 Gus 沿着底部的面板走">
 
 这是第一个测试版，适用于使用 Intel 或 AMD 处理器的 64 位电脑。我们在测试环境里试过 Xfce、GNOME 和 KDE Plasma，但没有试过每个发行版。
 

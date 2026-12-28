@@ -37,6 +37,8 @@ import { thief } from './thief.js';
 import * as clocks from './timer.js';
 import { TOOLS, createTools } from './tools.js';
 
+/* where the links on the page About go that are not on GitHub (plugin/src/tips.js) */
+const TIP = /^https:\/\/(ko-fi\.com\/dumiflex|paypal\.me\/DumiFlex|wp\.dumiflex\.dev\/impressum)$/;
 const here = path.dirname(fileURLToPath(import.meta.url)),
   FAST = 16, // ms between two looks while a window moves
   SLOW = 60, // and while nothing does
@@ -88,6 +90,13 @@ if (process.argv.includes('--forget-tools')) {
   app.exit();
 } else if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(start);
+
+/* A try-out can't press OK in Electron's box about a mistake, and would wait for ever */
+if (process.env.PIXEL_MASCOTS_LOG)
+  process.on('uncaughtException', e => {
+    console.error(e);
+    app.exit(1);
+  });
 
 async function start() {
   try {
@@ -162,7 +171,7 @@ async function start() {
     overlay.setContentProtection(own.private);
     const { webContents: page } = overlay;
     page.setWindowOpenHandler(({ url }) => {
-      if (/^https:\/\/(dumiflex\.github\.io|github\.com)\//.test(url)) shell.openExternal(url);
+      if (/^https:\/\/(dumiflex\.github\.io|github\.com)\//.test(url) || TIP.test(url)) shell.openExternal(url);
       return { action: 'deny' };
     });
     page.on('will-navigate', e => e.preventDefault());

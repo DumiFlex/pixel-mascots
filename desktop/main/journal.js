@@ -6,12 +6,15 @@ import { files } from './files.js';
 
 export const MOST = 1000, // moments in the book
   FRAMES = 160,
+  WEEK = 7 * 864e5, // ms a picture nobody has said yes to stays
   LARGE = 400000; // letters of one picture
 const ID = /^[0-9a-f]{12}$/,
   DAY = /^\d{4}-\d\d-\d\d$/,
   PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/,
   KINDS = ['everyday', 'season', 'together', 'egg'],
   AS = ['card', 'photo', 'postcard'],
+  PLACE = /^(room:)?[a-z]{2,20}$/,
+  CHANGES = ['as', 'back', 'fresh', 'waits', 'pic', 'name'],
   ICONS = ['egg', 'heart', 'time', 'star'];
 const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
   whole = (x, from, to) => (Number.isFinite(x) ? Math.min(to, Math.max(from, Math.round(x))) : from),
@@ -38,7 +41,11 @@ export function cleanMoment(raw) {
     box: raw.box.map(x => whole(x, 0, 264)),
     ground: whole(raw.ground, 0, 400),
     as: AS.includes(raw.as) ? raw.as : 'card',
+    ...(typeof raw.back === 'string' && PLACE.test(raw.back) && { back: raw.back }), // the background it has
     fresh: raw.fresh === true,
+    ...(raw.waits === true && { waits: true }), // one of them took it, and you haven't said whether you want it
+    ...(raw.taker && { taker: text(raw.taker, 60) }), // who that was
+    ...(Number.isFinite(raw.pic) && { pic: whole(raw.pic, 0, FRAMES - 1) }), // the picture you chose instead of the usual one
   };
 }
 /* and its pictures */
@@ -63,7 +70,7 @@ const cleanDays = raw =>
       .filter(([, v]) => v.note || v.minutes || v.lines.length),
   );
 
-export function journal(dir) {
+export function journal(dir, now = Date.now()) {
   const own = files(dir),
     film = files(path.join(dir, 'moments')),
     unique = l => [...new Map(l.map(m => [m.id, m])).values()].slice(-MOST);
@@ -73,6 +80,12 @@ export function journal(dir) {
   const drop = id => {
     for (const end of ['.json', '.json.old']) fs.rmSync(path.join(dir, 'moments', id + end), { force: true });
   };
+  const old = moments.filter(m => m.waits && now - m.at > WEEK);
+  if (old.length) {
+    moments = moments.filter(m => !old.includes(m));
+    write();
+    for (const m of old) drop(m.id);
+  }
   return {
     all: () => ({ moments, days }),
     film: id => (ID.test(id) ? cleanFilm(film.read(id)) : null),
@@ -87,10 +100,9 @@ export function journal(dir) {
       return true;
     },
     /* what you chose for it, or that you have seen it */
-    change(id, { as, fresh }) {
-      moments = moments.map(m =>
-        m.id === id ? cleanMoment({ ...m, ...(as && { as }), ...(typeof fresh === 'boolean' && { fresh }) }) : m,
-      );
+    change(id, x) {
+      const mine = Object.fromEntries(CHANGES.filter(k => x[k] !== undefined && x[k] !== '').map(k => [k, x[k]]));
+      moments = moments.map(m => (m.id === id ? cleanMoment({ ...m, ...mine }) : m));
       write();
     },
     remove(id) {

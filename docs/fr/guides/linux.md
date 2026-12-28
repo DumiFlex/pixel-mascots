@@ -4,7 +4,7 @@
 
 Une app à elles : elles marchent en bas de l’écran et le long du bord supérieur de tes fenêtres, quel que soit le programme.
 
-<img src="../../guides/images/linux.png" width="800" alt="Un bureau Linux : Salty et Rollo se tiennent sur deux fenêtres, Bruno et Gus marchent sur la barre du bas">
+<img src="../../guides/images/linux.gif" width="800" alt="Un bureau Linux : Salty et Rollo se tiennent sur deux fenêtres, Bruno et Gus marchent sur la barre du bas">
 
 C’est une première version de test pour les ordinateurs 64 bits avec un processeur Intel ou AMD. Elle a été essayée avec Xfce, GNOME et KDE Plasma dans un environnement de test, pas avec toutes les distributions.
 

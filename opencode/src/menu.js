@@ -1,5 +1,5 @@
 /* What the panel shows, as plain data. The app and the terminal draw it. */
-import { achievementsOf, secretsOf } from '../../player/book.js';
+import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
   MAX_HELPERS,
@@ -11,22 +11,40 @@ import {
   hungry,
   levelOf,
   onShow,
+  sealed,
   priceOf,
   progress,
   putOn,
   rarityOf,
 } from '../../player/rules.js';
 import { hearNews } from './news.js';
+import { crewOf } from '../../plugin/src/tips.js';
 import { nameOf } from '../../player/backgrounds/list.js';
 import { PARCELS } from '../../player/parcels.js';
 import { say as t, snailLine } from '../../plugin/src/words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
-  COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
+  COSY = [
+    'party',
+    'campfire',
+    'carol',
+    'band',
+    'listen',
+    'bath',
+    'story',
+    'photo',
+    'sit',
+    'lullaby',
+    'share',
+    'yawn',
+    'setfree',
+    'court',
+    'dragon',
+  ];
 
 const goods = (s, pack, own, kind, more) =>
-  byRarity(pack[kind].filter(x => onShow(kind, x, own))).map(x => {
+  byRarity(pack[kind].filter(x => onShow(kind, x, own) || sealed(kind, x, own))).map(x => {
     const has = bought(kind, x, own, s.settings);
     return {
       id: x.id,
@@ -34,10 +52,12 @@ const goods = (s, pack, own, kind, more) =>
       rare: RARITY[rarityOf(x)].colour,
       ...(has
         ? {}
-        : {
-            price: priceOf(x, true),
-            about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
-          }),
+        : x.reward
+          ? { sealed: true, about: t('sealed') }
+          : {
+              price: priceOf(x, true),
+              about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
+            }),
       ...more(x),
     };
   });
@@ -87,6 +107,7 @@ const ASKS = {
   reset: s => s.reset(),
   news: hearNews,
   dismiss: s => s.dismiss(),
+  thank: s => s.thank(),
   receive: (s, kind, value) => s.receive(kind, value),
 };
 export const ask = (s, what, ...rest) => Object.hasOwn(ASKS, what) && ASKS[what](s, ...rest);
@@ -100,6 +121,8 @@ export function menuOf(s, pet) {
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
     version: s.version || '',
+    crew: crewOf(s.packs, s.tipped), // who signs the letter
+    tipped: s.tipped,
     looks: !!s.asks, // whether somebody looks for newer ones
     newer: s.newer && { hid: s.newer.hid },
     settings: Object.fromEntries(
@@ -187,7 +210,11 @@ export function menuOf(s, pet) {
           name: nameOf(x.scene),
           scene: x.scene,
           ...(x.rarity ? { rare: RARITY[x.rarity].colour } : {}),
-          ...(x.open ? {} : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
+          ...(x.open
+            ? {}
+            : x.reward
+              ? { sealed: true, about: t('sealed') }
+              : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
         })),
         acts: (pack.acts || []).map(a => [
@@ -215,7 +242,8 @@ export function menuOf(s, pet) {
           how: a.how,
           n: a.n,
           of: a.of,
-          ...(a.got ? { got: true } : {}),
+          ...(a.got ? { got: true, metal: a.metal } : {}),
+          ...(a.done ? { done: medalDay(a.at) || 'Reached' } : {}),
         })),
       };
     }),

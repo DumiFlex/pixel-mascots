@@ -84,7 +84,7 @@ Something wrong in it breaks neither your plugin nor the mascots. The console sa
 
 Outfits, colours, snacks and tricks are for everybody. With `for: ['gus', 'moby']` only those get them. The mascots are `cobble`, `rollo`, `bruno`, `gus`, `moby`, `brick`, `nimbo` and `nook`.
 
-`rarity` sets the price: `common` 1 coin, `uncommon` 2, `rare` 3, `epic` 6, `legendary` 10. Without it, it is `common`. The snail post never brings what is yours.
+`rarity` sets the price: `common` 1 coin, `uncommon` 2, `rare` 3, `epic` 6, `legendary` 10. Without it, it is `common`. The snail post never brings what is yours while your plugin is there.
 
 **Places** are switched on and off by people, under the map in Settings, Places. A place should be 60 pixels wide or more. An element can be a place and be avoided at once: then they stand on its edge, and never in front of it.
 

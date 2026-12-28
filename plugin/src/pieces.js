@@ -2,8 +2,10 @@
 import { paint, sharp } from '../../player/animator.js';
 import { cut as cutout } from '../../player/backgrounds/index.js';
 import { coinIcon } from '../../player/coin.js';
+import { tidy } from '../../player/tidy.js';
 import { rarityOf, seasonOf } from '../../player/rules.js';
 import { markOf, shortened } from './badges.js';
+import { partsOf, sizeOf } from './tips.js';
 
 export const CROSS =
   'M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z';
@@ -28,6 +30,7 @@ export function createPieces({ React, h, t, useStore }) {
     const out = [];
     /* a tail or a tall hat that sticks out: the picture grows with it */
     if (whole) {
+      px = tidy(pack, px);
       let [x1, y1] = [x0 + w, y0 + hi];
       px.forEach((on, i) => {
         if (!on) return;
@@ -40,14 +43,15 @@ export function createPieces({ React, h, t, useStore }) {
     for (let y = 0; y < hi; y++) for (let x = 0; x < w; x++) out.push(px[(y + y0) * pack.W + x + x0]);
     return { w, h: hi, px: out };
   };
-  /* a still of a mascot. pad: how much room there is round its body for hats and wings */
-  function Portrait({ pack, anim, wear, colour, size = 64, pad = 22, k, hangs }) {
+  /* a still of a mascot. pad: how much room there is round its body for hats and wings. tall: how high it may be at size k, or it
+     is drawn smaller */
+  function Portrait({ pack, anim, wear, colour, size = 64, pad = 22, k, tall, hangs }) {
     const data = React.useMemo(() => {
       const id = anim || (hangs ? pack.hang.states.idle[0] : pack.states.idle[0]),
         f = anim ? Math.floor(pack.total(id) * 0.55) : 0;
       return cut(pack, pack.draw(id, f, pack.dress(wear, colour)), pack.body.w + pad, pack.body.h + pad, hangs, !anim);
     }, [pack, anim, wear, colour, pad, hangs]);
-    return h(Pic, { data, max: size, k });
+    return h(Pic, { data, max: size, k: tall && k * data.h > tall ? Math.floor((tall / data.h) * 4) / 4 || 0.25 : k });
   }
   /* moving, so you see who they are before you choose */
   function Alive({ pack, anim, size }) {
@@ -94,6 +98,15 @@ export function createPieces({ React, h, t, useStore }) {
   }
 
   const Coins = ({ n }) => h('span', { className: 'pxm-price' }, h('img', { src: coinIcon, alt: '', width: 16, height: 16 }), n);
+  /* one of the small pictures in tips.js */
+  const Stamp = ({ id, k }) => {
+    const [w, high] = sizeOf(id);
+    return h(
+      'svg',
+      { viewBox: `0 0 ${w} ${high}`, width: w * k, height: high * k, shapeRendering: 'crispEdges', 'aria-hidden': true },
+      partsOf(id).map(([x, y, n, fill]) => h('path', { key: `${x} ${y}`, fill, d: `M${x} ${y}h${n}v1h-${n}z` })),
+    );
+  };
   const Bar = ({ part }) => h('div', { className: 'pxm-bar' }, h('i', { style: { width: `${part * 100}%` } }));
   const rarity = thing => t(`rarity_${rarityOf(thing)}`);
 
@@ -255,6 +268,7 @@ export function createPieces({ React, h, t, useStore }) {
     Thing,
     View,
     Coins,
+    Stamp,
     Bar,
     rarity,
     From,

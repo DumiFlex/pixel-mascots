@@ -1,5 +1,6 @@
 /* What a find of the snail post looks like by itself, before anybody has it on: a hat or a scarf is cut out of the drawing of who
    wears it, a costume lies there folded, a colour comes in a pot. */
+import { fitted } from './guests.js';
 import { RARITY, rarityOf } from './rules.js';
 
 const LINE = '#2b1b33';
@@ -122,6 +123,28 @@ const pot = swatch =>
     ],
     { k: LINE, h: '#5b6480', c: swatch, w: '#ffffff', m: '#c9d3e6', s: '#8a93ab' },
   );
+/* What there is a drawing of by itself (guests.js) needs no cutting out: only a line round it, and where on him it sits, which is
+   where most of it is found again */
+function apart(pack, thing) {
+  const pic = fitted(thing.id, pack.id);
+  if (!pic) return null;
+  const { W, H, feet } = pack,
+    px = change(pack, thing.id, pack.colours[0]?.id || ''),
+    dots = pic.px.flatMap((c, i) => (c ? [[i % pic.w, Math.floor(i / pic.w), c]] : []));
+  let best = [-1, 0, 0];
+  for (let y = 0; y <= H - pic.h; y++)
+    for (let x = 0; x <= W - pic.w; x++) {
+      let n = 0;
+      for (const [a, b, c] of dots) if (px[(y + b) * W + x + a] === c) n++;
+      if (n > best[0]) best = [n, x, y];
+    }
+  const w = pic.w + 2,
+    h = pic.h + 2,
+    out = Array(w * h).fill(null);
+  for (const [x, y] of dots) for (const d of [1, w, w + 2, 2 * w + 1]) out[y * w + x + d] = LINE;
+  for (const [x, y, c] of dots) out[(y + 1) * w + x + 1] = c;
+  return { w, h, px: out, at: [best[1] + pic.w / 2 - feet.x - 0.5, feet.y - best[2] - pic.h] };
+}
 const known = new Map();
 /* how: 'worn' (with at), 'costume', 'colours' or 'foods' */
 export function findOf(pack, kind, thing) {
@@ -135,7 +158,7 @@ export function findOf(pack, kind, thing) {
           ? { ...pot(thing.swatch), how: kind }
           : pack.slots?.full?.includes(thing.id)
             ? { ...costume(pack, thing.id, RARITY[rarityOf(thing)].colour), how: 'costume' }
-            : { ...worn(pack, thing.id), how: 'worn' },
+            : { ...(apart(pack, thing) || worn(pack, thing.id)), how: 'worn' },
     );
   return known.get(key);
 }

@@ -1,0 +1,9 @@
+/* The letters of the website, from here and not from somebody else's server */
+@font-face { font-family: "Jersey 10"; font-weight: 400; font-display: swap; src: url(fonts/jersey-10.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(fonts/atkinson.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(fonts/atkinson-bold.woff2) format("woff2"); }
+
+/* three dots, until the mascots are there */
+.room:not(.lit)::after, .waiting.stage::after, .waiting :is(.stage, #bench)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: rgb(var(--dot, 255, 243, 210)); box-shadow: -16px 0 rgba(var(--dot, 255, 243, 210), 0.3), 16px 0 rgba(var(--dot, 255, 243, 210), 0.3); animation: dots 1.2s steps(1) infinite; }
+@keyframes dots { 0% { background: rgb(var(--dot, 255, 243, 210)); box-shadow: -16px 0 rgba(var(--dot, 255, 243, 210), 0.3), 16px 0 rgba(var(--dot, 255, 243, 210), 0.3); } 33% { background: rgba(var(--dot, 255, 243, 210), 0.3); box-shadow: -16px 0 rgb(var(--dot, 255, 243, 210)), 16px 0 rgba(var(--dot, 255, 243, 210), 0.3); } 66% { background: rgba(var(--dot, 255, 243, 210), 0.3); box-shadow: -16px 0 rgba(var(--dot, 255, 243, 210), 0.3), 16px 0 rgb(var(--dot, 255, 243, 210)); } }
+@media (prefers-reduced-motion: reduce) { .room::after, .waiting::after, .waiting ::after { animation: none !important; } }

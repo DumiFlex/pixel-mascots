@@ -5,6 +5,7 @@ export const KINDS = [
   { name: 'Waiting', about: 'Nothing is running', least: 3, most: 6 },
   { name: 'Small moments', about: 'Now and then, while waiting', least: 6, most: 14 },
   { name: 'Toys and hobbies', about: 'What he does with his things, or just because', least: 8, most: 14 },
+  { name: 'Listening to music', about: 'There is music on. They hear it, they do not have to dance', least: 2, most: 3 },
   {
     name: 'While you type',
     about: 'They keep you company, one types along now and then, and a nod when you are done',
@@ -24,7 +25,7 @@ export const KINDS = [
   { name: 'You click', about: 'One click', least: 2, most: 4 },
   { name: 'You keep clicking', about: 'Three clicks, then more', least: 2, most: 4 },
   { name: 'You pick it up', about: 'Drag, shake and let go', least: 4, most: 6 },
-  { name: 'Getting around', about: 'Moving about the page', least: 4, most: 13 },
+  { name: 'Getting around', about: 'Moving about the page', least: 4, most: 15 },
   { name: 'Bringing you things', about: 'Fetched, and put down for you', least: 4, most: 6 },
   { name: 'Eating', about: 'What you feed him', least: 3, most: 8 },
   { name: 'Hungry', about: 'When he has not eaten for a while', least: 4, most: 5 },
@@ -80,6 +81,7 @@ const SAME = {
   ...to('Looking after him', 'full grow quiet ball'),
   ...to('Getting around', 'takeoff touchdown'),
   ...to('With the others', 'flee drums keys'),
+  ...to('Listening to music', 'tunes nod'),
   ...to('While you type', 'mind types well'),
   ...to('Toys and hobbies', 'story'),
 };
@@ -116,17 +118,18 @@ const OWN = {
 };
 export const kindOf = (pack, k) => OWN[pack.id]?.[k] || SAME[k] || OLD[pack.anims[k].group] || pack.anims[k].group;
 
-/* A secret is there once. The other animations it is made of are pieces of it: a click on one plays the whole secret anyway. */
+/* What came with a reward isn't shown here either.
+   A secret is there once. The other animations it is made of are pieces of it: a click on one plays the whole secret anyway. */
 const names = (play, k) => (typeof play === 'function' ? new RegExp(`["'\`]${k}["'\`]`).test(play) : play === k);
 export function pieces(pack) {
   const eggs = Object.keys(pack.anims).filter(k => kindOf(pack, k) === 'Easter eggs'),
     shown = new Set(),
-    out = new Set(),
+    out = new Set(Object.keys(pack.anims).filter(k => pack.anims[k].reward)),
     /* what a secret is called after comes first, then what isn't marked as a piece */
     first = k => (pack.secrets.some(s => (s.play || s.id) === k) ? 0 : pack.anims[k].group === 'part' ? 2 : 1);
   for (const k of eggs.sort((a, b) => first(a) - first(b))) {
     const of = pack.secrets.filter(s => (s.play || s.id) === k || (typeof s.play === 'function' && names(s.play, k)));
-    if (pack.anims[k].group === 'part' || (of.length && of.every(s => shown.has(s.id)))) out.add(k);
+    if (pack.anims[k].group === 'part' || of.some(s => s.reward) || (of.length && of.every(s => shown.has(s.id)))) out.add(k);
     else for (const s of of) shown.add(s.id);
   }
   return out;

@@ -233,7 +233,7 @@ test('every achievement has a picture of its own, in colour and in grey', () => 
     for (const a of p.achievements) {
       assert.ok(hasIcon(p.id, a.id), `${p.id}: ${a.id} (draw it in tools/badges.mjs)`);
       assert.notEqual(icon(p.id, a.id, false), icon(p.id, a.id));
-      assert.equal(p.badge(a.id, true).px.length, 24 * 24);
+      assert.equal(p.badge(a.id, true).px.length, 40 * 40);
     }
   }
 });
@@ -247,7 +247,7 @@ test('who is based on somebody else says so everywhere', () => {
       'plugin/README.md',
       'plugin/NOTICE.md',
       'site/pages/together.html',
-      `site/pages/${p.id === 'cobble' ? 'index' : p.id}.html`,
+      `site/pages/${p.id === 'cobble' ? 'salty' : p.id}.html`,
     ]) {
       const text = read(f);
       assert.ok(text.includes(`${p.name} is a fan-made mascot based on ${p.basedOn.what}`), `${p.id} in ${f}`);
@@ -276,6 +276,20 @@ test('the window: there is a drawing for it, and everything after it can be play
     for (const id of [hit, off, ...after]) assert.ok(p.anims[id], `${p.id}: ${id}`);
     assert.ok(p.anims[hit].once && slide < round && round < p.total(hit) - 1, p.id);
     assert.ok(p.anims[off].once && hop[0] < hop[1] && hop[1] < p.total(off), p.id);
+  }
+});
+
+test('everybody has something that goes wrong in the air, now and then', () => {
+  for (const p of packs) {
+    assert.ok(p.pane || p.mishap, p.id);
+    if (!p.mishap) continue;
+    assert.equal(typeof p.mishap.play, 'function', p.id);
+    assert.ok(p.mishap.odds > 0 && p.mishap.odds < 0.2, p.id);
+    const used = [...String(p.mishap.play).matchAll(/s\.(?:play|soar|glass|cling|descend|beside)\(['"]([\w-]+)['"]/g)].map(
+      m => m[1],
+    );
+    assert.ok(used.length, p.id);
+    for (const id of used) assert.ok(p.anims[id], `${p.id}: ${id}`);
   }
 });
 

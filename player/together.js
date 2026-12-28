@@ -14,6 +14,9 @@ import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
 import { MISCHIEF } from './mischief.js';
 import { HOUSECALLS } from './neighbours.js';
+import { COURT } from './court.js';
+import { DRAGON } from './court-dragon.js';
+import { NESTS } from './nest.js';
 import { TWISTS } from './twists.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
@@ -310,7 +313,7 @@ export const GROUP = {
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS };
+const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...COURT, ...DRAGON, ...NESTS };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -361,6 +364,7 @@ const MOODS = {
   chase: -2,
   wake: -2,
   fish: -2,
+  squatter: -1,
 };
 const LONGEST = 75000, // no scene goes on for longer, whatever happens in it
   NEAR = 380, // how far away somebody still notices, at normal size
@@ -488,6 +492,8 @@ export class Together {
       ...['hide', 'goal', 'copy', 'band', 'photo', 'yawn'].map(id => [id, 3]),
       ...['behind', 'shove'].map(id => [id, sour ? 6 : 2]),
       ['ice', 3],
+      ['court', 8],
+      ['dragon', 5],
       ['carol', isChristmas(new Date()) && this.world.settings.season ? 9 : 0],
       ...[...this.brought].map(([id, x]) => [id, x.lead(lead) ? x.often * 2 : 0]),
     ].filter(([id, k]) => k > 0 && can(id));
@@ -528,7 +534,9 @@ export class Together {
     return l.some(p => make.lead(p) && l.some(q => q !== p && (!make.with || make.with(q, p))));
   }
   partners(id, lead, asked) {
-    const make = this.scene(id);
+    const make = this.scene(id),
+      picked = make.pick?.(lead);
+    if (picked) return picked.filter(p => !p.held && !p.air && p.status === 'idle');
     return (make.sleepers && !asked ? this.asleep(lead) : this.others(lead, asked)).filter(p => !make.with || make.with(p, lead));
   }
   asleep(lead) {
@@ -586,7 +594,7 @@ export class Together {
     /* friends for the nice ones, rivals for the others */
     const n = make.mood ?? MOODS[id] ?? 0,
       who = make.several ? s.invite(asked) : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
-    await s._(Promise.race([make.play(s, who), s.wait(LONGEST)]));
+    await s._(Promise.race([make.play(s, who), s.wait(make.longest ?? LONGEST)]));
     this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q, s.pet)) : [who]);
   }
   /* Everybody is in it: whoever sleeps, stands somewhere else or is busy with something is called over, and who is in the
@@ -713,6 +721,15 @@ export class Together {
         );
     for (let x = out; x >= x0 && x <= x1; x += d * 8 * this.world.unit) if (free(x)) return x;
     return out;
+  }
+  /* How long q bears it to stand in the way before it goes to x, in ms. Whoever would have to walk past others to get there stays
+     where it is for a while: most of the time it is over by then, or has moved on */
+  patience(q, x) {
+    const [a, b] = [q.x, x].sort((m, n) => m - n),
+      past =
+        b - a > q.half * 4 &&
+        this.world.pets.some(o => o !== q && !o.gone && o.key === q.key && !showOf(o) && o.x > a && o.x < b);
+    return past ? 5000 : this.passing(q) ? 2000 : 0;
   }
   /* is somebody of the scene it stands in the way of on the move just now, walking or being carried along? */
   passing(q) {
@@ -888,7 +905,9 @@ export class Together {
     const l = this.world.pets
       .filter(p => (!star || p === star) && !p.held)
       .flatMap(p =>
-        p.pack.secrets.filter(egg => !p.muted(egg.id)).flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))),
+        p.pack.secrets
+          .filter(egg => !p.muted(egg.id) && p.dressed(egg))
+          .flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))),
       );
     if (!l.length) return;
     const kinds = [...new Set(l.map(x => x.id))],

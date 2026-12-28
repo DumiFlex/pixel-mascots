@@ -7,19 +7,20 @@ const SOLO = Object.fromEntries([['#3f7fe0', '#ffd84d'], ['#d62f5f', '#5de08a'],
 SOLO.hammy = (f = 0) => { const l = kit.layer(), u = PIC_W / 2 - LEFT, v = PIC_H / 2 - TOP, h = f % 6 < 3 ? 1 : 0, fur = ['#a4552a', '#d9803f', '#f4a968']; kit.whole(u, v, () => { for (const x of [-4, 3]) kit.rect(l, u + x + (h ? 1 : -1), v + 4, 3, 2, '#ff9dbd'); kit.part(l, q => { kit.ell(q, u + 1, v, 7, 5); kit.ell(q, u - 5, v - 2, 4.6, 4.4); kit.rect(q, u - 5, v - 8, 3, 3); }, fur, { tidy: false }); kit.ell(l, u - 6, v + 1, 2.4, 1.8, '#fff0dc'); kit.rect(l, u - 7, v - 3, 2, 2, kit.INK); kit.rect(l, u - 10, v - 1, 1, 1, '#ff9dbd'); kit.rect(l, u + 9, v - 1, 1, 2, '#ff9dbd'); }); return l; };
 const hats = LOOKS.head.filter(c => !['luckypig', 'arrow', 'frog', 'chicks', 'flamingo', 'owl', 'ghost', 'antlers'].includes(c));
 Object.assign(own, {
-  about: 'Our take on ChatGPT: a small cloud with a screen for a face', basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' }, feet: { x: 37 + LEFT, y: GROUND + 1 + TOP }, body: { w: 40, h: 38, over: 8, reach: 24 }, turn: 'flip', faces: -1,
+  about: 'Our take on ChatGPT: a small cloud with a screen for a face', basedOn: { what: 'ChatGPT, and on the companion in the Codex app', owner: 'OpenAI' }, feet: { x: 37 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 6, w: 40, h: 38, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, hold: id => ANIM[id]?.up, undo: true, stands: id => ANIM[id]?.at && (37 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
-  gaze: { speed: 7, patience: 16, turns: false }, // how it looks at the pointer, see player/gaze.js
+  gaze: { speed: 7, patience: 16 }, // how it looks at the pointer, see player/gaze.js
   peeks: .03, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare', 'hover'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'drizzle', 'spark', 'emoji', 'signal', 'lowbatt', 'fluff', 'bow', 'yawn', 'sneeze', 'ball'],
     thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['cables', 'signal', 'work'], calling: ['thunder'], thanks: ['bow'], compacting: ['zip', 'load'],
     waiting: ['wave', 'ping', 'thunder', 'ask', 'knock'], done: ['party', 'dance', 'proud', 'tick'], failed: ['tantrum', 'dizzy', 'faint', 'error', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'touch'], tickle: ['ruffle', 'zap', 'rainon'],
     hungry: ['hungry', 'tummy', 'beg', 'fade'], full: ['full'], kick: ['zap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'emoji', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['keys'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
+    music: ['keys'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'], dine: ['dine'], homage: ['homage'],
   },
   glide: [26, 38],
   pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
+  mishap: { odds: .05, level: 3, play: MISHAP },
   moves: Object.fromEntries([['walk', { rate: 1.7 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.7 }], ['sneak'], ['roll', { level: 2 }], ['fly', { rate: 1.7, level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [52, 32], word: 'ZAP', sparks: true, tell: 'spark' }, heavy: 0, pranks: { soak: 5, shock: 4, fountain: 3, wake: 3 },                                                    // what he starts with the others
   foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'battery', name: 'Battery', eat: 'eat-battery' }, { id: 'cable', name: 'Charging cable', eat: 'eat-cable' }, { id: 'drop', name: 'Big drop of water', eat: 'eat-drop' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'cone', name: 'A very small cloud', eat: 'eat-cone', rarity: 'common' }, { id: 'jar', name: 'Bottled lightning', eat: 'eat-jar', rarity: 'uncommon' }],
@@ -37,6 +38,7 @@ Object.assign(own, {
     { id: 'lantern', name: 'Paper lantern', rarity: 'epic', season: 'newyear' }, { id: 'floss', name: 'Candy floss', rarity: 'epic', season: 'valentine' }, { id: 'rainbow', name: 'End of the rainbow', rarity: 'epic', season: 'spring' }, { id: 'bush', name: 'Bush with hidden eggs', rarity: 'epic', season: 'easter' }, { id: 'scoop', name: 'Scoop of ice cream', rarity: 'epic', season: 'summer' }, { id: 'gale', name: 'Autumn gale', rarity: 'epic', season: 'autumn' }, { id: 'brain', name: 'All brain, no jar', rarity: 'epic', season: 'halloween' }, { id: 'beard', name: 'Father Christmas', rarity: 'legendary', season: 'christmas' },
     { id: 'afro', name: 'King of disco', rarity: 'epic' }, { id: 'boxed', name: 'Still in the box', rarity: 'epic' }, { id: 'thunder', name: 'Hero of lightning', rarity: 'legendary' },
     { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
+    { id: 'court', name: 'Minstrel', rarity: 'legendary', reward: 'tip' },
   ],
   colours: [{ id: 'sky', name: 'Sky' }, { id: 'fair', name: 'Fair weather', rarity: 'common' }, { id: 'storm', name: 'Storm', rarity: 'common' }, { id: 'dusk', name: 'Dusk', rarity: 'uncommon' }, { id: 'mint', name: 'Mint', rarity: 'uncommon' }, { id: 'lilac', name: 'Lilac', rarity: 'rare' }, { id: 'terminal', name: 'Terminal', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
   costume: 'thunder', // what he wears among the heroes
@@ -57,6 +59,8 @@ Object.assign(own, {
     { id: 'corner', name: 'Exactly in the corner', hint: 'Everybody has waited for this in front of a television', play: SCENES.corner }, { id: 'rival', name: 'The one with the corners', hint: 'There is somebody he does not like to talk about', play: SCENES.rival }, { id: 'popups', name: 'You have won nothing', hint: 'Close them all, quickly', play: SCENES.popups, byHand: true },
     { id: 'wall', name: 'Not a scratch', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Higher than weather goes', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space }, { id: 'snowfall', name: 'It comes out white', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'angel', name: 'An angel with no shoulders', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
     { id: 'strawberry', name: 'A hard question about a berry', hint: 'He can count. Letters are something else' }, { id: 'goblins', name: 'A word he may not say', hint: 'He was asked never to talk about them' }, { id: 'chart', name: 'Bigger is a feeling', hint: 'He has prepared a slide' },
+    /* the thank-you for a tip: only with the costume that comes with it, and it is never counted as missing */
+    { id: 'ballad', name: 'Requests are not taken', hint: 'The minstrel only knows one song', wear: ['court'], reward: 'tip' },
   ],
   /* whose easter egg he can take over, and what he makes of it */
   copies: { 'bruno:rain': 'steal-rain', 'rollo:runner': 'steal-runner', 'gus:singin': 'steal-singin', 'moby:rainbow': 'steal-rainbow' },

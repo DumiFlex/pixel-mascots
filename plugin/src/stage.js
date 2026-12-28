@@ -49,7 +49,7 @@ export function createStage({ React, h, t, cue }) {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       let f = 0,
         look = null;
-      const tick = () => moving(scene, f, look).onto(front.current),
+      const tick = () => front.current && moving(scene, f, look).onto(front.current), // it may be on its way out
         draw = () => {
           if (!back.current?.parentNode.clientWidth) return;
           look = { width: back.current.parentNode.clientWidth / UNIT, season: seasonOf(new Date()), dark };

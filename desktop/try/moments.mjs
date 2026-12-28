@@ -13,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 const { data, ps, tell, launch, connect } = begin({
   exe,
   port: 9336,
-  own: { music: false, move: true },
+  own: { music: false, move: true, photos: false }, // at first nobody but us takes one
   more: ['-Quiet'],
   env: { PIXEL_MASCOTS_INTO: into },
 });
@@ -107,6 +107,12 @@ try {
   await press('Cards');
   await wait(800);
   await shot('4-cards');
+  await press('The crane kick');
+  await until(() => has('Meadow'), 10000);
+  await press('Meadow');
+  check('another background is kept', !!(await until(async () => list()[0]?.back === 'meadow', 10000)), list()[0]?.back);
+  await press('Close');
+  check('and back to the cards', !!(await until(async () => (await has('Cards')) && !(await has('Meadow')), 10000)));
 
   /* the backup, and back to it after the book was emptied */
   check('a backup', typeof (await page.run(() => desktop.backup())) === 'string', saved('.mascots'));
@@ -121,6 +127,50 @@ try {
   await wait(1500);
   await start();
   check('they are still the same four', (await page.run(() => pixelMascots.store.world.pets.length)) === 4);
+
+  /* somebody else takes one, and asks */
+  const asks = () => page.run(() => !!document.querySelector('.pxm-asked')),
+    answer = name =>
+      page.run(name => {
+        const b = [...document.querySelectorAll('.pxm-asked button')].find(x => x.ariaLabel === name);
+        b?.click();
+        return !!b;
+      }, name);
+  await page.run(() => desktop.say('own', { photos: true }));
+  await wait(9000);
+  await page.run(() => {
+    pixelMascots.photographer.dice = () => 0;
+    pixelMascots.store.pet('gus').secret('crane');
+  });
+  check('somebody asks', !!(await until(asks, 60000)));
+  const taken = list().find(m => m.waits);
+  check('the picture waits for an answer, without who took it', !!taken?.taker && !taken.who.includes(taken.taker), taken);
+  check('Keep', await answer('Keep'));
+  check('it stays', !!(await until(async () => !(await asks()) && list().some(m => m.id === taken.id && !m.waits), 10000)));
+  await page.run(id => {
+    const { album } = pixelMascots;
+    album.answer(id, 'share');
+  }, taken.id);
+  await until(() => page.run(() => !!document.querySelector('.pxm-name')), 10000);
+  await page.run(() => {
+    const e = document.querySelector('.pxm-name');
+    e.focus();
+    e.value = 'Our best one';
+    e.blur();
+  });
+  check('another name for it', !!(await until(async () => list().some(m => m.name === 'Our best one'), 10000)));
+  await wait(800);
+  await shot('5-taken');
+  await page.run(() => pixelMascots.album.close());
+
+  /* without the question it only waits in the book */
+  await page.run(() => desktop.say('own', { askMe: false }));
+  await wait(1000);
+  const many = list().length;
+  await page.run(() => pixelMascots.photographer.show('rollo', null, { last: true }));
+  check('it waits in the book', !!(await until(async () => list().length === many + 1 && list().at(-1).waits, 10000)));
+  await wait(1000);
+  check('and nobody asks', !(await asks()));
 
   /* the shortcuts, where the desktop lets a program have some */
   if (await page.run(async () => (await desktop.begin()).own.can.keys)) {

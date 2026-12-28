@@ -99,7 +99,7 @@ export class Little {
       ms = (Math.abs(x - a) / (this.pack.speed * this.cell)) * 1000;
     this.dir = x > a ? 1 : -1;
     this.pace = clamp(ms / 1500, 1, 4);
-    this.set('walking');
+    this.set(this.pack.rolls ? 'rolling' : 'walking'); // pebbles roll in, and roll home
     this.canvas.classList.add('pxm-back'); // behind the mascot, not across its face
     this.way = [a, x];
     await this.over(Math.min(1500, ms), t => {
@@ -241,7 +241,7 @@ export class Little {
     }
     if (!this.alive) return;
     const p = this.pack,
-      f = this.world.still ? 20 : Math.floor(((t - this.start) / 1000) * p.fps * this.pace),
+      f = this.world.still ? 20 : Math.max(0, Math.floor(((t - this.start) / 1000) * p.fps * this.pace)),
       k = this.cell * this.size,
       s = this.ground,
       c = this.canvas.style;

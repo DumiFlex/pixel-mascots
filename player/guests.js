@@ -51,29 +51,28 @@ const sloped = (p, by) => {
 /* ---- for the head: w is how wide the head is there, the pin is the middle of the lowest row ---- */
 const REDS = { light: '#ff8f9c', mid: '#e2495b', dark: '#a82c47', band: '#7d2038' };
 /* a beret: a soft disc wider than the head that hangs over to one side, on a narrow band */
-const beret = ({ w, deep = 0, h = round(w * 0.42), over = 2, hang = 1, c = REDS, badge }) => {
+const beret = ({ w, deep = 0, h = round(w * 0.42), hang = 1, aside = 0, c = REDS, badge }) => {
   const a = w / 2 + 1.6,
-    W = round(2 * a) + 2 * abs(over) + 6,
+    W = round(2 * a) + 6,
     m = (W - 1) / 2,
     s = sheet(W, h + 6),
-    top = 3,
-    cx = m + over;
+    top = 3;
   s.fill(m - (w - 5) / 2, top + h - 2, w - 4, 3, (i, j) => (i > w * 0.7 || j > 1 ? c.band : c.dark));
   for (let y = 0; y < h; y++)
     for (let x = 0; x < W; x++) {
-      const u = (x - cx) / a,
-        v = (y + 0.5 - h * 0.52 - u * Math.sign(over) * hang) / (h * 0.52);
+      const u = (x - m) / a,
+        v = (y + 0.5 - h * 0.52 - u * hang) / (h * 0.52);
       if (abs(u) ** 2.3 + abs(v) ** 2.3 > 1) continue;
       const lit = ((u + 0.42) / 0.36) ** 2 + ((v + 0.42) / 0.3) ** 2 < 1;
       s.put(x, top + y, v > 0.5 || (u > 0.55 && v > -0.1) ? c.dark : lit ? c.light : c.mid);
     }
-  s.fill(cx - 1, top - 2, 2, 3, (i, j) => (i || j > 1 ? c.dark : c.mid));
+  s.fill(m - 1, top - 2, 2, 3, (i, j) => (i || j > 1 ? c.dark : c.mid));
   if (badge) {
     const x = m - w * 0.26;
     s.fill(x, top + h - 4, 3, 3, (i, j) => (i === 1 || j === 1 ? badge : null));
     s.put(x + 1, top + h - 3, '#ffffff');
   }
-  return done(s, [m, top + h - deep]);
+  return done(s, [m - aside, top + h - deep]);
 };
 
 const PRINT = { light: '#ffffff', mid: '#eef1f6', dark: '#c3cad6', fold: '#9aa3b5', ink: '#a9b2c2' };
@@ -364,13 +363,13 @@ const PIECES = {
           '...........dddddddd.',
           '.............dddd...',
         ],
-        [7, 6],
+        [9, 6],
         {
           flat: true,
           front: own(
             [
-              '..........d........',
-              '.........mm........',
+              '.........d.........',
+              '........mm.........',
               '.....mmmmmmmmmm....',
               '..mmmllmmmmmmmmmm..',
               'mmmllmmmmmmmmmmmmm.',
@@ -383,27 +382,27 @@ const PIECES = {
           ),
         },
       ),
-    cobble: () => beret({ w: 25, h: 10, over: 3, hang: 1.5, deep: 3 }),
+    cobble: () => beret({ w: 25, h: 10, hang: 1.5, deep: 3 }),
     bruno: () => beret({ w: 18, h: 8, deep: 1 }),
     /* flat on his narrow head, and hanging down behind */
     gus: () =>
       own(
         ['......dm.....', '..mmmmmmmmm..', '.mllmmmmmmmm.', 'mllmmmmmmmmmd', 'mmmmmmmmmmmdd', '.bbbbbbbbdddd', '..........dd.'],
-        [5, 5 - 3],
+        [6, 5 - 3],
       ),
-    moby: () => beret({ w: 21, h: 9, over: 3, badge: '#ffd45e', deep: 3 }),
+    moby: () => beret({ w: 21, h: 9, aside: 2, badge: '#ffd45e', deep: 3 }),
     /* red on red clay would not show */
     brick: () =>
       beret({
         w: 27,
         h: 10,
-        over: 3,
+
         hang: 1.5,
         c: { light: '#7f9bff', mid: '#3f5fd0', dark: '#2a3f96', band: '#1d2c6b' },
         deep: 3,
       }),
-    nimbo: () => beret({ w: 27, h: 11, over: 3, hang: 1.5, deep: 6 }),
-    nook: () => beret({ w: 23, h: 9, over: 3, deep: 2 }),
+    nimbo: () => beret({ w: 27, h: 11, hang: 1.5, deep: 6 }),
+    nook: () => beret({ w: 23, h: 9, deep: 2 }),
   },
   'clean-paste:hat': {
     rollo: () => paper({ w: 14, h: 8, out: 1 }),
@@ -431,20 +430,8 @@ const PIECES = {
         pin: [1, 1],
       }),
     cobble: () => camera({ w: 15, h: 8, strap: V(14, 3, 7, 1), pin: [0, 1] }),
-    bruno: () =>
-      camera({
-        w: 15,
-        h: 10,
-        band: ['#35b5ac', '#1f7f7a'],
-        strap: [
-          [
-            [13, -19],
-            [6, 0],
-          ],
-        ],
-        pin: [0, 2],
-      }),
-    gus: () => ({ ...camera({ w: 13, h: 8 }), cord: { at: [-5, 5], colours: ['#35b5ac', '#1f7f7a'] } }),
+    bruno: () => ({ ...camera({ w: 13, h: 8 }), cord: { colours: ['#35b5ac', '#1f7f7a'] } }),
+    gus: () => ({ ...camera({ w: 13, h: 8 }), cord: { colours: ['#35b5ac', '#1f7f7a'] } }),
     /* for under water */
     moby: () => ({
       ...camera({
@@ -458,7 +445,7 @@ const PIECES = {
     brick: () => ({ ...camera({ w: 13, h: 9 }), cord: { at: [5, 4.4], colours: ['#ffd45e', '#d99526'] } }),
     nimbo: () => camera({ w: 15, h: 8, strap: V(16, 2, 7, 1), pin: [0, 3] }),
     /* one that watches the street */
-    nook: () => camera({ w: 11, h: 7, lens: 2, pin: [-14, 31] }),
+    nook: () => camera({ w: 11, h: 7, lens: 2, pin: [0, -1] }),
   },
   'hwmon:fan': {
     rollo: () =>
@@ -473,24 +460,14 @@ const PIECES = {
         pin: [1, 1],
       }),
     cobble: () => fan({ size: 11, strap: V(14, 3, 5, 1), pin: [0, 3] }),
-    bruno: () =>
-      fan({
-        size: 13,
-        strap: [
-          [
-            [13, -19],
-            [4, 0],
-          ],
-        ],
-        pin: [0, 3],
-      }),
-    gus: () => fan({ size: 11, strap: 11, pin: [1, 0] }),
+    bruno: () => ({ ...fan({ size: 11 }), cord: { colours: ['#e2495b', '#a82c47'] } }),
+    gus: () => ({ ...fan({ size: 11, pin: [0, 2] }), cord: { colours: ['#e2495b', '#a82c47'] } }),
     /* it drives him along */
     moby: () => fan({ size: 15, bare: true, c: ['#a82c47', '#e2495b', '#ff8f9c'], back: '#1f5f9e', pin: [0, 4] }),
     brick: () => ({ ...fan({ size: 11 }), cord: { at: [5, 3], colours: ['#e2495b', '#a82c47'] } }),
     nimbo: () => fan({ size: 11, strap: V(16, 2, 5, 1), pin: [0, 4], c: ['#8a3fc4', '#c77dff', '#f0d6ff'] }),
     /* air conditioning */
-    nook: () => fan({ size: 11, pin: [-14, 22] }),
+    nook: () => fan({ size: 11, pin: [-14, 7] }),
   },
   'clean-paste:clip': {
     rollo: () =>
@@ -508,27 +485,16 @@ const PIECES = {
         pin: [1, 1],
       }),
     cobble: () => clip({ w: 12, h: 9, long: 7, strap: V(14, 3, 5, 1), pin: [0, 1] }),
-    bruno: () =>
-      clip({
-        w: 12,
-        h: 13,
-        strap: [
-          [
-            [13, -19],
-            [4, 0],
-          ],
-        ],
-        pin: [0, 2],
-      }),
+    bruno: () => ({ ...clip({ w: 10, h: 11 }), cord: { colours: ['#6cb4f0', '#2f6fb0'] } }),
     /* white on white would not show */
     gus: () => ({
       ...clip({ w: 9, h: 9, c: { ...SLIP, page: '#ffe98a', shade: '#e0b83e', ink: '#c49a2c' }, at: 2 }),
-      cord: { at: [-1, 1], colours: ['#6cb4f0', '#2f6fb0'] },
+      cord: { colours: ['#6cb4f0', '#2f6fb0'] },
     }),
-    moby: () => ({ ...clip({ w: 11, h: 10 }), back: { x: 46, y: 31 } }),
-    brick: () => ({ ...clip({ w: 9, h: 10 }), clamp: true }),
+    moby: () => ({ ...clip({ w: 11, h: 10 }), back: { x: 50, y: 37 } }),
+    brick: () => ({ ...clip({ w: 9, h: 8, long: 6, pin: [1, 0] }), cord: { at: [5, 3], colours: ['#7ddb8f', '#2f9a55'] } }),
     nimbo: () => clip({ w: 12, h: 10, long: 7, strap: V(16, 2, 5, 1), pin: [0, 3] }),
-    nook: () => clip({ w: 10, h: 11, pin: [15, 12] }),
+    nook: () => clip({ w: 10, h: 8, long: 6, pin: [0, -2] }),
   },
 };
 

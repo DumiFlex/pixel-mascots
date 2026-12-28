@@ -23,22 +23,21 @@ export function daysOf({ moments, days }, dayKey) {
       ).map(m => ({ day, moments: m })),
     );
 }
-/* a wide card needs two pockets beside each other */
-export function fill(cards) {
-  const pages = [[]];
+/* A wide card needs two pockets beside each other. Where only one is left in a row, the next small one goes there first, so there is
+   no gap as long as there are small ones */
+export function fill(cards, wide = wideAsCard) {
+  const left = [...cards],
+    pages = [[]];
   let at = 0; // pockets that are taken on this page
-  for (const m of cards) {
-    const w = wideAsCard(m) ? 2 : 1;
-    if (w > 1 && at % 3 === 2 && at < POCKETS) {
-      pages.at(-1).push(null);
-      at++;
-    }
-    if (at >= POCKETS) {
+  while (left.length) {
+    if (at === POCKETS) {
       pages.push([]);
       at = 0;
     }
+    const i = at % 3 === 2 ? left.findIndex(m => !wide(m)) : 0,
+      [m = null] = i < 0 ? [] : left.splice(i, 1);
     pages.at(-1).push(m);
-    at += w;
+    at += m && wide(m) ? 2 : 1;
   }
   while (at++ < POCKETS) pages.at(-1).push(null);
   return pages;
@@ -52,15 +51,10 @@ export function cardsOf(moments, id, eggs) {
     others = moments.filter(m => m.who.includes(id) && !(m.kind === 'egg' && m.by === id && first.get(m.of) === m)),
     /* an easter egg that isn't one of its own any more is still a card */
     rest = fill(others.reverse()),
+    own = fill(slots, s => !!s.m && wideAsCard(s.m)),
+    none = Array(POCKETS).fill(null),
     out = [];
-  for (let i = 0; i < Math.max(Math.ceil(slots.length / POCKETS), rest.length); i++) {
-    const l = slots.slice(i * POCKETS, (i + 1) * POCKETS);
-    out.push({
-      eggs: [...l, ...Array(POCKETS - l.length).fill(null)],
-      rest: rest[i] || Array(POCKETS).fill(null),
-      got,
-      more: others.length,
-    });
-  }
+  for (let i = 0; i < Math.max(own.length, rest.length); i++)
+    out.push({ eggs: own[i] || none, rest: rest[i] || none, got, more: others.length });
   return out;
 }

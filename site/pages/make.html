@@ -1,48 +1,34 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Make your own pixel mascot</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming.">
-<link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="Make your own pixel mascot"><meta property="og:description" content="Draw a few pictures, write down what it can do, and it lives with the others. No programming."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-everybody.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="All eight pixel mascots in a row under a string of flags at night">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/style.css?v=131"><link rel="stylesheet" href="site/friend.css?v=131"><link rel="stylesheet" href="site/make.css?v=131"></head>
-<body class="friend" data-mascot="make">
-<nav class="who" aria-label="Mascots"><div class="in"><a href="./"><img src="site/cobble.svg?v=131" alt="" width="32" height="32">Salty</a><a href="rollo.html"><img src="site/rollo.svg?v=131" alt="" width="32" height="32">Rollo</a><a href="bruno.html"><img src="site/bruno.svg?v=131" alt="" width="32" height="32">Bruno</a><a href="gus.html"><img src="site/gus.svg?v=131" alt="" width="32" height="32">Gus</a><a href="moby.html"><img src="site/moby.svg?v=131" alt="" width="32" height="32">Moby</a><a href="brick.html"><img src="site/brick.svg?v=131" alt="" width="32" height="32">Brick</a><a href="nimbo.html"><img src="site/nimbo.svg?v=131" alt="" width="32" height="32">Nimbo</a><a href="nook.html"><img src="site/nook.svg?v=131" alt="" width="32" height="32">Nook</a><a class="more" href="together.html"><img src="site/logo.png?v=131" alt="" width="32" height="32">Everybody</a><a href="make.html" aria-current="page"><img src="site/morel.svg?v=131" alt="" width="32" height="32">Your own</a></div></nav>
-<header><div class="in"><div><h1>Make your own</h1><p>Draw a few pictures and write down what it can do. It walks, sleeps, eats and follows your chats like the others, and plays with them. No programming.</p></div><nav class="jump" aria-label="On this page"><a href="#how">How it works</a><a href="#format">Every field</a></nav></div></header>
+<meta name="description" content="Put a pixel mascot together or draw it, dress it, teach it tricks, and take it home. All in the browser, no programming.">
+<link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="Make your own pixel mascot"><meta property="og:description" content="Put a pixel mascot together or draw it, dress it, teach it tricks, and take it home. All in the browser, no programming."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-everybody.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="All eight pixel mascots in a row under a string of flags at night">
+<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=131">
+<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/guide.css?v=131"><link rel="stylesheet" href="site/workshop.css?v=131"><link rel="modulepreload" href="dist/pixel-mascots.mjs"></head>
+<body class="workshop">
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b><a href="./#house">Meet them</a><a href="get.html">Get them</a><a href="make.html" aria-current="page">Make your own</a><a href="support.html">Support</a></div></nav>
+<header class="hero"><div class="in"><h1>Make your own</h1><p>Put one together from parts, or draw it yourself. Dress it, teach it tricks, and take it home. Nothing to install, no programming, and it stays in your browser until you save it.</p></div></header>
 <main>
-<div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas>
-<div class="box" id="box"><button class="main" id="open" type="button">Try your file</button><a class="main second" href="site/morel.mascot" download>Get the starter</a><button class="second" id="save" type="button" hidden>Save</button><input type="file" id="file" hidden multiple accept=".mascot,.zip,.json,.png,.webp"></div><div id="layer"></div><div id="drop" hidden>Let go to try it</div></div>
-<div class="in">
-<p class="note first">Drop a file anywhere on this page: a .mascot, a mascot.json with its pictures, a Codex pet, or a sheet from Aseprite with its JSON. It stays in your browser. Until then, this is Morel from the starter. Press anything to see it, and how it is made.</p>
-<div id="report" role="status"></div>
-<div class="deck" id="try"></div>
+<div class="in shop waiting" id="shop">
+<nav class="steps" id="steps" aria-label="Steps"><a href="#begin"><i>1</i><b>Begin</b></a><a href="#draw"><i>2</i><b>Draw</b></a><a href="#fit"><i>3</i><b>Fit</b></a><a href="#teach"><i>4</i><b>Teach</b></a><a href="#sound"><i>5</i><b>Sound</b></a><a href="#home"><i>6</i><b>Take it home</b></a></nav>
+<aside class="side" aria-label="Your mascot"><div class="stage" id="stage"><canvas id="scene" aria-hidden="true"></canvas><div class="floor" id="floor"></div><div id="layer"></div></div>
+<div class="under"><div class="line"><b id="who-name"></b><small id="safe" role="status"></small><button type="button" id="back" title="Undo (Ctrl+Z)" disabled>Undo</button><button type="button" id="again" title="Redo (Ctrl+Y)" disabled>Redo</button></div>
+<div class="try" id="try" role="group" aria-label="See it"></div>
+<div class="friends"><small>Who else is there</small><div id="who" role="group" aria-label="Who else is there"></div></div></div></aside>
+<div class="work"><p class="trouble" id="trouble" role="alert" hidden></p><div id="bench"></div><div class="next" id="next"><button type="button" class="main"></button></div></div>
 </div>
-<section class="band alt" id="how"><div class="in"><h2>How it works</h2>
-<div class="start"><div><h3>1. Draw a sheet</h3><p>A row for each animation, its pictures side by side, all in cells of the same size, looking to the right. PNG or WebP with a clear background. Morel is 40 by 40, up to 128 works.</p><p>It doesn’t have to be fancy, and only <b>idle</b> and <b>walk</b> are needed. Everything else is played with those until you draw it.</p>
-<ol class="sheet"><li>idle</li><li>walk</li><li>run</li><li>work</li><li>happy</li><li>sad</li><li>sleep</li><li>wave</li><li>eat</li><li>fall,<br>carry</li><li>puff</li></ol></div>
-<div><h3>2. Say where things are</h3><p>In a text file called <code>mascot.json</code>. This is a whole one:</p><pre id="least">{
-  "format": 1,
-  "id": "morel",
-  "name": "Morel",
-  "sheet": { "file": "morel.png", "cell": [40, 40] },
-  "animations": {
-    "idle": { "row": 0 },
-    "walk": { "row": 1, "fps": 12 }
-  }
-}</pre>
-<h3>3. Try it</h3><p>Drop both files on this page. If something is wrong you read what and where, down to the typing mistake.</p>
-<h3>4. Teach it more</h3><p>Look for something like it <a href="#try">up there</a>, copy its lines and change them. What it does is a list of steps: walk there, jump on its head, throw a snowball, say something.</p>
-<h3>5. Give it a voice</h3><p>Pick one of ten under <b>Sounds</b>, make it higher or faster, and choose what it plays in the band. The sounds find their place on your pictures by themselves, and you can move them. No sound files needed.</p>
-<h3>6. Let it look at you</h3><p>It turns to the pointer by itself. Under <b>Looking</b> you click its eyes, and then they move too.</p>
-<h3>7. Let it move in</h3><p>In DeepSeek Harness open the mascots’ <b>Settings</b> and choose <b>Add a mascot</b>. Give the .mascot to somebody else and they can add it too: nothing in it is ever run as a program.</p></div></div>
-</div></section>
-<section class="band" id="from"><div class="in two"><div><h2>You already have one</h2><p><b>A Codex pet.</b> Drop its sheet of 1536 by 1872, with the pet.json if you have it. All nine rows are used.</p><p class="get"><b>Aseprite.</b> Give each animation a tag named <code>idle</code>, <code>walk</code>, <code>sleep</code> and so on. Then choose File &gt; Export &gt; Export Sprite Sheet, with JSON Data and Tags switched on, and drop both files.</p><p class="get">Save it as a .mascot afterwards. The mascot.json in it is a good start for more.</p></div>
-<div><h2>Let an assistant write it</h2><p>The list of steps is easy to write for an AI. Give it your sheet, say what your mascot is like, and paste this:</p><pre class="cmd" id="ask">Write a mascot.json for my pixel mascot. The format is described here, every field and every step:
+<p id="said" role="status"></p>
+<div id="drop" hidden>Let go to put it on the bench</div>
+<section class="band" id="how"><div class="in two"><div><h2>You already have one</h2><p>Drop it anywhere on this page, or paste it. It opens on the bench, and you can go on from there.</p>
+<ul><li><b>A drawing.</b> Any picture works. The page takes the background away, makes it small, and lets it walk.</li><li><b>A sheet.</b> Many pictures in rows are cut up for you.</li><li><b>From Aseprite.</b> Give each animation a tag named <code>idle</code>, <code>walk</code>, <code>sleep</code> and so on. Choose File &gt; Export &gt; Export Sprite Sheet with JSON Data and Tags switched on, and drop both files.</li><li><b>A Codex pet.</b> Its sheet of 1536 by 1872, with the pet.json if you have it.</li><li><b>A .mascot</b> you saved here, or got from a friend.</li></ul></div>
+<div><h2>Let an assistant write it</h2><p>Tricks and secrets are lists of steps, and those are easy to write for an AI. Give it this, say what your mascot is like, and put its answer into the text under <a href="#home">Take it home</a>.</p>
+<div class="code"><pre><code id="ask">Write a mascot.json for my pixel mascot. The format is described here, every field and every step:
 https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/starter/FORMAT.md
 A complete example:
 https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/starter/mascot.json
-My sheet is called sheet.png, each picture is 40 by 40, and the rows are: idle, walk, ...
-It should be: ...</pre><button class="main" id="copy" type="button">Copy</button></div></div></section>
-<section class="band alt" id="format"><div class="in"><h2>Every field</h2><p>For completion while you type, put <code>"$schema": "https://dumiflex.github.io/pixel-mascots/site/mascot.schema.json"</code> at the top of the file. Also <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/starter/FORMAT.md">as one page</a>.</p><div id="tables"></div></div></section>
+My sheet is called {file}, each picture is {size}, and the rows are: {rows}
+It should be: ...</code></pre><button id="copy" type="button">Copy</button></div></div></div></section>
+<section class="band alt" id="format"><div class="in"><h2>Every field</h2><p>For those who write the text themselves. To have your editor complete it while you type, put <code>"$schema": "https://dumiflex.github.io/pixel-mascots/site/mascot.schema.json"</code> at the top of the file. The same <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/starter/FORMAT.md">on one page</a>, and <a href="site/morel.mascot" download>Morel</a> as an example with nearly everything in it.</p><div id="tables"></div></div></section>
 </main>
-<footer><div class="in"><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. Draw your own characters, or ask the people they belong to before you share them. <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">All credits</a></p></div></footer>
-<script type="module" src="site/make.js?v=131"></script></body></html>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Draw your own characters, or ask the people they belong to before you share them. Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/workshop.js?v=131"></script></body></html>

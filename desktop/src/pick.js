@@ -125,6 +125,7 @@ export const around = (a, b) =>
 const SMALL = 114, // what fits on a card of the usual size
   NEAR = 60, // so far from who it is about something still belongs to it, in pixels of the drawing
   WIDE = 254,
+  CLOSE = 0.4, // so much closer they may move for a selfie
   HIGH = 150; // what fits on the largest card
 
 /* who a moment is about */
@@ -132,21 +133,16 @@ export const cast = (m, only) => {
   const l = m.on ? [m.on.by, ...(m.on.with || [])] : [only];
   return m.crew.filter(c => l.includes(c.id));
 };
+const boxAround = (m, c) =>
+  m.parts.reduce((b, p) => (p.pet === c.id ? around(b, spot(p)) : b), null) || [c.x - c.half, c.y - c.high, c.x + c.half, c.y];
 /* what belongs in the picture, and the box around all of it */
 export function frame(m, only) {
   let who = cast(m, only),
     box = null;
-  const of = c =>
-      m.parts.reduce((b, p) => (p.pet === c.id ? around(b, spot(p)) : b), null) || [
-        c.x - c.half,
-        c.y - c.high,
-        c.x + c.half,
-        c.y,
-      ],
-    first = who.find(c => c.id === m.on?.by) || who[0];
+  const first = who.find(c => c.id === m.on?.by) || who[0];
   /* whoever is too far away stays out of it, so nobody is cut in half at the side */
   if (first) {
-    const l = who.map(c => ({ c, b: of(c) })).sort((p, q) => Math.abs(p.c.x - first.x) - Math.abs(q.c.x - first.x));
+    const l = who.map(c => ({ c, b: boxAround(m, c) })).sort((p, q) => Math.abs(p.c.x - first.x) - Math.abs(q.c.x - first.x));
     who = [];
     for (const { c, b } of l) {
       const all = around(box, b);
@@ -245,4 +241,30 @@ export function pick(list, only) {
     if (v > best || (!on && v === best)) [at, best] = [i, v]; // nothing going on: as it was when you pressed
   }
   return { at, from, to, on };
+}
+
+/* For a selfie everybody moves up, as you do: where they stand too far apart for one picture, in all pictures of it they stand closer.
+   Whoever is somewhere in front of somebody else already stays in front */
+export function moveUp(list, i) {
+  const m = list[i],
+    who = m.on?.id === 'selfie' ? cast(m) : [];
+  if (who.length < 2) return list;
+  const xs = who.map(c => c.x),
+    mid = (Math.max(...xs) + Math.min(...xs)) / 2,
+    /* how far each reaches to both sides, with whatever is in its hands */
+    l = who.map(c => {
+      const [a, , b] = boxAround(m, c);
+      return { ...c, a, b };
+    }),
+    goes = (c, f) => Math.round((mid - c.x) * (1 - f)),
+    wide = f => Math.max(...l.map(c => c.b + goes(c, f))) - Math.min(...l.map(c => c.a + goes(c, f)));
+  let f = 1;
+  while (f > CLOSE && wide(f) > WIDE) f -= 0.05;
+  if (f === 1) return list;
+  const by = new Map(l.map(c => [c.id, goes(c, f)]));
+  return list.map(x => ({
+    ...x,
+    crew: x.crew.map(c => ({ ...c, x: c.x + (by.get(c.id) || 0) })),
+    parts: x.parts.map(p => (by.get(p.pet) ? { ...p, m: [...p.m.slice(0, 4), p.m[4] + by.get(p.pet), p.m[5]] } : p)),
+  }));
 }

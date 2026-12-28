@@ -3,7 +3,8 @@ export { World } from './world.js';
 export { Sounds } from './sound.js';
 export { speaker } from './speaker.js';
 export { onCanvas, paint, sharp } from './animator.js';
-export { achievementsFor, achievementsOf, secretsOf } from './book.js';
+export { tidy } from './tidy.js';
+export { achievementsFor, achievementsOf, medalDay, secretsOf } from './book.js';
 export { COIN, coinIcon } from './coin.js';
 export { badge, hasIcon, icon } from './icons.js';
 export {
@@ -27,6 +28,7 @@ export {
   isNow,
   mergeSaves,
   onShow,
+  sealed,
   priceOf,
   rarityOf,
   progress,
@@ -40,5 +42,7 @@ export { VOICES, WORDS } from './voices.js';
 export { INSTRUMENTS } from './band.js';
 export { custom } from './custom.js';
 export { Gaze } from './gaze.js';
-export { edit, open, written } from './open.js';
+export { edit, open, pixels, sizeOf, tagsOf, unzip, written, zip } from './open.js';
+export { MOVES, mover } from './moves.js';
+export { PICS } from './pictures.js';
 export { createShelf } from './shelf.js';

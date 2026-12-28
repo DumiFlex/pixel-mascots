@@ -1,11 +1,12 @@
 /* The panel in the desktop app: a card at the right of the window, with a stage and the mascot on it, and under it care,
    outfits, finds and settings. It is the "Stage" look of the DSH plugin (plugin/src), out of what OpenCode draws.
 
-   createPanel({ ui, shelf, ask, onChange, quick, menu, update, notes })
+   createPanel({ ui, shelf, ask, onChange, quick, menu, update, notes, open })
      open, toggle(tab, pet), render({ dark, window })
      quick({ dark })                  a few buttons, for the menu in the title bar
      button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
+import { LINKS, TIPS, partsOf, sizeOf } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 import { AT_ONCE, nameOf } from './shelf.js';
 
@@ -21,7 +22,7 @@ const PAD = 16,
   LOW = 7 * CELL, // so far from the bottom they stand
   INK = '#17132b';
 const VIEW = 160; // how much of a background is seen on its card
-const TABS = ['care', 'looks', 'finds', 'settings'],
+const TABS = ['care', 'looks', 'finds', 'settings', 'about'],
   RACKS = ['head', 'neck', 'hand', 'full', 'colours', 'backs'],
   KINDS = ['games', 'cosy', 'pranks', 'yours'],
   GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
@@ -32,6 +33,7 @@ const NAMES = {
   looks: 'Outfits',
   finds: 'Finds',
   settings: 'Settings',
+  about: t('about'),
   games: 'Games',
   cosy: 'Cosy',
   pranks: 'Pranks',
@@ -44,14 +46,14 @@ const PLACES = [
   ['beside', 'Beside the message box'],
   ['ceiling', 'Under the title'],
 ];
-export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, update, notes }) {
+export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, update, notes, open: visit }) {
   let pulled = null; // a slider that is held, and until its answer is back
   let across = 440; // how wide it is, in px
   let open = false,
     sliding = null, // the volume, from when it is being dragged until it has come back from the server
     dragged = false,
     menu = null,
-    about = null, // which version this is
+    runs = null, // which version this is
     onStage = null,
     wear = null, // what the one on the stage has on
     none = new Set(), // pictures there are none of
@@ -157,7 +159,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       [w, h] = sizes.get(name) || [];
     return image != null
       ? ui.image({ image, w: w * k, h: h * k, fit: 'fill', label: text, ...more })
-      : say(text, { weight: 'bold', ...more });
+      : say(text, { weight: 'bold', color: colour, ...more });
   };
   /* words that change where they are: the ones before stay until these are here */
   const named = (where, text, k, colour, edge = '-') => {
@@ -188,6 +190,18 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
     return image != null ? ui.image({ image, w: 13.5, h: 13.5, fit: 'fill' }) : ui.box({ w: 13.5, h: 13.5 });
   };
   const price = n => row([coin(), say(n, { weight: 'semibold' })], { gap: 5 });
+  /* one of the small pictures in tips.js, out of boxes */
+  const stamped = (id, k, more) => {
+    const [w, h] = sizeOf(id);
+    return ui.box(
+      { key: id, w: w * k, h: h * k, shrink: false, ...more },
+      partsOf(id).map(([a, b, n, fill]) => ui.box({ key: `${a} ${b}`, pin: { left: a * k, top: b * k }, w: n * k, h: k, fill })),
+    );
+  };
+  /* what comes with a tip has the royal seal on it, and a heart where others have their price */
+  const seal = (pin = { right: 4, top: 4 }) => stamped('seal', 2, { pin }),
+    tip = () => row([stamped('heart', 2), say(t('sealedTip'), { weight: 'semibold' })], { gap: 5 }),
+    costs = x => (x.sealed ? t('sealed') : `${x.price} coins`);
   const press = (key, text, run, { variant = 'soft', children, ...more } = {}) =>
     ui.row(
       {
@@ -484,7 +498,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           ]
         : []),
     ]);
-  /* there is a newer version. On every page until you close it, and then still in the settings */
+  /* there is a newer version. On every page until you close it, and then still under About */
   const toUpdate = () => ((open = false), look({}), update()),
     link = (key, text, run) =>
       ui.box({ key, role: 'link', label: text, cursor: 'pointer', shrink: false, onPress: run }, [
@@ -548,7 +562,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
   /* ---- what somebody clicked that isn't theirs yet: what it is, and what it costs ---- */
   const tryOn = (type, x) => look({ trying: see.trying?.id === x.id ? null : { pet: p.id, type, id: x.id } });
   const tryingOf = () =>
-    p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && x.price) : null;
+    p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && (x.price || x.sealed)) : null;
   const offer = x =>
     ui.row({ key: 'offer', px: PAD, py: 12, gap: 8, align: 'center', shrink: false, fill: 'surface-1', border: 'border-weak' }, [
       ui.col({ grow: 1, minW: 0 }, [say(x.name, { weight: 'semibold' }), dim(x.about)]),
@@ -556,28 +570,30 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         fill: 'surface-2',
         hover: 'surface-3',
       }),
-      x.price > menu.coins
-        ? dim(`${x.price - menu.coins} coins short`)
-        : press(
-            'buy',
-            `Buy for ${x.price} coins`,
-            () => {
-              const { type } = see.trying;
-              ask('buy', p.id, type, x.id);
-              if (type !== 'foods') ask(PUTS[type], p.id, x.id);
-              see.trying = null;
-              if (type !== 'foods') act('party');
-              else onChange();
-            },
-            {
-              variant: 'primary',
-              children: [
-                say('Buy', { color: '#ffffff', weight: 'medium' }),
-                coin(),
-                say(x.price, { color: '#ffffff', weight: 'semibold' }),
-              ],
-            },
-          ),
+      x.sealed
+        ? press('letter', t('sealedGo'), () => look({ tab: 'about', trying: null, page: 0 }), { variant: 'primary' })
+        : x.price > menu.coins
+          ? dim(`${x.price - menu.coins} coins short`)
+          : press(
+              'buy',
+              `Buy for ${x.price} coins`,
+              () => {
+                const { type } = see.trying;
+                ask('buy', p.id, type, x.id);
+                if (type !== 'foods') ask(PUTS[type], p.id, x.id);
+                see.trying = null;
+                if (type !== 'foods') act('party');
+                else onChange();
+              },
+              {
+                variant: 'primary',
+                children: [
+                  say('Buy', { color: '#ffffff', weight: 'medium' }),
+                  coin(),
+                  say(x.price, { color: '#ffffff', weight: 'semibold' }),
+                ],
+              },
+            ),
     ]);
   /* a long list comes in parts, so the window stays quick */
   const part = (list, most) => {
@@ -673,9 +689,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         x => wide =>
           card(
             `backs-${x.id}`,
-            x.price ? `${t('backLook', { name: x.name })}, ${x.price} coins` : x.name,
+            x.price || x.sealed ? `${t('backLook', { name: x.name })}, ${costs(x)}` : x.name,
             () => {
-              if (x.price) return tryOn('backs', x);
+              if (x.price || x.sealed) return tryOn('backs', x);
               ask('back', p.id, x.id);
               look({ trying: null });
             },
@@ -683,7 +699,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               ui.box({ key: 'view', pin: { left: 0, right: 0, top: 0 }, h: 76, clip: true, align: 'center' }, [
                 pic(`land ${x.scene} ${VIEW} 76 light`, VIEW, 76, 1),
               ]),
-              ui.row({ key: 'name', h: 20, gap: 7, align: 'center' }, [small(x.name), x.price && price(x.price)].filter(Boolean)),
+              ui.row(
+                { key: 'name', h: 20, gap: 7, align: 'center' },
+                [small(x.name), x.sealed ? tip() : x.price && price(x.price)].filter(Boolean),
+              ),
+              /* in the middle of the floor: the throne in the corner is as red as the seal */
+              x.sealed && seal({ left: Math.round(wide / 2) - 15, top: 42 }),
             ],
             { wide, h: 108, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
           ),
@@ -719,16 +740,17 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               x => wide =>
                 card(
                   `${type}-${x.id}`,
-                  x.price ? `Try on ${x.name}, ${x.price} coins` : x.name,
+                  x.price || x.sealed ? `Try on ${x.name}, ${costs(x)}` : x.name,
                   () => {
-                    if (x.price) return tryOn(type, x);
+                    if (x.price || x.sealed) return tryOn(type, x);
                     ask(PUTS[type], p.id, x.id);
                     look({ trying: null });
                   },
                   [
                     pic(nameOf(x), 88, 82, Number.isFinite(k) ? k : 0, 'center'),
                     small(x.name),
-                    x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours'),
+                    x.sealed ? tip() : x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours'),
+                    x.sealed && seal(),
                   ],
                   { wide, h: 146, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
                 ),
@@ -779,7 +801,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       dim(
         kind === 'secrets'
           ? 'They happen by themselves, or when you do something clever. The switch says whether one may play by itself.'
-          : 'Each one gives a little experience.',
+          : 'Every one is a medal. Most start in bronze and go on to silver and gold.',
         { w: 'full' },
       ),
       col(
@@ -815,10 +837,10 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           : list.map(a =>
               item(
                 a.id,
-                pic(`badge ${p.id} ${a.id} ${a.got ? 'got' : 'not'}`, 48, 48),
+                pic(`badge ${p.id} ${a.id} ${a.metal || 'none'}`, 60, 60),
                 a.name,
-                [dim(a.how), ...(!a.got && a.of > 1 ? [bar(a.n / a.of, 160)] : [])],
-                dim(a.got ? 'Reached' : a.of > 1 ? `${a.n} of ${a.of}` : ''),
+                [dim(a.how), ...(!a.done && a.of > 1 ? [bar(a.n / a.of, 160)] : [])],
+                dim(a.done ? a.done : a.of > 1 ? `${a.n} of ${a.of}` : ''),
               ),
             ),
         { gap: 0 },
@@ -1044,25 +1066,6 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         field('again', t('sAgain'), t('againHelp'), again()),
       ],
       app: () => [
-        ...(about
-          ? [
-              beside(
-                'version',
-                t('version', { v: about.version }),
-                [
-                  about.at && `From ${about.at}.`,
-                  about.newer
-                    ? 'A newer one is already on this computer: restart OpenCode to use it.'
-                    : menu.newer && `${t('newerNew')}. ${UPDATES}`,
-                ]
-                  .filter(Boolean)
-                  .join(' '),
-                menu.newer && !about.newer
-                  ? press('update', t('update'), toUpdate, { variant: 'primary' })
-                  : ui.box({ w: 0, h: 0 }),
-              ),
-            ]
-          : []),
         ...(menu.looks ? [tick('updates', t('updates'), LOOKS)] : []),
         beside(
           'quick',
@@ -1080,20 +1083,110 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           t('resetHelp'),
           press('reset', t('resetDo'), () => ask('reset')),
         ),
-        field(
-          'credits',
-          t('sCredits'),
-          '',
-          dim(
-            'Salty is a fan-made mascot based on Basalt, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
-          ),
-        ),
       ],
     };
     return groups[see.group]().flatMap((x, i) =>
       i ? [ui.box({ key: `line ${i}`, w: 'full', h: 1, fill: 'border-weak' }), x] : [x],
     );
   };
+  /* a letter from everybody with the ways to leave a tip as its stamps, which version runs, whose they are, and where to read
+     more. The paper is as light in the dark as it is in the light */
+  const PAPER = { fill: '#fff6e0', edge: '#d9c3a4', ink: '#33202c' };
+  const paper = () => {
+    const wide = across - 2 * PAD - 32,
+      each = Math.floor(wide / 4),
+      stamp = Math.floor((wide - 16) / 3);
+    const lines = [];
+    for (let i = 0; i < menu.crew.length; i += 4) lines.push(menu.crew.slice(i, i + 4));
+    return ui.col(
+      { key: 'letter', w: 'full', pad: 16, gap: 10, fill: PAPER.fill, border: PAPER.edge, radius: 4, shrink: false },
+      [
+        pixels(t('letterTo'), 1.5, PAPER.ink),
+        say(t('letter'), { color: PAPER.ink, lineHeight: 20 }),
+        ...lines.map((l, i) =>
+          ui.row(
+            { key: `crew ${i}` },
+            l.map(x =>
+              ui.col({ key: x.id, w: each, gap: 3, align: 'center' }, [
+                pic(looksOf(x), each - 6, 48, 1),
+                pixels(x.name, 1, PAPER.ink),
+              ]),
+            ),
+          ),
+        ),
+        ui.row(
+          { gap: 8 },
+          TIPS.map(x =>
+            ui.col(
+              {
+                key: `tip-${x.id}`,
+                role: 'link',
+                label: `${t('sTips')}: ${x.name}`,
+                help: x.name,
+                cursor: 'pointer',
+                w: stamp,
+                py: 10,
+                gap: 6,
+                align: 'center',
+                fill: '#ffffff',
+                hover: '#fffaf0',
+                border: PAPER.edge,
+                radius: 2,
+                onPress: () => visit(x.url),
+              },
+              [stamped(x.id, 3), pixels(x.short, 1, PAPER.ink)],
+            ),
+          ),
+        ),
+        row(
+          [
+            ui.col({ grow: 1, minW: 0 }, [say(t(menu.tipped ? 'tipThanks' : 'tipAsk'), { color: PAPER.ink, lineHeight: 20 })]),
+            !menu.tipped &&
+              press('left-a-tip', t('tipped'), () => show(null, 'thank'), {
+                fill: '#b3243c',
+                hover: '#c42f49',
+                press: '#7a1428',
+                children: [pixels(t('tipped'), 1, '#ffffff')],
+              }),
+          ],
+          { key: 'tipped', w: 'full', gap: 12, justify: 'between' },
+        ),
+      ],
+    );
+  };
+  const about = () => [
+    paper(),
+    runs &&
+      ui.row({ key: 'version', justify: 'between', align: 'center', gap: 12, w: 'full' }, [
+        ui.col({ grow: 1, minW: 0, gap: 2 }, [
+          say(t('version', { v: runs.version }), { weight: 'medium' }),
+          dim(
+            [
+              runs.at && `From ${runs.at}.`,
+              runs.newer
+                ? 'A newer one is already on this computer: restart OpenCode to use it.'
+                : menu.newer && `${t('newerNew')}. ${UPDATES}`,
+            ]
+              .filter(Boolean)
+              .join(' '),
+          ),
+        ]),
+        ...(menu.newer && !runs.newer ? [press('update', t('update'), toUpdate, { variant: 'primary' })] : []),
+      ]),
+    col(
+      [
+        heading(t('sCredits')),
+        dim(
+          'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.',
+        ),
+      ],
+      { key: 'credits', gap: 6 },
+    ),
+    ui.row(
+      { key: 'links', gap: 16, wrap: true },
+      LINKS.map(([k, url]) => link(k, t(k), () => visit(url))),
+    ),
+  ];
   /* stays in reach while a long group scrolls under it */
   const group = () =>
     ui.box({ key: 'group', px: PAD, pt: 6, w: 'full', shrink: false }, [
@@ -1168,7 +1261,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
     hear(x) {
       if (x.fresh) none.clear();
       if (x.menu) menu = x.menu;
-      if (x.about) about = x.about;
+      if (x.about) runs = x.about;
       if (x.menu && !dragged) sliding = null;
       if (x.menu && !pulled?.held) pulled = null;
       if (x.actor) onStage = x.actor;
@@ -1258,7 +1351,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           : !p
             ? first()
             : p.foods
-              ? { care, looks, finds, settings }[off ? 'settings' : see.tab]()
+              ? { care, looks, finds, settings, about }[off ? 'settings' : see.tab]()
               : [];
       const card = ui.col(
         {

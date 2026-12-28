@@ -1,11 +1,28 @@
 /* What is under the stage: looking after a mascot, dressing it, and what has been found. */
-import { achievementsOf, secretsOf } from '../../player/book.js';
+import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import { icon } from '../../player/icons.js';
-import { RARITY, bought, byRarity, coloured, hungry, one, onShow, rarityOf } from '../../player/rules.js';
+import { RARITY, bought, byRarity, coloured, hungry, one, onShow, rarityOf, sealed } from '../../player/rules.js';
+import { language } from './words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
-  COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
+  COSY = [
+    'party',
+    'campfire',
+    'carol',
+    'band',
+    'listen',
+    'bath',
+    'story',
+    'photo',
+    'sit',
+    'lullaby',
+    'share',
+    'yawn',
+    'setfree',
+    'court',
+    'dragon',
+  ];
 
 export function createPages(kit) {
   const {
@@ -17,6 +34,7 @@ export function createPages(kit) {
     Thing,
     View,
     Coins,
+    Stamp,
     Bar,
     rarity,
     From,
@@ -70,7 +88,7 @@ export function createPages(kit) {
       h(
         'div',
         { className: 'pxm-grid' },
-        byRarity(pack.foods).map(f => {
+        byRarity(pack.foods.filter(f => onShow('foods', f, own))).map(f => {
           const open = has(f),
             n = own.snacks[f.id] || 0;
           return h(
@@ -295,9 +313,13 @@ export function createPages(kit) {
       h(
         'div',
         { key: a.id, role: 'listitem', className: `pxm-find${a.got ? '' : ' pxm-later'}` },
-        h('img', { src: icon(pack.id, a.id, a.got), alt: '', width: 48, height: 48 }),
-        h('span', null, h('b', null, a.name), h('small', null, a.how), !a.got && a.of > 1 && h(Bar, { part: a.n / a.of })),
-        h('small', { className: 'pxm-find-do' }, a.got ? t('reached') : a.of > 1 ? t('progressOf', { n: a.n, all: a.of }) : ''),
+        h('img', { src: icon(pack.id, a.id, a.metal), alt: t(`medal_${a.metal || 'none'}`), width: 60, height: 60 }),
+        h('span', null, h('b', null, a.name), h('small', null, a.how), !a.done && a.of > 1 && h(Bar, { part: a.n / a.of })),
+        h(
+          'small',
+          { className: 'pxm-find-do' },
+          a.done ? medalDay(a.at, language()) || t('reached') : a.of > 1 ? t('progressOf', { n: a.n, all: a.of }) : '',
+        ),
       );
     return h(
       React.Fragment,
@@ -345,10 +367,22 @@ export function createPages(kit) {
             ])
         : [['all', t('wardrobe'), pack.wear]];
     return [...l, ['colours', t('colours'), pack.colours]]
-      .map(([k, name, list]) => [k, name, byRarity(list.filter(x => onShow(k === 'colours' ? k : 'wear', x, own)))])
+      .map(([k, name, list]) => [
+        k,
+        name,
+        byRarity(list.filter(x => [onShow, sealed].some(is => is(k === 'colours' ? k : 'wear', x, own)))),
+      ])
       .filter(([, , list]) => list.length)
       .concat([['backs', t('backs'), []]]);
   };
+  /* Under a seal: it comes with a tip. A heart is where others have their price */
+  const costs = (s, x) => (x.reward ? t('sealed') : t('coins', { n: s.priceOf(x) }));
+  const Price = ({ x }) => {
+    const s = useStore();
+    if (!x.reward) return h(Coins, { n: s.priceOf(x) });
+    return h('span', { className: 'pxm-price' }, h(Stamp, { id: 'heart', k: 2 }), t('sealedTip'));
+  };
+  const Seal = () => h('i', { className: 'pxm-seal' }, h(Stamp, { id: 'seal', k: 2 }));
   function Looks({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
@@ -399,7 +433,7 @@ export function createPages(kit) {
                 className: `pxm-item${open ? '' : ' pxm-shop'}`,
                 style: { '--rare': RARITY[rarityOf(x)].colour },
                 title: [x.name, rarity(x), source(x)].filter(Boolean).join(', '),
-                'aria-label': open ? x.name : `${t('tryOn', { name: x.name })}, ${t('coins', { n: s.priceOf(x) })}`,
+                'aria-label': open ? x.name : `${t('tryOn', { name: x.name })}, ${costs(s, x)}`,
                 'aria-pressed': tried || (open && on && !trying.now),
                 disabled: open && !s.writable,
                 onClick: () => click(x),
@@ -416,7 +450,8 @@ export function createPages(kit) {
                     k: pack.body.w > 60 || pack.body.h > 60 ? undefined : 1,
                   }),
               h('span', null, x.name),
-              !open && h(Coins, { n: s.priceOf(x) }),
+              !open && h(Price, { x }),
+              !open && x.reward && h(Seal),
             );
           }),
         ),
@@ -440,7 +475,7 @@ export function createPages(kit) {
             className: `pxm-item${x.open ? '' : ' pxm-shop'}`,
             style: x.kind === 'trip' ? { '--rare': RARITY[rarityOf(x)].colour } : undefined,
             title: x.kind === 'trip' ? `${backName(x)}, ${rarity(x)}` : backName(x),
-            'aria-label': x.open ? backName(x) : `${t('backLook', { name: backName(x) })}, ${t('coins', { n: s.priceOf(x) })}`,
+            'aria-label': x.open ? backName(x) : `${t('backLook', { name: backName(x) })}, ${costs(s, x)}`,
             'aria-pressed': tried || (scene.id === x.id && !trying.now),
             disabled: x.open && !s.writable,
             onClick: () => {
@@ -450,7 +485,8 @@ export function createPages(kit) {
             },
           },
           h(View, { scene: x.scene }),
-          h('span', { className: 'pxm-line' }, backName(x), !x.open && h(Coins, { n: s.priceOf(x) })),
+          h('span', { className: 'pxm-line' }, backName(x), !x.open && h(Price, { x })),
+          !x.open && x.reward && h(Seal),
         );
       }),
     );
@@ -476,7 +512,7 @@ export function createPages(kit) {
       name = trip ? backName(x) : x.name;
     return h(
       Offer,
-      { foot: true, title: name, sub: trip ? `${rarity(x)}. ${t('backTrip')}` : about(x) },
+      { foot: true, title: name, sub: x.reward ? t('sealed') : trip ? `${rarity(x)}. ${t('backTrip')}` : about(x) },
       h(
         'button',
         {
@@ -488,19 +524,32 @@ export function createPages(kit) {
         },
         t(trip ? 'backStop' : 'tryStop'),
       ),
-      h(Buy, {
-        n: s.priceOf(x),
-        name,
-        onBuy: () => {
-          if (!(trip ? s.travel(x.id) : s.buy(pack.id, type, x.id))) return;
-          trying.now = null;
-          if (trip) s.back(pack.id, x.id);
-          else if (type === 'colours') s.colour(pack.id, x.id);
-          else s.putOn(pack.id, x.id);
-          act(pack, 'party');
-          s.tell();
-        },
-      }),
+      x.reward
+        ? h(
+            'button',
+            {
+              type: 'button',
+              className: 'pxm-go',
+              onClick: () => {
+                trying.now = null;
+                s.show(pack.id, 'about');
+              },
+            },
+            t('sealedGo'),
+          )
+        : h(Buy, {
+            n: s.priceOf(x),
+            name,
+            onBuy: () => {
+              if (!(trip ? s.travel(x.id) : s.buy(pack.id, type, x.id))) return;
+              trying.now = null;
+              if (trip) s.back(pack.id, x.id);
+              else if (type === 'colours') s.colour(pack.id, x.id);
+              else s.putOn(pack.id, x.id);
+              act(pack, 'party');
+              s.tell();
+            },
+          }),
     );
   }
   return { Care, Finds, Looks, Till };

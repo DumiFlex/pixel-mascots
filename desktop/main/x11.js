@@ -2,7 +2,7 @@
    by its own events, and the last answers are kept here, so nobody has to wait for one. Titles and contents are never asked
    for and no key is listened to. In real screen pixels. */
 import { createRequire } from 'node:module';
-import { workOf } from './work.js';
+import { listOf, workOf } from './work.js';
 
 const x11 = createRequire(import.meta.url)('x11'),
   { StructureNotify, SubstructureNotify, PropertyChange } = x11.eventMask;
@@ -38,7 +38,8 @@ const NAMES = [
   'WM_DELETE_WINDOW',
 ];
 const EVERYWHERE = 0xffffffff,
-  POINTER_ROOT = 1; // the keyboard follows the pointer
+  POINTER_ROOT = 1, // the keyboard follows the pointer
+  FOUND = 2; // of a window's shapes, the one for the pointer
 
 export async function connect() {
   const display = await new Promise((ok, no) => x11.createClient((e, d) => (e ? no(e) : ok(d)))),
@@ -54,12 +55,8 @@ export async function connect() {
   if (fixes) await of(fixes, 'QueryVersion', 5, 0);
   if (randr) await of(randr, 'QueryVersion', 1, 2);
 
-  const get = async (id, name, most = 1024) => {
-    const p = await ask('GetProperty', 0, id, atoms[name] || name, 0, 0, most);
-    if (!p?.data) return [];
-    if (p.format !== 32) return p.data;
-    return Array.from({ length: p.data.length >> 2 }, (_, i) => p.data.readUInt32LE(i * 4));
-  };
+  const get = async (id, name, most = 1024) => listOf(await ask('GetProperty', 0, id, atoms[name] || name, 0, 0, most));
+  const holes = new Map(); // our own windows, and what puts their shape for the pointer right again
   const known = new Map(); // every window of a program: { id, app, x0, y0, x1, y1, desk, type, ... }
   let order = [],
     front = 0,
@@ -179,6 +176,7 @@ export async function connect() {
   const nameOfAtom = Object.fromEntries(Object.entries(atoms).map(([k, v]) => [v, k]));
   X.on('event', ev => {
     if (fixes && ev.type === fixes.firstEvent + 1) return void shows();
+    if (ev.name === 'ShapeNotify') return void (ev.kind === FOUND && holes.get(ev.window)?.(ev));
     const w = known.get(ev.wid);
     if (ev.name === 'ConfigureNotify' && w?.met) return void where(w);
     if (ev.name === 'PropertyNotify') {
@@ -268,7 +266,18 @@ export async function connect() {
       if (g && at && (g.width !== to.width || g.height !== to.height || at.destX !== to.x || at.destY !== to.y))
         X.ConfigureWindow(id, to);
     },
-    solid: (id, l) => shape?.Rectangles(0, 2, id, 0, 0, l),
+    solid(id, l) {
+      if (!shape) return;
+      if (!holes.has(id)) shape.SelectInput(id, 1);
+      const set = () => shape.Rectangles(0, FOUND, id, 0, 0, l),
+        x = l.length ? Math.min(...l.map(b => b[0])) : 0,
+        y = l.length ? Math.min(...l.map(b => b[1])) : 0,
+        w = Math.max(0, ...l.map(b => b[0] + b[2] - x)),
+        h = Math.max(0, ...l.map(b => b[1] + b[3] - y));
+      /* Electron makes the whole window solid again when it gets its size, and every click on the screen would end there */
+      holes.set(id, ev => (ev.x !== x || ev.y !== y || ev.width !== w || ev.height !== h) && set());
+      set();
+    },
     /* over every window of a program, under menus and hints. A frame of the desktop's counts as the window in it */
     async above(id) {
       const { children = [] } = (await ask('QueryTree', root)) || {};

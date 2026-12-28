@@ -38,7 +38,7 @@ Commence ensuite une nouvelle session dans l'onglet Code. Une session déjà ouv
 - `/mascots` ouvre leur panneau : soins, tenues, trouvailles et réglages.
 - Attrape-en une avec la souris et lâche-la, ou lance-la.
 - Le son est coupé jusqu'à ce que tu l'actives sous **Settings › Sound**.
-- Pendant que tu travailles, un escargot facteur apporte un baluchon, deux fois par jour au plus : des friandises, parfois des pièces et de temps en temps de quoi s'habiller. Clique dessus et l'une d'elles l'ouvre. **Settings › Progress** dit quand arrive le prochain et ce qu'il peut contenir.
+- Pendant que tu travailles, un escargot facteur apporte un baluchon, deux fois par jour au plus : des friandises, parfois des pièces et de temps en temps de quoi s'habiller. Clique dessus et l'une d'elles l'ouvre. **Settings › Progress** dit quand arrive le prochain et ce qu'il peut contenir. Certains baluchons contiennent quelque chose qui ne s'achète pas, comme un béret ou une casquette à hélice, à la taille de chacune.
 - Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 ## Mettre à jour et supprimer
