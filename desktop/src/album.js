@@ -252,7 +252,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       v.moving,
       moving => ({ moving }),
     ],
-    [t('book_where'), placesOf(r), pictures.lookOf(r).scene, back => ({ back })],
+    [t('book_where'), placesOf(r), pictures.lookOf(r).scene, place => ({ place })],
   ];
   const wrap = text => {
     const out = [''];
@@ -288,7 +288,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   function drawKeep(v) {
     const r = (v.rec = v.recs[v.at] ||= pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: false }));
     if (!r) return null;
-    if (v.back) r.back = v.back;
+    if (v.place) r.back = v.place;
     v.laid = lay(r, v.as);
     if (!v.thumbs || v.where !== r.back) {
       v.where = r.back;
@@ -326,7 +326,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   const full = v => {
     if (!v.shots) return v.rec;
     const r = pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: true });
-    return r && { ...r, back: v.back || r.back };
+    return r && { ...r, back: v.place || r.back };
   };
   const made = (v, as) => {
     const r = full(v),
@@ -340,8 +340,8 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     if ('tab' in what) return go({ tab: what.tab });
     if ('who' in what) return go({ tab: 'cards', who: what.who });
     if ('turn' in what) return go({ ...v, i: v.i + what.turn });
-    if ('as' in what || 'moving' in what || 'back' in what) {
-      if (!('moving' in what) && (v.take || v.kept)) change(v.take || v.kept, what);
+    if ('as' in what || 'moving' in what || 'place' in what) {
+      if (!('moving' in what) && (v.take || v.kept)) change(v.take || v.kept, what.place ? { back: what.place } : what);
       return go({ ...v, ...what, sure: false });
     }
     if (what.take) {
