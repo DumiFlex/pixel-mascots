@@ -6,6 +6,9 @@
      PUT    /pixel-mascots/files/<name>   keep one
      DELETE /pixel-mascots/files/<name>   take one out
 
+   DSH's own check comes first, so only a signed-in page gets this far. Since 0.2.3 the web server does it for every route that
+   says `auth: 'required'`, and hands over who it let in. An older one knows no `auth`: there `serve` asks on each request.
+
    Nothing in here opens a file: the page checks what is in it before it uses anything. */
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -107,8 +110,13 @@ export function handler(dir = folder) {
     }
   };
 }
+/* a peer from the web server has been checked already. Without a connection to ask nobody gets in */
+export const admitted = (ctx, h) => (req, res, peer) => {
+  const a = peer ? { peer } : (ctx.get('connection')?.admit?.(req) ?? { rejection: 503 });
+  return a.peer ? h(req, res, a.peer) : answer(res, a.rejection ?? 403, { error: 'not signed in to DSH' });
+};
 export function serve(ctx) {
-  const h = handler();
+  const h = admitted(ctx, handler());
   for (const kind of ['exact', 'prefix'])
     ctx.effect(
       () => ctx.webServer.register({ kind, path: ROUTE, auth: 'required', handler: h }),

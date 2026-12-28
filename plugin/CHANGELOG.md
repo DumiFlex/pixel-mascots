@@ -45,6 +45,7 @@
 - Nobody steps aside for somebody who only comes past, only to step back again a moment later. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.
 - Salty has a rounder, smoother voice, and the thing behind him in his scary story no longer buzzes: it howls softly, and there is a thump when it opens its mouth. We went through all eight for buzzing and smoothed creaking doors, engines, snoring, Bruno's purr, Gus's yawn and a few more.
 - More of what you see is heard. Taking something out and putting it away has a sound, for everybody in their own way. Nook's record plays for as long as it turns, where it used to stop after a second, and Salty's guitar, Brick's drill and dance, Moby's shower and a dozen others no longer go silent halfway.
+- On DeepSeek Harness 0.2.2, mascots you made yourself can now be read and changed only from a browser that is signed in to it. Newer versions already made sure of that.
 
 ## 1.3.0 — 2026-12-25
 

@@ -11,7 +11,7 @@ import { check, schema, tables } from '../player/format.js';
 import { custom } from '../player/custom.js';
 import { open, sizeOf, unzip, zip } from '../player/open.js';
 import { cleanSave, cleanSettings, mergeSaves } from '../player/rules.js';
-import { ROUTE, handler, isName } from '../plugin/files.js';
+import { ROUTE, handler, isName, serve } from '../plugin/files.js';
 import { decode, starter } from '../tools/starter.mjs';
 
 const enc = x => new TextEncoder().encode(typeof x === 'string' ? x : JSON.stringify(x)),
@@ -326,4 +326,42 @@ test('the folder in the DSH home', async t => {
   assert.equal((await call('/dot.mascot', { method: 'DELETE' })).status, 200);
   assert.equal((await call('/dot.mascot')).status, 404);
   assert.ok(isName('_con.mascot') && !isName('.x.mascot'));
+});
+
+test('the folder answers only who DSH lets in', async () => {
+  const routes = [],
+    ctx = { effect: f => f(), webServer: { register: r => routes.push(r) }, get: n => (n === 'connection' ? connection : null) },
+    ask = async (route, peer) => {
+      let status;
+      const res = { writeHead: s => (status = s), end() {}, headersSent: false };
+      await route.handler({ method: 'POST', url: ROUTE, headers: { 'x-pixel-mascots': '1' } }, res, peer);
+      return status;
+    };
+  let connection;
+  serve(ctx);
+  assert.deepEqual(
+    routes.map(r => [r.kind, r.auth]),
+    [
+      ['exact', 'required'],
+      ['prefix', 'required'],
+    ],
+  );
+  for (const r of routes) {
+    connection = undefined;
+    assert.equal(await ask(r), 503, 'no connection, no way in');
+    connection = { admit: () => ({ rejection: 401 }) };
+    assert.equal(await ask(r), 401);
+    connection = { admit: () => ({ peer: { principal: { kind: 'guest' } } }) };
+    assert.equal(await ask(r), 403);
+    /* 405 comes from our own code: this one got through */
+    connection = { admit: () => ({ peer: { principal: { kind: 'owner' } } }) };
+    assert.equal(await ask(r), 405);
+    /* since 0.2.3 the web server has asked before us, and asking again throws there */
+    connection = {
+      admit() {
+        throw new Error('asked twice');
+      },
+    };
+    assert.equal(await ask(r, { principal: { kind: 'owner' } }), 405);
+  }
 });
