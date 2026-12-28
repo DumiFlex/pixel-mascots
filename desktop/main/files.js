@@ -45,7 +45,8 @@ export const cleanOwn = raw => {
     night: yes('night', true),
     private: yes('private', false),
     move: yes('move', false), // even when Windows has its animations turned off
-    photos: yes('photos', true), // one of them may take a picture and ask about it
+    photos: yes('photos', true), // one of them may take a picture
+    askMe: yes('askMe', true), // and ask about it at once; otherwise it waits in the book
     frame: yes('frame', false), // a picture frame on the desktop
     frameAt:
       Array.isArray(s.frameAt) && s.frameAt.length === 2 && s.frameAt.every(Number.isFinite) ? s.frameAt.map(Math.round) : null,

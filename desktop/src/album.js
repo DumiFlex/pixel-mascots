@@ -234,14 +234,14 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     );
   }
   const AS = ['postcard', 'photo', 'card'];
-  /* where it can have been: at home with anybody who is in it, on the meadow, and wherever a trip was paid for */
+  /* only what is yours. Where it can have been: at home with anybody who is in it, on the meadow, and wherever a trip was paid for */
   const small = new Map();
   const placesOf = r => {
     const all = r.who.filter(id => store.pack(id)).flatMap(id => store.backs(id).filter(x => x.open)),
       order = ['place', 'room', 'meadow', 'trip'],
       scenes = [...all].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(x => x.scene),
-      { season, dark, scene: now } = pictures.lookOf(r);
-    return [...new Set([...scenes, now])].map(scene => {
+      { season, dark } = pictures.lookOf(r);
+    return [...new Set(scenes)].map(scene => {
       const key = [scene, season, dark].join();
       if (!small.has(key)) small.set(key, pictures.backdrop({ w: 80, h: 46, feet: 41, scene, season, dark }));
       return [scene, placeOf(scene), small.get(key)];

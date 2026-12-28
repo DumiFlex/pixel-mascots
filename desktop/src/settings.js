@@ -282,6 +282,7 @@ export const extra =
         tick(off, 'music', 'musicHelp'),
         life()?.goose && own().can.pointer && tick(off, 'pointer', 'pointerHelp'),
         tick(off, 'photos', 'photosHelp'),
+        tick(off || !own().photos, 'askMe', 'askMeHelp'),
         tick(off, 'night'),
         life()?.battery && tick(off, 'power'),
         h(Tools, { off }),

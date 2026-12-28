@@ -67,7 +67,8 @@ test('who gets no answer asks less and less often', () => {
 test('nobody takes one while it is switched off, and it is on from the start; the frame is not', () => {
   assert.equal(stage({ on: false, known: false }).play(egg), 0);
   const own = cleanOwn({});
-  assert.deepEqual([own.photos, own.frame, own.frameAt], [true, false, null]);
+  assert.deepEqual([own.photos, own.askMe, own.frame, own.frameAt], [true, true, false, null]);
+  assert.equal(cleanOwn({ askMe: false }).askMe, false);
   assert.deepEqual(cleanOwn({ photos: false, frame: true, frameAt: [10.4, 900] }).frame, true);
   assert.equal(cleanOwn({ frameAt: ['x', 2] }).frameAt, null);
 });

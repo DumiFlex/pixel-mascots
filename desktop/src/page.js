@@ -393,7 +393,7 @@ async function begin() {
   });
   desktop.on('snap', () => album.open || snap());
   moments.start();
-  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open });
+  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe });
   const hung = createHung({
     root: $('hung'),
     desk,

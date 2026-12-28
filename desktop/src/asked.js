@@ -3,8 +3,9 @@
 const LONG = 20000, // ms until it goes
   GAP = 8; // px that stay free at the edge of the screen
 
-/* root: where it goes, as large as the layer   desk: desk.js   closed(): nothing else is open */
-export function createAsked({ root, desk, store, album, closed, clock = () => performance.now() }) {
+/* root: where it goes, as large as the layer   desk: desk.js   closed(): nothing else is open
+   asks(): may it come up at all */
+export function createAsked({ root, desk, store, album, closed, asks = () => true, clock = () => performance.now() }) {
   let now = null, // { m, by, card, left, last }
     pending = false,
     missed = 0; // how many in a row you didn't answer
@@ -56,7 +57,7 @@ export function createAsked({ root, desk, store, album, closed, clock = () => pe
       pending = true;
       try {
         const m = await album.shoot(x);
-        if (!m || !closed()) return;
+        if (!m || !asks() || !closed()) return;
         hide();
         const card = await album.card(m, x.by, Math.max(1, Math.round(store.world.unit)), what => {
           missed = 0;

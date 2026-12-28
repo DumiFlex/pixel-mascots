@@ -228,7 +228,9 @@ export const WORDS = {
   after: 'a moment after',
   photos: 'They take pictures',
   photosHelp:
-    'Now and then one of them takes a picture of something special and asks whether you want it. Only the mascots are in it.',
+    'Now and then one of them takes a picture of something special. It waits in the book for a week, unless you keep it. Only the mascots are in it.',
+  askMe: 'Ask me about each picture',
+  askMeHelp: 'A small window shows it right away. Without it, a number on the book says how many are waiting for you.',
   frame: 'A picture frame on the desktop',
   frameHelp: 'Shows what is in the book, one after the other. Drag it to where you want it. A click opens the book.',
   frameTip: 'Drag it to where you want it, or click to open the book',

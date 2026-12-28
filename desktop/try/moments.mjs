@@ -163,6 +163,15 @@ try {
   await shot('5-taken');
   await page.run(() => pixelMascots.album.close());
 
+  /* without the question it only waits in the book */
+  await page.run(() => desktop.say('own', { askMe: false }));
+  await wait(1000);
+  const many = list().length;
+  await page.run(() => pixelMascots.photographer.show('rollo', null, { last: true }));
+  check('it waits in the book', !!(await until(async () => list().length === many + 1 && list().at(-1).waits, 10000)));
+  await wait(1000);
+  check('and nobody asks', !(await asks()));
+
   /* the shortcuts, where the desktop lets a program have some */
   if (await page.run(async () => (await desktop.begin()).own.can.keys)) {
     await page.run((away, keep) => desktop.say('own', { keys: { away, keep } }), `Ctrl+Alt+${AWAY}`, `Ctrl+Alt+${KEEP}`);
