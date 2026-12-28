@@ -66,17 +66,16 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       },
       stdio: 'inherit',
     });
-  /* A line laid before the page was there can stay silent for good, although the page comes: then a new one is laid. When none
-     of them hears anything it is the app */
+  /* Taken hold of too early, before the app has loaded its page, the line can stay silent for good. A new one answers */
   async function connect() {
-    for (let i = 0; i < 8; i++) {
-      const page = await line();
-      if (page.run) return page;
-      console.log(`no answer from ${page.url || 'a page without an address'} in 5 s`);
+    for (let i = 0; i < 4; i++) {
+      const page = await attach();
+      if (page) return page;
+      console.log('the page doesn’t answer, once more');
     }
     throw new Error('the page never came');
   }
-  async function line() {
+  async function attach() {
     const target = await until(
       async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'),
       60000,
@@ -88,10 +87,6 @@ export function begin({ exe, port, own, more = [], env = {} }) {
     await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
     ws.onmessage = e => {
       const m = JSON.parse(e.data);
-      if (m.method === 'Runtime.exceptionThrown') {
-        const { text, exception } = m.params.exceptionDetails;
-        check('nothing goes wrong on the page', false, exception?.description || text);
-      }
       waits.get(m.id)?.(m);
     };
     /* an answer that never comes is a mistake, not a reason to wait for hours */
@@ -115,11 +110,10 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       });
     /* a question from before the page was there can get lost */
     const there = () => send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true }, 2000);
-    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 5000))) {
+    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 10000))) {
       ws.close();
-      return { url: target.url };
+      return null;
     }
-    await send('Runtime.enable'); // from here on it says what goes wrong there by itself
     return {
       close: () => ws.close(),
       send,

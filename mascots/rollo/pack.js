@@ -13,7 +13,7 @@ const SLOTS = { head: ['beanie', 'party', 'santa', 'straw', 'prop', 'top', 'crow
 const TINT_OF = R.little.tints, STATES = { resting: 'idle-calm', walking: 'walk', jumping: 'jump', done: 'hold', happy: 'done-cheer', working: ['work-laptop', 'search-glass', 'work-pencil', 'think-slots', 'search-book'] };
 const stateOf = (i, state) => { const s = STATES[state] || state; return Array.isArray(s) ? s[i % s.length] : s; };
 Object.assign(R, {
-  about: 'The Wildcard Pipeline chameleon', body: { w: 40, h: 32, over: 6, lays: 23 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + OWN.loop(id) * n,
+  about: 'The Wildcard Pipeline chameleon', body: { seat: 9, w: 40, h: 32, over: 6, lays: 23 }, turn: 'flip', faces: -1, draw: frame, total: (id, n = 1) => OWN.intro(id) + OWN.outro(id) + OWN.loop(id) * n,
   gaze: { eyes: true }, // how it looks at the pointer, see player/gaze.js
   peeks: .08, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
@@ -28,6 +28,7 @@ Object.assign(R, {
   wakes: { 'sleep-cap': 'cap-off' },
   chains: { 'sleep-cap': ['cap-off'], fishing: ['fish-catch', 'fish-boot', 'fish-huff'], 'fish-catch': ['fish-show'], 'fish-show': ['fish-robbed'] }, // the rod stays in his hand from one to the next
   glide: [23, 29],
+  mishap: { odds: .05, level: 2, play: MISHAP },
   moves: { walk: { id: 'walk', speed: 1.75, rate: 2 }, carry: { id: 'carry', speed: 1.75, rate: 2 }, sneak: { id: 'sneak', speed: .875 }, leave: { id: 'off-bindle', speed: 1.75, rate: 2, hidden: true }, flee: { id: 'egg-run', speed: 1.75, rate: 2.7, hidden: true }, slide: { id: 'slide', speed: 3, wear: ['beanie', 'santa', 'scarf'], ice: true } },
   foods: [{ id: 'apple', name: 'Apple', eat: 'eat' }, { id: 'cookie', name: 'Cookie', eat: 'eat-cookie' }, { id: 'berry', name: 'Strawberry', eat: 'eat-berry' }, { id: 'chilli', name: 'Chilli', eat: 'eat', after: 'chilli', rarity: 'common' }],
   things: [
@@ -60,7 +61,7 @@ Object.assign(R, {
     { id: 'dodge', name: 'Takes his time', hint: 'Everything gets very slow' }, { id: 'giant', name: 'Something enormous', hint: 'The ground shakes' }, { id: 'pipe', name: 'Through the pipe', hint: 'It comes out somewhere else' }, { id: 'chomp', name: 'Eats all the dots', hint: 'Round and hungry' }, { id: 'runner', name: 'No internet', hint: 'What he does when the connection is gone' }, { id: 'wire', name: 'Secret agent', hint: 'Nobody touches the floor', needs: 'ceiling' },
   ].map(s => ({ play: SCENES[s.id], ...s })),
   achievements: [
-    { id: 'hats', name: 'Well dressed', how: 'Try on every hat', when: { each: SLOTS.head.filter(x => !['bunny', 'toadstool', 'wreath', 'witch'].includes(x)).map(x => 'wear:' + x) } },
+    { id: 'hats', name: 'Hat trick', how: 'Try on every hat', when: { each: SLOTS.head.filter(x => !['bunny', 'toadstool', 'wreath', 'witch'].includes(x)).map(x => 'wear:' + x) } },
     { id: 'hat', name: 'Never trust the hat', how: 'See all three things that live in it', when: { secretsOf: ['hat-rabbit', 'hat-tentacle', 'hat-snake'] } }, { id: 'coffee-10', name: 'Coffee break', how: 'Give him 10 coffees', when: { count: 'item:mug', of: 10 } }, { id: 'fish-1', name: 'Something bit', how: 'See him catch a fish', when: { count: 'anim:fish-catch', of: 1 } },
     { id: 'fish-huff-5', name: 'Not his day', how: 'See him catch nothing 5 times', when: { count: 'anim:fish-huff', of: 5 } }, { id: 'colours', name: 'Every colour', how: 'Try on all of his colours', when: { each: ['green', 'teal', 'amber', 'pink', 'violet', 'coral', 'blue'].map(c => 'colour:' + c) } },
   ],

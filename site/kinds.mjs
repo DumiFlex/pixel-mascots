@@ -25,7 +25,7 @@ export const KINDS = [
   { name: 'You click', about: 'One click', least: 2, most: 4 },
   { name: 'You keep clicking', about: 'Three clicks, then more', least: 2, most: 4 },
   { name: 'You pick it up', about: 'Drag, shake and let go', least: 4, most: 6 },
-  { name: 'Getting around', about: 'Moving about the page', least: 4, most: 13 },
+  { name: 'Getting around', about: 'Moving about the page', least: 4, most: 15 },
   { name: 'Bringing you things', about: 'Fetched, and put down for you', least: 4, most: 6 },
   { name: 'Eating', about: 'What you feed him', least: 3, most: 8 },
   { name: 'Hungry', about: 'When he has not eaten for a while', least: 4, most: 5 },

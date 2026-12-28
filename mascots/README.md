@@ -41,6 +41,8 @@ PIXEL_MASCOTS.pip = {
   H: 80, // size of a drawing
   feet: { x: 50, y: 70 }, // where it touches the ground
   body: { w: 30, h: 40, over: 8 }, // what you can press; over: how far a hat sticks out above it
+  // body.seat (optional): how far above the ground it sits in a nest somebody built, 6 without it
+  // body.back (optional): how high its back is, where somebody can sit on top of it. Without it that is just under its head
   // lays (optional): how far from it a thing it brings ends up, when that isn't reach
   // reach (optional): how far in front of it things lie when it puts down, picks up or eats
   turn: 'dir', // 'dir': draw() gets dir and turns by itself. 'flip': the player mirrors it
@@ -77,9 +79,9 @@ PIXEL_MASCOTS.pip = {
 
 ### Looking at the pointer
 
-While it has nothing to do, a mascot looks at the pointer when that comes near. `player/gaze.js` works out where to and how much; the drawing gets `gaze: { k, x, y, qk, qx, qy }`: `k` from 0 to 1 is how much of it is looking, `x` and `y` from -1 to 1 are where to, and the ones with a `q` are the same but quicker, for a part that sees everything first (Bruno's bird). Move whatever shows it best: the eyes when they are large, else the neck, the head or the whole body. Do it in the pose, so that hats and costumes move along.
+While it has nothing to do, a mascot looks at the pointer when that comes near. `player/gaze.js` works out where to and how much; the drawing gets `gaze: { k, x, y, qk, qx, qy }`: `k` from 0 to 1 is how much of it is looking, `x` and `y` from -1 to 1 are where to, and the ones with a `q` are the same but quicker, for a part that sees everything first (Bruno's bird). Move whatever shows it best: the eyes when they are large, else the neck, the head or the whole body. Do it in the pose, so that hats and costumes move along. The body keeps the direction it has, so `x` of 1 means looking right back over its shoulder, for as long as the pointer stays there: look at that one with every hat and costume.
 
-`gaze` in the pack is its temper: `speed` (5), `patience` (seconds until it has seen enough, 14), `turns` (whether it turns round to what is behind it, true). `eyes: true` is for eyes that follow all the time, like Rollo's, and `gaze: false` is for one that doesn't care.
+`gaze` in the pack is its temper: `speed` (5) and `patience` (seconds until it has seen enough, 14). `eyes: true` is for eyes that follow all the time, like Rollo's, and `gaze: false` is for one that doesn't care.
 
 ### `states`
 
@@ -127,9 +129,11 @@ A mascot that can hang from the top has `hang: { feet, up, walk, states }` as we
 - `fishes` (optional): `{ first: [animations], item, at }` for one that goes fishing and can lose its catch: what plays until it has it, what it is, and how far in front of it that hangs. Needs the states `catch` and `robbed`
 - `recalls` (optional, needs `moves.fly`): `{ odds, lines }`. When you throw it, it sometimes remembers in mid-air that it can fly: how often, 0 to 1, and what it says then
 - `pane` (optional, needs `moves.fly`): `{ odds, hit, slide, round, off, hop, after, lines }`. Now and then it flies into the side of the window: how often instead of a walk, 0 to 1, the drawing that hits the glass (its foremost pixel is kept on the glass), the frame from which it slides down, the frame from which that goes round until it is at the bottom, how it gets off the wall there, `[from, to]` for the frames of that in which it hops clear of the wall, what it plays afterwards, and what it says with the last of those
+- `mishap` (optional): `{ odds, level, play }`. Now and then it takes to the air in a way of its own, and that goes wrong: how often instead of a walk, 0 to 1, from which level on, and the scene that shows it. In a scene `s.soar(id)` lifts it off the ground, `s.glass(id)` flies it to the side of the window until the drawing touches it, `s.cling(id, hold, move)` keeps it on the wall while it slides, `s.descend(id)` drops it onto the first thing below it (`fast` for whoever only sinks) and gives how far that was, and `s.beside(id, side, hold)` gets it away from the wall again without a leap. End on the ground, in a drawing it can go on from
 - `cheats: true` (optional): it is tempted to cheat in races and football three times as often as the others, see `player/referee.js`
 - `plugs` (optional): an animation in which the ball gets stuck when it keeps goal: `{ id, x, y, hits, out }`, where the ball sits (in drawn pixels in front of its feet and above them) and the frames in which it goes in and comes out
 - `glide` (optional, needs the state `slip`): `[from, to]`, the frames of `slip` in which it lies there. When you throw it onto ice at an angle it slides along like that, and then gets up
+- `nest` (optional): something it builds that stays on the page when it goes, see `player/nest.js`. `build`, `sits` and `apart` are the animations in which it builds it, sits in it and takes it apart from beside it (`gap`: how far away it stands then). They draw it themselves, and leave it out with the option `laid`, once it lies on the page. `pic(high)` gives the two pictures of it, `far` behind whoever sits in it and `near` in front, `left(id, f)` how much of it there is when the animation is interrupted, and `torn(f)` how high it still is. `tools` are the animations with which it drives somebody out, with the frames that hit, and `quiet` those of them that make no noise. `mine`, `back`, `spite` and `top` are what it says
 - `shake` (optional): what happens when you hold it and shake it. `bits` are the colours of the crumbs that fly off (or `dress => [colours]`, when they follow what it wears), `flicker: true` changes its colour at every turn, `out` are the ids of its things that can fall out (all of them without it), `from: 'mouth'` lets them come out of its mouth, `after` is what it plays once it's no longer dizzy. The states `shaken` (in your hand) and `woozy` (on the ground again) are optional too
 - `heavy` (optional): 0 to 1. What it lands on shakes and everybody there feels it: a wobble far away, a hop nearer, thrown off right beside it, all of it less for those who are heavy themselves, and not at all for whoever is heavier
 - `quakes` (optional): animations in which it hits the ground itself, and on which frame, such as `{ slam: 23 }`. The others feel that like a landing
@@ -222,7 +226,9 @@ Every mascot gets the common ones from [`player/book.js`](../player/book.js). Ad
 
 Counters: `tap` `wake` `play` `feed` `done` `crew`, and `feed:<food>`, `item:<thing>`, `wear:<outfit>`, `anim:<animation>`.
 
-Draw its picture in [`tools/badges.mjs`](../tools/badges.mjs), 24 by 24 pixels, and run `node tools/badges.mjs player/icon-data.js`. Without one it shows a question mark.
+Each one is a medal. What counts to 3, 5, 7, 10, 25, 50 or 100, and says that number in `how`, gets three steps, bronze, silver and gold, with your number as one of them; the panel puts the number of the next step into `how`. `steps: [1, 5, 25]` sets others, and `steps: [10]` leaves it at one. The rest is one medal: gold for `level: 'max'` and `secrets: 'all'`, silver for `each` and `secretsOf`, else bronze, or what you give as `metal`. Only the number in `when` gives experience. Never change an `id`: it is what people have earned.
+
+Draw its picture in [`tools/badges.mjs`](../tools/badges.mjs), in the 32 by 32 pixels in the middle of the medal, and run `node tools/badges.mjs player/icon-data.js`. `node tools/badges.mjs page all.html` makes a page with every medal. Without a picture it shows a star.
 
 ### `little`
 

@@ -9,7 +9,7 @@ const SOLO = {
   yuzu: (f, o = {}) => middle(l => (o.gold ? kit.part(l, q => kit.ell(q, 36, 20, 4.4, 4.2), ['#c98a1b', '#ffe066', '#ffffff']) : kit.ITEMS.yuzu(l, 36, 23))),
 };
 Object.assign(own, {
-  about: 'A capybara, and the bird that lives on him', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 50, h: 38, over: 12, reach: 34 }, turn: 'flip', faces: -1,
+  about: 'A capybara, and the bird that lives on him', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 8, back: 29, w: 50, h: 38, over: 12, reach: 34 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 2.4, patience: 24 }, // how it looks at the pointer, see player/gaze.js
   peeks: .22, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
@@ -21,6 +21,7 @@ Object.assign(own, {
     music: ['trumpet'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['trumpet-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], sing: ['sing'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer'], hero: ['hero'],
   },
   glide: [40, 60],
+  mishap: { odds: .05, level: 2, play: MISHAP },
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['carry'], ['sneak', { holds: true }], ['crew', { level: 2 }], ['float', { hidden: true }], ['sled', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [24, 40, 56], at: [52, 38], word: 'PECK', tell: 'chirp' }, rider: { id: 'bird', without: 'nobird' }, pranks: { tower: 3, bath: 3, ride: 3, peck: 4, nest: 3 }, loves: ['rain'],                                                             // what he starts with the others
   foods: [{ id: 'melon', name: 'Slice of melon', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'yuzu', name: 'Yuzu', eat: 'eat-yuzu', rarity: 'common' }].map(f => ({ ...f, skip: true })),

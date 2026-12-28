@@ -62,7 +62,7 @@ A goose. He knows what he did.
 
 <p><img src="mascots/gus/gifs/honk.gif" width="245" alt="Honking"> <img src="mascots/gus/gifs/window.gif" width="259" alt="Dragging in a window"> <img src="mascots/gus/gifs/crew.gif" width="270" alt="Marching with the goslings"></p>
 
-There are 133 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
+There are 136 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/gifs).
 
 ## Moby
 
@@ -100,7 +100,7 @@ There are 139 animations, each also a GIF in [`mascots/nook/gifs/`](mascots/nook
 
 <p><img src="starter/trampoline.gif" width="420" alt="Gus bouncing on Morel, a mushroom from the starter file"></p>
 
-Draw at least two animations, write down what it can do, and it lives with the others: **[make your own](https://dumiflex.github.io/pixel-mascots/make.html)**. No programming. The starter is in [`starter/`](starter), with [every field](starter/FORMAT.md). Codex pets and sheets from Aseprite work too.
+Put one together from parts, turn a drawing into one, or draw it yourself, then dress it and teach it tricks: **[make your own](https://dumiflex.github.io/pixel-mascots/make.html)**. No programming. The starter is in [`starter/`](starter), with [every field](starter/FORMAT.md). Codex pets and sheets from Aseprite work too.
 
 ## Emojis
 

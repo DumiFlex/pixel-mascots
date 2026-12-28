@@ -45,3 +45,14 @@ const SCENES = {
   wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; await s.play('dizzy'); s.say('There is glass here. There is always glass.', 3500); await s.play('knock'); },
   space: async s => { s.say('It is just like the sea. But nobody has shrimp.', 4000); await s.play('starry'); await s.play('balloon'); },
 };
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+const MISHAP = async s => {
+  const p = s.pet, u = s.u;
+  await s.play('takeoff'); await s.soar('fly', { up: 90, big: 'leak' }); await s.play('leak');
+  /* round the room until he is empty: three rounds, each a smaller one */
+  const { x: x0, y: y0 } = p, { x0: a, x1: b, y0: top } = p.view, low = s.ground.y - 26 * u, high = Math.min(y0, top + 70 * u), r = 40 * u, wide = Math.max(0, Math.min(150 * u, (b - a) / 2 - r)), mid = Math.max(a + r + wide, Math.min(b - r - wide, x0)), my = (low + high) / 2, tall = Math.min(70 * u, Math.max(0, (low - high) / 2)), k0 = -p.dir;
+  p.play('whizz', { stay: [83, 83] });
+  await s.carry(5250, t => { const k = smooth(Math.min(1, t * 5)), w = 1 - .45 * t, q = t * Math.PI * 6.5; p.x = x0 + (mid + k0 * wide * w * Math.sin(q) - x0) * k; p.y = y0 + (my - tall * w * Math.sin(q * .73 + 1) - y0) * k; });
+  await s.descend('flop', { stay: [40, 47], fast: 110 });
+  s.sound('splat'); await s.play('refill');
+};

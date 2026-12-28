@@ -21,7 +21,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `pictures` | names, each with: a picture | Small pictures for things, food and outfits. Always there: gift, flower, egg, cookie, apple, heart, star, note, drop, snowball |
 | `sound` | its sound | What it sounds like. People switch sounds on in the settings |
 | `nature` | its nature | What it is like |
-| `looks` | how it looks | How it looks at the pointer while it has nothing to do. Without it, it leans over a little and turns round. Needs version 1.2.0 of the plugin for more |
+| `looks` | how it looks | How it looks at the pointer while it has nothing to do. Without it, it leans over a little. Needs version 1.2.0 of the plugin for more |
 | `things` | list of: fields | What it brings you. Without any: a present, a flower and an egg |
 | `foods` | list of: fields | What it eats. Without any: a cookie and an apple |
 | `outfits` | list of: fields | Clothes |
@@ -31,7 +31,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `tricks` | list of: fields | What people can ask it for, a button each |
 | `when` | list of: fields | How it reacts to what happens |
 | `together` | list of: fields | Scenes with the others |
-| `achievements` | list of: fields | On top of the ones everybody has |
+| `achievements` | list of: fields | On top of the ones everybody has. When it counts to 3, 5, 7, 10, 25, 50 or 100 and `how` says that number, it gets bronze, silver and gold |
 
 ## `sheet`
 
@@ -108,7 +108,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `ahead` | text, up to 40 letters | An animation for when the pointer is in front of it, instead of moving the eyes |
 | `up` | text, up to 40 letters | The same for above it |
 | `down` | text, up to 40 letters | The same for below it |
-| `behind` | text, up to 40 letters | The same for behind it. After a moment it turns round by itself |
+| `behind` | text, up to 40 letters | The same for behind it. It doesn’t turn round for the pointer |
 | `quick` | whole number from 1 to 5 | How quick it is about it: 1 is slow, 5 is quick, 3 without it |
 | `off` | true or false | It doesn’t care about the pointer |
 
