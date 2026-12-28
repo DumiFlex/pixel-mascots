@@ -412,8 +412,10 @@ async function begin() {
   const photographer = new Photographer({
     world: () => store.world,
     list: () => moments.list,
-    on: () => own.photos && !focus.on && !open,
+    on: () => own.photos,
+    hush: () => focus.on || open,
     known: (id, egg) => !!store.save.pets?.[id]?.secrets?.includes(egg),
+    pictured: (id, egg) => album.pictured(id, egg),
     taken: x => asked.show(x),
     asking: () => asked.busy,
     missed: () => asked.missed,

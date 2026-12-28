@@ -227,6 +227,7 @@ export const WORDS = {
   shot_bird: 'a little bird',
   shot_Bird: 'A bird',
   shot_waits: 'It stays here for a week, unless you keep it.',
+  shot_first: 'The first time! It stays here until you decide.',
   shot_share: 'Share …',
   shot_keep: 'Keep',
   shot_no: 'Discard',

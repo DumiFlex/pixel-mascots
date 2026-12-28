@@ -126,6 +126,8 @@ test('a picture somebody took waits a week for your answer, and what you choose 
   assert.equal(b.all().moments[1].name, 'Our best one', 'it always has a name');
   assert.deepEqual(names(journal(dir, AT + 8 * 864e5)), [id(2), id(3)]);
   assert.ok(!fs.existsSync(path.join(dir, 'moments', `${id(1)}.json`)), 'its pictures are gone as well');
+  assert.ok(b.add(moment(4, { waits: true, first: true })));
+  assert.ok(names(journal(dir, AT + 60 * 864e5)).includes(id(4)), 'the first of an easter egg waits as long as it takes');
 });
 test('a card has a word for everything on it', () => {
   for (const x of ['when', 'where', 'wears', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);

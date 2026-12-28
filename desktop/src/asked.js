@@ -52,12 +52,14 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
       return missed;
     },
     hide,
-    /* x: { by, shots, on, last, who } from photographer.js. who(): where it stands, when it is none of them */
+    /* x: { by, shots, on, last, who, first, quiet } from photographer.js. who(): where it stands, when it is none of them.
+       quiet: it only goes into the book. Gives the picture, or null when there was nothing to see */
     async show(x) {
-      pending = true;
+      if (!x.quiet) pending = true;
+      let m = null;
       try {
-        const m = await album.shoot(x);
-        if (!m || !asks() || !closed()) return;
+        m = await album.shoot(x);
+        if (!m || x.quiet || !asks() || !closed()) return m;
         hide();
         const card = await album.card(m, x.by, Math.max(1, Math.round(store.world.unit)), what => {
           missed = 0;
@@ -70,8 +72,9 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
       } catch (e) {
         console.error(e); // no picture this time
       } finally {
-        pending = false;
+        if (!x.quiet) pending = false;
       }
+      return m;
     },
   };
 }
