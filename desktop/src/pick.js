@@ -247,10 +247,11 @@ export function worth(m, only) {
   }
   const sum = seen.size * 16,
     group = m.on?.kind === 'group',
-    dull = c => DULL.test(c.anim) || (ASLEEP.test(c.anim) && m.on.id !== 'lullaby'),
+    /* 1 for somebody who does something, less for one who only stands there, nothing for one who sleeps */
+    does = c => (ASLEEP.test(c.anim) && m.on.id !== 'lullaby' ? 0 : DULL.test(c.anim) ? 0.35 : 1),
     /* whoever it is about counts as much as all of them, so it isn't the moment they wave at each other before it begins */
     lead = x.who.find(c => c.id === m.on?.by),
-    busy = group ? (x.who.filter(c => !dull(c)).length / x.who.length + (lead && !dull(lead) ? 1 : 0)) / 2 : 1,
+    busy = group ? (x.who.reduce((n, c) => n + does(c), 0) / x.who.length + (lead ? does(lead) : 0)) / 2 : 1,
     good = x.who.length ? x.who.filter(p => p.good).length / x.who.length : 1,
     fits = Math.min(1, (group ? WIDE : SMALL) / (c - a), HIGH / (d - b));
   return (
