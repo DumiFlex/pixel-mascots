@@ -78,6 +78,10 @@ export function begin({ exe, port, own, more = [], env = {} }) {
     await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
     ws.onmessage = e => {
       const m = JSON.parse(e.data);
+      if (m.method === 'Runtime.exceptionThrown') {
+        const { text, exception } = m.params.exceptionDetails;
+        check('nothing goes wrong on the page', false, exception?.description || text);
+      }
       waits.get(m.id)?.(m);
     };
     /* an answer that never comes is a mistake, not a reason to wait for hours */
@@ -103,6 +107,7 @@ export function begin({ exe, port, own, more = [], env = {} }) {
     const there = () => send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true }, 2000);
     if (!(await until(async () => (await there()).result?.result?.value === 'complete', 30000)))
       throw new Error('the page never came');
+    await send('Runtime.enable'); // from here on it says what goes wrong there by itself
     return {
       close: () => ws.close(),
       send,
