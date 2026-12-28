@@ -97,10 +97,10 @@ room:"Room",meadow:"Meadow",beach:"Beach",city:"City roof",desert:"Desert",woods
 in",coinTip:"Click to pick it up",coinToday:"Your coin for today",coinFound:"Look what I found!",snailParcel:"A bundle from the snail post: open it",snailHere:"The snail post!",snailBrought:"\
 From the snail post: {what}",snailKept:"New among the outfits: {what}. Click here to put it on.",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"\
 Coins: {n}",coinsHelp:"Every new level brings a coin, and so does the first bundle of the snail post each day. The rarer something is, the more it costs. Season clothes are free on\
-ce their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"Free in sp\
-ring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Christmas",free_winter:"Free\
- in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Open {name}'s panel",ball:"\
-Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
+ce their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",shortOne:"1 coin short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",
+free_spring:"Free in spring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Chris\
+tmas",free_winter:"Free in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Op\
+en {name}'s panel",ball:"Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
 Click to use, right-click to remove`,version:"Version {v}",parcelNew:"A new version",parcelTip:"Click to unpack, right-click to remove",newer:"Version {v} is here",newerNew:"A new \
 version is here",whatsNew:"What is new",update:"Update",download:"Download",dismiss:"Hide this until the next version",newest:"This is the newest one.",updates:"Tell me about new v\
 ersions",updatesHelp:"Once a day {who} is asked for the newest version. Nothing about you is sent.",care:"Care",finds:"Finds",looks:"Outfits",settings:"Settings",about:"About",close:"\
@@ -277,22 +277,23 @@ w,h]=[canvas.width,canvas.height],u=unit(),k=Math.max(1,Math.min(Math.round(3.4*
 [p.name,p.level,p.part,menu.coins]}`;if(scenery?.key!==key){let on2=sheetOf(w,h,INK),[a,b]=[Math.ceil(on2.w/k),Math.ceil(on2.h/k)],words=(text,colour,x,y,size)=>{let q=player2.picture(
 player2.packs,`text ${colour} #14122b ${text}`);return x<0&&(x+=on2.w-q.w*size),stamp(on2,q,x,y,size,player2.ink),q.w*size};if(stamp(on2,landOf(a,b),0,on2.h-b*k,k,player2.ink),p){let wide2=108*
 u;words(p.name,"#ffffff",12*u,4*u,half(2.5*u)),fill(on2,INK,12*u,48*u,wide2,8*u),fill(on2,GOLD,12*u,48*u,wide2*Math.min(1,p.part||0),6*u);let level=`Level ${p.level||1}`,q=player2.
-picture(player2.packs,`text #ffffff #14122b ${level}`),size=half(1.5*u);fill(on2,INK,12*u,60*u,q.w*size+8*u,q.h*size+4*u),words(level,"#ffffff",16*u,62*u,size);let n=words(String(menu.
-coins),"#ffd34d",-12*u,8*u,half(2*u)),c=player2.picture(player2.packs,"coin"),s=half(2*u);stamp(on2,c,on2.w-18*u-n-c.w*s,12*u,s,player2.ink)}else words("Who moves in first?","#ffff\
-ff",12*u,4*u,half(2.5*u));scenery={key,on:on2}}let{on}=scenery,now={...on,px:on.px.slice()};if(shown){let{pack,px}=shown;stamp(now,{w:pack.W,h:pack.H,px},on.w/2-pack.feet.x*k,on.h-
-(LOW+pack.feet.y)*k,k,player2.ink)}let part=Number.isInteger(pixels.cell()[0])?12:w;pixels.show(buf,pixels.tiles(now.px,w,h,part),canvas.x,canvas.y)},keys=k=>{if(!open||k.eventType===
-"release")return;let at=items.findIndex(x=>x.key===buttons.at),page=PAGES[+k.name-1];if(page&&p)buttons.at="",look({tab:page[0],trying:null,sure:""});else if(["down","right","tab",
-"up","left"].includes(k.name)&&items.length){let back=k.name==="up"||k.name==="left"||k.name==="tab"&&k.shift,next=items[at<0?back?items.length-1:0:(at+(back?-1:1)+items.length)%items.
-length];buttons.at=next.key,drawn="";let{b}=next;b.y<body.y&&b.parent&&inside(b)?body.scrollTop-=body.y-b.y:b.y>=body.y+body.height&&inside(b)&&(body.scrollTop+=b.y-body.y-body.height+
-1)}else if((k.name==="return"||k.name==="space")&&at>=0)items[at].run();else return;k.preventDefault()},inside=b=>{for(let up=b.parent;up;up=up.parent)if(up===body)return!0;return!1},
-panel={get open(){return open},updating:!1,told:"",show(tab,pet){tab&&look({tab:PAGES.some(([id])=>id===tab)?tab:"care"}),pet&&look({pet}),buttons.at="",look({trying:null,sure:""}),
-menuAt=0,drawn="",!open&&(open=!0,frame="",buttons.forget(),ctx.ui.dialog.show(()=>root=new BoxRenderable3(renderer,{flexDirection:"column",paddingLeft:2,paddingRight:1,paddingBottom:1,
-height:high()+1}),()=>{open=!1,root=null,renderer.keyInput.off("keypress",keys)}),ctx.ui.dialog.set({size:"large",centered:!0}),renderer.keyInput.on("keypress",keys))},beat(){if(!open||
-!root||root.isDestroyed||!stage.store?.world)return!1;let t=performance.now();t-menuAt>400&&(menuAt=t,menu=player2.menuOf(stage.store,see.pet),p=menu.pets.find(x2=>x2.id===see.pet)||
-menu.pets[0]||null,p&&(see.pet=p.id));let{cue,page,...rest}=see,looks=JSON.stringify([menu,own(),drawnAs(),rest,panel.updating,panel.told,renderer.width,renderer.height,ctx.themeMode]);
-if(looks!==drawn&&t-buttons.down>600&&(rich=drawnAs()==="pictures"&&renderer.width>=60&&renderer.height>=(renderer.width<76?26:20),root.height=high()+1,build(),drawn=looks),!canvas)
-return!1;let x=trying(),who=p||menu.others[0];actor.set({pet:who.id,wear:x&&see.trying.type==="wear"?x.worn:who.looks[0],colour:x&&see.trying.type==="colours"?x.id:who.looks[1],...cue?
-{cue}:{}});let a=actor.step(t);return a&&a.px!==shown?.px&&(shown=a,canvas.requestRender()),!0}};return panel}var BEAT=20,REST=120,AWAY2=500,CALM=600,LOOKS2=18e5,LOOK2=120,FIND=300,LITTLE=28,EDGE=5,LEAST=60,ROOM=6,FINE=/kitty|ghostty|foot/i,terminal_default=Plugin.define({id:"pixel-mascots",
+picture(player2.packs,`text #ffffff #14122b ${level}`),size=half(1.5*u);fill(on2,INK,12*u,60*u,q.w*size+8*u,q.h*size+4*u),words(level,"#ffffff",16*u,62*u,size);let s=half(2*u),c=player2.
+picture(player2.packs,"coin"),m=player2.picture(player2.packs,`text #ffd34d #14122b ${menu.coins}`),[mw,mh]=[m.w*s,Math.max(m.h,c.h)*s],left2=on2.w-18*u-mw-c.w*s;fill(on2,INK,left2-
+4*u,7*u,on2.w-4*u-left2,mh+6*u),words(String(menu.coins),"#ffd34d",-12*u,8*u,s),stamp(on2,c,left2,12*u,s,player2.ink)}else words("Who moves in first?","#ffffff",12*u,4*u,half(2.5*u));
+scenery={key,on:on2}}let{on}=scenery,now={...on,px:on.px.slice()};if(shown){let{pack,px}=shown;stamp(now,{w:pack.W,h:pack.H,px},on.w/2-pack.feet.x*k,on.h-(LOW+pack.feet.y)*k,k,player2.
+ink)}let part=Number.isInteger(pixels.cell()[0])?12:w;pixels.show(buf,pixels.tiles(now.px,w,h,part),canvas.x,canvas.y)},keys=k=>{if(!open||k.eventType==="release")return;let at=items.
+findIndex(x=>x.key===buttons.at),page=PAGES[+k.name-1];if(page&&p)buttons.at="",look({tab:page[0],trying:null,sure:""});else if(["down","right","tab","up","left"].includes(k.name)&&
+items.length){let back=k.name==="up"||k.name==="left"||k.name==="tab"&&k.shift,next=items[at<0?back?items.length-1:0:(at+(back?-1:1)+items.length)%items.length];buttons.at=next.key,
+drawn="";let{b}=next;b.y<body.y&&b.parent&&inside(b)?body.scrollTop-=body.y-b.y:b.y>=body.y+body.height&&inside(b)&&(body.scrollTop+=b.y-body.y-body.height+1)}else if((k.name==="re\
+turn"||k.name==="space")&&at>=0)items[at].run();else return;k.preventDefault()},inside=b=>{for(let up=b.parent;up;up=up.parent)if(up===body)return!0;return!1},panel={get open(){return open},
+updating:!1,told:"",show(tab,pet){tab&&look({tab:PAGES.some(([id])=>id===tab)?tab:"care"}),pet&&look({pet}),buttons.at="",look({trying:null,sure:""}),menuAt=0,drawn="",!open&&(open=
+!0,frame="",buttons.forget(),ctx.ui.dialog.show(()=>root=new BoxRenderable3(renderer,{flexDirection:"column",paddingLeft:2,paddingRight:1,paddingBottom:1,height:high()+1}),()=>{open=
+!1,root=null,renderer.keyInput.off("keypress",keys)}),ctx.ui.dialog.set({size:"large",centered:!0}),renderer.keyInput.on("keypress",keys))},beat(){if(!open||!root||root.isDestroyed||
+!stage.store?.world)return!1;let t=performance.now();t-menuAt>400&&(menuAt=t,menu=player2.menuOf(stage.store,see.pet),p=menu.pets.find(x2=>x2.id===see.pet)||menu.pets[0]||null,p&&(see.
+pet=p.id));let{cue,page,...rest}=see,looks=JSON.stringify([menu,own(),drawnAs(),rest,panel.updating,panel.told,renderer.width,renderer.height,ctx.themeMode]);if(looks!==drawn&&t-buttons.
+down>600&&(rich=drawnAs()==="pictures"&&renderer.width>=60&&renderer.height>=(renderer.width<76?26:20),root.height=high()+1,build(),drawn=looks),!canvas)return!1;let x=trying(),who=p||
+menu.others[0];actor.set({pet:who.id,wear:x&&see.trying.type==="wear"?x.worn:who.looks[0],colour:x&&see.trying.type==="colours"?x.id:who.looks[1],...cue?{cue}:{}});let a=actor.step(
+t);return a&&a.px!==shown?.px&&(shown=a,canvas.requestRender()),!0}};return panel}var BEAT=20,REST=120,AWAY2=500,CALM=600,LOOKS2=18e5,LOOK2=120,FIND=300,LITTLE=28,EDGE=5,LEAST=60,ROOM=6,FINE=/kitty|ghostty|foot/i,terminal_default=Plugin.define({id:"pixel-mascots",
 setup(ctx){let player2=player(),{renderer}=ctx,sheet=createSheet(player2),pixels=createPixels(ctx),[stored,store]=ctx.storage.store("mascots",{initial:{save:null,settings:null,greeted:!1,
 large:!1,size:"",blocks:"auto",quick:!0}}),copy=v=>v?JSON.parse(JSON.stringify(v)):void 0,hosts=[],saved=null,keptAt=0,focused=!0,last="",page=null,place=null,side=null,list={list:null,
 cards:[]},foundAt=0,movedAt=0,paintedAt=0,seen="",pieces=[],timer=null,gone=!1,look=()=>stored.blocks==="fine"||stored.blocks==="plain"?stored.blocks:pixels.ready?"pictures":FINE.test(

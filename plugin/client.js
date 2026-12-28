@@ -14990,6 +14990,7 @@ p});var style_default2=`/* DSH's own colours, handed to the player and used by t
   flex: 0 0 auto;
   display: grid;
   place-items: end center;
+  justify-content: center;
   min-width: 40px;
   height: 54px;
   padding: 0 1px 4px;
@@ -15002,6 +15003,14 @@ p});var style_default2=`/* DSH's own colours, handed to the player and used by t
 .pxm-ui button.pxm-face[aria-pressed='true'] {
   background: var(--pxm-tint);
   box-shadow: inset 0 -3px var(--pxm-accent);
+}
+/* up to eight share one row, each a pixel or two narrower */
+.pxm-crew:not(:has(:nth-child(9))) {
+  flex-wrap: nowrap;
+}
+.pxm-ui .pxm-crew:not(:has(:nth-child(9))) button.pxm-face {
+  flex-shrink: 1;
+  min-width: 34px;
 }
 .pxm-crew button:focus-visible {
   outline-offset: -2px;
@@ -16041,10 +16050,10 @@ LINKS.map(([k,href])=>h("a",{key:k,href,...away2},t(k)))))}}var WORDS3={found:"Y
 oin",coinTip:"Click to pick it up",coinToday:"Your coin for today",coinFound:"Look what I found!",snailParcel:"A bundle from the snail post: open it",snailHere:"The snail post!",snailBrought:"\
 From the snail post: {what}",snailKept:"New among the outfits: {what}. Click here to put it on.",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"\
 Coins: {n}",coinsHelp:"Every new level brings a coin, and so does the first bundle of the snail post each day. The rarer something is, the more it costs. Season clothes are free on\
-ce their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"Free in sp\
-ring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Christmas",free_winter:"Free\
- in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Open {name}'s panel",ball:"\
-Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
+ce their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",shortOne:"1 coin short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",
+free_spring:"Free in spring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Chris\
+tmas",free_winter:"Free in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Op\
+en {name}'s panel",ball:"Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
 Click to use, right-click to remove`,version:"Version {v}",parcelNew:"A new version",parcelTip:"Click to unpack, right-click to remove",newer:"Version {v} is here",newerNew:"A new \
 version is here",whatsNew:"What is new",update:"Update",download:"Download",dismiss:"Hide this until the next version",newest:"This is the newest one.",updates:"Tell me about new v\
 ersions",updatesHelp:"Once a day {who} is asked for the newest version. Nothing about you is sent.",care:"Care",finds:"Finds",looks:"Outfits",settings:"Settings",about:"About",close:"\
@@ -16204,12 +16213,12 @@ d:`M${x} ${y}h${n}v1h-${n}z`})))},Bar=({part:part3})=>h("div",{className:"pxm-ba
 small})=>{if(!from)return null;let{icon:icon2,colour:colour3}=markOf(from);return h("small",{className:`pxm-from${small?" pxm-small":""}`,style:{"--ribbon":colour3},title:t("fromPl\
 ugin",from)},h(Pic,{data:icon2,k:1}),h("span",null,small?from.name:shortened(from.name)))},Offer=({title,sub,foot,children})=>h("div",{className:`pxm-offer${foot?" pxm-foot":""}`},
 h("span",{role:"status"},title&&h("b",null,title),sub&&h("small",null,sub)),children&&h("div",{className:"pxm-do"},children));function Buy({n,name,onBuy,word:word3}){let s=useStore(),
-poor=n>s.coins;return h("button",{type:"button",className:"pxm-go",disabled:poor||!s.writable,"aria-label":n?t("buyFor",{name,n}):void 0,onClick:onBuy},n?poor?t("short",{n:n-s.coins}):
-h(React.Fragment,null,word3||t("buy"),h(Coins,{n})):word3)}let Kinds=({label,list:list3,now:now2,pick:pick2,className=""})=>{let ref=React.useRef(null),ids=list3.map(([id3])=>id3),
-keys2=e2=>{let i=ids.indexOf(now2),next3={ArrowRight:ids[i+1]??ids[0],ArrowLeft:ids[i-1]??ids.at(-1),Home:ids[0],End:ids.at(-1)}[e2.key];next3!==void 0&&(e2.preventDefault(),pick2(
-next3),ref.current.children[ids.indexOf(next3)].focus())};return h("div",{ref,className:`pxm-kinds ${className}`,role:"tablist","aria-label":label,onKeyDown:keys2},list3.map(([id3,
-name])=>h("button",{key:id3,type:"button",role:"tab",tabIndex:now2===id3?0:-1,"aria-selected":now2===id3,onClick:()=>pick2(id3)},name)))},Field=({label,help,tall,children})=>h("div",
-{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children),Switch=({label,name=label,help,on:on2,off:off2,set})=>h("label",{className:"\
+poor=n>s.coins;return h("button",{type:"button",className:"pxm-go",disabled:poor||!s.writable,"aria-label":n?t("buyFor",{name,n}):void 0,onClick:onBuy},n?poor?t(n-s.coins===1?"shor\
+tOne":"short",{n:n-s.coins}):h(React.Fragment,null,word3||t("buy"),h(Coins,{n})):word3)}let Kinds=({label,list:list3,now:now2,pick:pick2,className=""})=>{let ref=React.useRef(null),
+ids=list3.map(([id3])=>id3),keys2=e2=>{let i=ids.indexOf(now2),next3={ArrowRight:ids[i+1]??ids[0],ArrowLeft:ids[i-1]??ids.at(-1),Home:ids[0],End:ids.at(-1)}[e2.key];next3!==void 0&&
+(e2.preventDefault(),pick2(next3),ref.current.children[ids.indexOf(next3)].focus())};return h("div",{ref,className:`pxm-kinds ${className}`,role:"tablist","aria-label":label,onKeyDown:keys2},
+list3.map(([id3,name])=>h("button",{key:id3,type:"button",role:"tab",tabIndex:now2===id3?0:-1,"aria-selected":now2===id3,onClick:()=>pick2(id3)},name)))},Field=({label,help,tall,children})=>h(
+"div",{className:`pxm-field${tall?" pxm-tall":""}`},h("span",null,label,help&&h("small",null,help)),children),Switch=({label,name=label,help,on:on2,off:off2,set})=>h("label",{className:"\
 pxm-field"},h("span",null,label,help&&h("small",null,help)),h("input",{type:"checkbox",role:"switch",className:"pxm-switch","aria-label":name,disabled:off2,checked:on2,onChange:e2=>set(
 e2.target.checked)})),OneOf=({label,help,list:list3,now:now2,off:off2,set})=>h(Field,{label,help,tall:!0},h("div",{className:"pxm-seg",role:"group","aria-label":label},list3.map(([
 id3,name])=>h("button",{key:id3,type:"button",disabled:off2,"aria-pressed":now2===id3,onClick:()=>set(id3)},name)))),Slide=({label,help,max,now:now2,off:off2,set})=>h(Field,{label,
@@ -16388,10 +16397,10 @@ ottom")?"bottom":"top"]}],typing=()=>all("textarea, [role=textbox][contenteditab
 ündel von der Schneckenpost: öffnen",snailHere:"Die Schneckenpost!",snailBrought:"Von der Schneckenpost: {what}",snailKept:"Neu bei den Outfits: {what}. Klick hier zum Anziehen.",
 seasonNew:"Neu zur Saison: {what}",rewardNew:"Ein Geschenk für dich: {what}",coins:"Münzen: {n}",coinsHelp:"Jedes neue Level bringt eine Münze, und das erste Bündel der Schnecken\
 post an jedem Tag auch. Je seltener etwas ist, desto mehr kostet es. Saisonkleidung ist gratis, sobald ihre Saison da ist.",buyFor:"{name} für {n} kaufen",buy:"Kaufen",short:"{n} \
-Münzen fehlen",free_newyear:"Gratis zu Neujahr",free_valentine:"Gratis am Valentinstag",free_spring:"Gratis im Frühling",free_easter:"Gratis zu Ostern",free_summer:"Gratis im Som\
-mer",free_autumn:"Gratis im Herbst",free_halloween:"Gratis zu Halloween",free_christmas:"Gratis zu Weihnachten",free_winter:"Gratis im Winter",needsYou:"Ein Chat braucht dich",needsYouIn:"\
-„{name}“ braucht dich",doneIn:"„{name}“ ist fertig",failedIn:"„{name}“ hat ein Problem",open:"Panel von {name} öffnen",ball:"Ball",ballTip:"Zieh ihn, um ihn zu werfen",
-thingTip:`Mitgebracht von {name}
+Münzen fehlen",shortOne:"1 Münze fehlt",free_newyear:"Gratis zu Neujahr",free_valentine:"Gratis am Valentinstag",free_spring:"Gratis im Frühling",free_easter:"Gratis zu Ostern",
+free_summer:"Gratis im Sommer",free_autumn:"Gratis im Herbst",free_halloween:"Gratis zu Halloween",free_christmas:"Gratis zu Weihnachten",free_winter:"Gratis im Winter",needsYou:"E\
+in Chat braucht dich",needsYouIn:"„{name}“ braucht dich",doneIn:"„{name}“ ist fertig",failedIn:"„{name}“ hat ein Problem",open:"Panel von {name} öffnen",ball:"Ball",ballTip:"\
+Zieh ihn, um ihn zu werfen",thingTip:`Mitgebracht von {name}
 Klick zum Benutzen, Rechtsklick zum Entfernen`,version:"Version {v}",parcelNew:"Eine neue Version",parcelTip:"Klick zum Auspacken, Rechtsklick zum Entfernen",newer:"Version {v} ist\
  da",newerNew:"Eine neue Version ist da",whatsNew:"Was ist neu",update:"Aktualisieren",download:"Herunterladen",dismiss:"Bis zur nächsten Version ausblenden",newest:"Das ist die n\
 eueste.",updates:"Sag mir, wenn es eine neue Version gibt",updatesHelp:"Einmal am Tag wird {who} nach der neuesten Version gefragt. Über dich wird nichts gesendet.",care:"Pflege",
@@ -16806,10 +16815,10 @@ i: {coins}",coin:"Una moneda",coinTip:"Haz clic para recogerla",coinToday:"Tu mo
 relo",snailHere:"¡El correo caracol!",snailBrought:"Del correo caracol: {what}",snailKept:"Nuevo entre los atuendos: {what}. Haz clic aquí para ponérselo.",seasonNew:"Nuevo para\
  la temporada: {what}",rewardNew:"Un regalo para ti: {what}",coins:"Monedas: {n}",coinsHelp:"Cada nivel nuevo trae una moneda, y el primer hatillo del correo caracol de cada día, t\
 ambién. Cuanto más raro es algo, más cuesta. La ropa de temporada es gratis cuando llega su temporada.",buyFor:"Comprar {name} por {n}",buy:"Comprar",short:"Faltan {n} monedas",
-free_newyear:"Gratis en Año Nuevo",free_valentine:"Gratis en San Valentín",free_spring:"Gratis en primavera",free_easter:"Gratis en Pascua",free_summer:"Gratis en verano",free_autumn:"\
-Gratis en otoño",free_halloween:"Gratis en Halloween",free_christmas:"Gratis en Navidad",free_winter:"Gratis en invierno",needsYou:"Un chat te necesita",needsYouIn:"«{name}» te ne\
-cesita",doneIn:"«{name}» ha terminado",failedIn:"«{name}» ha tenido un problema",open:"Abrir el panel de {name}",ball:"Pelota",ballTip:"Arrástrala para lanzarla",thingTip:`Lo \
-ha traído {name}
+shortOne:"Falta 1 moneda",free_newyear:"Gratis en Año Nuevo",free_valentine:"Gratis en San Valentín",free_spring:"Gratis en primavera",free_easter:"Gratis en Pascua",free_summer:"\
+Gratis en verano",free_autumn:"Gratis en otoño",free_halloween:"Gratis en Halloween",free_christmas:"Gratis en Navidad",free_winter:"Gratis en invierno",needsYou:"Un chat te neces\
+ita",needsYouIn:"«{name}» te necesita",doneIn:"«{name}» ha terminado",failedIn:"«{name}» ha tenido un problema",open:"Abrir el panel de {name}",ball:"Pelota",ballTip:"Arrástr\
+ala para lanzarla",thingTip:`Lo ha traído {name}
 Clic para usarlo, clic derecho para quitarlo`,version:"Versión {v}",parcelNew:"Una versión nueva",parcelTip:"Clic para abrirlo, clic derecho para quitarlo",newer:"Ya está aquí la\
  versión {v}",newerNew:"Ya está aquí una versión nueva",whatsNew:"Novedades",update:"Actualizar",download:"Descargar",dismiss:"Ocultar hasta la próxima versión",newest:"Es la\
  más reciente.",updates:"Avísame de las versiones nuevas",updatesHelp:"Una vez al día se pregunta a {who} por la versión más reciente. No se envía nada sobre ti.",care:"Cuida\
@@ -17220,10 +17229,10 @@ ces pour toi : {coins}",coin:"Une pièce",coinTip:"Clique pour la ramasser",coin
  poste escargot : ouvre-le",snailHere:"La poste escargot !",snailBrought:"De la poste escargot : {what}",snailKept:"Nouveau parmi les tenues : {what}. Clique ici pour le mettre.",seasonNew:"\
 Nouveau pour la saison : {what}",rewardNew:"Un cadeau pour toi : {what}",coins:"Pièces : {n}",coinsHelp:"Chaque nouveau niveau rapporte une pièce, et le premier baluchon de la pos\
 te escargot de chaque jour aussi. Plus une chose est rare, plus elle coûte. Les tenues de saison sont gratuites dès que leur saison est là.",buyFor:"Acheter {name} pour {n}",buy:"\
-Acheter",short:"Il manque {n} pièces",free_newyear:"Gratuit au Nouvel An",free_valentine:"Gratuit à la Saint-Valentin",free_spring:"Gratuit au printemps",free_easter:"Gratuit à P\
-âques",free_summer:"Gratuit en été",free_autumn:"Gratuit en automne",free_halloween:"Gratuit à Halloween",free_christmas:"Gratuit à Noël",free_winter:"Gratuit en hiver",needsYou:"\
-Un chat a besoin de toi",needsYouIn:"« {name} » a besoin de toi",doneIn:"« {name} » a terminé",failedIn:"« {name} » a rencontré un problème",open:"Ouvrir le panneau de {na\
-me}",ball:"Balle",ballTip:"Fais-la glisser pour la lancer",thingTip:`Apporté par {name}
+Acheter",short:"Il manque {n} pièces",shortOne:"Il manque 1 pièce",free_newyear:"Gratuit au Nouvel An",free_valentine:"Gratuit à la Saint-Valentin",free_spring:"Gratuit au print\
+emps",free_easter:"Gratuit à Pâques",free_summer:"Gratuit en été",free_autumn:"Gratuit en automne",free_halloween:"Gratuit à Halloween",free_christmas:"Gratuit à Noël",free_winter:"\
+Gratuit en hiver",needsYou:"Un chat a besoin de toi",needsYouIn:"« {name} » a besoin de toi",doneIn:"« {name} » a terminé",failedIn:"« {name} » a rencontré un problème",open:"\
+Ouvrir le panneau de {name}",ball:"Balle",ballTip:"Fais-la glisser pour la lancer",thingTip:`Apporté par {name}
 Clic pour l’utiliser, clic droit pour l’enlever`,version:"Version {v}",parcelNew:"Une nouvelle version",parcelTip:"Clic pour le déballer, clic droit pour l’enlever",newer:"L\
 a version {v} est là",newerNew:"Une nouvelle version est là",whatsNew:"Nouveautés",update:"Mettre à jour",download:"Télécharger",dismiss:"Masquer jusqu’à la prochaine version",
 newest:"C’est la plus récente.",updates:"Me prévenir des nouvelles versions",updatesHelp:"Une fois par jour, on demande à {who} quelle est la version la plus récente. Rien n’es\
@@ -17650,10 +17659,10 @@ ussin.","I can wait.":"Je peux attendre.","I was just leaving.":"J'allais justem
 coin:"コイン",coinTip:"クリックで拾う",coinToday:"今日のコイン",coinFound:"見て、見つけたよ！",snailParcel:"かたつむり便の包み：開ける",snailHere:"\
 かたつむり便だ！",snailBrought:"かたつむり便から：{what}",snailKept:"新しい衣装：{what}。ここをクリックすると着せられます。",seasonNew:"季節の\
 新作：{what}",rewardNew:"プレゼントです：{what}",coins:"コイン：{n}",coinsHelp:"レベルが上がるたびに、そして毎日最初のかたつむり便の包みから、コインが1枚もらえます。珍しいものほど高くなります。季節の衣装は、その季節になると無料です。",
-buyFor:"{name}を{n}枚で買う",buy:"買う",short:"あと{n}枚足りません",free_newyear:"お正月は無料",free_valentine:"バレンタインは無料",free_spring:"春は無料",
-free_easter:"イースターは無料",free_summer:"夏は無料",free_autumn:"秋は無料",free_halloween:"ハロウィンは無料",free_christmas:"クリスマスは無料",free_winter:"\
-冬は無料",needsYou:"チャットが待っています",needsYouIn:"「{name}」が待っています",doneIn:"「{name}」が終わりました",failedIn:"「{name}」で問題が起きました",
-open:"{name}のパネルを開く",ball:"ボール",ballTip:"ドラッグして投げる",thingTip:`{name}が持ってきたもの
+buyFor:"{name}を{n}枚で買う",buy:"買う",short:"あと{n}枚足りません",shortOne:"あと1枚足りません",free_newyear:"お正月は無料",free_valentine:"バレンタインは無料",
+free_spring:"春は無料",free_easter:"イースターは無料",free_summer:"夏は無料",free_autumn:"秋は無料",free_halloween:"ハロウィンは無料",free_christmas:"クリ\
+スマスは無料",free_winter:"冬は無料",needsYou:"チャットが待っています",needsYouIn:"「{name}」が待っています",doneIn:"「{name}」が終わりました",
+failedIn:"「{name}」で問題が起きました",open:"{name}のパネルを開く",ball:"ボール",ballTip:"ドラッグして投げる",thingTip:`{name}が持ってきたもの
 クリックで使う、右クリックで片づける`,version:"バージョン {v}",parcelNew:"新しいバージョン",parcelTip:"クリックで開ける、右クリックで片づける",
 newer:"バージョン {v} が出ました",newerNew:"新しいバージョンが出ました",whatsNew:"新しくなったこと",update:"更新",download:"ダウンロード",dismiss:"\
 次のバージョンまで隠す",newest:"これが最新です。",updates:"新しいバージョンを知らせる",updatesHelp:"1日に1回、{who} に最新のバージョンを確認します。あなたに関する情報は送信しません。",
@@ -18077,10 +18086,11 @@ ng.":"まだあったかい。気持ち悪い。","As it should be.":"こうで�
 você: {coins}",coin:"Uma moeda",coinTip:"Clique para pegar",coinToday:"Sua moeda de hoje",coinFound:"Olha o que eu achei!",snailParcel:"Uma trouxinha do correio caracol: abra",snailHere:"\
 O correio caracol!",snailBrought:"Do correio caracol: {what}",snailKept:"Novo entre as roupas: {what}. Clique aqui para vestir.",seasonNew:"Novo para a estação: {what}",rewardNew:"\
 Um presente para você: {what}",coins:"Moedas: {n}",coinsHelp:"Cada nível novo rende uma moeda, e a primeira trouxinha do correio caracol de cada dia também. Quanto mais raro, mais\
- caro. As roupas de época são grátis quando chega a época delas.",buyFor:"Comprar {name} por {n}",buy:"Comprar",short:"Faltam {n} moedas",free_newyear:"Grátis no Ano-Novo",free_valentine:"\
-Grátis no Dia dos Namorados",free_spring:"Grátis na primavera",free_easter:"Grátis na Páscoa",free_summer:"Grátis no verão",free_autumn:"Grátis no outono",free_halloween:"Gr\
-átis no Halloween",free_christmas:"Grátis no Natal",free_winter:"Grátis no inverno",needsYou:"Um chat precisa de você",needsYouIn:"“{name}” precisa de você",doneIn:"“{name\
-}” terminou",failedIn:"“{name}” teve um problema",open:"Abrir o painel de {name}",ball:"Bola",ballTip:"Arraste para jogar",thingTip:`Trazido por {name}
+ caro. As roupas de época são grátis quando chega a época delas.",buyFor:"Comprar {name} por {n}",buy:"Comprar",short:"Faltam {n} moedas",shortOne:"Falta 1 moeda",free_newyear:"\
+Grátis no Ano-Novo",free_valentine:"Grátis no Dia dos Namorados",free_spring:"Grátis na primavera",free_easter:"Grátis na Páscoa",free_summer:"Grátis no verão",free_autumn:"\
+Grátis no outono",free_halloween:"Grátis no Halloween",free_christmas:"Grátis no Natal",free_winter:"Grátis no inverno",needsYou:"Um chat precisa de você",needsYouIn:"“{name}”\
+ precisa de você",doneIn:"“{name}” terminou",failedIn:"“{name}” teve um problema",open:"Abrir o painel de {name}",ball:"Bola",ballTip:"Arraste para jogar",thingTip:`Trazid\
+o por {name}
 Clique para usar, clique direito para tirar`,version:"Versão {v}",parcelNew:"Uma versão nova",parcelTip:"Clique para abrir, clique direito para tirar",newer:"A versão {v} chegou",
 newerNew:"Uma versão nova chegou",whatsNew:"Novidades",update:"Atualizar",download:"Baixar",dismiss:"Ocultar até a próxima versão",newest:"Esta é a mais recente.",updates:"Avi\
 sar sobre versões novas",updatesHelp:"Uma vez por dia, {who} informa qual é a versão mais recente. Nada sobre você é enviado.",care:"Cuidados",finds:"Achados",looks:"Roupas",settings:"\
@@ -18489,11 +18499,12 @@ coinFound:"Смотри, что я нашёл!",snailParcel:"Узелок от �
 От улиточной почты: {what}",snailKept:"Новое среди нарядов: {what}. Нажми сюда, чтобы надеть.",seasonNew:"Новое к сезону: {what\
 }",rewardNew:"Подарок для тебя: {what}",coins:"Монеты: {n}",coinsHelp:"За каждый новый уровень дают монету, и в первом узелке улиточной почты за день тоже лежит\
  монета. Чем реже вещь, тем она дороже. Сезонная одежда бесплатна, когда наступает её сезон.",buyFor:"Купит\
-ь: {name}, цена {n}",buy:"Купить",short:"Не хватает монет: {n}",free_newyear:"Бесплатно на Новый год",free_valentine:"Бесплатно в День с\
-вятого Валентина",free_spring:"Бесплатно весной",free_easter:"Бесплатно на Пасху",free_summer:"Бесплатно летом",free_autumn:"\
-Бесплатно осенью",free_halloween:"Бесплатно на Хэллоуин",free_christmas:"Бесплатно на Рождество",free_winter:"Бесплатно зимой",
-needsYou:"Ты нужен в одном из чатов",needsYouIn:"Ты нужен в чате «{name}»",doneIn:"Чат «{name}» закончил",failedIn:"В чате «{name}» в\
-озникла проблема",open:"Открыть панель: {name}",ball:"Мяч",ballTip:"Перетащи, чтобы бросить",thingTip:`Кто принёс: {name}
+ь: {name}, цена {n}",buy:"Купить",short:"Не хватает монет: {n}",shortOne:"Не хватает 1 монеты",free_newyear:"Бесплатно на Новый год",
+free_valentine:"Бесплатно в День святого Валентина",free_spring:"Бесплатно весной",free_easter:"Бесплатно на Пасху",free_summer:"\
+Бесплатно летом",free_autumn:"Бесплатно осенью",free_halloween:"Бесплатно на Хэллоуин",free_christmas:"Бесплатно на Рождество",
+free_winter:"Бесплатно зимой",needsYou:"Ты нужен в одном из чатов",needsYouIn:"Ты нужен в чате «{name}»",doneIn:"Чат «{name}» законч\
+ил",failedIn:"В чате «{name}» возникла проблема",open:"Открыть панель: {name}",ball:"Мяч",ballTip:"Перетащи, чтобы бросить",
+thingTip:`Кто принёс: {name}
 Щелчок — использовать, правый щелчок — убрать`,version:"Версия {v}",parcelNew:"Новая версия",parcelTip:"Щелчок — распаковат\
 ь, правый щелчок — убрать",newer:"Вышла версия {v}",newerNew:"Вышла новая версия",whatsNew:"Что нового",update:"Обновить",
 download:"Скачать",dismiss:"Скрыть до следующей версии",newest:"Это самая новая.",updates:"Сообщать о новых версиях",
@@ -19011,9 +19022,10 @@ pfire with the others":"Посиди у костра с другими","A nest"
 coin:"金币",coinTip:"点击捡起",coinToday:"今天的金币",coinFound:"看我找到了什么！",snailParcel:"蜗牛邮递的包袱：打开",snailHere:"蜗牛邮递来啦！",
 snailBrought:"蜗牛邮递送来：{what}",snailKept:"新服装：{what}。点这里穿上。",seasonNew:"本季新品：{what}",rewardNew:"送你的礼物：{what}",coins:"金币：{n}",
 coinsHelp:"每升一级得一枚金币，每天第一个蜗牛邮递包袱里也有一枚。越稀有的东西越贵。季节服装在当季免费。",buyFor:"用 {n} 枚金币购买{name}",
-buy:"购买",short:"还差 {n} 枚金币",free_newyear:"新年期间免费",free_valentine:"情人节免费",free_spring:"春天免费",free_easter:"复活节免费",free_summer:"夏\
-天免费",free_autumn:"秋天免费",free_halloween:"万圣节免费",free_christmas:"圣诞节免费",free_winter:"冬天免费",needsYou:"有个对话需要你",needsYouIn:"“{na\
-me}”需要你",doneIn:"“{name}”完成了",failedIn:"“{name}”出了问题",open:"打开{name}的面板",ball:"球",ballTip:"拖动来扔",thingTip:`{name}带来的
+buy:"购买",short:"还差 {n} 枚金币",shortOne:"还差 1 枚金币",free_newyear:"新年期间免费",free_valentine:"情人节免费",free_spring:"春天免费",free_easter:"复\
+活节免费",free_summer:"夏天免费",free_autumn:"秋天免费",free_halloween:"万圣节免费",free_christmas:"圣诞节免费",free_winter:"冬天免费",needsYou:"有个对话需要你",
+needsYouIn:"“{name}”需要你",doneIn:"“{name}”完成了",failedIn:"“{name}”出了问题",open:"打开{name}的面板",ball:"球",ballTip:"拖动来扔",thingTip:`{name\
+}带来的
 点击使用，右键点击收走`,version:"版本 {v}",parcelNew:"新版本",parcelTip:"点击拆开，右键点击收走",newer:"版本 {v} 来了",newerNew:"新版本来了",whatsNew:"\
 更新内容",update:"更新",download:"下载",dismiss:"隐藏到下一个版本",newest:"这是最新版本。",updates:"有新版本时告诉我",updatesHelp:"每天向 {who} 查询一次最新版本\
 ，不会发送任何关于你的信息。",care:"照顾",finds:"发现",looks:"服装",settings:"设置",about:"关于",close:"关闭",name:"名字",rename:"点击换个名字",levelLine:"\
