@@ -144,6 +144,9 @@ async function start() {
   /* everything is counted from the top left corner of all screens together, at the scale of the main one */
   const scale = () => screen.getPrimaryDisplay().scaleFactor,
     all = () => around(monitors);
+  /* while a picture is dragged out nothing of ours is in the way of where it goes */
+  let dragged = false,
+    last = false; // what of ours can be touched
   const touchable = on => (win.solid ? win.solid(hwnd, on) : overlay.setIgnoreMouseEvents(!on));
   function open() {
     overlay = new BrowserWindow({
@@ -561,11 +564,10 @@ async function start() {
     mine(on => {
       solid = on === true;
       const s = scale();
-      touchable(
-        Array.isArray(on)
-          ? on.filter(b => b.length === 4 && b.every(Number.isFinite)).map(b => b.map(v => Math.round(v * s)))
-          : solid,
-      );
+      last = Array.isArray(on)
+        ? on.filter(b => b.length === 4 && b.every(Number.isFinite)).map(b => b.map(v => Math.round(v * s)))
+        : solid;
+      if (!dragged) touchable(last);
     }),
   );
   ipcMain.on(
@@ -736,23 +738,59 @@ async function start() {
   /* A still picture is copied as a picture. A moving one would stand still like that, so it is copied as a file, the way a
      file manager does it. That file stays until the next one is copied, because it is only read when it is pasted */
   const COPIED = path.join(data, 'copied');
+  const alone = (folder, bytes, name, id) => {
+    const file = path.join(folder, `${fileName(name)}.${id}`);
+    rmSync(folder, { recursive: true, force: true });
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(file, bytes);
+    return file;
+  };
   answer('copy', async (bytes, name) => {
     const id = kindOf(bytes);
     if (!id) return false;
     try {
       let what = { 'image/png': new Blob([bytes], { type: 'image/png' }) };
       if (id === 'gif') {
-        const file = path.join(COPIED, `${fileName(name)}.gif`);
-        rmSync(COPIED, { recursive: true, force: true });
-        mkdirSync(COPIED, { recursive: true });
-        writeFileSync(file, bytes);
-        what = { 'text/uri-list': pathToFileURL(file).href };
+        what = { 'text/uri-list': pathToFileURL(alone(COPIED, bytes, name, id)).href };
       }
       await clipboard.write([new ClipboardItem(what)]);
       return await clipboard.has(Object.keys(what)[0]);
     } catch (e) {
       console.error('pixel mascots:', e.message);
       return false;
+    }
+  });
+  /* A picture you drag out of the book. It lies ready as a file before you begin, because a drag can't wait for it. Where it
+     goes makes its own copy. small: what you see under the pointer meanwhile */
+  let given = null;
+  answer('hold', (bytes, name, small) => {
+    const id = kindOf(bytes);
+    if (!id || dragged || kindOf(small) !== 'png') return false;
+    try {
+      given = {
+        file: alone(path.join(data, 'dragged'), bytes, name, id),
+        icon: nativeImage.createFromBuffer(Buffer.from(small)),
+      };
+      return true;
+    } catch (e) {
+      console.error('pixel mascots:', e.message);
+      given = null;
+      return false;
+    }
+  });
+  answer('drag', () => {
+    if (!given || dragged) return false;
+    dragged = true;
+    try {
+      touchable(false);
+      overlay.webContents.startDrag(given); // comes back when it was let go
+      return true;
+    } catch (e) {
+      console.error('pixel mascots:', e.message);
+      return false;
+    } finally {
+      dragged = false;
+      if (overlay && !overlay.isDestroyed()) touchable(last);
     }
   });
   const BACKUP = { id: 'mascots', name: 'Pixel Mascots backup' };

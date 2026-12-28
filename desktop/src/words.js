@@ -256,6 +256,8 @@ export const WORDS = {
   copiedFile: 'Copied. Paste it into a chat or a folder.',
   copiedNot: 'That didn’t work. Try Save.',
   makes: 'One moment …',
+  dragOut: 'Drag it into a chat or a folder',
+  dragNow: 'Now you can drag it.',
   ago: '{n} seconds ago',
   ago_1: 'A second ago',
   dragIt: 'Drag to choose the moment',

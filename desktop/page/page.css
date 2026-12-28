@@ -307,6 +307,16 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   color: #4a3a30;
   cursor: pointer;
 }
+/* a picture is on its way out: what lies behind can be seen */
+.pxm-book {
+  transition: opacity 0.15s;
+}
+.pxm-book.pxm-aside {
+  opacity: 0.3;
+}
+.pxm-out {
+  cursor: grab;
+}
 .pxm-leaf button {
   --wash: rgb(255 236 190 / 0.18);
 }
