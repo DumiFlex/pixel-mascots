@@ -766,6 +766,8 @@ export function face(pack, wear, colour, w, h) {
   x.drawImage(c, Math.round((w - c.width) / 2), h - c.height);
   return o;
 }
+/* from one of them to the next, when all n are in one row */
+export const besides = n => Math.min(45, Math.floor(224 / n));
 const SHELVES = 186; // how high all of them are together
 /* three of them where nobody is taller than that, else two */
 export const shelves = dolls => (dolls.every(d => d.height <= 51) ? 3 : 2);
@@ -844,14 +846,14 @@ export function wardrobe({
 
 /* One of them by itself, and beside it what can be done with it: taken out of the book, or about to go in.
    rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
-   they lie side by side, five or six in a row   keys: [word, what it does, how large]
+   they lie side by side, five or six in a row, or all in one when it says true at the end   keys: [word, what it does, how large]
    strip: { cuts, laid, at }: the last seconds, to choose the moment from
    below: what can be done comes below it, for a narrow screen */
 export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames, below, people = [] }) {
   const { w: cw } = laid.print,
     w = below ? Math.max(270, cw) : 222,
     ROW = below ? 6 : 5, // small pictures
-    tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
+    tall = ([, l, , , faces]) => (faces ? 41 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
     asks = 95 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
     win = windowFor({ laid, cut, w, tall: asks, below, foot: strip ? 68 : 0 }),
@@ -875,19 +877,24 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   cross(p, W, down, close);
   let q = y + 28;
   for (const row of rows) {
-    const [what, l, on, does] = row;
+    const [what, l, on, does, faces] = row,
+      // all of them stay in one row, however many they are
+      step = faces ? besides(l.length) : 45,
+      wide = step - 3;
     p.small(what, c, q + 6, { colour: SOFT, size: 8.4 });
     if (l[0][2]) {
       p.small(l.find(([v]) => v === on)?.[1] || '', c + w - 3, q + 6, { colour: INK, size: 8.4, align: 'right' });
       l.forEach(([v, word, picture], k) => {
-        const f = c - 1 + (k % ROW) * 45,
-          g = q + 11 + Math.floor(k / ROW) * 28,
+        const f = c - 1 + (faces ? k : k % ROW) * step,
+          g = q + 11 + (faces ? 0 : Math.floor(k / ROW) * 28),
           is = v === on;
-        soft(x, DARK, f, g, 42, 25, 1);
-        p.lies.push({ picture, x: f + 1, y: g + 1, w: 40, h: 23 });
+        soft(x, DARK, f, g, wide, 25, 1);
+        p.lies.push({ picture, x: f + 1, y: g + 1, w: wide - 2, h: 23 });
         if (is)
-          [GOLD[2], GOLD[1], DARK].forEach((colour, n) => line(p.top, colour, f - n + 1, g - n + 1, 40 + 2 * n, 23 + 2 * n));
-        spot(p, does(v), f, g, 42, 25, word, { on: is, lit: [1, 1, 1, 1] });
+          [GOLD[2], GOLD[1], DARK].forEach((colour, n) =>
+            line(p.top, colour, f - n + 1, g - n + 1, wide - 2 + 2 * n, 23 + 2 * n),
+          );
+        spot(p, does(v), f, g, wide, 25, word, { on: is, lit: [1, 1, 1, 1] });
       });
       q += tall(row);
       continue;

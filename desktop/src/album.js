@@ -7,6 +7,7 @@ import {
   TAB,
   alone,
   asks,
+  besides,
   blank,
   cardPages,
   cover,
@@ -325,7 +326,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   }
   const seen = new Map(); // small pictures of them
   const smallOf = (make, id, wear, colour, ...size) => {
-    const key = [make.name, id, wear, colour].join();
+    const key = [make.name, id, wear, colour, ...size].join();
     if (!seen.has(key)) seen.set(key, make(store.pack(id), wear, colour, ...size));
     return seen.get(key);
   };
@@ -417,9 +418,14 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           ? [
               [
                 t('dress_them'),
-                people.map(([id, name, , wear, colour]) => [id, name, smallOf(face, id, wear, colour, 40, 23)]),
+                people.map(([id, name, , wear, colour]) => [
+                  id,
+                  name,
+                  smallOf(face, id, wear, colour, besides(people.length) - 5, 23),
+                ]),
                 null,
                 id => ({ dress: id }),
+                true,
               ],
             ]
           : []),
