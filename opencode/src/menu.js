@@ -11,6 +11,7 @@ import {
   hungry,
   levelOf,
   onShow,
+  sealed,
   priceOf,
   progress,
   putOn,
@@ -43,7 +44,7 @@ const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes'
   ];
 
 const goods = (s, pack, own, kind, more) =>
-  byRarity(pack[kind].filter(x => onShow(kind, x, own))).map(x => {
+  byRarity(pack[kind].filter(x => onShow(kind, x, own) || sealed(kind, x, own))).map(x => {
     const has = bought(kind, x, own, s.settings);
     return {
       id: x.id,
@@ -51,10 +52,12 @@ const goods = (s, pack, own, kind, more) =>
       rare: RARITY[rarityOf(x)].colour,
       ...(has
         ? {}
-        : {
-            price: priceOf(x, true),
-            about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
-          }),
+        : x.reward
+          ? { sealed: true, about: t('sealed') }
+          : {
+              price: priceOf(x, true),
+              about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
+            }),
       ...more(x),
     };
   });
@@ -207,7 +210,11 @@ export function menuOf(s, pet) {
           name: nameOf(x.scene),
           scene: x.scene,
           ...(x.rarity ? { rare: RARITY[x.rarity].colour } : {}),
-          ...(x.open ? {} : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
+          ...(x.open
+            ? {}
+            : x.reward
+              ? { sealed: true, about: t('sealed') }
+              : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
         })),
         acts: (pack.acts || []).map(a => [

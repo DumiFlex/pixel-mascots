@@ -238,7 +238,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
 
   /* ---- the pages ---- */
   const trying = () =>
-      p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && x.price) : null,
+      p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && (x.price || x.sealed)) : null,
     tryOn = (type, x) => look({ trying: see.trying?.id === x.id ? null : { pet: p.id, type, id: x.id } });
   /* lines beside a picture, if there are pictures */
   const withPic = (image, ...lines) =>
@@ -320,11 +320,11 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           row(
             list.map(x => {
               const run = () => {
-                  if (x.price) return tryOn(type, x);
+                  if (x.price || x.sealed) return tryOn(type, x);
                   ask(PUTS[type], p.id, x.id);
                   look({ trying: null });
                 },
-                more = { dim: x.price, on: see.trying ? see.trying.id === x.id : x.on };
+                more = { dim: x.price || x.sealed, on: see.trying ? see.trying.id === x.id : x.on };
               return rich
                 ? card(`${type}-${x.id}`, x.name, run, {
                     ...more,
@@ -336,17 +336,24 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                           : `wear ${p.id} ${p.plain} ${x.id}`,
                     ...(type === 'backs' && { wide: 8, gap: 1 }),
                     w: across(22), // so a name fits on one line
-                    note: x.price
-                      ? coins(x.price)
-                      : x.on
-                        ? type === 'backs'
-                          ? 'Here'
-                          : 'Wears it'
-                        : type === 'backs'
-                          ? ''
-                          : 'Yours',
+                    note: x.sealed
+                      ? t('sealedTip')
+                      : x.price
+                        ? coins(x.price)
+                        : x.on
+                          ? type === 'backs'
+                            ? 'Here'
+                            : 'Wears it'
+                          : type === 'backs'
+                            ? ''
+                            : 'Yours',
                   })
-                : press(`${type}-${x.id}`, x.price ? `${x.name}, ${coins(x.price)}` : x.name, run, more);
+                : press(
+                    `${type}-${x.id}`,
+                    x.price || x.sealed ? `${x.name}, ${x.sealed ? t('sealed') : coins(x.price)}` : x.name,
+                    run,
+                    more,
+                  );
             }),
           ),
         ),
@@ -628,20 +635,22 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         row(
           [
             press('not-now', STOPS[see.trying.type] || 'Take off', () => look({ trying: null })),
-            x.price > menu.coins
-              ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
-              : press(
-                  'buy',
-                  `Buy for ${coins(x.price)}`,
-                  () => {
-                    const { type } = see.trying;
-                    ask('buy', p.id, type, x.id);
-                    if (type !== 'foods') ask(PUTS[type], p.id, x.id);
-                    look({ trying: null });
-                    if (type !== 'foods') act('party');
-                  },
-                  { main: true },
-                ),
+            x.sealed
+              ? press('letter', t('sealedGo'), () => look({ tab: 'about', trying: null, sure: '' }), { main: true })
+              : x.price > menu.coins
+                ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
+                : press(
+                    'buy',
+                    `Buy for ${coins(x.price)}`,
+                    () => {
+                      const { type } = see.trying;
+                      ask('buy', p.id, type, x.id);
+                      if (type !== 'foods') ask(PUTS[type], p.id, x.id);
+                      look({ trying: null });
+                      if (type !== 'foods') act('party');
+                    },
+                    { main: true },
+                  ),
           ],
           { flexShrink: 0 },
         ),

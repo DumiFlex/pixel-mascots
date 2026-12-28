@@ -125,50 +125,51 @@ yed {played} times, days in a row: {days}.",peckish:"Could eat something.",conte
 ever. The switch says whether one may play by itself.",secretsNone:"They happen by themselves, or when you do something clever. Here is a hint for each.",toGo:"{n} to go",allFound:"\
 All found",play:"Play",byItself:"By itself",byItselfOf:"{name} plays by itself",replay:"Show {name} again",achievements:"Achievements",achievementsHelp:"Every one is a medal. Most \
 start in bronze and go on to silver and gold.",medal_none:"Not earned yet",medal_bronze:"Bronze",medal_silver:"Silver",medal_gold:"Gold",reached:"Reached",progressOf:"{n} of {all}",
-wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",wearsNow:"Wears: {what}",tryHelp:"Click something to try it on. You pay only to keep it.",pickHelp:"A hat, a scarf and m\
-ore can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"Epic",rarity_legendary:"Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"\
-Hand",wear_full:"Costumes",colours:"Colours",backs:"Backgrounds",backLook:"Look at {name}",backNow:"Background: {what}",backHelp:"It is behind them here. Each mascot has its own.",
-backTrip:"A trip is paid for once, and then all of them can go.",backStop:"Go back",back_cave:NAMES.cave,back_rainforest:NAMES.rainforest,back_spring:NAMES.spring,back_pond:NAMES.pond,
-back_harbour:NAMES.harbour,back_site:NAMES.site,back_clouds:NAMES.clouds,back_street:NAMES.street,back_room:NAMES.room,back_meadow:NAMES.meadow,back_beach:NAMES.beach,back_city:NAMES.
-city,back_desert:NAMES.desert,back_woods:NAMES.woods,back_cabin:NAMES.cabin,back_seafloor:NAMES.seafloor,back_moon:NAMES.moon,hiddenNow:"Quiet mode is hiding them right now.",group_who:"\
-Mascots",group_where:"Places",group_does:"Behaviour",group_sound:"Sound",group_progress:"Progress",group_app:"App",sWho:"Who is here",sCredits:"Credits",sTips:"Leave a tip",letterTo:"\
-Dear you,",letter:"we live here for free, and that stays so. DumiFlex draws us, builds our toys and cleans up after Gus. If you like having us around, a tip makes all of us very pr\
-oud.",letterFrom:"From all of us",tipAsk:"Did you leave one? Then we dress up for you.",tipped:"I left a tip",tipThanks:"Thank you! We put on our finest: a royal costume for each o\
-f us, under Outfits.",website:"Website",problem:"Report a problem",impressum:"Impressum",sOwn:"Your own mascots",ownHelp:"Add one that somebody made, or make one yourself: a pictur\
-e with a few animations and a list of what it can do. No programming.",ownAdd:"Add a mascot",ownDrop:"or drop its file here: a .mascot, a Codex pet, or a sheet from Aseprite with i\
-ts JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"From a Codex pet",ownFrom_aseprite:"From Aseprite",ownHas:"Drawn: {n} animations.\
- The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"Brings {list}.",ownN_wear:"outfits",ownN_things:"things",ownN_foods:"snacks",
-ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"Standing",ownShow_walk:"Walking",ownShow_writing:"Working",ownShow_waiting:"\
-Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"Dancing",ownIn:"Let {name} move in",ownInstead:"Replace {name}",ownInsteadHelp:"\
-{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"This one can’t move in yet",ownBadHelp:"Fix this in the file, then drop it here \
-again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t be kept: {why}",ownHere:"Kept in this browser only. Save it as a file to use i\
-t somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"Remove {name}",ownSure:"Remove {name}? Its level and secrets are kept in case \
-it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but can’t be used:",sSound:"Sound",soundOn:"Turn sound on",soundOff:"Turn sound\
- off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no sound while you type or in quiet mode.",ears:"Stereo or single",earsHelp:"Stereo\
- comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"Single",volume:"Volume",size:"Size",size_small:"Tiny",size_compact:"Small",
-size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message box",place_floor:"Bottom of the window",place_sidebar:"Sidebar",place_chat:"Y\
-our messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards beside the chat",place_ceiling:"Under the title bar and the cards beside the c\
-hat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for those who fly, but you can put anybody there.",lastPlace:"They need at least\
- one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messages",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"Title b\
-ar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"Everywhere",side:"Home side",side_auto:"Automatic",side_left:"Left",
-side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying around",thingsHelp:"All mascots together.",shake:"Shake the window to\
-o when something heavy lands",shakeHelp:"The mascots are thrown in the air either way.",panel:"Open this panel in",panel_side:"The sidebar",panel_window:"A small window",panelHelp:"\
-Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dress them, see their secrets",tidy:"Tidied up after",helpers:"Helpers fo\
-r subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"Rarely",surprises_sometimes:"Sometimes",surprises_often:"Often",quiet:"\
-Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Hold still while I type",quietHours:"Quiet hours",quietHoursHelp:"They pe\
-ek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",company:"Keep me company while I type",through:"Clicks go through the\
-m",throughHelp:"You can still open this from Plugins.",season:"Dress for the season",unlocked:"Open everything now",unlockedHelp:"Every mascot, outfit, colour and snack",snail:"Sna\
-il post",snailHelp:"While you work, a snail brings a bundle, at most twice a day. The first one of a day has your coin of the day in it.",snailLeft:"The next bundle is {n} active m\
-inutes away.",snailReady:"A bundle is waiting to be opened.",snailDone:"That was all for today. The snail sets out again tomorrow.",snailNext:"Bundle {next} has something in it tha\
-t can’t be bought. You have had {had}.",snailOdds:"Always {a} to {b} snacks. On top: coins {coins} %, common {common} %, uncommon {uncommon} %, rare {rare} %, epic {epic} %, lege\
-ndary {legendary} %. Nothing comes twice, and at least one bundle in {sure} has something to keep.",hunger:"Get peckish now and then",earn:"Earn snacks",sleep:"Fall asleep after",reset:"\
-Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level, snacks, outfits, secrets and achievements.\
- Names and settings stay. Starting over with all of them also empties the purse and lets you choose your first one again.",againAll:"All of them",againSure:"Start over with {name}?\
- This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everything",basedOn:"{name} is a fan-made masc\
-ot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and costumes are \
-a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"From the plugin {name}",addons:"From other plugins",addonsHelp:"Switch one off and nothing of it is here. Wha\
-t you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",brings_snacks:"snacks",brings_tricks:"tric\
-ks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var LOOKS="OpenCode looks once a day by itself. This is only about whether they tell you.",AWAY="Nobody is out, and nothing runs. /mascots brings you back here.",PAGES=[["care","Ca\
+wardrobe:"Outfits",tryOn:"Try on {name}",tryStop:"Take off",sealed:"A thank-you for a tip",sealedTip:"Tip",sealedGo:"Read their letter",wearsNow:"Wears: {what}",tryHelp:"Click some\
+thing to try it on. You pay only to keep it.",pickHelp:"A hat, a scarf and more can go together.",rarity_common:"Common",rarity_uncommon:"Uncommon",rarity_rare:"Rare",rarity_epic:"\
+Epic",rarity_legendary:"Legendary",wear_head:"Head",wear_neck:"Neck",wear_hand:"Hand",wear_full:"Costumes",colours:"Colours",backs:"Backgrounds",backLook:"Look at {name}",backNow:"\
+Background: {what}",backHelp:"It is behind them here. Each mascot has its own.",backTrip:"A trip is paid for once, and then all of them can go.",backStop:"Go back",back_cave:NAMES.
+cave,back_rainforest:NAMES.rainforest,back_spring:NAMES.spring,back_pond:NAMES.pond,back_harbour:NAMES.harbour,back_site:NAMES.site,back_clouds:NAMES.clouds,back_street:NAMES.street,
+back_room:NAMES.room,back_meadow:NAMES.meadow,back_beach:NAMES.beach,back_city:NAMES.city,back_desert:NAMES.desert,back_woods:NAMES.woods,back_cabin:NAMES.cabin,back_seafloor:NAMES.
+seafloor,back_moon:NAMES.moon,hiddenNow:"Quiet mode is hiding them right now.",group_who:"Mascots",group_where:"Places",group_does:"Behaviour",group_sound:"Sound",group_progress:"P\
+rogress",group_app:"App",sWho:"Who is here",sCredits:"Credits",sTips:"Leave a tip",letterTo:"Dear you,",letter:"we live here for free, and that stays so. DumiFlex draws us, builds \
+our toys and cleans up after Gus. If you like having us around, a tip makes all of us very proud.",letterFrom:"From all of us",tipAsk:"Did you leave one? Then we dress up for you.",
+tipped:"I left a tip",tipThanks:"Thank you! We put on our finest: a royal costume for each of us, under Outfits.",website:"Website",problem:"Report a problem",impressum:"Impressum",
+sOwn:"Your own mascots",ownHelp:"Add one that somebody made, or make one yourself: a picture with a few animations and a list of what it can do. No programming.",ownAdd:"Add a masc\
+ot",ownDrop:"or drop its file here: a .mascot, a Codex pet, or a sheet from Aseprite with its JSON",ownGuide:"How to make one",ownLooking:"Looking at it...",ownBy:"by {name}",ownFrom_codex:"\
+From a Codex pet",ownFrom_aseprite:"From Aseprite",ownHas:"Drawn: {n} animations. The rest is played with those.",ownHasOne:"Drawn: 1 animation. The rest is played with it.",ownExtras:"\
+Brings {list}.",ownN_wear:"outfits",ownN_things:"things",ownN_foods:"snacks",ownN_secrets:"secrets",ownN_scenes:"scenes with the others",ownN_acts:"special moves",ownShow:"Show",ownShow_idle:"\
+Standing",ownShow_walk:"Walking",ownShow_writing:"Working",ownShow_waiting:"Needs you",ownShow_done:"Finished",ownShow_failed:"Went wrong",ownShow_asleep:"Sleeping",ownShow_party:"\
+Dancing",ownIn:"Let {name} move in",ownInstead:"Replace {name}",ownInsteadHelp:"{name} is here already. The new one keeps its level, snacks and secrets.",ownNo:"Not now",ownBad:"Th\
+is one can’t move in yet",ownBadHelp:"Fix this in the file, then drop it here again:",ownTips:"It works. Something could be better:",ownMore:"And {n} more.",ownFull:"It couldn’t \
+be kept: {why}",ownHere:"Kept in this browser only. Save it as a file to use it somewhere else.",ownSave:"Save as file",ownSaveOf:"Save {name} as a file",ownOut:"Remove",ownOutOf:"\
+Remove {name}",ownSure:"Remove {name}? Its level and secrets are kept in case it comes back, the file is not.",ownYes:"Yes, remove",ownKeep:"Keep it",ownBroken:"{file} is kept, but\
+ can’t be used:",sSound:"Sound",soundOn:"Turn sound on",soundOff:"Turn sound off",sound:"Volume",soundHelp:"How loud all of them are. All the way down is off, and they make no so\
+und while you type or in quiet mode.",ears:"Stereo or single",earsHelp:"Stereo comes from the side they are on. Single sounds the same in both ears.",ears_stereo:"Stereo",ears_single:"\
+Single",volume:"Volume",size:"Size",size_small:"Tiny",size_compact:"Small",size_medium:"Medium",size_large:"Large",size_huge:"Huge",places:"Where they may go",place_box:"Message bo\
+x",place_floor:"Bottom of the window",place_sidebar:"Sidebar",place_chat:"Your messages in the chat",place_cards:"Cards on the start page and in the sidebar",place_panel:"Cards bes\
+ide the chat",place_ceiling:"Under the title bar and the cards beside the chat (only those who can hang)",placesHelp:"Click where they may go. Messages and the start page are for t\
+hose who fly, but you can put anybody there.",lastPlace:"They need at least one place",map_box:"Message box",map_floor:"Bottom of the window",map_sidebar:"Sidebar",map_chat:"Messag\
+es",map_cards:"Start page",map_panel:"Beside the chat",map_ceiling:"Title bar",wander:"How much they wander",wander_none:"Stay put",wander_little:"A little",wander_some:"Some",wander_lots:"\
+Everywhere",side:"Home side",side_auto:"Automatic",side_left:"Left",side_middle:"Middle",side_right:"Right",sideHelp:"Drag a mascot to give it its own spot.",things:"Things lying a\
+round",thingsHelp:"All mascots together.",shake:"Shake the window too when something heavy lands",shakeHelp:"The mascots are thrown in the air either way.",panel:"Open this panel i\
+n",panel_side:"The sidebar",panel_window:"A small window",panelHelp:"Without an open chat there is no sidebar, so it opens as a window.",tabTitle:"Mascots",tabHelp:"Feed them, dres\
+s them, see their secrets",tidy:"Tidied up after",helpers:"Helpers for subagents",min:"{n} min",never:"Never",surprisesOften:"Secrets happen",surprises_never:"Never",surprises_rarely:"\
+Rarely",surprises_sometimes:"Sometimes",surprises_often:"Often",quiet:"Quiet mode",quiet_off:"Off",quiet_calm:"Sit still",quiet_peek:"Only peek",quiet_hidden:"Hide",quietTyping:"Ho\
+ld still while I type",quietHours:"Quiet hours",quietHoursHelp:"They peek over the edge between these times.",from:"From",to:"To",bubbles:"Speech bubbles",eyes:"Look at the pointer",
+company:"Keep me company while I type",through:"Clicks go through them",throughHelp:"You can still open this from Plugins.",season:"Dress for the season",unlocked:"Open everything \
+now",unlockedHelp:"Every mascot, outfit, colour and snack",snail:"Snail post",snailHelp:"While you work, a snail brings a bundle, at most twice a day. The first one of a day has yo\
+ur coin of the day in it.",snailLeft:"The next bundle is {n} active minutes away.",snailReady:"A bundle is waiting to be opened.",snailDone:"That was all for today. The snail sets \
+out again tomorrow.",snailNext:"Bundle {next} has something in it that can’t be bought. You have had {had}.",snailOdds:"Always {a} to {b} snacks. On top: coins {coins} %, common \
+{common} %, uncommon {uncommon} %, rare {rare} %, epic {epic} %, legendary {legendary} %. Nothing comes twice, and at least one bundle in {sure} has something to keep.",hunger:"Get\
+ peckish now and then",earn:"Earn snacks",sleep:"Fall asleep after",reset:"Reset settings",resetHelp:"Back to how they came. Mascots and progress stay.",resetDo:"Reset",sAgain:"Sta\
+rt over",againHelp:"Wipes level, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of them also empties the purse and lets you choose your \
+first one again.",againAll:"All of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over with every mascot? This cannot be undone.",againYes:"Ye\
+s, start over",againNo:"Keep everything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"Some of {name}'s tricks are inspired by {wh\
+at}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"From the plugin {name}",addons:"Fr\
+om other plugins",addonsHelp:"Switch one off and nothing of it is here. What you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"o\
+utfits",brings_colours:"colours",brings_snacks:"snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"\
+Send"},other={};var say=(k,v={})=>(other[k]??WORDS[k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??"");var LOOKS="OpenCode looks once a day by itself. This is only about whether they tell you.",AWAY="Nobody is out, and nothing runs. /mascots brings you back here.",PAGES=[["care","Ca\
 re"],["looks","Outfits"],["finds","Finds"],["settings","Settings"],["about",say("about")]],RACKS=["head","neck","hand","full","colours","backs"],KINDS=[["games","Games"],["cosy","C\
 osy"],["pranks","Pranks"],["yours","Your own"]],GROUPS=["who","where","does","sound","progress","app"],PLACES=[["box","Message box"],["sidebar","Sidebar"],["chat","Your messages"],
 ["ceiling","Under the tabs"]],BLOCKS=[["auto","Automatic"],["fine","Fine blocks"],["plain","Plain blocks"]],WHAT={pictures:"real pictures",fine:"fine blocks",plain:"plain blocks"},
@@ -196,7 +197,7 @@ press(key,label,run,more);return items.push({key,run,b}),b},close=()=>ctx.ui.dia
 `${id}-${k}`,name,()=>pick(k),{on:k===now,dim:k!==now,plain:!0,h:2,children:word=>[col([word,say2((k===now?"━":" ").repeat(name.length),{fg:theme().text.action.primary.selected})])]})),
 {columnGap:2,rowGap:0,...more}),answers=(id,list,now,pick)=>row(list.map(([k,name])=>press(`${id}-${k}`,name,()=>pick(k),{on:k===now})),{columnGap:0,rowGap:0}),bar=(part,wide2)=>{let n=Math.
 round(Math.min(1,part)*wide2);return row([say2("━".repeat(n),{fg:theme().text.action.secondary.base}),say2("━".repeat(wide2-n),{fg:theme().text.faint})],{columnGap:0,flexWrap:"\
-no-wrap"})},coins=n=>`${n} ${n===1?"coin":"coins"}`,trying=()=>p?.foods&&see.trying?.pet===p.id?p[see.trying.type].find(x=>x.id===see.trying.id&&x.price):null,tryOn=(type,x)=>look(
+no-wrap"})},coins=n=>`${n} ${n===1?"coin":"coins"}`,trying=()=>p?.foods&&see.trying?.pet===p.id?p[see.trying.type].find(x=>x.id===see.trying.id&&(x.price||x.sealed)):null,tryOn=(type,x)=>look(
 {trying:see.trying?.id===x.id?null:{pet:p.id,type,id:x.id}}),withPic=(image,...lines)=>rich?row([pic(image,7,3,!1),col(lines,{flexGrow:1,flexShrink:1,flexBasis:0,justifyContent:"ce\
 nter"})],{flexWrap:"no-wrap",columnGap:2,marginBottom:1}):section(...lines),line=(name,...more)=>row([say2(name,{width:beside()?14:22}),col(more,{flexGrow:1,flexShrink:1,flexBasis:0})],
 {flexWrap:"no-wrap",marginBottom:1}),pages={care(){let list=KINDS.filter(([k])=>menu.scenes.some(s=>s[2]===k)),kind=list.some(([k])=>k===see.kind)?see.kind:list[0]?.[0];return[section(
@@ -207,49 +208,50 @@ coins(f.price):`×${f.left}`;return rich?card2(`food-${f.id}`,f.name,run,{...mor
 "ball",p.id))]),note(p.mood)),list.length>0&&section(head("All together"),kinds("kind",list,kind,k=>look({kind:k})),row([],{height:1}),row(menu.scenes.filter(s=>s[2]===kind).map(([
 id,name])=>press(`scene-${id}`,name,()=>show("scene",id,p.id)))))]},looks(){let racks=RACKS.filter(k=>p[k]?.length||p.wear.some(x=>x.rack===k)),rack=racks.includes(see.rack)?see.rack:
 racks[0],type=p[rack]?rack:"wear",list=p[rack]||p.wear.filter(x=>x.rack===rack);return[section(kinds("rack",racks.map(k=>[k,p.racks[k]||say(k)]),rack,k=>look({rack:k,trying:null}))),
-section(row(list.map(x=>{let run=()=>{if(x.price)return tryOn(type,x);ask(PUTS[type],p.id,x.id),look({trying:null})},more={dim:x.price,on:see.trying?see.trying.id===x.id:x.on};return rich?
-card2(`${type}-${x.id}`,x.name,run,{...more,image:type==="backs"?viewOf(x.scene):type==="wear"?`wear ${p.id} ${x.alone} ${p.looks[1]}`:`wear ${p.id} ${p.plain} ${x.id}`,...type==="\
-backs"&&{wide:8,gap:1},w:across(22),note:x.price?coins(x.price):x.on?type==="backs"?"Here":"Wears it":type==="backs"?"":"Yours"}):press(`${type}-${x.id}`,x.price?`${x.name}, ${coins(
-x.price)}`:x.name,run,more)}))),say2(rack==="backs"?say("backHelp"):"Pick something to try it on. You pay only to keep it.",{dim:!0})]},finds(){let found=p.secrets.filter(x=>x.found).
-length,got=p.badges.filter(x=>x.got).length,kind=see.finds;return[section(kinds("finds",[["secrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.badges.
-length}`]],kind,k=>look({finds:k}))),...kind==="secrets"?[...p.secrets].sort((a,b)=>!!b.found-!!a.found||(a.level||0)-(b.level||0)).map(x=>x.found?withPic(x.drawn?`play ${p.id} ${x.
-id} ${x.wear}`:`wear ${p.id} ${x.wear} ${p.looks[1]}`,row([say2(x.name,{bold:!0}),!x.always&&press(`secret-${x.id}`,"Play",()=>show("secret",p.id,x.id)),press(`mute-${x.id}`,x.off?
-"By itself: off":"By itself: on ",()=>ask("mute",p.id,x.id,!x.off),{dim:!0,plain:!0})]),say2(x.hint,{dim:!0})):say2(`?  ${x.hint}${x.level?`, from level ${x.level}`:""}`,{dim:!0})):
-[...p.badges].sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of).map(a=>{let far2=a.done||a.of<2?"":` (${a.n} of ${a.of})`;return rich?withPic(`badge ${p.id} ${a.id} ${a.metal||"none"}`,
-say2(a.name,{bold:a.got}),say2(a.how+far2,{dim:!0})):say2(`${a.got?"✓":"·"}  ${a.name}: ${a.how}${far2}`,{dim:!a.got})})]},settings(){let v=menu.settings,set=(k,x)=>ask("set",{[k]:x}),
-pick=(k,name,wordOf=x=>say(`${k}_${x}`),help)=>line(name,answers(k,menu.choices[k].map(x=>[x,wordOf(x)]),v[k],x=>set(k,x)),help&&say2(help,{dim:!0})),minutes=x=>x?say("min",{n:x}):
-say("never"),many=(k,name,help)=>line(name,answers(k,Array.from({length:menu.most[k]+1},(_,i)=>[i,String(i)]),v[k],x=>set(k,x)),help&&say2(help,{dim:!0})),box2=(key,on,name,run,more)=>press(
-key,`${on?"[x]":"[ ]"} ${name}`,run,{plain:!0,...more}),first2={children:word=>[word]},tick=(k,name)=>box2(k,v[k],name,()=>set(k,!v[k]),first2),met=menu.all.map(id=>menu.pets.find(
-x=>x.id===id)||menu.others.find(x=>x.id===id&&x.met)).filter(Boolean),sure=met.find(x=>x.id===see.sure);return v.on?{who:()=>[section(tick("on",say("on")),say2(say("onHelp"),{dim:!0})),
-section(head(say("sWho")),say2(say("whoHelp"),{dim:!0,marginBottom:1}),row([...menu.all.map(id=>{let here=menu.pets.find(x2=>x2.id===id),x=here||menu.others.find(q=>q.id===id),free=here||
-x.met||v.unlocked,cost=menu.roomPrice?coins(menu.roomPrice):"can move in",run=()=>{free?here?menu.pets.length<2?set("on",!1):set("pets",v.pets.filter(y=>y!==id)):set("pets",[...v.pets,
-id]):ask("choose",id)},more=here?{on:!0}:{dim:!0};return rich?card2(`who-${id}`,x.name,run,{...more,image:looksOf(x),note:here?"Here":free?"Out":cost}):press(`who-${id}`,free?x.name:
-`${x.name}, ${cost}`,run,more)})])),line(say("size"),answers("size",[drawnAs()==="pictures"&&["tiny","Tiny"],["small","Small"],["large","Large"]].filter(Boolean),own().size,k=>setOwn(
-{size:k,large:k==="large"}))),section(tick("season",say("season")))],where:()=>[line(say("places"),col(PLACES.map(([id,name])=>box2(`at-${id}`,v.places.includes(id),name,()=>{let l=v.
-places.includes(id)?v.places.filter(x=>x!==id):[...v.places,id];l.length&&set("places",l)}))),note("Those who fly go to your messages, and those who can hang go under the tabs. The\
- others stay where you put them.")),pick("wander",say("wander")),pick("side",say("side"),void 0,say("sideHelp")),line(say("forget"),row([press("home",say("forgetDo"),()=>ask("home"))]),
-say2(say("forgetHelp"),{dim:!0}))],does:()=>[pick("surprises",say("surprisesOften")),many("things",say("things"),say("thingsHelp")),pick("tidy",say("tidy"),minutes),pick("sleep",say(
-"sleep"),minutes),section(tick("hunger",say("hunger")),tick("bubbles",say("bubbles")),tick("eyes",say("eyes")),tick("company",say("company"))),many("helpers",say("helpers"))],sound:()=>[
-pick("quiet",say("quiet")),say2("There is no sound in the terminal.",{dim:!0})],progress:()=>[tick("snail",say("snail")),say2(menu.snail,{dim:!0}),section(tick("unlocked",say("unlo\
-cked")),tick("snacks",say("earn"))),line(say("sAgain"),...see.sure?[say2(sure?say("againSure",{name:sure.name}):say("againSureAll"),{marginBottom:1}),row([press("no",say("againNo"),
-()=>look({sure:""})),press("yes",say("againYes"),()=>(ask("restart",sure?sure.id:void 0),look({sure:"",tab:"care"})),{main:!0})])]:[row([...met.map(x=>press(`over-${x.id}`,x.name,()=>look(
-{sure:x.id}))),press("over-all",say("againAll"),()=>look({sure:"all"}))]),note(say("againHelp"))])],app:()=>[menu.looks&&section(tick("updates",say("updates")),say2(LOOKS,{dim:!0})),
-line("Drawn as",answers("blocks",BLOCKS,own().blocks,k=>setOwn({blocks:k})),say2(own().blocks==="auto"?`In this terminal that is ${WHAT[drawnAs()]}.`:own().blocks==="fine"?"Do you \
-see empty boxes instead of a mascot? Then the font has no fine blocks yet.":"They look the same in every font.",{dim:!0})),section(box2("quick",own().quick,"Snacks in the sidebar",
-()=>setOwn({quick:!own().quick}),first2)),line(say("reset"),row([press("reset",say("resetDo"),()=>ask("reset"))]),say2(say("resetHelp"),{dim:!0}))]}[see.group]():[section(tick("on",
-say("on")),say2(AWAY,{dim:!0}))]},about(){return[section(head(say("letterTo")),say2(say("letter"),{marginTop:rich?0:1}),rich?row(menu.crew.map(x=>col([pic(looksOf(x),CREW,3),say2(x.
-name)],{width:CREW,alignItems:"center"})),{marginTop:1,columnGap:1}):say2(menu.crew.map(x=>x.name).join(", "),{bold:!0,marginTop:1}),row(TIPS.map(x=>press(`tip-${x.id}`,x.name,()=>visit(
-x.url),{main:!0})),{marginTop:1}),say2(say(menu.tipped?"tipThanks":"tipAsk"),{marginTop:1}),!menu.tipped&&press("left-a-tip",say("tipped"),()=>show("thank"))),menu.version&&line(say(
-"version",{v:menu.version}),menu.newer?row([say2(say("newerNew")),again("app-update")]):!panel.told&&say2("There is no newer one that OpenCode knows of.",{dim:!0}),panel.told&&say2(
-panel.told,{dim:!0})),line(say("sCredits"),say2("Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode \
-logo. Not affiliated with any of them.",{dim:!0})),row(LINKS.map(([k,url])=>press(`link-${k}`,say(k),()=>visit(url))))]}},first=()=>[section(!rich&&head("Who moves in first?"),say2(
-"The others follow later, once you know each other better.",{dim:!0,marginTop:rich?1:0})),rich&&row(menu.others.map(x=>card2(`in-${x.id}`,x.name,()=>ask("choose",x.id),{image:looksOf(
-x),w:across(38),h:4,note:x.about}))),...(rich?[]:menu.others).map(x=>row([press(`in-${x.id}`,x.name.padEnd(7),()=>ask("choose",x.id),{on:see.pet===x.id}),say2(x.about,{dim:!0,flexGrow:1,
-flexShrink:1,flexBasis:0})],{flexWrap:"no-wrap",marginBottom:1}))],offer=x=>row([say2(`${x.name}. ${x.about}`,{bold:!0,flexShrink:1}),row([press("not-now",STOPS[see.trying.type]||"\
-Take off",()=>look({trying:null})),x.price>menu.coins?say2(`${coins(x.price-menu.coins)} short`,{dim:!0}):press("buy",`Buy for ${coins(x.price)}`,()=>{let{type}=see.trying;ask("buy",
-p.id,type,x.id),type!=="foods"&&ask(PUTS[type],p.id,x.id),look({trying:null}),type!=="foods"&&act("party")},{main:!0})],{flexShrink:0})],{marginTop:1}),beside=()=>rich&&renderer.width>=
-76&&renderer.height<40,left=()=>renderer.width<90?26:28,face=()=>Math.floor(left()/4),faces=()=>Math.ceil(((menu?.pets.length||0)+(menu?.others.length&&p?1:0))/4),high=()=>Math.max(
-12,Math.min(rich?38:26,renderer.height-6)),tall=()=>high()>24?10:7,wide=()=>renderer.width>=84,empty=b=>{for(let c of b.getChildren())c.destroyRecursively()},build=()=>{let now=`${rich}\
+section(row(list.map(x=>{let run=()=>{if(x.price||x.sealed)return tryOn(type,x);ask(PUTS[type],p.id,x.id),look({trying:null})},more={dim:x.price||x.sealed,on:see.trying?see.trying.
+id===x.id:x.on};return rich?card2(`${type}-${x.id}`,x.name,run,{...more,image:type==="backs"?viewOf(x.scene):type==="wear"?`wear ${p.id} ${x.alone} ${p.looks[1]}`:`wear ${p.id} ${p.
+plain} ${x.id}`,...type==="backs"&&{wide:8,gap:1},w:across(22),note:x.sealed?say("sealedTip"):x.price?coins(x.price):x.on?type==="backs"?"Here":"Wears it":type==="backs"?"":"Yours"}):
+press(`${type}-${x.id}`,x.price||x.sealed?`${x.name}, ${x.sealed?say("sealed"):coins(x.price)}`:x.name,run,more)}))),say2(rack==="backs"?say("backHelp"):"Pick something to try it o\
+n. You pay only to keep it.",{dim:!0})]},finds(){let found=p.secrets.filter(x=>x.found).length,got=p.badges.filter(x=>x.got).length,kind=see.finds;return[section(kinds("finds",[["s\
+ecrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.badges.length}`]],kind,k=>look({finds:k}))),...kind==="secrets"?[...p.secrets].sort((a,b)=>!!b.found-
+!!a.found||(a.level||0)-(b.level||0)).map(x=>x.found?withPic(x.drawn?`play ${p.id} ${x.id} ${x.wear}`:`wear ${p.id} ${x.wear} ${p.looks[1]}`,row([say2(x.name,{bold:!0}),!x.always&&
+press(`secret-${x.id}`,"Play",()=>show("secret",p.id,x.id)),press(`mute-${x.id}`,x.off?"By itself: off":"By itself: on ",()=>ask("mute",p.id,x.id,!x.off),{dim:!0,plain:!0})]),say2(
+x.hint,{dim:!0})):say2(`?  ${x.hint}${x.level?`, from level ${x.level}`:""}`,{dim:!0})):[...p.badges].sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of).map(a=>{let far2=a.done||a.of<
+2?"":` (${a.n} of ${a.of})`;return rich?withPic(`badge ${p.id} ${a.id} ${a.metal||"none"}`,say2(a.name,{bold:a.got}),say2(a.how+far2,{dim:!0})):say2(`${a.got?"✓":"·"}  ${a.name}\
+: ${a.how}${far2}`,{dim:!a.got})})]},settings(){let v=menu.settings,set=(k,x)=>ask("set",{[k]:x}),pick=(k,name,wordOf=x=>say(`${k}_${x}`),help)=>line(name,answers(k,menu.choices[k].
+map(x=>[x,wordOf(x)]),v[k],x=>set(k,x)),help&&say2(help,{dim:!0})),minutes=x=>x?say("min",{n:x}):say("never"),many=(k,name,help)=>line(name,answers(k,Array.from({length:menu.most[k]+
+1},(_,i)=>[i,String(i)]),v[k],x=>set(k,x)),help&&say2(help,{dim:!0})),box2=(key,on,name,run,more)=>press(key,`${on?"[x]":"[ ]"} ${name}`,run,{plain:!0,...more}),first2={children:word=>[
+word]},tick=(k,name)=>box2(k,v[k],name,()=>set(k,!v[k]),first2),met=menu.all.map(id=>menu.pets.find(x=>x.id===id)||menu.others.find(x=>x.id===id&&x.met)).filter(Boolean),sure=met.find(
+x=>x.id===see.sure);return v.on?{who:()=>[section(tick("on",say("on")),say2(say("onHelp"),{dim:!0})),section(head(say("sWho")),say2(say("whoHelp"),{dim:!0,marginBottom:1}),row([...menu.
+all.map(id=>{let here=menu.pets.find(x2=>x2.id===id),x=here||menu.others.find(q=>q.id===id),free=here||x.met||v.unlocked,cost=menu.roomPrice?coins(menu.roomPrice):"can move in",run=()=>{
+free?here?menu.pets.length<2?set("on",!1):set("pets",v.pets.filter(y=>y!==id)):set("pets",[...v.pets,id]):ask("choose",id)},more=here?{on:!0}:{dim:!0};return rich?card2(`who-${id}`,
+x.name,run,{...more,image:looksOf(x),note:here?"Here":free?"Out":cost}):press(`who-${id}`,free?x.name:`${x.name}, ${cost}`,run,more)})])),line(say("size"),answers("size",[drawnAs()===
+"pictures"&&["tiny","Tiny"],["small","Small"],["large","Large"]].filter(Boolean),own().size,k=>setOwn({size:k,large:k==="large"}))),section(tick("season",say("season")))],where:()=>[
+line(say("places"),col(PLACES.map(([id,name])=>box2(`at-${id}`,v.places.includes(id),name,()=>{let l=v.places.includes(id)?v.places.filter(x=>x!==id):[...v.places,id];l.length&&set(
+"places",l)}))),note("Those who fly go to your messages, and those who can hang go under the tabs. The others stay where you put them.")),pick("wander",say("wander")),pick("side",say(
+"side"),void 0,say("sideHelp")),line(say("forget"),row([press("home",say("forgetDo"),()=>ask("home"))]),say2(say("forgetHelp"),{dim:!0}))],does:()=>[pick("surprises",say("surprises\
+Often")),many("things",say("things"),say("thingsHelp")),pick("tidy",say("tidy"),minutes),pick("sleep",say("sleep"),minutes),section(tick("hunger",say("hunger")),tick("bubbles",say(
+"bubbles")),tick("eyes",say("eyes")),tick("company",say("company"))),many("helpers",say("helpers"))],sound:()=>[pick("quiet",say("quiet")),say2("There is no sound in the terminal.",
+{dim:!0})],progress:()=>[tick("snail",say("snail")),say2(menu.snail,{dim:!0}),section(tick("unlocked",say("unlocked")),tick("snacks",say("earn"))),line(say("sAgain"),...see.sure?[say2(
+sure?say("againSure",{name:sure.name}):say("againSureAll"),{marginBottom:1}),row([press("no",say("againNo"),()=>look({sure:""})),press("yes",say("againYes"),()=>(ask("restart",sure?
+sure.id:void 0),look({sure:"",tab:"care"})),{main:!0})])]:[row([...met.map(x=>press(`over-${x.id}`,x.name,()=>look({sure:x.id}))),press("over-all",say("againAll"),()=>look({sure:"a\
+ll"}))]),note(say("againHelp"))])],app:()=>[menu.looks&&section(tick("updates",say("updates")),say2(LOOKS,{dim:!0})),line("Drawn as",answers("blocks",BLOCKS,own().blocks,k=>setOwn(
+{blocks:k})),say2(own().blocks==="auto"?`In this terminal that is ${WHAT[drawnAs()]}.`:own().blocks==="fine"?"Do you see empty boxes instead of a mascot? Then the font has no fine \
+blocks yet.":"They look the same in every font.",{dim:!0})),section(box2("quick",own().quick,"Snacks in the sidebar",()=>setOwn({quick:!own().quick}),first2)),line(say("reset"),row(
+[press("reset",say("resetDo"),()=>ask("reset"))]),say2(say("resetHelp"),{dim:!0}))]}[see.group]():[section(tick("on",say("on")),say2(AWAY,{dim:!0}))]},about(){return[section(head(say(
+"letterTo")),say2(say("letter"),{marginTop:rich?0:1}),rich?row(menu.crew.map(x=>col([pic(looksOf(x),CREW,3),say2(x.name)],{width:CREW,alignItems:"center"})),{marginTop:1,columnGap:1}):
+say2(menu.crew.map(x=>x.name).join(", "),{bold:!0,marginTop:1}),row(TIPS.map(x=>press(`tip-${x.id}`,x.name,()=>visit(x.url),{main:!0})),{marginTop:1}),say2(say(menu.tipped?"tipThan\
+ks":"tipAsk"),{marginTop:1}),!menu.tipped&&press("left-a-tip",say("tipped"),()=>show("thank"))),menu.version&&line(say("version",{v:menu.version}),menu.newer?row([say2(say("newerNe\
+w")),again("app-update")]):!panel.told&&say2("There is no newer one that OpenCode knows of.",{dim:!0}),panel.told&&say2(panel.told,{dim:!0})),line(say("sCredits"),say2("Salty is a \
+fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT and Nook on the OpenCode logo. Not affiliated with any of them.",{dim:!0})),row(LINKS.
+map(([k,url])=>press(`link-${k}`,say(k),()=>visit(url))))]}},first=()=>[section(!rich&&head("Who moves in first?"),say2("The others follow later, once you know each other better.",
+{dim:!0,marginTop:rich?1:0})),rich&&row(menu.others.map(x=>card2(`in-${x.id}`,x.name,()=>ask("choose",x.id),{image:looksOf(x),w:across(38),h:4,note:x.about}))),...(rich?[]:menu.others).
+map(x=>row([press(`in-${x.id}`,x.name.padEnd(7),()=>ask("choose",x.id),{on:see.pet===x.id}),say2(x.about,{dim:!0,flexGrow:1,flexShrink:1,flexBasis:0})],{flexWrap:"no-wrap",marginBottom:1}))],
+offer=x=>row([say2(`${x.name}. ${x.about}`,{bold:!0,flexShrink:1}),row([press("not-now",STOPS[see.trying.type]||"Take off",()=>look({trying:null})),x.sealed?press("letter",say("sea\
+ledGo"),()=>look({tab:"about",trying:null,sure:""}),{main:!0}):x.price>menu.coins?say2(`${coins(x.price-menu.coins)} short`,{dim:!0}):press("buy",`Buy for ${coins(x.price)}`,()=>{let{
+type}=see.trying;ask("buy",p.id,type,x.id),type!=="foods"&&ask(PUTS[type],p.id,x.id),look({trying:null}),type!=="foods"&&act("party")},{main:!0})],{flexShrink:0})],{marginTop:1}),beside=()=>rich&&
+renderer.width>=76&&renderer.height<40,left=()=>renderer.width<90?26:28,face=()=>Math.floor(left()/4),faces=()=>Math.ceil(((menu?.pets.length||0)+(menu?.others.length&&p?1:0))/4),high=()=>Math.
+max(12,Math.min(rich?38:26,renderer.height-6)),tall=()=>high()>24?10:7,wide=()=>renderer.width>=84,empty=b=>{for(let c of b.getChildren())c.destroyRecursively()},build=()=>{let now=`${rich}\
  ${wide()} ${high()} ${renderer.width} ${beside()&&faces()}`,page=`${see.tab} ${see.tab==="settings"&&see.group} ${see.pet}`;now!==frame?(frame=now,empty(root),setUp()):[crowd,top,
 body.content,foot].forEach(b=>b&&empty(b)),see.page!==page&&(body.scrollTop=0),see.page=page,items=[];let x=trying(),room=Math.min(10,Math.floor((Math.min(88,renderer.width-2)-8)/(menu?.
 pets.length||1))-1),portraits=w=>[...menu.pets.map(q=>press(`pet-${q.id}`,q.name,()=>look({pet:q.id,trying:null}),{on:q.id===p.id,plain:q.id!==p.id,w,h:3,children:()=>[pic(looksOf(

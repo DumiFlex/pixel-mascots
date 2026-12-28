@@ -1,9 +1,9 @@
 /* The page About: a letter from everybody, with the ways to leave a tip as its stamps, whose they are, which version runs,
    and where to read more. */
-import { LINKS, TIPS, dressed, partsOf, signed } from './tips.js';
+import { LINKS, TIPS, dressed, signed } from './tips.js';
 
 export function createAbout(kit) {
-  const { React, h, t, useStore, Portrait, Field, newer, Notes, Update } = kit;
+  const { React, h, t, useStore, Portrait, Stamp, Field, newer, Notes, Update } = kit;
   const away = { target: '_blank', rel: 'noreferrer' };
 
   const Letter = ({ packs, s }) =>
@@ -31,11 +31,7 @@ export function createAbout(kit) {
           h(
             'a',
             { key: x.id, href: x.url, title: x.name, 'aria-label': `${t('sTips')}: ${x.name}`, ...away },
-            h(
-              'svg',
-              { viewBox: '0 0 12 11', width: 36, height: 33, shapeRendering: 'crispEdges', 'aria-hidden': true },
-              partsOf(x.id).map(([a, b, w, fill]) => h('path', { key: `${a} ${b}`, fill, d: `M${a} ${b}h${w}v1h-${w}z` })),
-            ),
+            h(Stamp, { id: x.id, k: 3 }),
             x.short,
           ),
         ),

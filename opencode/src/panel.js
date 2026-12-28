@@ -6,7 +6,7 @@
      quick({ dark })                  a few buttons, for the menu in the title bar
      button({ dark })                 what opens that menu
      actor(), wants(), hear(answer)   what goes over to the server with a beat, and what came back (wire.js) */
-import { LINKS, TIPS, partsOf } from '../../plugin/src/tips.js';
+import { LINKS, TIPS, partsOf, sizeOf } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
 import { AT_ONCE, nameOf } from './shelf.js';
 
@@ -190,6 +190,18 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
     return image != null ? ui.image({ image, w: 13.5, h: 13.5, fit: 'fill' }) : ui.box({ w: 13.5, h: 13.5 });
   };
   const price = n => row([coin(), say(n, { weight: 'semibold' })], { gap: 5 });
+  /* one of the small pictures in tips.js, out of boxes */
+  const stamped = (id, k, more) => {
+    const [w, h] = sizeOf(id);
+    return ui.box(
+      { key: id, w: w * k, h: h * k, shrink: false, ...more },
+      partsOf(id).map(([a, b, n, fill]) => ui.box({ key: `${a} ${b}`, pin: { left: a * k, top: b * k }, w: n * k, h: k, fill })),
+    );
+  };
+  /* what comes with a tip has the royal seal on it, and a heart where others have their price */
+  const seal = () => stamped('seal', 2, { pin: { right: 4, top: 4 } }),
+    tip = () => row([stamped('heart', 2), say(t('sealedTip'), { weight: 'semibold' })], { gap: 5 }),
+    costs = x => (x.sealed ? t('sealed') : `${x.price} coins`);
   const press = (key, text, run, { variant = 'soft', children, ...more } = {}) =>
     ui.row(
       {
@@ -550,7 +562,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
   /* ---- what somebody clicked that isn't theirs yet: what it is, and what it costs ---- */
   const tryOn = (type, x) => look({ trying: see.trying?.id === x.id ? null : { pet: p.id, type, id: x.id } });
   const tryingOf = () =>
-    p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && x.price) : null;
+    p?.foods && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && (x.price || x.sealed)) : null;
   const offer = x =>
     ui.row({ key: 'offer', px: PAD, py: 12, gap: 8, align: 'center', shrink: false, fill: 'surface-1', border: 'border-weak' }, [
       ui.col({ grow: 1, minW: 0 }, [say(x.name, { weight: 'semibold' }), dim(x.about)]),
@@ -558,28 +570,30 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         fill: 'surface-2',
         hover: 'surface-3',
       }),
-      x.price > menu.coins
-        ? dim(`${x.price - menu.coins} coins short`)
-        : press(
-            'buy',
-            `Buy for ${x.price} coins`,
-            () => {
-              const { type } = see.trying;
-              ask('buy', p.id, type, x.id);
-              if (type !== 'foods') ask(PUTS[type], p.id, x.id);
-              see.trying = null;
-              if (type !== 'foods') act('party');
-              else onChange();
-            },
-            {
-              variant: 'primary',
-              children: [
-                say('Buy', { color: '#ffffff', weight: 'medium' }),
-                coin(),
-                say(x.price, { color: '#ffffff', weight: 'semibold' }),
-              ],
-            },
-          ),
+      x.sealed
+        ? press('letter', t('sealedGo'), () => look({ tab: 'about', trying: null, page: 0 }), { variant: 'primary' })
+        : x.price > menu.coins
+          ? dim(`${x.price - menu.coins} coins short`)
+          : press(
+              'buy',
+              `Buy for ${x.price} coins`,
+              () => {
+                const { type } = see.trying;
+                ask('buy', p.id, type, x.id);
+                if (type !== 'foods') ask(PUTS[type], p.id, x.id);
+                see.trying = null;
+                if (type !== 'foods') act('party');
+                else onChange();
+              },
+              {
+                variant: 'primary',
+                children: [
+                  say('Buy', { color: '#ffffff', weight: 'medium' }),
+                  coin(),
+                  say(x.price, { color: '#ffffff', weight: 'semibold' }),
+                ],
+              },
+            ),
     ]);
   /* a long list comes in parts, so the window stays quick */
   const part = (list, most) => {
@@ -675,9 +689,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         x => wide =>
           card(
             `backs-${x.id}`,
-            x.price ? `${t('backLook', { name: x.name })}, ${x.price} coins` : x.name,
+            x.price || x.sealed ? `${t('backLook', { name: x.name })}, ${costs(x)}` : x.name,
             () => {
-              if (x.price) return tryOn('backs', x);
+              if (x.price || x.sealed) return tryOn('backs', x);
               ask('back', p.id, x.id);
               look({ trying: null });
             },
@@ -685,7 +699,11 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               ui.box({ key: 'view', pin: { left: 0, right: 0, top: 0 }, h: 76, clip: true, align: 'center' }, [
                 pic(`land ${x.scene} ${VIEW} 76 light`, VIEW, 76, 1),
               ]),
-              ui.row({ key: 'name', h: 20, gap: 7, align: 'center' }, [small(x.name), x.price && price(x.price)].filter(Boolean)),
+              ui.row(
+                { key: 'name', h: 20, gap: 7, align: 'center' },
+                [small(x.name), x.sealed ? tip() : x.price && price(x.price)].filter(Boolean),
+              ),
+              x.sealed && seal(),
             ],
             { wide, h: 108, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
           ),
@@ -721,16 +739,17 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               x => wide =>
                 card(
                   `${type}-${x.id}`,
-                  x.price ? `Try on ${x.name}, ${x.price} coins` : x.name,
+                  x.price || x.sealed ? `Try on ${x.name}, ${costs(x)}` : x.name,
                   () => {
-                    if (x.price) return tryOn(type, x);
+                    if (x.price || x.sealed) return tryOn(type, x);
                     ask(PUTS[type], p.id, x.id);
                     look({ trying: null });
                   },
                   [
                     pic(nameOf(x), 88, 82, Number.isFinite(k) ? k : 0, 'center'),
                     small(x.name),
-                    x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours'),
+                    x.sealed ? tip() : x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours'),
+                    x.sealed && seal(),
                   ],
                   { wide, h: 146, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
                 ),
@@ -1114,15 +1133,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
                 radius: 2,
                 onPress: () => visit(x.url),
               },
-              [
-                ui.box(
-                  { w: 36, h: 33, shrink: false },
-                  partsOf(x.id).map(([a, b, w, fill]) =>
-                    ui.box({ key: `${a} ${b}`, pin: { left: a * 3, top: b * 3 }, w: w * 3, h: 3, fill }),
-                  ),
-                ),
-                pixels(x.short, 1, PAPER.ink),
-              ],
+              [stamped(x.id, 3), pixels(x.short, 1, PAPER.ink)],
             ),
           ),
         ),

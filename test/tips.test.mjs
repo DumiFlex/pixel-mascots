@@ -2,8 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createMascots, packs } from '../dist/pixel-mascots.mjs';
+import { createMascots, onShow, packs, sealed } from '../dist/pixel-mascots.mjs';
 import { LINKS, STAMPS, TIPS, crewOf, partsOf } from '../plugin/src/tips.js';
+
+import { menuOf as claudeMenu } from '../claude/src/menu.js';
+import { menuOf as openMenu } from '../opencode/src/menu.js';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -57,4 +60,36 @@ test('after a tip everybody who lives here wears his royal costume, once and for
   store.wear('gus', 'plain');
   assert.equal(store.thank(), false, 'a second press changes nothing');
   assert.equal(store.wears(packs.find(p => p.id === 'gus')), 'plain');
+});
+
+test('before the tip the royal costume hangs there under a seal, for no price, and coins cannot buy it', () => {
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  const store = createMascots({ packs, key: 's', places: [{ id: 'floor' }], t: k => k, defaults: { pets: ['gus'] } });
+  store.edit(v => {
+    v.met = packs.map(p => p.id);
+    v.coins = 999;
+  });
+  for (const p of packs) {
+    const best = p.wear.find(x => x.reward === 'tip');
+    assert.ok(sealed('wear', best, { bought: {} }) && !onShow('wear', best, { bought: {} }), p.id);
+    assert.ok(!sealed('wear', best, { bought: { [`wear:${best.id}`]: 1 } }), p.id);
+    store.buy(p.id, 'wear', best.id);
+    assert.equal(store.owns(p.id, 'wear', best.id), false, `${p.id} has it without a tip`);
+  }
+  const hangs = () =>
+    [claudeMenu, openMenu].map(menu => {
+      const x = menu(store, 'gus')
+        .pets.find(q => q.id === 'gus')
+        .wear.find(w => w.id === 'court');
+      return [!!x.sealed, !!x.price];
+    });
+  assert.deepEqual(hangs(), [
+    [true, false],
+    [true, false],
+  ]);
+  store.thank();
+  assert.deepEqual(hangs(), [
+    [false, false],
+    [false, false],
+  ]);
 });

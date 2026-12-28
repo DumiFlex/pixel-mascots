@@ -714,6 +714,14 @@
 .pxm-item .pxm-price {
   height: 16px;
 }
+/* the royal seal on what comes with a tip, as long as it isn't there */
+.pxm-ui .pxm-item > .pxm-seal {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: 4px;
+  display: flex;
+}
 .pxm-offer {
   display: flex;
   flex-wrap: wrap;

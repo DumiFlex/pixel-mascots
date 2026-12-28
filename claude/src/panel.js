@@ -76,7 +76,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
     const f = Math.min(max / p[0], tall / p[1]);
     return Math.max(Math.min(f, 1), Math.floor(f * 2) / 2);
   };
-  const pic = (name, max, k, tall = max) => {
+  const pic = (name, max, k, tall = max, sealed = false) => {
     const p = to.pic(name),
       room = children =>
         Box({ width: max / cell.w, height: tall / cell.h, alignItems: 'flex-end', justifyContent: 'center', children });
@@ -88,6 +88,18 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       fits = Math.min(max / w, tall / h),
       s = k ? Math.min(k, fits) : fitOf(name, max, tall),
       [a, b] = [Math.round(w * s), Math.round(h * s)];
+    /* the royal seal is in its corner, and there is only one layer, so it is in the same picture */
+    if (sealed) {
+      const seal = menu.seal.on.map(([x, y, n, c]) => `<path fill='${c}' d='M${x} ${y}h${n}v1h-${n}z'/>`).join('');
+      used += seal.length;
+      return room([
+        image({
+          source: `<svg xmlns='http://www.w3.org/2000/svg' width='${max}' height='${tall}' viewBox='0 0 ${max} ${tall}' shape-rendering='crispEdges'><g transform='translate(${Math.round((max - a) / 2)} ${tall - b}) scale(${s})'>${body}</g><g transform='translate(${max - 26} 0) scale(2)'>${seal}</g></svg>`,
+          width: max,
+          height: tall,
+        }),
+      ]);
+    }
     return room([
       image({
         source: `<svg xmlns='http://www.w3.org/2000/svg' width='${a}' height='${b}' viewBox='0 0 ${w} ${h}' shape-rendering='crispEdges'>${body}</svg>`,
@@ -142,6 +154,14 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       columnGap: 'xs',
       alignItems: 'center',
       children: [image(coinPicture, 'coins'), say(String(n), { weight: 'semibold' })],
+    });
+  /* in its place on what comes with a tip */
+  const tip = () =>
+    Box({
+      flexDirection: 'row',
+      columnGap: 'xs',
+      alignItems: 'center',
+      children: [image({ source: menu.seal.heart, width: 14, height: 14 }), say(menu.words.sealedTip, { weight: 'semibold' })],
     });
   /* The app's letters can't be measured, so this is a little more than they need */
   const roomOf = c => (/[iljtfr .,'I]/.test(c) ? 4.8 : /[mwMW]/.test(c) ? 13 : /[A-Z]/.test(c) ? 10 : 8.1);
@@ -350,7 +370,8 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
   /* somebody else was picked a moment ago, and what they have isn't here yet */
   const here = !!p.foods;
   const act = (what, opts) => to.look({ cue: [(see.cue?.[0] || 0) + 1, what, opts || {}] });
-  const trying = here && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && x.price) : null;
+  const trying =
+    here && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && (x.price || x.sealed)) : null;
   const [wear, colour] = [
     trying && see.trying.type === 'wear' ? trying.worn : p.looks[0],
     trying && see.trying.type === 'colours' ? trying.id : p.looks[1],
@@ -475,20 +496,22 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
           press('not-now', { foods: 'Not now', backs: menu.words.backStop }[see.trying.type] || 'Take off', () =>
             to.look({ trying: null }),
           ),
-          trying.price > menu.coins
-            ? dim(`${trying.price - menu.coins} coins short`)
-            : press(
-                'buy',
-                `Buy for ${trying.price} ${trying.price === 1 ? 'coin' : 'coins'}`,
-                () => {
-                  const { type } = see.trying;
-                  to.ask('buy', p.id, type, trying.id);
-                  if (type !== 'foods') to.ask(PUTS[type], p.id, trying.id);
-                  to.look({ trying: null });
-                  if (type !== 'foods') act('party');
-                },
-                { variant: 'primary' },
-              ),
+          trying.sealed
+            ? press('letter', menu.words.sealedGo, () => to.look({ tab: 'about', trying: null, page: 0 }), { variant: 'primary' })
+            : trying.price > menu.coins
+              ? dim(`${trying.price - menu.coins} coins short`)
+              : press(
+                  'buy',
+                  `Buy for ${trying.price} ${trying.price === 1 ? 'coin' : 'coins'}`,
+                  () => {
+                    const { type } = see.trying;
+                    to.ask('buy', p.id, type, trying.id);
+                    if (type !== 'foods') to.ask(PUTS[type], p.id, trying.id);
+                    to.look({ trying: null });
+                    if (type !== 'foods') act('party');
+                  },
+                  { variant: 'primary' },
+                ),
         ]),
       ],
     });
@@ -642,20 +665,28 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
           x => wide =>
             card(
               `${type}-${x.id}`,
-              !x.price
+              !x.price && !x.sealed
                 ? x.name
-                : `${type === 'backs' ? menu.words.backLook.replace('{name}', x.name) : `Try on ${x.name}`}, ${x.price} coins`,
+                : `${type === 'backs' ? menu.words.backLook.replace('{name}', x.name) : `Try on ${x.name}`}, ${x.sealed ? menu.words.sealed : `${x.price} coins`}`,
               () => {
-                if (x.price) return tryOn(type, x);
+                if (x.price || x.sealed) return tryOn(type, x);
                 to.ask(PUTS[type], p.id, x.id);
                 to.look({ trying: null });
               },
               [
-                type === 'backs' ? scenery(x, wide) : pic(nameOf(x), 88, k, 80),
+                type === 'backs'
+                  ? scenery(x, wide)
+                  : pic(nameOf(x), x.sealed ? Math.round(wide * cell.w) - 24 : 88, k, 80, x.sealed),
                 say(x.name, { wrap: 'truncate-end', ...(x.name.length > 14 ? { size: 'footnote' } : {}) }),
-                foot(x.price ? price(x.price) : dim(type === 'backs' ? (x.on ? 'Here' : ' ') : x.on ? 'Wears it' : 'Yours')),
+                foot(
+                  x.sealed
+                    ? tip()
+                    : x.price
+                      ? price(x.price)
+                      : dim(type === 'backs' ? (x.on ? 'Here' : ' ') : x.on ? 'Wears it' : 'Yours'),
+                ),
               ],
-              { wide, rare: x.price && x.rare, on: trying ? trying === x : !!x.on },
+              { wide, rare: (x.price || x.sealed) && x.rare, on: trying ? trying === x : !!x.on },
             ),
         ),
         least,

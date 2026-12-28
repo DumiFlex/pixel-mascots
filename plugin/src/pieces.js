@@ -5,6 +5,7 @@ import { coinIcon } from '../../player/coin.js';
 import { tidy } from '../../player/tidy.js';
 import { rarityOf, seasonOf } from '../../player/rules.js';
 import { markOf, shortened } from './badges.js';
+import { partsOf, sizeOf } from './tips.js';
 
 export const CROSS =
   'M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z';
@@ -97,6 +98,15 @@ export function createPieces({ React, h, t, useStore }) {
   }
 
   const Coins = ({ n }) => h('span', { className: 'pxm-price' }, h('img', { src: coinIcon, alt: '', width: 16, height: 16 }), n);
+  /* one of the small pictures in tips.js */
+  const Stamp = ({ id, k }) => {
+    const [w, high] = sizeOf(id);
+    return h(
+      'svg',
+      { viewBox: `0 0 ${w} ${high}`, width: w * k, height: high * k, shapeRendering: 'crispEdges', 'aria-hidden': true },
+      partsOf(id).map(([x, y, n, fill]) => h('path', { key: `${x} ${y}`, fill, d: `M${x} ${y}h${n}v1h-${n}z` })),
+    );
+  };
   const Bar = ({ part }) => h('div', { className: 'pxm-bar' }, h('i', { style: { width: `${part * 100}%` } }));
   const rarity = thing => t(`rarity_${rarityOf(thing)}`);
 
@@ -258,6 +268,7 @@ export function createPieces({ React, h, t, useStore }) {
     Thing,
     View,
     Coins,
+    Stamp,
     Bar,
     rarity,
     From,

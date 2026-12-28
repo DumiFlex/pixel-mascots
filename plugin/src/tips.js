@@ -74,13 +74,31 @@ export const STAMPS = {
     '..kggggook..',
     '...kkkkkk...',
   ],
+  /* what is still to come for a tip has this on it, and this one where the price is on others */
+  seal: [
+    '....kkkkk....',
+    '..kkrrrrrkk..',
+    '.krrprrrrrrk.',
+    '.krprrrrrrrk.',
+    'krrgrrgrrgrrk',
+    'krrggrgrggrrk',
+    'krrgggggggrrk',
+    'krrgggggggrdk',
+    'krrooooooordk',
+    '.krrrrrrrrdk.',
+    '.krrrrrrrddk.',
+    '..kkrrdddkk..',
+    '....kkkkk....',
+  ],
+  heart: ['.kk.kk.', 'krpkrrk', 'krrrrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...'],
 };
+/* [how wide, how high] */
+export const sizeOf = id => [STAMPS[id][0].length, STAMPS[id].length];
 /* the parts of one, as [x, y, how wide, colour] */
 export const partsOf = id =>
   STAMPS[id].flatMap((row, y) => [...row.matchAll(/(\w)\1*/g)].map(m => [m.index, y, m[0].length, INKS[m[1]]]));
-export const stampOf = (id, k) =>
-  `<svg xmlns='http://www.w3.org/2000/svg' width='${12 * k}' height='${11 * k}' viewBox='0 0 12 11' shape-rendering='crispEdges'>${partsOf(
-    id,
-  )
-    .map(([x, y, w, c]) => `<path fill='${c}' d='M${x} ${y}h${w}v1h-${w}z'/>`)
-    .join('')}</svg>`;
+export const stampOf = (id, k) => {
+  const [w, h] = sizeOf(id),
+    parts = partsOf(id).map(([x, y, n, c]) => `<path fill='${c}' d='M${x} ${y}h${n}v1h-${n}z'/>`);
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${w * k}' height='${h * k}' viewBox='0 0 ${w} ${h}' shape-rendering='crispEdges'>${parts.join('')}</svg>`;
+};
