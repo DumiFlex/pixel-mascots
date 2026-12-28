@@ -64,9 +64,11 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
 
   /* What is behind them, over all of w by h px: many colours, so it is a whole picture, which Claude shows since 2.1.337.
      Before that it is the small landscape */
-  const view = (scene, w, h, unit) => {
+  const view = (scene, w, h, unit, sealed) => {
     const [columns, rows] = [Math.ceil(w / cell.w), Math.ceil(h / cell.h)],
-      p = to.pic(`land ${scene} ${Math.round((columns * cell.w) / unit)} ${Math.round((rows * cell.h) / unit)}`);
+      p = to.pic(
+        `land ${scene} ${Math.round((columns * cell.w) / unit)} ${Math.round((rows * cell.h) / unit)}${sealed ? ' seal' : ''}`,
+      );
     return p?.[2] && Image({ source: { png: p[2] }, columns, rows, alt: ' ' });
   };
   /* a picture out of the stage's drawer, as large as fits into max; until it is there, its room is kept */
@@ -95,7 +97,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       used += seal.length;
       return room([
         image({
-          source: `<svg xmlns='http://www.w3.org/2000/svg' width='${max}' height='${tall}' viewBox='0 0 ${max} ${tall}' shape-rendering='crispEdges'><g transform='translate(${Math.round((max - a) / 2)} ${tall - b}) scale(${s})'>${body}</g><g transform='translate(${max - 26} 0) scale(2)'>${seal}</g></svg>`,
+          source: `<svg xmlns='http://www.w3.org/2000/svg' width='${max}' height='${tall}' viewBox='0 0 ${max} ${tall}' shape-rendering='crispEdges'><g transform='translate(${Math.round((max - a) / 2)} ${tall - b}) scale(${s})'>${body}</g><g transform='translate(${max - 30} 0) scale(2)'>${seal}</g></svg>`,
           width: max,
           height: tall,
         }),
@@ -631,7 +633,11 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
   };
   const scenery = (x, wide) => {
     const w = Math.floor(wide - 24 / cell.w);
-    return Box({ width: w, height: 80 / cell.h, children: [Image && view(x.scene, w * cell.w, 80, 1)].filter(Boolean) });
+    return Box({
+      width: w,
+      height: 80 / cell.h,
+      children: [Image && view(x.scene, w * cell.w, 80, 1, x.sealed)].filter(Boolean),
+    });
   };
   const looks = () => {
     const racks = RACKS.filter(k => p[k]?.length || p.wear.some(x => x.rack === k)),

@@ -15679,10 +15679,10 @@ ixel-mascots/issues"],["creditsAll","https://github.com/DumiFlex/pixel-mascots/b
 p=>!p.custom&&!p.from),dressed=(p,tipped)=>(tipped&&p.wear.find(x=>x.reward==="tip")||p.wear[0]).id;var INKS={k:"#33202c",r:"#e8435a",p:"#ff9aa8",d:"#b02840",c:"#fff2dc",s:"#d9c3a4",b:"#6b3f24",g:"#f7c234",y:"#fff0a8",o:"#c98a1b",v:"#c9d3e6"},STAMPS={github:["..kkk..kkk..",".krrr\
 kkrrrk.","krpprrrrrrrk","krprrrrrrrrk","krrrrrrrrrdk",".krrrrrrrdk.","..krrrrrdk..","...krrrdk...","....krdk....",".....kk.....","............"],kofi:["...v..v.....","..v..v......",
 "...v..v.....","kkkkkkkkk...","kbbbbbbbkkk.","kccccccck.k.","kccrcrcck.k.","kccrrrcckkk.","kcccrcssk...",".kcccssk....","..kkkkk....."],paypal:["...kkkkkk...","..kyygggok..",".kyyg\
-gggook.","kyggggggggok","kygoggggogok","kygoggggogok","kyggggggggok","kygoooooogok",".kggggggook.","..kggggook..","...kkkkkk..."],seal:["....kkkkk....","..kkrrrrrkk..",".krrprrrrrr\
-k.",".krprrrrrrrk.","krrgrrgrrgrrk","krrggrgrggrrk","krrgggggggrrk","krrgggggggrdk","krrooooooordk",".krrrrrrrrdk.",".krrrrrrrddk.","..kkrrdddkk..","....kkkkk...."],heart:[".kk.kk.",
-"krpkrrk","krrrrrk","krrrrrk",".krrrk.","..krk..","...k..."]},sizeOf2=id3=>[STAMPS[id3][0].length,STAMPS[id3].length],partsOf=id3=>STAMPS[id3].flatMap((row3,y)=>[...row3.matchAll(/(\w)\1*/g)].
-map(m=>[m.index,y,m[0].length,INKS[m[1]]]));function createAbout(kit2){let{React,h,t,useStore,Portrait,Stamp,Field,newer,Notes,Update}=kit2,away2={target:"_blank",rel:"noreferrer"},Letter=({packs:packs2,s})=>h("section",{className:"\
+gggook.","kyggggggggok","kygoggggogok","kygoggggogok","kyggggggggok","kygoooooogok",".kggggggook.","..kggggook..","...kkkkkk..."],seal:[".....ccccc.....","...cckkkkkcc...","..ckkrr\
+rrrkkc..",".ckrrprrrrrrkc.",".ckrprrrrrrrkc.","ckrrgrrgrrgrrkc","ckrrggrgrggrrkc","ckrrgggggggrrkc","ckrrgggggggrdkc","ckrrooooooordkc",".ckrrrrrrrrdkc.",".ckrrrrrrrddkc.","..ckkrr\
+dddkkc..","...cckkkkkcc...",".....ccccc....."],heart:[".kk.kk.","krpkrrk","krrrrrk","krrrrrk",".krrrk.","..krk..","...k..."]},sizeOf2=id3=>[STAMPS[id3][0].length,STAMPS[id3].length],
+partsOf=id3=>STAMPS[id3].flatMap((row3,y)=>[...row3.matchAll(/(\w)\1*/g)].map(m=>[m.index,y,m[0].length,INKS[m[1]]]));function createAbout(kit2){let{React,h,t,useStore,Portrait,Stamp,Field,newer,Notes,Update}=kit2,away2={target:"_blank",rel:"noreferrer"},Letter=({packs:packs2,s})=>h("section",{className:"\
 pxm-letter"},h("h3",null,t("letterTo")),h("p",null,t("letter")),h("ul",{"aria-label":t("letterFrom")},packs2.map(p=>h("li",{key:p.id},h(Portrait,{pack:p,wear:dressed(p,s.tipped),colour:p.
 colours[0]?.id,pad:8,k:1}),h("b",null,p.name)))),h("div",{className:"pxm-stamps",role:"group","aria-label":t("sTips")},TIPS.map(x=>h("a",{key:x.id,href:x.url,title:x.name,"aria-lab\
 el":`${t("sTips")}: ${x.name}`,...away2},h(Stamp,{id:x.id,k:3}),x.short))),h("div",{className:"pxm-tipped","aria-live":"polite"},h("p",null,t(s.tipped?"tipThanks":"tipAsk")),!s.tipped&&
