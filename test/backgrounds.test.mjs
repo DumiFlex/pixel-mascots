@@ -100,3 +100,16 @@ test('with everything open the trips are too, and a background that is no more i
   s.save.pets.gus.back = 'nowhere';
   assert.equal(s.scene('gus').scene, OWN.gus);
 });
+test('the throne room comes with the thank-you for a tip, for everybody and only then', t => {
+  const s = store(t);
+  assert.ok(!s.backs('gus').some(x => x.id === 'throne'), 'nobody is told what they are missing');
+  assert.equal(s.back('gus', 'throne'), false);
+  assert.equal(s.travel('throne'), false, 'not for coins');
+  s.edit(v => {
+    v.awards.push('tip');
+  });
+  for (const id of ['gus', 'rollo']) {
+    assert.equal(s.back(id, 'throne'), true);
+    assert.equal(s.scene(id).scene, 'throne');
+  }
+});

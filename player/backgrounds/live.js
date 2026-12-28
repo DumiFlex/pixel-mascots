@@ -1,5 +1,6 @@
 /* What moves in each background, drawn on an empty sheet above it. f counts up, SPEED times a second; what comes back does so
    after a while of its own, so nothing ever jumps. Pictures that stand still show f = 0. */
+import { BAY, THRONE, candles } from './throne.js';
 import { HIGH, INK, L, R, T, WIDE, across, along, hash, mix, mod, within } from './brushes.js';
 import { lavafall } from './cave.js';
 import { brink, floors, lantern, steam, waterfall } from './places.js';
@@ -138,6 +139,74 @@ const bubbles = (p, f, i, x, y, high) => {
 };
 
 export const live = {
+  /* ---- a thank-you ---- */
+  throne(p, f) {
+    /* a flame on every candle, each with a mind of its own */
+    candles().forEach(([x, y], i) => {
+      const k = hash(i * 5 + Math.floor(f / 2 + hash(i) * 4) * 3),
+        lean = k > 0.74 ? 1 : k < 0.2 ? -1 : 0;
+      p.rect(x - 1, y - 2, 3, 3, '#ffb04a');
+      p.rect(x, y - 3, 1, 4, '#fff0a8');
+      p.put(x + lean, y - 4, '#ffb04a');
+      if (k > 0.5) p.put(x + lean, y - 5, '#ff7a3a90');
+    });
+    /* dust that dances where the sun comes in */
+    for (let i = 0; i < 14; i++) {
+      const u = mod(f / (90 + hash(i) * 60) + hash(i + 7), 1),
+        y = 34 + u * 52,
+        x = 82 + hash(i * 3 + 1) * 32 - (y - 34) * 0.3 + Math.sin(f / 9 + i) * 2;
+      if (mod(f + i * 7, 16) < 11) p.put(x, y, u < 0.12 || u > 0.88 ? '#fff4c870' : '#fff8dcd0');
+    }
+    /* the gold shines now here, now there */
+    const [gx, gy] = [
+        [THRONE - 5, 23],
+        [THRONE + 12, 51],
+        [THRONE - 11, 37],
+        [THRONE + 5, 23],
+      ][Math.floor(f / 17) % 4],
+      s = mod(f, 17);
+    if (s < 5) {
+      p.put(gx, gy, '#ffffff');
+      if (s > 0 && s < 4)
+        for (const [i, j] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ])
+          p.put(gx + i, gy + j, '#fff4c8b0');
+    }
+    /* somebody is in there after all: eyes in the helmet that look round, and blink */
+    const w = mod(f, 150);
+    if (w > 96 && w < 132 && w !== 112 && w !== 113) {
+      const look = w < 106 ? -1 : w < 120 ? 0 : 1;
+      for (const i of [-2, 2]) p.put(97 - BAY + i + look, 46, '#fff6d8');
+    }
+    /* and a mouse crosses the hall, stops in the middle of it, sits up, and goes on */
+    const m = mod(f, 210) - 60;
+    if (m > 0 && m < 96) {
+      const sits = m >= 36 && m < 58,
+        x = Math.round(66 + (m < 36 ? m : sits ? 36 : m - 22) * 0.9),
+        y = 90;
+      p.part(t =>
+        sits
+          ? t.art(x, y - 4, ['pp..', 'mmm.', 'mkmn', '.mm.', 'mmm.', 'mmm.'], {
+              m: '#a49cb0',
+              p: '#f0a8b0',
+              k: INK,
+              n: '#f0a8b0',
+            })
+          : t.art(x, y - 1, ['..pp.', 'mmmkn', mod(f, 2) ? 'm..m.' : '.m.m.'], {
+              m: '#a49cb0',
+              p: '#f0a8b0',
+              k: INK,
+              n: '#f0a8b0',
+            }),
+      );
+      p.put(x - 2, y + (mod(f, 4) < 2 ? 0 : 1), '#f0a8b0');
+      p.put(x - 3, y + 1, '#f0a8b0');
+    }
+  },
   /* ---- places of their own ---- */
   spring(p, f, below) {
     within(p, below, water, () => glints(p, f, 9, [98, 84, 66, 5], '#d4fbe4'));

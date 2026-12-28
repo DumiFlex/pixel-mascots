@@ -238,7 +238,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   const small = new Map();
   const placesOf = r => {
     const all = r.who.filter(id => store.pack(id)).flatMap(id => store.backs(id).filter(x => x.open)),
-      order = ['place', 'room', 'meadow', 'trip'],
+      order = ['place', 'room', 'meadow', 'trip', 'reward'],
       scenes = [...all].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(x => x.scene),
       { season, dark } = pictures.lookOf(r);
     return [...new Set(scenes)].map(scene => {
