@@ -20,6 +20,7 @@
     "buyFor": "Acheter {name} pour {n}",
     "buy": "Acheter",
     "short": "Il manque {n} pièces",
+    "shortOne": "Il manque 1 pièce",
     "free_newyear": "Gratuit au Nouvel An",
     "free_valentine": "Gratuit à la Saint-Valentin",
     "free_spring": "Gratuit au printemps",

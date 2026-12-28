@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Fixed: the button for quiet at the top of the panel shows a sun while they are up and a moon while it is quiet. It was always a moon.
-- New: they listen to music. Nimbo turns into an equalizer, Brick has loudspeakers built in, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
+- New: they listen to music. Nimbo turns into an equalizer, Brick plays a cassette, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
 - Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
 - The flash of the group photo is a small star at the camera now. It used to light up everything around them.
 - They stand somewhere now. Behind each mascot at the top of the panel is a place of its own, drawn pixel by pixel like the mascots, and things move in it: a lava cave for Salty, the rainforest for Rollo, a hot spring for Bruno, the village pond for Gus, the harbour for Moby, a building site for Brick, the sky above the clouds for Nimbo and an evening street for Nook. Under **Outfits › Backgrounds** you can give each of them their room, the meadow with its seasons, or a trip: the beach, a city roof, the desert, a magic forest, the northern lights, the sea floor or the moon. Places and rooms are free. A trip costs coins once, and then all of them can go.
@@ -72,7 +72,7 @@
 - Salty's costumes come out of his hat. It turns over in the air and is another one, or he pulls it down over himself and comes out as a boxer or a statue. When he has to be bareheaded, the hat hangs on his staff.
 - Salty has his own version of four easter eggs of the others, after he has watched them: Rollo's tower, Gus's golden egg, Moby's jump and Bruno's wave.
 - Salty's pebbles roll in when he calls them, and roll home.
-- Salty's face shows what he feels: worried, sly, tired, scared, gritted teeth, starry eyes, a wink, and tears of lava. When nothing is going on he has a calm face instead of a smile.
+- Salty's face shows what he feels: worried, sly, tired, scared, furious, with sparkling eyes, and in tears of lava. When nothing is going on he has a calm face instead of a smile.
 - You see what Brick had: the bread bakes him a crust, the waffle leaves its squares, the cheese its holes, the cake icing and a cherry, and blue clay turns him blue from below. When he is hungry he looks into his empty drawer.
 - Rollo uses his tail and his colours more. He thumps the ground so hard that it lifts him, jumps with one arm out and his tail in the air, and lands flat, in the colour of the floor, with the tail coming down last.
 - Shake Rollo and his colours get mixed up. They take a moment to sort themselves out.

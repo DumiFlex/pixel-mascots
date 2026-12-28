@@ -2,7 +2,12 @@
    grid as the pictures. A page is a list of what lies on it, from the bottom to the top. */
 import { paint } from '../../../player/index.js';
 import { show } from './show.js';
-import { DARK, Print, box, dice, dots, grain, line, make, mix } from './grid.js';
+import { DARK, Print, SMALL, box, dice, dots, grain, line, make, mix } from './grid.js';
+
+const measure = (x, text, size) => {
+  x.font = `700 ${size}px '${SMALL}'`;
+  return x.measureText(text).width;
+};
 
 const PAPER = '#fdf4df',
   SHADE = '#eddfc1',
@@ -870,7 +875,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
     ROW = w < 270 ? 5 : 6, // small pictures
     tall = ([, l, , , faces]) => (faces ? FACE + 18 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
-    asks = 95 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
+    asks = 95 + taken + 12 * (says?.length || 0) + (more ? 30 : 0),
     win = windowFor({ laid, cut, w, tall: asks, below, foot: strip ? 68 : 0 }),
     { p, x, W, high, down, c } = win,
     a = 16;
@@ -923,8 +928,21 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   if (says) says.forEach((l, i) => p.small(l, c, r + i * 12, { colour: SOFT, size: 8.6, most: w }));
   if (more) {
     if (says) r += says.length * 12 + 4;
-    p.small(more[0], c, r, { colour: '#b3483f', size: 9 });
-    spot(p, more[1], c - 4, r - 12, w - 80, 18, more[0]);
+    r += 6;
+    /* a bin beside the words, so it is found at once */
+    const RED = '#b3483f',
+      wide = Math.ceil(measure(x, more[0], 9)) + 32;
+    soft(x, RED, c, r - 14, wide, 21, 3);
+    soft(x, '#fff6ee', c + 1, r - 13, wide - 2, 19, 2);
+    dots(
+      x,
+      ['...kkk...', 'kkkkkkkkk', '.........', '.kkkkkkk.', '.k.k.k.k.', '.k.k.k.k.', '.k.k.k.k.', '.kkkkkkk.'],
+      { k: RED },
+      c + 8,
+      r - 8,
+    );
+    p.small(more[0], c + 22, r, { colour: RED, size: 9 });
+    spot(p, more[1], c, r - 14, wide, 21, more[0], { lit: [1, 1, 1, 1] });
   }
   if (strip) {
     const top = 26 + high + 6,

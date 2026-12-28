@@ -143,7 +143,11 @@ export function createPieces({ React, h, t, useStore }) {
         'aria-label': n ? t('buyFor', { name, n }) : undefined,
         onClick: onBuy,
       },
-      n ? (poor ? t('short', { n: n - s.coins }) : h(React.Fragment, null, word || t('buy'), h(Coins, { n }))) : word,
+      n
+        ? poor
+          ? t(n - s.coins === 1 ? 'shortOne' : 'short', { n: n - s.coins })
+          : h(React.Fragment, null, word || t('buy'), h(Coins, { n }))
+        : word,
     );
   }
 

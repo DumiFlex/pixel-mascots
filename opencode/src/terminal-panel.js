@@ -853,10 +853,14 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           size = half(1.5 * u);
         fill(on, INK, 12 * u, 60 * u, q.w * size + 8 * u, q.h * size + 4 * u);
         words(level, '#ffffff', 16 * u, 62 * u, size);
-        const n = words(String(menu.coins), '#ffd34d', -12 * u, 8 * u, half(2 * u));
-        const c = player.picture(player.packs, 'coin'),
-          s = half(2 * u);
-        stamp(on, c, on.w - 18 * u - n - c.w * s, 12 * u, s, player.ink);
+        const s = half(2 * u),
+          c = player.picture(player.packs, 'coin'),
+          m = player.picture(player.packs, `text #ffd34d #14122b ${menu.coins}`),
+          [mw, mh] = [m.w * s, Math.max(m.h, c.h) * s],
+          left = on.w - 18 * u - mw - c.w * s;
+        fill(on, INK, left - 4 * u, 7 * u, on.w - 4 * u - left, mh + 6 * u);
+        words(String(menu.coins), '#ffd34d', -12 * u, 8 * u, s);
+        stamp(on, c, left, 12 * u, s, player.ink);
       } else words('Who moves in first?', '#ffffff', 12 * u, 4 * u, half(2.5 * u));
       scenery = { key, on };
     }

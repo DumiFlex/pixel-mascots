@@ -46,10 +46,10 @@ room:"Room",meadow:"Meadow",beach:"Beach",city:"City roof",desert:"Desert",woods
 in",coinTip:"Click to pick it up",coinToday:"Your coin for today",coinFound:"Look what I found!",snailParcel:"A bundle from the snail post: open it",snailHere:"The snail post!",snailBrought:"\
 From the snail post: {what}",snailKept:"New among the outfits: {what}. Click here to put it on.",seasonNew:"New for the season: {what}",rewardNew:"A present for you: {what}",coins:"\
 Coins: {n}",coinsHelp:"Every new level brings a coin, and so does the first bundle of the snail post each day. The rarer something is, the more it costs. Season clothes are free on\
-ce their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",free_spring:"Free in sp\
-ring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Christmas",free_winter:"Free\
- in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Open {name}'s panel",ball:"\
-Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
+ce their season is here.",buyFor:"Buy {name} for {n}",buy:"Buy",short:"{n} coins short",shortOne:"1 coin short",free_newyear:"Free at New Year",free_valentine:"Free on Valentine's",
+free_spring:"Free in spring",free_easter:"Free at Easter",free_summer:"Free in summer",free_autumn:"Free in autumn",free_halloween:"Free at Halloween",free_christmas:"Free at Chris\
+tmas",free_winter:"Free in winter",needsYou:"A chat needs you",needsYouIn:"“{name}” needs you",doneIn:"“{name}” is done",failedIn:"“{name}” ran into a problem",open:"Op\
+en {name}'s panel",ball:"Ball",ballTip:"Drag it to throw it",thingTip:`Brought by {name}
 Click to use, right-click to remove`,version:"Version {v}",parcelNew:"A new version",parcelTip:"Click to unpack, right-click to remove",newer:"Version {v} is here",newerNew:"A new \
 version is here",whatsNew:"What is new",update:"Update",download:"Download",dismiss:"Hide this until the next version",newest:"This is the newest one.",updates:"Tell me about new v\
 ersions",updatesHelp:"Once a day {who} is asked for the newest version. Nothing about you is sent.",care:"Care",finds:"Finds",looks:"Outfits",settings:"Settings",about:"About",close:"\
@@ -183,38 +183,38 @@ ess",onPress:()=>look({tab:id,trying:null,page:0,sure:""})},[tabName(id,see.tab=
 order-weak"})]),tryOn=(type,x)=>look({trying:see.trying?.id===x.id?null:{pet:p.id,type,id:x.id}}),tryingOf=()=>p?.foods&&see.trying?.pet===p.id?p[see.trying.type].find(x=>x.id===see.
 trying.id&&(x.price||x.sealed)):null,offer=x=>ui2.row({key:"offer",px:PAD,py:12,gap:8,align:"center",shrink:!1,fill:"surface-1",border:"border-weak"},[ui2.col({grow:1,minW:0},[say2(
 x.name,{weight:"semibold"}),dim(x.about)]),press("not-now",STOPS[see.trying.type]||"Take off",()=>look({trying:null}),{fill:"surface-2",hover:"surface-3"}),x.sealed?press("letter",
-say("sealedGo"),()=>look({tab:"about",trying:null,page:0}),{variant:"primary"}):x.price>menu.coins?dim(`${x.price-menu.coins} coins short`):press("buy",`Buy for ${x.price} coins`,()=>{
-let{type}=see.trying;ask("buy",p.id,type,x.id),type!=="foods"&&ask(PUTS[type],p.id,x.id),see.trying=null,type!=="foods"?act("party"):onChange()},{variant:"primary",children:[say2("\
-Buy",{color:"#ffffff",weight:"medium"}),coin(),say2(x.price,{color:"#ffffff",weight:"semibold"})]})]),part=(list,most)=>{let n=Math.ceil(list.length/most),at=Math.min(see.page,n-1);
-return[list.slice(at*most,(at+1)*most),n>1&&kinds("page",Array.from({length:n},(_,i)=>[i,`${i*most+1} to ${Math.min(list.length,(i+1)*most)}`]),at,i=>look({page:i}))]},care=()=>{let list=KINDS.
-filter(k=>menu.scenes.some(s=>s[2]===k)),kind=list.includes(see.kind)?see.kind:list[0];return[col([row([heading("Snacks"),dim("Finished answers earn more")],{justify:"between",w:"f\
-ull"}),cards(p.foods.map(f=>wide=>card(`food-${f.id}`,f.price?`${f.name}, ${f.price} coins`:`${f.name}, ${f.left} left`,()=>{if(f.price)return tryOn("foods",f);f.left&&show(f.play,
-"feed",p.id,f.id)},[pic(`thing ${p.id} ${f.id}`,40,48,0,"center"),small(f.name),f.price?price(f.price):ui2.box({key:"left",pin:{right:8,top:6}},[dim(f.left)])],{wide,h:106,rare:f.rare,
-on:see.trying?.id===f.id})),4)]),col([named("with",`With ${p.name}`,1.5,dark?"#f2f2f2":"#1c1c1c"),row([press("fetch","Bring me something",()=>show(null,"fetch",p.id)),press("trick",
-"Show a trick",()=>show(["moment"],"trick",p.id)),...p.acts.map(([id,name,play])=>press(`act-${id}`,name,()=>show([play],"act",p.id,id))),press("ball",say(menu.ball?"ballAway":"pla\
-yBall"),()=>show(menu.ball?null:["kick"],"ball",p.id))],{wrap:!0}),dim(p.mood)]),list.length&&col([row([heading("All together"),press("any","Surprise me",()=>show(null,"scene",menu.
-scenes[Math.floor(Math.random()*menu.scenes.length)][0],p.id),{variant:"link",h:24})],{justify:"between",w:"full"}),kinds("kind",list.map(k=>[k,NAMES2[k]]),kind,k=>look({kind:k})),
-row(menu.scenes.filter(s=>s[2]===kind).map(([id,name])=>press(`scene-${id}`,name,()=>show(null,"scene",id,p.id))),{wrap:!0})])]},views=list=>cards(list.map(x=>wide=>card(`backs-${x.
-id}`,x.price||x.sealed?`${say("backLook",{name:x.name})}, ${costs(x)}`:x.name,()=>{if(x.price||x.sealed)return tryOn("backs",x);ask("back",p.id,x.id),look({trying:null})},[ui2.box(
-{key:"view",pin:{left:0,right:0,top:0},h:76,clip:!0,align:"center"},[pic(`land ${x.scene} ${VIEW} 76 light`,VIEW,76,1)]),ui2.row({key:"name",h:20,gap:7,align:"center"},[small(x.name),
-x.sealed?tip():x.price&&price(x.price)].filter(Boolean)),x.sealed&&seal({left:Math.round(wide/2)-15,top:42})],{wide,h:108,rare:x.rare,on:see.trying?see.trying.id===x.id:!!x.on})),3),
-looks=()=>{let racks=RACKS.filter(k2=>p[k2]?.length||p.wear.some(x=>x.rack===k2)),rack=racks.includes(see.rack)?see.rack:racks[0],type=p[rack]?rack:"wear",[list,more]=part(p[rack]||
-p.wear.filter(x=>x.rack===rack),16),nameOf2=x=>type==="wear"?`wear ${p.id} ${x.alone} ${p.looks[1]}`:`wear ${p.id} ${p.plain} ${x.id}`,k=Math.min(...list.map(x=>fitOf(nameOf2(x),88,
-76)));return[kinds("rack",racks.map(r=>[r,p.racks[r]||say(r)]),rack,r=>look({rack:r,trying:null,page:0})),dim(rack==="backs"?say("backHelp"):menu.settings.unlocked?"A hat, a scarf \
-and more can go together.":"Click something to try it on. You pay only to keep it."),rack==="backs"?views(list):cards(list.map(x=>wide=>card(`${type}-${x.id}`,x.price||x.sealed?`Tr\
-y on ${x.name}, ${costs(x)}`:x.name,()=>{if(x.price||x.sealed)return tryOn(type,x);ask(PUTS[type],p.id,x.id),look({trying:null})},[pic(nameOf2(x),88,82,Number.isFinite(k)?k:0,"cent\
-er"),small(x.name),x.sealed?tip():x.price?price(x.price):dim(x.on?"Wears it":"Yours"),x.sealed&&seal()],{wide,h:146,rare:x.rare,on:see.trying?see.trying.id===x.id:!!x.on})),4),more]},
-finds=()=>{let found=p.secrets.filter(x=>x.found).length,got=p.badges.filter(x=>x.got).length,kind=see.finds,[have,all]=kind==="secrets"?[found,p.secrets.length]:[got,p.badges.length],
-item=(key,left,name,more2,right)=>col([ui2.row({gap:12,align:"center",w:"full",py:8},[left,ui2.col({grow:1,minW:0,gap:2},[say2(name,{weight:"semibold"}),...more2]),...right?[right]:
-[]]),ui2.box({w:"full",h:1,fill:"border-weak"})],{key,gap:0}),[list,more]=part(kind==="secrets"?[...p.secrets].sort((a,b)=>!!b.found-!!a.found||(a.level||0)-(b.level||0)):[...p.badges].
-sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of),12),unknown=()=>ui2.box({w:48,h:44,align:"center",justify:"center",fill:"surface-1",radius:4,shrink:!1},[pixels("?",1.5,"#8a8a8a")]);
-return[kinds("finds",[["secrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.badges.length}`]],kind,k=>look({finds:k,page:0})),row([bar(have/all,across-
-2*PAD-84),dim(have<all?`${all-have} to go`:"All found")],{gap:12}),dim(kind==="secrets"?"They happen by themselves, or when you do something clever. The switch says whether one may\
- play by itself.":"Every one is a medal. Most start in bronze and go on to silver and gold.",{w:"full"}),col(kind==="secrets"?list.map(x=>x.found?item(x.id,pic(x.drawn?`play ${p.id}\
- ${x.id} ${x.wear}`:`wear ${p.id} ${x.wear} ${p.looks[1]}`,48,48),x.name,[dim(x.hint)],ui2.col({align:"end",gap:4,shrink:!1},[...x.always?[]:[press("play","Play",()=>show(x.drawn?[
-x.id,{wear:x.wear}]:null,"secret",p.id,x.id),{variant:"link",h:20})],row([dim("By itself"),ui2.switch({checked:!x.off,label:`${x.name} by itself`,onChange:()=>ask("mute",p.id,x.id,
-!x.off)})])])):item(x.id,unknown(),x.hint,[dim(x.level?`Not found yet, from level ${x.level}`:"Not found yet")])):list.map(a=>item(a.id,pic(`badge ${p.id} ${a.id} ${a.metal||"none"}`,
-60,60),a.name,[dim(a.how),...!a.done&&a.of>1?[bar(a.n/a.of,160)]:[]],dim(a.done?a.done:a.of>1?`${a.n} of ${a.of}`:""))),{gap:0}),more]},settings=()=>{let v=menu.settings,set=(k,x)=>ask(
+say("sealedGo"),()=>look({tab:"about",trying:null,page:0}),{variant:"primary"}):x.price>menu.coins?dim(`${x.price-menu.coins} ${x.price-menu.coins===1?"coin":"coins"} short`):press(
+"buy",`Buy for ${x.price} coins`,()=>{let{type}=see.trying;ask("buy",p.id,type,x.id),type!=="foods"&&ask(PUTS[type],p.id,x.id),see.trying=null,type!=="foods"?act("party"):onChange()},
+{variant:"primary",children:[say2("Buy",{color:"#ffffff",weight:"medium"}),coin(),say2(x.price,{color:"#ffffff",weight:"semibold"})]})]),part=(list,most)=>{let n=Math.ceil(list.length/
+most),at=Math.min(see.page,n-1);return[list.slice(at*most,(at+1)*most),n>1&&kinds("page",Array.from({length:n},(_,i)=>[i,`${i*most+1} to ${Math.min(list.length,(i+1)*most)}`]),at,i=>look(
+{page:i}))]},care=()=>{let list=KINDS.filter(k=>menu.scenes.some(s=>s[2]===k)),kind=list.includes(see.kind)?see.kind:list[0];return[col([row([heading("Snacks"),dim("Finished answer\
+s earn more")],{justify:"between",w:"full"}),cards(p.foods.map(f=>wide=>card(`food-${f.id}`,f.price?`${f.name}, ${f.price} coins`:`${f.name}, ${f.left} left`,()=>{if(f.price)return tryOn(
+"foods",f);f.left&&show(f.play,"feed",p.id,f.id)},[pic(`thing ${p.id} ${f.id}`,40,48,0,"center"),small(f.name),f.price?price(f.price):ui2.box({key:"left",pin:{right:8,top:6}},[dim(
+f.left)])],{wide,h:106,rare:f.rare,on:see.trying?.id===f.id})),4)]),col([named("with",`With ${p.name}`,1.5,dark?"#f2f2f2":"#1c1c1c"),row([press("fetch","Bring me something",()=>show(
+null,"fetch",p.id)),press("trick","Show a trick",()=>show(["moment"],"trick",p.id)),...p.acts.map(([id,name,play])=>press(`act-${id}`,name,()=>show([play],"act",p.id,id))),press("b\
+all",say(menu.ball?"ballAway":"playBall"),()=>show(menu.ball?null:["kick"],"ball",p.id))],{wrap:!0}),dim(p.mood)]),list.length&&col([row([heading("All together"),press("any","Surpr\
+ise me",()=>show(null,"scene",menu.scenes[Math.floor(Math.random()*menu.scenes.length)][0],p.id),{variant:"link",h:24})],{justify:"between",w:"full"}),kinds("kind",list.map(k=>[k,NAMES2[k]]),
+kind,k=>look({kind:k})),row(menu.scenes.filter(s=>s[2]===kind).map(([id,name])=>press(`scene-${id}`,name,()=>show(null,"scene",id,p.id))),{wrap:!0})])]},views=list=>cards(list.map(
+x=>wide=>card(`backs-${x.id}`,x.price||x.sealed?`${say("backLook",{name:x.name})}, ${costs(x)}`:x.name,()=>{if(x.price||x.sealed)return tryOn("backs",x);ask("back",p.id,x.id),look(
+{trying:null})},[ui2.box({key:"view",pin:{left:0,right:0,top:0},h:76,clip:!0,align:"center"},[pic(`land ${x.scene} ${VIEW} 76 light`,VIEW,76,1)]),ui2.row({key:"name",h:20,gap:7,align:"\
+center"},[small(x.name),x.sealed?tip():x.price&&price(x.price)].filter(Boolean)),x.sealed&&seal({left:Math.round(wide/2)-15,top:42})],{wide,h:108,rare:x.rare,on:see.trying?see.trying.
+id===x.id:!!x.on})),3),looks=()=>{let racks=RACKS.filter(k2=>p[k2]?.length||p.wear.some(x=>x.rack===k2)),rack=racks.includes(see.rack)?see.rack:racks[0],type=p[rack]?rack:"wear",[list,
+more]=part(p[rack]||p.wear.filter(x=>x.rack===rack),16),nameOf2=x=>type==="wear"?`wear ${p.id} ${x.alone} ${p.looks[1]}`:`wear ${p.id} ${p.plain} ${x.id}`,k=Math.min(...list.map(x=>fitOf(
+nameOf2(x),88,76)));return[kinds("rack",racks.map(r=>[r,p.racks[r]||say(r)]),rack,r=>look({rack:r,trying:null,page:0})),dim(rack==="backs"?say("backHelp"):menu.settings.unlocked?"A\
+ hat, a scarf and more can go together.":"Click something to try it on. You pay only to keep it."),rack==="backs"?views(list):cards(list.map(x=>wide=>card(`${type}-${x.id}`,x.price||
+x.sealed?`Try on ${x.name}, ${costs(x)}`:x.name,()=>{if(x.price||x.sealed)return tryOn(type,x);ask(PUTS[type],p.id,x.id),look({trying:null})},[pic(nameOf2(x),88,82,Number.isFinite(
+k)?k:0,"center"),small(x.name),x.sealed?tip():x.price?price(x.price):dim(x.on?"Wears it":"Yours"),x.sealed&&seal()],{wide,h:146,rare:x.rare,on:see.trying?see.trying.id===x.id:!!x.on})),
+4),more]},finds=()=>{let found=p.secrets.filter(x=>x.found).length,got=p.badges.filter(x=>x.got).length,kind=see.finds,[have,all]=kind==="secrets"?[found,p.secrets.length]:[got,p.badges.
+length],item=(key,left,name,more2,right)=>col([ui2.row({gap:12,align:"center",w:"full",py:8},[left,ui2.col({grow:1,minW:0,gap:2},[say2(name,{weight:"semibold"}),...more2]),...right?
+[right]:[]]),ui2.box({w:"full",h:1,fill:"border-weak"})],{key,gap:0}),[list,more]=part(kind==="secrets"?[...p.secrets].sort((a,b)=>!!b.found-!!a.found||(a.level||0)-(b.level||0)):[
+...p.badges].sort((a,b)=>!!b.got-!!a.got||b.n/b.of-a.n/a.of),12),unknown=()=>ui2.box({w:48,h:44,align:"center",justify:"center",fill:"surface-1",radius:4,shrink:!1},[pixels("?",1.5,
+"#8a8a8a")]);return[kinds("finds",[["secrets",`Secrets ${found}/${p.secrets.length}`],["badges",`Achievements ${got}/${p.badges.length}`]],kind,k=>look({finds:k,page:0})),row([bar(
+have/all,across-2*PAD-84),dim(have<all?`${all-have} to go`:"All found")],{gap:12}),dim(kind==="secrets"?"They happen by themselves, or when you do something clever. The switch says\
+ whether one may play by itself.":"Every one is a medal. Most start in bronze and go on to silver and gold.",{w:"full"}),col(kind==="secrets"?list.map(x=>x.found?item(x.id,pic(x.drawn?
+`play ${p.id} ${x.id} ${x.wear}`:`wear ${p.id} ${x.wear} ${p.looks[1]}`,48,48),x.name,[dim(x.hint)],ui2.col({align:"end",gap:4,shrink:!1},[...x.always?[]:[press("play","Play",()=>show(
+x.drawn?[x.id,{wear:x.wear}]:null,"secret",p.id,x.id),{variant:"link",h:20})],row([dim("By itself"),ui2.switch({checked:!x.off,label:`${x.name} by itself`,onChange:()=>ask("mute",p.
+id,x.id,!x.off)})])])):item(x.id,unknown(),x.hint,[dim(x.level?`Not found yet, from level ${x.level}`:"Not found yet")])):list.map(a=>item(a.id,pic(`badge ${p.id} ${a.id} ${a.metal||
+"none"}`,60,60),a.name,[dim(a.how),...!a.done&&a.of>1?[bar(a.n/a.of,160)]:[]],dim(a.done?a.done:a.of>1?`${a.n} of ${a.of}`:""))),{gap:0}),more]},settings=()=>{let v=menu.settings,set=(k,x)=>ask(
 "set",{[k]:x}),field=(key,name,help,...more)=>col([col([say2(name,{weight:"medium"}),help&&dim(help)],{gap:2}),...more],{key}),beside=(key,name,help,right)=>ui2.row({key,justify:"b\
 etween",align:"center",gap:12,w:"full"},[ui2.col({grow:1,minW:0,gap:2},[say2(name,{weight:"medium"}),...help?[dim(help)]:[]]),right]),choice=(k,name,wordOf=x=>say(`${k}_${x}`),help)=>field(
 k,name,help,answers(k,menu.choices[k].map(x=>[x,wordOf(x)]),v[k],x=>set(k,x))),minutes=x=>x?say("min",{n:x}):say("never"),slide=(k,name,help)=>{let now=pulled?.k===k?pulled.n:v[k];

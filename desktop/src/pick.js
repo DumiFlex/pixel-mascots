@@ -184,6 +184,51 @@ export function frame(m, only) {
   }
   return { parts: all, box, who };
 }
+/* How much of each of them is behind somebody else, and how much of its face: { id: [share, share of the face] }.
+   by: how far each of them is moved to the side. Things don't count, for most of them are in somebody's hands */
+const FACE = 9; // px around its mouth
+const pixelsOf = p => {
+  const { W, H } = p.pack,
+    px = drawnPart(p);
+  if (!isKept(px)) return px;
+  let q = pixels.get(px);
+  if (!q) {
+    pixels.set(px, (q = new Uint32Array(W * H)));
+    px.fill(q);
+  }
+  return q;
+};
+const pixels = new WeakMap();
+export function hidden(parts, by = {}) {
+  const top = new Map(), // who is seen in a pixel, and whether it is face
+    all = {};
+  for (const p of parts) {
+    if (!p.pet || !p.pack) continue;
+    const { W, H, mouth, feet, body } = p.pack,
+      px = pixelsOf(p),
+      [a, b, c, d, e, f] = p.m,
+      [l, t, r, u] = p.clip || [0, 0, W, H],
+      [ahead, up] = mouth || [body.w * 0.4, body.h * 0.5],
+      way = p.shown[2]?.dir === 1 ? 1 : -1,
+      [mx, my] = [feet.x + way * ahead, feet.y - up - 4],
+      n = (all[p.pet] ||= [0, 0, 0, 0]);
+    for (let y = Math.max(0, t | 0); y < Math.min(H, u); y++)
+      for (let x = Math.max(0, l | 0); x < Math.min(W, r); x++) {
+        if (!px[y * W + x]) continue;
+        const at = Math.round(a * x + c * y + e + (by[p.pet] || 0)) * 8192 + Math.round(b * x + d * y + f),
+          face = Math.abs(x - mx) <= FACE && Math.abs(y - my) <= FACE,
+          was = top.get(at);
+        if (was && was[0] !== p.pet) {
+          all[was[0]][1]++;
+          if (was[1]) all[was[0]][3]++;
+        }
+        n[0]++;
+        if (face) n[2]++;
+        top.set(at, [p.pet, face]);
+      }
+  }
+  return Object.fromEntries(Object.entries(all).map(([id, [n, k, f, g]]) => [id, [k / (n || 1), g / (f || 1)]]));
+}
 /* what they do while they wait for the others or come over */
 const DULL = /^(idle|walk|run|sway|look|roof|stare|sneak)/,
   ASLEEP = /^(sleep|oneleg|nap|hang-sleep)/; // the end of many an evening, and only of a lullaby the best part
@@ -203,7 +248,9 @@ export function worth(m, only) {
   const sum = seen.size * 16,
     group = m.on?.kind === 'group',
     dull = c => DULL.test(c.anim) || (ASLEEP.test(c.anim) && m.on.id !== 'lullaby'),
-    busy = group ? x.who.filter(c => !dull(c)).length / x.who.length : 1,
+    /* whoever it is about counts as much as all of them, so it isn't the moment they wave at each other before it begins */
+    lead = x.who.find(c => c.id === m.on?.by),
+    busy = group ? (x.who.filter(c => !dull(c)).length / x.who.length + (lead && !dull(lead) ? 1 : 0)) / 2 : 1,
     good = x.who.length ? x.who.filter(p => p.good).length / x.who.length : 1,
     fits = Math.min(1, (group ? WIDE : SMALL) / (c - a), HIGH / (d - b));
   return (
@@ -213,6 +260,7 @@ export function worth(m, only) {
     Math.sqrt(sum) *
     (0.4 + 0.6 * Math.min(1, sum / all)) *
     fits ** 2 *
+    (group ? 1.1 - Math.min(1, Math.max(0, ...Object.values(hidden(x.parts)).map(([a, b]) => Math.max(a, b)))) : 1) *
     (group && m.on.id === 'tower' ? ((d - b) / 40) ** 3 : 1) * // the higher the better
     (isBest(m, x.who[0]) ? 99 : 1)
   );
@@ -241,6 +289,67 @@ export function pick(list, only) {
     if (v > best || (!on && v === best)) [at, best] = [i, v]; // nothing going on: as it was when you pressed
   }
   return { at, from, to, on };
+}
+
+/* Nobody hides somebody else in a picture: where one stands in front of another, in all pictures of it they stand further apart, as
+   much as is needed for that. What lies about or flies between them goes along with whoever is near */
+const CLEAR = [
+  [0.06, 0.02], // so much of somebody, and of a face, may be behind the others
+  [0.15, 0.05],
+  [0.3, 0.12],
+  [1, 0.12], // and where all of them hardly fit, at least every face is seen
+];
+const over = (parts, by, [some, face]) => Object.entries(hidden(parts, by)).filter(([, [a, b]]) => a > some || b > face);
+export function apart(list, i) {
+  const m = list[i],
+    x = m.on?.kind === 'group' && frame(m);
+  if (!x || x.who.length < 2) return list;
+  const names = new Set(x.who.map(c => c.id)),
+    parts = x.parts.filter(p => p.pet && p.pack && names.has(p.pet));
+  if (!over(parts, {}, CLEAR[0]).length) return list;
+  const l = x.who
+    .map(c => {
+      const [a, , b] = parts.filter(p => p.pet === c.id).reduce((q, p) => around(q, spot(p)), null) || [c.x, 0, c.x];
+      return { id: c.id, x: c.x, a, b };
+    })
+    .sort((p, q) => p.x - q.x);
+  let by = null;
+  for (const much of CLEAR) {
+    /* from the left to the right, each only as far as it has to go */
+    const goes = { [l[0].id]: 0 };
+    for (let k = 1; k < l.length; k++) {
+      const { id } = l[k],
+        there = parts.filter(p => p.pet in goes || p.pet === id);
+      goes[id] = goes[l[k - 1].id];
+      while (goes[id] < WIDE && over(there, goes, much).length) goes[id] += 2;
+    }
+    const wide = Math.max(...l.map(c => c.b + goes[c.id])) - Math.min(...l.map(c => c.a + goes[c.id]));
+    by = goes;
+    if (wide <= WIDE) break;
+    by = null;
+  }
+  if (!by) return list;
+  const mid = Math.round((Math.min(...Object.values(by)) + Math.max(...Object.values(by))) / 2);
+  for (const id in by) by[id] -= mid;
+  return list.map(q => {
+    const at = q.crew.filter(c => c.id in by).sort((c, d) => c.x - d.x);
+    const near = v => {
+      const k = at.findIndex(c => c.x >= v);
+      if (!at.length) return 0;
+      if (k < 1) return by[at.at(k).id];
+      const [c, d] = [at[k - 1], at[k]];
+      return Math.round(by[c.id] + ((by[d.id] - by[c.id]) * (v - c.x)) / (d.x - c.x));
+    };
+    return {
+      ...q,
+      crew: q.crew.map(c => ({ ...c, x: c.x + (by[c.id] || 0) })),
+      parts: q.parts.map(p => {
+        const s = !p.pet && spot(p),
+          go = p.pet ? by[p.pet] || 0 : s && s[2] - s[0] < WIDE ? near((s[0] + s[2]) / 2) : 0;
+        return go ? { ...p, m: [...p.m.slice(0, 4), p.m[4] + go, p.m[5]] } : p;
+      }),
+    };
+  });
 }
 
 /* For a selfie everybody moves up, as you do: where they stand too far apart for one picture, in all pictures of it they stand closer.

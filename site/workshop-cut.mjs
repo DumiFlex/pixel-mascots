@@ -1,6 +1,6 @@
 /* Makes a mascot's drawing out of whatever picture people have: takes the background away, makes it small, and finds the
    pictures on a sheet. A picture is { w, h, data }, see workshop-sheet.mjs. */
-import { MOST, blank, bounds, copy, cut, isEmpty } from './workshop-sheet.mjs?v=131';
+import { MOST, blank, bounds, copy, cut, isEmpty } from './workshop-sheet.mjs?v=132';
 
 const near = (d, i, c, by) => Math.abs(d[i] - c[0]) + Math.abs(d[i + 1] - c[1]) + Math.abs(d[i + 2] - c[2]) <= by;
 /* is there a background to take away? Its colour, or null */

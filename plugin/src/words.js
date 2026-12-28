@@ -23,6 +23,7 @@ export const WORDS = {
   buyFor: 'Buy {name} for {n}',
   buy: 'Buy',
   short: '{n} coins short',
+  shortOne: '1 coin short',
   free_newyear: 'Free at New Year',
   free_valentine: "Free on Valentine's",
   free_spring: 'Free in spring',
