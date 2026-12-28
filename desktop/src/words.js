@@ -143,6 +143,7 @@ export const WORDS = {
   card_where: 'Where',
   card_seen: 'Caught',
   card_everyday: 'Everyday',
+  card_season: 'Dressed up',
   card_together: 'Together',
   card_egg: 'Easter egg',
   nothing: 'nothing special',

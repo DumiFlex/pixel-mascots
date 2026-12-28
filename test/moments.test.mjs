@@ -111,6 +111,10 @@ test('a moment keeps the background you chose for it', t => {
   assert.equal(lookOf(moment(1, { by: 'somebody' })).scene, 'meadow');
 });
 
+test('a card has a word for everything on it', () => {
+  for (const x of ['when', 'where', 'wears', 'seen', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
+});
+
 test('a backup brings everything back, and nothing of what was there stays', t => {
   const [from, to] = [folder(t), folder(t)],
     a = files(from),
