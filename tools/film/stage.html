@@ -40,8 +40,13 @@
 <script type="module">
   import { createMascots, css, packs } from '../../dist/pixel-mascots.mjs';
   const $ = id => document.getElementById(id),
-    { cast, at = {} } = window.TAKE;
+    { cast, at = {}, wear, ledge } = window.TAKE;
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  /* something shorter than the screen to stand on, like a message box: its [left, right, bottom, height] */
+  if (ledge) {
+    const [left, right, bottom, height] = ledge;
+    Object.assign($('ground').style, { inset: `auto ${right}px ${bottom}px ${left}px`, height: `${height}px`, borderRadius: '14px' });
+  }
   const mascots = createMascots({
     packs,
     key: 'film',
@@ -69,7 +74,28 @@
   });
   for (const id of cast)
     Object.assign(mascots.save.pets[id], { at: at[id] ?? (cast.indexOf(id) + 0.5) / cast.length, place: 'ground' });
+  if (wear) {
+    mascots.award('tip');
+    for (const id of cast) mascots.wear(id, wear[id] || wear);
+  }
   mascots.mount($('layer'));
   mascots.world.sounds.touch();
-  window.film = { mascots, world: mascots.world, pet: id => mascots.pet(id) };
+  /* somebody strokes it: a pointer comes in, and clicks four times */
+  const stroke = id => {
+    const p = mascots.pet(id),
+      hand = document.body.appendChild(document.createElement('div')),
+      from = [p.x + 130, 20],
+      to = [p.x + 26, p.y - p.high * 0.6];
+    hand.innerHTML =
+      '<svg width="13" height="20" viewBox="0 0 13 20" style="position:fixed;left:0;top:0;overflow:visible"><path d="M0 0v17l4-4 3 7 3-1-3-7h6z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg>';
+    const move = k => {
+      const [x, y] = from.map((n, i) => n + (to[i] - n) * k);
+      hand.firstChild.style.translate = `${x}px ${y}px`;
+      document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true }));
+    };
+    for (let i = 0; i <= 20; i++) setTimeout(() => move(1 - (1 - i / 20) ** 2), i * 30);
+    for (let i = 0; i < 4; i++) setTimeout(() => p.tap(), 800 + i * 280);
+    for (let i = 0; i <= 200; i++) setTimeout(() => move(1), 700 + i * 50);
+  };
+  window.film = { mascots, world: mascots.world, pet: id => mascots.pet(id), stroke };
 </script>

@@ -128,15 +128,19 @@ export const achievementsFor = pack => {
   );
 };
 
+/* What a thank-you brings along (`reward`) never counts and never shows as missing: only who has the costume knows about it */
+const counts = pack => pack.secrets.filter(s => !s.reward);
+const owns = (pack, own, s) => !s.reward || pack.wear.some(w => w.reward === s.reward && `wear:${w.id}` in own.bought);
+
 /* [how far, how far it goes] */
 export function reach(pack, own, when) {
-  const all = pack.secrets.length;
+  const all = counts(pack).length;
   if (when.count) return [Math.min(own.n[when.count] || 0, when.of), when.of];
   if (when.each) return [when.each.filter(k => own.n[k] > 0).length, when.each.length];
   if (when.secretsOf) return [when.secretsOf.filter(k => own.secrets.includes(k)).length, when.secretsOf.length];
   if (when.secrets) {
     const of = when.secrets === 'all' ? all : when.secrets === 'half' ? Math.ceil(all / 2) : when.secrets;
-    return [Math.min(own.secrets.length, of), of];
+    return [Math.min(own.secrets.filter(id => !pack.secrets.find(s => s.id === id)?.reward).length, of), of];
   }
   if (when.level) {
     const of = when.level === 'max' ? MAX_LEVEL : when.level;
@@ -214,12 +218,14 @@ export const mergeMedals = (x = {}, y = {}) =>
 const named = (pack, own, x) =>
   Object.fromEntries(['name', 'hint', 'how'].filter(k => x[k]).map(k => [k, called(x[k], pack.name, own.name || pack.name)]));
 export const secretsOf = (pack, own) =>
-  pack.secrets.map(s => ({
-    ...s,
-    ...named(pack, own, s),
-    found: own.secrets.includes(s.id),
-    locked: (s.level || 1) > levelOf(own.xp),
-  }));
+  pack.secrets
+    .filter(s => owns(pack, own, s))
+    .map(s => ({
+      ...s,
+      ...named(pack, own, s),
+      found: own.secrets.includes(s.id),
+      locked: (s.level || 1) > levelOf(own.xp),
+    }));
 /* got: has a medal. metal: which, or '' for none yet. at: the day, when it is known. n and of: how far the next step is, and
    both the same once there is none left. `how` says the number of that step */
 export const achievementsOf = (pack, own) =>

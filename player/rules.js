@@ -219,6 +219,8 @@ export const bought = (kind, thing, own, settings) =>
 /* A reward (`reward: '<award>'`) is given for something you did on the page they live on, and can't be had any other way.
    Until then it isn't shown, so nobody looks for a price */
 export const onShow = (kind, thing, own) => !thing.reward || keyOf(kind, thing.id) in own.bought;
+/* but what thanks for a tip can be shown under a seal, by who has a mark for it: tried on, and never bought */
+export const sealed = (kind, thing, own) => thing.reward === 'tip' && !onShow(kind, thing, own);
 /* what the awards in a save are worth to a mascot: theirs from now on. Gives back what is new */
 export function rewards(pack, own, awards) {
   const l = KINDS.flatMap(k =>

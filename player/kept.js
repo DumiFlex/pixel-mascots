@@ -18,7 +18,7 @@ export const LIVELY = {
   bruno: ['goldbow', 'butterfly'],
   gus: ['glitter', 'peacock', 'hen', 'tree'],
   moby: ['scarf', 'monocle', 'firework', 'cupid', 'meadow', 'balloons'],
-  brick: 'lights rocket hearts nest squirrel candle clock flowerbox castle telly chimney robot'.split(' '),
+  brick: 'lights rocket hearts nest squirrel candle clock flowerbox castle telly chimney robot court'.split(' '),
   nimbo: 'propeller dish bulb goblin antlers frog chicks owl ghost lantern gale thunder'.split(' '),
   nook: 'vane aerial cat washing stuck wreath lovebirds stork ears swallows witch stand birdhouse rabbit treehouse haunted gingerbread arcade fridge caped'.split(
     ' ',

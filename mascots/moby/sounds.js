@@ -350,6 +350,9 @@
         ),
     },
     cues: {
+      homage: { 8: 'hm', 14: 'splash' },
+      dine: { 8: 'gulp', 18: 'munch', 28: 'munch', 40: 'happy' },
+      lookout: { 8: 'gulp', 33: 'tick', 42: 'pop', 97: 'splash', 116: 'sting', 150: 'gulp' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       well: { 13: 'slap' },

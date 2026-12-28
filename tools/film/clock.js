@@ -35,7 +35,7 @@
   let tape = null;
   window.AudioContext = function () {
     if (tape) return tape;
-    tape = new OfflineAudioContext(2, RATE * 90, RATE);
+    tape = new OfflineAudioContext(2, RATE * 240, RATE);
     const own = { state: () => 'running', currentTime: () => t / 1000 };
     for (const k in own) Object.defineProperty(tape, k, { get: own[k] });
     tape.resume = tape.suspend = tape.close = async () => {};

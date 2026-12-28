@@ -43,7 +43,7 @@ const THINGS = [
 const JOBS = ['hammer', 'read', 'think'];
 PIXEL_MASCOTS.cobble = {
   id: 'cobble', name: 'Salty', about: 'A small boulder with a big hat', basedOn: { what: 'the mascot of Basalt', owner: 'the Basalt project' }, W, H, feet: { x: 26 + OX, y: FLOOR + 1 + OY }, body: { seat: 5, w: 34, h: 44, over: 10, lays: 25 }, turn: 'dir', heavy: 1, quakes: { slam: 23 },
-  anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once }])) },
+  anims: { ...Object.fromEntries([...ANIMS, ...Object.keys(SOLO)].map(k => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...(A[k].reward && { reward: A[k].reward }) }])) },
   draw: frame, total: (id, cycles = 1) => (id === 'star-alone' ? 48 : total(id, cycles)), intro: id => (A[id]?.item ? PULL : 0), outro: id => (A[id]?.item ? PULL : 0), fps: id => (A[id] ? fpsOf(id) : FPS),
   gaze: { speed: 4.5, patience: 16 }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
@@ -52,7 +52,7 @@ PIXEL_MASCOTS.cobble = {
     thinking: ['think', 'ponder', 'deep', 'guess'], writing: ['work', 'scribe', 'turbo', 'juggle', 'gauge'], tool: ['read', 'search', 'cast'], subagents: ['conduct'], calling: ['tapcall'], thanks: ['cheer'], compacting: ['quantize', 'charge', 'load'],
     waiting: ['wave', 'ask', 'knock', 'tap-foot'], done: ['fireworks', 'hattoss', 'dance'], failed: ['cold', 'dizzy', 'grumpy', 'overload'], asleep: ['sleep', 'campfire'], tale: ['tale'], waking: ['wake', 'stretch'], tap: ['hearts', 'bow'], tickle: ['giggle', 'pop'],
     hungry: ['rumble', 'crave', 'lowfire', 'plate', 'tempted'], full: ['stuffed', 'hearts', 'crystals'], kick: ['giggle'], growing: ['charge', 'glow'], hello: ['hello'], coin: ['coin'], meet: ['bow', 'hearts', 'wave', 'dance'], give: ['give'], take: ['take'], woozy: ['dizzy'], drag: ['drag'], shaken: ['shaken'], air: ['fall'], land: ['land'],
-    music: ['guitar'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['guitar-wait'], scared: ['scared'], sing: ['sing'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer-all'], hero: ['hero'], slip: ['slip'], catch: ['fish-show'], robbed: ['fish-robbed'], stomp: ['slam'], // for scenes with the others
+    music: ['guitar'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['guitar-wait'], scared: ['scared'], sing: ['sing'], dine: ['dine'], homage: ['bow'], faint: ['ko'], revive: ['getup'], leap: ['leap'], party: ['cheer-all'], hero: ['hero'], slip: ['slip'], catch: ['fish-show'], robbed: ['fish-robbed'], stomp: ['slam'], // for scenes with the others
   },
   glide: [32, 50],
   mishap: { odds: .05, level: 2, play: MISHAP },
@@ -67,6 +67,7 @@ PIXEL_MASCOTS.cobble = {
     { id: 'oak', name: 'Ember staff' }, { id: 'crook', name: 'Lantern staff', rarity: 'common' }, { id: 'flake', name: 'Ice staff', rarity: 'common', season: 'winter', auto: false }, { id: 'cane', name: 'Candy cane', rarity: 'uncommon', season: 'christmas', auto: false }, { id: 'sprout', name: 'Living staff', rarity: 'uncommon' }, { id: 'amethyst', name: 'Amethyst staff', rarity: 'rare' }, { id: 'moon', name: 'Moon staff', rarity: 'rare' }, { id: 'heart', name: 'Heart staff', rarity: 'uncommon', season: 'valentine' }, { id: 'lolly', name: 'Ice lolly staff', rarity: 'uncommon', season: 'summer' },
     { id: 'moss', name: 'Overgrown', rarity: 'epic' }, { id: 'hood', name: 'Hooded knight', rarity: 'epic' }, { id: 'clay', name: 'Rock hero', rarity: 'legendary' },
     { id: 'disco', name: 'Disco ball', rarity: 'legendary', season: 'newyear' }, { id: 'quartz', name: 'Rose crystal', rarity: 'epic', season: 'valentine' }, { id: 'cactus', name: 'Cactus in bloom', rarity: 'epic', season: 'spring' }, { id: 'chick', name: 'Fresh from the egg', rarity: 'epic', season: 'easter' }, { id: 'beach', name: 'Beach ball', rarity: 'epic', season: 'summer' }, { id: 'acorn', name: 'Acorn', rarity: 'epic', season: 'autumn' }, { id: 'cauldron', name: 'Bubbling cauldron', rarity: 'legendary', season: 'halloween' }, { id: 'snow', name: 'Snowman', rarity: 'epic', season: 'winter' }, { id: 'pudding', name: 'Christmas pudding', rarity: 'epic', season: 'christmas' }, { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
+    { id: 'court', name: 'Court wizard', rarity: 'legendary', reward: 'tip' },
   ],
   costume: 'clay',                                                                                       // what he wears among the heroes
   /* what others take from him, exactly as it is in his own drawings. from: its bottom middle from his feet; grip: where you hold it */
@@ -96,6 +97,8 @@ PIXEL_MASCOTS.cobble = {
     { id: 'crystals', name: 'What is inside', hint: 'A crack in the rock' },
     { id: 'lava', name: 'The floor is lava', hint: 'Everybody else would mind' }, { id: 'green', name: 'Behind you', hint: 'Do you hear a fuse?' }, { id: 'rps', name: 'Always the same', hint: 'Rock, paper, scissors' },
     { id: 'mount', name: 'The fifth one', hint: 'There is still room in the mountain' }, { id: 'press', name: 'Under pressure', hint: 'What coal turns into' },
+    /* the thank-you for a tip: only with the costume that comes with it, and it is never counted as missing */
+    { id: 'foresee', name: 'He saw it coming', hint: 'The ball on his staff knows more than he does', wear: ['court'], reward: 'tip' },
   ],
   achievements: [
     { id: 'movies', name: 'Film night', how: 'See all nine famous scenes', when: { secretsOf: ['pass', 'champ', 'moai', 'sword', 'boulder', 'broom', 'saber', 'snap', 'uphill'] } }, { id: 'lava-10', name: 'Served hot', how: 'Give him 10 mugs of lava', when: { count: 'item:mug', of: 10 } },

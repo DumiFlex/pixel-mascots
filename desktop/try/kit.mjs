@@ -77,14 +77,25 @@ export function begin({ exe, port, own, more = [], env = {} }) {
   }
   async function attach() {
     const target = await until(
-      async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'),
+      /* one question can stay unanswered for good, and fetch would wait five minutes for it */
+      async () =>
+        (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(5000) })).json()).find(
+          t => t.type === 'page',
+        ),
       60000,
     );
     if (!target) throw new Error('the app has no page');
     const ws = new WebSocket(target.webSocketDebuggerUrl),
       waits = new Map();
     let n = 0;
-    await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
+    const open = await Promise.race([
+      new Promise(ok => ((ws.onopen = () => ok(true)), (ws.onerror = () => ok(false)))),
+      wait(10000),
+    ]);
+    if (!open) {
+      ws.close();
+      return null;
+    }
     ws.onmessage = e => {
       const m = JSON.parse(e.data);
       if (m.method === 'Runtime.exceptionThrown') {

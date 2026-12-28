@@ -44,6 +44,10 @@ export const tunesOf = ({ chip, mix, note, TRI, DOWN, FADE, SWELL }) => {
     spy: () => song(0.13, 'E4 G4 -:2 Bb4 A4 -:2 E4 G4 -:2 C5:2 B4:2 Bb4 -:3 E5 -:3 E4:4', 'E2:2 E3:2 F2:2 F3:2 F#2:2 F#3:2 F2:2 F3:2 E2:2 E3:2 F2:2 F3:2 E2:4', { duty: 0.125, drums: 'h.hhh.hhh.hhh.hhh.hhh.hh' }), // prettier-ignore
     /* somebody in black walks in */
     march: () => song(0.12, 'D4:3 D4 D4:2 F4:2 E4:3 C#4 D4:4 D4:3 F4 A4:2 G4:2 F4:2 E4:2 D4:6', 'D2:4 D2:4 A2:4 D2:4 Bb2:4 G2:4 A2:4 D2:6', { duty: 0.5, drums: 'k.ssk.k.k.ssk.k.k.ssk.k.k.ssk.k.', loud: 0.7 }), // prettier-ignore
+    /* somebody important walks in */
+    royal: () => song(0.13, 'D5:3 D5 D5:2 A4:2 D5:2 E5:2 F#5:4 E5:3 E5 E5:2 A4:2 E5:2 F#5:2 G5:4 F#5:3 G5 A5:4 D5:2 E5:2 F#5:4 E5:4 D5:8', 'D3:4 D3:4 D3:4 D3:4 A2:4 A2:4 A2:4 A2:4 D3:4 B2:4 G2:4 A2:4 D2:8', { duty: 0.5, lead2: 'F#4:3 F#4 F#4:2 F#4:2 A4:2 A4:2 A4:4 C#5:3 C#5 C#5:2 A4:2 C#5:2 D5:2 E5:4 D5:3 E5 F#5:4 A4:2 C#5:2 D5:4 C#5:4 A4:8', drums: 'k...s.ssk...s...k...s.ssk...s...k...s.ssk.s.s.s.k', loud: 0.6 }), // prettier-ignore
+    /* a dance for a long table */
+    banquet: () => song(0.13, 'A4:2 C5:2 D5:2 E5:3 F5 E5:2 D5:2 B4:2 G4:2 A4:3 B4 C5:2 A4:2 C5:2 D5:2 E5:3 F5 E5:2 D5:2 B4:2 G#4:2 A4:6', 'A2:4 E3:2 A2:4 E3:2 G2:4 D3:2 F2:4 C3:2 A2:4 E3:2 A2:4 E3:2 E2:4 E3:2 A2:6', { w: TRI, env: FADE, duty: 0.5, drums: 'k..hk.k..hk.k..hk.k..hk.k..hk.k..hk.k..hk.k..hk.', loud: 0.6 }), // prettier-ignore
     /* too big for the city */
     monster: () => song(0.15, 'C3:3 -  C3:3 - Eb3:2 D3:2 C#3:4 C3:3 - F#3:3 - F3:2 E3:2 C3:6', 'C2:4 C2:4 Eb2:4 C#2:4 C2:4 F#2:4 F2:4 C2:6', { duty: 0.5, drums: 'k...k...k...k...k...k...k...k', loud: 0.75 }), // prettier-ignore
     /* everybody on deck */

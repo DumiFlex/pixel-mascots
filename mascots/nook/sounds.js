@@ -30,7 +30,12 @@
       sad: k => say(k, [[0, 0.16, 330], [0.18, 0.16, 294], [0.36, 0.36, [262, 208]]]), // prettier-ignore
       yelp: k => say(k, [[0, 0.22, [392, 880, 587]]], 0.72), // prettier-ignore
       yawn: k => say(k, [[0, 0.95, [208, 370, 330, 147], { env: k.SWELL, vib: [5, 0.4] }]]), // prettier-ignore
-      chuckle: k => say(k, [0, 1, 2, 3, 4].map(i => [i * 0.1, 0.07, [494, 440, 523, 440, 392][i]]), 0.6),
+      chuckle: k =>
+        say(
+          k,
+          [0, 1, 2, 3, 4].map(i => [i * 0.1, 0.07, [494, 440, 523, 440, 392][i]]),
+          0.6,
+        ),
       grumble: k => say(k, [[0, 0.12, [208, 185]], [0.15, 0.1, 196], [0.28, 0.28, [185, 147]]], 0.7), // prettier-ignore
       munch: k => k.mix([0, 0.11, 0.22].flatMap(at => [k.chip(at, 0.06, 1500, { w: 'noise', env: k.DOWN, g: 0.8 }), talk(k, at, 0.05, 220, { g: 0.6 })]), { loud: 0.55 }), // prettier-ignore
       /* ding, and a little lower dong */
@@ -56,7 +61,11 @@
       /* the window says no: two soft notes going down */
       wrong: k => k.mix([[0, 0.12, 330], [0.14, 0.24, 247]].map(([at, d, f]) => [k.chip(at, d, f, { w: k.TRI, env: k.FADE }), k.chip(at, d, f * 2, { w: k.TRI, env: k.FADE, g: 0.35 })]), { loud: 0.55 }), // prettier-ignore
       /* a switch: down, and it snaps */
-      click: k => k.mix([0, 0.045].map((t, i) => k.chip(t, 0.018, 1900 + 1300 * i, { w: 'metal', env: k.FADE })), { loud: 0.4 }),
+      click: k =>
+        k.mix(
+          [0, 0.045].map((t, i) => k.chip(t, 0.018, 1900 + 1300 * i, { w: 'metal', env: k.FADE })),
+          { loud: 0.4 },
+        ),
       ding: k => k.mix([k.chip(0, 0.6, 1175, { w: k.TRI, env: k.FADE }), k.chip(0, 0.25, 3525, { w: k.TRI, env: k.DOWN, g: 0.3 })], { loud: 0.6, echo: [0.1, 0.25] }), // prettier-ignore
       /* the whole house comes down on both feet */
       floor: k => k.mix([k.chip(0, 0.16, [[0, 150], [1, 45]], { w: k.TRI, env: k.DOWN, g: 1.8 }), k.chip(0, 0.07, 1300, { w: 'noise', env: k.DOWN, g: 0.7 }), k.chip(0.1, 0.05, 4200, { w: 'metal', env: k.DOWN, g: 0.3 }), k.chip(0.17, 0.05, 4700, { w: 'metal', env: k.DOWN, g: 0.2 })], { loud: 0.8 }), // prettier-ignore
@@ -86,11 +95,24 @@
       nightcap: { first: { 6: 'yawn', 34: 'click' } },
     },
     cues: {
+      homage: { 8: 'creak', 46: 'hm' },
+      dine: { 14: 'munch', 22: 'munch', 30: 'munch', 41: 'happy' },
+      decree: { 8: 'page', 26: 'page', 92: 'thump', 108: 'snore', 146: 'page' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       well: { 6: 'click', 16: 'click' },
       run: { 10: 'rummage' },
-      shovel: { 8: 'rustle', 18: 'whoosh', 35: 'rustle', 45: 'whoosh', 62: 'rustle', 72: 'happy', 86: 'whoosh', 92: 'floor', 99: 'grumble' },
+      shovel: {
+        8: 'rustle',
+        18: 'whoosh',
+        35: 'rustle',
+        45: 'whoosh',
+        62: 'rustle',
+        72: 'happy',
+        86: 'whoosh',
+        92: 'floor',
+        99: 'grumble',
+      },
       roll: { 0: 'floor', 12: 'thump', 24: 'crash', 30: 'yelp', 36: 'thump' },
       flee: { 2: 'yelp', 26: 'yelp', 38: 'rummage' },
       dizzy: { 2: 'sad', 26: 'creak' },
@@ -177,7 +199,17 @@
       sudo: { 24: 'cheep', 60: 'grumble', 86: 'cheep', 113: 'hm', 130: 'rummage', 172: 'cheep' },
       fork: { 6: 'slide', 27: 'clang', 40: 'boing', 66: 'pop', 86: 'happy', 124: 'hm', 162: 'whoosh', 176: 'tada' },
       rooms: { 6: 'ragtime', 36: 'boing', 56: 'boing', 76: 'boing', 96: 'boing', 116: 'boing', 144: 'choir', 186: 'happy' },
-      baba: { 10: 'cluck', 40: 'organ', 72: 'cluck', 80: 'rustle', 96: 'rustle', 116: 'creak', 126: 'pop', 142: 'hm', 150: 'cluck' },
+      baba: {
+        10: 'cluck',
+        40: 'organ',
+        72: 'cluck',
+        80: 'rustle',
+        96: 'rustle',
+        116: 'creak',
+        126: 'pop',
+        142: 'hm',
+        150: 'cluck',
+      },
       bigbad: { 4: 'monster', 50: 'hm', 66: 'wind', 82: 'wind', 118: 'wind', 134: 'wind', 160: 'boom', 170: 'chuckle', 188: 'slide' }, // prettier-ignore
       rear: { 6: 'rummage', 20: 'suspense', 70: 'tick', 120: 'click', 158: 'sting', 170: 'yelp', 198: 'hm' },
       whack: { 6: 'arcade', 30: 'thump', 56: 'thump', 82: 'thump', 108: 'thump', 116: 'chuckle', 140: 'happy', 168: 'whoosh' },
@@ -186,11 +218,33 @@
       lift: { 10: 'door', 16: 'bossa', 28: 'ding', 72: 'ding', 78: 'disco', 114: 'ding', 156: 'hm', 188: 'door' },
       advent: { 10: 'musicbox', 24: 'blindup', 66: 'blindup', 108: 'blindup', 150: 'blindup', 158: 'tada', 176: 'happy' },
       narnia: { 10: 'rummage', 24: 'creak', 34: 'snowtune', 60: 'snow', 84: 'snow', 122: 'hm', 152: 'snow', 178: 'happy' },
-      tumble: { 8: 'door', 18: 'bubbles', 40: 'waltz', 60: 'splash', 72: 'bubbles', 84: 'splash', 98: 'bubbles', 112: 'whirr', 130: 'rummage', 148: 'ding', 162: 'sad' },
+      tumble: {
+        8: 'door',
+        18: 'bubbles',
+        40: 'waltz',
+        60: 'splash',
+        72: 'bubbles',
+        84: 'splash',
+        98: 'bubbles',
+        112: 'whirr',
+        130: 'rummage',
+        148: 'ding',
+        162: 'sad',
+      },
       tap: { 6: 'drip', 14: 'drip', 24: 'waves', 50: 'bubbles', 72: 'gulp', 84: 'bubbles', 126: 'splash', 134: 'flap', 164: 'happy' }, // prettier-ignore
       magritte: { 12: 'romance', 34: 'hm', 60: 'hm', 106: 'munch', 122: 'munch', 150: 'happy' },
       droste: { 16: 'rummage', 28: 'space', 62: 'hm', 80: 'hm', 100: 'wind', 154: 'boing', 164: 'sad' },
-      jack: { 8: 'blind', 14: 'musicbox', 80: 'rummage', 97: 'boing', 100: 'cheep', 112: 'chuckle', 134: 'boing', 172: 'creak', 188: 'happy' },
+      jack: {
+        8: 'blind',
+        14: 'musicbox',
+        80: 'rummage',
+        97: 'boing',
+        100: 'cheep',
+        112: 'chuckle',
+        134: 'boing',
+        172: 'creak',
+        188: 'happy',
+      },
       rmrf: { 8: 'keys', 42: 'click', 48: 'slide', 90: 'wind', 124: 'keys', 150: 'magic', 188: 'happy' },
       rubber: { 6: 'squeak', 36: 'hm', 50: 'hm', 66: 'hm', 80: 'hm', 94: 'hm', 142: 'ding', 166: 'happy', 200: 'squeak' },
       demons: { 16: 'riff', 50: 'grumble', 58: 'blast', 76: 'blast', 94: 'blast', 104: 'monster', 120: 'blast', 168: 'happy' },

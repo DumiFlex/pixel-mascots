@@ -12,7 +12,7 @@ Object.assign(own, {
     thinking: ['think', 'rounds', 'lamp', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['torch', 'read', 'toolbox', 'hammer'], subagents: ['toolbox', 'work', 'hammer'], calling: ['bell'], thanks: ['flag'], compacting: ['load', 'unpack'],
     waiting: ['wave', 'bell', 'sign', 'ask', 'knock'], done: ['party', 'rave', 'flag', 'ribbon'], failed: ['burnt', 'slam', 'error', 'dizzy', 'faint'], asleep: ['sleep', 'snore', 'nightcap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ring', 'tickled'], tickle: ['ruffle', 'bucket'],
     hungry: ['hungry', 'tummy', 'beg', 'bare'], full: ['full'], kick: ['slam'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'welcome', 'nuzzle', 'ring'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['squeeze'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
+    music: ['squeeze'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'], dine: ['dine'], homage: ['homage'],
   },
   glide: [22, 44],
   pace: { id: 'walk', speed: ANIM.walk.speed },
@@ -34,6 +34,7 @@ Object.assign(own, {
     { id: 'stand', name: 'Firework stand', rarity: 'epic', season: 'newyear' }, { id: 'lovelock', name: 'Love lock', rarity: 'epic', season: 'valentine' }, { id: 'birdhouse', name: 'Birdhouse', rarity: 'epic', season: 'spring' }, { id: 'rabbit', name: 'Easter rabbit', rarity: 'epic', season: 'easter' }, { id: 'beachhut', name: 'Beach hut', rarity: 'epic', season: 'summer' }, { id: 'treehouse', name: 'Tree house', rarity: 'epic', season: 'autumn' }, { id: 'haunted', name: 'Haunted house', rarity: 'epic', season: 'halloween' }, { id: 'igloo', name: 'Igloo', rarity: 'epic', season: 'winter' }, { id: 'gingerbread', name: 'Gingerbread house', rarity: 'legendary', season: 'christmas' },
     { id: 'arcade', name: 'Arcade machine', rarity: 'epic' }, { id: 'fridge', name: 'Fridge with a light in it', rarity: 'epic' }, { id: 'caped', name: 'Safe house', rarity: 'legendary' },
     { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
+    { id: 'court', name: 'Throne room', rarity: 'legendary', reward: 'tip' },
   ],
   colours: [{ id: 'paper', name: 'Paper' }, { id: 'night', name: 'Night', rarity: 'common' }, { id: 'oak', name: 'Oak', rarity: 'common' }, { id: 'barn', name: 'Barn', rarity: 'uncommon' }, { id: 'harbour', name: 'Harbour', rarity: 'uncommon' }, { id: 'plum', name: 'Plum', rarity: 'rare' }, { id: 'gold', name: 'Gold', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].f[1], ...c })),
   costume: 'caped', // what he wears among the heroes
@@ -54,6 +55,8 @@ Object.assign(own, {
     { id: 'rmrf', name: 'Read it before you press enter', hint: 'The shortest way to a very big garden' }, { id: 'rubber', name: 'The best colleague he has', hint: 'It never says a word, and it is always right' }, { id: 'demons', name: 'Yes, it runs on him', hint: 'It runs on everything with a screen' }, { id: 'football', name: 'Can we have it back?', hint: 'The children next door have a good left foot' },
     { id: 'balcony', name: 'Wherefore', hint: 'A window, a moon, and somebody below with a lute' }, { id: 'parcel', name: 'We missed you today', hint: 'He was in the whole day' },
     { id: 'wall', name: 'Semi-detached', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'A room with a view', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space }, { id: 'advent', name: 'One for every day', hint: 'Dress him warmly, and count to twenty-four', wear: SNOWY }, { id: 'narnia', name: 'Through the wardrobe', hint: 'In the cold months the wardrobe is longer than it looks', wear: SNOWY },
+    /* the thank-you for a tip: only with the costume that comes with it, and it is never counted as missing */
+    { id: 'decree', name: 'By order of the king', hint: 'It is a very long letter', wear: ['court'], reward: 'tip' },
   ],
   /* whose easter egg he can take over, and what he makes of it */
   copies: { 'gus:door': 'steal-door', 'nimbo:hal': 'steal-hal', 'cobble:pass': 'steal-pass', 'brick:qblock': 'steal-qblock' },

@@ -185,9 +185,11 @@ export function createMascots({
     backs(id) {
       const { unlocked } = s.settings,
         paid = s.save.purse.trips;
-      return backsOf(s.pack(id))
-        .filter(x => !x.reward || s.save.awards.includes(x.reward))
-        .map(x => ({ ...x, open: x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x) }));
+      /* what comes with an award is there to be seen before, but only the award opens it */
+      return backsOf(s.pack(id)).map(x => ({
+        ...x,
+        open: x.reward ? s.save.awards.includes(x.reward) : x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x),
+      }));
     },
     /* a trip nobody paid for any more, and it is back at home */
     scene(id) {
@@ -233,6 +235,25 @@ export function createMascots({
           'looks',
         );
       return [...got.values()].some(l => l.length);
+    },
+    /* "I left a tip", on trust: whoever lives here puts on what comes with it, and they celebrate. False when it was known */
+    get tipped() {
+      return s.save.awards.includes('tip');
+    },
+    thank() {
+      if (s.tipped) return false;
+      s.award('tip');
+      for (const p of packs) {
+        const best = p.wear.find(x => x.reward === 'tip');
+        if (best && s.met.includes(p.id)) s.wear(p.id, best.id);
+      }
+      for (const p of s.world?.pets || [])
+        if (!p.gone && !p.held)
+          p.go(async () => {
+            await p.down();
+            await p.act('party');
+          });
+      return true;
     },
     /* the levels there are, and how many the next one waits for; null when everybody is here */
     get next() {

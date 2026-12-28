@@ -99,7 +99,16 @@
         ),
       ping: k => k.mix([beep(k, 0, 0.12, 1319), beep(k, 0.12, 0.35, 1760)], { loud: 0.65, echo: [0.18, 0.3] }),
       error: k =>
-        k.mix([beep(k, 0, 0.12, 349), beep(k, 0.15, 0.26, [[0, 262], [1, 247]])], { loud: 0.65 }),
+        k.mix(
+          [
+            beep(k, 0, 0.12, 349),
+            beep(k, 0.15, 0.26, [
+              [0, 262],
+              [1, 247],
+            ]),
+          ],
+          { loud: 0.65 },
+        ),
       data: k =>
         k.mix(
           [0, 1, 2, 3, 4, 5, 6].map(i =>
@@ -188,6 +197,9 @@
         ),
     },
     cues: {
+      homage: { 6: 'whoosh', 46: 'happy' },
+      dine: { 14: 'pop', 22: 'data', 32: 'pop', 41: 'happy' },
+      ballad: { 14: 'whoosh', 28: 'strings', 63: 'pop', 86: 'pop', 128: 'knock', 131: 'boing', 150: 'whoosh' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       well: { 8: 'ping' },

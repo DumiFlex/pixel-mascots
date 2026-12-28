@@ -287,7 +287,19 @@ export const SHARED = {
   bleeps: () => mix([tune(0, [[72, 4], [79, 4], [76, 4], [84, 8]], { duty: 0.5 })], { loud: 0.45 }), // prettier-ignore
   lose: () => mix([tune(0, [[71, 7], [67, 7], [64, 7], [59, 20]], { duty: 0.5 })], { loud: 0.55 }), // prettier-ignore
   aww: () => mix([tune(0, [[62, 14], [61, 14], [60, 14]], { duty: 0.25, vib: [5, 0.2] }), chip(0.7, 0.7, [[0, note(59)], [1, note(56)]], { duty: 0.25, vib: [7, 0.8], env: DOWN })], { loud: 0.55 }), // prettier-ignore
-  slurp: () => mix([chip(0, 0.4, [[0, 900], [0.8, 3800], [1, 5200]], { w: 'noise', arp: [1, 0.6], env: SWELL })], { loud: 0.45 }), // prettier-ignore
+  /* a very large dog, and what comes out when it wanted to roar */
+  woof: () => mix([0, 0.2].flatMap(t => [chip(t, 0.13, [[0, 190], [0.25, 340], [1, 120]], { duty: 0.25, arp: [1, 1.06], env: DOWN }), chip(t, 0.09, [[0, 1500], [1, 600]], { w: 'noise', env: FADE, g: 0.6 })]), { loud: 0.65 }), // prettier-ignore
+  yip: () => mix([chip(0, 0.11, [[0, 620], [0.4, 1500], [1, 900]], { duty: 0.5, env: DOWN }), chip(0.1, 0.12, [[0, 900], [0.3, 1250], [1, 700]], { duty: 0.25, env: DOWN, g: 0.5 })], { loud: 0.55 }), // prettier-ignore
+  pant: () => mix([chip(0, 0.12, [[0, 1100], [1, 2100]], { w: 'noise', env: SWELL })], { loud: 0.28 }), // prettier-ignore
+  slurp: () => mix([chip(0, 0.4, [[0, 900], [0.8, 3800], [1, 5200]], { w: 'noise', arp: [1, 0.6], env: SWELL }), chip(0.04, 0.4, [[0, 190], [0.7, 420], [1, 900]], { w: TRI, vib: [22, 2], env: SWELL, g: 0.9 })], { loud: 0.5 }), // prettier-ignore
+  sniff: () => mix([0, 0.16].map(t => chip(t, 0.1, [[0, 2600], [1, 5600]], { w: 'noise', env: SWELL })), { loud: 0.36 }), // prettier-ignore
+  whine: () => mix([chip(0, 0.42, [[0, 620], [0.3, 940], [0.6, 860], [1, 540]], { w: TRI, vib: [9, 0.35], env: SWELL }), chip(0, 0.42, [[0, 1240], [0.3, 1880], [0.6, 1720], [1, 1080]], { duty: 0.25, vib: [9, 0.35], env: SWELL, g: 0.16 })], { loud: 0.55 }), // prettier-ignore
+  huh: () => mix([chip(0, 0.26, [[0, 430], [0.4, 460], [1, 860]], { w: TRI, env: SWELL }), chip(0, 0.26, [[0, 860], [0.4, 920], [1, 1720]], { duty: 0.25, env: SWELL, g: 0.16 })], { loud: 0.55 }), // prettier-ignore
+  /* soft feet, the front ones and the back ones, and jaws that close on something */
+  paws: () => mix([0, 0.04, 0.16, 0.2].map((t, i) => [chip(t, 0.08, [[0, i > 1 ? 175 : 150], [1, 52]], { w: TRI, env: DOWN, g: i > 1 ? 1 : 1.3 }), chip(t, 0.035, [[0, 1300], [1, 500]], { w: 'noise', env: FADE, g: 0.3 })]), { loud: 0.6 }), // prettier-ignore
+  snap: () => mix([chip(0, 0.03, 4200, { w: 'noise', env: FADE, g: 0.6 }), chip(0.015, 0.07, [[0, 760], [1, 150]], { w: TRI, env: DOWN, g: 1.5 })], { loud: 0.7 }), // prettier-ignore
+  /* a long piece of wood with iron at one end falls down, and once more */
+  clatter: () => mix([[0, 1], [0.13, 0.6], [0.21, 0.35]].map(([t, g], i) => [chip(t, 0.07, [[0, 520 - 60 * i], [1, 240]], { w: TRI, env: FADE, g: 1.4 * g }), chip(t, 0.02, 3800, { w: 'metal', g: 0.35 * g })]).concat([[chip(0.01, 0.2, 2350, { duty: 0.25, env: FADE, g: 0.3 })]]), { loud: 0.65 }), // prettier-ignore
   scrape: () => mix([chip(0, 0.4, [[0, 900], [0.5, 1500], [1, 800]], { w: 'metal', arp: [1, 0.8], env: SWELL })], { loud: 0.4 }), // prettier-ignore
   buzz: () => mix([chip(0, 0.5, [[0, 370], [0.5, 440], [1, 350]], { w: TRI, vib: [7, 0.6], env: SWELL }), chip(0.03, 0.44, [[0, 745], [0.5, 884], [1, 704]], { w: TRI, vib: [7, 0.6], env: SWELL, g: 0.25 })], { loud: 0.36 }), // prettier-ignore
   horn: () => mix([chip(0, 0.16, 392, { duty: 0.25 }), chip(0, 0.16, 494, { duty: 0.25 }), chip(0.22, 0.3, 392, { duty: 0.25, env: DOWN }), chip(0.22, 0.3, 494, { duty: 0.25, env: DOWN })], { loud: 0.65 }), // prettier-ignore
@@ -530,7 +542,8 @@ export class Sounds {
     const music = this.ready.get(`${keyOf(pack)} ${name}`)?.duration > TUNE; // it takes nobody's place
     if (music && this.world.hears && LISTENS.includes(name)) return; // they are listening to yours
     if (!asked && ((still && soft?.[player.id]) || (!music && this.voices.length >= VOICES - 1))) return;
-    this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, ease, pet });
+    if (this.play(pack, name, this.side(pet), { loud: soft?.[player.id] && !asked ? 0.65 : 1, ease, pet }))
+      this.speaks(pet, name);
   }
   /* something that isn't a mascot makes a noise: a thing falls, the ground shakes. name: one of SHARED,
      or one that `by`, a mascot, has a voice of its own for */
@@ -540,7 +553,19 @@ export class Sounds {
     if (!this.on || !this.may || this.quiet({ answers: asked }) || t - (this.last.get(k) ?? -1e9) < 90) return;
     if (this.voices.length >= VOICES && !asked) return;
     this.last.set(k, t);
-    this.play(by?.pack || { id: '' }, name, by || x !== undefined ? this.side({ x: x ?? by.x }) : 0, { loud, pitch, scene });
+    const heard = this.play(by?.pack || { id: '' }, name, by || x !== undefined ? this.side({ x: x ?? by.x }) : 0, {
+      loud,
+      pitch,
+      scene,
+    });
+    if (heard && by) this.speaks(by, name);
+  }
+  /* what comes out of its mouth: that is open for as long as you hear it, see `mouth` in its sounds */
+  speaks(pet, name) {
+    const beats = pet.pack.sounds?.mouth?.[name];
+    if (!beats) return;
+    pet.voice = { at: performance.now(), beats };
+    this.world.wake?.();
   }
   /* somebody steals the show: a scratch, and then the tune he comes in with */
   enter(pet, asked) {

@@ -1,5 +1,5 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
-import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
+import { NEVER, crisp, cutAt, ease, el, hill, lerp, mouthOf, now } from './util.js';
 import { coinIcon } from './coin.js';
 import { HUNGRY, allowed, called, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
@@ -72,6 +72,7 @@ export class Pet {
       world.sounds.frames(this, from, to);
       this.strikes(from, to);
     };
+    this.player.says = t => mouthOf(this.voice, t);
     this.nextAt = now() + 4000;
     this.dressUp();
     this.pointer();
@@ -409,10 +410,17 @@ export class Pet {
     return !!(this.roof ? this.pack.hang?.states[state] : this.pack.states[state]);
   }
   pick(state) {
+    /* scenes ask for `quiet` when somebody only stands there. What it does in quiet hours, holding its breath or tying its beak
+       shut, belongs to quiet hours alone */
+    if (state === 'quiet' && !this.quietly()) return ((this.roof && this.pack.hang?.states.idle) || this.pack.states.idle)[0];
     return one((this.roof && this.pack.hang?.states[state]) || this.pack.states[state] || this.pack.states.idle);
   }
   idle() {
     return this.pick(this.world.calm() || this.world.together?.hush?.open ? 'quiet' : 'idle');
+  }
+  /* is it being quiet for you, and not in the middle of something with the others? */
+  quietly() {
+    return !!this.world.calm() && !(this.scene || this.cast || this.part);
   }
   rest() {
     if (this.world.gone) return;
@@ -1705,6 +1713,10 @@ export class Pet {
   muted(id) {
     return this.own.secrets.includes(id) && this.world.settings.muted.includes(`${this.id}:${id}`);
   }
+  /* what came with a costume is only played in it, also when somebody asks for it */
+  dressed(s) {
+    return !s.reward || this.suits(s.wear);
+  }
   secrets() {
     const w = this.world;
     return this.pack.secrets.filter(
@@ -1770,7 +1782,10 @@ export class Pet {
     }
   }
   trick() {
-    const l = this.own.secrets.filter(id => !this.muted(id) && !this.pack.secrets.find(s => s.id === id).on);
+    const l = this.own.secrets.filter(id => {
+      const s = this.pack.secrets.find(x => x.id === id);
+      return !this.muted(id) && !s.on && this.dressed(s);
+    });
     if (l.length && Math.random() < 0.5) this.secret(one(l));
     else this.idly();
   }
@@ -2410,6 +2425,7 @@ export class Pet {
     if (this.air || this.busy === 'secret' || this.busy === 'moment' || (this.busy === 'tap' && this.taps < 4)) return;
     const woke = this.asleep;
     if (woke) w.count(this, 'wake');
+    if (this.taps >= 4 && w.manners.dub(this)) return;
     this.go(async () => {
       await this.act(woke ? 'waking' : this.taps >= 4 ? 'tickle' : 'tap');
       await this.back();

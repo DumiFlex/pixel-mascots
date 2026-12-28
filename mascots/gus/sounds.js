@@ -41,6 +41,16 @@
     hello: 'honk',
     calls: ['honk', 'yelp'], // his beak opens for these, so whenever you see that you hear it
     little: 'gosling',
+    /* when his beak is open for what comes out of it: [from, for how long, how far] in seconds */
+    mouth: {
+      mutter: [[0, 0.09, 0.4], [0.13, 0.09, 0.4], [0.3, 0.12, 0.5]],
+      giggle: [[0, 0.07, 0.4], [0.11, 0.07, 0.5], [0.22, 0.07, 0.4], [0.33, 0.07, 0.5], [0.44, 0.13, 0.4]],
+      glad: [[0, 0.15, 0.7], [0.19, 0.15, 0.7], [0.38, 0.27, 0.9]],
+      honk: [[0, 0.28, 0.9]],
+      yelp: [[0, 0.17, 0.8]],
+      cross: [[0, 0.3, 0.9]],
+      sorry: [[0, 0.2, 0.4]],
+    }, // prettier-ignore
     tone: 66,
     sing: (k, n, d) =>
       k.chip(
@@ -331,6 +341,21 @@
         ),
     },
     cues: {
+      homage: { 6: 'flap', 48: 'mutter' },
+      kneel: { 2: 'scrape' },
+      knighted: { 4: 'scrape', 31: 'blare', 40: 'flap' },
+      dine: { 8: 'snap', 18: 'munch', 26: 'munch', 34: 'munch' },
+      joust: { 14: 'rustle', 40: 'step', 55: 'gallop', 70: 'clang', 80: 'boing', 92: 'twinkle', 134: 'rustle' },
+      enguard: { 8: 'rustle', 30: 'clink' },
+      charge: { 1: 'gallop', 13: 'gallop', 25: 'gallop', 37: 'gallop' },
+      robbed: { 4: 'yelp', 22: 'mutter' },
+      picks: { 11: 'clink' },
+      hurls: { 13: 'whoosh' },
+      feints: { 6: 'rustle', 19: 'whoosh' },
+      sniggers: { 0: 'giggle', 16: 'giggle' },
+      dubs: { 17: 'clink', 39: 'clink' },
+      licked: { 1: 'slurp', 26: 'flap' },
+      sheathes: { 12: 'rustle' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       well: { 9: 'mutter' },
@@ -394,7 +419,16 @@
       scream: { 14: 'mutter', 44: 'wail', 76: 'wail', 110: 'mutter' },
       preen: { 9: 'rustle', 24: 'rustle', 40: 'rustle', 50: 'rustle', 60: 'rustle' },
       butterfly: { 12: 'twinkle', 24: 'flap', 34: 'flap', 49: 'snap', 66: 'mutter' },
-      nest: { 9: 'rustle', 20: 'rustle', 28: 'rustle', ...again([40, 48, 56], 'rustle'), 70: 'rustle', 75: 'glad', 112: 'rustle', 126: 'rustle' },
+      nest: {
+        9: 'rustle',
+        20: 'rustle',
+        28: 'rustle',
+        ...again([40, 48, 56], 'rustle'),
+        70: 'rustle',
+        75: 'glad',
+        112: 'rustle',
+        126: 'rustle',
+      },
       brood: { 34: 'mutter', 132: 'mutter' },
       unnest: { 10: 'hiss', ...again([17, 26, 35], 'crumble'), 52: 'rustle', 76: 'rustle', 90: 'mutter' },
       sweep: { 9: 'rustle', 18: 'mutter', 27: 'whoosh', 41: 'whoosh', 56: 'hiss', 64: 'whoosh', 86: 'rustle' },

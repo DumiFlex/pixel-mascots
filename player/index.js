@@ -28,6 +28,7 @@ export {
   isNow,
   mergeSaves,
   onShow,
+  sealed,
   priceOf,
   rarityOf,
   progress,

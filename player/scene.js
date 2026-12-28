@@ -79,9 +79,9 @@ export class Scene {
     this.world.sounds.effect(name, { x: this.pet.x, asked: this.pet.answers, scene: this, ...o });
   }
   /* somebody says something: a word shows up, and you hear whose it is */
-  voice(p, o) {
+  voice(p, { as, ...o } = {}) {
     const has = p.pack.sounds?.make || {},
-      name = ['hm', 'mutter', 'coo', 'grunt'].find(n => has[n]);
+      name = as || ['hm', 'mutter', 'coo', 'grunt'].find(n => has[n]);
     if (name) this.sound(name, { by: p, x: p.x, loud: 0.6, ...o });
   }
   /* music under it, for as long as the scene lasts or until stop(), see score() in sound.js */

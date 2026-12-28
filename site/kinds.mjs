@@ -118,17 +118,18 @@ const OWN = {
 };
 export const kindOf = (pack, k) => OWN[pack.id]?.[k] || SAME[k] || OLD[pack.anims[k].group] || pack.anims[k].group;
 
-/* A secret is there once. The other animations it is made of are pieces of it: a click on one plays the whole secret anyway. */
+/* What came with a reward isn't shown here either.
+   A secret is there once. The other animations it is made of are pieces of it: a click on one plays the whole secret anyway. */
 const names = (play, k) => (typeof play === 'function' ? new RegExp(`["'\`]${k}["'\`]`).test(play) : play === k);
 export function pieces(pack) {
   const eggs = Object.keys(pack.anims).filter(k => kindOf(pack, k) === 'Easter eggs'),
     shown = new Set(),
-    out = new Set(),
+    out = new Set(Object.keys(pack.anims).filter(k => pack.anims[k].reward)),
     /* what a secret is called after comes first, then what isn't marked as a piece */
     first = k => (pack.secrets.some(s => (s.play || s.id) === k) ? 0 : pack.anims[k].group === 'part' ? 2 : 1);
   for (const k of eggs.sort((a, b) => first(a) - first(b))) {
     const of = pack.secrets.filter(s => (s.play || s.id) === k || (typeof s.play === 'function' && names(s.play, k)));
-    if (pack.anims[k].group === 'part' || (of.length && of.every(s => shown.has(s.id)))) out.add(k);
+    if (pack.anims[k].group === 'part' || of.some(s => s.reward) || (of.length && of.every(s => shown.has(s.id)))) out.add(k);
     else for (const s of of) shown.add(s.id);
   }
   return out;

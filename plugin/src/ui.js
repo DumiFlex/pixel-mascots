@@ -1,9 +1,11 @@
 /* The panel and the settings card. Both read the same store, so they always agree.
      stage.js     the mascot at the top      pages.js     care, outfits and finds
      settings.js  the settings               own.js       mascots people add
+     about.js     who made them, and tips
      pieces.js    the small parts of all of them */
 import { speaker } from '../../player/speaker.js';
 import { MAX_LEVEL, MAX_VOLUME, coloured, levelOf, progress, putOn } from '../../player/rules.js';
+import { createAbout } from './about.js';
 import { createPages } from './pages.js';
 import { CROSS, createPieces } from './pieces.js';
 import { createSettings } from './settings.js';
@@ -104,7 +106,7 @@ export function createUi(React, store, marks, start, more) {
   const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
-  const TABS = ['care', ...(kit.page ? [kit.page.id] : []), 'looks', 'finds', 'settings'];
+  const TABS = ['care', ...(kit.page ? [kit.page.id] : []), 'looks', 'finds', 'settings', 'about'];
   const { Portrait, Coins, Bar, From, Offer, Buy, News } = kit,
     Stage = createStage(kit);
 
@@ -210,7 +212,8 @@ export function createUi(React, store, marks, start, more) {
   }
 
   const { Care, Finds, Looks, Till } = createPages(kit),
-    Settings = createSettings(kit);
+    Settings = createSettings(kit),
+    About = createAbout(kit);
 
   /* what lies over the stage: who this is, and the switches you want at hand on every page */
   function Hud({ pack, close }) {
@@ -338,7 +341,8 @@ export function createUi(React, store, marks, start, more) {
       off = !s.settings.on,
       View = off
         ? Settings
-        : { care: Care, finds: Finds, looks: Looks, settings: Settings, [kit.page?.id]: kit.page?.View }[tab] || Care;
+        : { care: Care, finds: Finds, looks: Looks, settings: Settings, about: About, [kit.page?.id]: kit.page?.View }[tab] ||
+          Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -419,7 +423,7 @@ export function createUi(React, store, marks, start, more) {
       h(
         'div',
         {
-          key: tab + (['settings', kit.page?.id].includes(tab) ? '' : id),
+          key: tab + (['settings', 'about', kit.page?.id].includes(tab) ? '' : id),
           className: 'pxm-body',
           role: 'tabpanel',
           'aria-label': t(tab),

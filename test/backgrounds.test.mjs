@@ -102,7 +102,11 @@ test('with everything open the trips are too, and a background that is no more i
 });
 test('the throne room comes with the thank-you for a tip, for everybody and only then', t => {
   const s = store(t);
-  assert.ok(!s.backs('gus').some(x => x.id === 'throne'), 'nobody is told what they are missing');
+  const throne = () => s.backs('gus').find(x => x.id === 'throne');
+  assert.deepEqual([throne().open, throne().reward, priceOf(throne())], [false, 'tip', 0]);
+  s.set({ unlocked: true });
+  assert.equal(throne().open, false, 'not with everything unlocked either');
+  s.save.purse.found = 99;
   assert.equal(s.back('gus', 'throne'), false);
   assert.equal(s.travel('throne'), false, 'not for coins');
   s.edit(v => {
