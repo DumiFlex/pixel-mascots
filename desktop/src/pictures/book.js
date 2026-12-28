@@ -526,15 +526,19 @@ function front(p, a, b, w = 88) {
 /* the tab of a mascot, as far as it looks out from behind the book */
 export const TAB = { w: 46, h: 42 };
 /* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
-export function cardPages({ who, crew, slots, kept, page, turns }, t) {
+export function cardPages({ who, crew, slots, kept, page, turns, half }, t) {
   const p = open('cards', t);
   const { x } = p;
-  /* one tab for each of them, with its head */
+  /* one tab for each of them, with its head. All of them above the left page where only that one is seen (half) */
   const y = BY - TAB.h - 2,
-    step = Math.min(TAB.w + 4, Math.floor((PW * 2 - TAB.w - 16) / Math.max(1, crew.length - 1)));
+    first = half ? BOOK.x + 2 : PX + 8,
+    step = Math.min(
+      TAB.w + 4,
+      Math.floor(((half ? BOOK.w / 2 + 6 - first : PW * 2 - 16) - TAB.w) / Math.max(1, crew.length - 1)),
+    );
   const tabs = make(BOOK.w, BOOK.h);
   crew.forEach((m, i) => {
-    const a = PX + 8 + i * step,
+    const a = first + i * step,
       on = m.id === who.id,
       up = on ? 4 : 0;
     soft(tabs[1], DARK, a, y - up, TAB.w, TAB.h + 20 + up, 3);
@@ -543,7 +547,7 @@ export function cardPages({ who, crew, slots, kept, page, turns }, t) {
     tabs[1].drawImage(m.head, a + Math.round((TAB.w - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
   });
   crew.forEach((m, i) =>
-    spot(p, { who: m.id }, PX + 8 + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
+    spot(p, { who: m.id }, first + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
   );
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);

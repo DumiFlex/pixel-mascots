@@ -373,6 +373,10 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   top: 0;
   right: 0;
 }
+.pxm-half .pxm-shut.pxm-shut {
+  position: static;
+  padding: 0;
+}
 .pxm-book .pxm-shut::before {
   content: '';
   display: block;

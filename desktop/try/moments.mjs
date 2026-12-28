@@ -157,6 +157,7 @@ try {
     e.focus();
     e.value = 'Our best one';
     e.blur();
+    if (!document.hasFocus()) e.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); // a window without the keyboard tells nobody
   });
   check('another name for it', !!(await until(async () => list().some(m => m.name === 'Our best one'), 10000)));
   await wait(800);

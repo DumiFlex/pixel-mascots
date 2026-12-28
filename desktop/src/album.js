@@ -78,6 +78,8 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     const p = store.pack(id);
     return p && pose(p, 'idle', 0, undefined, [0, 80, 48]);
   };
+  /* a screen that is too narrow for both pages */
+  const narrow = () => room().w < BOOK.w * 1.5;
   const placeOf = scene => {
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
@@ -229,6 +231,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         kept: others,
         page: i * 2 + 1,
         turns: [i > 0, i < all.length - 1],
+        half: narrow(),
       },
       t,
     );
@@ -525,9 +528,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         if (n !== run.current) return;
         if (!p) return go(v.back || null);
         v.print = p;
-        const { w: W } = room(),
-          open = p.w === BOOK.w,
-          half = open && W < BOOK.w * 1.5,
+        const half = p.w === BOOK.w && narrow(),
           k = sizeOf(half ? p.w / 2 + 16 : p.w, p.h),
           d = window.devicePixelRatio || 1,
           fine = Math.ceil(k * d);
@@ -645,6 +646,14 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         left: Math.round(Math.max(0, right - w * k) - (W - w * k) / 2),
         top: Math.round(Math.min(H - tall, top) - (H - tall) / 2),
       };
+    const shut = style =>
+      h('button', {
+        type: 'button',
+        className: 'pxm-shut',
+        'aria-label': t('book_close'),
+        style,
+        onClick: () => does({ close: true }),
+      });
     const at = s => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k, ...lights(s, k) });
     return h(
       'div',
@@ -732,14 +741,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             onChange: e => writeDay(v.day, { note: e.target.value }),
           }),
       ),
-      p.w === BOOK.w &&
-        h('button', {
-          type: 'button',
-          className: 'pxm-shut',
-          'aria-label': t('book_close'),
-          style: half ? undefined : { top: 44 * k - 40, right: (BOOK.w - 700) * k },
-          onClick: () => does({ close: true }),
-        }),
+      p.w === BOOK.w && !half && shut({ top: 44 * k - 40, right: (BOOK.w - 700) * k }),
       /* the ribbons are on the right page, so the left one has them down here */
       half &&
         h(
@@ -748,6 +750,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           !side && v.tab !== 'days' && h('button', { type: 'button', onClick: () => does({ tab: 'days' }) }, t('book_days')),
           h('button', { type: 'button', 'aria-label': t('book_other'), onClick: () => turn(side ? 0 : 1) }, side ? '‹' : '›'),
           !side && v.tab !== 'cards' && h('button', { type: 'button', onClick: () => does({ tab: 'cards' }) }, t('book_cards')),
+          shut(), // above the page it would lie on the tabs
         ),
     );
   }
