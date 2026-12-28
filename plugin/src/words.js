@@ -133,6 +133,7 @@ export const WORDS = {
   all_copy: 'Copycat',
   all_band: 'Start a band',
   all_listen: 'Listen to music',
+  all_housecall: 'Visit the small house',
   all_carol: 'Sing a carol',
   all_story: 'Tell a scary story',
   all_photo: 'Take a group photo',

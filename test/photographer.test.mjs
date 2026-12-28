@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanOwn } from '../desktop/main/files.js';
 import { OFTEN, Photographer, REST, free } from '../desktop/src/photographer.js';
+import { draw, perch } from '../desktop/src/reporter.js';
+import { packs } from '../dist/pixel-mascots.mjs';
 import { moveUp } from '../desktop/src/pick.js';
 
 /* a world in which somebody has an easter egg or a scene of several */
@@ -23,6 +25,7 @@ function stage({ dice = 0, known = true, missed = 0, on = true } = {}) {
   s.p.send = () => {
     s.sent++;
     s.p.last = s.t;
+    return true;
   };
   s.play = (x, more) => {
     const run = { open: true, pet: pets[0], ...x };
@@ -85,6 +88,33 @@ test('whoever is in it, asleep, away or busy with something of its own takes non
   rollo.asleep = false;
   rollo.busy = 'held';
   assert.deepEqual(who(), []);
+});
+test('a bird comes when nobody else can take it, and only once there is something to see', () => {
+  const s = stage({ known: false }),
+    [gus] = s.pets,
+    flown = [];
+  s.p.fly = (w, on) => flown.push([on.id, s.t]);
+  s.p.send = () => true;
+  s.play(egg);
+  assert.deepEqual(flown, [], 'somebody else did it');
+  s.p.send = () => false;
+  s.play(egg);
+  assert.equal(flown.length, 1);
+  gus.gone = true;
+  s.play(egg);
+  assert.equal(flown.length, 1, 'it has walked out');
+});
+test('the bird stays on the screen, off to the side with more room, and holds the camera in front of its eye', () => {
+  const at = perch({ x: 80, y: 700, half: 40, high: 90, x0: 0, x1: 1000, top: 0, u: 2 });
+  assert.ok(at.side > 0 && at.x > 120 && at.y < 610, JSON.stringify(at));
+  const low = perch({ x: 80, y: 60, half: 40, high: 90, x0: 0, x1: 150, top: 0, u: 2 });
+  assert.ok(low.x <= 150 && low.y >= 48, JSON.stringify(low));
+  const pack = packs.find(p => p.id === 'bruno'),
+    left = up => {
+      const px = draw(pack, 0, { fly: true, up });
+      return Math.min(...px.flatMap((c, i) => (c ? [i % 30] : [])));
+    };
+  assert.ok(left(1) < left(0) && left(1) > 0, 'and nothing of it is cut off');
 });
 test('for a selfie everybody moves up until all of them fit, and nobody changes places', () => {
   const at = [0, 90, 210, 330],

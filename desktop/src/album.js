@@ -25,6 +25,7 @@ import { ONE, onePage } from './pictures/one.js';
 import { swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
+import { BIRD } from './reporter.js';
 import { cardsOf, daysOf, wideAsPhoto } from './shelves.js';
 
 const CACHED = 40, // moments whose pictures are at hand
@@ -61,6 +62,7 @@ const image = src =>
 /* room(): { w, h } of the screen it is on   moments: the last seconds (moments.js) */
 export function createAlbum({ React, store, desktop, moments, shares, t, room, changed = () => {} }) {
   const h = React.createElement;
+  const takerOf = (id, first) => (id === BIRD ? t(first ? 'shot_Bird' : 'shot_bird') : store.nameOf(id));
   let book = { moments: [], days: {} },
     view = null, // what is open: { tab, i, who, take, sure, note } or { shots, … }
     says = '',
@@ -411,7 +413,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       v.wore = m.clothes;
       v.thumbs = pictures.strip(m, f.cuts, THUMBS);
     }
-    const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: store.nameOf(m.taker) }) : '',
+    const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: takerOf(m.taker) }) : '',
       word = says || [by, m.waits && t('shot_waits')].filter(Boolean).join(' ');
     return fits(alone, {
       laid: (v.laid = lay(m, v.as)),
@@ -1018,7 +1020,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     async card(m, by, k, does) {
       const f = await film(m.id),
         d = window.devicePixelRatio || 1,
-        name = store.nameOf(by),
+        name = takerOf(by, true),
         word = t(m.who.includes(by) ? (m.of === 'selfie' ? 'shot_self' : 'shot_us') : 'shot_took', { name }),
         p = asks({
           laid: lay(m, 'photo'),

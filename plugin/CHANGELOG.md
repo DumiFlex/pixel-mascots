@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed: switching to another mascot in the panel could stop the picture at the top, now and then.
+- Fixed: one button under **Everybody** had no proper name. It is **Visit the small house**, for a visit to Nook.
+
+## 1.4.0 — 2026-12-28
+
 - Fixed: the button for quiet at the top of the panel shows a sun while they are up and a moon while it is quiet. It was always a moon.
 - New: they listen to music. Nimbo turns into an equalizer, Brick plays a cassette, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
 - Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
