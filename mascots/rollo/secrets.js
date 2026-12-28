@@ -160,3 +160,47 @@ const SCENES = {
   card: async s => { const l = ['a fox in a red raincoat, foggy harbour at dawn', 'a librarian robot, warm lamp light, snow outside', 'a tiny dragon asleep in a teacup']; s.set('hold', { item: 'card', skip: true }); for (let i = 0; i < 3; i++) { s.say(l[i], i < 2 ? 900 : 3600); await s.wait(i < 2 ? 900 : 2600); } await s.play('done-cheer'); },
   fishing: async s => { await s.play('fishing', { cycles: 2, on: true }); const k = rnd(1); await s.play(k < .4 ? 'fish-catch' : k < .68 ? 'fish-boot' : 'fish-huff'); if (k < .4) await s.play('done-cheer'); },
 };
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+/* his mouth while he hangs on the wall, from the spot between his feet; on his feet it is where the pack says */
+/* His tongue, in his own pixels: from its root in his mouth to a pad that sticks to the wall. LICK: where the root is from the middle
+   of his head, and how far it goes straight on out of his mouth before it bends */
+const LICK = { root: [-4, 5.5], on: 9, w: 90, h: 130, under: 26 }, TONGUE = ['#d94a78', '#ff6b8f', '#ffa9bf'], DARK = '#2b1b4d';
+const licked = (id, f) => {                                                          // [x, y, how far he is turned nose up] in his picture
+  const t = id === 'lick-wall' ? smooth(clamp(f / 5, 0, 1)) : id === 'lick-drop' ? 1 - smooth(clamp((f - 3) / 9, 0, 1)) : 0, [hx, hy] = id === 'lick-wall' ? [26, 31] : id === 'lick-drop' ? [26, 29] : [24, 29], a = t * Math.PI / 2;
+  const x = hx + LICK.root[0] - 38, y = hy + LICK.root[1] - 32; return [38 + x * Math.cos(a) - y * Math.sin(a), 32 + x * Math.sin(a) + y * Math.cos(a) - Math.round(8 * t), a];
+};
+/* paints it: from [x, y] in direction a to the tip. pad: 0 is a round tip, 1 is pressed flat on the wall at column wall. pull: how far it is stretched */
+const tongue = (w, h, [x, y, a], [tx, ty], pad, pull) => {
+  const px = Array(w * h).fill(null), far = Math.hypot(tx - x, ty - y), on = Math.min(LICK.on, far / 2), cx = x - on * Math.cos(a), cy = y - on * Math.sin(a), pts = [], n = Math.ceil(far * 2) + 2, m = new Map();
+  for (let i = 0; i <= n; i++) { const t = i / n, v = 1 - t; pts.push([Math.max(v * v * x + 2 * v * t * cx + t * t * tx, (tx + 1.5) * pad), v * v * y + 2 * v * t * cy + t * t * ty, 1.6 + .3 * Math.max(0, 1 - 5 * t) - .5 * pull * arch(t)]); }
+  const dab = (X, Y, rx, ry) => { for (let q = Math.floor(Y - ry); q <= Y + ry + 1; q++) for (let p = Math.floor(X - rx); p <= X + rx + 1; p++) if (p >= tx * pad && p >= 0 && p < w && q >= 0 && q < h && ((p - X) / rx) ** 2 + ((q - Y) / ry) ** 2 <= 1) m.set(q * w + p, p); };
+  for (const [X, Y, r] of pts) dab(X, Y, r, r); dab(tx, ty, 2.8 + .6 * pad, 2.8 + (2.2 + 1.5 * pull) * pad);
+  for (const i of m.keys()) for (const k of [1, -1, w, -w]) if (!m.has(i + k) && !(pad && (i + k) % w < tx)) px[i + k] = DARK;
+  for (const i of m.keys()) px[i] = !m.has(i + 1) || !m.has(i + w) && !m.has(i + 1 - w) ? TONGUE[0] : !m.has(i - 1) && !(pad && i % w <= tx) ? TONGUE[2] : TONGUE[1];
+  return px;
+};
+const MISHAP = async s => {
+  const p = s.pet, u = s.u, wall = () => (p.dir > 0 ? p.view.x1 : p.view.x0), cells = () => 34 - Math.abs(wall() - p.x) / u;   // cells: which column of his picture the wall is at
+  let out = 0, spot = 0, stuck = 0;                                                  // how far his tongue is out: 1 is all the way to the wall
+  const flies = s.glass('leap', { up: 46, speed: 120, clear: 90 * u });
+  await s._(p.every(() => cells() > -14));
+  s.set('lick-out'); spot = p.y - 60 * u;
+  const { w, h, under } = LICK, lick = s.prop({ w, h, px: Array(w * h).fill(null) }, p.x, p.y, '', { of: p });
+  const draw = () => {
+    if (out < 0) { lick.away(0); return false; }
+    const f = Math.floor(p.player.f), [x, y, a] = licked(p.player.id, f), W = Math.round(cells()), Y = (spot - p.y) / u + 48, dx = w / 2 - 34, dy = h - under - 48;
+    const pull = clamp((y - Y - 34) / 24, 0, 1);
+    lick.show(tongue(w, h, [x + dx, y + dy, a], [x + (W - x) * out + dx, y + (Y - y) * out + dy], stuck, stuck * pull)); lick.at(p.x, p.y + under * u); lick.el.style.transform += p.dir > 0 ? ' scaleX(-1)' : ''; return true;
+  };
+  draw(); s.steps.add(draw);
+  const sticks = s.carry(110, t => { out = t; }).then(() => { stuck = 1; s.sound('splat'); });
+  const { side, hold } = await flies; await sticks;
+  /* he runs up the wall, gets nowhere, slides down again and hangs there until it lets go */
+  const at = [[0, 0], [10, 8], [22, 8], [30, 0], [38, 5], [46, -2], [54, 2], [64, 22], [70, 18], [76, 21], [104, 26]];
+  const low = f => { let i = 1; while (i < at.length - 1 && f > at[i][0]) i++; const [a, v] = at[i - 1], [b, w] = at[i]; return v + (w - v) * smooth(Math.min(1, (f - a) / (b - a))); };
+  let was = 0;
+  const on = await s.cling('lick-wall', hold, f => { if (f > 105) return true; const d = low(f) - was; was += d; return d; });
+  stuck = 0; s.sound('pop'); s.carry(190, t => { out = 1 - t; }).then(() => { out = -1; s.sound('slurp'); });
+  if (!on) await s.descend('lick-drop', { stay: [28, 31] });
+  await s.beside('landing', side, hold); await s.play('egg-ew');
+};

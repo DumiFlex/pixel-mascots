@@ -9,7 +9,8 @@ import { nameOf, read } from '../desktop/main/apps.js';
 import { translate } from '../desktop/main/kwin.js';
 import { pick } from '../desktop/main/newest.js';
 import { idler, pack, unpack } from '../desktop/main/wayland.js';
-import { workOf } from '../desktop/main/work.js';
+import { survey } from '../desktop/main/places.js';
+import { listOf, workOf } from '../desktop/main/work.js';
 import { boxesOf } from '../desktop/src/reach.js';
 
 const big = { x0: 0, y0: 0, x1: 1920, y1: 1080 },
@@ -129,4 +130,14 @@ test("KDE says when you last did something, and only from a version that films d
   assert.equal(idle(), 0);
   assert.equal(await idler((await desktop('one', 1)).at), null);
   assert.equal(await idler(path.join(dir, 'nobody')), null);
+});
+
+test('at login, before the desktop has listed its windows, there are none', () => {
+  const windows = listOf({ type: 0, format: 0, data: Buffer.alloc(0) });
+  assert.deepEqual(windows, []);
+  const m = { id: 'a', ...big, work: big };
+  assert.equal(survey({ windows, screens: [m] }).floors.length, 1);
+  assert.deepEqual(listOf(null), []);
+  assert.deepEqual(listOf({ format: 32, data: Buffer.from(Uint32Array.of(7, 9).buffer) }), [7, 9]);
+  assert.equal(String(listOf({ format: 8, data: Buffer.from('xfwm4') })), 'xfwm4');
 });

@@ -279,6 +279,20 @@ test('the window: there is a drawing for it, and everything after it can be play
   }
 });
 
+test('everybody has something that goes wrong in the air, now and then', () => {
+  for (const p of packs) {
+    assert.ok(p.pane || p.mishap, p.id);
+    if (!p.mishap) continue;
+    assert.equal(typeof p.mishap.play, 'function', p.id);
+    assert.ok(p.mishap.odds > 0 && p.mishap.odds < 0.2, p.id);
+    const used = [...String(p.mishap.play).matchAll(/s\.(?:play|soar|glass|cling|descend|beside)\(['"]([\w-]+)['"]/g)].map(
+      m => m[1],
+    );
+    assert.ok(used.length, p.id);
+    for (const id of used) assert.ok(p.anims[id], `${p.id}: ${id}`);
+  }
+});
+
 /* The steal-the-show scenes: what is taken looks the same before, during and after */
 const by = id => packs.find(p => p.id === id),
   plain = p => p.dress(p.wear[0].id, p.colours[0].id);

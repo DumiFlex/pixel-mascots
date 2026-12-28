@@ -230,7 +230,7 @@ Object.assign(HATS, {
   hen: [['..r..r...', '.rhr.rr.r', '.rrrrrrrr', '.drrrrrr.'], 4, { r: '#e23b4e', h: '#ff8a8a', d: '#a81b36' }, 1],
   flamingo: [['.....p.p..', '....ppppp.', '.....pyp..', '...gppppp.', '..gg.p.p..'], 3, { p: '#fff3f6', y: '#ffc531', g: '#4fae58' }],
   tree: [['....y....', '...yhy...', 'yyyhyyyyy', '.yyyyydd.', '..yyydd..', '..yd.yd..', '.gg...gg.'], 4, { y: '#ffd34d', h: '#fff4c4', d: '#d99526', g: '#2f8a4c' }],
-  fox: [['.k.....k..', '.kk...kk..', '.oik..oik.', '.ooio.oiio', '.ooooooooo'], 4, { k: '#2b2230', o: '#ee7a2e', i: '#ffd9b8' }, 1],
+  fox: [['.k......k..', '.kk....kkk.', '.oik..kiio.', '.oiio.oiio.', 'ooiio.oiioo', '.ooo...ooo.'], 4, { k: '#2b2230', o: '#ee7a2e', i: '#ffd9b8' }, 1],
 });
 /* the sequins catch the light in turn */
 const SEQUIN = [{ a: WHITE, b: '#ff8fd0' }, { a: '#8a45c9', b: '#ffe08a' }, { a: '#ff8fd0', b: WHITE }, { a: '#ffe08a', b: '#8a45c9' }];

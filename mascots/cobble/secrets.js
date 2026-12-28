@@ -45,3 +45,10 @@ const SCENES = {
   shroom: async s => { await s.play('eat'); s.used(); s.set('idle'); await s.sizes([1.25, 1, 1.25, 1, 1.25, 1.6, 1.25, 1.6, 1.25, 1.6], 90); s.shake(6); await s.play('slam'); await s.play('dance'); s.set('idle'); await s.sizes([1.25, 1.6, 1.25, 1, 1.25, 1], 90); await s.play('land'); },
   gift: async s => { await s.play('unwrap'); s.used(); await s.play('cheer'); },
 };
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+const MISHAP = async s => {
+  await s.soar('fly');
+  await s.play('stall');
+  s.quake(Math.min(1, .3 + await s.descend('dropped') / 200));
+  await s.play('relit');
+};

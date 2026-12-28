@@ -233,8 +233,9 @@ const SUITS = {
   hedgehog: { mini: 'acorn', spikes: 1,
     on(d, P, q) { inBody(P, () => { const low = v => (P.rot || P.dy ? v : Math.min(v, 52 - P.by)), S = ['#3f2c2d', '#6b4d44', '#8d6a59'], N = 13, e = (a, r) => [46 + Math.cos(a) * (15 + r), low(40 + q + Math.sin(a) * (13.6 + r * .9))];
       part(d, l => { const p = [[33, 46]]; for (let i = 0; i <= N; i++) { const a = lerp(-175, 40, i / N) * DEG; p.push(e(a, 0)); if (i < N) p.push(e(a + 17 * DEG, 5.4)); } p.push([50, 49], [40, 48]); poly(l, p); }, S, { tidy: false, n: 1 });
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 7 - j; i++) { const a = lerp(-165, 32, (i + (j % 2) * .5) / (6.4 - j)) * DEG, r = 11.4 - j * 3.1, c = Math.cos(a), z = Math.sin(a), x = 46 + c * r, y = low(40 + q + z * r * .9); line(d, x - 1.4, y + 1, x + 1.2 + c * 1.6, y - 1 + z * 1.6, '#c9a27f'); put(d, x - 1.4, y + 2, S[0]); put(d, x - .4, y + 1.4, S[0]); }
-      for (const [i, [x, y]] of [[37, 26.6], [55, 31], [47, 39]].entries()) { part(d, l => poly(l, [[x - 1, y - 4], [x + 3, y - 3], [x + 4, y + 1], [x, y + 4], [x - 4, y + 1], [x - 3, y - 2]].map(([a, b]) => [a, b + q])), LEAFY[i], { tidy: false }); line(d, x, y - 1 + q, x, y + 3 + q, LEAFY[i][0]); }
+      /* quill over quill, row by row: dark where it comes out, light at its tip */
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 9 - j * 2; i++) { const a = lerp(-168, 30, (i + (j % 2) * .5) / (8.5 - j * 2)) * DEG, r = 12.6 - j * 3.3, c = Math.cos(a), z = Math.sin(a), x = 46 + c * r, y = low(40 + q + z * r * .9); line(d, x - c * 2.2, y - z * 2.2, x, y, S[0]); line(d, x, y, x + c * 1.4, y + z * 1.4, '#e3c193'); }
+      for (const [x, y, c] of [[38, 28, ['#c9501f', '#f08a34', '#ffc46b']], [55, 32, ['#a02c24', '#dc4a3a', '#ff8f73']]]) { const [u, v] = at(x, y + q).map(Math.round); still(() => inked(d, u - 3, v - 3, ['...r...', '.h.r.r.', 'hrrsrrr', '.rrsrr.', 'rrrsrrd', '..rsd..', '...s...'], { r: c[1], h: c[2], s: c[0], d: c[0] })); }
       part(d, l => ell(l, 46, 20.6 + q, 4.2, 4), REDS, { n: 1 }); line(d, 46, 17 + q, 47, 14.6 + q, '#5b3a29'); part(d, l => blob(l, [[47, 16 + q], [50, 13.6 + q], [51.4, 15.6 + q], [48.6, 17 + q]]), GREEN, { tidy: false }); }); },
     top(d, X, front) { const c = front ? 26.5 : 29, w = front ? 10.4 : 10; part(d, l => { const p = [], N = 7; for (let i = 0; i <= N; i++) { const a = lerp(-172, front ? -8 : 24, i / N) * DEG, b = a + (front ? 12 : 17) * DEG; p.push([X(c + Math.cos(a) * w), 26 + Math.sin(a) * 6.6 * (a < 0 ? FLAT : 1)]); if (i < N) p.push([X(c + Math.cos(b) * (w + 3.4)), 26 + Math.sin(b) * 11 * (b < 0 ? FLAT : 1)]); } if (!front) p.push([X(35), 27]); p.push([X(c + 4), 23.6], [X(c - 5), 23.8]); poly(l, p); }, ['#3f2c2d', '#6b4d44', '#8d6a59'], { tidy: false, n: 1 }); for (const x of [-6, -2, 2, 6]) line(d, X(c + x), 22, X(c + x + 1.4), 22 - 2.4 * FLAT, '#c9a27f'); } },
 };
@@ -342,7 +343,13 @@ const VELVET = ['#8f1730', '#c8283f', '#ee5b67'], ERMINE = ['#cfcbe0', '#fffdf8'
 /* the crown gives way when he lies on it, and under a wig */
 let FLAT = 1; const crown = l => l.map(([x, y]) => [x, y > 18 ? y : 18 - (18 - y) * FLAT]);
 const HAY = ['#c08f3a', '#f0c869', '#ffe9a8'];
-const scarf = (d, P, q) => { const c = ['#2f7f8c', '#4fb3bf', '#a4e4e6'], low = v => (P.rot || P.dy ? v : Math.min(v, 54.8 - P.by)); part(d, l => blob(l, [[37, 40], [43, 39], [45 - P.vx, low(50)], [44 - P.vx, low(54)], [38 - P.vx, low(54)], [38, 46]]), c, { n: 2 }); line(d, 39 - P.vx, low(52), 44 - P.vx, low(52), WHITE); part(d, l => blob(l, [[33, 23 + q], [40, 24 + q], [44, 30 + q], [44, 38], [39, 45], [31, 49], [25, 47], [30, 36]]), c, { n: 2 }); for (const [a, b] of [[41, 28], [42, 36], [37, 44]]) line(d, a - 2, b, a + 2, b + (b > 40 ? 2 : -1), WHITE); };
+const scarf = (d, P, q) => {
+  const c = ['#2f7f8c', '#4fb3bf', '#a4e4e6'], low = v => (P.rot || P.dy ? v : Math.min(v, 54.8 - P.by)), v = P.vx, only = (s, fn) => { const m = layer(); fn(m); m.forEach((k, i) => { if (k && s[i] && s[i] !== INK) d[i] = k; }); };
+  const end = part(d, l => blob(l, [[36.6, 42], [43.6, 41], [46.6 - v, low(47)], [46 - v, low(52.4)], [38.4 - v, low(52.4)], [37.6, 47]]), c, { n: 2 }); only(end, l => rect(l, 34 - v, low(48), 16, 2, WHITE)); for (const i of [0, 2, 4, 6]) line(d, 39 - v + i, low(53), 39 - v + i, low(54.6), i % 4 ? c[1] : WHITE);
+  const wrap = part(d, l => blob(l, [[31, 22 + q], [39, 21.6 + q], [45, 27 + q], [47, 35], [44.4, 43], [38, 48.6], [30, 51], [23, 48.6], [24, 44], [31, 38]]), c, { n: 2 });
+  only(wrap, l => { for (const [a, b, x, y] of [[36, 30, 50, 25], [37, 37, 51, 38], [35, 42, 44, 52], [28, 42, 31, 54]]) for (const k of [0, 1, 2]) line(l, a, b + k, x, y + k, k < 2 ? WHITE : '#cfe9ec'); });
+  part(d, l => blob(l, [[36, 40], [41, 38.6], [44.4, 41.6], [43.6, 46], [38.6, 47], [35.6, 44.4]]), c, { n: 1 }); line(d, 38, 43, 41, 41.6, c[0]);
+};
 /* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
 const LENT = {}, tailor = {
   bite: ['eat', 'melon'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
@@ -665,6 +672,17 @@ const LEAFED = { yuzu: 5, winter: 7, santa: 8, straw: 9, towel: 9, flowers: 3, p
 add('sneak', 'Getting around', 'Nobody will notice', { speed: .5, pose: (f, o) => ({ ...step(f, .5, 24, 2), nohat: suitOf(o)?.wings, by: 2, hy: 6, hx: -2, eye: 'open', lx: f < 24 ? -1 : 1, back: 1, beye: 'open', onbush: 1, ba: -8 }), fx: (d, f, P, o) => { const [x, y] = spot(P, 26, 23); bush(d, x, y - leafed(o)); } });
 add('swim', 'Getting around', 'Swims', { speed: .9, keep: 1, pose: f => ({ dy: 15, hy: 1 + (wave(f, 2) > 0 ? 1 : 0), ha: 4, eye: 'calm', noshadow: 1, ba: 4 * wave(f, 2) }), post: (d, f) => { pond(d, 1, 49, f); for (const s of [0, 12]) { const k = (f + s) % 24; line(d, 4 - k * .5, 51 + (s ? 2 : 0), 8 + k * .3, 51 + (s ? 2 : 0), '#c8ecff'); } return d; } });
 add('float', 'Getting around', 'Floats along', { speed: 1.4, pose: f => ({ dy: 1 + (wave(f, 2) > 0 ? 1 : 0), ha: 4, eye: 'calm', noshadow: 1, ba: 4 * wave(f, 2), f1x: 3 * wave(f, 3), f2x: -3 * wave(f, 3), f3x: -3 * wave(f, 3), f4x: 3 * wave(f, 3) }) });
+/* His bird can fly, so he can fly. It takes him by the scruff and pulls as hard as it can, and he goes on chewing */
+const TOW = f => -Math.round(3 * go(f, 34, 38) + 2 * go(f, 46, 50) + 2 * go(f, 58, 63)) * (f < 92 ? 1 - ramp(f, 88, 91) : 0), SCRUFF = 47;
+add('airlift', 'Getting around', 'The bird tries to carry him', { len: 160, once: 1, keep: 1, pose: (f, o) => {
+  const dy = TOW(f), up = Math.min(1, -dy / 3), pull = f > 26 && f < 90, gone = f > 92 && f < 128, shake = pull ? (f % 4 < 2 ? 0 : 1) : 0, thud = bump(f, 90, 92, 94, 101);
+  return { ...breathe(f), dy, chew: f > 6 && f < 150 ? chewing(f) : 0, cheek: f > 6 && f < 150 && f % 8 < 4 ? 1 : 0, f1y: 2 * up, f2y: 2 * up, f3y: 2 * up, f4y: 2 * up, f1x: -up, f2x: up * wave(f, 2), noshadow: 0, sq: thud, by: 2 * thud, eye: f % 52 < 3 && f > 40 ? 'shut' : 'calm', ...away(f, bump(f, 4, 16, 140, 154), SCRUFF + (pull && f % 8 < 4 ? 1 : 0), 22 + dy - (pull ? 2 + shake : 0) + 2 * thud, { fly: f < 26 || pull || f > 134, bf: 1, ba: pull ? 8 : 0 }), ...(gone ? { flap: 0, by2: 25 + (f % 12 < 6 ? 0 : 1) } : {}), bo: gone ? (f % 12 < 7 ? 1 : 0) : pull && f % 16 < 8 ? 1 : 0, beye: gone ? (f < 122 ? 'x' : 'open') : f > 84 && f < 93 ? 'wide' : pull ? 'shut' : 'open' };
+}, fx: (d, f, P, o) => {
+  if (f > 26 && f < 90) { const y = 26 + P.dy, C = (COLOURS[o.colour] || Object.values(COLOURS)[0])[0][1]; if (!suitOf(o)) for (let j = 0; j < 4; j++) rect(d, SCRUFF - (j >> 1), y - 4 + j, 1 + (j >> 1) * 2, 1, j ? C : INK); }
+  if (f > 40 && f < 90) sweat(d, f, SCRUFF + 6, 10 + P.dy);
+  dust(d, f - 91, 38, 22);
+} });
+/* and he never knew */
 add('jump', 'Getting around', 'Jumps, somehow', { len: 36, once: 1, pose: f => { const j = f > 7 && f < 23 ? arc((f - 7) / 16) : 0, c = bump(f, 0, 5, 6, 8) + bump(f, 22, 24, 25, 33); return { by: 3 * c, hy: 2 * c, dy: -18 * j, lean: f < 15 ? 8 * j : -5 * j, f1y: j, f2x: 5 * j, f4x: 5 * j, f1x: -4 * j, f3x: -4 * j, eye: j ? 'open' : 'calm', up: 7 * bump(f, 14, 20, 24, 32), flap: f > 13 && f < 32 ? beat(f) : 0, beye: 'open' }; }, fx: (d, f) => dust(d, f - 23, 38, 16) });
 add('roof', 'Getting around', 'Enjoys the view', { len: 96, pose: f => ({ ...LIE, hy: 4, ...breathe(f), face: keys(f, [0, 1], [30, 1], [36, 0], [70, 0], [76, 1]), ly: 1, eye: f > 50 && f < 54 ? 'shut' : 'calm', ba: -12 }) });
 add('peek', 'Getting around', 'Peeks round the corner', { len: 96, pose: f => { const k = bump(f, 8, 20, 70, 82); return { hx: lerp(3, -5, k), hy: 1, by: 0, eye: k > .5 ? 'open' : 'calm', lx: k > .8 ? flip(f, 14) : 0, ba: -14 * k }; } });
