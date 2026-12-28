@@ -1,7 +1,7 @@
 /* The snail post in the built app, on a real Windows:
      node desktop/try/parcel.mjs "…/Pixel Mascots.exe" pictures
-   The snail comes with a bundle that has something legendary in it, the bundle is clicked, and somebody opens it. No windows of
-   its own and not your pointer: the click goes to the app's page, and the pictures show that page and nothing of your screen.
+   The snail comes with a bundle that has something legendary in it, is picked up and put down somewhere else, the bundle is
+   clicked, and somebody opens it. No windows of its own and not your pointer: the click goes to the app's page, and the pictures show that page and nothing of your screen.
    Takes about a minute, and goes on while you work. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,12 +63,43 @@ try {
     fs.writeFileSync(path.join(out, `parcel-${String(shots++).padStart(2, '0')}-${name}.png`), shot.result.data, 'base64');
   };
   check('the snail is on its way', !!(await until(async () => (await state()).state === 'way', 15000)));
+  const came = Date.now();
+  await until(() => page.run(() => !pixelMascots.store.world.snailpost.bundle && pixelMascots.store.world.snailpost.snail.el.getBoundingClientRect().right < pixelMascots.store.world.snailpost.snail.ground.x1), 15000); // prettier-ignore
   await picture('way');
+
+  /* the pointer of the page only: yours stays where it is */
+  const mouse = (type, x, y, buttons = 1) =>
+      page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 }),
+    back = () =>
+      page.run(() => {
+        const q = pixelMascots.store.world.snailpost.snail,
+          r = q.el.getBoundingClientRect(),
+          x = r.left + r.width / 2,
+          y = r.bottom - r.height * 0.3;
+        return { x, y, at: q.x, unit: pixelMascots.store.world.unit, on: q.el.contains(document.elementFromPoint(x, y)) };
+      });
+  const q = await back();
+  check('nothing lies over the snail', q.on);
+  await mouse('mouseMoved', q.x, q.y, 0);
+  await wait(150);
+  await mouse('mousePressed', q.x, q.y);
+  for (let i = 1; i <= 12; i++) {
+    await mouse('mouseMoved', q.x - i * 25, q.y - Math.min(i, 6) * 25);
+    await wait(30);
+  }
+  check('you can pick it up', await page.run(() => pixelMascots.store.world.snailpost.held));
+  await wait(600);
+  await picture('held');
+  await mouse('mouseReleased', q.x - 300, q.y - 150, 0);
+  await wait(1200);
+  const put = await back();
+  check('and put it down somewhere else', Math.abs(q.at - 300 - put.at) < 20 * put.unit, { from: q.at, to: put.at });
   const here = await until(async () => {
     const { state: s, busy } = await state();
     return s === 'here' && !busy;
   }, 60000);
   check('it puts the bundle down', !!here, await state());
+  console.log(`from coming in to the bundle on the ground: ${((Date.now() - came) / 1000).toFixed(1)} s, with being carried`);
   await picture('here');
 
   /* a click where the bundle is: the page has to take it, and nothing may lie over it */
