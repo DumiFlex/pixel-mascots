@@ -918,7 +918,7 @@ export const MASCOT = object(
     ],
     achievements: [
       list(object({ ...goods, how: [text(100), 'How to get it', true], when: [when, 'What has to be reached', true] }), 40),
-      'On top of the ones everybody has',
+      'On top of the ones everybody has. When it counts to 3, 5, 7, 10, 25, 50 or 100 and `how` says that number, it gets bronze, silver and gold',
     ],
   },
   'a mascot',

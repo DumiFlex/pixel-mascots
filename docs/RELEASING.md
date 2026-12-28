@@ -20,24 +20,24 @@ If a repository's own `CLAUDE.md` or `CONTRIBUTING.md` says something different,
 
 ## Who does what
 
-| Step | Who |
-| --- | --- |
-| Branch, pull request, notes, squash-merge into `dev` | Agent |
-| Saying "release" | Maintainer |
-| The `dev` to `main` pull request, and merging it after that word | Agent |
-| Version, tag, GitHub release, syncing `main` back into `dev` | Workflow |
-| Approving the npm version (needs 2FA) | Maintainer |
-| Repository settings, branch rules, secrets, npm settings | Maintainer. Say exactly what to click, with the link |
+| Step                                                             | Who                                                  |
+| ---------------------------------------------------------------- | ---------------------------------------------------- |
+| Branch, pull request, notes, squash-merge into `dev`             | Agent                                                |
+| Saying "release"                                                 | Maintainer                                           |
+| The `dev` to `main` pull request, and merging it after that word | Agent                                                |
+| Version, tag, GitHub release, syncing `main` back into `dev`     | Workflow                                             |
+| Approving the npm version (needs 2FA)                            | Maintainer                                           |
+| Repository settings, branch rules, secrets, npm settings         | Maintainer. Say exactly what to click, with the link |
 
 "Release" means one release. It doesn't cover the next one.
 
 ## Branches
 
-| Branch | What it holds | Who writes to it |
-| --- | --- | --- |
-| `main` | What is released. The default branch | Only pull requests from `dev`, and the release pull request |
-| `dev` | Finished work that isn't released yet | Pull requests, squash-merged |
-| `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…`, `chore/…` | One change, named after it: `fix/undo-paste` | The person or agent working on it |
+| Branch                                                         | What it holds                                | Who writes to it                                            |
+| -------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
+| `main`                                                         | What is released. The default branch         | Only pull requests from `dev`, and the release pull request |
+| `dev`                                                          | Finished work that isn't released yet        | Pull requests, squash-merged                                |
+| `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…`, `chore/…` | One change, named after it: `fix/undo-paste` | The person or agent working on it                           |
 
 - Always branch off `dev`, also for an urgent fix. A fix made on `main` is missing from `dev` until somebody notices.
 - Don't use names with random ids, and don't use `dev/…` (git can't have it beside a branch called `dev`).
@@ -45,23 +45,23 @@ If a repository's own `CLAUDE.md` or `CONTRIBUTING.md` says something different,
 
 ### Which merge button
 
-| Pull request | Merge with | Why |
-| --- | --- | --- |
-| Work into `dev` | Squash | One change is one commit, and its title decides the version |
-| `dev` into `main` | Merge commit | A squash makes the two branches drift apart, and the next release conflicts |
-| Release pull request into `main` | Merge commit, by itself | |
-| `main` back into `dev` | Merge commit, by itself | Same as `dev` into `main` |
+| Pull request                     | Merge with              | Why                                                                         |
+| -------------------------------- | ----------------------- | --------------------------------------------------------------------------- |
+| Work into `dev`                  | Squash                  | One change is one commit, and its title decides the version                 |
+| `dev` into `main`                | Merge commit            | A squash makes the two branches drift apart, and the next release conflicts |
+| Release pull request into `main` | Merge commit, by itself |                                                                             |
+| `main` back into `dev`           | Merge commit, by itself | Same as `dev` into `main`                                                   |
 
 ## Commits and pull request titles
 
 Use [Conventional Commits](https://www.conventionalcommits.org): `feat(chat): show a picture before it is sent`.
 
-| Type | Next version |
-| --- | --- |
-| `feat` | Middle number: 1.4.2 → 1.5.0 |
-| `fix`, `perf`, `refactor`, `revert` | Last number: 1.4.2 → 1.4.3 |
-| Any type with `!`, such as `feat!:` | First number: 1.4.2 → 2.0.0. Below 1.0 it raises the middle one: 0.4.2 → 0.5.0 |
-| `docs`, `test`, `build`, `ci`, `chore`, `style` | No release by itself |
+| Type                                            | Next version                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------ |
+| `feat`                                          | Middle number: 1.4.2 → 1.5.0                                                   |
+| `fix`, `perf`, `refactor`, `revert`             | Last number: 1.4.2 → 1.4.3                                                     |
+| Any type with `!`, such as `feat!:`             | First number: 1.4.2 → 2.0.0. Below 1.0 it raises the middle one: 0.4.2 → 0.5.0 |
+| `docs`, `test`, `build`, `ci`, `chore`, `style` | No release by itself                                                           |
 
 - Pick the type by what users get. A change they never see is not a `feat`.
 - For a version of your own, put `Release-As: 1.0.0` on its own line at the end of the squash commit's message. Going to 1.0.0 is the maintainer's decision.
@@ -100,28 +100,28 @@ If only `docs`, `ci` or `chore` commits reach `main`, no release pull request ap
 
 ### 1. Files
 
-| File | What it is |
-| --- | --- |
-| `.github/workflows/ci.yml` | The checks. One job is called `check` |
-| `.github/workflows/pr-title.yml` | Checks the title. The job is called `pr-title` |
-| `.github/workflows/release.yml` | The release, below |
-| `.github/dependabot.yml`, `.github/workflows/dependabot-merge.yml` | Updates of packages and actions, see [Dependabot](#dependabot) |
-| `release-please-config.json`, `.release-please-manifest.json` | Settings, below. At the top or in `.github/`; the workflow names the path |
-| `scripts/release-notes.mjs` | Reads and moves the notes, below |
-| `CHANGELOG.md` | Starts as `# Changelog` and `## Unreleased` |
-| `docs/RELEASING.md` | This file |
-| `CONTRIBUTING.md`, `CLAUDE.md` | How to build and test this repository, plus a link to `docs/RELEASING.md` |
+| File                                                               | What it is                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`                                         | The checks. One job is called `check`                                     |
+| `.github/workflows/pr-title.yml`                                   | Checks the title. The job is called `pr-title`                            |
+| `.github/workflows/release.yml`                                    | The release, below                                                        |
+| `.github/dependabot.yml`, `.github/workflows/dependabot-merge.yml` | Updates of packages and actions, see [Dependabot](#dependabot)            |
+| `release-please-config.json`, `.release-please-manifest.json`      | Settings, below. At the top or in `.github/`; the workflow names the path |
+| `scripts/release-notes.mjs`                                        | Reads and moves the notes, below                                          |
+| `CHANGELOG.md`                                                     | Starts as `# Changelog` and `## Unreleased`                               |
+| `docs/RELEASING.md`                                                | This file                                                                 |
+| `CONTRIBUTING.md`, `CLAUDE.md`                                     | How to build and test this repository, plus a link to `docs/RELEASING.md` |
 
 `ci.yml` runs on every pull request and on pushes to `main` and `dev`. If the tests run on several systems, add a last job named `check` that needs them all, so the branch rules never have to change:
 
 ```yaml
-  check:
-    name: check
-    if: always()
-    needs: [test]
-    runs-on: ubuntu-latest
-    steps:
-      - run: '[ "${{ needs.test.result }}" = "success" ]'
+check:
+  name: check
+  if: always()
+  needs: [test]
+  runs-on: ubuntu-latest
+  steps:
+    - run: '[ "${{ needs.test.result }}" = "success" ]'
 ```
 
 `pr-title.yml`:
@@ -378,7 +378,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const HEADING = '## Unreleased\n';
-const lf = (text) => text.replace(/\r\n/g, '\n');
+const lf = text => text.replace(/\r\n/g, '\n');
 
 function split(changelog) {
   const at = `\n${changelog}`.indexOf(`\n${HEADING}`);
@@ -389,7 +389,7 @@ function split(changelog) {
   return [changelog.slice(0, start), changelog.slice(start, end).trim(), changelog.slice(end)];
 }
 
-export const body = (changelog) => split(lf(changelog))[1];
+export const body = changelog => split(lf(changelog))[1];
 
 /** The lines that did not ship. A "###" heading stays only when a line under it does. */
 export function left(now, shipped) {
@@ -415,7 +415,7 @@ export function file(changelog, version, date, shipped) {
   if (!notes) throw new Error('There are no notes to file.');
   const stay = left(now, notes);
   const parts = [head.trimEnd(), stay.join('\n'), `## ${version} — ${date}`, notes, rest.trim()];
-  return { text: `${parts.filter(Boolean).join('\n\n')}\n`, kept: stay.filter((l) => l && !/^###/.test(l)).length };
+  return { text: `${parts.filter(Boolean).join('\n\n')}\n`, kept: stay.filter(l => l && !/^###/.test(l)).length };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -441,11 +441,11 @@ Do these **before the first merge of `dev` into `main`**. Without the first bran
 1. Settings, General: turn on **Allow auto-merge** and **Automatically delete head branches**. Leave merge commits and squash merging on.
 2. Settings, Rules, Rulesets: three rulesets.
 
-   | Ruleset | Applies to | Rules | Who may bypass |
-   | --- | --- | --- | --- |
-   | `keep long-lived branches` | `dev`, `main` | No deleting | Nobody. An exception here lets GitHub's automatic deletion through |
-   | `dev` | `dev` | No deleting, no force push, pull request needed (0 approvals; squash or merge), checks `check` and `pr-title` | Repository admin |
-   | `main` | Default branch | The same, but merge commits only, and only the check `check` | Repository admin |
+   | Ruleset                    | Applies to     | Rules                                                                                                         | Who may bypass                                                     |
+   | -------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+   | `keep long-lived branches` | `dev`, `main`  | No deleting                                                                                                   | Nobody. An exception here lets GitHub's automatic deletion through |
+   | `dev`                      | `dev`          | No deleting, no force push, pull request needed (0 approvals; squash or merge), checks `check` and `pr-title` | Repository admin                                                   |
+   | `main`                     | Default branch | The same, but merge commits only, and only the check `check`                                                  | Repository admin                                                   |
 
 3. Settings, Secrets, Actions: `RELEASE_TOKEN`, a fine-grained personal access token for this repository with **Contents**, **Pull requests** and **Workflows** set to read and write. Note its end date: releases stop when it runs out.
 
@@ -461,12 +461,12 @@ An admin can merge past red checks without a warning. Agents work with admin rig
 
 Dependabot opens pull requests into `dev` when a package or an action has a new version. The rules are the same everywhere:
 
-| What | How often | Who merges |
-| --- | --- | --- |
-| Packages, minor and patch | Weekly, one pull request for all of them | Itself, once the required checks are green |
-| Packages, a new major | Weekly, one pull request each (vitest and its parts together) | An agent, after reading what changed |
-| Actions, all of them | Monthly, one pull request | An agent. GitHub's built-in token can't merge changes to workflows, and these actions hold our token |
-| Docker images | Monthly | An agent |
+| What                      | How often                                                     | Who merges                                                                                           |
+| ------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Packages, minor and patch | Weekly, one pull request for all of them                      | Itself, once the required checks are green                                                           |
+| Packages, a new major     | Weekly, one pull request each (vitest and its parts together) | An agent, after reading what changed                                                                 |
+| Actions, all of them      | Monthly, one pull request                                     | An agent. GitHub's built-in token can't merge changes to workflows, and these actions hold our token |
+| Docker images             | Monthly                                                       | An agent                                                                                             |
 
 A version has to be 7 days old before it is offered, so a hacked release is usually found before it gets here. Nothing here releases anything: the commits are `build(deps)` and `ci`, and `dev` still goes into `main` only when the maintainer says so.
 
@@ -573,11 +573,11 @@ A package that is already trusted under another file name (pixel-mascots with `n
 
 Everything above stays the same. Only the job after the tag is different.
 
-| Kind | What replaces the npm job |
-| --- | --- |
-| Server or website in a container | The `v*` tag makes `ci.yml` push the image as `:X.Y.Z` and `:X.Y`. The maintainer deploys it |
-| ComfyUI extension | Add `"draft": true` and `"force-tag-creation": true` to the release-please settings. A job builds, attaches the zip and publishes the draft. A second workflow on `release: published` sends it to the Comfy Registry |
-| Website on GitHub Pages | A workflow on `release: published` builds and deploys it |
+| Kind                             | What replaces the npm job                                                                                                                                                                                             |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server or website in a container | The `v*` tag makes `ci.yml` push the image as `:X.Y.Z` and `:X.Y`. The maintainer deploys it                                                                                                                          |
+| ComfyUI extension                | Add `"draft": true` and `"force-tag-creation": true` to the release-please settings. A job builds, attaches the zip and publishes the draft. A second workflow on `release: published` sends it to the Comfy Registry |
+| Website on GitHub Pages          | A workflow on `release: published` builds and deploys it                                                                                                                                                              |
 
 If two repositories depend on each other, the one that is asked goes first: the server before the app that calls it, the component kit before the apps that install it.
 
@@ -589,14 +589,14 @@ If two repositories depend on each other, the one that is asked goes first: the 
 
 ## When something is stuck
 
-| What you see | Why | What to do |
-| --- | --- | --- |
-| The checks on the release pull request don't start, or wait for approval | It was opened with the built-in token | Use `RELEASE_TOKEN` |
-| "GitHub Actions is not permitted to create or approve pull requests" | Same | Use `RELEASE_TOKEN`, don't change the setting |
-| No release pull request after `dev` went into `main` | Only `docs`, `ci` or `chore` commits, or only changes in excluded folders | Nothing. Or use `Release-As` |
-| The release pull request stays open | No notes, or a red check | Read its comment and its checks |
-| `gh pr merge --auto` says "clean status" or that auto-merge isn't allowed | No required checks, or auto-merge is off | Finish the settings above |
-| `dev` is gone | The ruleset without bypass is missing | Make `dev` again from `main`, then add the ruleset |
-| `dev` into `main` conflicts | An earlier one was squashed, or a fix went straight to `main` | Merge `main` into `dev` with a merge commit, then try again |
-| npm refuses the package | Wrong file name, repository address or an expired trust | Compare the trusted publisher settings with the workflow |
-| The npm job failed, the tag exists | | Fix the cause, then "Run workflow" on `main`. Don't make a new tag |
+| What you see                                                              | Why                                                                       | What to do                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| The checks on the release pull request don't start, or wait for approval  | It was opened with the built-in token                                     | Use `RELEASE_TOKEN`                                                |
+| "GitHub Actions is not permitted to create or approve pull requests"      | Same                                                                      | Use `RELEASE_TOKEN`, don't change the setting                      |
+| No release pull request after `dev` went into `main`                      | Only `docs`, `ci` or `chore` commits, or only changes in excluded folders | Nothing. Or use `Release-As`                                       |
+| The release pull request stays open                                       | No notes, or a red check                                                  | Read its comment and its checks                                    |
+| `gh pr merge --auto` says "clean status" or that auto-merge isn't allowed | No required checks, or auto-merge is off                                  | Finish the settings above                                          |
+| `dev` is gone                                                             | The ruleset without bypass is missing                                     | Make `dev` again from `main`, then add the ruleset                 |
+| `dev` into `main` conflicts                                               | An earlier one was squashed, or a fix went straight to `main`             | Merge `main` into `dev` with a merge commit, then try again        |
+| npm refuses the package                                                   | Wrong file name, repository address or an expired trust                   | Compare the trusted publisher settings with the workflow           |
+| The npm job failed, the tag exists                                        |                                                                           | Fix the cause, then "Run workflow" on `main`. Don't make a new tag |

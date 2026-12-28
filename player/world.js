@@ -725,8 +725,8 @@ export class World {
   check(p) {
     const l = collect(p.pack, p.own);
     for (const a of l) {
-      this.earn(p, 'badge');
-      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id));
+      if (a.earns) this.earn(p, 'badge');
+      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id, a.metal));
     }
     this.store();
   }

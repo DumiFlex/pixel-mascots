@@ -225,7 +225,9 @@ Every mascot gets the common ones from [`player/book.js`](../player/book.js). Ad
 
 Counters: `tap` `wake` `play` `feed` `done` `crew`, and `feed:<food>`, `item:<thing>`, `wear:<outfit>`, `anim:<animation>`.
 
-Draw its picture in [`tools/badges.mjs`](../tools/badges.mjs), 24 by 24 pixels, and run `node tools/badges.mjs player/icon-data.js`. Without one it shows a question mark.
+Each one is a medal. What counts to 3, 5, 7, 10, 25, 50 or 100, and says that number in `how`, gets three steps, bronze, silver and gold, with your number as one of them; the panel puts the number of the next step into `how`. `steps: [1, 5, 25]` sets others, and `steps: [10]` leaves it at one. The rest is one medal: gold for `level: 'max'` and `secrets: 'all'`, silver for `each` and `secretsOf`, else bronze, or what you give as `metal`. Only the number in `when` gives experience. Never change an `id`: it is what people have earned.
+
+Draw its picture in [`tools/badges.mjs`](../tools/badges.mjs), in the 32 by 32 pixels in the middle of the medal, and run `node tools/badges.mjs player/icon-data.js`. `node tools/badges.mjs page all.html` makes a page with every medal. Without a picture it shows a star.
 
 ### `little`
 

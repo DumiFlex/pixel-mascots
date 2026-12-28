@@ -29,6 +29,7 @@
 - Nobody steps aside for somebody who only comes past, only to step back again a moment later. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.
 - Salty has a rounder, smoother voice, and the thing behind him in his scary story no longer buzzes: it howls softly, and there is a thump when it opens its mouth. We went through all eight for buzzing and smoothed creaking doors, engines, snoring, Bruno's purr, Gus's yawn and a few more.
 - More of what you see is heard. Taking something out and putting it away has a sound, for everybody in their own way. Nook's record plays for as long as it turns, where it used to stop after a second, and Salty's guitar, Brick's drill and dance, Moby's shower and a dozen others no longer go silent halfway.
+- Achievements are medals now, all drawn anew. Most go on from bronze to silver and gold, the page says how far you are and when you got one, and what you had earned stays yours. There are seven new ones for games they have always played.
 
 ## 0.1.0
 

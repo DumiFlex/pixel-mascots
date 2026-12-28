@@ -31,7 +31,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `tricks` | list of: fields | What people can ask it for, a button each |
 | `when` | list of: fields | How it reacts to what happens |
 | `together` | list of: fields | Scenes with the others |
-| `achievements` | list of: fields | On top of the ones everybody has |
+| `achievements` | list of: fields | On top of the ones everybody has. When it counts to 3, 5, 7, 10, 25, 50 or 100 and `how` says that number, it gets bronze, silver and gold |
 
 ## `sheet`
 

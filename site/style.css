@@ -136,9 +136,10 @@ code { font: 0.92em ui-monospace, Consolas, monospace; }
 .finds li > * { grid-column: 2; }
 .finds .got { color: var(--ink); }
 .finds .got::before { content: ''; width: 10px; height: 10px; margin-top: 6px; background: var(--lava); }
-#badges li { grid-template-columns: 48px 1fr; column-gap: 12px; align-content: center; }
+#badges li { grid-template-columns: 60px 1fr; column-gap: 12px; align-items: start; }
 #badges li::before { content: none; }
-#badges img { grid-column: 1; grid-row: 1 / span 2; image-rendering: pixelated; }
+#badges img { grid-column: 1; grid-row: 1 / span 2; align-self: center; image-rendering: pixelated; }
+#badges b { align-self: end; }
 
 /* everybody dressed for a season */
 .year { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; }
