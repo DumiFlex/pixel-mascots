@@ -12,6 +12,7 @@ import { cleanMoment, journal } from '../desktop/main/journal.js';
 import { fileName, kindOf } from '../desktop/main/pictures.js';
 import { createDiary, dayKey, known, news } from '../desktop/src/diary.js';
 import { lookOf } from '../desktop/src/pictures/facts.js';
+import { apart, hidden } from '../desktop/src/pick.js';
 import { gif } from '../desktop/src/pictures/gif.js';
 import { share } from '../desktop/src/pictures/share.js';
 import { shortcutOf } from '../desktop/src/settings.js';
@@ -411,4 +412,53 @@ test('the page may only ask for what the app answers', () => {
     pre = read('main/preload.cjs');
   for (const [, what] of pre.matchAll(/invoke\('(\w+)'/g))
     assert.match(main, new RegExp(`(handle|answer)\\(\\s*'${what}'`), what);
+});
+
+/* somebody of 20 by 20, all of it drawn, that looks to the left */
+const block = {
+  W: 20,
+  H: 20,
+  feet: { x: 10, y: 20 },
+  body: { w: 20, h: 20 },
+  mouth: [6, 8],
+  draw: () => new Uint32Array(400).fill(9),
+};
+const crowd = (...at) => ({
+  on: { kind: 'group', id: 'x', by: 'p0', with: at.slice(1).map((_, i) => `p${i + 1}`) },
+  crew: at.map((x, i) => ({ id: `p${i}`, x: x + 10, y: 100, half: 10, high: 20 })),
+  parts: at.map((x, i) => ({ pet: `p${i}`, pack: block, shown: ['idle', 0, { dir: -1 }], m: [1, 0, 0, 1, x, 80] })),
+});
+test('nobody hides anybody else in a picture', () => {
+  const m = crowd(0, 6, 60),
+    all = l => Object.values(hidden(l[0].parts)).flat();
+  assert.ok(hidden(m.parts).p0[0] > 0.6, 'the second one stands in front of the first');
+  assert.deepEqual(hidden(m.parts).p2, [0, 0]);
+  const l = apart([m, m], 0);
+  assert.ok(all(l).every(v => v <= 0.06));
+  assert.ok(
+    l.every(q => q.parts[1].m[4] === l[0].parts[1].m[4]),
+    'as far in all pictures of it, so nobody jumps',
+  );
+  assert.ok(
+    l[0].parts.every((p, i) => !i || p.m[4] > l[0].parts[i - 1].m[4]),
+    'and in the same order',
+  );
+  assert.equal(l[0].crew[1].x - l[0].parts[1].m[4], 10);
+});
+test('who can be seen stays where they are, and so do they with no room for more', () => {
+  const free = [crowd(0, 30, 60)];
+  assert.equal(apart(free, 0), free);
+  const full = apart([crowd(...Array.from({ length: 12 }, (_, i) => i * 14))], 0)[0],
+    xs = full.parts.map(p => p.m[4]);
+  assert.ok(Math.max(...xs) + 20 - Math.min(...xs) <= 254);
+  assert.ok(
+    Object.values(hidden(full.parts)).every(([, face]) => face <= 0.12),
+    'every face is seen',
+  );
+});
+test('what lies between them goes along', () => {
+  const m = crowd(0, 6),
+    ball = { px: new Uint32Array(4).fill(1), w: 2, h: 2, m: [1, 0, 0, 1, 24, 98] },
+    q = apart([{ ...m, parts: [...m.parts, ball] }], 0)[0];
+  assert.equal(q.parts[2].m[4] - 24, q.parts[1].m[4] - 6);
 });

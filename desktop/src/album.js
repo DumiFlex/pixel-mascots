@@ -306,7 +306,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             [t('copy'), { copy: true }, 0.5, true],
             [t('save'), { save: true }, 0.5],
           ],
-      more: says ? null : [t(v.sure ? 'book_sure' : m.waits ? 'book_toss' : 'book_out'), { remove: true }],
+      more: says ? null : [t(v.sure ? 'book_sure' : 'book_toss'), { remove: true }],
       says: word ? wrap(word) : null,
       close: { close: true },
       strip: last > 1 && {
@@ -339,6 +339,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         [t('save'), { save: true }, 0.24],
         [t('copy'), { copy: true }, 0.24],
       ],
+      more: v.kept || says ? null : [t('book_toss'), { close: true }],
       says: says || v.as === 'card' ? wrap(says || t(`keep_${r.kind}`)) : null,
       close: { close: true },
       strip: {
