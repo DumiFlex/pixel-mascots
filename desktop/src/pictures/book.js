@@ -779,8 +779,10 @@ export function face(pack, wear, colour, w, h) {
   return o;
 }
 export const FACE = 32; // how high such a picture is
-/* from one of them to the next, when all n are in one row */
-export const besides = n => Math.min(45, Math.floor(224 / n));
+/* room beside the picture: more of it for seven or eight, so no face gets cut */
+const beside = n => (n > 6 ? 270 : 222);
+/* from one of them to the next, when all n lie in one row */
+export const besides = n => Math.min(45, Math.floor((beside(n) + 2) / n));
 const SHELVES = 186; // how high all of them are together
 /* three of them where nobody is taller than that, else two */
 export const shelves = dolls => (dolls.every(d => d.height <= 51) ? 3 : 2);
@@ -864,8 +866,8 @@ export function wardrobe({
    below: what can be done comes below it, for a narrow screen */
 export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames, below, people = [] }) {
   const { w: cw } = laid.print,
-    w = below ? Math.max(270, cw) : 222,
-    ROW = below ? 6 : 5, // small pictures
+    w = below ? Math.max(270, cw) : beside(people.length),
+    ROW = w < 270 ? 5 : 6, // small pictures
     tall = ([, l, , , faces]) => (faces ? FACE + 18 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
     asks = 95 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
