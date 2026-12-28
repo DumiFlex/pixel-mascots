@@ -301,13 +301,11 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             [t('keepIn'), { yes: true }, 0.52, true],
             [t('save'), { save: true }, 0.24],
             [t('copy'), { copy: true }, 0.24],
-          ].filter(k => !v.moving || !k[1].copy)
-        : v.moving
-          ? [[t('save'), { save: true }, 1, true]]
-          : [
-              [t('save'), { save: true }, 0.66, true],
-              [t('copy'), { copy: true }, 0.34],
-            ],
+          ]
+        : [
+            [t('copy'), { copy: true }, 0.5, true],
+            [t('save'), { save: true }, 0.5],
+          ],
       more: says ? null : [t(v.sure ? 'book_sure' : m.waits ? 'book_toss' : 'book_out'), { remove: true }],
       says: word ? wrap(word) : null,
       close: { close: true },
@@ -340,7 +338,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         v.kept ? [t('book_open'), { open: true }, 0.52, true] : [t('keepIn'), { keep: true }, 0.52, true],
         [t('save'), { save: true }, 0.24],
         [t('copy'), { copy: true }, 0.24],
-      ].filter(k => !v.moving || !k[1].copy),
+      ],
       says: says || v.as === 'card' ? wrap(says || t(`keep_${r.kind}`)) : null,
       close: { close: true },
       strip: {
@@ -431,8 +429,9 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         return word(t(ok ? 'keptIn' : 'keptNot'), { kept: ok && m.id });
       }
       const bytes = await made(v, v.as);
-      if (what.copy) return word(t((await desktop.copy(bytes)) ? 'copied' : 'savedNot'));
-      const name = await desktop.save(bytes, `${v.rec.names[0]}, ${v.rec.name} ${dayKey(v.rec.at)}`);
+      const called = `${v.rec.names[0]}, ${v.rec.name} ${dayKey(v.rec.at)}`;
+      if (what.copy) return word(t(!(await desktop.copy(bytes, called)) ? 'copiedNot' : v.moving ? 'copiedFile' : 'copied'));
+      const name = await desktop.save(bytes, called);
       return word(name ? t('savedAs', { file: name }) : name === false ? t('savedNot') : '');
     } catch (e) {
       console.error(e);
@@ -688,6 +687,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       h(
         'div',
         { className: 'pxm-leaf', style: { width: w * k, height: tall } },
+        h('p', { className: 'pxm-said', role: 'status' }, says), // the page is a picture, so this is for who listens to it
         h('canvas', { ref: sheet, 'aria-hidden': true, style: { left: 0, top: 0, width: p.w * k, height: p.h * k } }),
         v.moving && done.v === v && v.laid && h(Moving, { v, k }),
         h('canvas', {

@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('desktop', {
   film: id => ipcRenderer.invoke('film', id),
   store: moment => ipcRenderer.invoke('store', moment),
   save: (bytes, name) => ipcRenderer.invoke('save', bytes, name),
-  copy: bytes => ipcRenderer.invoke('copy', bytes),
+  copy: (bytes, name) => ipcRenderer.invoke('copy', bytes, name),
   backup: () => ipcRenderer.invoke('backup'),
   restore: () => ipcRenderer.invoke('restore'),
   links: () => ipcRenderer.invoke('links'),
