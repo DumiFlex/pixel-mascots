@@ -11,6 +11,8 @@ import { createStage } from './stage.js';
 import { say } from './words.js';
 
 const MOON = 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z';
+const SUN =
+  'M6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM2 2h1v1h-1zM10 2h1v1h-1zM5 3h3v1h-3zM4 4h5v1h-5zM3 5h7v1h-7zM0 6h2v1h-2zM3 6h7v1h-7zM11 6h2v1h-2zM3 7h7v1h-7zM4 8h5v1h-5zM5 9h3v1h-3zM2 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM6 12h1v1h-1z';
 /* a pointer with nothing in its way */
 const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
 /* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
@@ -266,8 +268,14 @@ export function createUi(React, store, marks, start, more) {
         },
         h(
           'svg',
-          { viewBox: '0 0 12 13', width: 15, height: 16.25, shapeRendering: 'crispEdges', 'aria-hidden': true },
-          h('path', { fill: 'currentColor', d: MOON }),
+          {
+            viewBox: quiet === 'off' ? '0 0 13 13' : '0 0 12 13',
+            width: quiet === 'off' ? 16.25 : 15,
+            height: 16.25,
+            shapeRendering: 'crispEdges',
+            'aria-hidden': true,
+          },
+          h('path', { fill: 'currentColor', d: quiet === 'off' ? SUN : MOON }),
         ),
       ),
       h(
@@ -369,6 +377,7 @@ export function createUi(React, store, marks, start, more) {
               colour: coloured(p, s.save.pets[x], s.settings),
               pad: 6,
               k: Math.min(1, Math.floor((40 / Math.max(p.body.w, p.body.h)) * 4) / 4) || 0.25,
+              tall: 48,
             }),
           );
         }),

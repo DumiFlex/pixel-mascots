@@ -1,6 +1,7 @@
 /* Small still pictures for the panel, by name: { w, h, px }, or null when there is no such thing. */
 import { document } from './page.js';
 import { paint } from '../../player/animator.js';
+import { tidy } from '../../player/tidy.js';
 import { coin, landscape, written } from './land.js';
 
 /* one frame round where the mascot stands. whole: a tail or a tall hat that sticks out makes it larger */
@@ -10,6 +11,7 @@ function cut(pack, px, pad, whole) {
     x0 = Math.max(0, Math.min(pack.W - w, Math.round(pack.feet.x - w / 2))),
     y0 = Math.max(0, pack.feet.y + 2 - h);
   if (whole) {
+    px = tidy(pack, px);
     let [x1, y1] = [x0 + w, y0 + h];
     px.forEach((on, i) => {
       if (!on) return;

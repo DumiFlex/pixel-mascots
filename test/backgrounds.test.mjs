@@ -30,6 +30,15 @@ test('a background leaves no gap, at any width', () => {
       assert.equal(clear(p), 0, `${x} at ${width}`);
     }
 });
+test('with one mascot or with eight of them: narrow, wide and tall pictures are filled too', () => {
+  for (const x of SCENES)
+    for (const [w, h] of [
+      [84, 200],
+      [640, 104],
+      [420, 260],
+    ])
+      assert.equal(clear(cut(x, w, h, { f: 6 })), 0, `${x} at ${w} x ${h}`);
+});
 test('something moves in each, over what stands still and never instead of it', () => {
   for (const x of SCENES) {
     const before = sum(backdrop(x)),
@@ -44,6 +53,22 @@ test('a piece is cut around where they stand, with their ground', () => {
   assert.deepEqual([p.w, p.h, clear(p)], [60, 40, 0]);
   const row = (q, y, from) => [...q.data.slice((y * q.w + from) * 4, (y * q.w + from + 60) * 4)];
   assert.deepEqual(row(p, 39, 0), row(all, HIGH - 1, (WIDE - 60) / 2));
+});
+test('there is as much sky and ground as a picture needs, and nothing else about it changes', () => {
+  const p = WIDE,
+    row = (q, y) => sum({ data: q.data.slice(y * q.w * 4, (y + 1) * q.w * 4) });
+  for (const x of SCENES) {
+    const plain = cut(x, p, HIGH),
+      large = cut(x, p, 190, { feet: 150 });
+    assert.deepEqual([large.w, large.h, clear(large)], [p, 190, 0], x);
+    assert.ok(new Set(Array.from({ length: 60 }, (_, y) => row(large, y))).size > 3, `${x}: more than one row again and again`);
+    /* the row their feet are on is the same one */
+    const same = [...plain.data.slice(FEET * p * 4, (FEET + 1) * p * 4)].filter(
+      (v, i) => v === large.data[150 * p * 4 + i],
+    ).length;
+    assert.ok(same > p * 4 * 0.8, `${x}: ${same}`);
+    assert.equal(clear(cut(x, 60, 60, { feet: 90 })), 0, `${x}, high up in the air`);
+  }
 });
 test('own place and room are free, a trip is paid for once and then open to all', t => {
   const s = store(t),
@@ -74,4 +99,17 @@ test('with everything open the trips are too, and a background that is no more i
   assert.equal(s.scene('gus').scene, 'moon');
   s.save.pets.gus.back = 'nowhere';
   assert.equal(s.scene('gus').scene, OWN.gus);
+});
+test('the throne room comes with the thank-you for a tip, for everybody and only then', t => {
+  const s = store(t);
+  assert.ok(!s.backs('gus').some(x => x.id === 'throne'), 'nobody is told what they are missing');
+  assert.equal(s.back('gus', 'throne'), false);
+  assert.equal(s.travel('throne'), false, 'not for coins');
+  s.edit(v => {
+    v.awards.push('tip');
+  });
+  for (const id of ['gus', 'rollo']) {
+    assert.equal(s.back(id, 'throne'), true);
+    assert.equal(s.scene(id).scene, 'throne');
+  }
 });
