@@ -111,6 +111,20 @@ test('a moment keeps the background you chose for it', t => {
   assert.equal(lookOf(moment(1, { by: 'somebody' })).scene, 'meadow');
 });
 
+test('a picture somebody took waits a week for your answer, and what you choose for it stays', t => {
+  const dir = folder(t),
+    b = journal(dir, AT);
+  assert.ok(b.add(moment(1, { waits: true, taker: 'rollo' })));
+  assert.ok(b.add(moment(2, { waits: true, taker: 'nook' })));
+  assert.ok(b.add(moment(3)));
+  b.change(id(2), { waits: false, pic: 0, name: 'Our best one', by: 'nobody' });
+  const [, two] = journal(dir, AT + 6 * 864e5).all().moments;
+  assert.deepEqual([two.waits, two.pic, two.name, two.taker, two.by], [undefined, 0, 'Our best one', 'nook', 'gus']);
+  b.change(id(2), { name: '' });
+  assert.equal(b.all().moments[1].name, 'Our best one', 'it always has a name');
+  assert.deepEqual(names(journal(dir, AT + 8 * 864e5)), [id(2), id(3)]);
+  assert.ok(!fs.existsSync(path.join(dir, 'moments', `${id(1)}.json`)), 'its pictures are gone as well');
+});
 test('a card has a word for everything on it', () => {
   for (const x of ['when', 'where', 'wears', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
 });

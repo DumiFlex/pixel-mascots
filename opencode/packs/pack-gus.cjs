@@ -660,14 +660,14 @@ hut":"calm"}},fx:(d,f)=>{let hit=f>23&&f<42||f>57&&f<80,j=hit&&f%4<2?-1:0;horn(d
 !!","#ff8a7a",-14,9]])f>a&&f<b&&shout(d,x+(f%4<2?1:0),y,t,Math.min(ramp(f,a,a+4),1-ramp(f,b-4,b)),c)}});let phone=(d,x,y)=>{part(d,l=>rect(l,x-3,y-10,7,11),["#23253a","#3a3e5c","#6\
 2688f"],{tidy:!1}),rect(d,x-2,y-8,5,7,"#9fd4ff"),rect(d,x+1,y-9,1,1,WHITE)};ITEMS.phone=phone,add("selfie","Small moments","Takes his own picture",{len:80,once:1,item:"phone",at:[4,
 55],pose:f=>{let n=f<26?0:f<50?1:2,on=bump(f,2,8,70,78);return{hy:[-2,3,-4][n]*on,hx:[0,-2,1][n]*on,ha:[0,12,-8][n]*on,wing:[0,.6,0][n]*on,lean:[6,0,9][n]*on,eye:n===0?"open":n===1?
-"happy":"shut",beak:n===1&&f>30&&f<46?1:0,tail:n===2?1:0}},fx:(d,f)=>{phone(d,4,55);for(let s of[18,42,64]){let k=f-s;if(k>=0&&k<5){part(d,l=>ell(l,6,45,3+k,3+k),[WHITE],{ink:null});
-for(let i=0;i<6;i++){let a=i*TAU/6+.3;line(d,6+Math.cos(a)*(5+k*2),45+Math.sin(a)*(5+k*2),6+Math.cos(a)*(8+k*2.4),45+Math.sin(a)*(8+k*2.4),"#fff2ad")}}}}}),ITEMS.minnow=(d,x,y)=>{part(
-d,l=>{ell(l,x,y-1,2.4,1.6),rect(l,x+2,y-2,2,3)},GOLD,{tidy:!1}),put(d,x-1,y-1,INK)},ITEMS.lavafish=(d,x,y)=>{part(d,l=>{ell(l,x,y-2,4,2.2),poly(l,[[x+3,y-2],[x+7,y-5],[x+7,y+1]])},
-["#d8431a","#ff8a2a","#ffd45e"],{tidy:!1}),rect(d,x,y-2,2,1,"#ffe9a0"),put(d,x-2,y-2,INK)},add("chase","With the others","Goes after someone",{len:48,speed:2.6,pose:f=>({...step(f,
-2.2,8,5),dy:f%4<2?-1:0,hx:-9+2*wave(f,4),hy:13+wave(f,4),ha:-4,lean:-9,wing:.75+.2*wave(f,6),far:.8+.2*wave(f,6),beak:honks(f,8,32),eye:"mad"}),fx:(d,f,P)=>{honks(f,8,32)&&lines(d,
-P,f);for(let o of[0,4,8]){let k=(f+o)%12;k<8&&ell(d,52+k*2.6,54-k*.5,2-k*.2,2-k*.2,DUSTY)}}});let caught=o=>o?.item&&ITEMS[o.item]?o.item:"fish",fishIn=(d,P,o,f)=>{let[x,y]=tip(P),
-w=f%6<3?1:0;inFrame(0,0,(w?-14:10)*DEG,x+2,y,()=>ITEMS[caught(o)](d,x+1,y+4))};add("snatch","With the others","Takes your fish",{len:44,once:1,keep:1,pose:f=>{let b=bump(f,0,8,9,13),
-k=bump(f,9,14,18,30);return{hx:4*b-9*k,hy:5*b+5*k,lean:4*b-10*k,ha:6*b,beak:f>8&&f<15?1:f<15?0:.25,wing:.5*k,eye:f<30?"mad":"happy",tail:f>30?2*Math.sin(f*1.4):0}},held:(d,f,P,o)=>{
+"happy":"shut",beak:n===1&&f>30&&f<46?1:0,tail:n===2?1:0}},fx:(d,f,P,o)=>{if(!o.bare){phone(d,4,55);for(let s of[18,42,64]){let k=f-s;if(k>=0&&k<5){part(d,l=>ell(l,6,45,3+k,3+k),[WHITE],
+{ink:null});for(let i=0;i<6;i++){let a=i*TAU/6+.3;line(d,6+Math.cos(a)*(5+k*2),45+Math.sin(a)*(5+k*2),6+Math.cos(a)*(8+k*2.4),45+Math.sin(a)*(8+k*2.4),"#fff2ad")}}}}}}),ITEMS.minnow=
+(d,x,y)=>{part(d,l=>{ell(l,x,y-1,2.4,1.6),rect(l,x+2,y-2,2,3)},GOLD,{tidy:!1}),put(d,x-1,y-1,INK)},ITEMS.lavafish=(d,x,y)=>{part(d,l=>{ell(l,x,y-2,4,2.2),poly(l,[[x+3,y-2],[x+7,y-5],
+[x+7,y+1]])},["#d8431a","#ff8a2a","#ffd45e"],{tidy:!1}),rect(d,x,y-2,2,1,"#ffe9a0"),put(d,x-2,y-2,INK)},add("chase","With the others","Goes after someone",{len:48,speed:2.6,pose:f=>({
+...step(f,2.2,8,5),dy:f%4<2?-1:0,hx:-9+2*wave(f,4),hy:13+wave(f,4),ha:-4,lean:-9,wing:.75+.2*wave(f,6),far:.8+.2*wave(f,6),beak:honks(f,8,32),eye:"mad"}),fx:(d,f,P)=>{honks(f,8,32)&&
+lines(d,P,f);for(let o of[0,4,8]){let k=(f+o)%12;k<8&&ell(d,52+k*2.6,54-k*.5,2-k*.2,2-k*.2,DUSTY)}}});let caught=o=>o?.item&&ITEMS[o.item]?o.item:"fish",fishIn=(d,P,o,f)=>{let[x,y]=tip(
+P),w=f%6<3?1:0;inFrame(0,0,(w?-14:10)*DEG,x+2,y,()=>ITEMS[caught(o)](d,x+1,y+4))};add("snatch","With the others","Takes your fish",{len:44,once:1,keep:1,pose:f=>{let b=bump(f,0,8,9,
+13),k=bump(f,9,14,18,30);return{hx:4*b-9*k,hy:5*b+5*k,lean:4*b-10*k,ha:6*b,beak:f>8&&f<15?1:f<15?0:.25,wing:.5*k,eye:f<30?"mad":"happy",tail:f>30?2*Math.sin(f*1.4):0}},held:(d,f,P,o)=>{
 f>14&&fishIn(d,P,o,f)},fx:(d,f,P)=>{f>13&&f<20&&lines(d,P,f)}}),add("gobble","With the others","Swallows it whole",{len:72,once:1,keep:1,pose:f=>{let up=bump(f,2,9,38,48),toss=bump(
 f,8,11,12,16),gulp=bump(f,30,33,35,40);return{hx:3*up,hy:-3*up-3*toss+3*gulp,ha:52*up,lean:5*up,beak:f>9&&f<30?1:f<10?.25:0,wing:.3*toss,eye:f<30?"open":f<40?"shut":f<64?"happy":"c\
 alm",tail:f>46&&f<62?2*Math.sin(f*1.3):0}},held:(d,f,P,o)=>{f<11&&fishIn(d,P,o,f)},mid:(d,f,P,o)=>{let k=ramp(f,31,48);if(k>0&&k<1){let[x,y]=along(neck(P),1-k);part(d,l=>ell(l,x,y,

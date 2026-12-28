@@ -10,6 +10,7 @@ export const clockOf = d => `${two(d.getHours())}:${two(d.getMinutes())}`;
 
 /* what they do together, as the name of a picture. The panel names the same scenes as things to ask for */
 export const SCENES = {
+  selfie: 'Selfie!',
   party: 'The party',
   heroes: 'Heroes',
   race: 'The race',

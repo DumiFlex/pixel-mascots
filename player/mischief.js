@@ -101,7 +101,7 @@ const bounds = (P, l) => {
   return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
 };
 /* It takes off, and he is drawn without it until it is home again, or until the scene is over */
-const release = (s, p) => {
+export const release = (s, p) => {
   const P = p.pack,
     { id, without: bare } = P.rider,
     dress = P.dress(p.wears, p.colour),

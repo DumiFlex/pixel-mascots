@@ -2,13 +2,14 @@
    mascots on them (cut.js), how long each is shown, and which one is the moment itself. */
 import { aim, cutOut, round } from './cut.js';
 import { factsOf, lookOf, recordOf } from './facts.js';
-import { FORMATS, little } from './formats.js';
+import { FORMATS, little as small } from './formats.js';
 import { gif } from './gif.js';
 import { SMALL, TITLE } from './grid.js';
 import { backdrop } from './backdrop.js';
 import { show } from './show.js';
 
 export * as book from './book.js';
+export * as little from './little.js';
 export { backdrop, lookOf };
 export { show };
 
@@ -35,7 +36,7 @@ export function take({ list, i, only, store, now, film = true }) {
 const words = t => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });
 /* as: postcard, photo, card or little */
 export const layOut = (r, as, { t, face }) =>
-  (as === 'little' ? little : FORMATS[as])({ facts: factsOf(r, t), cut: r, look: lookOf(r), words: words(t), face });
+  (as === 'little' ? small : FORMATS[as])({ facts: factsOf(r, t), cut: r, look: lookOf(r), words: words(t), face });
 
 export const png = (r, as, o) =>
   new Promise((done, no) =>
@@ -59,6 +60,12 @@ export const moving = (r, as, o) => {
   };
   return gif(w, h, next, r.ms, o.rest);
 };
+/* the same for a moment that is in the book already: r with its sheets */
+export const strip = (r, cuts, n) => ({
+  cuts: Array.from({ length: n }, (_, i) => cuts[Math.round((i / (n - 1)) * (cuts.length - 1))]),
+  back: backdrop({ w: 150, h: 72, feet: 62, ...lookOf(r) }),
+  down: 62 - r.ground,
+});
 /* a few of the last seconds, small: n sheets, what is behind them, and how far down the mascots go on it */
 export function thumbs({ list, at, only, from, to, n, look }) {
   const lead = only || list[at].on?.by || list[at].crew[0]?.id,

@@ -13,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 const { data, ps, tell, launch, connect } = begin({
   exe,
   port: 9336,
-  own: { music: false, move: true },
+  own: { music: false, move: true, photos: false }, // at first nobody but us takes one
   more: ['-Quiet'],
   env: { PIXEL_MASCOTS_INTO: into },
 });
@@ -127,6 +127,41 @@ try {
   await wait(1500);
   await start();
   check('they are still the same four', (await page.run(() => pixelMascots.store.world.pets.length)) === 4);
+
+  /* somebody else takes one, and asks */
+  const asks = () => page.run(() => !!document.querySelector('.pxm-asked')),
+    answer = name =>
+      page.run(name => {
+        const b = [...document.querySelectorAll('.pxm-asked button')].find(x => x.ariaLabel === name);
+        b?.click();
+        return !!b;
+      }, name);
+  await page.run(() => desktop.say('own', { photos: true }));
+  await wait(9000);
+  await page.run(() => {
+    pixelMascots.photographer.dice = () => 0;
+    pixelMascots.store.pet('gus').secret('crane');
+  });
+  check('somebody asks', !!(await until(asks, 60000)));
+  const taken = list().find(m => m.waits);
+  check('the picture waits for an answer, without who took it', !!taken?.taker && !taken.who.includes(taken.taker), taken);
+  check('Keep', await answer('Keep'));
+  check('it stays', !!(await until(async () => !(await asks()) && list().some(m => m.id === taken.id && !m.waits), 10000)));
+  await page.run(id => {
+    const { album } = pixelMascots;
+    album.answer(id, 'share');
+  }, taken.id);
+  await until(() => page.run(() => !!document.querySelector('.pxm-name')), 10000);
+  await page.run(() => {
+    const e = document.querySelector('.pxm-name');
+    e.focus();
+    e.value = 'Our best one';
+    e.blur();
+  });
+  check('another name for it', !!(await until(async () => list().some(m => m.name === 'Our best one'), 10000)));
+  await wait(800);
+  await shot('5-taken');
+  await page.run(() => pixelMascots.album.close());
 
   /* the shortcuts, where the desktop lets a program have some */
   if (await page.run(async () => (await desktop.begin()).own.can.keys)) {

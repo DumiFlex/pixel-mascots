@@ -1,6 +1,6 @@
 /* The desktop as the player sees it: an element for every edge somebody can stand on or hang from, moved along with the
    real windows. Positions come from the main process, in pixels of the layer. */
-export function createDesk({ layer, marks }) {
+export function createDesk({ layer, marks, over = [] }) {
   const lines = new Map(), // key: { el, kind, ...edge }
     byEl = new WeakMap();
   let desk = null,
@@ -47,7 +47,7 @@ export function createDesk({ layer, marks }) {
         wins = new Set((desk?.edges || []).map(e => e.win));
       desk = d;
       const [x, y] = d.at || [0, 0];
-      for (const e of [layer, marks])
+      for (const e of [layer, marks, ...over])
         Object.assign(e.style, { left: `${-x}px`, top: `${-y}px`, width: `${d.w}px`, height: `${d.h}px` });
       const keys = new Set([
         ...d.floors.flatMap(f => {
