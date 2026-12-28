@@ -21,7 +21,10 @@ export function onePage(p, im, k, side, t) {
   piece(b, a, BOOK.w - b, BOOK.y, BOOK.h - BOOK.y);
   piece(40, 40, 290, BOOK.y, 4);
   /* the twig hangs on the other page */
-  if (!side) piece(b, a, PAGE.x + PAGE.w * 2 - b, PAGE.y + 60, 50, PAGE.y);
+  if (!side) {
+    piece(b, a, PAGE.x + PAGE.w * 2 - b, PAGE.y + 60, 50, PAGE.y);
+    piece(300, a, 14, PAGE.y - 3, 3); // and a few needles over the cover
+  }
   const spots = p.spots
     .filter(
       s => (s.y < BOOK.y ? s.x < ONE : s.x + s.w / 2 < a || s.x + s.w / 2 >= b) && !(s.does.turn && s.fold === (side ? -1 : 1)),

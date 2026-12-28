@@ -530,23 +530,21 @@ export function cardPages({ who, crew, slots, kept, page, turns, half }, t) {
   const { x } = p;
   /* one tab for each of them, with its head. All of them above the left page where only that one is seen (half) */
   const y = BY - TAB.h - 2,
+    wide = half ? TAB.w - 2 : TAB.w,
     first = half ? BOOK.x + 2 : PX + 8,
-    step = Math.min(
-      TAB.w + 4,
-      Math.floor(((half ? BOOK.w / 2 + 6 - first : PW * 2 - 16) - TAB.w) / Math.max(1, crew.length - 1)),
-    );
+    step = Math.min(wide + 4, Math.floor(((half ? BOOK.w / 2 - 10 - first : PW * 2 - 16) - wide) / Math.max(1, crew.length - 1)));
   const tabs = make(BOOK.w, BOOK.h);
   crew.forEach((m, i) => {
     const a = first + i * step,
       on = m.id === who.id,
       up = on ? 4 : 0;
-    soft(tabs[1], DARK, a, y - up, TAB.w, TAB.h + 20 + up, 3);
-    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, TAB.w - 2, TAB.h + 20 + up, 3);
-    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, TAB.w - 8, 1);
-    tabs[1].drawImage(m.head, a + Math.round((TAB.w - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
+    soft(tabs[1], DARK, a, y - up, wide, TAB.h + 20 + up, 3);
+    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, wide - 2, TAB.h + 20 + up, 3);
+    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, wide - 8, 1);
+    tabs[1].drawImage(m.head, a + Math.round((wide - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
   });
   crew.forEach((m, i) =>
-    spot(p, { who: m.id }, first + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
+    spot(p, { who: m.id }, first + i * step, y - 4, wide, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
   );
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
