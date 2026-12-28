@@ -8,6 +8,7 @@ How to get the mascots, one guide for each place they can live in:
 - [Claude](claude.md), a plugin for the desktop app's Code tab
 - [ChatGPT](chatgpt.md), a floating pet for the desktop app
 - [OpenCode](opencode.md), a plugin for the desktop app and the terminal
+- [Pi](pi.md), an extension for the terminal
 - [Windows](windows.md), an app for the desktop itself
 - [Linux](linux.md), an app for the desktop itself
 

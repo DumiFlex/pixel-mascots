@@ -11,6 +11,7 @@
 <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="guides/pi.md" title="Pi"><img src="../icons/pi.svg" height="30" alt="Pi"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
@@ -25,6 +26,7 @@
 | <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="22" alt="Claude"></a>                                                                                                                   | **Claude**           | 在桌面应用 Code 标签页的消息框上，会对 Claude 正在做的事作出反应     | 可用，一条命令安装 | [指南](guides/claude.md)           |
 | <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | 其中一只由你打扮，浮在窗口上方，对你的对话作出反应                   | 可用，在网站上制作 | [指南](guides/chatgpt.md)          |
 | <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | 在消息框上，桌面应用和终端里都有                                     | 可用，在 npm 上    | [指南](guides/opencode.md)         |
+| <a href="guides/pi.md" title="Pi"><img src="../icons/pi.svg" height="22" alt="Pi"></a>                                                                                                                                   | **Pi**               | 在消息框上，任何终端都可以。它们会跟着你的对话                       | 可用，在 npm 上    | [指南](guides/pi.md)               |
 | <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | 沿着任务栏和窗口边缘走，任何程序都行                                 | 测试版，可下载     | [指南](guides/windows.md)          |
 | <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="22" alt="Linux"></a>                                                                                                                       | **Linux**            | 沿着屏幕底部走，桌面允许时也沿着窗口边缘走                           | 测试版，可下载     | [指南](guides/linux.md)            |
 
@@ -142,6 +144,7 @@
 | [`plugin/`](../../plugin)     | DeepSeek Harness 插件                                                                                                                  |
 | [`claude/`](../../claude)     | Claude 插件，用于桌面应用的 Code 标签页                                                                                                |
 | [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
+| [`pi/`](../../pi)             | Pi 扩展，用于终端                                                                                                                      |
 | [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
 | [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |
 | [`starter/`](../../starter)   | 一只由图片做成的吉祥物，可以从它开始做自己的，还有格式的所有字段                                                                       |
