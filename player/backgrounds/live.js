@@ -185,6 +185,16 @@ export const live = {
     p.rect(86, 40 + y, 1, 1, '#ffe9a0');
     p.rect(89, 40 + y, 1, 1, '#ffe9a0');
     p.ox = at;
+    /* the dish calls out: rings that travel up to the left, and then a rest */
+    const sent = mod(f, 30);
+    for (let k = 0; k < 2; k++) {
+      const r = sent - k * 4 + 3;
+      if (r < 4 || r > 14) continue;
+      for (let i = -r; i <= r; i++)
+        for (let j = -r; j <= 0; j++)
+          if (i <= 0 && Math.round(Math.hypot(i, j)) === r && Math.abs(i - j) < r * 0.75)
+            p.put(18 + i, 34 + j, r < 9 ? '#a8f0ff' : '#a8f0ff90');
+    }
     if (mod(f, 12) < 6) p.rect(37, 25, 3, 3, '#7a2f4a');
     else p.ell(38, 26, 5, 5, '#ff5a6e50');
   },

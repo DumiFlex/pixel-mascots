@@ -297,18 +297,33 @@ export function clouds(more, { up, down } = {}) {
       else t.put(38 - half + ((y % 6) / 6) * half * 2, y, '#8f8ac0');
     }
   });
+  /* the dish: a round bowl that looks up to the left, held by an arm, with the receiver on a rod in front of it */
+  p.block(35, 45, 5, 3, '#8f8ac0');
+  const bowl = (t, r, c) => {
+    for (let y = -11; y <= 11; y++)
+      for (let x = -11; x <= 11; x++) {
+        const u = (x + y * 0.62) / 1.177, // towards where it looks
+          v = (y - x * 0.62) / 1.177;
+        if ((u / (r * 0.62)) ** 2 + (v / r) ** 2 <= 1) t.put(28 + x, 44 + y, typeof c === 'function' ? c(u / r, v / r) : c);
+      }
+  };
   p.part(t => {
-    for (let i = 0; i < 12; i++)
-      t.rect(23 + i * 0.75, 35 + i, 12 - i * 0.4 - Math.abs(i - 5) * 0.8, 1, i < 5 ? '#ffffff' : '#c8c4ea');
+    bowl(t, 10, '#ffffff');
+    bowl(t, 8.7, (u, v) =>
+      Math.abs(v) < 0.07 || Math.abs(u) < 0.05
+        ? '#b4aede'
+        : u + v * 0.3 > 0.22
+          ? '#efeafc'
+          : u + v * 0.3 > -0.2
+            ? '#cfc8ea'
+            : '#9d95cc',
+    );
   });
-  p.line(
-    [
-      [29, 40],
-      [22, 34],
-    ],
-    '#e8e4ff',
-  );
-  p.rect(21, 33, 2, 2, '#5de0ff');
+  p.part(t => {
+    for (let i = 0; i < 9; i++) t.rect(20 + i, 36 + i, 2, 1, i < 5 ? '#d8d4f0' : '#6a639e');
+    t.rect(18, 34, 4, 4, '#5de0ff');
+    t.rect(18, 34, 2, 2, '#d8f8ff');
+  });
   p.rect(38, 27, 1, 3, INK);
   p.rect(37, 25, 3, 3, '#ff5a6e');
   p.glow(38, 26, 8, 8, '#ff5a6e', 0.7);
