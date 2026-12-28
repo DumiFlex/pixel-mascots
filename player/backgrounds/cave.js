@@ -33,7 +33,8 @@ const columns = (p, from, to, w, c, seed, top, low) => {
   for (let i = Math.floor(from / w) - 1; i * w < to; i++) {
     const x = i * w + Math.round(hash(i + seed) * 2),
       y = top(x + w / 2, i);
-    if (y !== null && x + w > from && x < to) column(p, x, w + 1, Math.round(y), low, mix(c, INK, hash(i * 3 + seed) * 0.16), i + seed * 17);
+    if (y !== null && x + w > from && x < to)
+      column(p, x, w + 1, Math.round(y), low, mix(c, INK, hash(i * 3 + seed) * 0.16), i + seed * 17);
   }
 };
 /* the ends of those that hang from the roof */
@@ -105,7 +106,8 @@ export function cave(more, { up, down } = {}) {
     }
   for (let y = LIP - 8; y < LIP + 1; y++) {
     const h = 2.5 + (y - LIP + 8) * 0.75;
-    for (let x = Math.ceil(fx - h); x <= fx + h; x++) p.put(x, y, HOT[Math.abs(x - fx) > h - 1.5 ? 3 : hash(Math.floor(x / 3) + y * 5) > 0.5 ? 0 : 1]);
+    for (let x = Math.ceil(fx - h); x <= fx + h; x++)
+      p.put(x, y, HOT[Math.abs(x - fx) > h - 1.5 ? 3 : hash(Math.floor(x / 3) + y * 5) > 0.5 ? 0 : 1]);
   }
   /* the wall. Where the tunnel is, its columns broke off: some still hang, the others are the edge the lava runs over */
   const open = x => Math.abs(x - fx) < 17,
@@ -184,15 +186,7 @@ export function cave(more, { up, down } = {}) {
       p.put(
         x,
         y,
-        y === edge
-          ? '#e08850'
-          : gap < 1.7
-            ? '#231730'
-            : dy < -2
-              ? mix(c, '#e8a07a', 0.32)
-              : dy > 2
-                ? mix(c, INK, 0.25)
-                : c,
+        y === edge ? '#e08850' : gap < 1.7 ? '#231730' : dy < -2 ? mix(c, '#e8a07a', 0.32) : dy > 2 ? mix(c, INK, 0.25) : c,
       );
     }
   }

@@ -83,7 +83,8 @@ function wreck(p, more) {
     p.rect(lean(up) + i, up - j, 1, j, me);
   /* the bowsprit */
   p.part(t => {
-    for (let i = 0; i < 27; i++) t.rect(124 - i, 50 - Math.round(i / 3), 1, 3, i > 24 ? me : mb), t.put(124 - i, 50 - Math.round(i / 3), me);
+    for (let i = 0; i < 27; i++)
+      (t.rect(124 - i, 50 - Math.round(i / 3), 1, 3, i > 24 ? me : mb), t.put(124 - i, 50 - Math.round(i / 3), me));
   });
   /* the other half, a little lower */
   if (more > 16)
@@ -96,7 +97,17 @@ function wreck(p, more) {
           const j = y - top,
             band = Math.floor(y / 4),
             seam = y % 4 === 3 || mod(x + band * 9, 17) === 0;
-          t.put(x, y, shade(j < 2 ? '#d0aa7c' : seam ? '#4a3838' : WOOD[Math.min(3, Math.floor(hash(band * 5 + Math.floor((x + band * 9) / 17)) * 1.6 + (y - 46) / 20))]));
+          t.put(
+            x,
+            y,
+            shade(
+              j < 2
+                ? '#d0aa7c'
+                : seam
+                  ? '#4a3838'
+                  : WOOD[Math.min(3, Math.floor(hash(band * 5 + Math.floor((x + band * 9) / 17)) * 1.6 + (y - 46) / 20))],
+            ),
+          );
         }
       }
       for (const x of [249, 261]) {
@@ -154,7 +165,12 @@ function wreck(p, more) {
     }
   /* a golden fish leads the way */
   p.part(t =>
-    t.art(112, 50, ['..yyy..y', '.ywyyyyy', 'ykyyyoyo', '.yyyooyy', '..ooo..o'], { y: '#ffd45e', w: '#fff2b8', o: '#d8922a', k: INK }),
+    t.art(112, 50, ['..yyy..y', '.ywyyyyy', 'ykyyyoyo', '.yyyooyy', '..ooo..o'], {
+      y: '#ffd45e',
+      w: '#fff2b8',
+      o: '#d8922a',
+      k: INK,
+    }),
   );
   /* what has grown on it since */
   weedy(p, 139, 57, 11);
@@ -163,7 +179,8 @@ function wreck(p, more) {
   /* sand that has drifted against it */
   for (let x = 134; x < 214; x++) {
     const h = 3 + rough(x, 9, 12) * 6 * Math.min(1, (x - 133) / 14, (214 - x) / 14);
-    for (let y = Math.round(96 - h); y < 97; y++) p.put(x, y, y < 97 - h ? '#f4ecc0' : hash(x * 3 + y * 5) > 0.8 ? '#ecdca8' : '#d2c498');
+    for (let y = Math.round(96 - h); y < 97; y++)
+      p.put(x, y, y < 97 - h ? '#f4ecc0' : hash(x * 3 + y * 5) > 0.8 ? '#ecdca8' : '#d2c498');
   }
 }
 export function seafloor(more, { up, down } = {}) {
@@ -188,7 +205,14 @@ export function seafloor(more, { up, down } = {}) {
       const m = x + Math.sin(y / 13 + k) * 2.2;
       p.put(m, y, c);
       if (near) p.put(m + 1, y, mix(c, '#205694', 0.4));
-      if (mod(y + k, 7) < 3) p.rect(mod(y + k, 14) < 7 ? m + 1 : m - 3 + (mod(y + k, 7) === 0 ? 1 : 0), y, mod(y + k, 7) === 1 ? 4 : 3, 1, near ? '#38949c' : c);
+      if (mod(y + k, 7) < 3)
+        p.rect(
+          mod(y + k, 14) < 7 ? m + 1 : m - 3 + (mod(y + k, 7) === 0 ? 1 : 0),
+          y,
+          mod(y + k, 7) === 1 ? 4 : 3,
+          1,
+          near ? '#38949c' : c,
+        );
     }
   }
   /* rocks far away */
@@ -246,7 +270,7 @@ export function seafloor(more, { up, down } = {}) {
         }
         for (let j = 0; j < long; j++) {
           const i = m - (w >> 1);
-          if (j < long - 1) t.rect(i, top - j, w, 1, b), t.put(i, top - j, d), t.put(i + w - 1, top - j, a);
+          if (j < long - 1) (t.rect(i, top - j, w, 1, b), t.put(i, top - j, d), t.put(i + w - 1, top - j, a));
           else t.rect(i + (w > 2 ? 1 : 0), top - j, w > 2 ? w - 2 : w, 1, e);
           if (j === long - 2) t.rect(i, top - j, w, 1, d);
         }
@@ -283,7 +307,8 @@ export function seafloor(more, { up, down } = {}) {
     ])
       p.part(t => {
         const [a, b, d] = tones('#8a6ae0');
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) t.put(x + i, 97 - j, i < 2 ? d : i > w - 3 ? a : j % 4 ? b : mix(a, b, 0.5));
+        for (let j = 0; j < h; j++)
+          for (let i = 0; i < w; i++) t.put(x + i, 97 - j, i < 2 ? d : i > w - 3 ? a : j % 4 ? b : mix(a, b, 0.5));
         t.rect(x, 97 - h, w, 1, '#c8b0ff');
         t.rect(x + 1, 98 - h, w - 2, 1, '#3a2470');
       });
@@ -307,4 +332,3 @@ export function seafloor(more, { up, down } = {}) {
   );
   return p;
 }
-

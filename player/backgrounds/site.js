@@ -159,8 +159,11 @@ export function site(more, { up, down } = {}) {
         roof = Math.floor(hash(i * 7 + seed) * 3);
       p.rect(x, 78 - h, w, h, c);
       p.rect(x, 78 - h, 1, h, light);
-      if (roof) for (let j = 0; j < (roof > 1 ? 5 : 2); j++) p.rect(x + j * (roof > 1 ? 1.3 : 2), 77 - h - j, w - j * (roof > 1 ? 2.6 : 4), 1, c);
-      for (let y = 81 - h; y < 74; y += 4) for (let q = 2; q < w - 2; q += 3) if (hash(i * 5 + y + q) > 0.25) p.rect(x + q, y, 1, 2, light);
+      if (roof)
+        for (let j = 0; j < (roof > 1 ? 5 : 2); j++)
+          p.rect(x + j * (roof > 1 ? 1.3 : 2), 77 - h - j, w - j * (roof > 1 ? 2.6 : 4), 1, c);
+      for (let y = 81 - h; y < 74; y += 4)
+        for (let q = 2; q < w - 2; q += 3) if (hash(i * 5 + y + q) > 0.25) p.rect(x + q, y, 1, 2, light);
     }
   /* a tall one that is all floors and pillars so far, with one more floor for every bit of sky */
   const top = 46 - Math.max(0, Math.floor(-T / 22)) * 13;
@@ -219,7 +222,8 @@ export function site(more, { up, down } = {}) {
         k = hash(x * 3.3 + y * 7);
       p.put(x, y, y === top ? '#e8c08c' : v < 0.3 ? '#cc9c68' : v < 0.7 ? '#b98858' : '#a0724a');
       if (k > 0.975) p.rect(x, y, 2, 1, k > 0.987 ? '#e4be90' : '#8a6042');
-      for (const r of [91, 100]) if (y >= r && y < r + 3) p.put(x, y, mod(x + (y - r) * 2, 6) < 3 ? '#8a6040' : y === r ? '#93683f' : '#ab7c50');
+      for (const r of [91, 100])
+        if (y >= r && y < r + 3) p.put(x, y, mod(x + (y - r) * 2, 6) < 3 ? '#8a6040' : y === r ? '#93683f' : '#ab7c50');
     }
   }
   /* the house so far: a wall on its foundation, with a way in, that ends in steps where they go on tomorrow */
@@ -298,7 +302,8 @@ export function site(more, { up, down } = {}) {
       const [a, b, d, e] = tones('#e8c078');
       for (let j = 0; j < 15; j++) {
         const h = 2 + j * 1.2 + rough(j, 4, 4) * 2;
-        for (let i = -h; i <= h; i++) t.put(230 + i, 83 + j, i / h + th(i & 15, j) * 0.3 < -0.5 ? e : i / h < 0.05 ? d : i / h < 0.6 ? b : mix(a, b, 0.5));
+        for (let i = -h; i <= h; i++)
+          t.put(230 + i, 83 + j, i / h + th(i & 15, j) * 0.3 < -0.5 ? e : i / h < 0.05 ? d : i / h < 0.6 ? b : mix(a, b, 0.5));
       }
     });
     p.block(238, 66, 1, 22, '#b07a48');

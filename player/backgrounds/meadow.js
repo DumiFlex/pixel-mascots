@@ -94,7 +94,11 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
   const range = (seed, base, tall, gap, c) => {
     const tops = [];
     for (let k = Math.floor(L / gap) - 1; k * gap < R + gap; k++)
-      tops.push([k * gap + (hash(k + seed) - 0.5) * gap * 0.6, tall * (0.55 + hash(k * 3 + seed) * 0.6), 1 + hash(k * 7 + seed) * 0.5]);
+      tops.push([
+        k * gap + (hash(k + seed) - 0.5) * gap * 0.6,
+        tall * (0.55 + hash(k * 3 + seed) * 0.6),
+        1 + hash(k * 7 + seed) * 0.5,
+      ]);
     for (let x = L; x < R; x++) {
       let best = [0, 0, 1];
       for (const [m, h, wide] of tops) {
@@ -130,7 +134,11 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
     t => {
       for (let j = 0; j < 8; j++)
         for (let i = -2 + (7 - j) * 0.8; i < 19 - (7 - j) * 0.8; i++)
-          t.put(hx + i, hy - 16 + j, at(snow && j < 6 ? (i > 12 ? '#d4e4f2' : '#ffffff') : j % 3 === 2 ? '#a84a3a' : j < 3 ? '#e88a68' : '#cc6248'));
+          t.put(
+            hx + i,
+            hy - 16 + j,
+            at(snow && j < 6 ? (i > 12 ? '#d4e4f2' : '#ffffff') : j % 3 === 2 ? '#a84a3a' : j < 3 ? '#e88a68' : '#cc6248'),
+          );
     },
     at(INK, 0.1),
   );

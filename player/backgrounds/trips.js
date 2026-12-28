@@ -378,7 +378,12 @@ export function beach(more, { up, down } = {}) {
     p.part(t => {
       const [a, b, d] = tones('#d8b060');
       for (let j = 0; j < 13; j++)
-        for (let i = -9 - j * 1.1; i <= 9 + j * 1.1; i++) t.put(231 + i, 47 + j, j > 10 && Math.round(i) % 3 === 0 ? a : hash(Math.round(i) * 3 + (j >> 2)) > 0.6 ? d : j % 4 === 3 ? a : b);
+        for (let i = -9 - j * 1.1; i <= 9 + j * 1.1; i++)
+          t.put(
+            231 + i,
+            47 + j,
+            j > 10 && Math.round(i) % 3 === 0 ? a : hash(Math.round(i) * 3 + (j >> 2)) > 0.6 ? d : j % 4 === 3 ? a : b,
+          );
     });
     for (const [x, c] of [
       [-22, '#ff7a5a'],
@@ -388,7 +393,12 @@ export function beach(more, { up, down } = {}) {
         const [a, b, d] = tones(c);
         for (let j = 0; j < 36; j++) {
           const h = Math.sin(((j + 2) / 40) * Math.PI) ** 0.6 * 4;
-          for (let i = -h; i <= h; i++) t.put(x + i, 59 + j, Math.abs(i) < 0.6 ? '#fff6e4' : j > 14 && j < 18 ? '#fff6e4' : i < -h * 0.4 ? d : i > h * 0.5 ? a : b);
+          for (let i = -h; i <= h; i++)
+            t.put(
+              x + i,
+              59 + j,
+              Math.abs(i) < 0.6 ? '#fff6e4' : j > 14 && j < 18 ? '#fff6e4' : i < -h * 0.4 ? d : i > h * 0.5 ? a : b,
+            );
         }
       });
   }
@@ -494,7 +504,19 @@ export function moon(more, { up, down } = {}) {
       let c = land > 0.56 ? (land > 0.72 ? '#d8bc7c' : land > 0.64 ? '#8cc068' : '#56a862') : land > 0.52 ? '#5cb8e4' : '#2c78d0';
       if (Math.abs(y) > er - 3 + field(u, 0, 3, 5) * 2) c = '#f4fbff';
       if (cloud > 0.6) c = cloud > 0.66 ? '#ffffff' : mix(c, '#ffffff', 0.55);
-      p.put(ex + x, ey + y, v < -0.6 ? mix(c, '#080824', 0.86) : v < -0.36 ? mix(c, '#0a0a34', 0.62) : v < -0.14 ? mix(c, '#0a0a40', 0.3) : v > 0.62 ? mix(c, '#d8f4ff', 0.3) : c);
+      p.put(
+        ex + x,
+        ey + y,
+        v < -0.6
+          ? mix(c, '#080824', 0.86)
+          : v < -0.36
+            ? mix(c, '#0a0a34', 0.62)
+            : v < -0.14
+              ? mix(c, '#0a0a40', 0.3)
+              : v > 0.62
+                ? mix(c, '#d8f4ff', 0.3)
+                : c,
+      );
     }
   /* hills and ground */
   const hill = (base, up, seed, long, c) => {
@@ -655,7 +677,7 @@ export function moon(more, { up, down } = {}) {
 export function desert(more, { up, down } = {}) {
   const p = sheet(more, up, down);
   const dusk = ['#4a5cb0', '#7a6cba', '#ae7cb8', '#de8ea0', '#f8a884', '#ffc884', '#ffe29c'];
-  sky(p, T < -20 ? ['#28316f', '#323e84', '#3e4d9a', ...dusk] : dusk, 80);
+  sky(p, T < -20 ? ['#28316f', '#323e84', '#3e4d9a', ...dusk] : dusk, 85);
   stars(p, 26, 22, ['#fff4e4', '#c8b8f0', '#8f8cd8'], 5);
   high(p, ['#ffc8b0', '#e89cb0', '#b480b8', '#8a6cb4']);
   disc(p, 118, 58, 15, '#ffeaa8');

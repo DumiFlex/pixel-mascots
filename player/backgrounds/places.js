@@ -256,9 +256,18 @@ export function clouds(more, { up, down } = {}) {
     for (let k = Math.floor((L - w / 2) / gap); k * gap < R + w / 2; k++) {
       const x = k * gap + hash(k + seed) * gap * 0.5,
         side = Math.min(1, Math.abs(x - 122) / 80);
-      cumulus(p, x, base, w * (0.8 + hash(k * 3 + seed) * 0.5), h * (0.4 + side * 0.4 + hash(k * 5 + seed) * 0.4), cols, seed + k);
+      cumulus(
+        p,
+        x,
+        base,
+        w * (0.8 + hash(k * 3 + seed) * 0.5),
+        h * (0.4 + side * 0.4 + hash(k * 5 + seed) * 0.4),
+        cols,
+        seed + k,
+      );
     }
-    for (let x = L; x < R; x++) for (let y = base - 2; y < 92; y++) p.put(x, y, cols[y - base > 4 + rough(x, seed, 12) * 4 ? 3 : 2]);
+    for (let x = L; x < R; x++)
+      for (let y = base - 2; y < 92; y++) p.put(x, y, cols[y - base > 4 + rough(x, seed, 12) * 4 ? 3 : 2]);
   };
   bank(3, 68, 44, 60, 26 - T * 0.34, ['#a489c6', '#7f6bb2', '#64579f', '#544c90']);
   bank(11, 80, 38, 52, 22 - T * 0.08, ['#dcbce0', '#b39cd4', '#8d7fc0', '#776bb0']);
@@ -411,7 +420,10 @@ export function rainforest(more, { up, down } = {}) {
         p.put(x + i - y * 0.32, y, y < 40 ? '#f4ffcf4c' : y < 66 ? '#f4ffcf36' : '#f4ffcf1e');
   /* the rock the water comes down from, in two steps, with moss on both */
   const step = brink() + (74 - brink()) * 0.45,
-    cliff = x => (x < 113 ? step + rough(x, 9, 9) * 5 + Math.max(0, 100 - x) * 2.2 : brink() - 2 + rough(x, 17, 15) * 8 * (Math.abs(x - 141) < 14 ? 0 : 1));
+    cliff = x =>
+      x < 113
+        ? step + rough(x, 9, 9) * 5 + Math.max(0, 100 - x) * 2.2
+        : brink() - 2 + rough(x, 17, 15) * 8 * (Math.abs(x - 141) < 14 ? 0 : 1);
   for (let x = 82; x < R; x++) {
     const top = Math.round(cliff(x)),
       moss = 3 + bump(x, 2, 3) * 5;
@@ -595,7 +607,8 @@ export function pond(more, { up, down } = {}) {
   p.block(110, 42 + c, 9, 28 - c, '#e4dcd0');
   p.rect(111, 60 + c, 7, 1, '#b8aca4');
   p.part(t => {
-    for (let j = 0; j < 14; j++) t.rect(114 - j * 0.45, 28 + c + j, 1 + j * 0.9, 1, j % 3 === 2 ? '#4a5a80' : j * 0.45 < 1 ? '#8aa0c4' : '#6a80a8');
+    for (let j = 0; j < 14; j++)
+      t.rect(114 - j * 0.45, 28 + c + j, 1 + j * 0.9, 1, j % 3 === 2 ? '#4a5a80' : j * 0.45 < 1 ? '#8aa0c4' : '#6a80a8');
   });
   p.rect(114, 23 + c, 1, 5, INK);
   p.rect(113, 24 + c, 3, 1, INK);
@@ -633,7 +646,8 @@ export function pond(more, { up, down } = {}) {
   for (let i = 0, x = 128; x < R + 6; i++, x += 37)
     cottage(p, x, 72, 27, 18 - (i % 2) * 2, i % 2 ? '#f2cf9c' : '#f6ead6', i % 2 ? '#c8603e' : '#a8583c', i + 1);
   cottage(p, 74, 71, 24, 15, '#f2d8a8', '#c8743e', 0);
-  for (let i = 0, x = -30; x > L - 30; i++, x -= i === 1 ? 64 : 34) cottage(p, x, 72, 27, 17, i % 2 ? '#f6ead6' : '#f2cf9c', '#b8603e', i);
+  for (let i = 0, x = -30; x > L - 30; i++, x -= i === 1 ? 64 : 34)
+    cottage(p, x, 72, 27, 17, i % 2 ? '#f6ead6' : '#f2cf9c', '#b8603e', i);
   /* hedge and the lawn */
   for (let x = L; x < R; x += 5) crown(p, x, 73 + hash(x) * 1.5, 4, '#4a9a52', x);
   full(p, 74, 30, '#79c25c');
@@ -734,7 +748,8 @@ export function pond(more, { up, down } = {}) {
     for (let y = wy; y < 91; y++) {
       const h = 3.4 + Math.max(0, y - 80) ** 1.6 * 0.12 + Math.max(0, wy + 12 - y) * 0.2,
         m = wx + Math.sin(y / 13) * 1.4;
-      for (let i = -h; i <= h; i++) t.put(m + i, y, hash(Math.round(i) * 3 + Math.floor(y / 7)) > 0.72 ? a : i < -h * 0.3 ? d : i > h * 0.4 ? a : b);
+      for (let i = -h; i <= h; i++)
+        t.put(m + i, y, hash(Math.round(i) * 3 + Math.floor(y / 7)) > 0.72 ? a : i < -h * 0.3 ? d : i > h * 0.4 ? a : b);
     }
   }, '#2c2020');
   /* its boughs hang down all around: the ones behind are darker */
@@ -916,7 +931,9 @@ export function harbour(more, { up, down } = {}) {
     p.block(x + w - 8, 38, 5, 9, '#a5685a');
     p.block(x, 50, w, 13, wall);
     p.part(t => {
-      for (let j = 0; j < 9; j++) for (let i = -3 + (8 - j) * 0.6; i < w + 3 - (8 - j) * 0.6; i++) t.put(x + i, 42 + j, j % 3 === 2 ? a : mod(Math.round(i) + j, 5) ? (j < 3 ? d : b) : a);
+      for (let j = 0; j < 9; j++)
+        for (let i = -3 + (8 - j) * 0.6; i < w + 3 - (8 - j) * 0.6; i++)
+          t.put(x + i, 42 + j, j % 3 === 2 ? a : mod(Math.round(i) + j, 5) ? (j < 3 ? d : b) : a);
     });
     for (let q = x + 4; q < x + w - 12; q += 10) {
       p.block(q, 54, 4, 4, '#8fd0ea');
@@ -1018,7 +1035,8 @@ export function street(more, { up, down } = {}) {
   sky(p, ['#1c2458', '#26306c', '#363e80', '#504e94', '#7a62a0', '#ac7aa2', '#dc9a9c'], 78);
   stars(p, 46, 44, ['#ffffff', '#b8c0f0', '#7078b8'], 31);
   for (let y = -6; y <= 6; y++)
-    for (let x = -6; x <= 6; x++) if (x * x + y * y <= 40 && (x - 3) ** 2 + (y + 2) ** 2 > 28) p.put(106 + x, 20 + Math.round(T * 0.5) + y, '#fff0c8');
+    for (let x = -6; x <= 6; x++)
+      if (x * x + y * y <= 40 && (x - 3) ** 2 + (y + 2) ** 2 > 28) p.put(106 + x, 20 + Math.round(T * 0.5) + y, '#fff0c8');
   full(p, 78, 9, '#3f3c78');
   /* roofs behind */
   for (let x = L - mod(L, 23), i = 0; x < R; i++, x += 15 + Math.round(hash(i + 3) * 9)) {

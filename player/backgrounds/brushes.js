@@ -286,7 +286,10 @@ export function cumulus(p, x, base, w, h, cols, seed = 1) {
       n = Math.max(1, Math.round((half * 2) / (r * 1.25)));
     for (let i = 0; i < n; i++)
       l.push([
-        x + (n < 2 ? 0 : ((i / (n - 1)) * 2 - 1) * (half - r * 0.7)) + (hash(i * 5 + k * 11 + seed) - 0.5) * r + (hash(seed + 3) - 0.5) * u * w * 0.3,
+        x +
+          (n < 2 ? 0 : ((i / (n - 1)) * 2 - 1) * (half - r * 0.7)) +
+          (hash(i * 5 + k * 11 + seed) - 0.5) * r +
+          (hash(seed + 3) - 0.5) * u * w * 0.3,
         base - u * h - r * 0.3 - hash(i + k * 7 + seed) * r * 0.5,
         r * (0.75 + hash(i * 3 + k + seed * 2) * 0.5),
       ]);
@@ -348,7 +351,7 @@ export function crown(p, x, y, r, c, seed = 1, flat = 0.72) {
   for (const [k, [i, j]] of own) {
     const Y = ((k % 4096) + 4096) % 4096 > 2048 ? (((k % 4096) + 4096) % 4096) - 4096 : ((k % 4096) + 4096) % 4096,
       X = Math.round((k - Y) / 4096),
-      whole = ((X - x) / r) * 0.3 - (Y - y) / (r * flat + 1) * 0.5,
+      whole = ((X - x) / r) * 0.3 - ((Y - y) / (r * flat + 1)) * 0.5,
       v = i * 0.4 - j * 0.62 + whole + (hash(X * 1.3 + Y * 5.7) - 0.5) * 0.34;
     p.put(X, Y, v > 0.86 ? mix(d, e, 0.55) : v > 0.34 ? d : v > -0.22 ? b : v > -0.72 ? a : deep);
   }
@@ -392,7 +395,11 @@ export function rock(p, x, y, c, seed = 1, w = 15, h = 10) {
   const [edge, own, dx, dy] = cell(x + (rough(y, seed, 9) - 0.5) * 5, y + (rough(x, seed + 2, 11) - 0.5) * 5, w, h, seed, 0.8),
     [a, b, d] = tones(c),
     v = -dy / h - (dx / w) * 0.5 + (own - 0.5) * 0.5;
-  p.put(x, y, edge < 1.3 ? mix(a, INK, 0.45) : edge < 3.2 && v > 0.2 ? d : v > 0.34 ? mix(b, d, 0.5) : v > -0.3 ? b : mix(a, b, 0.45));
+  p.put(
+    x,
+    y,
+    edge < 1.3 ? mix(a, INK, 0.45) : edge < 3.2 && v > 0.2 ? d : v > 0.34 ? mix(b, d, 0.5) : v > -0.3 ? b : mix(a, b, 0.45),
+  );
 }
 export const shadow = (p, x, y, w) => {
   p.rect(x - w / 2, y, w, 1, '#17131c70');

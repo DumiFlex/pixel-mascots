@@ -427,7 +427,11 @@ export const live = {
       for (let k = 0; k < 6; k++) {
         const long = (k < 1 || k > 4 ? 11 : k === 2 ? 23 : 17) - T * 0.2;
         for (let j = 0; j < long; j++)
-          p.put(x + k, aurora() + Math.sin((x + k) / 26 + 3) * 7 - j, '#b8ffdc' + (j < long * 0.3 ? '34' : j < long * 0.7 ? '22' : '12'));
+          p.put(
+            x + k,
+            aurora() + Math.sin((x + k) / 26 + 3) * 7 - j,
+            '#b8ffdc' + (j < long * 0.3 ? '34' : j < long * 0.7 ? '22' : '12'),
+          );
       }
     }
     for (let i = 0; i < across(34); i++) {
