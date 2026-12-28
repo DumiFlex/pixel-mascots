@@ -66,7 +66,17 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       },
       stdio: 'inherit',
     });
+  /* A line laid before the page was there can stay silent for good, although the page comes: then a new one is laid. When none
+     of them hears anything it is the app */
   async function connect() {
+    for (let i = 0; i < 8; i++) {
+      const page = await line();
+      if (page.run) return page;
+      console.log(`no answer from ${page.url || 'a page without an address'} in 5 s`);
+    }
+    throw new Error('the page never came');
+  }
+  async function line() {
     const target = await until(
       async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'),
       60000,
@@ -105,8 +115,10 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       });
     /* a question from before the page was there can get lost */
     const there = () => send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true }, 2000);
-    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 30000)))
-      throw new Error('the page never came');
+    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 5000))) {
+      ws.close();
+      return { url: target.url };
+    }
     await send('Runtime.enable'); // from here on it says what goes wrong there by itself
     return {
       close: () => ws.close(),
