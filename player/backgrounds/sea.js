@@ -1,5 +1,6 @@
 /* A trip to the sea floor, where a ship lies that did not make it */
 import { B, HIGH, INK, L, R, T, hash, mix, mod, rough, shadow, sheet, sky, tones } from './brushes.js';
+import { pebbles } from './nature.js';
 
 /* The ship: its front half with the bow to the left, its ribs where it broke in two, and, when there is room, the other half.
    deck(x) is its upper edge there, stem(y) where the bow begins at that row */
@@ -89,36 +90,77 @@ function wreck(p, more) {
   /* the other half, a little lower */
   if (more > 16)
     p.part(t => {
-      for (let x = 216; x < 274; x++) {
-        const top = Math.round(x > 244 ? 46 + (x > 268 ? -1 : 0) : 66 + rough(x, 4, 4) * 5),
-          side = x - 216;
+      /* the stern: decks that rise to the captain's cabin. high(x) is its upper edge, back(y) where it ends */
+      const high = x => Math.round(x < 238 ? 63 + (x - 216) * 0.05 : x < 252 ? 52 - (x - 238) * 0.12 : 41 - (x - 252) * 0.16),
+        back = y => 276 - Math.max(0, y - 58) ** 1.5 * 0.06;
+      for (let x = 216; x < 280; x++) {
+        const top = high(x);
         for (let y = top; y < 96; y++) {
-          if (side < rough(y, 7, 4) * 9 || x > 272 - Math.max(0, y - 74) * 0.7) continue;
-          const j = y - top,
-            band = Math.floor(y / 4),
-            seam = y % 4 === 3 || mod(x + band * 9, 17) === 0;
-          t.put(
-            x,
-            y,
-            shade(
-              j < 2
-                ? '#d0aa7c'
-                : seam
-                  ? '#4a3838'
-                  : WOOD[Math.min(3, Math.floor(hash(band * 5 + Math.floor((x + band * 9) / 17)) * 1.6 + (y - 46) / 20))],
-            ),
-          );
+          if (x < 217 + rough(y, 7, 4) * 15 - (y < 70 ? 2 : 0) || x > back(y)) continue;
+          const j = y - 60 - Math.round((x - 216) * -0.07), // the planks bend up towards the end
+            band = Math.floor(j / 4),
+            k = hash(band * 7 + Math.floor((x + band * 9) / 17)),
+            seam = mod(j, 4) === 3 || mod(x + band * 9, 17) === 0;
+          let c = y - top < 2 ? '#d0aa7c' : seam ? '#4a3838' : WOOD[Math.min(3, Math.floor(k * 1.6 + Math.max(0, j) / 15))];
+          if (j > 9 && j < 13) c = j === 12 ? '#4a3838' : j === 10 ? '#c89a5c' : '#a87a48';
+          else if (!seam && mod(j, 4) === 0 && y - top > 2) c = mix(c, '#e0c498', 0.22);
+          if (!seam && hash(x * 2.1 + y * 5) > 0.94) c = '#5c4640'; // knots and nail holes
+          if (y > 86 && hash(x * 1.7 + y * 3) > 0.72) c = '#5a7a58';
+          if (x > back(y) - 2) c = '#c89a5c';
+          t.put(x, y, shade(c));
         }
       }
-      for (const x of [249, 261]) {
-        t.rect(x, 53, 8, 9, '#d8b070');
-        t.rect(x + 1, 54, 6, 7, '#1c3450');
-        t.rect(x + 4, 54, 1, 7, '#d8b070');
-        t.rect(x + 1, 57, 6, 1, '#d8b070');
-      }
-      weedy(t, 246, 46, 9);
-      weedy(t, 226, 70, 7);
     });
+  if (more > 16) {
+    /* rails with turned posts on each deck, broken here and there */
+    for (const [from, to, y0] of [
+      [224, 238, 62],
+      [240, 252, 51],
+      [254, 274, 39],
+    ]) {
+      for (let x = from; x < to; x += 4) if (hash(x + 2) > 0.2) p.block(x, y0 - 5 - (x - from) * 0.12, 1, 5, shade('#a88460'));
+      for (let x = from; x < to; x++)
+        if (hash(Math.floor(x / 5)) > 0.18) p.rect(x, y0 - 6 - Math.round((x - from) * 0.12), 1, 2, shade('#c89a5c'));
+    }
+    /* the cabin: windows with small panes in a carved frame, one of them is broken */
+    p.block(253, 48, 21, 2, shade('#d8a860'));
+    p.block(253, 61, 21, 2, shade('#d8a860'));
+    for (const x of [255, 262, 269]) {
+      p.block(x, 51, 5, 9, shade('#e0b870'));
+      p.rect(x + 1, 52, 3, 7, '#16304c');
+      if (x !== 262) {
+        p.rect(x + 2, 52, 1, 7, shade('#e0b870'));
+        p.rect(x + 1, 55, 3, 1, shade('#e0b870'));
+        p.put(x + 1, 53, '#6ab4d8');
+      } else p.rect(x + 1, 57, 1, 2, '#6ab4d8');
+    }
+    /* gun ports, one closed, and a hole with ribs behind it */
+    for (const x of [241, 256]) {
+      p.block(x, 76, 7, 6, shade('#b08a5c'));
+      p.rect(x + 1, 77, 5, 4, x > 250 ? shade('#7a5c4a') : '#142640');
+      if (x > 250) p.rect(x + 3, 77, 1, 4, shade('#4a3838'));
+    }
+    for (let y = 80; y < 94; y++)
+      for (let x = 224; x < 240; x++) {
+        const far = Math.hypot((x - 232) / 7, (y - 87) / 6) + (hash(Math.floor(y / 2) * 3 + (x > 232 ? 9 : 0)) - 0.5) * 0.36;
+        if (far <= 1) p.put(x, y, far > 0.82 ? '#3a2c34' : mod(x, 5) < 2 ? '#3c4a5c' : '#122238');
+      }
+    /* the lantern it was found by, and the rudder */
+    p.block(276, 38, 2, 8, shade('#8c6c52'));
+    p.block(275, 32, 5, 6, shade('#e8c46a'));
+    p.rect(276, 33, 3, 4, '#2c5878');
+    p.block(272, 76, 6, 19, shade('#7a5c4a'));
+    p.rect(272, 76, 2, 19, shade('#a88460'));
+    for (const y of [80, 88]) p.rect(270, y, 7, 2, shade('#5a6474'));
+    weedy(p, 240, 53, 9);
+    weedy(p, 258, 64, 11);
+    weedy(p, 226, 64, 8);
+    for (let x = 214; x < 288; x++) {
+      const h = 3 + rough(x, 9, 12) * 6 * Math.min(1, (x - 213) / 14, (288 - x) / 14);
+      for (let y = Math.round(96 - h); y < 97; y++)
+        p.put(x, y, y < 97 - h ? '#f4ecc0' : hash(x * 3 + y * 5) > 0.8 ? '#ecdca8' : '#d2c498');
+    }
+  }
   /* ribs where it broke: they stand in the sand behind the last planks */
   for (let k = 0; k < 4; k++) {
     const x = 182 + k * 7,
@@ -219,7 +261,19 @@ export function seafloor(more, { up, down } = {}) {
   const reef = (seed, base, up, long, c) => {
     for (let x = L; x < R; x++) {
       const top = Math.round(base - rough(x, seed, long) * up);
-      for (let y = top; y < B; y++) p.put(x, y, y === top ? mix(c, '#9fe8f0', 0.3) : c);
+      const lean = rough(x + 3, seed, long) - rough(x - 3, seed, long);
+      for (let y = top; y < B; y++) {
+        /* ledges and clefts, lighter towards the surface, and growth on the upper edge */
+        const d = y - top,
+          v =
+            lean * 2.2 +
+            (rough(x + d * 0.5, seed + 3, 7) - 0.5) * 1.5 +
+            (rough(d - x * 0.2, seed + 6, 5) - 0.5) * 0.8 -
+            d * 0.012;
+        p.put(x, y, d < 1 ? mix(c, '#9fe8f0', 0.36) : v > 0.42 ? mix(c, '#7fd0e8', 0.2) : v < -0.4 ? mix(c, '#0c2c60', 0.34) : c);
+      }
+      if (hash(x * 2.3 + seed) > 0.72)
+        for (let j = 1; j < 2 + hash(x + seed) * 5; j++) p.put(x + (j > 3 ? 1 : 0), top - j, mix(c, '#3fae9c', 0.4));
     }
   };
   reef(5, 84, 34, 24, '#24629e');
@@ -234,6 +288,7 @@ export function seafloor(more, { up, down } = {}) {
       if (hash(x * 4.1 + y * 5.3) > 0.985) p.put(x, y, '#fff8dc');
     }
   }
+  pebbles(p, 26, 90, B - 2, '#a89a88', { seed: 3 });
   wreck(p, more);
   /* the chest */
   shadow(p, 158, 100, 30);

@@ -29,6 +29,7 @@ import {
   tones,
   tree,
 } from './brushes.js';
+import { mountains, plaster, pebbles, tufts } from './nature.js';
 export const steam = (p, x, y, high, seed, c = '#fff4f0', f = 0) => {
   for (let j = 0; j < high; j++) {
     const u = j / high,
@@ -60,15 +61,18 @@ export function spring(more, { up, down } = {}) {
   high(p, ['#e8a8b8', '#c98cb4', '#a074ac', '#7c5c9c']);
   /* the big mountain */
   const peak = 26 + Math.round(T * 0.32);
-  for (let x = L; x < R; x++) {
-    const d = Math.abs(x - 92),
-      top = peak + Math.max(0, d - 5) * 0.62 + Math.max(0, d - 30) * 0.12 * -1 + bump(x, 3, 5) * 1.6;
-    for (let y = Math.round(top); y < 76; y++) {
-      const right = x - 92 > (y - peak) * 0.1 + (bump(y, 8, 4) - 0.5) * 7,
-        snow = y < peak + 14 - T * 0.08 + (bump(x, 5, 4) - 0.5) * 11;
-      p.put(x, y, snow ? (right ? '#ffe3d8' : '#c6aad6') : right ? '#9a74a8' : '#735c9c');
-    }
-  }
+  mountains(p, {
+    tops: [[92, 78 - peak, 1.55]],
+    base: 78,
+    to: 78,
+    c: '#8a6ab0',
+    cool: '#3f3478',
+    snow: '#ffe6dc',
+    cap: 0.4,
+    seed: 6,
+    jag: 2,
+    haze: ['#e0a0b8', 56],
+  });
   /* hills at its foot, each with some mist lying behind the next */
   for (const [seed, base, tall, long, c, mist] of [
     [4, 66, 12, 34, '#8a6aa2', '#c98fae'],
@@ -328,7 +332,12 @@ export function clouds(more, { up, down } = {}) {
   for (let y = 92; y < B; y++)
     for (let x = L; x < R; x++) {
       const v = (y - 91) / 13;
-      p.put(x, y, v + (th(x, y) - 0.5) * 0.35 < 0.45 ? '#e8dff8' : '#cdc1ea');
+      /* billows, each with its light from above and a soft shadow below */
+      const row = Math.floor((y - 90) / 5),
+        f = mod(x + row * 11 + rough(row * 9, 3, 5) * 9, 22) - 11,
+        r = (y - 90 - row * 5) / 5 - (1 - (f / 11) ** 2) * 0.55,
+        k = v * 0.5 + r * 0.55 + (th(x, y) - 0.5) * 0.22;
+      p.put(x, y, k < 0.02 ? '#ffffff' : k < 0.42 ? '#e8dff8' : k < 0.72 ? '#d2c7ee' : '#b9addf');
     }
   for (let i = 0; i < across(20); i++)
     p.rect(along(hash(i + 70)), 94 + hash(i + 80) * 9, 5 + hash(i) * 9, 1, i % 2 ? '#ffffff' : '#b9addf');
@@ -400,6 +409,12 @@ export function rainforest(more, { up, down } = {}) {
           h = k + Math.max(0, y - 66) ** 1.5 * 0.035;
         p.rect(m - h, y, h * 2, 1, c);
         p.rect(m - h, y, Math.max(1, h * 0.5), 1, mix(c, '#e8ffc0', 0.18));
+        /* bark and moss on those that are close */
+        if (w > 2)
+          for (let i = Math.ceil(-h) + 1; i < h; i++) {
+            const k = hash(i * 7 + Math.floor((y + hash(i + x) * 9) / 6) * 3 + x);
+            if (k > 0.72) p.put(m + i, y, mix(c, k > 0.9 ? '#a8e08a' : '#1c4c48', k > 0.9 ? 0.4 : 0.3));
+          }
       }
       crown(p, x, T + top + hash(x + seed) * 8, 17, mix(c, '#5fc07a', 0.35), Math.floor(seed + x), 0.62);
     }
@@ -469,6 +484,8 @@ export function rainforest(more, { up, down } = {}) {
     }
     if (hash(x * 1.9) > 0.6) p.rect(x, top - 1 - hash(x) * 2, 1, 2, '#8fd062');
   }
+  tufts(p, 40, 91, B - 2, ['#2f6c42', '#5aa84e', '#a4dc6c'], { seed: 5 });
+  pebbles(p, 8, 92, B - 2, '#8a9a8c', { seed: 3 });
   /* a root as thick as an arm, and a log to sit on */
   shadow(p, 164, 98, 44);
   p.part(t => {
@@ -544,7 +561,9 @@ export function rainforest(more, { up, down } = {}) {
 const cottage = (p, x, y, w, h, wall, roof, seed = 0) => {
   const [ra, rb, rd] = tones(roof);
   p.block(x + w * 0.68, y - h - 13, 5, 12, '#a5685a');
-  p.block(x, y - h, w, h, wall);
+  p.rect(x + w * 0.68, y - h - 10, 5, 1, '#7c4a44');
+  p.rect(x + w * 0.68, y - h - 7, 5, 1, '#7c4a44');
+  plaster(p, x, y - h, w, h, wall, { seed: seed + 2 });
   p.part(t => {
     for (let j = 0; j < 11; j++)
       for (let i = -3 + (10 - j) * 0.75; i < w + 3 - (10 - j) * 0.75; i++)
@@ -658,6 +677,8 @@ export function pond(more, { up, down } = {}) {
       const k = hash(x * 2.7 + y * 19);
       if (k > 0.975) p.rect(x, y - 1, 1, 2, '#4a9448');
     }
+  const water = (x, y) => ((x - 92) / 67) ** 2 + ((y - 84) / 9.5) ** 2 < 1;
+  tufts(p, 58, 78, B - 1, ['#4a9448', '#62b052', '#c4ee84'], { seed: 7, skip: water });
   /* the pond */
   for (let y = 76; y < 93; y++)
     for (let x = 28; x < 156; x++) {
@@ -875,6 +896,11 @@ export function harbour(more, { up, down } = {}) {
       if (j > 4) t.rect(93 - j * 0.42, 42 + j, j * 0.42, 1, '#fff2dc');
     }
   });
+  p.rect(86, 67, 16, 1, '#2a5046');
+  p.rect(88, 69, 12, 1, '#2a5046');
+  for (const x of [89, 93, 97]) p.put(x, 66, '#f2ead8');
+  for (const j of [9, 14, 19]) p.rect(93 - j * 0.42, 42 + j, j * 0.42, 1, '#d8c8b8');
+  p.rect(94, 37, 4, 2, '#e8483c');
   p.rect(82, 71, 24, 1, '#cdeef8');
   p.ox += 38;
   /* a buoy further out */
@@ -929,7 +955,7 @@ export function harbour(more, { up, down } = {}) {
   const house = (x, w, wall, roof) => {
     const [a, b, d] = tones(roof);
     p.block(x + w - 8, 38, 5, 9, '#a5685a');
-    p.block(x, 50, w, 13, wall);
+    plaster(p, x, 50, w, 13, wall, { seed: x });
     p.part(t => {
       for (let j = 0; j < 9; j++)
         for (let i = -3 + (8 - j) * 0.6; i < w + 3 - (8 - j) * 0.6; i++)

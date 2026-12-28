@@ -807,8 +807,14 @@ function nimbo(p) {
     wall: [
       '#574f96',
       q => {
+        /* wallpaper in stripes of two tones, with small stars between the clouds */
+        for (let x = 0; x < W; x += 13) {
+          q.rect(x, 0, 6, 90, '#5c549d');
+          q.rect(x, 0, 1, 90, '#4f478c');
+        }
         for (let r = 0; r < 6; r++)
           for (let i = 0; i < W / 26; i++) {
+            q.art(i * 26 + (r % 2) * 13 + 16, 7 + r * 14, ['.s.', 'sls', '.s.'], { s: '#7a70bc', l: '#b4aae4' });
             const x = i * 26 + (r % 2) * 13,
               y = 5 + r * 14;
             q.art(x, y, ['...ww....', '.wwwwww..', 'wwwwwwwww', '.ddddddd.'], { w: '#665ea8', d: '#4c4486' });

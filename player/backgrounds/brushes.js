@@ -319,24 +319,22 @@ export function high(p, cols) {
     }
 }
 /* the leaves of a tree: heaps of them, the lower ones in front, each with its light above and its own shadow below. x and y are
-   the middle, r half the width; flat: how high it is against that */
+   the middle, r half the width; flat: how high it is against that. The light comes from the left, as it does on the mascots */
 export function crown(p, x, y, r, c, seed = 1, flat = 0.72) {
   const [a, b, d, e] = tones(c),
-    deep = mix(a, INK, 0.25),
-    rows = r < 7 ? 2 : r < 15 ? 3 : 4,
-    heaps = [];
-  for (let k = 0; k < rows; k++) {
-    const v = rows < 2 ? 0 : k / (rows - 1),
-      n = Math.max(1, Math.round(rows * (0.6 + Math.sin((0.2 + v * 0.55) * Math.PI) * 0.75))),
-      half = r * (0.2 + Math.sin((0.1 + v * 0.52) * Math.PI) * 0.54);
-    for (let i = 0; i < n; i++) {
-      const u = n < 2 ? 0 : (i / (n - 1)) * 2 - 1;
+    deep = mix(a, INK, 0.3),
+    size = Math.max(2.6, Math.min(5.4, r * 0.34)),
+    heaps = [],
+    high = r * flat;
+  for (let j = -high + size * 0.8, k = 0; j <= high - size * 0.5; j += size * 0.92, k++) {
+    const half = r * Math.sqrt(Math.max(0, 1 - (j / high) ** 2)) - size * 0.55,
+      n = Math.max(1, Math.round((half * 2) / (size * 1.25)) + 1);
+    for (let i = 0; i < n; i++)
       heaps.push([
-        x + u * half + (hash(k * 7 + i + seed) - 0.5) * r * 0.16,
-        y + (v * 1.25 - 0.66) * r * flat + Math.abs(u) * r * 0.12 + (hash(k * 3 + i * 5 + seed) - 0.5) * r * 0.12,
-        (r / (rows + 0.35)) * (0.95 + hash(i * 3 + k + seed) * 0.35) * (r < 7 ? 1.35 : 1.12),
+        x + (n < 2 ? 0 : (i / (n - 1)) * 2 - 1) * half + (hash(k * 7 + i + seed) - 0.5) * size * 0.8,
+        y + j + (hash(k * 3 + i * 5 + seed) - 0.5) * size * 0.8,
+        size * (0.82 + hash(i * 3 + k * 5 + seed) * 0.5),
       ]);
-    }
   }
   const own = new Map();
   heaps.sort((m, n) => m[1] - n[1]);
@@ -344,16 +342,16 @@ export function crown(p, x, y, r, c, seed = 1, flat = 0.72) {
     for (let j = -Math.ceil(hr); j <= hr; j++)
       for (let i = -Math.ceil(hr); i <= hr; i++) {
         const X = Math.round(hx + i),
-          Y = Math.round(hy + j),
-          far = Math.hypot(i, j) / hr + (hash(X * 3.7 + Y * 9.1) - 0.5) * 0.2; // leaves stick out here and there
-        if (far <= 1) own.set(X * 4096 + Y, [i / hr, j / hr]);
+          Y = Math.round(hy + j * 0.92),
+          far = Math.hypot(i, j) / hr + (hash(hash(X) * 97 + Y) - 0.5) * 0.3; // leaves stick out here and there
+        if (far <= 1) own.set(X * 4096 + Y + 1024, [i / hr, j / hr]);
       }
   for (const [k, [i, j]] of own) {
-    const Y = ((k % 4096) + 4096) % 4096 > 2048 ? (((k % 4096) + 4096) % 4096) - 4096 : ((k % 4096) + 4096) % 4096,
-      X = Math.round((k - Y) / 4096),
-      whole = ((X - x) / r) * 0.3 - ((Y - y) / (r * flat + 1)) * 0.5,
-      v = i * 0.4 - j * 0.62 + whole + (hash(X * 1.3 + Y * 5.7) - 0.5) * 0.34;
-    p.put(X, Y, v > 0.86 ? mix(d, e, 0.55) : v > 0.34 ? d : v > -0.22 ? b : v > -0.72 ? a : deep);
+    const Y = mod(k, 4096) - 1024,
+      X = Math.round((k - Y - 1024) / 4096),
+      whole = ((x - X) / r) * 0.26 - ((Y - y) / (high + 1)) * 0.46,
+      v = -i * 0.46 - j * 0.86 + whole + (hash(hash(Math.floor((X + (Y & 1)) / 2)) * 97 + Y) - 0.5) * 0.4;
+    p.put(X, Y, v > 0.94 ? mix(d, e, 0.6) : v > 0.42 ? d : v > -0.26 ? b : v > -0.74 ? a : deep);
   }
 }
 /* a whole tree: a trunk that grows wider at its foot, two boughs, and its leaves on top. h: from the ground to the top */
@@ -365,10 +363,11 @@ export function tree(p, x, y, h, r, c, { bark = '#6e4a3a', seed = 1, flat = 0.72
     for (let j = 0; j < h - r * flat * 0.9; j++) {
       const half = w * (0.8 + Math.max(0, 1 - j / (r * 0.4)) ** 2 * 0.9),
         q = x + Math.sin(j / 9 + seed) * w * 0.4;
-      for (let i = -half; i <= half; i++) t.put(q + i, y - 1 - j, i > half * 0.4 ? d : i < -half * 0.3 ? a : b);
+      for (let i = -half; i <= half; i++)
+        t.put(q + i, y - 1 - j, hash(Math.round(i) * 5 + (j >> 2)) > 0.8 ? a : i < -half * 0.3 ? d : i > half * 0.4 ? a : b);
     }
     for (const s of [-1, 1])
-      for (let k = 0; k < r * 0.62; k++) t.rect(x + s * k * 0.9, m + r * flat * 0.72 - k * 0.7, 2, 1, s < 0 ? a : b);
+      for (let k = 0; k < r * 0.62; k++) t.rect(x + s * k * 0.9, m + r * flat * 0.72 - k * 0.7, 2, 1, s < 0 ? b : a);
   }, ink);
   p.part(t => crown(t, x, m, r, c, seed, flat), ink);
 }

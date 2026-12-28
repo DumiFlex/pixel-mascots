@@ -1,4 +1,5 @@
 /* Brick's place: a building site. A house of bricks on the left, half done, a crane over it, and what is needed on the right */
+import { pebbles } from './nature.js';
 import { B, INK, L, R, T, full, hash, high, mix, mod, puff, rough, shadow, sheet, sky, th, tones } from './brushes.js';
 
 export const bricks = (p, x, y, w, h, c, seed = 0) => {
@@ -175,6 +176,16 @@ export function site(more, { up, down } = {}) {
     p.rect(42, y - 13, 33, 3, '#b4bdce');
     p.rect(42, y - 13, 33, 1, '#dce2ec');
     p.rect(42, y - 11, 33, 1, '#8690a8');
+    /* the marks of the boards it was poured in, props under the next floor, and a net along the edge */
+    for (let x = 46; x < 74; x += 5) p.put(x, y - 12, '#8f99b0');
+    for (const x of [44, 57, 70]) for (const j of [7, 3]) p.rect(x + 1, y - j, 2, 1, '#8690a8');
+    for (const x of [50, 53, 63, 66]) {
+      p.rect(x, y - 10, 1, 10, '#a8a0a4');
+      p.rect(x - 1, y - 10, 3, 1, '#c8c4c8');
+    }
+    if (y > top)
+      for (let x = 47; x < 70; x++)
+        for (let j = 0; j < 4; j++) if ((x + j) % 2 && (x < 57 || x > 59)) p.put(x, y - 4 + j, '#d8b8a8');
   }
   for (const x of [44, 46, 57, 59, 70, 72]) p.rect(x, top - 17, 1, 4, '#8a7468');
   /* the crane: a mast on blocks of concrete, the arm, a counterweight, and the cabin below it */
@@ -226,6 +237,7 @@ export function site(more, { up, down } = {}) {
         if (y >= r && y < r + 3) p.put(x, y, mod(x + (y - r) * 2, 6) < 3 ? '#8a6040' : y === r ? '#93683f' : '#ab7c50');
     }
   }
+  pebbles(p, 26, 88, B - 2, '#b09078', { seed: 6 });
   /* the house so far: a wall on its foundation, with a way in, that ends in steps where they go on tomorrow */
   const E = 46, // where the wall ends
     start = Math.max(L - 9, -86),

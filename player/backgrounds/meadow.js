@@ -11,6 +11,7 @@ import {
   bump,
   crown,
   disc,
+  field,
   full,
   high,
   hash,
@@ -22,7 +23,9 @@ import {
   sky,
   stars,
   th,
+  tones,
 } from './brushes.js';
+import { chain, mountains, plaster, ripples, tufts } from './nature.js';
 
 const LAND = {
   spring: { far: '#a4cfd0', near: '#8fd08c', leaf: '#f2a4c0', top: '#93d66c', dots: ['#ffffff', '#fff3a8', '#ffb0cc'] },
@@ -90,37 +93,40 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
     cl,
     51,
   );
-  /* mountains: each peak with a ridge that comes down towards us, light on its left; then hills */
-  const range = (seed, base, tall, gap, c) => {
-    const tops = [];
-    for (let k = Math.floor(L / gap) - 1; k * gap < R + gap; k++)
-      tops.push([
-        k * gap + (hash(k + seed) - 0.5) * gap * 0.6,
-        tall * (0.55 + hash(k * 3 + seed) * 0.6),
-        1 + hash(k * 7 + seed) * 0.5,
-      ]);
-    for (let x = L; x < R; x++) {
-      let best = [0, 0, 1];
-      for (const [m, h, wide] of tops) {
-        const y = h - (Math.abs(x - m) * 1.05) / wide - rough(x, seed + 2, 7) * 4;
-        if (y > best[0]) best = [y, m, h];
-      }
-      const [high, m, h] = best,
-        top = Math.round(base - high);
-      for (let y = top; y < 82; y++) {
-        const ridge = x - m > Math.sin((y - top) / 5 + m) * 2 + (y - (base - h)) * 0.16 + (bump(y, seed + 3, 4) - 0.5) * 5,
-          cap = y < base - h * 0.62 + (bump(x, seed + 8, 4) - 0.5) * 12,
-          q = cap && h > tall * 0.7 ? (ridge ? mix('#ffffff', c, 0.42) : '#ffffff') : ridge ? mix(c, '#5a6a9a', 0.26) : c;
-        p.put(x, y, at(y > 66 && (y - 66) / 16 + (th(x, y) - 0.5) * 0.3 > 0.5 ? mix(q, '#ffffff', 0.25) : q, 0.66));
-      }
-    }
-  };
-  range(4, 76, 34 - T * 0.28, 58, mix(land.far, '#ffffff', 0.22));
-  range(9, 80, 22 - T * 0.12, 43, land.far);
+  /* mountains, then hills */
+  const far = { seed: 4, haze: ['#ffffff', 60], at: c => at(c, 0.66), to: 84 };
+  mountains(p, {
+    ...far,
+    tops: chain(4, 34 - T * 0.28, 58, 1.05),
+    base: 76,
+    c: mix(land.far, '#ffffff', 0.2),
+    cap: snow ? 0.8 : 0.44,
+  });
+  mountains(p, {
+    ...far,
+    seed: 9,
+    tops: chain(9, 20 - T * 0.12, 43, 1.1),
+    base: 80,
+    c: mix(land.far, '#5a78a0', 0.22),
+    snow: snow ? '#ffffff' : null,
+  });
   const hill = (seed, base, up, long, c) => {
     for (let x = L; x < R; x++) {
       const top = Math.round(base - rough(x, seed, long) * up);
-      for (let y = top; y < B; y++) p.put(x, y, y === top ? mix(c, '#ffffff', dark ? 0.16 : 0.4) : c);
+      for (let y = top; y < B; y++) {
+        const k = field(x * 0.6, y * 2, seed, 7) + (th(x, y) - 0.5) * 0.16;
+        p.put(
+          x,
+          y,
+          y === top
+            ? mix(c, '#ffffff', dark ? 0.16 : 0.4)
+            : k > 0.62
+              ? mix(c, '#ffffff', 0.14)
+              : k < 0.34
+                ? mix(c, '#205060', 0.13)
+                : c,
+        );
+      }
     }
   };
   hill(4, 80, 16, 40, at(mix(land.near, land.far, 0.45)));
@@ -128,23 +134,39 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
   /* somebody lives over there */
   const hx = 74,
     hy = Math.round(80 - rough(hx + 8, 9, 34) * 8);
-  p.block(hx + 11, hy - 20, 3, 8, at('#a5685a'), at(INK, 0.1));
-  p.block(hx, hy - 9, 17, 10, at('#f6ead6'), at(INK, 0.1));
+  p.block(hx + 14, hy - 25, 4, 10, at('#a5685a'), at(INK, 0.1));
+  p.rect(hx + 14, hy - 22, 4, 1, at('#7c4a44'));
+  p.rect(hx + 14, hy - 25, 4, 1, at(snow ? '#ffffff' : '#c88a78'));
+  plaster(p, hx, hy - 11, 22, 12, at('#f6ead6'), { seed: 3, foot: at('#a89a92') });
   p.part(
     t => {
-      for (let j = 0; j < 8; j++)
-        for (let i = -2 + (7 - j) * 0.8; i < 19 - (7 - j) * 0.8; i++)
+      const [ra, rb, rd] = tones(snow ? '#dce9f6' : '#cc6248').map(c => at(c));
+      for (let j = 0; j < 10; j++)
+        for (let i = -3 + (9 - j) * 0.75; i < 25 - (9 - j) * 0.75; i++)
           t.put(
             hx + i,
-            hy - 16 + j,
-            at(snow && j < 6 ? (i > 12 ? '#d4e4f2' : '#ffffff') : j % 3 === 2 ? '#a84a3a' : j < 3 ? '#e88a68' : '#cc6248'),
+            hy - 20 + j,
+            snow
+              ? j > 7
+                ? at('#a84a3a')
+                : hash(i * 3 + j) > 0.86 || i > 15
+                  ? rb
+                  : at('#ffffff')
+              : j % 3 === 2 || mod(Math.round(i) + (j / 3) * 2, 4) < 1
+                ? ra
+                : j < 4
+                  ? rd
+                  : rb,
           );
     },
     at(INK, 0.1),
   );
-  p.rect(hx + 3, hy - 6, 4, 4, dark ? '#ffd87a' : '#7ab8dc');
-  p.rect(hx + 11, hy - 6, 4, 7, at('#7a4a38'));
-  if (dark) p.glow(hx + 5, hy - 4, 12, 9, '#ffc060', 0.7);
+  p.block(hx + 4, hy - 8, 5, 5, dark ? '#ffd87a' : '#8fd0ea', at(INK, 0.1));
+  p.rect(hx + 6, hy - 8, 1, 5, at('#fff8e8'));
+  p.rect(hx + 4, hy - 6, 5, 1, at('#fff8e8'));
+  p.block(hx + 14, hy - 8, 5, 9, at('#7a4a38'), at(INK, 0.1));
+  p.rect(hx + 14, hy - 8, 2, 9, at('#a86a4c'));
+  if (dark) p.glow(hx + 6, hy - 6, 12, 9, '#ffc060', 0.7);
   /* a fence follows the hill */
   for (let x = L - mod(L, 11); x < R; x += 11) {
     const y = Math.round(85 - rough(x, 9, 34) * 8);
@@ -182,8 +204,15 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
       );
     } else {
       p.part(t => {
-        t.rect(x - 1, y - r * 1.1, 4, r * 1.1, at('#8a5c40'));
-        t.rect(x - 1, y - r * 1.1, 1, r * 1.1, at('#b88460'));
+        for (let j = 0; j < r * 1.1; j++) {
+          const w = 2 + (j < 2 ? 1 : 0) + (r > 11 ? 1 : 0);
+          for (let i = -w; i < w; i++)
+            t.put(
+              x + i,
+              y - 1 - j,
+              at(hash(i * 5 + (j >> 1)) > 0.78 ? '#6a4432' : i < -w + 2 ? '#b88460' : i > w - 2 ? '#6a4432' : '#8a5c40'),
+            );
+        }
       });
       p.part(t => crown(t, x + 0.5, y - r * 1.6, r, at(land.leaf), seed), at(mix(land.leaf, INK, 0.75), 0.4));
     }
@@ -221,6 +250,19 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
       );
       if (!snow && hash(x * 2.7 + y * 19) > 0.97) p.rect(x, y - 1, 1, 2, at(mix(land.top, '#2f6a34', 0.45)));
     }
+  }
+  if (snow) {
+    ripples(p, 14, 92, B - 2, at('#ffffff'), at('#b8d0e8'), { seed: 3 });
+  } else {
+    const g = land.top;
+    tufts(
+      p,
+      46,
+      91,
+      B - 1,
+      [mix(g, '#1f5a34', 0.5), mix(g, '#2f7a3c', 0.24), mix(g, '#fdffd0', 0.45)].map(c => at(c)),
+      { seed: 5 },
+    );
   }
   for (let i = 0; i < across(24); i++) {
     const x = along(hash(i + 21)),
