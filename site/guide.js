@@ -1,5 +1,5 @@
 /* The guides and the page with all the places: the shops, the sky behind them, copying commands, and the newest download */
-import { outside, shop } from './outside.js?v=131';
+import { outside, shop } from './outside.js?v=132';
 
 const u = Math.round(2 * (devicePixelRatio || 1)) / (devicePixelRatio || 1),
   put = (canvas, picture) => {
