@@ -6,7 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { beat } from '../opencode/server.mjs';
 import { SHARED } from '../player/sound.js';
 import { createSheet, quarters } from '../opencode/src/blocks.js';
-import { filled, held, stamp } from '../opencode/src/cut.js';
+import { filled, fits, held, stamp } from '../opencode/src/cut.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from '../opencode/src/ground.js';
 import { feedAll } from '../opencode/src/menu.js';
 import { png } from '../opencode/src/png.js';
@@ -213,6 +213,7 @@ test('the places in the terminal are found in what OpenCode draws', () => {
     box([0, 1, 160, 43], {}, box([0, 1, 118, 43], {}, list, box([2, 37, 114, 6], {}, host)), bar),
   );
   assert.deepEqual(pageOf(host, 160, 44), { x: 0, y: 1, w: 160, h: 43 });
+  assert.deepEqual(pageOf(host, 160, 44, 1), { x: 0, y: 1, w: 160, h: 42 }, 'the lowest row stays free');
   assert.equal(messagesOf(host).list, list);
   assert.deepEqual(messagesOf(host).cards, [asked], 'an answer has no edge to stand on');
   assert.equal(sidebarOf(foot), bar);
@@ -308,6 +309,13 @@ test('whoever falls in the terminal lands where you can see it', () => {
     ],
     'in a session, on the box or in the sidebar',
   );
+});
+test('no picture lies on the lowest row, or Windows Terminal scrolls the whole screen', () => {
+  const page = { x: 0, y: 1, w: 160, h: 42 };
+  assert.deepEqual(depths(page, { x: 2, y: 37, w: 114 }, { x: 118, y: 44 }, 20)[1], { x: 118, y: 43, w: 42 });
+  assert.ok(fits(40, 3, 44));
+  assert.ok(!fits(41, 3, 44), 'it would touch the lowest row');
+  assert.ok(!fits(-1, 3, 44), 'nor over the top');
 });
 test('who is here is always listed in the same order', async () => {
   const list = async pets => {

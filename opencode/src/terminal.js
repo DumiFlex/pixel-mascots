@@ -7,6 +7,7 @@
 import { BoxRenderable } from '@opentui/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSheet } from './blocks.js';
+import { FREE } from './cut.js';
 import { createGround, depths, messagesOf, pageOf, sidebarOf, under } from './ground.js';
 import { player as load } from './load.js';
 import { createSignals } from './signals.js';
@@ -85,7 +86,7 @@ export default Plugin.define({
       /* the sidebar is as high as the screen: they stand on what is at its lower end */
       low = () => {
         const b = bar();
-        return b && { x: b.x, y: under(side), w: b.width, h: 1 };
+        return b && page && { x: b.x, y: Math.min(under(side), page.y + page.h), w: b.width, h: 1 };
       },
       foot = ground.element(low),
       deep = () => (page && place ? depths(page, place, low(), Math.ceil(LEAST / grain()[0])) : []),
@@ -257,7 +258,7 @@ export default Plugin.define({
           if (box !== hosts.at(-1)) return;
           place = find(box);
           if (!place) return;
-          page = pageOf(box, renderer.width, renderer.height);
+          page = pageOf(box, renderer.width, renderer.height, look() === 'pictures' ? FREE : 0);
           draw(buf);
         },
       });
