@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A bird takes the picture when nobody else can.** With only one of them out, nobody was there to take a picture of its easter eggs. Now a small blue bird with a camera round its neck comes flying once an easter egg has begun, takes the picture from above, sits down beside them when it is over and asks whether you want it. The bird isn't in the picture.
+
 ## 0.2.0
 
 - Fixed: the button for quiet at the top of the panel shows a sun while they are up and a moon while it is quiet. It was always a moon.

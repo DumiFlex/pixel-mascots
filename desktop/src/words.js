@@ -218,6 +218,8 @@ export const WORDS = {
   shot_self: 'We took a selfie!',
   shot_us: 'We took a picture!',
   shot_by: 'Taken by {name}.',
+  shot_bird: 'a little bird',
+  shot_Bird: 'A bird',
   shot_waits: 'It stays here for a week, unless you keep it.',
   shot_share: 'Share …',
   shot_keep: 'Keep',

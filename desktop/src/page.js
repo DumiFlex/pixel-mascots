@@ -413,6 +413,7 @@ async function begin() {
     taken: x => asked.show(x),
     asking: () => asked.busy,
     missed: () => asked.missed,
+    top: (x, y) => desk.screenAt(x, y)?.y0 ?? 0,
   });
   photographer.start();
   window.pixelMascots = {

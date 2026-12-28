@@ -3,13 +3,16 @@
 import { Scene } from '../../player/scene.js';
 import { selfie, snap, spotFor } from '../../player/snap.js';
 import { going } from './moments.js';
+import { BIRD, Reporter } from './reporter.js';
 
 export const REST = 10 * 60e3, // ms between two pictures nobody asked for, twice as long after each one you didn't answer
   TIRED = 3, // times it gets longer
   OFTEN = { egg: 0.35, group: 0.3 }, // how often somebody takes one of what you have seen before
   SELFIE = 0.15, // and how often they take one of themselves after they did something together
   MORE = 5000, // ms after the button was pressed that may still be the best of it
-  LOOKS = [2000, 3600]; // ms until somebody has noticed
+  LOOKS = [2000, 3600], // ms until somebody has noticed
+  STAYS = 40000, // ms the bird waits at most until an easter egg is over
+  HEARS = 12000; // and until nobody is told anything anymore
 
 const TAKES = ['photo', 'selfie']; // they take one themselves
 
@@ -42,8 +45,9 @@ export class Photographer {
     missed = () => 0,
     dice = Math.random,
     clock = () => performance.now(),
+    top = () => 0,
   }) {
-    Object.assign(this, { world, list, on, known, taken, asking, missed, dice, clock });
+    Object.assign(this, { world, list, on, known, taken, asking, missed, dice, clock, top });
     this.last = -Infinity;
     this.run = null;
   }
@@ -62,7 +66,11 @@ export class Photographer {
     if (on?.run === this.run?.run) {
       if (this.run?.at && now > this.run.at) {
         this.run.at = 0;
-        this.send(w, on);
+        if (!this.send(w, on)) {
+          /* some walk out in the middle of it, and come back as somebody else: it waits until there is something to see */
+          if (this.out(w, on.run.pet)) this.run.at = now + 500;
+          else this.fly(w, on);
+        }
       }
       return;
     }
@@ -84,16 +92,16 @@ export class Photographer {
   }
   /* What the picture shows is only settled when they are done, or after a few seconds: the best of it may come right after the
      button was pressed */
-  async show(by, on, { not, last } = {}) {
+  async show(by, on, { not, last, shots: had, who } = {}) {
     const at = this.clock();
     this.last = at;
     this.waits = true;
-    while (!last && on?.run.open && this.clock() - at < MORE) await new Promise(r => setTimeout(r, 200));
+    while (!last && !had && on?.run.open && this.clock() - at < MORE) await new Promise(r => setTimeout(r, 200));
     this.waits = false;
-    const shots = this.list().map(m =>
+    const shots = (had || this.list()).map(m =>
       m.on?.with?.includes(not) ? { ...m, on: { ...m.on, with: m.on.with.filter(q => q !== not) } } : m,
     );
-    this.taken({ by, shots: on ? shots.filter(m => m.on?.run === on.run) : shots, on, last });
+    this.taken({ by, shots: on ? shots.filter(m => m.on?.run === on.run) : shots, on, last, who });
   }
   /* whoever asks stands there until you have said something */
   async stay(p) {
@@ -121,6 +129,51 @@ export class Photographer {
       await this.stay(p);
     }, 'play');
     return p;
+  }
+  out(w, p) {
+    const { x0, x1 } = p.view || { x0: -Infinity, x1: Infinity };
+    return !!p.gone || p.root?.style.visibility === 'hidden' || p.x < x0 || p.x > x1;
+  }
+  /* Nobody could: they are alone, or there is no room for a camera. Then a bird comes, takes it from above, and asks when the
+     easter egg is over */
+  async fly(w, on) {
+    if (!on || on.kind !== 'egg' || this.bird) return;
+    const p = on.run.pet;
+    if (!w.packs?.some(q => q.id === 'bruno')) return;
+    const bird = (this.bird = new Reporter(w, this.top)),
+      from = this.clock();
+    let shots = [];
+    const watch = () => {
+      const l = this.list().filter(m => m.on?.run === on.run);
+      if (l.length >= shots.length) shots = l;
+      return !on.run.open || this.clock() - from > STAYS;
+    };
+    try {
+      await bird.come(p);
+      if (on.run.open) {
+        await bird.click();
+        await bird.over(0, watch);
+      }
+      if (shots.length && this.on()) {
+        await bird.land(p.gone || p.air || p.roof || p.side ? p.ground.y : p.y);
+        /* what they are just being told isn't covered up */
+        const began = this.clock();
+        let quiet = began;
+        await bird.over(0, () => {
+          const t = this.clock();
+          if (p.bubble) quiet = t;
+          return t - quiet > 600 || t - began > HEARS;
+        });
+        this.show(BIRD, on, { shots, who: () => bird });
+        await bird.over(0, () => !this.waits && !this.asking());
+      }
+      await bird.leave();
+    } catch {
+      // the world is gone, and it with it
+    } finally {
+      bird.gone();
+      this.bird = null;
+    }
   }
   /* whoever has a phone holds it up, and the others come over */
   together(w) {
