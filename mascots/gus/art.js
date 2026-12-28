@@ -333,9 +333,11 @@ function figure(d, P, o = {}) {
 const STRIPE = ['#1f3f7a', '#2f62b8', '#6fa0ea'];
 const tie = (d, P, low) => { const [x, y] = along(neck(P), .38), g = -clamp(P.face, -1, 1), s = g < 0 ? -1 : 1, X = u => x + g * 3.4 + s * u, v = -P.vx * s; part(d, l => blob(l, [[X(-1.4), y + 1], [X(1.8), y + 1], [X(4.4) + v, low(y + 10)], [X(1) + v * 1.4, low(y + 14.4)], [X(-3.4) + v, low(y + 10)]]), STRIPE, { n: 1 }); for (const [a, b] of [[5, .5], [8.4, .8], [11.4, 1]]) { const w = Math.min(3, 1 + a * .24), q = low(y + a); line(d, X(-w) + v * b, q, X(w) + v * b, q - 1.6, GOLD[1]); } part(d, l => poly(l, [[X(-2.6), y - 2], [X(2.8), y - 2], [X(1.6), y + 2], [X(-1.4), y + 2]]), STRIPE, { tidy: false }); };
 /* a collar round his neck with a brass bell on it, that swings when he walks */
+/* a ribbon round his neck, for what hangs from it */
+const choker = (d, P, tones, up = .42) => { const p = neck(P), [x, y] = along(p, up), [u, v] = along(p, up - .12), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), z = Math.sin(a), q = (i, j) => [x + i * c - j * z, y + i * z + j * c]; part(d, l => blob(l, [q(-5.4, -2), q(0, -.6), q(5.4, -2), q(5.8, .4), q(0, 2.6), q(-5.8, .4)]), tones, { tidy: false }); };
 const bell = (d, P) => {
-  const p = neck(P), [x, y] = along(p, .42), [u, v] = along(p, .3), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), z = Math.sin(a), g = -clamp(P.face, -1, 1), q = (i, j) => [x + i * c - j * z, y + i * z + j * c], t = Math.min(P.rot || P.dy ? 99 : 52, y + 3);
-  part(d, l => blob(l, [q(-5.4, -2), q(0, -.6), q(5.4, -2), q(5.8, .4), q(0, 2.6), q(-5.8, .4)]), REDS, { tidy: false });
+  const [x, y] = along(neck(P), .42), g = -clamp(P.face, -1, 1), t = Math.min(P.rot || P.dy ? 99 : 52, y + 3);
+  choker(d, P, REDS);
   const X = Math.round(x + g * 3 - P.vx * .5), T = Math.round(P.rot || P.dy ? t : Math.min(46, t));
   part(d, l => ell(l, X + .5 - P.vx * .5, T + 7.4, 1.5, 1.4), [GOLD[0], '#a86a12', GOLD[1]], { tidy: false });
   part(d, l => poly(l, [[X - 1.4, T - 3], [X + 2.4, T - 3], [X + 3.8, T - 1], [X + 4.2, T + 3], [X + 5.8, T + 4.4], [X + 5.8, T + 6.2], [X - 4.8, T + 6.2], [X - 4.8, T + 4.4], [X - 3.2, T + 3], [X - 2.8, T - 1]]), GOLD, { n: 1 });
@@ -351,8 +353,8 @@ const post = (d, P, low, star) => { const p = neck(P), [ax, ay] = along(p, .42),
   part(d, l => poly(l, [[x - 3.4, y - 4], [x + 3.6, y - 4], [x + 3.6, y + 2], [x - 3.4, y + 2]]), ['#cfd6ea', WHITE, WHITE], { tidy: false }); rect(d, x - 1, y - 3, 1, 1, REDS[1]); rect(d, x + 1, y - 3, 1, 1, REDS[1]); rect(d, x - 1, y - 2, 3, 1, REDS[1]);
   part(d, l => poly(l, [[x - 6, y - 1], [x + 6, y - 1], [x + 6, y + 7], [x - 6, y + 7]]), ['#7a4a2e', '#b0713f', '#dca36a'], { tidy: false }); line(d, x - 5, y + 3, x + 5, y + 3, '#7a4a2e'); heart(d, x - 1, y + 1, REDS[1]); };
 /* what came from outside and hangs on a cord, where his post bag does */
-const slung = (d, P, low, q) => { const p = neck(P), [ax, ay] = along(p, .42), [hx, hy] = hips(P, 30.6, 44), x = hx - P.vx * .5 - 6 * clamp(P.hy / 9) * clamp(-P.face), y = Math.min(hy, low(99) - q.h), [l, r] = q.cord.at;
-  for (const [k, e, c] of [[-4.6, l, 0], [4.6, r, 1]]) line(d, ax + k * .9, ay - (k > 0 ? 0 : -1), x + e, y, q.cord.colours[c], 1.6);
+const slung = (d, P, low, q) => { const [hx, hy] = hips(P, 25, 43), x = hx - P.vx * .5 - (P.by > 4 ? -8 : 3) * clamp(P.hy / 9) * clamp(-P.face), y = Math.min(hy, low(99) - q.h), [a, b] = q.cord.colours;
+  choker(d, P, [b, a, mix(a, WHITE, .4)], .46);
   hung(d, x, y, q, P.face < 0); };
 /* the vampire's collar stands up round his neck: the back of it first, the front over his neck */
 const collar = (d, P, front) => { const p = neck(P), [x, y] = along(p, .34), [u, v] = along(p, .8), s = -clamp(P.face, -1, 1), k = s < 0 ? -1 : 1, X = i => x + i * k, Y = Math.min(v + 2, y - 5), c = (u - x) * .8;

@@ -263,7 +263,7 @@ const tailor = {
   neck: (id, p) => { if (p) WORN[id] = { front: ({ d, on, only, low }) => {
     /* on a ribbon over his upper edge like his medal, or clipped to that edge */
     if (p.cord) [1, -1].forEach((m, i) => { const [t, e] = p.cord.at, q = l => l.map(([x, y]) => on(CX + x * m, y)), y = 47 - p.h + low; only(l => poly(l, q([[t + 2.6, 19], [t - 2.6, 19], [e - 2.2, y + 3], [e + 2.2, y + 3]]), INK)); only(l => poly(l, q([[t + 1.6, 19], [t - 1.6, 19], [e - 1.2, y + 3], [e + 1.2, y + 3]]), p.cord.colours[i])); });
-    if (p.cord || p.clamp) { const [x, y] = on(CX, p.clamp ? 19 : 47 - p.h + low); return whole(x, y, () => inked(d, Math.round(x) - p.x, Math.round(y) - p.y, p.rows, p.pal)); }
+    if (p.cord) { const [x, y] = on(CX, 47 - p.h + low); return whole(x, y, () => inked(d, Math.round(x) - p.x, Math.round(y) - p.y, p.rows, p.pal)); }
     const [u, v] = at(...on(CX, 44.6 + low)); still(() => inked(d, Math.round(u) - p.x, Math.round(v) - p.y, p.rows, p.pal)); } }; else delete WORN[id]; },
   colour: (id, c, eye) => { if (c) COLOURS[id] = { skin: c, top: [mix(c[1], c[2], .5), mix(c[2], WHITE, .35)], eye }; else delete COLOURS[id]; },
 };
