@@ -1,6 +1,6 @@
 /* Salty's place: inside the mountain, among columns of basalt. The lava comes out of a tunnel, runs over its edge and into
    a lake. The columns are those of real basalt: six sides, side by side, broken off at different heights. */
-import { B, INK, L, Picture, R, T, along, full, hash, mix, mod, rough, shadow, sheet, stone, tones } from './brushes.js';
+import { B, INK, L, Picture, R, T, along, cell, full, hash, mix, mod, rough, shadow, sheet, stone, tones } from './brushes.js';
 
 /* one column with six sides, of which three show. Where it broke off you see its end; joints go across it here and there */
 const column = (p, x, w, top, low, c, seed) => {
@@ -179,20 +179,21 @@ export function cave(more, { up, down } = {}) {
   for (let x = L; x < R; x++) {
     const edge = 88 + Math.round(rough(Math.floor((x + 3) / 7), 31, 3) * 3);
     for (let y = edge; y < B; y++) {
-      /* which of the six-sided ends this is: the nearest middle */
-      let best = [9e9],
-        next = 9e9;
-      for (let c = Math.floor(x / 13) - 1; c < x / 13 + 2; c++)
-        for (let r = Math.floor((y - 88) / 9) - 1; r < (y - 88) / 9 + 2; r++) {
-          const cx = c * 13 + (hash(c * 7 + r * 13) - 0.5) * 2,
-            cy = 88 + (r + mod(c, 2) / 2) * 9,
-            d = Math.hypot(x - cx, (y - cy) * 1.7);
-          if (d < best[0]) [next, best] = [best[0], [d, c * 5 + r * 11, y - cy]];
-          else if (d < next) next = d;
-        }
-      const k = hash(best[1]),
+      const [gap, k, , dy] = cell(x, y - 88, 13, 8, 0, 0.16),
         c = mix('#5c4660', '#46344e', k);
-      p.put(x, y, y === edge ? '#e08850' : next - best[0] < 1.7 ? '#231730' : best[2] < -2 ? mix(c, '#e8a07a', 0.32) : best[2] > 2 ? mix(c, INK, 0.25) : c);
+      p.put(
+        x,
+        y,
+        y === edge
+          ? '#e08850'
+          : gap < 1.7
+            ? '#231730'
+            : dy < -2
+              ? mix(c, '#e8a07a', 0.32)
+              : dy > 2
+                ? mix(c, INK, 0.25)
+                : c,
+      );
     }
   }
   p.glow(fx, 88, 100, 12, '#ff8a3a', 0.4);

@@ -45,14 +45,16 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
         : ['#5fb0ec', '#7fc2f1', '#a2d4f5', '#c6e6f9', '#e4f3f8'],
     76,
   );
+  const sun = 30 + Math.round(T * 0.45);
   if (dark) {
     stars(p, 60, 56, ['#ffffff', '#a9adea', '#6d71b8'], 61);
     for (let y = -7; y <= 7; y++)
       for (let x = -7; x <= 7; x++)
-        if (x * x + y * y <= 54 && (x - 4) ** 2 + (y + 3) ** 2 > 38) p.put(144 + x, 38 + y, '#fff0c2');
+        if (x * x + y * y <= 54 && (x - 4) ** 2 + (y + 3) ** 2 > 38) p.put(132 + x, sun + y, '#fff0c2');
   } else {
-    disc(p, 146, 36, 7, '#fff3b5');
-    disc(p, 145, 35, 5, '#fffce4');
+    p.ell(132, sun, 12, 12, '#fff8d040');
+    disc(p, 132, sun, 7, '#fff3b5');
+    disc(p, 131, sun - 1, 5, '#fffce4');
   }
   const cl = dark ? ['#5a5e9c', '#4c508e', '#40447e', '#363a70'] : ['#ffffff', '#ffffff', '#e6f1fa', '#c6def2'];
   high(p, cl);
@@ -88,30 +90,29 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
     cl,
     51,
   );
-  /* mountains, then hills */
-  for (let x = L; x < R; x++) {
-    const k = mod(x + 14, 52) / 52,
-      n = Math.floor((x + 14) / 52),
-      top = 72 - (1 - Math.abs(k - 0.5) * 2) * (18 + hash(n + 4) * 13) - rough(x, 5, 7) * 3;
-    for (let y = Math.round(top); y < 80; y++) {
-      const cap = y - top < 6 + bump(x, 8, 4) * 5,
-        shade = k > 0.5 + (bump(y, 3, 5) - 0.5) * 0.1;
-      p.put(
-        x,
-        y,
-        at(
-          cap && season !== 'summer'
-            ? shade
-              ? mix('#ffffff', land.far, 0.45)
-              : '#ffffff'
-            : shade
-              ? mix(land.far, '#5a6a9a', 0.24)
-              : land.far,
-          0.66,
-        ),
-      );
+  /* mountains: each peak with a ridge that comes down towards us, light on its left; then hills */
+  const range = (seed, base, tall, gap, c) => {
+    const tops = [];
+    for (let k = Math.floor(L / gap) - 1; k * gap < R + gap; k++)
+      tops.push([k * gap + (hash(k + seed) - 0.5) * gap * 0.6, tall * (0.55 + hash(k * 3 + seed) * 0.6), 1 + hash(k * 7 + seed) * 0.5]);
+    for (let x = L; x < R; x++) {
+      let best = [0, 0, 1];
+      for (const [m, h, wide] of tops) {
+        const y = h - (Math.abs(x - m) * 1.05) / wide - rough(x, seed + 2, 7) * 4;
+        if (y > best[0]) best = [y, m, h];
+      }
+      const [high, m, h] = best,
+        top = Math.round(base - high);
+      for (let y = top; y < 82; y++) {
+        const ridge = x - m > Math.sin((y - top) / 5 + m) * 2 + (y - (base - h)) * 0.16 + (bump(y, seed + 3, 4) - 0.5) * 5,
+          cap = y < base - h * 0.62 + (bump(x, seed + 8, 4) - 0.5) * 12,
+          q = cap && h > tall * 0.7 ? (ridge ? mix('#ffffff', c, 0.42) : '#ffffff') : ridge ? mix(c, '#5a6a9a', 0.26) : c;
+        p.put(x, y, at(y > 66 && (y - 66) / 16 + (th(x, y) - 0.5) * 0.3 > 0.5 ? mix(q, '#ffffff', 0.25) : q, 0.66));
+      }
     }
-  }
+  };
+  range(4, 76, 34 - T * 0.28, 58, mix(land.far, '#ffffff', 0.22));
+  range(9, 80, 22 - T * 0.12, 43, land.far);
   const hill = (seed, base, up, long, c) => {
     for (let x = L; x < R; x++) {
       const top = Math.round(base - rough(x, seed, long) * up);
@@ -120,6 +121,22 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
   };
   hill(4, 80, 16, 40, at(mix(land.near, land.far, 0.45)));
   hill(9, 84, 11, 34, at(land.near));
+  /* somebody lives over there */
+  const hx = 74,
+    hy = Math.round(80 - rough(hx + 8, 9, 34) * 8);
+  p.block(hx + 11, hy - 20, 3, 8, at('#a5685a'), at(INK, 0.1));
+  p.block(hx, hy - 9, 17, 10, at('#f6ead6'), at(INK, 0.1));
+  p.part(
+    t => {
+      for (let j = 0; j < 8; j++)
+        for (let i = -2 + (7 - j) * 0.8; i < 19 - (7 - j) * 0.8; i++)
+          t.put(hx + i, hy - 16 + j, at(snow && j < 6 ? (i > 12 ? '#d4e4f2' : '#ffffff') : j % 3 === 2 ? '#a84a3a' : j < 3 ? '#e88a68' : '#cc6248'));
+    },
+    at(INK, 0.1),
+  );
+  p.rect(hx + 3, hy - 6, 4, 4, dark ? '#ffd87a' : '#7ab8dc');
+  p.rect(hx + 11, hy - 6, 4, 7, at('#7a4a38'));
+  if (dark) p.glow(hx + 5, hy - 4, 12, 9, '#ffc060', 0.7);
   /* a fence follows the hill */
   for (let x = L - mod(L, 11); x < R; x += 11) {
     const y = Math.round(85 - rough(x, 9, 34) * 8);
@@ -163,11 +180,12 @@ export function meadow(more, { season = 'summer', dark = false, up, down } = {})
       p.part(t => crown(t, x + 0.5, y - r * 1.6, r, at(land.leaf), seed), at(mix(land.leaf, INK, 0.75), 0.4));
     }
   };
-  tree(14, 88, 11, 3);
-  tree(36, 86, 7, 8);
-  tree(178, 88, 12, 5);
-  tree(157, 86, 7, 11);
-  for (let x = L - mod(L, 47) + 8; x < R; x += 47) if (x < -4 || x > 198) tree(x, 87, 8 + hash(x) * 4, x);
+  const grown = Math.round(-T * 0.13);
+  tree(38, 86, 8, 8);
+  tree(12, 89, 14 + grown, 3);
+  tree(156, 86, 8, 11);
+  tree(182, 89, 15 + grown, 5);
+  for (let x = L - mod(L, 47) + 8; x < R; x += 47) if (x < -4 || x > 198) tree(x, 87, 9 + hash(x) * 5 + grown / 2, x);
   /* the ground they stand on */
   for (let x = L; x < R; x++) {
     const top = Math.round(88 + rough(x, 15, 30) * 2);
