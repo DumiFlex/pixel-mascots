@@ -622,7 +622,7 @@ const tuba = (d, x, y, k, u, v) => { const G = ['#a8641c', '#f0ac32', '#ffe08a']
   part(d, l => line(l, x + 8, y - 2, u + 1, v, 1, 2), G, { tidy: false }); part(d, l => rect(l, u, v - 1, 2, 4), ['#b9c0d4', '#e6ebf7', '#ffffff'], { tidy: false }); };
 /* when he blows in every bar, two frames a sixteenth */
 const PUFF = [0, 6, 12, 16, 22, 28, 32], puffing = f => { const b = f % 32, i = PUFF.findLastIndex(n => b >= n); return 1 - ease(clamp((b - PUFF[i]) / (PUFF[i + 1] - PUFF[i]))); };
-add('tuba', 'With the others', 'Plays the tuba', { len: 128, keep: 1, pose: f => { const k = f < 120 ? puffing(f) : 0; return { face: 1, fat: .05 * k, sq: .05 * (1 - k), lean: 2 + 2 * k, mouth: .12, eye: f % 64 > 47 ? 'happy' : 'shut', tail: -8 * Math.sin(TAU * f / 32), n1x: -5, n1y: -5 - 2 * k }; }, fx: (d, f, P) => { const [x, y] = tip(P), k = f < 120 ? puffing(f) : 0; tuba(d, x - 12, 43, k, x - 1, y - 1); notes(d, f, x - 14, 16, 2); } });
+add('tuba', 'With the others', 'Plays the tuba', { len: 128, keep: 1, pose: f => { const k = f < 120 ? puffing(f) : 0; return { face: 1, fat: .11 * k, sq: .09 * (1 - k), lean: 2 + 6 * k, mouth: .12, eye: f % 64 > 47 ? 'happy' : 'shut', tail: -12 * Math.sin(TAU * f / 32), fluke: 10 * (1 - k), n1x: -5, n1y: -5 - 4 * k }; }, fx: (d, f, P) => { const [x, y] = tip(P), k = f < 120 ? puffing(f) : 0; tuba(d, x - 12, 43, k, x - 1, y - 1); notes(d, f, x - 14, 16, 2); } });
 add('tuba-wait', 'With the others', 'Waits with his tuba', { len: 96, keep: 1, pose: f => ({ ...breathe(f), face: 1, lx: f > 20 && f < 56 ? 1.5 : 0, n1x: -5, n1y: -4 - (f % 16 < 4 ? 1 : 0), tail: 4 * wave(f, 1), eye: f % 48 > 44 ? 'shut' : 'calm' }), fx: (d, f, P) => { const [x, y] = tip(P); tuba(d, x - 12, 43, 0, x - 1, y - 1); } });
 add('song', 'Small moments', 'Sings', { len: 96, pose: f => { const m = bump(f, 4, 14, 30, 38) + bump(f, 48, 56, 80, 90); return { ...breathe(f), lean: 7 * m, mouth: (.55 + .12 * wave(f, 4)) * m, eye: m > .3 ? 'shut' : 'calm', n1y: -4 * m, tail: -10 * m }; }, fx: (d, f, P) => { if (P.mouth > .3) { const [x, y] = tip(P); for (let i = 0; i < 3; i++) { const r = ((f + i * 8) % 24) * .7; if (r > 3) for (let a = -5; a <= 5; a++) raw(d, x + 2 - r * Math.cos(a * .11), y - 1 + r * Math.sin(a * .11), r > 12 ? '#6d8fd0' : '#a9e0ff'); } } notes(d, f, 10, 30, 2); } });
 add('itch', 'Small moments', 'Has an itchy back', { len: 80, once: 1, pose: f => { const k = go(f, 6, 18) - go(f, 60, 74), r = Math.PI * k, w = k > .98 ? wave(f, 6) : 0; return { rot: r + .16 * w, dy: k > 0 && k < 1 ? settle(r) - 5 * arc(k) : k ? settle(r) + 0 : 0, dx: 2 * w, tail: 62 * k + 10 * w, n1y: -5 * k + 2 * w, n2y: -5 * k - 2 * w, eye: k > .7 ? 'happy' : k > .02 ? 'wide' : 'calm' }; }, fx: (d, f) => { dust(d, f - 18, 38, 16); dust(d, f - 74, 38, 16); } });
@@ -643,7 +643,7 @@ const dots = (d, f, P, k = 1) => bubble(d, 0, 6, 17, 9, (x, y) => { for (let i =
 /* so deep that it is dark down there, and something with a lamp swims by */
 add('think', 'Thinking', 'Has a deep thought', { len: 96, pose: f => ({ ...breathe(f), lean: 5, ly: -1, lx: -1, eye: f % 48 > 28 && f % 48 < 31 ? 'shut' : 'open' }), fx: (d, f) => bubble(d, -4, 0, 25, 15, (x, y) => { rect(d, x + 2, y + 2, 21, 11, '#1b2a6b'); rect(d, x + 2, y + 9, 21, 4, '#131c4d'); const u = 27 - f / 96 * 38, v = y + 7 + Math.round(Math.sin(f / 7)), p = (i, j, w, h, c) => { for (let a = 0; a < w; a++) { const q = Math.round(u) + i + a; if (q > 1 && q < 23) rect(d, x + q, v + j, 1, h, c); } }; p(-5, -4, 5, 5, '#24378a'); p(0, -1, 5, 4, '#5b7ad8'); p(5, -2, 2, 2, '#5b7ad8'); p(5, 2, 2, 1, '#5b7ad8'); p(-1, 2, 3, 1, WHITE); p(1, 0, 1, 1, WHITE); p(0, -3, 3, 1, '#5b7ad8'); p(-2, -3, 2, 2, f % 24 < 20 ? '#ffe08a' : '#b48a3a'); if (f > 80 || f < 10) rect(d, x + 6, y + 11 - (f + 16) % 96 / 4, 1, 1, '#8fd6ff'); }) });
 add('ponder', 'Thinking', 'Blows a question mark', { len: 72, pose: f => { const k = bump(f, 4, 12, 56, 66); return { sp: .16 * k, ly: -1 * k, face: REST.face * (1 - .5 * k), lean: 2 * k, eye: k > .5 ? 'open' : 'calm', tail: 6 * wave(f / 1.5, 1) }; }, fx: (d, f) => { const k = bump(f, 8, 20, 52, 64), y = 20 - 14 * k - Math.round(wave(f, 2)); grow(d, k, 41, 23, l => part(l, m => art(m, 37, y - 5, ['.#####.', '##...##', '.....##', '...###.', '...##..', '.......', '...##..', '...##..'], { '#': 1 }), ['#4aa8f0', '#8fd6ff', WHITE], { tidy: false, ink: '#2a63b8' })); } });
-add('pace', 'Thinking', 'Crawls up and down', { len: 48, speed: .9, pose: f => ({ ...crawl(f, .9, 16, 5), lean: 1.5 * wave(f, 3), tail: 6 * wave(f, 3), ly: 1, eye: 'half' }) });
+add('pace', 'Thinking', 'Waddles up and down', { len: 48, speed: .9, pose: f => { const w = wave(f, 2), c = crawl(f, .9, 24, 6); return { ...c, n2x: c.n2x + 2, face: REST.face + .2 * w, lean: 2.5 + 2.5 * w, sq: .05 * Math.abs(w), tail: -14 * w, fluke: 12 * wave(f, 2, .2), ly: 1, eye: 'half' }; } });
 add('sink', 'Thinking', 'Gets to the bottom of it', { len: 96, pose: f => { const k = bump(f, 6, 22, 70, 86); return { sq: .3 * k, tail: 46 * k, eye: k > .6 ? (f > 50 && f < 58 ? 'open' : 'shut') : 'calm', n2x: -3 * k }; }, fx: (d, f, P) => { for (let i = 0; i < 4; i++) { const k = f - 20 - i * 11; if (k > 0 && k < 26) airy(d, 13 - k * .15 + 1.5 * Math.sin(k / 4), 44 - k * 1.3, .8 + (i % 2) + k * .03); } } });
 
 // writing the answer
@@ -679,7 +679,8 @@ const EATEN = ['sock', 'key', 'boat', 'shoe'];
 add('dig', 'Using tools', 'It must be in here somewhere', { len: 96, pose: f => { const g = f % 48, k = bump(g, 2, 9, 43, 47), s = g > 8 && g < 18 ? Math.sin(g * 1.8) : 0; return { mouth: 1.45 * k, lean: -2 * k, sq: .03 * s, fat: .04 * s, tail: 14 * s, eye: g < 20 ? (k > .3 ? 'shut' : 'calm') : g < 42 ? 'open' : 'calm', lx: -1, ly: 1 }; }, held: (d, f, P) => { const g = f % 48; if (g < 16) return; const i = ITEMS[EATEN[f < 48 ? 0 : 1]], t = go(g, 16, 25) * (1 - go(g, 37, 45)); if (g < 45) i(d, lerp(32, 5, t), 55 - 3 * (1 - t)); } });
 
 // needs you
-add('wave', 'Needs you', 'Waves', { pose: f => ({ face: .1, lean: 6, n1x: 6 + 3 * Math.sin(TAU * f / 12), n1y: -17, n2y: 0, tail: 6 * wave(f, 2), smile: 1, eye: f % 48 < 30 ? 'happy' : 'open' }) });
+/* the whole fin, and the far one, which is the one you see all of: up beside his face, from side to side */
+add('wave', 'Needs you', 'Waves', { pose: f => { const t = TAU * f / 12, s = Math.sin(t); return { face: .1, lean: 11 + 2 * wave(f, 4), n2x: -9 + 6 * s, n2y: -22 - 3 * Math.abs(s), n1x: 4, tail: 10 * wave(f, 2), fluke: 14 * wave(f, 4), smile: 1, eye: f % 48 < 30 ? 'happy' : 'open' }; } });
 add('horn', 'Needs you', 'Sounds the foghorn', { len: 64, pose: f => { const k = bump(f, 8, 13, 30, 36), a = bump(f, 0, 7, 8, 11); return { fat: .07 * a, lean: 8 * k + 3 * a, mouth: 1.05 * k + .06 * (k > .9 ? wave(f, 8) : 0), sq: -.04 * k, tail: -20 * k, ...pose(WIDEUP, k * .5), eye: k > .3 || a > .4 ? 'shut' : f > 40 ? 'open' : 'calm' }; }, fx: (d, f, P) => { if (P.mouth > .7) lines(d, P, f); shout(d, -13, 14, 'TOOT!', Math.min(ramp(f, 11, 15), 1 - ramp(f, 46, 54))); } });
 add('slap', 'Needs you', 'Slaps his tail', { len: 56, pose: f => ({ face: .45, tail: slapping(f, 8, 19, 30), sq: .04 * (bump(f, 8, 9, 10, 13) + bump(f, 19, 20, 21, 24) + bump(f, 30, 31, 32, 35)), eye: f > 34 ? 'open' : 'mad' }), fx: (d, f) => slapped(d, f, 8, 19, 30) });
 add('ask', 'Needs you', 'Has a question', { pose: f => ({ ...breathe(f), lean: 5 + 3 * flip(f, 24, 8), eye: 'open' }), fx: (d, f) => bubble(d, 2, 3, 11, 11, (x, y) => word(d, x + 4, y + 3, '?', '#5b55a0'), 1) });
@@ -718,7 +719,9 @@ add('fall', 'You pick it up', 'Whales do not fly', { pose: f => ({ dy: -9, rot: 
 add('land', 'You pick it up', 'Lands like a pancake', { len: 56, once: 1, pose: f => { const k = 1 - go(f, 18, 30), w = f >= 18 ? .07 * Math.sin((f - 18) * .9) * (1 - ramp(f, 18, 46)) : 0; return { dy: 0, sq: .34 * k * (f < 2 ? .5 : 1) + w, tail: 48 * k, n1x: 4 * k, n2x: -5 * k, eye: f < 16 ? 'x' : f < 34 ? 'wide' : 'calm' }; }, fx: (d, f) => dust(d, f - 1, 38, 22) });
 
 // getting around
-add('walk', 'Getting around', 'Crawls on his fins', { len: 48, speed: 1.2, pose: f => ({ ...crawl(f, 1.2, 16, 5), lean: 2 * wave(f, 3), sq: f % 8 < 3 ? .035 : 0, tail: 8 * wave(f, 3, .1) }) });
+/* like a seal: both fins go ahead, he heaves himself after them and flops down, belly first. FLOP pictures for one */
+const FLOP = 16, flop = (f, v) => { const g = ((f % FLOP) + FLOP) % FLOP, up = bump(g, 0, 5, 6, 9), down = bump(g, 7, 9, 10, 15), x = g < 6 ? lerp(v * 5, -v * 5, ease(g / 6)) : lerp(-v * 5, v * 5, (g - 6) / 10), dx = 2 * bump(g, 1, 5, 7, 14); return { dx, lean: 13 * up - 2 * down, sq: .15 * down - .02 * up, tail: 20 * up - 24 * down, fluke: -16 * up + 20 * down, n1x: x - dx - 2, n1y: -8 * bump(g, 0, 2, 3, 6), n2x: x - dx, n2y: -8 * bump(g, 0, 2, 3, 6) }; };
+add('walk', 'Getting around', 'Heaves himself along', { len: 48, speed: 1.2, pose: f => flop(f, 1.2), fx: (d, f) => { const k = (f % FLOP) - 9; if (k >= 0 && k < 5) for (const i of [-1, 1]) ell(d, 38 + i * (20 + k * 1.6), 54.6 - k * .5, 1.7 - k * .3, 1.5 - k * .25, DUSTY); } });
 /* the wave he rides on: it curls up under his nose and runs out behind him */
 const surf = (d, f, k = 1) => { const y = x => 56 - k * (5.4 * Math.exp(-(((x - 20) / 11) ** 2)) + 4 * Math.exp(-(((x - 38) / 22) ** 2)) + .8 * Math.sin((x + f * 2.4) / 4)); part(d, l => { for (let x = 1; x < 74; x++) { const t = Math.round(y(x) * Math.min(1, 1) + Math.max(0, (6 - x) * .8) + Math.max(0, (x - 66) * .7)); if (t <= 56) rect(l, x, t, 1, 57 - t); } }, SEA, { ink: '#2a63b8', tidy: false }); for (let x = 5; x < 68; x += 1) if ((x + f * 2) % 9 < 4) raw(d, x, Math.round(y(x)) + 1, FOAM); for (let i = 0; i < 6; i++) { const t = (f + i * 4) % 12; if (t < 9) drop(d, 8 - t * 1.1 + i, 50 - 7 * arc(t / 9) + i % 2, i % 2 ? '#8fd6ff' : WHITE); } };
 add('run', 'Getting around', 'Rides his own wave', { len: 48, speed: 2.8, pose: f => ({ dy: -4 + Math.round(wave(f, 3) * .8), rot: .1 + .05 * wave(f, 3), tail: -8 + 10 * wave(f, 3), n1x: 5, n1y: -8, n2x: -6, n2y: -7, eye: 'happy', smile: 1, noshadow: 1 }), fx: (d, f) => surf(d, f) });
@@ -739,9 +742,68 @@ add('carry', 'Bringing you things', 'Brings you something', { speed: 1.2, pose: 
 add('give', 'Bringing you things', 'Puts it down', { len: 56, once: 1, keep: 1, pose: f => { const k = 1 - go(f, 22, 32), l = bump(f, 6, 16, 22, 30); return { mouth: .62 * k + .3 * bump(f, 14, 18, 20, 26), lean: 3 * k - 3 * l, dx: -2 * l, eye: f > 30 && f < 48 ? 'happy' : 'calm', smile: f > 30, ly: l > .5 ? 1 : 0 }; }, held: (d, f, P, o) => { if (f < 23) inMouth('gift', 1 - go(f, 8, 21))(d, f, P, o); }, fx: (d, f, P, o) => { if (f > 22) ITEMS[o?.item || 'gift'](d, 6, 55); } });
 add('take', 'Bringing you things', 'Picks it up', { len: 32, once: 1, keep: 1, pose: f => { const k = go(f, 2, 12); return { mouth: .62 * k + .4 * bump(f, 3, 9, 11, 17), lean: 3 * go(f, 14, 26) - 3 * bump(f, 3, 9, 13, 19), dx: -2 * bump(f, 3, 9, 13, 19), eye: 'calm' }; }, fx: (d, f, P, o) => { if (f < 11) ITEMS[o?.item || 'gift'](d, 6, 55); }, held: (d, f, P, o) => { if (f > 10) inMouth('gift', go(f, 11, 22))(d, f, P, o); } });
 
-// eating: whole, in one go
-const meal = (id, name, item, after) => add(id, 'Eating', name, { len: 72, once: 1, item, back: 'gone', at: [6, 55], pose: (f, o) => { const own = !given(o), a = own ? 1 - go(f, 20, 24) : bump(f, 4, 12, 20, 24), c = f > 24 && f < 46 ? Math.sin((f - 24) * 1.15) : 0, s = after === 'jet' ? bump(f, 50, 54, 60, 68) : 0; return { gape: gapeFor(item) * a, mouth: 1.5 * a + (after === 'burp' ? .5 * bump(f, 52, 54, 58, 62) : 0), dx: (own ? -2 : -6) * bump(f, 6, 14, 22, 30), lean: (own ? -3 : -2) * a + 7 * bump(f, 24, 30, 44, 50), sq: .035 * c, fat: .05 * bump(f, 24, 28, 46, 54), sp: .7 * s, tail: -12 * (own ? a * go(f, 0, 8) : a), eye: f > 25 ? 'happy' : f > 3 || own ? 'open' : 'calm', smile: f > 25, ly: f < 20 ? 1 : 0 }; }, held: (d, f, P, o) => { if (f < 23) { const t = go(f, 13, 22); ITEMS[item](d, lerp(given(o) ? 6 : LIP, 32, t), lerp(55, 54, t)); } }, fx: (d, f, P) => { if (after === 'burp' && f > 53 && f < 70) { const [x, y] = tip(P), k = f - 53; airy(d, x - 2 - k * .5, y - k * 1.1, 1.4 + k * .06); } if (after === 'jet' && f > 54) inFrame(41 + (f - 54) * .5, 22 - 26 * arc(clamp((f - 54) / 17)) + 8 * ramp(f, 62, 71), (f - 54) * .3, 0, 0, () => { line(d, -4, 0, 3, 0, WHITE); for (const i of [-2, 0]) line(d, i, -2, i, 2, WHITE); rect(d, 3, -2, 2, 4, WHITE); }); if (after === 'love') hearts(d, f, 30, 22, 3, 40); } });
-meal('eat', 'Eats a shrimp', 'shrimp', 'love'); meal('eat-krill', 'Eats a bowl of krill', 'krill', 'burp'); meal('eat-kelp', 'Eats seaweed', 'kelp', 'burp'); meal('eat-fish', 'Eats a fish, returns the bones', 'fish', 'jet'); meal('eat-sushi', 'Eats sushi, is a little shocked', 'sushi', 'love'); meal('eat-cone', 'Eats an ice cream', 'cone', 'burp');
+// eating: whole, in one go. What comes after it is different every time
+const gulped = (f, o, item) => { const own = !given(o), a = own ? 1 - go(f, 20, 24) : bump(f, 4, 12, 20, 24); return { gape: gapeFor(item) * a, mouth: 1.5 * a, dx: (own ? -2 : -6) * bump(f, 6, 14, 22, 30), lean: (own ? -3 : -2) * a + 7 * bump(f, 24, 30, 44, 50), sq: f > 24 && f < 46 ? .035 * Math.sin((f - 24) * 1.15) : 0, fat: .05 * bump(f, 24, 28, 46, 54), tail: -12 * (own ? a * go(f, 0, 8) : a), eye: f > 25 ? 'happy' : f > 3 || own ? 'open' : 'calm', smile: f > 25, ly: f < 20 ? 1 : 0 }; };
+const slidesIn = item => (d, f, P, o) => { if (f < 23) { const t = go(f, 13, 22); ITEMS[item](d, lerp(given(o) ? 6 : LIP, 32, t), lerp(55, 54, t)); } };
+const meal = (id, name, item, len, { pose: after = () => ({}), held = slidesIn(item), fx }) => add(id, 'Eating', name, { len, once: 1, item, back: 'gone', at: [6, 55], pose: (f, o) => ({ ...gulped(f, o, item), ...after(f, o) }), held, fx });
+const belch = (d, P, k) => { if (k > 0 && k < 17) { const [x, y] = tip(P); airy(d, x - 2 - k * .5, y - k * 1.1, 1.4 + k * .06); } };
+
+// a shrimp: he tosses it on his fountain, lets it dance up there, and catches it
+const TOSS = 14, TOP = 24, FALLS = 50, CAUGHT = 60;
+meal('eat', 'Juggles a shrimp and eats it', 'shrimp', 108, { pose: (f, o) => {
+  const own = !given(o), a = own ? 1 - go(f, TOSS, TOSS + 4) : bump(f, 3, 10, TOSS - 1, TOSS + 4), b = bump(f, FALLS + 1, CAUGHT - 4, CAUGHT + 2, CAUGHT + 6), up = bump(f, TOSS - 3, TOSS + 2, TOP, TOP + 6), c = f > 66 && f < 86 ? Math.sin((f - 66) * 1.15) : 0;
+  return { gape: gapeFor('shrimp') * Math.max(a, b), mouth: 1.5 * Math.max(a, b), dx: (own ? -2 : -6) * bump(f, 2, 9, 12, 20) - 3 * b, lean: (own ? -3 : -2) * a * (f < TOSS ? 1 : 0) + 12 * up + 7 * b + 5 * bump(f, 66, 72, 84, 90), sq: .04 * c + .08 * bump(f, TOSS - 6, TOSS - 3, TOSS - 2, TOSS + 1), fat: .05 * bump(f, 64, 68, 86, 92), sp: .55 * bump(f, TOP - 5, TOP, FALLS - 1, FALLS + 5), tail: 14 * wave(f, 3) * bump(f, TOP, TOP + 4, FALLS - 4, FALLS), eye: f > 64 || f > TOP && f < FALLS ? 'happy' : 'open', lx: 0, ly: f < 12 ? 1 : f < CAUGHT ? -1 : 0, smile: f > 64 || f > TOP && f < FALLS };
+}, held: (d, f, P, o) => { if (f <= TOSS) ITEMS.shrimp(d, given(o) ? 6 : LIP, 55); else if (f > CAUGHT - 3 && f < CAUGHT + 5) { const [x, y] = tip(P), t = go(f, CAUGHT - 2, CAUGHT + 4); ITEMS.shrimp(d, lerp(x - 1, 32, t), lerp(y + 2, 54, t)); } }, fx: (d, f, P, o) => {
+  if (f > TOSS && f <= CAUGHT - 3) {
+    const [jx, jy] = [40, 10], x0 = given(o) ? 6 : LIP, k = ramp(f, TOSS, TOP), q = ramp(f, FALLS, CAUGHT - 3), [tx, ty] = tip(P), top = P.sp > .3 ? jetTop(P) : [jx, jy], y = f <= TOP ? lerp(55, top[1] + 2, k) - 16 * arc(k) : f < FALLS ? top[1] + 2 + Math.round(1.6 * Math.sin(f * .9)) : lerp(jy + 2, ty + 2, q * q) - 7 * arc(q), x = f <= TOP ? lerp(x0, top[0], k) : f < FALLS ? top[0] : lerp(top[0], tx - 1, q);
+    inFrame(x, y - 6, (f - TOSS) * (f < FALLS ? .35 : .22), 0, 0, () => ITEMS.shrimp(d, 0, 6));
+  }
+  if (f > 66) hearts(d, f, 30, 22, 3, 70);
+} });
+
+// krill: he sucks them in with all their water, one after the other, and lets the water out at the top
+const SUCKS = [12, 46];
+meal('eat-krill', 'Filters a bowl of krill', 'krill', 112, { pose: (f, o) => {
+  const n = bump(f, 4, 10, SUCKS[1], SUCKS[1] + 5), g = bump(f, 50, 55, 58, 64), out = bump(f, 72, 75, 88, 96), full = bump(f, SUCKS[0], SUCKS[1], 72, 88);
+  return { gape: gapeFor('krill') * g, mouth: Math.max(given(o) ? 0 : 1.5 * (1 - go(f, 2, 9)), .4 * n, 1.5 * g, .5 * bump(f, 97, 99, 102, 106)), dx: (given(o) ? -5 : -1) * bump(f, 2, 10, 60, 68), lean: -2 * n - 2 * g + 5 * out, fat: .2 * full + (n > .5 ? .012 * Math.sin(f * 1.4) : 0), sq: .05 * out * (f % 4 < 2 ? 1 : 0), sp: 1.05 * out, tail: 8 * wave(f, 3) * n - 14 * out, eye: f < 50 ? 'open' : f < 72 ? 'wide' : 'happy', smile: f > 72, ly: f < 60 ? 1 : 0 };
+}, held: (d, f, P, o) => {
+  if (f > 60) return; const x = given(o) ? 6 : LIP, t = go(f, 54, 60), l = layer(); ITEMS.krill(l, lerp(x, 32, t), 55);
+  if (f > SUCKS[1] - 4) for (let i = 0; i < (49 + OY) * W; i++) l[i] = null; l.forEach((c, i) => { if (c) d[i] = c; });
+}, fx: (d, f, P, o) => {
+  const [x, y] = tip(P), x0 = given(o) ? 6 : LIP; if (f >= SUCKS[0] && f < SUCKS[1]) for (let i = 0; i < 4; i++) { const k = ((f + i * 3) % 12) / 12, u = lerp(x0 - 3 + i * 2, x + 3, k * k), v = lerp(47, y + 1, k) - 7 * arc(k); if (i % 2) raw(d, u, v, '#8fd6ff'); else { rect(d, u, v, 3, 1, '#ff8f6b'); put(d, u, v - 1, '#d9603f'); } }
+  belch(d, P, f - 97);
+} });
+
+// seaweed: long, and slurped to the end, which hits him on the nose
+const STRAND = f => 24 * (1 - ramp(f, 16, 54));
+meal('eat-kelp', 'Slurps long seaweed', 'kelp', 96, { pose: (f, o) => {
+  const a = given(o) ? bump(f, 3, 9, 12, 17) : 1 - go(f, 12, 17), s = bump(f, 14, 18, 52, 56), hit = bump(f, 54, 56, 57, 64), c = f > 64 && f < 80 ? Math.sin((f - 64) * 1.15) : 0;
+  return { gape: gapeFor('kelp') * a, mouth: Math.max(1.5 * a, .16 * s), dx: (given(o) ? -6 : -2) * bump(f, 3, 10, 13, 22), lean: -2 * a + 5 * s - 4 * hit, sq: .03 * s * Math.sin(f * 1.3) + .06 * hit + .035 * c, fat: .03 * s, tail: 9 * wave(f, 4) * s, eye: hit > .3 ? 'shut' : f > 66 ? 'happy' : s > .5 ? 'calm' : 'open', lx: s > .5 ? -1 : 0, ly: f < 54 ? 1 : 0, smile: f > 66 };
+}, held: (d, f, P, o) => { if (f < 17) { const t = go(f, 9, 16); ITEMS.kelp(d, lerp(given(o) ? 6 : LIP, 32, t), lerp(55, 54, t)); } }, fx: (d, f, P) => {
+  const [x, y] = tip(P), n = STRAND(f); if (f > 13 && n > 1) for (const [s, m] of [[0, 1], [2, .8]]) { const p = Array.from({ length: 5 }, (_, i) => { const k = i / 4, u = n * m * k; return [x + 2 - u * .75, Math.min(55, y + s * .6 + u * .5 + (k ? 2.4 : 0) * Math.sin(f * .9 + i * 1.7 + s))]; }); part(d, l => { for (let i = 0; i < 4; i++) line(l, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], 1, 2); }, GREEN, { tidy: false }); }
+  const k = f - 55; if (k >= 0 && k < 7) for (const [i, j] of [[-1, -1], [-1.4, .2], [-.4, -1.6]]) drop(d, x + i * (3 + k), y - 2 + j * (3 + k) + k * k * .15, '#6fd08a');
+  if (f > 78) belch(d, P, f - 78);
+} });
+
+meal('eat-fish', 'Eats a fish, returns the bones', 'fish', 72, { pose: f => ({ sp: .7 * bump(f, 50, 54, 60, 68) }), fx: (d, f) => { if (f > 54) inFrame(41 + (f - 54) * .5, 22 - 26 * arc(clamp((f - 54) / 17)) + 8 * ramp(f, 62, 71), (f - 54) * .3, 0, 0, () => { line(d, -4, 0, 3, 0, WHITE); for (const i of [-2, 0]) line(d, i, -2, i, 2, WHITE); rect(d, 3, -2, 2, 4, WHITE); }); } });
+
+// sushi: that green under the fish was not salad
+meal('eat-sushi', 'Eats sushi, wasabi and all', 'sushi', 108, { pose: f => {
+  if (f < 38) return {}; const s = go(f, 38, 40), h = bump(f, 48, 51, 72, 80), z = h > .3 && f % 4 < 2;
+  return { eye: f < 80 ? 'wide' : f < 90 ? 'shut' : 'happy', smile: f > 90, mouth: .9 * h, gape: 0, face: lerp(REST.face, .15, bump(f, 38, 41, 76, 84)), sp: 1.15 * h, dx: z ? 1 : 0, sq: f < 48 ? .03 * s : -.05 * h + (z ? .03 : 0) + .1 * bump(f, 80, 83, 85, 92), fat: .05 * (1 - s) + .1 * bump(f, 40, 48, 49, 54), lean: 3 * h, tail: -30 * h, fluke: z ? 14 : 0, n1y: -11 * h - (z ? 3 : 0), n2y: -11 * h - (z ? 0 : 3), n2x: -5 * h };
+}, fx: (d, f, P) => {
+  if (f > 48 && f < 82) { const [x, y] = tip(P); for (let i = 0; i < 4; i++) { const k = (f + i * 3) % 12; if (f - k > 47 && k < 10) ell(d, x - 4 - k * 1.5, y + 1 - k * .9 + (i % 2) * 2, 1.4 + k * .16, 1.2 + k * .14, k < 5 ? '#c9f0a6' : '#e9fbe0'); } }
+  if (f > 42 && f < 50) drop(d, 26, 32 + (f - 42) * .9);
+} });
+
+// ice cream, whole: that is too cold for a head this big
+meal('eat-cone', 'Eats an ice cream, too fast', 'cone', 108, { pose: f => {
+  if (f < 36) return {}; const h = bump(f, 38, 43, 76, 84), z = h > .3 ? (f % 4 < 2 ? 1 : -1) : 0;
+  return { eye: h > .3 ? 'shut' : f > 84 ? 'happy' : 'open', smile: f > 84, mouth: .2 * h, dx: z * .6, sq: .08 * h, fat: .04 * (1 - h), lean: -2 * h, tail: 34 * h + z * 2, n1x: -7 * h, n1y: -13 * h + z, n2x: 5 * h, n2y: -13 * h - z };
+}, fx: (d, f, P) => {
+  const [hx, hy] = hole(P); for (let i = 0; i < 7; i++) { const k = (f - 42 - i * 5) / 26; if (k > 0 && k < 1) flake(d, hx + (i % 2 ? 1 : -1) * (4 + (i * 5) % 13) * Math.sqrt(k) + 2 * Math.sin(k * 7 + i), hy - 4 - 34 * arc(k) * .55 + 20 * k * k, i % 3 === 0); }
+  if (f > 44 && f < 78) { const [x, y] = tip(P), k = (f - 44) % 12; if (k < 9) airy(d, x - 3 - k * .7, y - k * .3, 1 + k * .12); }
+} });
 add('drink', 'Eating', 'Refills his tank', { len: 88, once: 1, keep: 1, bg: (d, f) => pool(d, 2, 14, ramp(f, 0, 8) * (1 - ramp(f, 30, 50))), pose: f => { const a = bump(f, 8, 16, 48, 54), s = bump(f, 60, 63, 74, 82); return { mouth: .32 * a, dx: -3 * a, lean: -1 * a, fat: .11 * bump(f, 16, 48, 60, 64), sp: .9 * s, tail: 10 * wave(f, 2) * a, eye: a > .5 || s > .3 ? 'happy' : 'calm', smile: s > .3 }; }, fx: (d, f, P) => { const [x, y] = tip(P); if (f > 16 && f < 48) for (let i = 0; i < 6; i++) { const t = ((f + i * 2) % 12) / 12; raw(d, lerp(6 - i, x + 2, t), lerp(55, y + 2, t), i % 2 ? '#8fd6ff' : WHITE); } } });
 
 // looking after him

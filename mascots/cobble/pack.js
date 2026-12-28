@@ -56,6 +56,7 @@ PIXEL_MASCOTS.cobble = {
   },
   glide: [32, 50],
   moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, broom: { id: 'fly', speed: 3, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
+  copies: { 'rollo:tower': 'steal-tower', 'gus:golden': 'steal-golden', 'moby:leap': 'steal-leap', 'bruno:surf': 'steal-surf' }, // whose easter egg he has a version of his own of, after he has watched it
   cuts: { play: 'steal-wire', bites: [28, 46, 64], at: [30, 40], word: 'FSSS', burns: true, side: 1, tell: 'relight' }, fishes: { first: ['fish-bite'], item: 'lavafish', at: -34 }, spell: { play: 'cast', f: 15, at: [22, 40], side: -1 }, pranks: { campfire: 3, story: 3, spell: 5 }, insulated: true,      // what he starts with the others
   foods: [{ id: 'ember', name: 'Ember crystal', eat: 'eat' }, { id: 'frost', name: 'Frost crystal', eat: 'eat' }, { id: 'amethyst', name: 'Amethyst', eat: 'eat' }, { id: 'cake', name: 'Slice of cake', eat: 'cake', skip: true, rarity: 'common' }],
   things: THINGS, thing: id => picture(20, 18, l => ITEMS[id](l, 9, 16, 0)),
@@ -104,7 +105,7 @@ PIXEL_MASCOTS.cobble = {
   sayings: ['Whoever reads this is warm-hearted.', 'Water the moss one. It gets grumpy.', 'A smaller model that fits beats a bigger one that swaps.', 'Good answers cool slowly.', 'Commit before you experiment.', 'The bug is in the line you are sure about.', 'It is a shopping list. Hats, mostly.'],
   /* the pebbles */
   little: {
-    names: CREW, w: 26, h: 28, feet: { x: 13, y: 26 }, gap: 20, scale: 1, speed: 26, fps: FPS, total: (i, state) => (state === 'done' ? 24 : 32),
-    draw: (i, state, f, o) => picture(26, 28, l => kid(l, 13, 25, CREW[i % CREW.length], f, { job: { walking: 'walk', star: 'star', done: 'carry', working: JOBS[(i + (f >> 7)) % 3] }[state], hop: state === 'walking' || state === 'star' ? Math.round(2 * Math.abs(Math.sin(f / 2))) : 0, face: o.dir, mood: state === 'happy' || state === 'done' ? 'happy' : 0 })),
+    names: CREW, w: 26, h: 28, feet: { x: 13, y: 26 }, gap: 20, scale: 1, speed: 26, rolls: true, fps: FPS, total: (i, state) => (state === 'done' ? 24 : 32),
+    draw: (i, state, f, o) => picture(26, 28, l => kid(l, 13, 25, CREW[i % CREW.length], f, { job: { walking: 'walk', rolling: 'roll', star: 'star', done: 'carry', working: JOBS[(i + (f >> 7)) % 3] }[state], hop: state === 'walking' || state === 'star' ? Math.round(2 * Math.abs(Math.sin(f / 2))) : 0, face: o.dir, mood: state === 'happy' || state === 'done' ? 'happy' : 0 })),
   },
 };
