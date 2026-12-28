@@ -16,7 +16,7 @@
   --pxm-over: color-mix(in srgb, var(--pxm-text) 10%, transparent);
   --pxm-tint: color-mix(in srgb, var(--pxm-accent) 15%, transparent);
   --pxm-ink: #17132b;
-  --pxm-ground: 24px;
+  --pxm-ground: 14px;
   color: var(--pxm-text);
   font: 13px/1.45 var(--pxm-font);
 }
@@ -269,9 +269,8 @@
 }
 .pxm-land {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  bottom: 0;
   image-rendering: pixelated;
 }
 .pxm-actor {
@@ -326,8 +325,12 @@
 .pxm-id > span {
   display: inline-block;
   margin: 5px 0 0 2px;
-  letter-spacing: 1px; /* room for the dark edge of the letters */
+  padding: 3px 6px 2px;
+  border-radius: 4px;
+  background: rgb(23 19 43 / 0.85); /* like the buttons beside it: backgrounds can be busy right here */
+  letter-spacing: 1px;
   word-spacing: 2px;
+  text-shadow: none;
 }
 .pxm-ui .pxm-name {
   display: block;
@@ -528,7 +531,7 @@
 .pxm-kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 0 12px;
   border-bottom: 1px solid var(--pxm-line);
 }
 /* this keeps the six groups of the settings in one row, and in languages with longer words the others too */
@@ -602,39 +605,98 @@
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);
 }
-/* which plugin it came with */
+/* backgrounds are wider than they are high, and shown as they are: never stretched */
+.pxm-views {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+}
+.pxm-ui .pxm-views button.pxm-item,
+.pxm-ui .pxm-views:has(.pxm-price) button.pxm-item:not(:has(.pxm-price)) {
+  padding: 0 0 9px;
+}
+/* name and price in one line, so a card without a price has no gap where it would be */
+.pxm-views .pxm-item > .pxm-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 7px;
+  min-height: 20px;
+  padding: 0 4px;
+}
+.pxm-view {
+  align-self: center;
+  flex: none;
+  height: 76px;
+  margin-bottom: 3px;
+  image-rendering: pixelated;
+}
+.pxm-ui .pxm-views .pxm-item[aria-pressed='true'] .pxm-view {
+  clip-path: inset(2px 0 0);
+}
+/* which plugin it came with: a ribbon in the plugin's colour, folded round the edges of the card */
 .pxm-ui .pxm-from {
-  display: inline-block;
+  --shade: color-mix(in srgb, var(--ribbon) 62%, #000);
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
+  height: 17px;
   padding: 0 5px;
-  border-radius: 3px;
+  font: 400 16px/1 var(--pxm-pixel);
+  vertical-align: middle;
+  color: #fff;
+  background: var(--ribbon);
+  box-shadow:
+    inset 0 2px color-mix(in srgb, var(--ribbon) 72%, #fff),
+    inset 0 -2px var(--shade);
+}
+.pxm-ui .pxm-from .pxm-pic {
+  flex: none;
+}
+.pxm-ui .pxm-from span {
+  min-width: 0;
   overflow: hidden;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: middle;
-  color: var(--pxm-text);
-  background: var(--pxm-tint);
 }
-/* at the top of a card, so faces and names stay level with their neighbours; under the number, where there is one */
 .pxm-ui .pxm-item > .pxm-from {
-  display: -webkit-box;
-  flex: none;
-  margin: -5px 2px auto;
-  max-width: calc(100% - 4px);
-  line-height: 13px;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: -2px;
+  right: -2px;
+  max-width: none;
+  padding: 0 3px;
 }
-.pxm-ui .pxm-item:has(> em) > .pxm-from {
-  margin-top: 13px;
+.pxm-ui .pxm-item > .pxm-from::before,
+.pxm-ui .pxm-item > .pxm-from::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 2px;
+  height: 2px;
+  background: var(--shade);
 }
-.pxm-ui .pxm-row button > .pxm-from,
-.pxm-ui .pxm-field .pxm-from {
+.pxm-ui .pxm-item > .pxm-from::before {
+  left: 0;
+}
+.pxm-ui .pxm-item > .pxm-from::after {
+  right: 0;
+}
+/* room for it, and for the number under it */
+.pxm-ui button.pxm-item:has(> .pxm-from) {
+  padding-top: 27px;
+  overflow: visible;
+}
+.pxm-item:has(> .pxm-from) > em {
+  top: 25px;
+}
+.pxm-ui .pxm-from.pxm-small {
   margin-left: 6px;
+}
+.pxm-ui .pxm-addons .pxm-from {
+  margin-left: 0;
 }
 .pxm-addons {
   display: flex;

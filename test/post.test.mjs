@@ -308,18 +308,21 @@ test('Windows: its own releases among those of the plugins, and the file for the
       r('desktop-v0.11.0', { draft: true }),
       r('desktop-v0.12.0', { prerelease: true }),
     ];
-  assert.deepEqual(pick(list, true), {
+  assert.deepEqual(pick(list, 'setup'), {
     version: '0.10.0',
     notes: 'https://x/desktop-v0.10.0',
     file: 'https://x/Pixel-Mascots-Setup-0.10.0.exe',
   });
-  assert.equal(pick(list, false).file, 'https://x/Pixel-Mascots-0.10.0-x64.zip');
+  assert.equal(pick(list, 'folder').file, 'https://x/Pixel-Mascots-0.10.0-x64.zip');
   assert.equal(pick([r('desktop-v1.0.0')], true).file, 'https://x/desktop-v1.0.0', 'no file yet: its page');
   assert.equal(pick([r('v1.4.0')], true), null);
 });
-test('Windows: the files are called what a release calls them', () => {
+test('Windows and Linux: the files are called what a release calls them', () => {
   const yml = readFileSync(new URL('../.github/workflows/desktop-release.yml', import.meta.url), 'utf8');
-  for (const name of ['Pixel-Mascots-Setup-$VERSION.exe', 'Pixel-Mascots-$VERSION-x64.zip']) assert.ok(yml.includes(name), name);
+  for (const name of ['Setup-$VERSION.exe', '$VERSION-x64.zip', '$VERSION-x86_64.AppImage', '$VERSION-amd64.deb'].map(
+    n => `Pixel-Mascots-${n}`,
+  ))
+    assert.ok(yml.includes(name), name);
 });
 
 test('OpenCode: it says that there is a newer one, not which', t => {

@@ -6,6 +6,7 @@
      site/pages/              the setup guides, from docs/guides: tools/guides.mjs
    `node tools/build.mjs --check` fails when any is out of date. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { schema, tables } from '../player/format.js';
 import { zip } from '../player/open.js';
@@ -21,7 +22,7 @@ const root = new URL('..', import.meta.url),
 const make = async (entry, format, banner) =>
   (
     await build({
-      entryPoints: [at(entry).pathname],
+      entryPoints: [fileURLToPath(at(entry))],
       bundle: true,
       write: false,
       format,

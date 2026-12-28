@@ -66,6 +66,7 @@ window.__ModuleLoader__.load({
           t: say,
           line: tongue.line,
           starter: true,
+          snail: { runsOn: 30 },
           homeSide,
           onOpen: id => signals?.open(id),
           /* the sidebar of the open chat, DSH's own or the one from dsh-better-sidebar; without a chat it is the window */

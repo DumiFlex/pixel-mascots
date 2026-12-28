@@ -64,7 +64,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `intro` | whole number from 0 to 60 | So many pictures at the start play only once, such as taking something out |
 | `outro` | whole number from 0 to 60 | So many at the end play only once, such as putting it away |
 | `speed` | number from 0.05 to 12 | For walking: drawn pixels it moves per picture, so the feet don’t slide |
-| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `music` `ready` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` `take` `peek` `over` `bedtime` `goodbye` `takeoff` `snowy` `wet` `catch` `robbed` `pour` `block` `snip` | Moments it is used for, on top of the one it is named after |
+| `for` | list of: `idle` `quiet` `moment` `thinking` `writing` `tool` `subagents` `calling` `thanks` `compacting` `waiting` `done` `failed` `asleep` `waking` `tap` `tickle` `drag` `shaken` `woozy` `air` `land` `kick` `hungry` `full` `growing` `hello` `meet` `give` `coin` `party` `scared` `sing` `music` `mind` `types` `well` `ready` `faint` `revive` `leap` `hero` `slip` `shout` `snubbed` `take` `peek` `over` `bedtime` `goodbye` `takeoff` `snowy` `wet` `catch` `robbed` `pour` `block` `snip` | Moments it is used for, on top of the one it is named after |
 | `name` | text, up to 40 letters | What it is called in lists |
 | `head` | false, or list of: two numbers like [24, 45] | Where the head is in each picture, for hats. `false`: no hat here |
 | `neck` | false, or list of: two numbers like [24, 45] | The same for what goes round the neck |
@@ -131,7 +131,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | **`id`** | short name: small letters, digits, dashes | A name for the file |
 | **`name`** | text, up to 40 letters | What people see |
 | **`picture`** | name of a picture | What it looks like |
-| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
+| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start |
 | `season` | `newyear` `valentine` `easter` `halloween` `christmas` `winter` `spring` `summer` `autumn` | A present once this season has begun |
 
 ## `outfits`
@@ -147,7 +147,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `hero` | true or false | Its costume when they are heroes |
 | `sheet` | name of a .png or .webp | For `full`: the whole sheet again in other clothes, laid out the same |
 | `auto` | true or false | `false`: it doesn’t put this on by itself in its season |
-| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
+| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start |
 | `season` | `newyear` `valentine` `easter` `halloween` `christmas` `winter` `spring` `summer` `autumn` | A present once this season has begun |
 
 ## `colours`
@@ -158,7 +158,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | **`name`** | text, up to 40 letters | What people see |
 | **`swatch`** | colour like "#ffd45e" | The dot in the list |
 | **`swap`** | names, each with: colour like "#ffd45e" | Colours of the drawing and what they turn into |
-| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
+| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start |
 | `season` | `newyear` `valentine` `easter` `halloween` `christmas` `winter` `spring` `summer` `autumn` | A present once this season has begun |
 
 ## `secrets`
@@ -557,6 +557,9 @@ An animation with one of these names, or with it in its `for`, plays then. All a
 | `scared` | Gets a fright |
 | `sing` | Sings along with the others |
 | `music` | Plays its instrument. Without it: stands there with the one it `plays` |
+| `mind` | You are typing: sits quietly and looks down at your text |
+| `types` | You are typing for a while: takes something out and types along |
+| `well` | You have stopped after typing for a while: a small nod |
 | `ready` | Waits with its instrument until it is its turn |
 | `faint` | Falls over and stays there |
 | `revive` | Gets up again |

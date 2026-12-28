@@ -37,7 +37,8 @@ for (const box of document.querySelectorAll('.code')) {
   box.append(b);
 }
 
-/* The app for Windows has releases of its own among those of the plugin, so there is no address for its newest file. GitHub is
+const FILES = { exe: /Setup.*\.exe$/, zip: /\.zip$/, deb: /\.deb$/, AppImage: /\.AppImage$/ };
+/* The app for the desktop has releases of its own among those of the plugin, so there is no address for its newest file. GitHub is
    asked once somebody wants it, and when that fails the link leads to the list, as it does without this script. */
 for (const a of document.querySelectorAll('[data-newest]'))
   a.onclick = async e => {
@@ -51,7 +52,7 @@ for (const a of document.querySelectorAll('[data-newest]'))
         file = (await r.json())
           .filter(x => /^desktop-v/.test(x.tag_name) && !x.draft)
           .flatMap(x => x.assets)
-          .find(x => (a.dataset.newest === 'exe' ? /Setup.*\.exe$/ : /\.zip$/).test(x.name));
+          .find(x => FILES[a.dataset.newest].test(x.name));
       if (file) to = file.browser_download_url;
     } catch {
       /* the list will do */

@@ -9,6 +9,7 @@
 - [ChatGPT](chatgpt.md)，桌面应用的浮动宠物
 - [OpenCode](opencode.md)，用于桌面应用和终端的插件
 - [Windows](windows.md)，桌面本身的应用
+- [Linux](linux.md)，桌面本身的应用
 
 每个地方都有各自的吉祥物。等级、金币和衣服不会互通。
 

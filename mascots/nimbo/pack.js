@@ -16,7 +16,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'storm', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['search', 'cables', 'read'], subagents: ['cables', 'signal', 'work'], calling: ['thunder'], thanks: ['bow'], compacting: ['zip', 'load'],
     waiting: ['wave', 'ping', 'thunder', 'ask', 'knock'], done: ['party', 'dance', 'proud', 'tick'], failed: ['tantrum', 'dizzy', 'faint', 'error', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'touch'], tickle: ['ruffle', 'zap', 'rainon'],
     hungry: ['hungry', 'tummy', 'beg', 'fade'], full: ['full'], kick: ['zap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'emoji', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['keys'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
+    music: ['keys'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['keys-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], shout: ['thunder'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], pour: ['pour'], sing: ['sing'],
   },
   glide: [26, 38],
   pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
@@ -43,6 +43,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 14], swim: { id: 'walk', deep: 12, say: 'I made this.' },
   watches: { notice: ['ping'], warn: ['wave', '$!'], ouch: ['scared', 'Need help?'], blame: ['think', 'Really?'], gotcha: ['tick', 'Case closed.'], laugh: ['fluff'] }, // what it does while others are on stage
+  onlooker: { wakes: 0.3, nosy: 0.8, shy: 0.5, own: ['signal', 'fluff'] }, // while others are on stage: he wants to help, from not too near
   crowd: { twister: 'scared', zeus: 'scared', thumbs: 'scared', bsod: 'laugh', sheep: 'laugh', clocktower: 'scared', hamster: 'laugh', strawberry: 'laugh', goblins: 'scared', chart: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#8fd6ff', '#5b9bec', '#ffffff'], after: 'drizzle' },
   slots: LOOKS, slotNames: { neck: 'Face and front' },

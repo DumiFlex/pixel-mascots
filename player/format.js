@@ -57,6 +57,9 @@ export const STATES = {
   scared: 'Gets a fright',
   sing: 'Sings along with the others',
   music: 'Plays its instrument. Without it: stands there with the one it `plays`',
+  mind: 'You are typing: sits quietly and looks down at your text',
+  types: 'You are typing for a while: takes something out and types along',
+  well: 'You have stopped after typing for a while: a small nod',
   ready: 'Waits with its instrument until it is its turn',
   faint: 'Falls over and stays there',
   revive: 'Gets up again',
@@ -561,7 +564,10 @@ const goods = {
   name: [text(40), 'What people see', true],
 };
 const shop = {
-  rarity: [word(Object.keys(RARITY)), 'Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start'],
+  rarity: [
+    word(Object.keys(RARITY)),
+    'Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start',
+  ],
   season: [word(Object.keys(SEASONS)), 'A present once this season has begun'],
 };
 const egg = {

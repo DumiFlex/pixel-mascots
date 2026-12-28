@@ -6,9 +6,9 @@ If Pixel Mascots is installed, any other DeepSeek Harness plugin can work with i
 - let them **react** to what happens in your plugin,
 - bring **outfits, colours, snacks, tricks and animations** for every mascot, or a whole **mascot**.
 
-All of it shows up in the mascots' panel beside their own things, with a badge that says which plugin it is from.
+All of it shows up in the mascots' panel beside their own things, with a ribbon that says which plugin it is from.
 
-<img src="other-plugins.png" width="1100" alt="The panel with things from three other plugins: a paper hat from Clean Paste, a beret from Comfy Chat and a propeller cap from Hardware Monitor, each with a badge, and a switch for each plugin in the settings">
+<img src="other-plugins.png" width="1100" alt="The panel with things from three other plugins: a propeller cap from Hardware Monitor, a beret from Comfy Chat and a paper hat from Clean Paste, their tricks under Care, and a switch for each in the settings, all with a ribbon in the colour of the plugin">
 
 ## Start
 
@@ -35,6 +35,8 @@ export function apply(ctx) {
 const things = {
   id: 'my-builds',
   name: 'My Builds',
+  icon: 'nut',
+  colour: '#3d6f9e',
   pictures: {
     helmet: {
       rows: ['...kkkkk...', '..kyyyyyk..', '.kyyyyyyyk.', 'kkkkkkkkkkk'],
@@ -66,12 +68,14 @@ Something wrong in it breaks neither your plugin nor the mascots. The console sa
 
 `id` is made of small letters, digits and hyphens. Names are shown as you write them, so translate them yourself: on a change of language `remove()` and `add()` again.
 
+`icon` and `colour` are for the ribbon on your things: a picture of at most 11 by 11 pixels, and a colour white letters can be read on. Without them it is violet, with a piece of a puzzle. A card has room for about eleven letters, and of a longer name it shows the first words.
+
 | Field        | What it holds                                                                                                                                                                                                            | At most |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
 | `pictures`   | Drawings by name, see below                                                                                                                                                                                              | 80      |
 | `places`     | `id`, `name`, `elements()`. `at(element)` gives another height than the upper edge, in pixels of the window. `hang: true` is for those who hang below things. `on: false` leaves it switched off until somebody wants it | 12      |
 | `avoid`      | A function with the elements nobody should stand on or in front of                                                                                                                                                       |         |
-| `outfits`    | `id`, `name`, `on` (`head`, `neck` or `full`), `picture`, `pin`. A whole costume, `full`, has `head`, `neck` and `tones` instead, at least one of them                                                                   | 40      |
+| `outfits`    | `id`, `name`, `on` (`head`, `neck` or `full`), `picture`, `pin`, `fits`. A whole costume, `full`, has `head`, `neck` and `tones` instead, at least one of them                                                           | 40      |
 | `colours`    | `id`, `name`, `tones`: three colours from dark to light                                                                                                                                                                  | 16      |
 | `snacks`     | `id`, `name`, `picture`                                                                                                                                                                                                  | 16      |
 | `tricks`     | `id`, `name`, `steps`                                                                                                                                                                                                    | 24      |
@@ -80,7 +84,7 @@ Something wrong in it breaks neither your plugin nor the mascots. The console sa
 
 Outfits, colours, snacks and tricks are for everybody. With `for: ['gus', 'moby']` only those get them. The mascots are `cobble`, `rollo`, `bruno`, `gus`, `moby`, `brick`, `nimbo` and `nook`.
 
-`rarity` sets the price: `common` 1 coin, `uncommon` 2, `rare` 3, `epic` 5, `legendary` 8. Without it, it is `common`.
+`rarity` sets the price: `common` 1 coin, `uncommon` 2, `rare` 3, `epic` 6, `legendary` 10. Without it, it is `common`. The snail post never brings what is yours.
 
 **Places** are switched on and off by people, under the map in Settings, Places. A place should be 60 pixels wide or more. An element can be a place and be avoided at once: then they stand on its edge, and never in front of it.
 
@@ -90,20 +94,43 @@ Outfits, colours, snacks and tricks are for everybody. With `for: ['gus', 'moby'
 
 ## Pictures
 
-One letter is one pixel, a dot is nothing. The picture is the same size on every mascot, and it looks to the right: for those who look left it is turned over.
+One letter is one pixel, a dot is nothing. The picture looks to the right: for those who look left it is turned over.
 
 | Where           | Largest    | `pin`: the pixel that sits on the mascot               |
 | --------------- | ---------- | ------------------------------------------------------ |
 | Head            | 44 by 32   | On top of the head. Without it, the middle at the foot |
 | Neck            | 44 by 32   | At the throat. Without it, the middle at the top       |
 | Snack           | 16 by 16   |                                                        |
+| `icon`          | 11 by 11   |                                                        |
 | Animation frame | 128 by 128 | `feet`: where it stands. Without it, the middle below  |
 
-A hat between 11 and 15 pixels wide fits all eight. Give it a dark outline, `#17131f` is ours. A picture file works as well, one pixel for one pixel:
+Give it a dark outline, `#17131f` is ours. On the eight mascots their own outline takes its place, so it is never drawn twice.
+
+A picture file works as well, one pixel for one pixel:
 
 ```js
 const helmet = await side.pixelMascots.picture(new URL('helmet.png', import.meta.url).href);
 ```
+
+### One for each head
+
+One picture is the same size on everybody. Between 11 and 15 pixels wide it can be worn by all eight, but it is small on a wide head. It looks best when each gets one of its own, with `fits`. Who isn't in it wears `picture`.
+
+```js
+const hat = {
+  id: 'helmet',
+  name: 'Hard hat',
+  on: 'head',
+  picture: 'helmet',
+  fits: { moby: { picture: 'helmet-wide', pin: [10, 8] }, brick: { picture: 'helmet-square', pin: [14, 9] } },
+};
+```
+
+| Mascot                          | Rollo | Salty (`cobble`) | Bruno | Gus | Moby | Brick | Nimbo | Nook |
+| ------------------------------- | ----- | ---------------- | ----- | --- | ---- | ----- | ----- | ---- |
+| Hat without its brim, in pixels | 14    | 26               | 19    | 11  | 20   | 28    | 27    | 26   |
+
+A hat sits well when it is one pixel wider than the head on each side, only its brim sticks out, and its lower edge is just above the eyes. The things of Hardware Monitor, Comfy Chat and Clean Paste are drawn for each of them in [player/guests.js](../player/guests.js).
 
 ## Tricks and animations
 

@@ -1,5 +1,6 @@
 /* The rules that need no page: settings, levels, and what is saved. */
 import { cleanPace, mergePace } from './odds.js';
+import { cleanSnail, mergeSnail } from './parcels.js';
 
 export const MAX_THINGS = 8,
   MAX_HELPERS = 8,
@@ -23,6 +24,8 @@ export const DEFAULTS = {
   quiet: 'off',
   panel: 'side',
   quietTyping: true,
+  company: true, // while you type they sit with you, see company.js
+  snail: true, // the snail post, where the host has it, see snailpost.js
   quietFrom: '',
   quietTo: '',
   bubbles: true,
@@ -59,6 +62,8 @@ const SWITCHES = [
   'on',
   'bubbles',
   'quietTyping',
+  'snail',
+  'company',
   'eyes',
   'through',
   'shake',
@@ -186,11 +191,11 @@ export const RARITY = {
   common: { price: 1, colour: '#667085', ink: '#ffffff', from: 2 },
   uncommon: { price: 2, colour: '#2e7d4f', ink: '#ffffff', from: 4 },
   rare: { price: 3, colour: '#2b6cb0', ink: '#ffffff', from: 6 },
-  epic: { price: 5, colour: '#7c3fc4', ink: '#ffffff', from: 8 },
-  legendary: { price: 8, colour: '#f2b632', ink: '#2a1c04', from: 9 },
+  epic: { price: 5, dear: 6, colour: '#7c3fc4', ink: '#ffffff', from: 8 },
+  legendary: { price: 8, dear: 10, colour: '#f2b632', ink: '#2a1c04', from: 9 },
 };
 const TIERS = Object.keys(RARITY),
-  DEAREST = Math.max(...Object.values(RARITY).map(r => r.price));
+  DEAREST = Math.max(...Object.values(RARITY).map(r => r.dear || r.price));
 export const MASCOT_PRICE = 5,
   /* one more than this a day, at most, on top of the one that is there every day */
   LUCKY = 1;
@@ -199,7 +204,11 @@ export const KINDS = ['wear', 'colours', 'foods'];
 export const levelCoins = level => level - 1 + 2 * Math.floor(level / 5);
 /* what comes with the mascot has no rarity of its own: it is common, and costs nothing */
 export const rarityOf = thing => (Object.hasOwn(RARITY, thing.rarity || '') ? thing.rarity : 'common');
-export const priceOf = thing => (thing.rarity && !thing.reward ? RARITY[rarityOf(thing)].price : 0);
+/* dear: where the snail post comes, there is more to be had for nothing, and the rarest things cost more */
+export const priceOf = (thing, dear = false) => {
+  const r = RARITY[rarityOf(thing)];
+  return thing.rarity && !thing.reward ? (dear && r.dear) || r.price : 0;
+};
 /* the way they hang in a shop: what is there from the start, then from common to legendary */
 export const byRarity = list =>
   [...list].sort((a, b) => !!a.rarity - !!b.rarity || TIERS.indexOf(rarityOf(a)) - TIERS.indexOf(rarityOf(b)));
@@ -217,10 +226,11 @@ export function rewards(pack, own, awards) {
   for (const [k, x] of l) own.bought[keyOf(k, x.id)] = 0;
   return l.map(x => x[1]);
 }
+const sum = l => Object.values(l).reduce((a, b) => a + b, 0);
 export const purse = save =>
   [...Object.values(save.pets), ...Object.values(save.away)].reduce(
-    (n, p) => n + levelCoins(levelOf(p.xp)) - Object.values(p.bought || {}).reduce((a, b) => a + b, 0),
-    save.purse.found + save.purse.made - Object.values(save.purse.rooms).reduce((a, b) => a + b, 0),
+    (n, p) => n + levelCoins(levelOf(p.xp)) - sum(p.bought || {}),
+    save.purse.found + save.purse.made - sum(save.purse.rooms) - sum(save.purse.trips),
   );
 export const coinsOf = save => Math.max(0, purse(save));
 
@@ -237,6 +247,7 @@ export function inQuietHours(s, d) {
 /* how quiet they are right now, by hand or by the clock */
 export const quietMode = (s, d = new Date()) => (s.quiet !== 'off' ? s.quiet : inQuietHours(s, d) ? 'peek' : 'off');
 export const isWinter = d => [11, 0, 1].includes(d.getMonth());
+export const seasonOf = d => (isWinter(d) ? 'winter' : ['spring', 'summer', 'autumn'][Math.floor((d.getMonth() - 2) / 3)]);
 /* the Sunday of Easter, by the usual sum */
 export function easter(year) {
   const a = year % 19,
@@ -369,9 +380,10 @@ export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
 /* ---- what is saved ----
    { v, awards: [what was earned on the page they live on, for good], met: [ids of those who moved in], anew: how often everything was started over,
      pace: { t: seconds on screen, due, rare, past }, from odds.js, once something happened by itself,
-     purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, day, lucky: found by luck that day },
+     snail: how far the snail post is, from parcels.js, where there is one,
+     purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, trips: { <background>: paid }, day, lucky: found by luck that day },
      away: the same as pets, for mascots that are not here right now,
-     pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
+     pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, back: '' for its own place or another background, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], n: { <counter>: n }, day, days } } } */
 const counters = raw =>
   Object.fromEntries(
     Object.entries(raw && typeof raw === 'object' ? raw : {})
@@ -410,6 +422,7 @@ const cleanPurse = raw => {
     found: count(p.found),
     made: count(p.made),
     rooms: paid(p.rooms, isId),
+    trips: paid(p.trips, isId),
     day: isDay(p.day) ? p.day : '',
     lucky: count(p.lucky),
   };
@@ -418,6 +431,7 @@ export function cleanSave(raw, packs) {
   const s = raw && typeof raw === 'object' ? raw : {},
     out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds) };
   if (s.pace) out.pace = cleanPace(s.pace);
+  if (s.snail) out.snail = cleanSnail(s.snail);
   out.awards = Array.isArray(s.awards) ? [...new Set(s.awards.filter(isAward))].slice(0, 40) : [];
 
   for (const p of packs) {
@@ -427,6 +441,7 @@ export function cleanSave(raw, packs) {
       xp: count(q.xp),
       wear: q.wear && fitsLater(p, q.wear) ? q.wear : '',
       colour: p.colours.some(c => c.id === q.colour) || isForeign(q.colour) ? q.colour : '',
+      back: typeof q.back === 'string' && isId(q.back) ? q.back : '',
       snacks: {
         ...Object.fromEntries(
           Object.entries(q.snacks || {})
@@ -514,10 +529,14 @@ export function mergeSaves(a, b, packs) {
       found: Math.max(c.found, d.found),
       made: Math.max(c.made, d.made),
       rooms: { ...d.rooms, ...c.rooms },
+      trips: { ...d.trips, ...c.trips },
       day: late.day,
       lucky: c.day === d.day ? Math.max(c.lucky, d.lucky) : late.lucky,
     };
   }
+  if (other.snail && (!out.snail || other.anew > out.anew))
+    out.snail = { ...other.snail, topped: other.snail.topped || !!out.snail?.topped };
+  else if (other.snail && other.anew === out.anew) out.snail = mergeSnail(out.snail, other.snail);
   if (out.pace && other.pace) out.pace = mergePace(out.pace, other.pace);
   else if (other.pace) out.pace = other.pace;
   out.anew = Math.max(out.anew, other.anew);

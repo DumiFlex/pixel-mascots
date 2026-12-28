@@ -121,7 +121,7 @@ export function home({ make, press, show, state, change, go, save }) {
         'div',
         { className: 'homes' },
         make('section', {}, make('h4', { textContent: 'DeepSeek Harness' }), steps('Open the mascots’ Settings.', 'Press Add a mascot and choose the file.', `${name} walks in, and levels up like the others.`), make('a', { href: 'deepseek-harness.html', textContent: 'Get the plugin' })), // prettier-ignore
-        make('section', {}, make('h4', { textContent: 'Windows' }), steps('Click a mascot on the taskbar and open Settings.', 'Press Add a mascot and choose the file.', `${name} walks along your windows.`), make('a', { href: 'windows.html', textContent: 'Get the app' })), // prettier-ignore
+        make('section', {}, make('h4', { textContent: 'Windows and Linux' }), steps('Right-click a mascot on your desktop and open Settings.', 'Press Add a mascot and choose the file.', `${name} walks along your windows.`), make('a', { href: 'get.html#windows', textContent: 'Get the app' })), // prettier-ignore
         make('section', {}, make('h4', { textContent: 'ChatGPT' }), steps('Download it as a pet and open the zip.', make('span', {}, 'Drag the folder in it to ', make('code', { textContent: HERE[0] }), `. You can paste that into ${HERE[1]}.`), 'In ChatGPT’s settings, open Mini & Pets, press the round arrow next to My pets, and click it.'), press('Download the pet', e => chatgpt(e.currentTarget), { className: 'main small', disabled: bad })), // prettier-ignore
       ),
       make('p', { className: 'hint', textContent: 'Claude and OpenCode only have the eight mascots for now.' }),

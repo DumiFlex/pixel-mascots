@@ -19,8 +19,9 @@ export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 
 /* the tip of Gus's beak while he flies, in pixels of the drawing from his feet */
 const BEAK = [34, 32];
 
+/* front: where the window you have in front is, null when nobody knows, nothing when it is our own panel: that hears you itself */
 /* hush: whether you focus, so nobody plays */
-export function createLife({ store, desk, own, say, desktop, hush = () => false }) {
+export function createLife({ front = () => null, store, desk, own, say, desktop, hush = () => false }) {
   const world = () => store.world,
     free = p => p.status === 'idle' && !p.busy && !p.held && !p.air && !p.silent && !p.roof && !p.asleep,
     ready = () => world() && !hush() && !world().gone && !world().still && world().mode() === 'off' && !world().calm(),
@@ -441,7 +442,7 @@ export function createLife({ store, desk, own, say, desktop, hush = () => false 
       w = world(),
       { wander } = store.settings;
     if (music && may('music') && idle < 600 && t - danced > (danced ? between(1.5, 3.5) * MINUTE : 0)) dance();
-    const g = own().pointer && !desk.now?.game && wander !== 'none' && t > stole && goose();
+    const g = own().pointer && own().can.pointer && !desk.now?.game && wander !== 'none' && t > stole && goose();
     /* you are there, but the pointer rests */
     if (g && free(g) && idle < 60 && w.pointer && !w.pointer.down && t - (w.moved || 0) > 4000 && t - (w.moved || 0) < 60000) {
       stole = t + between(20, 45) * MINUTE * w.odds.busy;
@@ -487,8 +488,12 @@ export function createLife({ store, desk, own, say, desktop, hush = () => false 
         if (store.settings.snacks) w.news(p, w.snack(p));
       }
       w.touched = Math.max(w.touched, t - s * 1000);
-      /* keys were pressed: the pointer stood still, and yet you did something */
-      if (s < 1 && t - (w.moved || 0) > 1200) w.typed = t;
+      /* keys were pressed: the pointer stood still, and yet you did something. On some Linux desktops nobody can tell */
+      if (s < 1 && own().can?.types && t - (w.moved || 0) > 1200) {
+        const at = front();
+        if (at === undefined) w.typed = t;
+        else w.types(at);
+      }
       if (may('night') && isNight() && s > 90 && store.settings.sleep)
         w.touched = Math.min(w.touched, t - store.settings.sleep * MINUTE - 1000);
       if (was >= AWAY * 60 && s < 10 && ready()) {

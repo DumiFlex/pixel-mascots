@@ -8,7 +8,7 @@ A mascot is one or more pictures and a text file, `mascot.json`. No programming:
 2. Draw your own sheet: a row for each animation, its pictures side by side, all cells the same size, looking to the right on a clear background. Only `idle` and `walk` are needed. Everything else is played with those until you draw it.
 3. Change `mascot.json`. Every field and every step is in [FORMAT.md](FORMAT.md).
 4. Drop the files on [the workshop](https://dumiflex.github.io/pixel-mascots/make.html). It says what is wrong and where, lets you try and change everything, and saves it as a `.mascot`.
-5. In DeepSeek Harness or the Windows app: the mascots' **Settings**, then **Add a mascot**. For ChatGPT, the workshop makes a pet out of it.
+5. In DeepSeek Harness or the app for Windows and Linux: the mascots' **Settings**, then **Add a mascot**. For ChatGPT, the workshop makes a pet out of it.
 
 A `.mascot` is a zip with those files in it. You can also drop a Codex pet (a sheet of 1536 by 1872 and its `pet.json`), or a sheet from Aseprite with the JSON it exports, where every tag is an animation.
 

@@ -65,6 +65,7 @@
     },
     bag: { first: { 5: 'rummage', 12: 'pop' }, last: { 10: 'rummage' } }, // he goes and gets it, and takes it back in
     ends: {
+      types: { first: { 8: 'creak', 18: 'thump' }, last: { 4: 'creak' } },
       bell: { first: got, last: thrown },
       sign: { first: { ...got, 30: 'slide' }, last: thrown },
       beg: { first: got, last: thrown },
@@ -84,6 +85,7 @@
       nightcap: { first: { 6: 'yawn', 34: 'click' } },
     },
     cues: {
+      well: { 6: 'click', 16: 'click' },
       run: { 10: 'rummage' },
       shovel: { 8: 'rustle', 18: 'whoosh', 35: 'rustle', 45: 'whoosh', 62: 'rustle', 72: 'happy', 86: 'whoosh', 92: 'floor', 99: 'grumble' },
       roll: { 0: 'floor', 12: 'thump', 24: 'crash', 30: 'yelp', 36: 'thump' },
@@ -196,6 +198,7 @@
     },
     /* what he does all day: softer, unless you asked to see it */
     soft: {
+      types: { 3: 'key', 8: 'key', 13: 'key', 18: 'key', 23: 'key', 28: 'key', 33: 'key', 38: 'key', 41: 'ding', 51: 'key', 56: 'key', 61: 'key', 66: 'key', 71: 'key', 76: 'key', 81: 'key', 86: 'key', 89: 'ding' }, // prettier-ignore
       idle: { 30: 'hm' },
       sway: { 24: 'creak', 72: 'creak' },
       sneak: { 12: 'creak', 36: 'creak' },

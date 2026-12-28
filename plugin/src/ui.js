@@ -182,7 +182,14 @@ export function createUi(React, store, marks, start, more) {
       { className: 'pxm-inside' },
       h(
         Stage,
-        { pack: p, wear: p.wear[0].id, colour: p.colours[0]?.id, name: p.name, onPoke: () => (act(p, 'tickle'), s.tell()) },
+        {
+          pack: p,
+          scene: s.backs(p.id)[0].scene,
+          wear: p.wear[0].id,
+          colour: p.colours[0]?.id,
+          name: p.name,
+          onPoke: () => (act(p, 'tickle'), s.tell()),
+        },
         h('div', { className: 'pxm-hud' }, h('div', { className: 'pxm-id' }, h('b', { className: 'pxm-name' }, p.name)), h(Loud)),
       ),
       h(
@@ -319,6 +326,7 @@ export function createUi(React, store, marks, start, more) {
       now = trying.now?.pet === id && tab === 'looks' ? trying.now : null,
       wear = now?.type === 'wear' ? putOn(pack, s.wears(pack), now.x.id) : s.wears(pack),
       colour = now?.type === 'colours' ? now.x.id : coloured(pack, own, s.settings),
+      scene = now?.type === 'backs' ? now.x.scene : s.scene(id).scene,
       off = !s.settings.on,
       View = off
         ? Settings
@@ -328,7 +336,7 @@ export function createUi(React, store, marks, start, more) {
       { ref, className: 'pxm-inside', onKeyDown: keys },
       h(
         Stage,
-        { pack, wear, colour, name: s.nameOf(id), onPoke: () => (act(pack, 'tickle'), s.tell()) },
+        { pack, scene, wear, colour, name: s.nameOf(id), onPoke: () => (act(pack, 'tickle'), s.tell()) },
         h(Hud, { pack, close }),
       ),
       h(News),

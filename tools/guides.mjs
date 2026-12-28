@@ -5,7 +5,7 @@ import { Marked } from 'marked';
 
 const GITHUB = 'https://github.com/DumiFlex/pixel-mascots/blob/main/',
   SITE = 'https://dumiflex.github.io/pixel-mascots/',
-  WINDOWS = 'https://github.com/DumiFlex/pixel-mascots/releases?q=desktop',
+  DESKTOP = 'https://github.com/DumiFlex/pixel-mascots/releases?q=desktop',
   read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 /* name of the file, what the shop is called in site/outside.js, its colour, its name, what the big buttons do, and its logo in docs/icons */
 export const PLACES = [
@@ -33,10 +33,21 @@ export const PLACES = [
     '#2676b8',
     'Windows',
     [
-      ['Download for Windows', WINDOWS, 'exe'],
-      ['As a zip file', WINDOWS, 'zip'],
+      ['Download for Windows', DESKTOP, 'exe'],
+      ['As a zip file', DESKTOP, 'zip'],
     ],
     'windows',
+  ],
+  [
+    'linux',
+    'linux',
+    '#6b8a3e',
+    'Linux',
+    [
+      ['Download the .deb', DESKTOP, 'deb'],
+      ['As an AppImage', DESKTOP, 'AppImage'],
+    ],
+    'linux',
   ],
 ];
 

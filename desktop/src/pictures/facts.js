@@ -1,0 +1,141 @@
+/* What a moment is called, and what is written on its picture. All of it from what is saved with it, so a picture can be made
+   again later. */
+import { seasonAt, timeAt } from './scenery.js';
+
+const two = n => String(n).padStart(2, '0');
+export const dayOf = d => `${two(d.getDate())}/${two(d.getMonth() + 1)}`;
+export const dateOf = d => `${dayOf(d)}/${d.getFullYear()}`;
+export const clockOf = d => `${two(d.getHours())}:${two(d.getMinutes())}`;
+
+/* what they do together, as the name of a picture. The panel names the same scenes as things to ask for */
+export const SCENES = {
+  party: 'The party',
+  heroes: 'Heroes',
+  race: 'The race',
+  snow: 'Snowball fight',
+  chase: 'After you!',
+  wake: 'Good morning!',
+  fish: 'My fish!',
+  ice: 'On the ice',
+  lullaby: 'The lullaby',
+  tower: 'The tower',
+  campfire: 'Around the fire',
+  fountain: 'The fountain',
+  bath: 'The hot bath',
+  ride: 'Hold on tight',
+  hat: 'Nice hat!',
+  tongue: 'Snack attack',
+  revenge: 'Getting even',
+  peck: 'Bird attack',
+  nest: 'The new nest',
+  spell: 'A bit of magic',
+  setfree: 'Swim away!',
+  morning: 'Good morning!',
+  hatjet: 'Up it goes',
+  hide: 'Hide and seek',
+  goal: 'Goal!',
+  copy: 'Copycat',
+  band: 'The band',
+  carol: 'The carol',
+  story: 'A scary story',
+  photo: 'Say cheese!',
+  yawn: 'So sleepy',
+  share: 'For you',
+  sit: 'Side by side',
+  huff: 'Not talking',
+  block: 'No way past',
+  unplug: 'Lights out',
+  soak: 'A bit of rain',
+  shock: 'Bzzt!',
+  behind: 'It wasn’t me',
+  shove: 'Move along',
+  steal: 'Mine now',
+};
+/* and what one of them does alone, by the name of the animation */
+const ALONE = [
+  [/^(honk|loud)/, 'Honk!'],
+  [/^(flap|stretch|preen)/, 'A good stretch'],
+  [/^(sleep|oneleg|bathnap|snore|nap|hang-sleep)/, 'Fast asleep'],
+  [/^yawn|^hang-yawn/, 'So sleepy'],
+  [/^(eat|drink|crumb|toast|sip|snack|hang-snack)/, 'Snack time'],
+  [/^(run|flee|chase)/, 'In a hurry'],
+  [/^(walk|sneak)/, 'Out for a walk'],
+  [/^(fly|glide|takeoff|touchdown|hover)/, 'Up in the air'],
+  [/^(dance|groove|party|rave)/, 'Dancing'],
+  [/^(sing|croon|carols|song|trumpet|marimba|guitar|tuba|drums|keys|squeeze)/, 'Music!'],
+  [/^(wave|hello|hey|wait-wave)/, 'Hello there'],
+  [/^(hearts|nuzzle|tap-hearts|tap-nuzzle|hug)/, 'Friends'],
+  [/^(giggle|tickle)/, 'That tickles!'],
+  [/^(sneeze|hang-sneeze)/, 'Achoo!'],
+  [/^(coin)/, 'A coin!'],
+  [/^(ball|play-ball|hold)/, 'With the ball'],
+  [/^(scared|wake-jump|fright)/, 'Oh no!'],
+  [/^(sulk|grumpy|tantrum)/, 'In a mood'],
+  [/^(jump|leap|roll)/, 'Hop!'],
+  [/^(hang)/, 'Just hanging'],
+  [/^(skate|slip|slide)/, 'On the ice'],
+  [/^(fish)/, 'Gone fishing'],
+  [/^(bath|soak|spa|puddle|shower|rainy|bubbles)/, 'Bath time'],
+  [/^(read|story|recital)/, 'A good book'],
+  [/^(cold|snowman|flake|boots)/, 'Brrr!'],
+  [/^(campfire|marshmallow|tale)/, 'By the fire'],
+];
+
+/* what is saved with a moment besides its pictures. k: what pick() and aim() found */
+export function recordOf({ m, at, store, now = new Date() }) {
+  const { on } = m,
+    lead = on?.by || at.who[0],
+    of = m.crew.find(c => c.id === lead),
+    pack = store.pack(lead),
+    egg = on?.kind === 'egg' && pack?.secrets.find(s => s.id === on.id),
+    wear = of?.wear || '',
+    dressed = pack?.wear.filter(x => wear.split('+').includes(x.id) && x !== pack.wear[0]) || [],
+    kind = egg ? 'egg' : at.who.length > 1 ? 'together' : dressed.length ? 'season' : 'everyday';
+  return {
+    at: now.getTime(),
+    kind,
+    of: on?.id || of?.anim || '',
+    by: lead,
+    who: at.who.length ? at.who : [lead],
+    name: egg
+      ? egg.name
+      : on?.kind === 'group'
+        ? SCENES[on.id] || store.world.together.nameOf(on.id) || 'All together'
+        : at.who.length > 1
+          ? 'Side by side'
+          : ALONE.find(([r]) => r.test(of?.anim || ''))?.[1] || `Just ${store.nameOf(lead)}`,
+    names: (at.who.length ? at.who : [lead]).map(id => store.nameOf(id)),
+    wears: dressed.map(x => x.name.toLowerCase()).join(', '),
+    said: m.said || '',
+    ...(egg && { nr: [pack.secrets.indexOf(egg) + 1, pack.secrets.length] }), // the pocket it has in the book
+  };
+}
+const join = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
+/* the words for a picture of it. t: words.js; seen: how many times this one was kept before */
+export function factsOf(r, t, seen = 0) {
+  const d = new Date(r.at);
+  return {
+    kind: r.kind,
+    name: r.name,
+    who: join(r.names),
+    date: dateOf(d),
+    day: dayOf(d),
+    clock: clockOf(d),
+    wears: r.wears || t('nothing'),
+    season: t(`in_${seasonAt(d)}`),
+    seen: seen ? t('seenAgain', { n: seen + 1 }) : t('seenFirst'),
+    line: r.said && r.said.length < 44 ? `“${r.said}”` : '',
+    nr: r.nr ? r.nr.join('/') : r.who.length > 1 ? t('friendsN', { n: r.who.length }) : '',
+  };
+}
+export const lookOf = r => {
+  const d = new Date(r.at),
+    seed = Math.floor(r.at / 1000) % 9973;
+  return {
+    season: seasonAt(d),
+    time: timeAt(d),
+    seed,
+    sun: seed % 2 ? 0.8 : 0.2,
+    snowing: seasonAt(d) === 'winter' && seed % 3 === 0,
+  };
+};

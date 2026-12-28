@@ -1,25 +1,9 @@
-/* The still pictures of the panel's stage: the landscape (the one of plugin/src/stage.js), words in pixel letters, a coin.
+/* The still pictures of the panel's stage: the background (player/backgrounds), words in pixel letters, a coin.
    Each gives { w, h, px } in drawn pixels. */
+import { cut } from '../../player/backgrounds/index.js';
+import { seasonOf } from '../../player/rules.js';
 import { LETTERS } from './letters.js';
 import { ink } from './page.js';
-
-const LOW = 9; // how high the ground is
-const LAND = {
-  winter: { far: '#a5d0e4', near: '#7fb8a4', tree: '#3f7f63', cap: '#ffffff', top: '#ffffff', low: '#dcebf5', dots: '#c5dcec' },
-  spring: { far: '#a9d6cf', near: '#86c48a', tree: '#4d9a5c', cap: '#f6b9cf', top: '#a4d67a', low: '#8cc466', dots: '#fdf0f5' },
-  summer: { far: '#9fd0c9', near: '#6fb36f', tree: '#3c8a4c', cap: '#5aa85c', top: '#93cb62', low: '#7bb851', dots: '#ffe27a' },
-  autumn: { far: '#d9c3a8', near: '#c99a5e', tree: '#b4602f', cap: '#e08a3a', top: '#d8b36a', low: '#c79c54', dots: '#b4602f' },
-};
-const NIGHT = {
-  winter: { far: '#2e2856', near: '#251f47', tree: '#173336', cap: '#e4e8ff', top: '#c9d0f2', low: '#aab3df', dots: '#e4e8ff' },
-  spring: { far: '#2e2856', near: '#24303f', tree: '#1d4038', cap: '#8d6a94', top: '#3f6a4c', low: '#345a42', dots: '#b9a3cc' },
-  summer: { far: '#2e2856', near: '#213245', tree: '#173a34', cap: '#255244', top: '#386447', low: '#2e553d', dots: '#d9cf7a' },
-  autumn: { far: '#35284f', near: '#3b2a3f', tree: '#58301f', cap: '#8a5230', top: '#6b5237', low: '#5a442f', dots: '#a5683a' },
-};
-const seasonOf = d =>
-  ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][
-    d.getMonth()
-  ];
 
 const sheet = (w, h) => {
   const px = new Uint32Array(w * h);
@@ -35,61 +19,10 @@ const sheet = (w, h) => {
     },
   };
 };
-export function landscape(w, h, dark, date) {
-  const c = (dark ? NIGHT : LAND)[seasonOf(date)],
-    base = h - LOW,
-    s = sheet(w, h),
-    { box } = s;
-  const sky = dark ? ['#1d1a3a', '#251f49', '#2f2858', '#3b3263'] : ['#8ec5ec', '#a3d0ef', '#b9dcf3', '#cfe8f7'];
-  sky.forEach((x, i) => box(x, 0, (base * i) / sky.length, w, h));
-  if (dark) {
-    /* strewn about, but the same every time */
-    const some = n => {
-      n = Math.imul((n + 1) ^ 0x5bd1e995, 2654435761);
-      n = Math.imul(n ^ (n >>> 15), 0x85ebca6b);
-      return ((n ^ (n >>> 13)) >>> 0) / 2 ** 32;
-    };
-    for (const far of [true, false])
-      for (let i = 0; i < w / 5; i++)
-        if (!!(i % 5) === far)
-          box(far ? '#8d86c9' : '#ffffff', Math.floor(some(i * 7) * w), Math.floor(some(i * 13 + 5) * base * 0.62), 1, 1);
-    const mx = Math.round(w * 0.7),
-      my = Math.min(24, Math.round(base * 0.42));
-    for (let j = -5; j <= 5; j++)
-      for (let i = -5; i <= 5; i++)
-        if (i * i + j * j < 30 && (i - 3) ** 2 + (j + 2) ** 2 > 20) box('#ffe9b0', mx + i, my + j, 1, 1);
-  } else
-    for (const [a, b] of [
-      [0.39, 12],
-      [0.1, 27],
-      [0.8, 24],
-    ]) {
-      box('#ffffff', w * a, b, 16, 4);
-      box('#ffffff', w * a + 4, b - 3, 8, 3);
-    }
-  const hill = (colour, up, high, long, off) => {
-    for (let i = 0; i < w; i++) {
-      const y = Math.round(base - up - high * (0.5 + 0.5 * Math.sin((i + off) / long)) - 2 * Math.sin((i + off) / 5));
-      box(colour, i, y, 1, h);
-    }
-  };
-  hill(c.far, 9, 8, 17, 4);
-  hill(c.near, 2, 7, 11, 60);
-  const trees = [
-    [14, 8],
-    [24, 11],
-    [w - 16, 9],
-  ];
-  for (const [a, b] of trees) {
-    for (let i = 0; i < 9; i++) box(c.tree, a - (i >> 1), base - b + i, 1 + 2 * (i >> 1), 1);
-    box(c.cap, a - 1, base - b + 2, 3, 1);
-    box(c.cap, a - 3, base - b + 6, 7, 1);
-  }
-  box(c.top, 0, base, w, LOW);
-  box(c.low, 0, base + 5, w, LOW);
-  const long = c.dots === LAND.winter.dots || c.dots === NIGHT.winter.dots ? 2 : 1;
-  for (let i = 0; i < w / 5; i++) box(c.dots, (i * 29) % w, base + 2 + (i % (LOW - 3)), long, 1);
-  return s.done;
+/* What is behind them, both what stands still and what moves in DeepSeek Harness: here all of it stands still */
+export function landscape(scene, w, h, dark, date) {
+  const { data } = cut(scene, w, h, { dark, season: seasonOf(date) });
+  return { w, h, px: new Uint32Array(data.buffer) };
 }
 
 /* ---- words ---- */

@@ -12,7 +12,7 @@ Object.assign(own, {
     thinking: ['think', 'rounds', 'lamp', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['torch', 'read', 'toolbox', 'hammer'], subagents: ['toolbox', 'work', 'hammer'], calling: ['bell'], thanks: ['flag'], compacting: ['load', 'unpack'],
     waiting: ['wave', 'bell', 'sign', 'ask', 'knock'], done: ['party', 'rave', 'flag', 'ribbon'], failed: ['burnt', 'slam', 'error', 'dizzy', 'faint'], asleep: ['sleep', 'snore', 'nightcap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ring', 'tickled'], tickle: ['ruffle', 'bucket'],
     hungry: ['hungry', 'tummy', 'beg', 'bare'], full: ['full'], kick: ['slam'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'welcome', 'nuzzle', 'ring'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['squeeze'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
+    music: ['squeeze'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
   },
   glide: [22, 44],
   pace: { id: 'walk', speed: ANIM.walk.speed },
@@ -39,6 +39,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [3, 15], swim: { id: 'walk', deep: 12, say: 'We have a pool now.' },
   watches: { notice: ['lounge'], warn: ['wave', '$! Behind you!'], ouch: ['scared', 'Come in and sit down.'], blame: ['blinds', 'I saw everything.'], gotcha: ['switch', 'I had the light on.'], laugh: ['ruffle'] }, // what he does while others are on stage: he is the neighbour at the window
+  onlooker: { wakes: 0.6, nosy: 0.6, shy: 0.1, own: ['dusting', 'blinds', 'mouse', 'water'] }, // while others are on stage: he sees it all, in between the housework
   crowd: { bigbad: 'scared', baba: 'scared', whack: 'laugh', puppet: 'laugh', jack: 'scared', football: 'laugh', rmrf: 'scared', tap: 'laugh', rooms: 'laugh', lift: 'laugh' }, // how the others take his easter eggs
   shake: { bits: dress => { const c = SKINS[dress?.colour] || SKINS.paper; return [c.f[1], c.s[1], '#c98f56']; }, after: 'hammer' },
   slots: LOOKS, slotNames: { head: 'On the roof', neck: 'On the front' },
