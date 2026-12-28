@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
+- Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
 
 ## 0.2.0
 

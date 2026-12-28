@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNews } from '../desktop/src/news.js';
-import { WORDS } from '../desktop/src/words.js';
+import { LINUX, NO_WINDOWS, WORDS } from '../desktop/src/words.js';
+import { WORDS as PLUGIN } from '../plugin/src/words.js';
 
 const tick = () => new Promise(r => setImmediate(r)),
   say = (k, x = {}) => WORDS[k].replace(/\{(\w+)\}/g, (_, q) => x[q]);
@@ -179,4 +180,30 @@ test('one for two tools: a question comes first', async t => {
   s.list = [chat('claude', 'work'), chat('codex', 'asks')];
   await s.on();
   assert.deepEqual([p.status, p.said], ['waiting', ['Codex needs you']]);
+});
+
+/* A key both have is one word for one thing. "Remove “{text}”" once took the place of "Everybody back home" */
+test('what the app words differently is only what it means to', () => {
+  const both = Object.keys(WORDS).filter(k => Object.hasOwn(PLUGIN, k)),
+    slots = s => String((s.match(/\{\w+\}/g) || []).sort());
+  assert.deepEqual(both.sort(), [
+    'away',
+    'earn',
+    'hush',
+    'map_ceiling',
+    'map_floor',
+    'ownHere',
+    'place_ceiling',
+    'place_floor',
+    'placesHelp',
+    'shakeHelp',
+    'snackNew',
+    'snacksHelp',
+    'soundHelp',
+    'throughHelp',
+  ]);
+  for (const k of both) assert.equal(slots(WORDS[k]), slots(PLUGIN[k]), k);
+  const all = { ...PLUGIN, ...WORDS };
+  for (const more of [LINUX, NO_WINDOWS])
+    for (const k of Object.keys(more)) assert.equal(slots(more[k]), slots(all[k] ?? ''), `${k} stands for something else`);
 });

@@ -87,7 +87,7 @@ export const WORDS = {
   remind: 'Add',
   remindAt: 'When',
   remindWhat: 'What should they tell you?',
-  forget: 'Remove “{text}”',
+  unremind: 'Remove “{text}”',
   inTen: 'In 10 minutes',
   answered: 'Done',
   letterTip: 'Click to hear it again, right-click when it’s done',
