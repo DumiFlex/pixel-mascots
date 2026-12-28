@@ -107,12 +107,26 @@ try {
   const put = await back();
   check('and put it down somewhere else', Math.abs(q.at - 300 - put.at) < 20 * put.unit, { from: q.at, to: put.at });
   const here = await until(async () => {
+    await page.run(() => pixelMascots.store.world.types());
     const { state: s, busy } = await state();
     return s === 'here' && !busy;
   }, 60000);
   check('it puts the bundle down', !!here, await state());
   console.log(`from coming in to the bundle on the ground: ${((Date.now() - came) / 1000).toFixed(1)} s, with being carried`);
   await picture('here');
+
+  /* and off it goes, while somebody types all the time. The bundle stays */
+  const left = Date.now(),
+    alone = () =>
+      page.run(() => {
+        const { world } = pixelMascots.store,
+          q = world.snailpost;
+        world.types();
+        return !q.snail && !q.off && q.state === 'here' && !!q.bundle;
+      });
+  check('the snail leaves by itself while you type', !!(await until(alone, 30000)), await state());
+  console.log(`from the bundle on the ground to an empty edge: ${((Date.now() - left) / 1000).toFixed(1)} s`);
+  await picture('left');
 
   /* a click where the bundle is: the page has to take it, and nothing may lie over it */
   const at = await page.run(() => {
@@ -153,8 +167,8 @@ try {
   }
   const got = await page.run(() => window.got && { snacks: got.snacks.length, coins: got.coins, find: got.find?.thing.id });
   check('there is something legendary in it, and the coin of the day', !!got?.find && got.coins === 1 && got.snacks > 0, got);
-  check('the snail goes home', !!(await until(async () => (await state()).state !== 'here', 30000)), await state());
-  await wait(4000);
+  const gone = () => page.run(() => !pixelMascots.store.world.snailpost.all.length);
+  check('somebody tidies the cloth away', !!(await until(gone, 40000)), await state());
   await picture('home');
 
   /* what the panel says about it */

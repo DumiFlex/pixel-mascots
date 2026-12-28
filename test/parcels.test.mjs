@@ -378,7 +378,7 @@ test('at the left end it puts the bundle down on its other side, for everybody',
     await g.until(() => g.post.snail && g.post.snail.x < g.post.snail.ground.x1 - 20);
     await carry(g, 40);
     await here(g);
-    assert.ok(g.post.bundle.x > g.post.snail.x, id);
+    assert.equal(g.post.way, 1, id);
     g.click();
     await g.until(() => g.post.opens?.pet.scene, 12000);
     await g.until(() => !g.post.bundle, 25000);
@@ -432,16 +432,91 @@ test('it is only tried on: whatever you picked is back afterwards, or what you p
   await g.go(1000);
   assert.ok(!g.post.trial);
 });
-test('it waits with its bundle while the host wants nobody to begin anything', async t => {
-  let hush = true;
-  const g = await ground(t);
-  g.post.box.hush = () => hush;
-  await g.until(() => g.save.snail.since);
-  for (let i = 0; i < 40; i++) await g.until(() => true); // it is there, and stays as it is
-  await g.go(8000);
-  assert.equal(g.post.state, 'way');
-  hush = false;
+test('whatever you are at, it puts the bundle down and leaves, and the bundle waits', async t => {
+  for (const how of ['typing', 'focus', 'quiet', 'away']) {
+    const g = await ground(t, { pets: ['bruno', 'cobble'], wide: 900 });
+    if (how === 'focus') g.post.box.hush = () => true;
+    if (how === 'quiet') g.stage.store.set({ quiet: 'peek' });
+    await g.until(() => g.post.snail);
+    const from = time,
+      goes = async (what, ms) => {
+        for (const end = time + ms; time < end && !what();) {
+          if (how === 'typing') g.world.types();
+          else if (how !== 'away') g.world.touched = time;
+          await g.go(100);
+        }
+        assert.ok(what(), `${how}: ${what}`);
+      };
+    if (how === 'away') await g.go(70000);
+    await goes(() => g.post.bundle && !g.post.snail && !g.post.off, 40000);
+    if (how !== 'away') assert.ok(time - from < 26000, `${how}: ${time - from}`);
+    await goes(() => time - from > 60000, 60000);
+    assert.equal(g.post.state, 'here', how);
+    assert.ok(!g.post.snail && g.save.snail.n === 0, `${how}: it is still closed, and the snail doesn't come back`);
+    if (how === 'quiet') g.stage.store.set({ quiet: 'off' });
+    await g.go(3000);
+    g.click();
+    await g.until(() => g.save.snail.n === 1, 15000);
+    await g.until(() => !g.post.all.length, 40000);
+    g.stage.stop();
+  }
+});
+test('when the window under the bundle goes, it falls onto what is below', async t => {
+  const edge = top => ({
+      isConnected: true,
+      contains: () => false,
+      getBoundingClientRect: () => ({ left: 0, right: 900, top, bottom: top + 14, width: 900, height: 14 }),
+    }),
+    boxes = [edge(90), edge(136)],
+    g = await ground(t, { wide: 900, places: [{ id: 'box', elements: () => boxes }] });
   await here(g);
+  await g.until(() => !g.post.snail && !g.post.off, 20000);
+  const { bundle } = g.post,
+    { y } = bundle.ground,
+    i = boxes.findIndex(b => b.getBoundingClientRect().top === y);
+  assert.ok(i >= 0);
+  boxes[i].isConnected = false;
+  boxes.splice(i, 1);
+  await g.go(2500);
+  assert.equal(g.post.bundle, bundle);
+  assert.equal(bundle.y, null);
+  assert.ok(bundle.ground.y !== y);
+  g.click();
+  await g.until(() => g.save.snail.n === 1 && !g.post.all.length, 40000);
+});
+test('everybody tidies the cloth away when the snail has left', async t => {
+  for (const { id } of all) {
+    const g = await ground(t, { pets: [id], wide: 900 });
+    await here(g);
+    await g.until(() => !g.post.snail && !g.post.off, 20000);
+    g.click();
+    await g.until(() => g.post.opens?.pet.scene, 12000);
+    await g.until(() => g.post.state === 'cloth', 25000);
+    const { bundle } = g.post;
+    await g.until(() => bundle.look.folds === 3, 20000);
+    await g.until(() => !g.post.all.length, 3000);
+    assert.ok(!bundle.el.parentElement, id);
+    g.stage.stop();
+  }
+});
+test('the snail can be picked up on its way home, and its bundle stays where it is', async t => {
+  const g = await ground(t, { wide: 1100 });
+  await here(g);
+  await g.until(() => g.post.off?.snail);
+  const { off, bundle } = g.post,
+    { snail } = off,
+    was = bundle.x,
+    [x, y] = at(snail);
+  hand(g, 'move', x, y);
+  hand(g, 'down', x, y);
+  for (let k = 1; k <= 10; k++) {
+    hand(g, 'move', x - 40 * k, y - 60);
+    await g.go(50);
+  }
+  assert.ok(off.held && snail.y !== null);
+  hand(g, 'up', x - 400, y - 60);
+  await g.until(() => !g.post.off, 20000);
+  assert.ok(g.post.bundle === bundle && bundle.x === was && g.post.state === 'here');
 });
 test('while nobody is at it nothing is counted, and there is no snail before its bundle is ready', async t => {
   const g = await ground(t);

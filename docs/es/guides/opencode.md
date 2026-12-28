@@ -40,7 +40,7 @@ Cierra OpenCode y ábrelo de nuevo. La app de escritorio pregunta una vez si qui
 - En la app de escritorio, la pata de la barra de título tiene comida, traer cosas y trucos.
 - En el terminal son imágenes de verdad donde puede mostrarlas (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 o más reciente), y caracteres de bloque en los demás.
 - ¿Estorban? **Settings › Sound**, en el panel, tiene un modo silencioso.
-- Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él, también cuando aún va a cuestas, y una de ellas lo abre. Al caracol puedes cogerlo y ponerlo en otro sitio, como a las mascotas. **Settings › Progress** dice cuánto falta para el siguiente y qué puede llevar. Algunos hatillos traen algo que no se puede comprar, como una boina o una gorra con hélice, a la medida de cada una.
+- Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él, también cuando aún va a cuestas, y una de ellas lo abre. El caracol lo deja y se va mientras sigues trabajando, y el hatillo te espera. Al caracol puedes cogerlo y ponerlo en otro sitio, como a las mascotas. **Settings › Progress** dice cuánto falta para el siguiente y qué puede llevar. Algunos hatillos traen algo que no se puede comprar, como una boina o una gorra con hélice, a la medida de cada una.
 - ¿Mejor que no haya nadie? Desactiva **Settings › Mascots › Show mascots** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 
 ## Actualizar y quitar

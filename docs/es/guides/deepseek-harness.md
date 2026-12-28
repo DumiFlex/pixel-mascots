@@ -31,7 +31,7 @@ Después reinicia DSH.
 - Haz clic derecho en ella, o pulsa los tres puntos de al lado, para su panel: bocaditos, atuendos, lo que has encontrado y los ajustes.
 - Cuando un chat te necesita, una mascota lo dice. Haz clic en ella para abrir ese chat.
 - Las demás se mudan cuando las tuyas suben de nivel. Los **Ajustes** del panel pueden abrirlo todo enseguida.
-- Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él, también cuando aún va a cuestas, y una de ellas lo abre. Al caracol puedes cogerlo y ponerlo en otro sitio, como a las mascotas. **Ajustes › Progreso** dice cuánto falta para el siguiente y qué puede llevar. Algunos hatillos traen algo que no se puede comprar, como una boina o una gorra con hélice, a la medida de cada una.
+- Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él, también cuando aún va a cuestas, y una de ellas lo abre. El caracol lo deja y se va mientras sigues trabajando, y el hatillo te espera. Al caracol puedes cogerlo y ponerlo en otro sitio, como a las mascotas. **Ajustes › Progreso** dice cuánto falta para el siguiente y qué puede llevar. Algunos hatillos traen algo que no se puede comprar, como una boina o una gorra con hélice, a la medida de cada una.
 
 ¿Demasiado jaleo? La luna de la parte superior del panel las calma, y el altavoz apaga los sonidos. ¿Mejor que no haya nadie? Desactiva **Ajustes › Mascotas › Mostrar mascotas** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.
 

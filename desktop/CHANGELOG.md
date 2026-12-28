@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The snail post is there much sooner. The snail used to crawl for as long as you had to work for its bundle, 15 minutes and more. Now it only comes when the bundle is ready, moves more than twice as fast and is there within seconds, however wide the screen is.
+- The snail no longer stands about while you work. It keeps going while you type, focus or have it quiet, puts the bundle down and leaves. The bundle waits until you click it, and one of them folds the cloth up afterwards. When the edge it lies on goes, it falls onto the next one.
 - Click the snail while it still has the bundle on its back, and it puts it down right there for somebody to open.
 - You can pick the snail up like a mascot and put it down somewhere else. It hides in its shell and holds on to the bundle. When it has a long way home, it slides there in its shell.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
