@@ -4,7 +4,7 @@
    hold something, and where nothing is painted it gets what was there before: the colour, and letters built out of blocks
    (like OpenCode's name). Others can't be painted. */
 import * as core from '@opentui/core'; // an older one has no pictures, and then there are blocks
-import { filled, held } from './cut.js';
+import { filled, fits, held } from './cut.js';
 
 const KEPT = 400, // how many pictures wait for being shown again
   PICTURE = 0x40000000; // from here on a character on the screen is no letter, but a piece of a picture
@@ -125,7 +125,7 @@ export function createPixels(ctx) {
     /* puts pieces on the screen, x and y being the corner */
     show(buf, pieces, x, y) {
       for (const q of pieces) {
-        if (y + q.y < 0) continue;
+        if (!fits(y + q.y, q.h, renderer.terminalHeight)) continue;
         buf.drawImage(image(q), x + q.x, y + q.y, q.w, q.h, q.wide, q.high);
       }
     },
