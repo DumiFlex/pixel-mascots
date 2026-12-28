@@ -32,7 +32,12 @@ const common = pack => [
   { id: 'all-secrets', name: 'Nothing left to hide', how: 'Find every secret', metal: 'gold', when: { secrets: 'all' } },
   { id: 'fed-1', name: 'First meal', how: 'Give one snack', when: { count: 'feed', of: 1 } },
   { id: 'fed-50', name: 'Good cook', how: 'Give 50 snacks', when: { count: 'feed', of: 50 } },
-  { id: 'menu', name: 'Tried everything', how: 'Give every kind of snack', when: { each: pack.foods.map(f => 'feed:' + f.id) } },
+  {
+    id: 'menu',
+    name: 'Tried everything',
+    how: 'Give every kind of snack',
+    when: { each: pack.foods.filter(f => !f.reward).map(f => 'feed:' + f.id) },
+  },
   {
     id: 'things',
     name: 'Show and tell',

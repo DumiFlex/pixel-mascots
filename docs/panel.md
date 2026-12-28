@@ -24,7 +24,7 @@ A letter from all of them, on paper that is as light in the dark as in the light
 
 Whoever is shown stands in front of their background ([player/backgrounds](../player/backgrounds/index.js)), one drawn pixel of it as large as one of the mascot, never stretched: where there is less room, less of it is seen. It moves in DeepSeek Harness and on Windows; OpenCode and Claude show it still. A trip that isn't paid for is tried on like an outfit.
 
-At the top right, from left to right: the coins, _quiet for now_ (the moon), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
+At the top right, from left to right: the coins, _quiet for now_ (a sun while they are up, a moon while it is quiet), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
 
 ## A new version
 

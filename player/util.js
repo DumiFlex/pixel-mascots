@@ -71,3 +71,8 @@ export function cutAt({ left, wide, side, edge, flip, low = 0 }) {
     right = side > 0 !== !!flip;
   return `inset(-40px ${right ? out : -40}px ${low}px ${right ? -40 : out}px)`;
 }
+/* takes a thing out of a list without making a new one: others hold on to it */
+export const drop = (l, x) => {
+  const i = l ? l.indexOf(x) : -1;
+  if (i >= 0) l.splice(i, 1);
+};

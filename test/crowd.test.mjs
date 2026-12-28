@@ -42,6 +42,20 @@ test('nobody climbs over a neighbour for being a few pixels in the way', () => {
   assert.equal(out(465, 450), 450, 'a small step costs nothing');
   assert.equal(out(465, undefined), undefined);
 });
+test('it takes a while until somebody walks past the others to get out of the way', async () => {
+  const { Together } = await import('../player/together.js'),
+    p = { ...at(700), key: 'a' },
+    waits = (x, ...others) =>
+      Together.prototype.patience.call(
+        { world: { pets: [p, ...others.map(o => ({ ...at(o), key: 'a' }))] }, passing: () => false },
+        p,
+        x,
+      );
+  assert.ok(waits(300, 500) >= 4000, 'right past somebody');
+  assert.equal(waits(300), 0, 'nobody on the way');
+  assert.equal(waits(300, 200, 800), 0, 'they stand somewhere else');
+  assert.equal(waits(650, 660), 0, 'a few steps');
+});
 test('everybody has a way of watching, and what they do meanwhile is short and can be drawn', () => {
   const seen = new Set();
   for (const p of packs) {

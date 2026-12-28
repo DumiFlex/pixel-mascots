@@ -2,6 +2,7 @@
 import { paint } from '../../player/animator.js';
 import { cut as cutout } from '../../player/backgrounds/index.js';
 import { seasonOf } from '../../player/rules.js';
+import { tidy } from '../../player/tidy.js';
 import { document } from './page.js';
 import { png } from './png.js';
 import { css, mesh } from './view.js';
@@ -13,6 +14,7 @@ function cut(pack, px, pad, whole) {
     x0 = Math.max(0, Math.min(pack.W - w, Math.round(pack.feet.x - w / 2))),
     y0 = Math.max(0, pack.feet.y + 2 - h);
   if (whole) {
+    px = tidy(pack, px);
     let [x1, y1] = [x0 + w, y0 + h];
     px.forEach((on, i) => {
       if (!on) return;

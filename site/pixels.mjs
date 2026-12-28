@@ -6,6 +6,8 @@ const INK = '#17131c',
     if (!v) rgb.set(c, (v = [1, 3, 5, 7].map(i => (i < c.length ? parseInt(c.slice(i, i + 2), 16) : 255))));
     return v;
   };
+/* How many pixels of the page a drawn one is on the stages of the mascots' pages. The mascots there have the same */
+export const ZOOM = 2;
 export { INK };
 export const hash = n => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;

@@ -107,6 +107,12 @@ try {
   await press('Cards');
   await wait(800);
   await shot('4-cards');
+  await press('The crane kick');
+  await until(() => has('Meadow'), 10000);
+  await press('Meadow');
+  check('another background is kept', !!(await until(async () => list()[0]?.back === 'meadow', 10000)), list()[0]?.back);
+  await press('Close');
+  check('and back to the cards', !!(await until(async () => (await has('Cards')) && !(await has('Meadow')), 10000)));
 
   /* the backup, and back to it after the book was emptied */
   check('a backup', typeof (await page.run(() => desktop.backup())) === 'string', saved('.mascots'));

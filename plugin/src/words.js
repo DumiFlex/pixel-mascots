@@ -366,6 +366,7 @@ export const WORDS = {
   snailLeft: 'The next bundle is {n} active minutes away.',
   snailReady: 'A bundle is waiting to be opened.',
   snailDone: 'That was all for today. The snail sets out again tomorrow.',
+  snailNext: 'Bundle {next} has something in it that can’t be bought. You have had {had}.',
   snailOdds:
     'Always {a} to {b} snacks. On top: coins {coins} %, common {common} %, uncommon {uncommon} %, rare {rare} %, epic {epic} %, legendary {legendary} %. Nothing comes twice, and at least one bundle in {sure} has something to keep.',
   hunger: 'Get peckish now and then',
@@ -415,7 +416,12 @@ export const say = (k, v = {}) => (other[k] ?? WORDS[k] ?? k).replace(/\{(\w+)\}
 export function snailLine(way, { odds, snacks: [a, b], sure }) {
   const minutes = way && Math.max(1, Math.ceil(way.left / 60)),
     now = way && (way.ready ? say('snailReady') : way.done ? say('snailDone') : say('snailLeft', { n: minutes }));
-  return [say('snailHelp'), now, say('snailOdds', { a, b, sure, ...odds, coins: odds.coin + odds.coins })]
+  return [
+    say('snailHelp'),
+    now,
+    way?.next && say('snailNext', way),
+    say('snailOdds', { a, b, sure, ...odds, coins: odds.coin + odds.coins }),
+  ]
     .filter(Boolean)
     .join(' ');
 }

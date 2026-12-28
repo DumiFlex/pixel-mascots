@@ -66,6 +66,16 @@ try {
   }
   check('the floor is above the taskbar', desk.floors.length === 1 && desk.floors[0].y < desk.h, desk.floors);
   await shot('2-on-the-taskbar');
+  /* before the pointer has been on any of them */
+  {
+    const { clicks } = await ask();
+    await tell(`mouse ${one.x + 120} ${one.y + 150}`);
+    await wait(500);
+    await tell('down');
+    await tell('up');
+    await wait(400);
+    check('the very first click goes to the window behind', (await ask()).clicks === clicks + 1);
+  }
   if (can.windows) {
     check('Salty climbs onto window one', await climb('cobble', one.id));
     check('Rollo climbs onto window two', await climb('rollo', two.id));

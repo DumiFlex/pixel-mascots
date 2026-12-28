@@ -45,6 +45,22 @@ test('a piece is cut around where they stand, with their ground', () => {
   const row = (q, y, from) => [...q.data.slice((y * q.w + from) * 4, (y * q.w + from + 60) * 4)];
   assert.deepEqual(row(p, 39, 0), row(all, HIGH - 1, (WIDE - 60) / 2));
 });
+test('there is as much sky and ground as a picture needs, and nothing else about it changes', () => {
+  const p = WIDE,
+    row = (q, y) => sum({ data: q.data.slice(y * q.w * 4, (y + 1) * q.w * 4) });
+  for (const x of SCENES) {
+    const plain = cut(x, p, HIGH),
+      large = cut(x, p, 190, { feet: 150 });
+    assert.deepEqual([large.w, large.h, clear(large)], [p, 190, 0], x);
+    assert.ok(new Set(Array.from({ length: 60 }, (_, y) => row(large, y))).size > 3, `${x}: more than one row again and again`);
+    /* the row their feet are on is the same one */
+    const same = [...plain.data.slice(FEET * p * 4, (FEET + 1) * p * 4)].filter(
+      (v, i) => v === large.data[150 * p * 4 + i],
+    ).length;
+    assert.ok(same > p * 4 * 0.8, `${x}: ${same}`);
+    assert.equal(clear(cut(x, 60, 60, { feet: 90 })), 0, `${x}, high up in the air`);
+  }
+});
 test('own place and room are free, a trip is paid for once and then open to all', t => {
   const s = store(t),
     moon = TRIPS.find(x => x.id === 'moon');

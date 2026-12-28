@@ -5,7 +5,7 @@
      longest      how many milliseconds it may take, when that is more than for the others
      mood         what it does to how they get along: more than 0 brings them together
    Nothing here knows who is who. What a scene needs from a mascot is in its pack, and props are drawn here. */
-import { clamp, isOn, one, pieces, putOn } from './rules.js';
+import { clamp, isOn, onShow, one, pieces, putOn } from './rules.js';
 import { crisp, ease, hill, lerp, now, row } from './util.js';
 import { paint } from './animator.js';
 import { BALL, BALL_SIZE } from './things.js';
@@ -770,7 +770,7 @@ export const PLAYS = {
       if (!g) return;
       const [a, b] = p.range(),
         side = q.x - a > b - q.x ? -1 : 1, // where he will be, seen from the snack
-        food = one(q.pack.foods),
+        food = one(q.pack.foods.filter(f => onShow('foods', f, q.own))),
         picture = q.pack.thing(food.id),
         own = !!q.pack.hands?.items[food.id] && !!q.pack.states.take;
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
@@ -1814,8 +1814,9 @@ export const PLAYS = {
       if (!g) return;
       const sour = s.world.together.mood(p, q) < -2,
         d = q.x > p.x ? 1 : -1,
-        foods = p.pack.foods.filter(f => !WHOLE.includes(f.id)),
-        food = one(foods.length ? foods : p.pack.foods),
+        all = p.pack.foods.filter(f => onShow('foods', f, p.own)),
+        foods = all.filter(f => !WHOLE.includes(f.id)),
+        food = one(foods.length ? foods : all),
         thing = p.pack.thing(food.id);
       g.do(async x => {
         if (x.key !== p.key) await x.jump(p.ground, x.x);

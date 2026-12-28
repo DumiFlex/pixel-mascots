@@ -31,7 +31,7 @@ Starte DSH danach neu.
 - Ein Rechtsklick darauf oder die drei Punkte daneben öffnen sein Panel: Snacks, Outfits, was du gefunden hast, und die Einstellungen.
 - Wenn ein Chat dich braucht, sagt es dir ein Maskottchen. Klicke darauf, um diesen Chat zu öffnen.
 - Die anderen ziehen ein, wenn deine Level aufsteigen. In den **Einstellungen** im Panel kannst du alles sofort öffnen.
-- Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, und eins von ihnen macht es auf. **Einstellungen › Fortschritt** sagt, wie weit das nächste noch weg ist und was drin sein kann.
+- Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, und eins von ihnen macht es auf. **Einstellungen › Fortschritt** sagt, wie weit das nächste noch weg ist und was drin sein kann. In manchen Bündeln steckt etwas, das man nicht kaufen kann, zum Beispiel eine Baskenmütze oder eine Propellermütze, für jedes von ihnen in der passenden Größe.
 
 Zu viel los? Der Mond oben im Panel macht sie ruhig, der Lautsprecher schaltet den Ton aus. Lieber gar niemand? Schalte **Einstellungen › Maskottchen › Maskottchen zeigen** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 

@@ -3,7 +3,6 @@ import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.m
 import { portrait } from './wardrobe.js?v=131';
 import { tabs } from './tabs.js?v=131';
 import { sameLevel, sounds } from './sounds.js?v=131';
-import { TOGETHER } from './friends.js?v=131';
 
 const $ = id => document.getElementById(id),
   stage = $('stage'),
@@ -16,28 +15,9 @@ const $ = id => document.getElementById(id),
   };
 document.head.append(make('style', { textContent: css }));
 
-function scene() {
-  const c = $('scene'),
-    k = 3,
-    w = (c.width = Math.ceil(stage.clientWidth / k)),
-    h = (c.height = Math.ceil(stage.clientHeight / k)),
-    x = c.getContext('2d');
-  TOGETHER({
-    w,
-    h,
-    base: Math.floor((stage.clientHeight - $('box').offsetHeight) / k),
-    box: (col, a, b, cw, ch) => {
-      x.fillStyle = col;
-      x.fillRect(Math.round(a), Math.round(b), cw, ch);
-    },
-  });
-}
-scene();
-new ResizeObserver(scene).observe(stage);
-
 const ids = packs.map(p => p.id),
   small = stage.clientWidth < 700,
-  size = small ? 'small' : stage.clientWidth < 1200 ? 'medium' : 'large';
+  size = small ? 'small' : 'medium';
 const mascots = createMascots({
   packs,
   key: sameLevel('pixel-mascots-page-together'),
@@ -403,3 +383,4 @@ $('copy').onclick = async () => {
   setTimeout(() => ($('copy').textContent = 'Copy'), 1800);
 };
 window.friend = { mascots };
+stage.classList.remove('waiting');

@@ -1,6 +1,8 @@
 /* Where any of them can go for a while. */
 import {
+  B,
   HIGH,
+  T,
   INK,
   L,
   R,
@@ -10,6 +12,7 @@ import {
   crown,
   disc,
   full,
+  high,
   hash,
   mix,
   mod,
@@ -24,8 +27,8 @@ import {
   tones,
 } from './brushes.js';
 /* ---- a roof in the city, at night ---- */
-export function city(more) {
-  const p = sheet(more);
+export function city(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
   sky(p, ['#12123a', '#1a1a4c', '#28245f', '#3d2f74', '#5b3a84', '#83488c', '#b45c8e', '#e07c88'], 84);
   stars(p, 40, 36, ['#ffffff', '#a8a4e6', '#6a66b0'], 12);
   p.ell(120, 34, 8.3, 8.3, '#fff0c0');
@@ -73,7 +76,7 @@ export function city(more) {
   full(p, 78, 1, '#6d5268');
   full(p, 74, 1, INK);
   full(p, 79, 1, '#4a304a');
-  for (let y = 88; y < HIGH; y++)
+  for (let y = 88; y < B; y++)
     for (let x = L; x < R; x++) {
       const r = y < 94 ? 0 : 1,
         f = mod(x + r * 9 + 200 + Math.round((x - 97) * (HIGH - y) * 0.004), 19);
@@ -187,12 +190,13 @@ export function city(more) {
 }
 
 /* ---- the beach at noon ---- */
-export function beach(more) {
-  const p = sheet(more);
+export function beach(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
   sky(p, ['#3f9ee8', '#56b0f0', '#74c2f5', '#98d5f8', '#bfe7fa', '#def4f8'], 60);
   disc(p, 150, 30, 7, '#fff2a8');
   disc(p, 149, 29, 5, '#fffbe0');
   const cl = ['#ffffff', '#ffffff', '#dff0fb', '#b9dcf2'];
+  high(p, cl);
   puff(
     p,
     [
@@ -280,7 +284,7 @@ export function beach(more) {
     p.rect(x, s - 2, 1, 1, '#d8fbf4');
     p.rect(x, s - 1, 1, 2, '#ffffff');
     p.rect(x, s + 1, 1, 3, '#d3a868');
-    for (let y = s + 4; y < HIGH; y++) {
+    for (let y = s + 4; y < B; y++) {
       const v = (y - s) / 22 + (th(x, y) - 0.5) * 0.2;
       p.put(x, y, v < 0.42 ? '#ecc684' : v < 0.8 ? '#f6d898' : '#fbe3aa');
       if (hash(x * 5.1 + y * 3.7) > 0.965) p.put(x, y, '#d9ae6c');
@@ -406,8 +410,8 @@ export function beach(more) {
 }
 
 /* ---- on the moon ---- */
-export function moon(more) {
-  const p = sheet(more);
+export function moon(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
   sky(p, ['#07071c', '#0a0a26', '#0f0e31', '#16143e'], 84);
   stars(p, 130, 80, ['#ffffff', '#a8b0ee', '#565aa0'], 20);
   for (let i = 0; i < across(420); i++) {
@@ -440,13 +444,13 @@ export function moon(more) {
     for (let x = L; x < R; x++) {
       const y0 = Math.round(base - rough(x, seed, long) * up),
         s = rough(x + 1, seed, long) - rough(x - 1, seed, long);
-      for (let y = y0; y < HIGH; y++)
+      for (let y = y0; y < B; y++)
         p.put(x, y, y === y0 ? mix(c, '#ffffff', 0.45) : y - y0 < 3 + rough(x, 2, 7) * 9 ? mix(c, '#ffffff', 0.16) : c);
     }
   };
   hill(82, 24, 5, 44, '#5a5a86');
   hill(88, 13, 11, 34, '#7c7ca6');
-  for (let y = 86; y < HIGH; y++)
+  for (let y = 86; y < B; y++)
     for (let x = L; x < R; x++) {
       const v = (y - 86) / 18 + (th(x, y) - 0.5) * 0.16 + (rough(x, 6, 40) - 0.5) * 0.3;
       if (y > 86 + rough(x, 9, 20) * 3) p.put(x, y, v < 0.32 ? '#c2c2de' : v < 0.72 ? '#adadcd' : '#9797bc');
@@ -559,11 +563,11 @@ export function moon(more) {
 }
 
 /* ---- the sea floor ---- */
-export function seafloor(more) {
-  const p = sheet(more);
-  sky(p, ['#5fd0e0', '#45b8d8', '#339dcc', '#2a82bc', '#256aa8', '#205694', '#1c4680'], 92);
+export function seafloor(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
+  sky(p, ['#5fd0e0', '#45b8d8', '#339dcc', '#2a82bc', '#256aa8', '#205694', '#1c4680'], 92, T);
   /* light from above */
-  for (let y = 0; y < 86; y++)
+  for (let y = T; y < 86; y++)
     for (const [x, w] of [
       [24, 6],
       [62, 10],
@@ -571,13 +575,13 @@ export function seafloor(more) {
       [138, 12],
       [184, 7],
     ])
-      for (let i = 0; i < w + y * 0.08; i++)
+      for (let i = 0; i < w + Math.max(0, y) * 0.08; i++)
         p.put(x + i - y * 0.22, y, y < 36 ? '#d8fff440' : y < 62 ? '#d8fff42a' : '#d8fff414');
   /* rocks far away */
   const reef = (seed, base, up, long, c) => {
     for (let x = L; x < R; x++) {
       const top = Math.round(base - rough(x, seed, long) * up);
-      for (let y = top; y < HIGH; y++) p.put(x, y, y === top ? mix(c, '#9fe8f0', 0.3) : c);
+      for (let y = top; y < B; y++) p.put(x, y, y === top ? mix(c, '#9fe8f0', 0.3) : c);
     }
   };
   reef(5, 84, 34, 24, '#24629e');
@@ -585,7 +589,7 @@ export function seafloor(more) {
   /* sand in ripples */
   for (let x = L; x < R; x++) {
     const top = Math.round(87 + rough(x, 8, 26) * 4);
-    for (let y = top; y < HIGH; y++) {
+    for (let y = top; y < B; y++) {
       const w = Math.sin(x / 7 + (y - top) * 1.7 + rough(x, 3, 20) * 5),
         v = (y - top) / 17;
       p.put(x, y, y === top ? '#f4ecc0' : w > 0.72 ? '#ecdca8' : w < -0.8 ? '#a89c88' : v < 0.4 ? '#d2c498' : '#c0b48e');
@@ -695,9 +699,13 @@ export function seafloor(more) {
 }
 
 /* ---- the desert before the sun is gone ---- */
-export function desert(more) {
-  const p = sheet(more);
+export function desert(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
   sky(p, ['#4a5cb0', '#7a6cba', '#ae7cb8', '#de8ea0', '#f8a884', '#ffc884', '#ffe29c'], 80);
+  if (T) {
+    sky(p, ['#28316f', '#323e84', '#3e4d9a', '#4a5cb0'], 6, T);
+    stars(p, 1, 1, ['#dfe4ff', '#8f9ce0', '#5f6dba'], 5);
+  }
   disc(p, 118, 58, 15, '#ffeaa8');
   disc(p, 118, 58, 12, '#fff8d8');
   for (const [x, y, w] of [
@@ -737,7 +745,7 @@ export function desert(more) {
     for (let x = L; x < R; x++) {
       const y0 = Math.round(base - bump(x, seed, long) * up),
         s = bump(x + 2, seed, long) - bump(x - 2, seed, long);
-      for (let y = y0; y < HIGH; y++) {
+      for (let y = y0; y < B; y++) {
         const w = mod(y + Math.sin(x / 8 + y / 3) * 1.6, 5) < 1;
         p.put(
           x,
@@ -759,7 +767,7 @@ export function desert(more) {
   };
   dune(4, 82, 13, 40, '#e0935c');
   dune(9, 90, 10, 52, '#eca864');
-  for (let y = 90; y < HIGH; y++)
+  for (let y = 90; y < B; y++)
     for (let x = L; x < R; x++) {
       const w = mod(y * 1.0 + Math.sin(x / 9 + y / 4) * 1.8, 4.5) < 1;
       if (y > 91 + rough(x, 2, 30) * 2) p.put(x, y, w ? '#e0a060' : y < 97 ? '#f6c47c' : '#eeb46c');
@@ -834,9 +842,9 @@ export function desert(more) {
 }
 
 /* ---- the magic forest ---- */
-export function woods(more) {
-  const p = sheet(more);
-  sky(p, ['#141a4a', '#1a2660', '#223a78', '#2a568c', '#34789a', '#4a9ca4'], 88);
+export function woods(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
+  sky(p, ['#141a4a', '#1a2660', '#223a78', '#2a568c', '#34789a', '#4a9ca4'], 88, T);
   stars(p, 40, 40, ['#ffffff', '#b0d4f4', '#5a80b8'], 44);
   p.ell(104, 40, 15, 15, '#c8f4ff30');
   disc(p, 104, 40, 11, '#dffaff');
@@ -853,7 +861,7 @@ export function woods(more) {
       if (Math.abs(x - 104) < low) continue;
       const k = w * (0.7 + hash(x * 2 + seed) * 0.6),
         lean = (hash(x * 3 + seed) - 0.5) * 9;
-      for (let y = 0; y < 92; y++) {
+      for (let y = T; y < 92; y++) {
         const m = x + Math.sin(y / 17 + x) * 1.8 + lean * (1 - y / 92),
           h = k + Math.max(0, y - 72) ** 1.6 * 0.05;
         p.rect(m - h, y, h * 2, 1, c);
@@ -870,14 +878,15 @@ export function woods(more) {
   wood(3, 16, 1.5, '#2c6088', 10);
   wood(7, 25, 2.8, '#1f4470', 21);
   /* leaves overhead */
-  full(p, 0, 14, '#1c4c74');
-  for (let x = L - 4; x < R + 8; x += 9) crown(p, x, 5, 8, '#1c4c74', x + 9);
-  for (let x = L - 4; x < R + 8; x += 8) crown(p, x, 14 + rough(x, 5, 20) * 9 + Math.abs(x - 104) * -0.02, 8, '#24608a', x);
-  for (let x = L - 4; x < R + 8; x += 10) if (Math.abs(x - 104) > 24) crown(p, x, 19 + rough(x, 9, 20) * 14, 8, '#2f8088', x + 5);
+  full(p, T, 14, '#1c4c74');
+  for (let x = L - 4; x < R + 8; x += 9) crown(p, x, T + 5, 8, '#1c4c74', x + 9);
+  for (let x = L - 4; x < R + 8; x += 8) crown(p, x, T + 14 + rough(x, 5, 20) * 9 + Math.abs(x - 104) * -0.02, 8, '#24608a', x);
+  for (let x = L - 4; x < R + 8; x += 10)
+    if (Math.abs(x - 104) > 24) crown(p, x, T + 19 + rough(x, 9, 20) * 14, 8, '#2f8088', x + 5);
   /* ground of moss, a path that shines */
   for (let x = L; x < R; x++) {
     const top = Math.round(86 + rough(x, 7, 18) * 3);
-    for (let y = top; y < HIGH; y++) {
+    for (let y = top; y < B; y++) {
       const v = (y - top) / 17 + (th(x, y) - 0.5) * 0.3;
       p.put(x, y, y === top ? '#84ecc0' : v < 0.3 ? '#38967e' : v < 0.65 ? '#2c7870' : '#225c64');
       if (hash(x * 2.7 + y * 11) > 0.975) p.rect(x, y - 1, 1, 2, '#58c49c');
@@ -949,8 +958,8 @@ export function woods(more) {
 }
 
 /* ---- a cabin in the snow under northern lights ---- */
-export function cabin(more) {
-  const p = sheet(more);
+export function cabin(more, { up, down } = {}) {
+  const p = sheet(more, up, down);
   sky(p, ['#0c1238', '#101a48', '#162658', '#1e3668', '#2a4c7c', '#3c688e'], 78);
   stars(p, 90, 60, ['#ffffff', '#b4c4f0', '#5a70b0'], 52);
   /* the lights: curtains that hang from a line that winds */
@@ -1010,7 +1019,7 @@ export function cabin(more) {
   /* snow */
   for (let x = L; x < R; x++) {
     const top = Math.round(86 - rough(x, 7, 40) * 5);
-    for (let y = top; y < HIGH; y++) {
+    for (let y = top; y < B; y++) {
       const v = (y - top) / 20 + (th(x, y) - 0.5) * 0.2 + (rough(x, 11, 26) - 0.5) * 0.3;
       p.put(x, y, y === top ? '#ffffff' : v < 0.3 ? '#dceefa' : v < 0.7 ? '#c4dcf0' : '#accae4');
       if (hash(x * 3.9 + y * 7) > 0.985) p.put(x, y, '#ffffff');

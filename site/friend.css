@@ -180,7 +180,7 @@
   --on: #6a4a9c;
 }
 .friend[data-mascot='together'] .stage {
-  height: min(620px, 78vh);
+  height: min(500px, 74vh);
 }
 /* nothing to type here, so only a strip of ground */
 [data-mascot='together'] .box {

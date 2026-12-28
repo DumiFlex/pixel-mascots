@@ -22,10 +22,10 @@ To try them without installing, take the zip file instead, unpack it and start *
 - **Settings › Places** has the screens they may use, and says for each program, under **Programs**, whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
 - **Settings › App** has whether they start with Windows.
 - When something fills the screen, a game or a film, they leave it and come back afterwards.
-- **Care** in the panel has **Keep this moment**: a postcard, an instant photo or a collecting card of what they just did, still or moving. What you keep goes into a book with a page for every day and pockets for the cards.
+- **Care** in the panel has **Keep this moment**: a postcard, an instant photo or a collecting card of what they just did, still or moving. Behind them is any background you have. What you keep goes into a book with a page for every day and pockets for the cards.
 - **Settings › App** has a shortcut to send them away or bring them back, one to keep a moment, and a backup of everything in one file.
 - **Time** in the panel has a focus timer with breaks: one of them works beside you with an hourglass while the others sleep. Reminders are there too. Somebody brings a letter at the time you set, and it lies there until you answer.
-- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, and one of them opens it. **Settings › Progress** says how far away the next one is and what can be in it.
+- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, and one of them opens it. **Settings › Progress** says how far away the next one is and what can be in it. Every so often a bundle has something you can't buy, such as a beret or a propeller cap, in the right size for each of them.
 - Do you work with Claude Code, Codex or OpenCode? **Settings › Behaviour › News from coding tools** gives each of them a mascot. It works while the tool works, calls you when the tool asks you something, and tells you when it is done. Every tool is off until you switch it on, and you see first what is written into its settings. In Codex, type `/hooks` afterwards and allow the lines. Everything stays on your PC.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
