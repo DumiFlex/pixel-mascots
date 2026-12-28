@@ -32,6 +32,16 @@ const OWN = {
   nook: { home: 'Nobody home', move: 'Moving out' },
 };
 export const MASCOTS = Object.keys(OWN);
+export const NAMES = {
+  cobble: 'Salty',
+  rollo: 'Rollo',
+  bruno: 'Bruno',
+  gus: 'Gus',
+  moby: 'Moby',
+  brick: 'Brick',
+  nimbo: 'Nimbo',
+  nook: 'Nook',
+};
 export const emojisOf = id => ({ ...MOODS, ...OWN[id] });
 
 const make = (tag, props = {}, ...kids) => {

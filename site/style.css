@@ -198,7 +198,7 @@ code { font: 0.92em ui-monospace, Consolas, monospace; }
 .site a { display: inline-block; padding: 10px 12px; color: var(--ink); font: 24px/1 "Jersey 10", ui-monospace, monospace; text-decoration: none; }
 .site b a { padding-left: 0; font-size: 28px; }
 .site a:hover, .site [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-@media (max-width: 620px) { .site .in { justify-content: space-between; padding-block: 6px; } .site b { flex: 1 0 100%; } .site a { padding: 9px 0; font-size: clamp(16px, 5.3vw, 24px); } }
+@media (max-width: 620px) { .site .in { justify-content: space-between; padding-block: 6px; } .site b { flex: 1 0 100%; } .site a { padding: 9px 0; font-size: clamp(15px, 4.7vw, 24px); } }
 /* what is not there yet keeps its place */
 .stage.waiting::after { top: calc(100% - 130px); }
 .stage.waiting ~ .in, .stage.waiting ~ .in #play { min-height: 262px; }

@@ -99,6 +99,7 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
 <nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b>${[
   ['./#house', 'Meet them'],
   ['get.html', 'Get them'],
+  ['emojis.html', 'Emojis'],
   ['make.html', 'Make your own'],
   ['support.html', 'Support'],
 ]

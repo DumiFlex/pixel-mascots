@@ -1,0 +1,43 @@
+/* The page with the emojis and GIFs of all eight */
+.some { display: flex; align-items: end; padding-bottom: 6px !important; }
+.some img { width: 112px; height: 112px; margin-left: -10px; }
+.faces { padding-block: 26px 72px; }
+#bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-block: 10px; background: var(--page); }
+#kinds { display: flex; margin-right: auto; }
+.faces button { min-height: 44px; border: 0; background: #e9d9ba; color: var(--ink); font: 23px/1 "Jersey 10", monospace; cursor: pointer; }
+.faces button:hover { background: #dfcba4; }
+#kinds button { min-width: 118px; padding: 6px 18px 8px; font-size: 26px; }
+.faces [aria-pressed="true"], .faces [aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
+.faces button.main, .faces button.main:hover { background: var(--red); color: #fff; padding: 6px 20px 8px; font-size: 25px; }
+#find, #group { min-height: 44px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 0; background: #fff8ea; color: var(--ink); font: inherit; }
+#find { width: 230px; }
+#who { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 0 100%; }
+#who button { display: flex; align-items: center; gap: 7px; padding: 4px 14px 6px 10px; }
+#who button:first-child { padding-inline: 14px; }
+#who img, .faces header img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.how { margin-top: 18px; max-width: 64ch; }
+#list { min-height: 60vh; }
+#list section { margin-top: 34px; }
+#list header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; border-bottom: 4px solid #dcc9a6; padding-bottom: 8px; }
+#list header h2 { margin-right: auto; font-size: 34px; }
+#list header button { padding: 4px 14px 6px; }
+.zip { padding: 10px 0; color: #8f2721; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.tile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 6px 10px; background: #fff7e6; font-size: 15px; line-height: 1.25; text-align: center; text-decoration: none; }
+a.tile:hover { background: #fff; box-shadow: 0 0 0 3px var(--ink); }
+.tile > img { width: 96px; height: 96px; }
+.grid:has(.film) { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
+.film > span { display: flex; align-items: end; justify-content: center; width: 100%; height: 144px; overflow: hidden; }
+.film p { display: flex; gap: 6px; }
+.film a { padding: 6px 12px 8px; background: #e9d9ba; font: 21px/1 "Jersey 10", monospace; text-decoration: none; }
+.film a:hover { background: var(--ink); color: #fff; }
+.more { margin-top: 26px; text-align: center; }
+#list > .dots { margin: 80px auto; }
+@media (max-width: 700px) {
+  #bar { position: static; }
+  .some img { width: 72px; height: 72px; }
+  #kinds { flex: 1 0 100%; } #kinds button { flex: 1; }
+  #find { flex: 1; min-width: 0; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .tile > img { width: 80px; height: 80px; }
+}

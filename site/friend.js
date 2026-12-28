@@ -98,6 +98,7 @@ function wayBack(from) {
 }
 new IntersectionObserver(l => { if (l.at(-1).isIntersecting) back?.remove(); }).observe($('rows'));
 emojis($('faces'), id);
+$('faces').append(make('a', { href: 'emojis.html', textContent: 'The emojis and GIFs of all eight' }));
 /* The real thing, not just its picture: a part of a secret plays the secret it is from, a snack gets eaten, a move moves,
    what belongs on the branch goes there, and everything else plays where he is. */
 const lists = k => new RegExp(`["'\`]${k}["'\`]`), scenes = l => l.filter(x => typeof x.play === 'function');
