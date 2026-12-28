@@ -3,6 +3,7 @@
 import { aim, cutOut, round } from './cut.js';
 import { factsOf, lookOf, recordOf } from './facts.js';
 import { FORMATS, little as small } from './formats.js';
+import { moveUp } from '../pick.js';
 import { gif } from './gif.js';
 import { SMALL, TITLE } from './grid.js';
 import { backdrop } from './backdrop.js';
@@ -18,8 +19,9 @@ const K = 4; // how large a pixel of the grid is in what you save
 export const ready = () => Promise.all([document.fonts.load(`19px '${TITLE}'`), document.fonts.load(`700 9px '${SMALL}'`)]);
 
 /* moment i of the list, cut out. film: also what came right before and after it */
-export function take({ list, i, only, store, now, film = true }) {
-  const m = list[i],
+export function take({ list: all, i, only, store, now, film = true }) {
+  const list = moveUp(all, i),
+    m = list[i],
     lead = only || m.on?.by || m.crew[0]?.id,
     at = aim(m, lead);
   if (!at) return null;

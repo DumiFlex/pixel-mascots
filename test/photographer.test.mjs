@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanOwn } from '../desktop/main/files.js';
 import { OFTEN, Photographer, REST, free } from '../desktop/src/photographer.js';
+import { moveUp } from '../desktop/src/pick.js';
 
 /* a world in which somebody has an easter egg or a scene of several */
 function stage({ dice = 0, known = true, missed = 0, on = true } = {}) {
@@ -83,4 +84,26 @@ test('whoever is in it, asleep, away or busy with something of its own takes non
   rollo.asleep = false;
   rollo.busy = 'held';
   assert.deepEqual(who(), []);
+});
+test('for a selfie everybody moves up until all of them fit, and nobody changes places', () => {
+  const at = [0, 90, 210, 330],
+    ids = ['gus', 'rollo', 'nook', 'moby'],
+    shot = id => ({
+      on: { id, by: 'gus', with: ids.slice(1) },
+      crew: ids.map((id, i) => ({ id, x: at[i], y: 0, half: 25, high: 40 })),
+      parts: [...ids.map((pet, i) => ({ pet, w: 50, h: 40, m: [1, 0, 0, 1, at[i] - 25, 0] })), { m: [1, 0, 0, 1, 7, 0] }],
+    }),
+    [, m] = moveUp([shot('selfie'), shot('selfie')], 1),
+    xs = m.crew.map(c => c.x);
+  assert.ok(xs.at(-1) - xs[0] + 50 <= 254, String(xs));
+  assert.deepEqual(
+    [...xs].sort((a, b) => a - b),
+    xs,
+  );
+  assert.deepEqual(
+    m.parts.map(p => p.m[4]),
+    [...xs.map(x => x - 25), 7],
+  );
+  const party = [shot('party')];
+  assert.equal(moveUp(party, 0), party, 'nothing else is moved');
 });

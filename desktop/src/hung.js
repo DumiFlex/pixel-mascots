@@ -1,6 +1,7 @@
 /* A picture frame on the desktop with your moments in it, one after the other. Only when you switched it on. You put it where you want
    it, and a click opens the book. */
 const EACH = 60000, // ms a picture stays
+  PART = 0.28, // of the screen it may be wide
   FAR = 4; // px the pointer may move in a click
 
 /* own(): the app's settings   put([x, y]): where you left it, the middle of its feet in pixels of the desktop */
@@ -54,7 +55,6 @@ export function createHung({ root, desk, store, album, own, put, open, t }) {
     root.append(el);
   };
   async function step() {
-    const l = own().frame ? album.kept : [];
     if (!own().frame || !desk.now?.at || desk.now.full) {
       el?.remove();
       el = null;
@@ -62,6 +62,12 @@ export function createHung({ root, desk, store, album, own, put, open, t }) {
       return;
     }
     if (!el) make();
+    /* nobody is cut in half at the side: on a small screen the wide ones stay in the book */
+    const u = Math.max(1, Math.round(store.world?.unit || 2)),
+      { x0, x1 } = (desk.screenAt(...(at || own().frameAt || [0, 0])) || desk.now.screens[0]).work,
+      most = Math.max(72, Math.min(200, Math.floor(((x1 - x0) * PART) / u))),
+      fit = album.kept.filter(m => m.box[2] - m.box[0] <= most),
+      l = fit.length ? fit : album.kept;
     /* a new one comes first */
     const newest = l.at(-1)?.id;
     if (newest !== step.newest || (since && Date.now() - since > EACH && !grip)) {
@@ -70,10 +76,10 @@ export function createHung({ root, desk, store, album, own, put, open, t }) {
       since = Date.now();
     }
     const m = l[Math.min(i, l.length - 1)],
-      key = m ? [m.id, m.back, m.pic, store.world?.unit].join() : `none ${store.world?.unit}`;
+      key = m ? [m.id, m.back, m.pic, u, most].join() : `none ${u}`;
     if (key !== shown) {
       shown = key;
-      const c = await album.inFrame(m, Math.max(1, Math.round(store.world?.unit || 2)));
+      const c = await album.inFrame(m, u, most);
       if (c && el) el.replaceChildren(c);
     }
     place();

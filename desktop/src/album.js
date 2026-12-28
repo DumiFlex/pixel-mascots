@@ -821,9 +821,9 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       else settle(id, what === 'yes');
     },
     /* a moment in a wooden frame, or an empty one */
-    async inFrame(m, k) {
+    async inFrame(m, k, most) {
       const f = m && (await film(m.id)),
-        c = f && pictures.little.framed(m, f.cuts[stillOf(m, f)]);
+        c = f && pictures.little.framed(m, f.cuts[stillOf(m, f)], most);
       if (!c) return null;
       Object.assign(c.style, { width: `${c.width * k}px`, height: `${c.height * k}px` });
       return c;

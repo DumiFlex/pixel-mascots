@@ -107,7 +107,11 @@ export class Photographer {
       .map(p => ({ p, at: spotFor(p, on.run) }))
       .filter(q => q.at);
     if (!l.length) return false;
-    const { p, at } = l[Math.floor(this.dice() * l.length)];
+    /* rather somebody who needn't walk through the middle of it */
+    const x = on.run.pet.x,
+      near = l.filter(q => q.p.x < x === q.at.x < x),
+      some = near.length ? near : l,
+      { p, at } = some[Math.floor(this.dice() * some.length)];
     if (this.run) this.run.taken = true;
     p.go(async () => {
       const s = (p.scene = new Scene(p));

@@ -48,9 +48,10 @@ export const book = () =>
 
 const EDGE = 8; // the wood round the picture
 /* a moment in a wooden frame that stands on two feet, as large as whoever is in it needs. cut: the sheet with them on it */
-export function framed(r, cut) {
+/* most: how wide it may be, in pixels of the drawing */
+export function framed(r, cut, most = 200) {
   const [a, b, c] = r.box,
-    w = Math.max(72, Math.min(124, c - a + 14)),
+    w = Math.max(72, Math.min(most, c - a + 14)),
     h = Math.max(62, Math.min(130, r.ground - b + 22)),
     feet = h - 10,
     W = w + 2 * EDGE,
