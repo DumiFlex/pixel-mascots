@@ -209,6 +209,7 @@ export const WORDS = {
   back_cabin: NAMES.cabin,
   back_seafloor: NAMES.seafloor,
   back_moon: NAMES.moon,
+  back_throne: NAMES.throne,
   hiddenNow: 'Quiet mode is hiding them right now.',
   /* the groups of the settings, the same in every version */
   group_who: 'Mascots',

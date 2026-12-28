@@ -14,11 +14,12 @@ import * as places from './places.js';
 import { rooms } from './rooms.js';
 import { seafloor } from './sea.js';
 import { site } from './site.js';
+import { throneRoom } from './throne.js';
 import * as trips from './trips.js';
 export { FEET, HIGH, SPEED, WIDE };
-export { NAMES, OWN, TRIPS, backsOf, nameOf } from './list.js';
+export { NAMES, OWN, REWARDS, TRIPS, backsOf, nameOf } from './list.js';
 
-const DRAW = { meadow, cave, seafloor, site };
+const DRAW = { meadow, cave, seafloor, site, throne: throneRoom };
 for (const id of ['rainforest', 'spring', 'pond', 'harbour', 'clouds', 'street']) DRAW[id] = places[id];
 for (const id of ['beach', 'city', 'desert', 'woods', 'cabin', 'moon']) DRAW[id] = trips[id];
 for (const id in rooms) DRAW['room:' + id] = rooms[id];
