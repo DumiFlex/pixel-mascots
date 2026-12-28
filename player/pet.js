@@ -103,19 +103,22 @@ export class Pet {
   /* from its feet to the highest thing on it while it flies, in what it wears: feathers, a hat, a parachute. Closer to the
      top of the window than that it doesn't fly, or it would be cut off there */
   get crest() {
+    return this.crestOf(this.pack.moves.fly.id);
+  }
+  crestOf(id) {
     const dress = this.player.dress,
       p = this.pack;
-    if (this.crested?.dress !== dress) {
+    if (this.crested?.dress !== dress || this.crested.id !== id) {
       let top = p.feet.y;
-      for (let f = 0; f < p.total(p.moves.fly.id); f += 3) {
-        const px = p.draw(p.moves.fly.id, f, dress);
+      for (let f = 0; f < p.total(id); f += 3) {
+        const px = p.draw(id, f, dress);
         for (let y = 0; y < top; y++) {
           let n = 0; // a stray spark doesn't count
           for (let x = 0; x < p.W; x++) if (px[y * p.W + x]) n++;
           if (n > 2) top = y;
         }
       }
-      this.crested = { dress, rows: p.feet.y - top + 1 };
+      this.crested = { dress, id, rows: p.feet.y - top + 1 };
     }
     return this.crested.rows * this.cell;
   }
@@ -1214,6 +1217,11 @@ export class Pet {
     this.dir = side;
     await this.play(p.after.at(-1));
   }
+  /* it takes to the air in a way of its own, and that goes wrong in a way of its own too: a scene, `mishap` in the pack */
+  async mishap() {
+    const stage = (this.scene = new Scene(this));
+    await stage._(this.pack.mishap.play(stage));
+  }
   /* nothing under its feet any more: it falls, and climbs back to where it may be */
   async drop() {
     if (this.world.still) {
@@ -1644,6 +1652,17 @@ export class Pet {
   stroll(k) {
     this.go(async () => {
       if (this.pack.pane && this.flies && !this.roof && k > 0.3 && Math.random() < this.pack.pane.odds) return this.pane();
+      const oops = this.pack.mishap;
+      if (
+        oops &&
+        !this.world.still &&
+        !this.roof &&
+        !this.item &&
+        k > 0.3 &&
+        allowed(oops, this.level) &&
+        Math.random() < oops.odds
+      )
+        return this.mishap();
       const w = this.world,
         others = now() < this.perched ? [] : w.reach(this).filter(s => s.key !== this.on && (s.hang || w.roomy(this, s))),
         up = others.filter(s => s.high || s.hang),

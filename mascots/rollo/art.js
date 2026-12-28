@@ -190,7 +190,7 @@ function side(a, P, f, o) {
   poly(h, (flatTop ? [[-4, -4], [4, -7], [9, -5], [11, -1], [9.5, 3], [6, 5.6], [0, 5]] : [[-4, -3], [1, -7], [7, -12], [9, -11], [10, -6], [11, -1], [9.5, 3], [6, 5.6], [0, 5]]).map(([x, y]) => [hx + x, hy + y]), 1);
   ell(h, hx, hy, 8.6, 6.4, 1); stamp(a, paint(h)); SUIT?.face?.(a, h, hx, hy, 7.6);
   eye(a, hx, hy - 1, look(P.eye), P.lx, P.ly, SUIT?.skin ? GREEN : fill(hx, hy - 1));
-  if (hushed(P.mouth)); else if (P.mouth === 'smile') rect(a, Math.round(hx - 7), Math.round(hy + 4), 9, 1, INK); else { if (P.mouth === 'yawn') { const j = layer(); ell(j, hx - 3, hy + 6.5, 5.6, 3.2, 1); stamp(a, paint(j)); rect(a, Math.round(hx - 7), Math.round(hy + 3), 8, 4, INK); rect(a, Math.round(hx - 5), Math.round(hy + 5), 5, 2, '#e8507a'); } else mouth(a, hx - 4, hy + 4, P.mouth); }
+  if (hushed(P.mouth)); else if (P.mouth === 'smile') rect(a, Math.round(hx - 7), Math.round(hy + 4), 9, 1, INK); else { if (P.mouth === 'lick') { /* wide open to the front, his tongue comes out of there: LICK in secrets.js is its root */ const j = layer(); poly(j, [[hx - 9, hy + 7], [hx - 7, hy + 10.5], [hx, hy + 10], [hx + 3, hy + 3], [hx - 4, hy + 2]], 1); stamp(a, paint(j)); rect(a, Math.round(hx - 9), Math.round(hy + 3), 9, 5, INK); rect(a, Math.round(hx - 7), Math.round(hy + 4), 6, 3, '#ff6b8f'); } else if (P.mouth === 'yawn') { const j = layer(); ell(j, hx - 3, hy + 6.5, 5.6, 3.2, 1); stamp(a, paint(j)); rect(a, Math.round(hx - 7), Math.round(hy + 3), 8, 4, INK); rect(a, Math.round(hx - 5), Math.round(hy + 5), 5, 2, '#e8507a'); } else mouth(a, hx - 4, hy + 4, P.mouth); }
   if (P.blush !== false && !SUIT?.mask) { rect(a, Math.round(hx + 4), Math.round(hy + 3), 3, 1, PINK); if (P.blush === 2) rect(a, Math.round(hx + 5), Math.round(hy + 2), 2, 1, PINK); }
   specs(a, o, [[hx, hy - 1]], hx + 10);
   over();
@@ -687,7 +687,7 @@ const BONE = '#f4efe2';
 const SKY = { head: [[29, 31, '#5fe3c8']], belly: [[32, 41, '#ffd84d']], tail: [[55, 38, '#ffd84d'], [63, 28, '#ff7fae']], body: [[40, 34, '#ff7fae']] };
 const AGENT = (x, y) => y > 36 || x > 35 ? '#4b4870' : SKIN(x, y), BUCKLE = d => flat(d, 35, 31, 9, 3, GOLD); // what he wears on the wire
 const SPIDER = new Set(['hero', 'egg-spider', 'egg-spin', 'egg-land']), OWN_SUIT = new Set([...SPIDER, 'egg-wire', 'egg-cut', 'egg-cut-end']); // here he plays somebody else
-const look = e => SUIT?.eye && ['open', 'half', 'wide', 'angry'].includes(e) ? SUIT.eye : e, hushed = m => !!SUIT?.mask && !['open', 'yawn', 'blep', 'grit'].includes(m);
+const look = e => SUIT?.eye && ['open', 'half', 'wide', 'angry'].includes(e) ? SUIT.eye : e, hushed = m => !!SUIT?.mask && !['open', 'yawn', 'blep', 'grit', 'lick'].includes(m);
 /* a hat that would go through the floor, or out of the picture, is squashed until it fits; `top` is the last row that is free */
 function putHat(a, hat, x, y, sway, f, top, press) { // press: another hat comes down on it
   x = Math.round(x); y = Math.round(y); // between two pixels its shape would change while he moves
@@ -843,9 +843,9 @@ function paintRollo(id, frame, o) {
   if (!shift) wear.forEach((c, i) => { if (c) body[i] = c; }); else { const u = ramp(wt, .22, .8), l = layer(); slide(l, wear, ...shift); if (wt > .1) l.forEach((c, i) => { if (c && (u > .42 || i < 31 * W && (!body[i] || i % W > 39))) body[i] = c; }); }
   const hat = (o.hat || P.santa) && !a.raw && !P.antlers && !((P.helmet || P.cap || P.xmas) && P.worn) && (P.santa ? HATS.santa : HATS[o.hat] || HATS.santa), tumbles = P.ball !== undefined || P.roll; // rolling about he keeps it on top, see below
   if (hat && !tumbles) { const bare = P.bare = body.slice(); putHat(body, hat[P.front || P.turn ? 'f' : 's'], hx, hy - (P.front || P.turn ? 1 : 0), P.br || 0, f, P.onBack && P.flipV ? 26 + Math.round(P.dy || 0) : P.hang ? Math.round(P.dy || 0) + 3 : -Math.round(P.dy || 0), P.helmet || P.cap || P.xmas ? ramp(wt, .4, .8) : 0); if (P.over) body.forEach((c, i) => { if (c !== bare[i]) P.over[i] = true; }); }
-  const cx = 36;
+  const cx = 36, co = Math.cos(P.tilt || 0), si = Math.sin(P.tilt || 0);      // tilt: turned round his middle, nose up
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let u = x - Math.round(P.dx || 0), v = y - Math.round(P.dy || 0); if (P.dangle) { const m = u; u = 67 - v; v = m + 4; } if (P.mirror) u = 2 * cx - u; if (P.flipV) v = (P.onBack ? 73 : 66) - v; if (P.hang) v = 54 - v;
+    let u = x - Math.round(P.dx || 0), v = y - Math.round(P.dy || 0); if (P.tilt) { const p = u - 38, q = v - 32; u = Math.round(38 + p * co + q * si); v = Math.round(32 - p * si + q * co); } if (P.dangle) { const m = u; u = 67 - v; v = m + 4; } if (P.mirror) u = 2 * cx - u; if (P.flipV) v = (P.onBack ? 73 : 66) - v; if (P.hang) v = 54 - v;
     const c = get(body, u, v); if (c) d[y * W + x] = c;
   }
   if (hat && tumbles) { // it rides on top of the ball; on his back he lies on it
@@ -893,6 +893,14 @@ const rays = (d, k, x, y) => { if (k > .05) for (let i = 0; i < 12; i++) { const
 const twinkle = (d, f, spots) => { for (const [x, y, t] of spots) { const k = f - t; if (k >= 0 && k < 20) star(d, x, y, k > 4 && k < 14 ? 2 : k > 2 && k < 18 ? 1 : 0, GOLD); } };
 const ICE = (d, f) => { rect(d, 6, 48, 56, 1, '#bfe9ff'); rect(d, 12, 49, 44, 1, '#8fcdf0'); for (const x of [14, 31, 47]) rect(d, x, 48, 4, 1, '#ffffff'); };
 const ROD = (d, up, m) => { const l = layer(); line(l, 21, 40 - up * 3 - m, 6, 25 - up * 8 - m, '#c98a3a', 1); stamp(d, l); if (!m) line(d, 6, 17, 6, 28, '#e6e2ff'); };
+/* His tongue is stuck to a wall, and he hangs from it with his feet against the wall. The tongue itself is as long as it has to
+   be, so the scene draws it (secrets.js), from TIED, his mouth in this drawing */
+const NOSE_UP = k => ({ tilt: Math.PI / 2 * k, dy: -Math.round(8 * k), air: true, blush: false });
+Object.assign(A, {
+  'lick-out': { group: 'part', name: 'Out with his tongue', len: 6, keep: 1, pose: f => ({ air: true, paddle: f < 3, eye: 'wide', mouth: 'lick', lx: -1, ly: 1.4, hy: -2, hx: -2, paw: [10, 36], tailTo: [61, 11 + Math.round(3 * wave(f, 6)), 1, 'rope'] }) },
+  'lick-wall': { group: 'move', name: 'Stuck to the wall', about: 'By his tongue', once: 1, len: 112, pose: f => { const run = f > 22 && f < 56, k = ease(ramp(f, 0, 5)); return { ...NOSE_UP(k), paddle: run || f < 8 || f > 104, ty: Math.round(2 * wave(f, 2)), eye: f > 62 && f < 66 || f > 84 && f < 88 ? 'shut' : f > 66 && f < 100 ? 'half' : 'wide', lx: f > 58 && f < 100 ? 1 : -1.4, ly: f > 58 && f < 100 ? 1 : 0, mouth: 'lick' }; } },
+  'lick-drop': { group: 'move', name: 'And off it again', once: 1, len: 32, pose: f => ({ ...NOSE_UP(1 - ease(ramp(f, 3, 12))), paddle: true, eye: 'wide', lx: f < 6 ? -1.4 : 0, ly: 1.4, mouth: f < 12 ? 'lick' : 'open', hy: -2 }) },
+});
 /* what he needs when the others are about */
 Object.assign(A, {
   party: { group: 'extra', name: 'Joins the party', about: 'With a party blower', stash: 1, pose: f => { const b = f % 12, dy = b < 7 ? -Math.round(4 * arc(b / 7)) : 0; return { dy, paw: [15, 37 + dy], eye: b > 7 ? 'wide' : 'happy', mouth: 'dot', curl: .5 * wave(f, 4), uncurl: .3 * arc((b - 6) / 6), lx: -1, fill: tinge(bands(f * 2), 1) }; }, prop: (d, f, P) => { const b = f % 12, n = Math.round(13 * arc((b - 6.5) / 5.5)), x = 18, y = 35 + (P.dy || 0), l = layer(); rect(l, x - 3, y - 1, 4, 3, GOLD); if (n > 2) for (let i = 0; i < n; i++) rect(l, x - 4 - i, y - 1, 1, 3, Math.floor(i / 2) % 2 ? '#f472b6' : '#a78bfa'); else rect(l, x - 6, y - 2, 3, 4, '#f472b6'); stamp(d, l, { shade: false }); } },

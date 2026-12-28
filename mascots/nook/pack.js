@@ -16,6 +16,7 @@ Object.assign(own, {
   },
   glide: [22, 44],
   pace: { id: 'walk', speed: ANIM.walk.speed },
+  mishap: { odds: .05, level: 2, play: MISHAP },
   moves: Object.fromEntries([['walk', { rate: 1.9 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.9 }], ['sneak'], ['roll', { level: 2 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [44, 23], word: 'SNIP', tell: 'hide' }, heavy: .7,
   pranks: { housecall: 5, campfire: 3, fountain: 3, tower: 2, wake: 2 }, // what he starts with the others
