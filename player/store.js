@@ -185,7 +185,11 @@ export function createMascots({
     backs(id) {
       const { unlocked } = s.settings,
         paid = s.save.purse.trips;
-      return backsOf(s.pack(id)).map(x => ({ ...x, open: x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x) }));
+      /* what comes with an award is there to be seen before, but only the award opens it */
+      return backsOf(s.pack(id)).map(x => ({
+        ...x,
+        open: x.reward ? s.save.awards.includes(x.reward) : x.kind !== 'trip' || unlocked || x.id in paid || !s.priceOf(x),
+      }));
     },
     /* a trip nobody paid for any more, and it is back at home */
     scene(id) {

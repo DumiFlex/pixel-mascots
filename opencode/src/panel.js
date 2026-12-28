@@ -199,7 +199,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
     );
   };
   /* what comes with a tip has the royal seal on it, and a heart where others have their price */
-  const seal = () => stamped('seal', 2, { pin: { right: 4, top: 4 } }),
+  const seal = (pin = { right: 4, top: 4 }) => stamped('seal', 2, { pin }),
     tip = () => row([stamped('heart', 2), say(t('sealedTip'), { weight: 'semibold' })], { gap: 5 }),
     costs = x => (x.sealed ? t('sealed') : `${x.price} coins`);
   const press = (key, text, run, { variant = 'soft', children, ...more } = {}) =>
@@ -703,7 +703,8 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
                 { key: 'name', h: 20, gap: 7, align: 'center' },
                 [small(x.name), x.sealed ? tip() : x.price && price(x.price)].filter(Boolean),
               ),
-              x.sealed && seal(),
+              /* in the middle of the floor: the throne in the corner is as red as the seal */
+              x.sealed && seal({ left: Math.round(wide / 2) - 15, top: 42 }),
             ],
             { wide, h: 108, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
           ),

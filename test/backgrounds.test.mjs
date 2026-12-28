@@ -30,6 +30,15 @@ test('a background leaves no gap, at any width', () => {
       assert.equal(clear(p), 0, `${x} at ${width}`);
     }
 });
+test('with one mascot or with eight of them: narrow, wide and tall pictures are filled too', () => {
+  for (const x of SCENES)
+    for (const [w, h] of [
+      [84, 200],
+      [640, 104],
+      [420, 260],
+    ])
+      assert.equal(clear(cut(x, w, h, { f: 6 })), 0, `${x} at ${w} x ${h}`);
+});
 test('something moves in each, over what stands still and never instead of it', () => {
   for (const x of SCENES) {
     const before = sum(backdrop(x)),
@@ -90,4 +99,21 @@ test('with everything open the trips are too, and a background that is no more i
   assert.equal(s.scene('gus').scene, 'moon');
   s.save.pets.gus.back = 'nowhere';
   assert.equal(s.scene('gus').scene, OWN.gus);
+});
+test('the throne room comes with the thank-you for a tip, for everybody and only then', t => {
+  const s = store(t);
+  const throne = () => s.backs('gus').find(x => x.id === 'throne');
+  assert.deepEqual([throne().open, throne().reward, priceOf(throne())], [false, 'tip', 0]);
+  s.set({ unlocked: true });
+  assert.equal(throne().open, false, 'not with everything unlocked either');
+  s.save.purse.found = 99;
+  assert.equal(s.back('gus', 'throne'), false);
+  assert.equal(s.travel('throne'), false, 'not for coins');
+  s.edit(v => {
+    v.awards.push('tip');
+  });
+  for (const id of ['gus', 'rollo']) {
+    assert.equal(s.back(id, 'throne'), true);
+    assert.equal(s.scene(id).scene, 'throne');
+  }
 });

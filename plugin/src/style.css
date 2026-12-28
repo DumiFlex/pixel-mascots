@@ -722,6 +722,12 @@
   right: 4px;
   display: flex;
 }
+/* on a background it lies in the middle of the floor: the throne in the corner is as red as the seal */
+.pxm-ui .pxm-views .pxm-item > .pxm-seal {
+  top: 42px;
+  right: auto;
+  left: calc(50% - 15px);
+}
 .pxm-offer {
   display: flex;
   flex-wrap: wrap;

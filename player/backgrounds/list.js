@@ -29,6 +29,7 @@ export const NAMES = {
   cabin: 'Northern lights',
   seafloor: 'Sea floor',
   moon: 'Moon',
+  throne: 'Throne room',
 };
 export const nameOf = scene => NAMES[scene.split(':')[0]];
 /* Trips are for all of them, once somebody paid the fare */
@@ -41,6 +42,9 @@ export const TRIPS = [
   { id: 'seafloor', rarity: 'rare' },
   { id: 'moon', rarity: 'epic' },
 ];
+/* And these come with an award (`reward`), like the clothes that do: they can't be had for coins, and store.js says
+   whether they are open */
+export const REWARDS = [{ id: 'throne', reward: 'tip' }];
 /* what a mascot can choose from: { id: what is saved, scene: what is drawn }. '' is what it starts with */
 export const backsOf = pack => {
   const own = !pack.custom && Object.hasOwn(OWN, pack.id);
@@ -53,5 +57,6 @@ export const backsOf = pack => {
         ]
       : [{ id: '', kind: 'meadow', scene: 'meadow' }]),
     ...TRIPS.map(t => ({ ...t, kind: 'trip', scene: t.id })),
+    ...REWARDS.map(t => ({ ...t, kind: 'reward', scene: t.id })),
   ];
 };

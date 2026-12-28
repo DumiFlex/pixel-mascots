@@ -209,10 +209,10 @@ export class Picture {
 }
 
 export const th = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-/* sky: even bands, mixed only where they meet */
-export function sky(p, cols, to, from = 0) {
+/* sky: even bands, mixed only where they meet. In a higher picture they are wider */
+export function sky(p, cols, to, from = T * 0.7) {
   const n = cols.length;
-  for (let y = from || T; y < to; y++) {
+  for (let y = T; y < to; y++) {
     const v = ((y - from) / (to - from)) * n - 0.5;
     for (let x = L; x < R; x++) p.put(x, y, cols[Math.max(0, Math.min(n - 1, Math.floor(v + 0.5 + (th(x, y) - 0.5) * 0.5)))]);
   }
@@ -226,6 +226,13 @@ export const bump = (x, seed, long) => {
 };
 export const rough = (x, seed, long) =>
   bump(x, seed, long) * 0.6 + bump(x, seed + 3, long / 2.3) * 0.28 + bump(x, seed + 7, long / 5) * 0.12;
+/* smooth noise in both directions, for land and clouds seen from far away */
+export const field = (x, y, seed, long) => {
+  const i = Math.floor(y / long),
+    f = y / long - i,
+    s = f * f * (3 - 2 * f);
+  return bump(x, seed + i * 7.7, long) * (1 - s) + bump(x, seed + (i + 1) * 7.7, long) * s;
+};
 export const disc = (p, x, y, r, c) => p.ell(x, y, r + 0.3, r + 0.3, c);
 export function stars(p, n, top, cols, seed = 1) {
   n = across(n);
@@ -245,20 +252,49 @@ export function stars(p, n, top, cols, seed = 1) {
         p.put(x + a, y + b, cols[1]);
   }
 }
-/* a heap of round puffs with light from one side; cols: shine, light, middle, shade */
-export function puff(p, blobs, cols, low, lx = 0.55, ly = -0.8) {
-  const id = new Map();
-  blobs.forEach(([x, y, r], k) => {
+/* a heap of round puffs: each has its light above and its shadow below, and the whole heap gets darker further down.
+   cols: shine, light, middle, shade; low: where it is cut off flat; lx: how much the light comes from the side */
+export function puff(p, blobs, cols, low, lx = 0.35) {
+  const own = new Map(),
+    top = new Map();
+  let deep = 6;
+  blobs.forEach(([x, y, r]) => {
+    deep = Math.max(deep, r * 2.1);
     for (let j = -Math.ceil(r); j <= r; j++)
-      for (let i = -Math.ceil(r); i <= r; i++)
-        if (i * i + j * j <= r * r + r * 0.5 && y + j < low)
-          id.set(Math.round(x + i) + ',' + Math.round(y + j), [k, i / r, j / r]);
+      for (let i = -Math.ceil(r); i <= r; i++) {
+        if (i * i + j * j > r * r + r * 0.5 || y + j >= low) continue;
+        const X = Math.round(x + i),
+          Y = Math.round(y + j);
+        own.set(X + ',' + Y, [i / r, j / r]);
+        if (!(top.get(X) <= Y)) top.set(X, Y);
+      }
   });
-  for (const [k, [n, i, j]] of id) {
+  for (const [k, [i, j]] of own) {
     const [x, y] = k.split(',').map(Number),
-      v = i * lx + j * ly + (th(x, y) - 0.5) * 0.16;
-    p.put(x, y, v > 0.68 ? cols[0] : v > 0.12 ? cols[1] : v > -0.42 ? cols[2] : cols[3]);
+      v = i * lx - j * 0.62 + 0.42 - ((y - top.get(x)) / deep) * 0.9 + (th(x, y) - 0.5) * 0.14;
+    p.put(x, y, v > 0.82 ? cols[0] : v > 0.26 ? cols[1] : v > -0.34 ? cols[2] : cols[3]);
   }
+}
+/* a cloud that has piled up: broad below, with smaller and smaller heaps on it. w and h: how big it is; base: its flat foot */
+export function cumulus(p, x, base, w, h, cols, seed = 1) {
+  const l = [],
+    rows = Math.max(2, Math.round(h / 7));
+  for (let k = 0; k < rows; k++) {
+    const u = k / rows,
+      half = (w / 2) * (1 - u) ** 0.75,
+      r = Math.max(2.6, (h / rows) * (1.25 - u * 0.35)),
+      n = Math.max(1, Math.round((half * 2) / (r * 1.25)));
+    for (let i = 0; i < n; i++)
+      l.push([
+        x +
+          (n < 2 ? 0 : ((i / (n - 1)) * 2 - 1) * (half - r * 0.7)) +
+          (hash(i * 5 + k * 11 + seed) - 0.5) * r +
+          (hash(seed + 3) - 0.5) * u * w * 0.3,
+        base - u * h - r * 0.3 - hash(i + k * 7 + seed) * r * 0.5,
+        r * (0.75 + hash(i * 3 + k + seed * 2) * 0.5),
+      ]);
+  }
+  puff(p, l.reverse(), cols, base);
 }
 /* more clouds, for as much sky as there is above */
 export function high(p, cols) {
@@ -282,17 +318,87 @@ export function high(p, cols) {
       );
     }
 }
-/* leaves in a crown */
-export function crown(p, x, y, r, c, seed = 1) {
+/* the leaves of a tree: heaps of them, the lower ones in front, each with its light above and its own shadow below. x and y are
+   the middle, r half the width; flat: how high it is against that. The light comes from the left, as it does on the mascots */
+export function crown(p, x, y, r, c, seed = 1, flat = 0.72) {
   const [a, b, d, e] = tones(c),
-    at = [];
-  for (let i = 0; i < 11; i++)
-    at.push([
-      x + (hash(i + seed) - 0.5) * r * 1.9,
-      y + (hash(i + seed + 20) - 0.5) * r * 1.1,
-      r * (0.42 + hash(i + seed + 9) * 0.22),
-    ]);
-  puff(p, at.sort((m, n) => n[1] - m[1]).reverse(), [mix(d, e, 0.4), d, b, a], 999);
+    deep = mix(a, INK, 0.3),
+    size = Math.max(2.6, Math.min(5.4, r * 0.34)),
+    heaps = [],
+    high = r * flat;
+  for (let j = -high + size * 0.8, k = 0; j <= high - size * 0.5; j += size * 0.92, k++) {
+    const half = r * Math.sqrt(Math.max(0, 1 - (j / high) ** 2)) - size * 0.55,
+      n = Math.max(1, Math.round((half * 2) / (size * 1.25)) + 1);
+    for (let i = 0; i < n; i++)
+      heaps.push([
+        x + (n < 2 ? 0 : (i / (n - 1)) * 2 - 1) * half + (hash(k * 7 + i + seed) - 0.5) * size * 0.8,
+        y + j + (hash(k * 3 + i * 5 + seed) - 0.5) * size * 0.8,
+        size * (0.82 + hash(i * 3 + k * 5 + seed) * 0.5),
+      ]);
+  }
+  const own = new Map();
+  heaps.sort((m, n) => m[1] - n[1]);
+  for (const [hx, hy, hr] of heaps)
+    for (let j = -Math.ceil(hr); j <= hr; j++)
+      for (let i = -Math.ceil(hr); i <= hr; i++) {
+        const X = Math.round(hx + i),
+          Y = Math.round(hy + j * 0.92),
+          far = Math.hypot(i, j) / hr + (hash(hash(X) * 97 + Y) - 0.5) * 0.3; // leaves stick out here and there
+        if (far <= 1) own.set(X * 4096 + Y + 1024, [i / hr, j / hr]);
+      }
+  for (const [k, [i, j]] of own) {
+    const Y = mod(k, 4096) - 1024,
+      X = Math.round((k - Y - 1024) / 4096),
+      whole = ((x - X) / r) * 0.26 - ((Y - y) / (high + 1)) * 0.46,
+      v = -i * 0.46 - j * 0.86 + whole + (hash(hash(Math.floor((X + (Y & 1)) / 2)) * 97 + Y) - 0.5) * 0.4;
+    p.put(X, Y, v > 0.94 ? mix(d, e, 0.6) : v > 0.42 ? d : v > -0.26 ? b : v > -0.74 ? a : deep);
+  }
+}
+/* a whole tree: a trunk that grows wider at its foot, two boughs, and its leaves on top. h: from the ground to the top */
+export function tree(p, x, y, h, r, c, { bark = '#6e4a3a', seed = 1, flat = 0.72, ink } = {}) {
+  const [a, b, d] = tones(bark),
+    w = Math.max(1.4, r * 0.13),
+    m = y - h + r * flat;
+  p.part(t => {
+    for (let j = 0; j < h - r * flat * 0.9; j++) {
+      const half = w * (0.8 + Math.max(0, 1 - j / (r * 0.4)) ** 2 * 0.9),
+        q = x + Math.sin(j / 9 + seed) * w * 0.4;
+      for (let i = -half; i <= half; i++)
+        t.put(q + i, y - 1 - j, hash(Math.round(i) * 5 + (j >> 2)) > 0.8 ? a : i < -half * 0.3 ? d : i > half * 0.4 ? a : b);
+    }
+    for (const s of [-1, 1])
+      for (let k = 0; k < r * 0.62; k++) t.rect(x + s * k * 0.9, m + r * flat * 0.72 - k * 0.7, 2, 1, s < 0 ? b : a);
+  }, ink);
+  p.part(t => crown(t, x, m, r, c, seed, flat), ink);
+}
+/* which stone of a wall or a pavement a point lies in: [how far to its edge, a number of its own, where in it: x, y]. w and h: how
+   big they are, about; every second column is half a stone lower */
+export function cell(x, y, w, h, seed = 0, loose = 0.5) {
+  let best = [9e9, 0, 0, 0],
+    next = 9e9;
+  const c0 = Math.floor(x / w),
+    r0 = Math.floor(y / h);
+  for (let c = c0 - 1; c < c0 + 3; c++)
+    for (let r = r0 - 1; r < r0 + 3; r++) {
+      const id = c * 7.3 + r * 13.1 + seed,
+        dx = x - (c + (hash(id) - 0.5) * loose) * w,
+        dy = y - (r + mod(c, 2) / 2 + (hash(id + 0.7) - 0.5) * loose) * h,
+        d = Math.hypot(dx, (dy * w) / h);
+      if (d < best[0]) [next, best] = [best[0], [d, id, dx, dy]];
+      else if (d < next) next = d;
+    }
+  return [next - best[0], hash(best[1] + 3.3), best[2], best[3]];
+}
+/* a face of rock: stones of many sizes, light on top and to the left of each, dark where they meet */
+export function rock(p, x, y, c, seed = 1, w = 15, h = 10) {
+  const [edge, own, dx, dy] = cell(x + (rough(y, seed, 9) - 0.5) * 5, y + (rough(x, seed + 2, 11) - 0.5) * 5, w, h, seed, 0.8),
+    [a, b, d] = tones(c),
+    v = -dy / h - (dx / w) * 0.5 + (own - 0.5) * 0.5;
+  p.put(
+    x,
+    y,
+    edge < 1.3 ? mix(a, INK, 0.45) : edge < 3.2 && v > 0.2 ? d : v > 0.34 ? mix(b, d, 0.5) : v > -0.3 ? b : mix(a, b, 0.45),
+  );
 }
 export const shadow = (p, x, y, w) => {
   p.rect(x - w / 2, y, w, 1, '#17131c70');

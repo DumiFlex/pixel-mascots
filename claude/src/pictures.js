@@ -98,10 +98,12 @@ export async function scenery(name) {
     now = new Date(),
     p = cutout(scene, +w, +h, { season: seasonOf(now), dark: now.getHours() < 7 || now.getHours() >= 18 });
   if (seal) {
-    const left = p.w - 2 * sizeOf('seal')[0] - 4;
+    /* in the middle of the floor: the throne in the corner is as red as the seal */
+    const left = (p.w >> 1) - sizeOf('seal')[0],
+      top = p.h - 34;
     for (const [x, y, n, ink] of partsOf('seal')) {
       const dot = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
-      for (let k = 0; k < 4 * n; k++) p.data.set(dot, ((4 + 2 * y + (k & 1)) * p.w + left + 2 * x + (k >> 1)) * 4);
+      for (let k = 0; k < 4 * n; k++) p.data.set(dot, ((top + 2 * y + (k & 1)) * p.w + left + 2 * x + (k >> 1)) * 4);
     }
   }
   return [+w, +h, await png(p, 2)];
