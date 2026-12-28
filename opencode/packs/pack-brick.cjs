@@ -907,51 +907,53 @@ right&&below?d[i]=INK:below&&d[i+2]&&d[i+1+W]&&d[i+1-W]?d[i]=d[i+1]=INK:right&&d
 "plank","cable","plug","cord","bank","gone","umbrella"];for(let k in ITEMS){let fn=ITEMS[k];ITEMS[k]=Object.assign((d,x,y,...a)=>planted(LONG.includes(k)?SC:1,x,y,(x2,y2)=>fn(d,x2,
 y2,...a)),fn)}for(let a of Object.values(A))a.speed&&(a.speed=Math.round(a.speed*.8*1e3)/1e3);let kick=(f,n=8)=>(1-(f%n+n)%n/n)**2,sway=f=>Math.sin(TAU*f/32),tapping=f=>f%16>7&&f%16<
 12?arc((f%16-7)/5):0,TONES=["#ffd166","#a9e0ff","#ff9db0","#c3a6ff"],tones=(d,f,spots)=>{for(let[at2,x,y,dir,two,c]of spots){let k=f-at2;k>=0&&k<31&&art(d,Math.round(x+dir*k*.32+1.8*
-Math.sin(k/4.5)),Math.round(y-k*.7),two?[".####",".#..#",".#..#","##.##","##.##"]:[".##",".#.",".#.","##.","##."],{"#":TONES[c]+(k>28?"55":k>25?"aa":"")})}},speakers=(d,f,P,k)=>{k<=
-0||planted(1,...B(P,36,43.2),(x,y)=>{let X=x-14,Y=y-6,open=Math.round(11*k),t=layer(),z=kick(f,16)>.35?1:0;part(t,l=>rect(l,X,Y,28,11),["#2b2836","#3b3849","#4d4a60"],{tidy:!1});for(let s of[
-0,1]){let cx=X+(s?22.5:4.5),cy=Y+5;ell(t,cx,cy,4.4,4.4,"#a9abba"),ell(t,cx,cy,3.6,3.6,"#17131f"),ell(t,cx,cy,2.1+z*.9,2.1+z*.9,"#5a5b67"),ell(t,cx,cy,1+z*.5,1+z*.5,"#c3c6d4"),rect(
-t,cx-1,cy-1,1,1,"#ffffff")}rect(t,X+10,Y+1,8,5,"#ffe9a0"),rect(t,X+11,Y+2,6,2,"#17131f");for(let s of[0,1])rect(t,X+11+s*4+(Math.floor(f/4)+s)%2,Y+2+Math.floor(f/8)%2,1,1,"#ffffff");
-rect(t,X+11,Y+5,6,1,"#d6573a");for(let i=0;i<4;i++){let n=clamp(Math.round(3*[kick(f,16),kick(f+8,16),kick(f),kick(f+4)][i]),1,3);for(let j=0;j<3;j++)rect(t,X+10+i*2,Y+9-j,1,1,j<n?
-j>1?"#ff5d73":"#5de08a":"#17131f")}let low=Y+11-open+OY;t.forEach((c,i)=>{let r=i/W|0;c&&r>=low-(k>=1?1:0)?d[i]=c:c&&r===low-1&&(d[i]=INK)})})},bagged=o=>/postie/.test(o?.outfit),LIFT=5.4;
-add("tunes","Listening to music","Has loudspeakers built in",{len:64,keep:1,pose:f=>{let k=kick(f,16),s=tapping(f);return{sq:.06*k,fat:.02*k,lean:1.6*sway(f),a1y:-3-3*s,a2y:-3-3*s,
-face:0,eyesUp:LIFT,eye:f>40?"happy":"half"}},onHead:(l,X,f,P,o)=>{bagged(o)&&(speakers(l,f,P,1),postbag({d:l,P,on:(x,y)=>B(P,x,y)},53,43))},bg:(d,f)=>tones(d,f,[[0,22,26,-1,0,1],[16,
-48,26,1,1,0],[32,26,26,-1,1,2]]),fx:(d,f,P,o)=>{bagged(o)||speakers(d,f,P,1);for(let s of[0,1]){let g=f%16-8,[x,y]=palm(P,s);snaps(d,g,x+(s?2:-2),y-3)}},intro:{len:28,pose:f=>{let p=bump(
-f,0,6,12,18);return{face:.3-.3*go(f,0,6),sq:.05*bump(f,3,6,7,10),ly:f<18?1:0,eyesUp:LIFT*go(f,5,14),eye:f>3&&f<6?"mad":f>20?"half":"open",a1y:-4*p-3*go(f,18,27),a2y:-4*p-3*go(f,18,
-27)}},onHead:(l,X,f,P,o)=>{bagged(o)&&(speakers(l,12,P,go(f,7,20)),postbag({d:l,P,on:(x,y)=>B(P,x,y)},53,43))},fx:(d,f,P,o)=>{bagged(o)||speakers(d,12,P,go(f,7,20))}}}),add("nod","\
-Listening to music","Clicks along",{len:64,pose:f=>{let s=tapping(f);return{by:1.1*kick(f),lean:4*sway(f),a1y:-5-2*s,a1x:-1,a2y:0,w1:-2.6,eye:f>40?"happy":"half"}},bg:(d,f)=>tones(
-d,f,[[0,26,26,-1,0,0],[32,46,26,1,1,1]]),fx:(d,f,P)=>{let[x,y]=palm(P,0);snaps(d,f%16-9,x-2,y-3)}});let YOURS="While you type",line2=f=>lerp2(-1,1,ramp(f%48,4,40))*(1-go(f%48,42,47))-
-go(f%48,42,47);add("mind",YOURS,"Lifts a pincer at every new line",{len:96,pose:f=>({by:5.5,lean:1.5*wave(f,1),...breathe(f),...H1(12-3*bump(f%48,35,39,42,47),48-20*bump(f%48,35,39,
-42,47)),...H2(60,48),ly:1,lx:line2(f),face:0,eye:f>84&&f<88?"shut":"calm"})}),add("well",YOURS,"Clicks, done",{len:32,once:1,pose:f=>{let k=bump(f,0,7,22,31);return{a1x:-4*k,a1y:-22*
-k-(f>10&&f<14?1:0),w1:lerp2(-2.9,0,k),sq:.05*bump(f,9,11,12,16),eye:f>9&&f<24?"happy":"calm"}}});let TRAY=f=>(d,_,P)=>{part(d,l=>rect(l,25,40.8,22,6),["#1d2233","#2f3750","#59648c"],
-{tidy:!1});for(let i=0;i<9;i++)for(let j=0;j<2;j++)rect(d,25+1.6+i*2.35+j*.6,40.8+1.2+j*2.4,1,1,f>=0&&(Math.floor(f/6)*5+2)%18===i+j*9?"#ffd45e":"#8fa0d8")},TRAYS=f=>{let a=tap(f,12),
-b=tap(f+6,12);return{drawer:1,...H1(29+Math.floor(f/12)%2*2,39+2*a),...H2(43-Math.floor((f+6)/12)%2*2,39+2*b),z1:1,z2:1,w1:-2.7,w2:2.7,low:1,face:0,ly:1,by:0}};add("types",YOURS,"P\
-ulls out his keyboard drawer",{len:96,keep:1,pose:f=>({...TRAYS(f),lx:line2(f),eyesUp:3,eye:f>84&&f<88?"shut":"calm"}),inside:(d,f,P)=>TRAY(f)(d,f,P),intro:{len:16,pose:f=>{let T=TRAYS(
-0);return{...glide(f,[0,{}],[4,{}],[15,{...T,drawer:0}]),drawer:keys(f,[1,0],[9,1]),z1:1,z2:1,low:1,ly:1}},inside:(d,f,P)=>TRAY(-99)(d,f,P)}});let fpsOf=id=>A[id].fps||FPS,ANIMS=Object.
-keys(A),inLen=id=>(A[id]?.item?28:0)+(A[id]?.intro?.len||0),outLen=id=>(A[id]?.item&&A[id].back!=="gone"?28:0)+(A[id]?.outro?.len||0),total=(id,cycles=1,inHand)=>inLen(id)+outLen(id)-
-(inHand&&A[id].item?28:0)+A[id].len*cycles,ASIDE=9,GAZE=(P,{k,x,y})=>{P.face=lerp2(P.face,clamp(-x,-.95,.95),k),P.lean+=6*x*k,P.sq+=.08*y*k,P.a1y+=2*y*k,P.a2y+=2*y*k},inHandAt=(a,g,o)=>{
-let P={...REST,...a.pose(g,o)},l=layer();P.o=o,still(()=>a.flies?a.fx(l,g,P,o):a.held(l,g,P,o));let x0=W,x1=0,y1=0;return l.forEach((c,i)=>{c&&(x0=Math.min(x0,i%W),x1=Math.max(x1,i%
-W),y1=Math.max(y1,i/W|0))}),{l,P,x:UX((x0+x1)/2-OX),y:UY(y1-OY),palm:palm(P,0)}},moved=(d,{l,dx,dy})=>{for(let y=Math.max(0,dy);y<Math.min(H,H+dy);y++)for(let x=Math.max(0,dx);x<Math.
-min(W,W+dx);x++){let c=l[(y-dy)*W+x-dx];c&&(d[y*W+x]=c)}},turnTo=(a,b,k)=>lerp2(a,b-Math.round((b-a)/TAU)*TAU,k),fetch=(a,k,g,P,o)=>{let h=inHandAt(a,g,o),low=go(k,.48,1),was={...P},
-it=pull({...a,at:[11,46]},Math.min(k,.5),P,1),q=h.P,[u,v]=palm(P,0),far=bump(k,0,.12,.5,.72);if(k>.5){P.lx=0,P.ly=0,P.drawer=bump(k,0,.01,.5,.64);for(let n of["lean","sq","face"])P[n]=
-lerp2(P[n],was[n],low)}if(P.a1x=lerp2(P.a1x,q.a1x,low),P.a1y=lerp2(P.a1y,q.a1y,low)+clamp(56-h.y,0,8)*arc(low),P.w1=turnTo(P.w1,aim(q,0),low),P.z1=low>.97?q.z1:1,P.free=low>.97?q.free:
-0,P.low=1-low,low>.5?P.under=q.under:delete P.under,k>.5){let s=H2(46,47),e=1-far;P.a2x=lerp2(s.a2x,q.a2x,e),P.a2y=lerp2(s.a2y,q.a2y,e),P.w2=turnTo(1.5*Math.PI,q.w2??2.9,e),P.z2=e<
-1?1:q.z2,e===1&&q.w2===void 0&&delete P.w2}let[px,py]=palm(P,0),x=k<.3?it.x:px+lerp2(it.x-u,h.x-h.palm[0],low),y=k<.3?it.y:py+lerp2(it.y-v,h.y-h.palm[1],low);return{x,y,inside:it.inside&&
-k<.5,beak:k>=.44,l:h.l,dx:Math.round((x-h.x)*.8),dy:Math.round((y-h.y)*.8)}};function posed(id,f,o={}){let a=A[id],L=a.len,n=o.cycles||1,P={...REST};o.undo&&(f=total(id,n,o.inHand)-
-1-f);let part2=a,phase="loop",g=f,it=null,k=1;P.o=o,a.item&&o.inHand&&(f+=28);let there=o.lying||o.inHand,S=a.item?28:0,I=a.intro?.len||0,E=a.outro?.len||0,end=S+I+L*n;f=Math.max(0,
-f),f<S?(phase="in",k=f/28):f<S+I?(part2=a.intro,g=f-S):f<end?g=f-S-I:f<end+E?(part2=a.outro,g=f-end):S?(phase="out",k=Math.max(0,1-(f-end-E+1)/28)):g=f-S-I-E;let U=!I&&!E&&a.up,last=S+
-L*(n-1),from=o.cut===void 0?U?.[1]??0:Math.min(U?.[1]??0,L),way=U&&(f<S+U[0]&&!there?"in":f>=last+from?"out":""),done=f-last-from;if(way&&(phase=way,g=way==="in"?Math.max(0,f-S):o.
-cut??Math.min(L-1,f-last),k=way==="in"?f/(S+U[0]):Math.max(0,1-done/(L-from+S-1))),way){let q={...REST,...a.pose(g,o)},m=way==="in"?go(f,S*.5,S):1-go(done,L-from,L-from+S*.5);Object.
-assign(P,q);for(let key in REST)P[key]=lerp2(REST[key],q[key],m);it=fetch(a,k,way==="in"?U[0]:o.cut??U[1],P,o)}else if(phase==="loop"){if(g=part2!==a?g:a.once?Math.min(g,L-1):(g%L+
-L)%L,Object.assign(P,part2.pose(g,o)),part2===a.outro&&E&&g<5){let q={...REST,...a.pose((o.cut??L-1)%L,o)};for(let key in REST)P[key]=lerp2(q[key],P[key],ease((g+1)/6))}}else{let q={
-...REST,...phase==="in"?(a.intro||a).pose(0,o):(a.outro||a).pose((a.outro||a).len-1,o)},m=go(k,.55,1);for(let key in REST)P[key]=lerp2(REST[key],q[key],m);P.sit=q.sit,it=pull(a,k,P,
-m)}P.eye||(P.eye=phase==="loop"&&!a.once&&(g%48===30||g%48===31)?"shut":"calm"),P.track&&o.lx!==void 0&&(P.lx=o.lx,P.ly=o.ly),o.gaze&&GAZE(P,o.gaze);let before=phase==="loop"?{...REST,
-...part2.pose(a.once||part2!==a?Math.max(0,g-2):(g-2+L)%L,o)}:P;if(P.vx=clamp((P.dx+(P.hx-before.hx)-before.dx)*.8,-4,4),P.vy=clamp((P.dy+P.hy-(before.dy+before.hy))*.6,-4,4),phase===
-"loop")for(let n2=-ASIDE;n2<=ASIDE;n2++){let h=a.once?g+n2:(g+n2+L)%L,q=h>=0&&h<L&&a.pose(h,o);q&&(q.show||q.bare)&&(P.clear=Math.max(P.clear,ease(1-Math.max(0,Math.abs(n2)-1)/ASIDE)))}
-return P._={id,g,f,phase,it,k,part:part2,age:f-S,left:total(id,n)-1-f},P}let FAR=6,away=(P,i)=>P.noarms||P[i?"gone2":"gone1"];function poseAt(id,f,o={}){let P=posed(id,f,o),T=total(
-id,o.cycles||1,o.inHand),near=new Map([[0,P]]),at2=n=>(near.has(n)||near.set(n,f+n<0||f+n>=T?null:posed(id,f+n,o)),near.get(n));P.steady=[0,1].map(i=>{let x=0,y=0;for(let n=-3;n<3;n++){
-let p=at2(n),q=at2(n+1);if(!p||!q||away(p,i)||away(q,i))continue;let[a,b]=hand1(p,i),[c,e]=hand1(q,i),r=Math.hypot(c-a,e-b);if(r<=FAR)continue;let m=r>14?3:2,k2=(1-FAR/r)*(ease(clamp(
-(m-.5-n)/(2*m)))-(n<0?1:0));x+=(c-a)*k2,y+=(e-b)*k2}return x||y?[x,y]:null});let{it,k,phase}=P._,by=P.steady[0];return by&&it&&phase!=="loop"&&k>=.3&&(k<.84||it.l)&&(it.x+=by[0],it.
-y+=by[1],it.l&&(it.dx=Math.round(it.dx+by[0]*.8),it.dy=Math.round(it.dy+by[1]*.8))),P}let HANDED=["drums","drums-wait","call","teach","crew","thanks","carry","give","take"],ALOFT=[
+Math.sin(k/4.5)),Math.round(y-k*.7),two?[".####",".#..#",".#..#","##.##","##.##"]:[".##",".#.",".#.","##.","##."],{"#":TONES[c]+(k>28?"55":k>25?"aa":"")})}},cassette=(d,x,y,f)=>planted(
+1,x,y,(u,v)=>{part(d,l=>rect(l,u-7,v-5,14,11),["#2454a6","#3f7fe0","#8dbcff"],{tidy:!1}),rect(d,u-5,v-3,10,5,"#fff3d6"),rect(d,u-4,v-2,8,3,INK);for(let s of[0,1]){let X=u-3+s*4;rect(
+d,X,v-2,2,3,"#e8e8f0"),rect(d,X+(f>>2)%2,v-1,1,1,"#d6573a")}for(let[i,c]of[[-5,"#ffd166"],[-2,WHITE],[1,WHITE]])rect(d,u+i,v+4,2,1,c)}),phones=(d,[x0,y0],[x1,y1],high)=>{part(d,l=>curve(
+l,[[x0,y0],[x0-2,y0-high],[x1+2,y1-high],[x1,y1]],2.4,2.4),["#3b3849","#8a8da3","#d6d9e8"],{tidy:!1});for(let[x,y]of[[x0,y0],[x1,y1]])planted(1,x,y,(u,v)=>part(d,l=>rect(l,u-3,v-5,
+6,10),["#c4501a","#ff8a3d","#ffc08a"]))},cable=(d,[x,y],[u,v])=>curve(d,[[x,y],[x-7,y+4],[u-6,v-8],[u-1,v-6]],1,1,INK),EARS=P=>[15,57].map(x=>spot(P,()=>B(P,x,32))),boxAt=P=>{let[x,
+y]=palm(P,0);return[x-2,y+.5]},plug=f=>{let g=f-16,a=go(g,0,5),b=go(g,5,12),u=go(g,9,18),c=go(g,20,25),z=go(g,25,31),T=takes(f,0,{...H1(9,42),w1:-2.7}),up=[lerp2(lerp2(37,69,b),61,
+Math.max(c,go(g,15,20))),lerp2(lerp2(41,3,u),31,c)],q=H2(...up);return{...T,a1y:T.a1y+10*arc(go(f,6,TAKE)**.6),a2x:q.a2x*a*(1-z),a2y:lerp2(q.a2y*a,-4,z),w2:lerp2(lerp2(2.9,-DOWN,a),
+2.9,go(g,7,13)),z2:g>0&&g<16?1:void 0,drawer:bump(f,0,4,28,33),face:.3-.3*go(f,0,6),by:1.1*go(f,43,47),sq:.07*bump(f,39,41,42,46),lx:0,ly:f<28?1:f<41?-1:0,eye:f>39?"shut":"open"}},
+spring=(f,P)=>{let k=go(f,21,26),z=go(f,37,41),gap=lerp2(lerp2(11,48,go(f,29,36)),42,z),[hx,hy]=palm(P,1),R=[lerp2(41,hx-1,k),lerp2(54,hy+2,k)],[l,r]=EARS(P);return[[lerp2(R[0]-gap,
+l[0],z),lerp2(R[1],l[1],z)],[lerp2(R[0],r[0],z),lerp2(R[1],r[1],z)],lerp2(11,18,go(f,29,36))]};add("tunes","Listening to music","Plays a cassette",{len:64,keep:1,pose:f=>({by:1.1*kick(
+f),lean:3.4*sway(f),face:0,...H1(9,42),w1:-2.7,a2y:-4-4*tapping(f),w2:2.9,eye:f>40?"happy":"shut"}),bg:(d,f)=>tones(d,f,[[0,22,16,-1,0,1],[16,50,16,1,1,0],[32,26,16,-1,1,2]]),held:(d,f,P)=>{
+let[l,r]=EARS(P),c=boxAt(P);phones(d,l,r,18),cable(d,[l[0],l[1]+5],c),cassette(d,...c,f)},intro:{len:48,pose:plug,inside:(d,f,P)=>{f>2&&f<26&&phones(d,...spring(f,P)),taken(f,0)===
+1&&cassette(d,...f<6?[IN[0],IN[1]+4]:boxAt(P),0)},held:(d,f,P)=>{let[l,r,h]=spring(f,P),c=boxAt(P);f>25&&phones(d,l,r,h),taken(f,0)===2&&(cable(d,f>25?[l[0],l[1]+5]:[30,45],c),cassette(
+d,...c,0))}}}),add("nod","Listening to music","Clicks along",{len:64,pose:f=>{let s=tapping(f);return{by:1.1*kick(f),lean:4*sway(f),a1y:-5-2*s,a1x:-1,a2y:0,w1:-2.6,eye:f>40?"happy":
+"half"}},bg:(d,f)=>tones(d,f,[[0,26,26,-1,0,0],[32,46,26,1,1,1]]),fx:(d,f,P)=>{let[x,y]=palm(P,0);snaps(d,f%16-9,x-2,y-3)}});let YOURS="While you type",line2=f=>lerp2(-1,1,ramp(f%48,
+4,40))*(1-go(f%48,42,47))-go(f%48,42,47);add("mind",YOURS,"Lifts a pincer at every new line",{len:96,pose:f=>({by:5.5,lean:1.5*wave(f,1),...breathe(f),...H1(12-3*bump(f%48,35,39,42,
+47),48-20*bump(f%48,35,39,42,47)),...H2(60,48),ly:1,lx:line2(f),face:0,eye:f>84&&f<88?"shut":"calm"})}),add("well",YOURS,"Clicks, done",{len:32,once:1,pose:f=>{let k=bump(f,0,7,22,
+31);return{a1x:-4*k,a1y:-22*k-(f>10&&f<14?1:0),w1:lerp2(-2.9,0,k),sq:.05*bump(f,9,11,12,16),eye:f>9&&f<24?"happy":"calm"}}});let TRAY=f=>(d,_,P)=>{part(d,l=>rect(l,25,40.8,22,6),["\
+#1d2233","#2f3750","#59648c"],{tidy:!1});for(let i=0;i<9;i++)for(let j=0;j<2;j++)rect(d,25+1.6+i*2.35+j*.6,40.8+1.2+j*2.4,1,1,f>=0&&(Math.floor(f/6)*5+2)%18===i+j*9?"#ffd45e":"#8fa\
+0d8")},TRAYS=f=>{let a=tap(f,12),b=tap(f+6,12);return{drawer:1,...H1(29+Math.floor(f/12)%2*2,39+2*a),...H2(43-Math.floor((f+6)/12)%2*2,39+2*b),z1:1,z2:1,w1:-2.7,w2:2.7,low:1,face:0,
+ly:1,by:0}};add("types",YOURS,"Pulls out his keyboard drawer",{len:96,keep:1,pose:f=>({...TRAYS(f),lx:line2(f),eyesUp:3,eye:f>84&&f<88?"shut":"calm"}),inside:(d,f,P)=>TRAY(f)(d,f,P),
+intro:{len:16,pose:f=>{let T=TRAYS(0);return{...glide(f,[0,{}],[4,{}],[15,{...T,drawer:0}]),drawer:keys(f,[1,0],[9,1]),z1:1,z2:1,low:1,ly:1}},inside:(d,f,P)=>TRAY(-99)(d,f,P)}});let fpsOf=id=>A[id].
+fps||FPS,ANIMS=Object.keys(A),inLen=id=>(A[id]?.item?28:0)+(A[id]?.intro?.len||0),outLen=id=>(A[id]?.item&&A[id].back!=="gone"?28:0)+(A[id]?.outro?.len||0),total=(id,cycles=1,inHand)=>inLen(
+id)+outLen(id)-(inHand&&A[id].item?28:0)+A[id].len*cycles,ASIDE=9,GAZE=(P,{k,x,y})=>{P.face=lerp2(P.face,clamp(-x,-.95,.95),k),P.lean+=6*x*k,P.sq+=.08*y*k,P.a1y+=2*y*k,P.a2y+=2*y*k},
+inHandAt=(a,g,o)=>{let P={...REST,...a.pose(g,o)},l=layer();P.o=o,still(()=>a.flies?a.fx(l,g,P,o):a.held(l,g,P,o));let x0=W,x1=0,y1=0;return l.forEach((c,i)=>{c&&(x0=Math.min(x0,i%
+W),x1=Math.max(x1,i%W),y1=Math.max(y1,i/W|0))}),{l,P,x:UX((x0+x1)/2-OX),y:UY(y1-OY),palm:palm(P,0)}},moved=(d,{l,dx,dy})=>{for(let y=Math.max(0,dy);y<Math.min(H,H+dy);y++)for(let x=Math.
+max(0,dx);x<Math.min(W,W+dx);x++){let c=l[(y-dy)*W+x-dx];c&&(d[y*W+x]=c)}},turnTo=(a,b,k)=>lerp2(a,b-Math.round((b-a)/TAU)*TAU,k),fetch=(a,k,g,P,o)=>{let h=inHandAt(a,g,o),low=go(k,
+.48,1),was={...P},it=pull({...a,at:[11,46]},Math.min(k,.5),P,1),q=h.P,[u,v]=palm(P,0),far=bump(k,0,.12,.5,.72);if(k>.5){P.lx=0,P.ly=0,P.drawer=bump(k,0,.01,.5,.64);for(let n of["le\
+an","sq","face"])P[n]=lerp2(P[n],was[n],low)}if(P.a1x=lerp2(P.a1x,q.a1x,low),P.a1y=lerp2(P.a1y,q.a1y,low)+clamp(56-h.y,0,8)*arc(low),P.w1=turnTo(P.w1,aim(q,0),low),P.z1=low>.97?q.z1:
+1,P.free=low>.97?q.free:0,P.low=1-low,low>.5?P.under=q.under:delete P.under,k>.5){let s=H2(46,47),e=1-far;P.a2x=lerp2(s.a2x,q.a2x,e),P.a2y=lerp2(s.a2y,q.a2y,e),P.w2=turnTo(1.5*Math.
+PI,q.w2??2.9,e),P.z2=e<1?1:q.z2,e===1&&q.w2===void 0&&delete P.w2}let[px,py]=palm(P,0),x=k<.3?it.x:px+lerp2(it.x-u,h.x-h.palm[0],low),y=k<.3?it.y:py+lerp2(it.y-v,h.y-h.palm[1],low);
+return{x,y,inside:it.inside&&k<.5,beak:k>=.44,l:h.l,dx:Math.round((x-h.x)*.8),dy:Math.round((y-h.y)*.8)}};function posed(id,f,o={}){let a=A[id],L=a.len,n=o.cycles||1,P={...REST};o.
+undo&&(f=total(id,n,o.inHand)-1-f);let part2=a,phase="loop",g=f,it=null,k=1;P.o=o,a.item&&o.inHand&&(f+=28);let there=o.lying||o.inHand,S=a.item?28:0,I=a.intro?.len||0,E=a.outro?.len||
+0,end=S+I+L*n;f=Math.max(0,f),f<S?(phase="in",k=f/28):f<S+I?(part2=a.intro,g=f-S):f<end?g=f-S-I:f<end+E?(part2=a.outro,g=f-end):S?(phase="out",k=Math.max(0,1-(f-end-E+1)/28)):g=f-S-
+I-E;let U=!I&&!E&&a.up,last=S+L*(n-1),from=o.cut===void 0?U?.[1]??0:Math.min(U?.[1]??0,L),way=U&&(f<S+U[0]&&!there?"in":f>=last+from?"out":""),done=f-last-from;if(way&&(phase=way,g=
+way==="in"?Math.max(0,f-S):o.cut??Math.min(L-1,f-last),k=way==="in"?f/(S+U[0]):Math.max(0,1-done/(L-from+S-1))),way){let q={...REST,...a.pose(g,o)},m=way==="in"?go(f,S*.5,S):1-go(done,
+L-from,L-from+S*.5);Object.assign(P,q);for(let key in REST)P[key]=lerp2(REST[key],q[key],m);it=fetch(a,k,way==="in"?U[0]:o.cut??U[1],P,o)}else if(phase==="loop"){if(g=part2!==a?g:a.
+once?Math.min(g,L-1):(g%L+L)%L,Object.assign(P,part2.pose(g,o)),part2===a.outro&&E&&g<5){let q={...REST,...a.pose((o.cut??L-1)%L,o)};for(let key in REST)P[key]=lerp2(q[key],P[key],
+ease((g+1)/6))}}else{let q={...REST,...phase==="in"?(a.intro||a).pose(0,o):(a.outro||a).pose((a.outro||a).len-1,o)},m=go(k,.55,1);for(let key in REST)P[key]=lerp2(REST[key],q[key],
+m);P.sit=q.sit,it=pull(a,k,P,m)}P.eye||(P.eye=phase==="loop"&&!a.once&&(g%48===30||g%48===31)?"shut":"calm"),P.track&&o.lx!==void 0&&(P.lx=o.lx,P.ly=o.ly),o.gaze&&GAZE(P,o.gaze);let before=phase===
+"loop"?{...REST,...part2.pose(a.once||part2!==a?Math.max(0,g-2):(g-2+L)%L,o)}:P;if(P.vx=clamp((P.dx+(P.hx-before.hx)-before.dx)*.8,-4,4),P.vy=clamp((P.dy+P.hy-(before.dy+before.hy))*
+.6,-4,4),phase==="loop")for(let n2=-ASIDE;n2<=ASIDE;n2++){let h=a.once?g+n2:(g+n2+L)%L,q=h>=0&&h<L&&a.pose(h,o);q&&(q.show||q.bare)&&(P.clear=Math.max(P.clear,ease(1-Math.max(0,Math.
+abs(n2)-1)/ASIDE)))}return P._={id,g,f,phase,it,k,part:part2,age:f-S,left:total(id,n)-1-f},P}let FAR=6,away=(P,i)=>P.noarms||P[i?"gone2":"gone1"];function poseAt(id,f,o={}){let P=posed(
+id,f,o),T=total(id,o.cycles||1,o.inHand),near=new Map([[0,P]]),at2=n=>(near.has(n)||near.set(n,f+n<0||f+n>=T?null:posed(id,f+n,o)),near.get(n));P.steady=[0,1].map(i=>{let x=0,y=0;for(let n=-3;n<
+3;n++){let p=at2(n),q=at2(n+1);if(!p||!q||away(p,i)||away(q,i))continue;let[a,b]=hand1(p,i),[c,e]=hand1(q,i),r=Math.hypot(c-a,e-b);if(r<=FAR)continue;let m=r>14?3:2,k2=(1-FAR/r)*(ease(
+clamp((m-.5-n)/(2*m)))-(n<0?1:0));x+=(c-a)*k2,y+=(e-b)*k2}return x||y?[x,y]:null});let{it,k,phase}=P._,by=P.steady[0];return by&&it&&phase!=="loop"&&k>=.3&&(k<.84||it.l)&&(it.x+=by[0],
+it.y+=by[1],it.l&&(it.dx=Math.round(it.dx+by[0]*.8),it.dy=Math.round(it.dy+by[1]*.8))),P}let HANDED=["drums","drums-wait","call","teach","crew","thanks","carry","give","take"],ALOFT=[
 "takeoff","fly","pops","touchdown"],stays=(a,b)=>[HANDED,ALOFT].some(l=>l.includes(a)&&l.includes(b)),sizeOf=(a,P,o)=>o.coming!==void 0&&!a.item&&!o.item?o.coming:a.item||a.intro||
 o.steady||a.keep?1:Math.min(1,(P._.left+1)/6,(P._.age+1)/6),GRAIN=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],TOP2=6,soft=(now,was)=>{for(let y=0;y<TOP2;y++)for(let x=0;x<W;x++){let i=y*
 W+x;now[i]!==was[i]&&now[i]&&(y+.5)/TOP2<(GRAIN[(y&3)*4+(x&3)]+1)/17&&(now[i]=was[i])}},peeping=(d,P,grip2)=>{let l=layer(),k=Math.round(P.sunk)*W,end=(56+OY)*W;for(let i=0;i+k<end;i++)
@@ -1186,10 +1188,11 @@ lick"},shuffle:{14:"funk",39:"funk",64:"funk",94:"click",104:"funk"},dig:{8:"rus
 mp",81:"snowtune",82:"snow",100:"hm",112:"snow",128:"squish",150:"happy"},"steal-slab":{17:"space",60:"hm",101:"happy",137:"thump"},eat:{30:"crunch",46:"crunch",62:"crunch",72:"squ\
 ish",92:"happy"},"eat-cheese":{30:"crunch",46:"crunch",62:"crunch",72:"squish",92:"happy"},"eat-waffle":{30:"crunch",46:"crunch",62:"crunch",72:"squish",92:"happy"},"eat-cake":{30:"\
 crunch",46:"crunch",62:"crunch",72:"squish",92:"happy"},"eat-lump":{30:"crunch",46:"crunch",62:"crunch",78:"squish",92:"happy"}},bag:{first:{4:"creak",15:"knock"},last:{17:"creak",
-5:"knock"}},ends:{tunes:{first:{4:"creak",15:"knock",21:"tick"},last:{6:"creak",14:"knock"}},types:{first:{2:"slide"},last:{5:"slide"}},load:{first:{}},work:{first:{4:"creak",15:"k\
-nock",44:"tick"},last:{14:"knock"}},rush:{first:{4:"creak",15:"knock",44:"tick"},last:{14:"knock"}},scribe:{first:{4:"creak",15:"knock",35:"squish",43:"squish",51:"squish"},last:{9:"\
-squish",17:"squish"}},read:{first:{4:"creak",15:"knock",41:"page"}},hammer:{first:{4:"creak",15:"knock"}}},soft:{types:{0:"key",6:"key",12:"key",18:"key",24:"key",30:"key",36:"key",
-42:"key",48:"key",54:"key",60:"key",66:"key",72:"key",78:"key",84:"key",90:"key"},idle:{3:"hm"},sway:{25:"knock"},stare:{29:"hm",74:"hm"},read:{8:"page",16:"page",48:"hm",68:"page",
-75:"page",82:"page"},sneak:{9:"step",24:"step",40:"step"},roof:{22:"hm",50:"knock"},peek:{15:"hm"},think:{3:"knock",22:"knock"},ponder:{12:"creak",38:"hm",74:"hm"},work:{0:"keys",8:"\
-keys",16:"keys",24:"keys",32:"keys",40:"keys",75:"hammer"},rush:{4:"keys",18:"keys",30:"keys",47:"keys"},scribe:{5:"squish",14:"squish",23:"squish",32:"squish",40:"squish",49:"squi\
-sh",58:"squish",67:"squish",84:"scrape"},sleep:{23:"snore",71:"snore"}}}}})(HOME,void 0,(...a)=>later(...a));exports.pack=PIXEL_MASCOTS.brick;exports.clock=fn=>{later=fn};
+5:"knock"}},ends:{tunes:{first:{2:"creak",9:"rustle",25:"rustle",32:"knock",40:"thump",46:"click"},last:{1:"click",8:"rustle",24:"rustle",40:"rustle",46:"knock"}},types:{first:{2:"\
+slide"},last:{5:"slide"}},load:{first:{}},work:{first:{4:"creak",15:"knock",44:"tick"},last:{14:"knock"}},rush:{first:{4:"creak",15:"knock",44:"tick"},last:{14:"knock"}},scribe:{first:{
+4:"creak",15:"knock",35:"squish",43:"squish",51:"squish"},last:{9:"squish",17:"squish"}},read:{first:{4:"creak",15:"knock",41:"page"}},hammer:{first:{4:"creak",15:"knock"}}},soft:{
+types:{0:"key",6:"key",12:"key",18:"key",24:"key",30:"key",36:"key",42:"key",48:"key",54:"key",60:"key",66:"key",72:"key",78:"key",84:"key",90:"key"},idle:{3:"hm"},sway:{25:"knock"},
+stare:{29:"hm",74:"hm"},read:{8:"page",16:"page",48:"hm",68:"page",75:"page",82:"page"},sneak:{9:"step",24:"step",40:"step"},roof:{22:"hm",50:"knock"},peek:{15:"hm"},think:{3:"knoc\
+k",22:"knock"},ponder:{12:"creak",38:"hm",74:"hm"},work:{0:"keys",8:"keys",16:"keys",24:"keys",32:"keys",40:"keys",75:"hammer"},rush:{4:"keys",18:"keys",30:"keys",47:"keys"},scribe:{
+5:"squish",14:"squish",23:"squish",32:"squish",40:"squish",49:"squish",58:"squish",67:"squish",84:"scrape"},sleep:{23:"snore",71:"snore"}}}}})(HOME,void 0,(...a)=>later(...a));exports.
+pack=PIXEL_MASCOTS.brick;exports.clock=fn=>{later=fn};
