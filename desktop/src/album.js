@@ -14,6 +14,11 @@ const CACHED = 40, // moments whose pictures are at hand
   TURNS = 420, // ms for a page to go over
   OPENS = 560,
   RISES = 260;
+/* where a button lights up, see spot() in pictures/book.js */
+const lights = ({ lit, w, h }, k) =>
+  lit && {
+    '--lit': `${lit[0] * k}px ${lit[1] * k}px / ${(w - lit[0] - lit[2]) * k}px ${(h - lit[1] - lit[3]) * k}px`,
+  };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLOURS = {
   gus: '#f2a23c',
@@ -574,11 +579,12 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       let id = 0;
       c.width = b.picture.width;
       c.height = b.picture.height;
+      root.current.classList.add('pxm-turns');
       root.current.classList.toggle('pxm-opens', opens);
       const end = () => {
         cancelAnimationFrame(id);
         c.width = c.height = 0;
-        root.current?.classList.remove('pxm-opens');
+        root.current?.classList.remove('pxm-opens', 'pxm-turns');
       };
       const step = () => {
         const q = (performance.now() - start) / ms;
@@ -639,7 +645,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         left: Math.round(Math.max(0, right - w * k) - (W - w * k) / 2),
         top: Math.round(Math.min(H - tall, top) - (H - tall) / 2),
       };
-    const at = s => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k });
+    const at = s => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k, ...lights(s, k) });
     return h(
       'div',
       {
@@ -669,6 +675,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             key: `${JSON.stringify(s.does)}${i}`,
             type: 'button',
             'aria-label': s.label === 'close' ? t('book_close') : s.label,
+            'data-fold': s.fold,
             'aria-pressed': 'on' in s ? !!s.on : undefined,
             title: s.does.take || s.does.who ? s.label : undefined,
             style: at(s),
@@ -810,6 +817,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           b.type = 'button';
           b.setAttribute('aria-label', s.label);
           Object.assign(b.style, { left: `${s.x * k}px`, top: `${s.y * k}px`, width: `${s.w * k}px`, height: `${s.h * k}px` });
+          b.style.setProperty('--lit', lights(s, k)?.['--lit'] || '');
           b.onclick = () => does(s.does);
           return b;
         }),

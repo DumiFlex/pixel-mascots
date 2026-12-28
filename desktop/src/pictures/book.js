@@ -173,6 +173,8 @@ function layers(p) {
   p.over = make(p.w, p.h)[0];
   p.top = p.over.getContext('2d');
 }
+/* lit: the part of it that lights up when it is pointed at, [left, top, right, bottom] in from its edges. Not over an outline, and
+   not beside what is drawn there. fold: the side the corner of a page is folded on */
 const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
 
 /* ---- the open book, with nothing on it yet ---- */
@@ -197,7 +199,7 @@ export function open(tab, t) {
         ? ['.w...w.', 'wwwwwww', 'w.....w', 'w.w.w.w', 'w.....w', 'w.w.w.w', 'wwwwwww']
         : ['..wwwww', '..w...w', 'wwwww.w', 'w...w.w', 'w...w.w', 'w...www', 'wwwww..'];
     dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
-    spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on });
+    spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on, lit: [0, 1, 1, 1] });
     p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
   });
   leather(x, BX, BY, BW, BH);
@@ -487,7 +489,7 @@ function turn(p, [back, on] = [], t) {
         const c = i + q > n - 3 ? '#c5aa7c' : i + q > n - 6 ? '#fffaf0' : i + q > n - 12 ? '#f1e3c4' : '#e6d5b0';
         box(p.top, c, a - side * i, b - q);
       }
-    spot(p, { turn: side }, side < 0 ? PX : a - 38, b - 38, 39, 39, t(`book_${k}`));
+    spot(p, { turn: side }, side < 0 ? PX : a - 38, b - 38, 39, 39, t(`book_${k}`), { fold: side });
   }
 }
 
@@ -540,7 +542,9 @@ export function cardPages({ who, crew, slots, kept, page, turns }, t) {
     box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, TAB.w - 8, 1);
     tabs[1].drawImage(m.head, a + Math.round((TAB.w - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
   });
-  crew.forEach((m, i) => spot(p, { who: m.id }, PX + 8 + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id }));
+  crew.forEach((m, i) =>
+    spot(p, { who: m.id }, PX + 8 + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
+  );
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
   book[1].drawImage(p.c, 0, 0);
@@ -741,7 +745,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
         p.lies.push({ picture, x: f + 1, y: g + 1, w: 40, h: 23 });
         if (is)
           [GOLD[2], GOLD[1], DARK].forEach((colour, n) => line(p.top, colour, f - n + 1, g - n + 1, 40 + 2 * n, 23 + 2 * n));
-        spot(p, does(v), f, g, 42, 25, word, { on: is });
+        spot(p, does(v), f, g, 42, 25, word, { on: is, lit: [1, 1, 1, 1] });
       });
       q += tall(row);
       continue;
@@ -755,7 +759,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
         soft(x, '#fffdf7', f + 1, q + 13, m - 2, 16, 2);
       }
       p.small(word, f + m / 2, q + 24, { colour: v === on ? INK : SOFT, align: 'center', size: 9, most: m - 6 });
-      spot(p, does(v), f, q + 12, m, 18, word, { on: v === on });
+      spot(p, does(v), f, q + 12, m, 18, word, { on: v === on, lit: [1, 1, 1, 1] });
     });
     q += tall(row);
   }
@@ -768,7 +772,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
     soft(x, main ? '#d99a2b' : SHADE, k + 1, r + 1, m - 2, 22, 2);
     soft(x, main ? '#f3c74b' : '#fffdf7', k + 1, r + 1, m - 2, 19, 2);
     p.small(word, k + m / 2, r + 14, { colour: INK, align: 'center', size: 9.6, most: m - 8 });
-    spot(p, does, k, r, m, 24, word);
+    spot(p, does, k, r, m, 24, word, { lit: [1, 1, 1, 2] });
     k += m + 6;
   }
   r += 40;
@@ -829,7 +833,7 @@ export function asks({ laid, cut, word, keys }) {
     soft(x, main ? '#d99a2b' : SHADE, k + 1, y + 1, m - 2, 21, 2);
     soft(x, main ? '#f3c74b' : '#fffdf7', k + 1, y + 1, m - 2, 18, 2);
     p.small(text, k + m / 2, y + 14, { colour: INK, align: 'center', size: 9.6, most: m - 6 });
-    spot(p, does, k, y, m, 23, text);
+    spot(p, does, k, y, m, 23, text, { lit: [1, 1, 1, 2] });
     k += m + 4;
   }
   return p;
