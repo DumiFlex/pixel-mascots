@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: they listen to music. Nimbo turns into an equalizer, Brick has loudspeakers built in, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
+- Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
 - They stand somewhere now. Behind each mascot at the top of the panel is a place of its own, drawn pixel by pixel like the mascots, and things move in it: a lava cave for Salty, the rainforest for Rollo, a hot spring for Bruno, the village pond for Gus, the harbour for Moby, a building site for Brick, the sky above the clouds for Nimbo and an evening street for Nook. Under **Outfits › Backgrounds** you can give each of them their room, the meadow with its seasons, or a trip: the beach, a city roof, the desert, a magic forest, the northern lights, the sea floor or the moon. Places and rooms are free. A trip costs coins once, and then all of them can go.
 - Gus flies into the side of the window like a concertina now: everything he is arrives where his beak is, he stays squashed for a moment, slowly unrolls along the glass and squeaks all the way down it. At the bottom he tips over on his back, sees stars, hops up and complains. The slide used to be over before you saw it.
 - New: snail post. While you work, a snail in uniform brings a bundle on its back, the first after 15 active minutes and a second after 90 more. Click it, and one of them pulls the string: there are snacks in it, sometimes coins, and now and then an outfit, a colour or a new snack. The rarer it is, the more they make of it. They try it on for a moment and then change back into what you picked; it stays with the outfits, and one click puts it on. Nothing comes twice, and after 14 bundles with nothing to keep the next one has something. If you don't click, somebody opens it by himself after a while. Settings, Progress shows how far away the next one is and all the odds, and turns it off.
@@ -35,6 +37,10 @@
 - Fixed: mascots in the Windows app fell over the taskbar and out of the screen. They walked off its end when a second screen was there, fell through when you let go of them on it, and dropped in front of it when a program needed the screen. Now they land on it, or go down behind it.
 - Fixed: what falls stays on what it falls on. With two screens of different heights, a feather or a yuzu could fall past the taskbar, and so could the crumbs somebody loses when you shake them.
 - They sound the same in both ears from now on. If you want to hear them from the side they are on, choose **Stereo** under Settings, Sound. Stereo was how it started before, so if you want to keep it, choose it once more.
+- Gus keeps his nest. He sits in it for a good while, and only takes it apart when he has something else to do, from inside or standing next to it. Pick him up and the nest stays where it is: he climbs back in later, or somebody else does.
+- New scene: somebody sits in Gus's nest. He gets nervous, asks nicely, and then fetches what is needed: a broom, a megaphone, or the knife everybody has heard about. Bruno and Brick are too heavy for all that, so he has to think of something else. It is under **Everybody** too, as **Take over a nest**.
+- Fixed: building the nest looked like a film running back and forth. He lays it twig by twig now, and sweeps up when he packs it away.
+- They follow your pointer with their head or their eyes only. When it was behind them, the whole mascot used to swap to the other side a moment later; now it stays the way it stands.
 - They take less of your processor, above all while they stand about: a picture that was drawn once is shown again instead of drawn anew, and while nobody moves they rest between two pictures. They look and move as before.
 - Gus's book, laptop, scroll, tome and horn are always whole. Now and then he carried a thin slice of one, or one lay on the floor.
 - Accessories and costumes that looked flat or unfinished are drawn anew. The first are Nook's love lock, firework stand, horseshoe and swallows, Brick's medal and blazer, the scarves of Brick, Nimbo and Rollo, Nimbo's candy floss and propeller hat, Moby's swimming ring and balloons, Gus's cap and bell, Bruno's cow bell and cape of leaves, and Salty's bow.
@@ -47,6 +53,9 @@
 - Five new things for Salty's neck: a neckerchief, a jester collar, a golden bell, a flower garland and a potion on a cord.
 - The rest of the weak ones drawn anew too: Nook's scarf, bow tie, house number, ivy, washing line and fridge, Brick's string of lights, box of eggs and robot, Nimbo's light bulb, sticky notes and brain, Gus's fox ears, Bruno's scarf and hedgehog, and Rollo's flower necklace and autumn leaves.
 - Walking and running they glide along. Before, they moved on with every new drawing only, a dozen or so times a second, and on a fast screen their edges looked blurred or doubled.
+- Achievements are medals now, and every one of them is drawn anew. Round ones are the same for everybody, six-sided ones only this mascot has.
+- Most achievements go on after the first time: bronze, silver, gold. Give 10 snacks, then 50, then 250. What you had earned stays yours, you may even open the page and find a few in gold already. The page says how far you are, and on which day you got a medal.
+- Seven new ones for games they have always played: winning a race, saving a shot at the goal, the band, the tower, heroes, stories and the campfire. New medals and further steps are for the shelf, they give no experience.
 - When something happens, they no longer all run out of the way at once and stare. Everybody notices in their own time and looks first. Only who is in the way makes room. Gus comes as close as he can, Nook does the housework in between, Bruno has a scratch, Rollo's eyes are there at once and the rest of him isn't so sure. Some exchange a look, some have seen enough and go on with their day.
 - Softer moves: they get going and slow down when they walk, with their legs in time, and turning round takes a moment.
 - Nobody steps aside for somebody who only comes past, only to step back again a moment later. And when Gus has put down a shoe, a book or a bucket, he stays down with it instead of coming up first.
@@ -66,6 +75,7 @@
 - Bruno's bird waves with a flag when they need you, and Bruno lifts a paw. When they knock, the bird taps on the glass three times, and what Bruno leaves on it is the print of his nose.
 - Moby heaves himself along like a seal now, fins ahead and then a flop on his belly, waddles when he paces, and waves with the fin you can see all of.
 - Every meal of Moby's is a little show: he juggles the shrimp on his fountain, sucks the krill in and lets the water out at the top, slurps long seaweed until it slaps his nose, finds out about wasabi, and gets a cold head from ice cream.
+- Making one of your own is much easier: [the page for it](https://dumiflex.github.io/pixel-mascots/make.html) is a workshop now. Put it together from parts or turn a drawing into one, draw in the browser, drag hats to where they belong, and pick tricks, secrets and clothes instead of writing them. Then add it under Settings as before.
 
 ## 1.3.0 — 2026-12-25
 

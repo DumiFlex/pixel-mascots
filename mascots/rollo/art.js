@@ -752,6 +752,15 @@ function blend(q, p, k, up) {
   if (k < .5) { out.mouth = q.mouth; out.tail = q.tail; if (p.walk === undefined) out.walk = q.walk; }
   return { ...out, fill };
 }
+/* ---- music: a beat is 6 frames here, 120 a minute, like everybody's. swing goes left and right once in four beats ---- */
+const swing = f => Math.sin(TAU * f / 24), tapped = f => (f % 12 > 5 && f % 12 < 9 ? 2 : 0);
+/* every beat sends a ring of colour from his headphones down to the tip of his tail */
+const LOUD = [null, '#22d3ee', '#a78bfa', '#f472b6'], rings = f => (x, y) => LOUD[((Math.floor((f * 3 - Math.hypot(x - 30, y - 30)) / 18) % 4) + 4) % 4] || GREEN;
+/* Notes float up from behind him, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 23) art(d, Math.round(x + dir * k * .4 + 1.6 * Math.sin(k / 3.4)), Math.round(y - k * .85), upright(two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.']), { '#': TONES[c] + (k > 20 ? '55' : k > 18 ? 'aa' : '') }); } };
+A.tunes = { group: 'Listening to music', name: 'Wears the music', len: 48, stash: 1, pose: f => ({ phones: true, eye: 'shut', mouth: f > 35 ? 'grin' : 'smile', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .5 * swing(f), fill: rings(f) }), under: (d, f, P, o) => { if ((o.t ?? 1) >= 1) tones(d, f, [[0, 25, 27, -1.2, 0, 0], [12, 38, 30, .5, 1, 1], [24, 25, 27, -1.2, 1, 2]]); } };
+A.nod = { group: 'Listening to music', name: 'Bobs along', len: 48, pose: f => ({ eye: f > 30 ? 'happy' : 'shut', hy: f % 6 < 3 ? 1 : 0, hx: Math.round(swing(f)), tap: tapped(f), curl: .35 * swing(f) }), under: (d, f) => tones(d, f, [[0, 25, 27, -1.2, 0, 0], [24, 38, 30, .5, 1, 1]]) };
 const YOURS = 'While you type', pale = f => (x, y) => { const c = GREEN, r = y - 26 >> 0, l = Math.floor(r / 3), on = (r % 3 + 3) % 3 === 0 && (x * 7 + l * 5) % 11 > 2 && x < 18 + ((f + l * 9) % 48) * 1.2; return on ? '#a9a3c9' : '#f3ecdc'; };
 A.mind = { group: YOURS, name: 'Turns the colour of paper', len: 48, pose: f => ({ hx: -1, hy: 3, low: 2, lx: -1 + 1.8 * ramp(f, 3, 40) * (1 - ramp(f, 42, 46)), ly: 1, eye: 'open', curl: .2 * wave(f), fill: pale(f) }) };
 A.well = { group: YOURS, name: 'A small nod', len: 28, once: 1, pose: f => ({ hy: f > 3 && f < 8 || f > 12 && f < 17 ? 2 : 0, eye: f > 3 && f < 24 ? 'happy' : 'open', mouth: 'smile', curl: .4 * arc(f / 28) }) };

@@ -3,7 +3,7 @@
 import { createMascots, css, packs } from '../dist/pixel-mascots.mjs';
 import { ROOM, room, workshop } from './rooms.js?v=131';
 import { OVER, SHOP, cloud, earth, kerb, outside, plan, roof, shop, street, walls } from './outside.js?v=131';
-import { hash } from './pixels.js?v=131';
+import { hash } from './pixels.mjs?v=131';
 
 const $ = id => document.getElementById(id),
   all = q => [...document.querySelectorAll(q)],

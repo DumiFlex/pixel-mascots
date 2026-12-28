@@ -350,6 +350,8 @@
         ),
     },
     cues: {
+      tunes: { 0: 'groove' },
+      nod: { 0: 'groove' },
       well: { 13: 'slap' },
       tuba: { 0: 'part' },
       run: { 2: 'waves', 14: 'splash', 26: 'call', 31: 'waves' },
@@ -494,6 +496,7 @@
     /* while a thing is taken out, and put away again */
     bag: { first: takes, last: { 7: 'gulp' } }, // out of his mouth, and back into it
     ends: {
+      tunes: { first: { 12: 'gulp', 24: 'thump', 25: 'slide', 34: 'bubbles' }, last: { 4: 'bubbles', 10: 'slide', 20: 'gulp' } },
       snore: { first: {}, last: {} },
       work: { first: { ...takes, 47: 'tick' }, last: { 13: 'thump' } },
       rush: { first: { ...takes, 47: 'tick' }, last: { 13: 'thump' } },

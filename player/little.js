@@ -241,7 +241,7 @@ export class Little {
     }
     if (!this.alive) return;
     const p = this.pack,
-      f = this.world.still ? 20 : Math.floor(((t - this.start) / 1000) * p.fps * this.pace),
+      f = this.world.still ? 20 : Math.max(0, Math.floor(((t - this.start) / 1000) * p.fps * this.pace)),
       k = this.cell * this.size,
       s = this.ground,
       c = this.canvas.style;
