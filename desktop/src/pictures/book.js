@@ -659,7 +659,7 @@ export function cover({ crew, name, count, since }, t) {
       if (e > f) box(x, '#ffffff1c', wx + f, wy + j, e - f, 1);
     }
   }
-  spot(p, { tab: 'days' }, a, b, w, h, t('book_open'));
+  spot(p, { tab: 'days' }, a, b, w, h, t('book_open'), { lit: [w, 0, 0, 0] }); // the pointer says enough
   /* pressed into the leather in gold */
   const mid = wx + ww / 2;
   soft(x, LEATHER[0], mid - 87, b + 31, 174, 52, 5);
