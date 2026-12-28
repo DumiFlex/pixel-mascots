@@ -30,7 +30,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['hammer', 'drill', 'read'], subagents: ['hammer', 'measure', 'work'], calling: ['clang'], thanks: ['party'], compacting: ['press', 'load'],
     waiting: ['wave', 'clang', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'crack', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'poked'], tickle: ['ruffle', 'pinch'],
     hungry: ['hungry', 'tummy', 'beg', 'melt'], full: ['full'], kick: ['stomp'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'click', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['drums'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], snip: ['snip'], wet: ['melt'],
+    music: ['drums'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], snip: ['snip'], wet: ['melt'],
   },
   glide: [26, 38],
   pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
@@ -55,6 +55,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 11], swim: { id: 'walk', sinks: true, after: 'melt', say: 'I do not float.' },
   watches: { notice: ['tall', '!'], warn: ['wave', '$!'], ouch: ['dent'], blame: ['click', 'Again?'], gotcha: ['stomp', 'Aha!'], laugh: ['ruffle'] }, // what it does while others are on stage
+  onlooker: { wakes: 0.9, nosy: 0.3, shy: 0.1, own: ['measure', 'bits', 'pebble', 'click'] }, // while others are on stage: he has work to do
   crowd: { claw: 'scared', anvil: 'scared', jenga: 'laugh', shuffle: 'dance', rave: 'dance', golem: 'scared', rubik: 'laugh', dominos: 'laugh', right: 'laugh', tungsten: 'scared', bridge: 'laugh' }, // how the others take his easter eggs
   shake: { bits: o => kit.clayOf(o), after: 'stare' },
   slots: LOOKS, slotNames: { neck: 'Face and front' },

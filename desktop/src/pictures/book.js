@@ -1,0 +1,743 @@
+/* The book your moments are kept in: the cover, a page for every day, and pockets for the cards of each mascot. Drawn on the same
+   grid as the pictures. A page is a list of what lies on it, from the bottom to the top. */
+import { paint } from '../../../player/index.js';
+import { show } from './show.js';
+import { DARK, Print, box, dice, dots, grain, line, make, mix } from './grid.js';
+
+const PAPER = '#fdf4df',
+  SHADE = '#eddfc1',
+  INK = '#4a3a30',
+  SOFT = '#94806a',
+  RULE = '#e3d3b2',
+  LEATHER = ['#5b2c22', '#7d4030', '#96523d', '#b06b50'],
+  GOLD = ['#8a5a1c', '#d59a34', '#f5cf6b', '#fff0b3'];
+export const BOOK = { w: 736, h: 452, x: 10, y: 48, wide: 690, tall: 384 };
+const { x: BX, y: BY, wide: BW, tall: BH } = BOOK,
+  PX = BX + 16,
+  PY = BY + 10,
+  PW = 329, // a page
+  PH = BH - 22,
+  MID = PX + PW;
+export const LEFT = PX + 18,
+  RIGHT = MID + 20;
+
+/* a mascot, or only the top of it, cut to size. wear: what it has on */
+export function pose(pack, id, f, wear = pack.wear[0].id, part) {
+  if (!pack.anims[id]) id = [pack.states.idle].flat(2).find(x => pack.anims[x]);
+  const [c] = make(pack.W, pack.H);
+  paint(c, pack.W, pack.H, pack.draw(id, f, { dir: -1, ...pack.dress?.(wear, pack.colours[0]?.id) }));
+  const { data } = c.getContext('2d').getImageData(0, 0, pack.W, pack.H);
+  let [a, b, r, d] = [pack.W, pack.H, 0, 0];
+  for (let y = 0, i = 3; y < pack.H; y++)
+    for (let x = 0; x < pack.W; x++, i += 4)
+      if (data[i] > 90) {
+        a = Math.min(a, x);
+        r = Math.max(r, x + 1);
+        b = Math.min(b, y);
+        d = y + 1;
+      }
+  if (part) {
+    a += Math.round(part[0] * (r - a));
+    r = a + Math.min(part[1], r - a);
+    b += part[3] || 0;
+    d = Math.min(d, b + part[2]);
+  }
+  const [o, x] = make(r - a, d - b);
+  x.drawImage(c, -a, -b);
+  return o;
+}
+const flat = (from, colour) => {
+  const [c, x] = make(from.width, from.height);
+  x.drawImage(from, 0, 0);
+  x.globalCompositeOperation = 'source-in';
+  box(x, colour, 0, 0, c.width, c.height);
+  return c;
+};
+/* a box without its four corners */
+const soft = (x, colour, a, b, w, h, k = 1) => {
+  for (let i = 0; i < k; i++) {
+    box(x, colour, a + k - i, b + i, w - 2 * (k - i), 1);
+    box(x, colour, a + k - i, b + h - 1 - i, w - 2 * (k - i), 1);
+  }
+  box(x, colour, a, b + k, w, h - 2 * k);
+};
+/* the shadow of something that lies on the paper */
+const under = (x, a, b, w, h, d = 3) => {
+  for (let i = 1; i <= d; i++) box(x, `rgba(94,62,30,${0.2 - i * 0.045})`, a + i, b + i, w, h);
+};
+
+function leather(x, a, b, w, h) {
+  soft(x, DARK, a, b, w, h, 3);
+  soft(x, LEATHER[1], a + 2, b + 2, w - 4, h - 4, 2);
+  const r = dice(5);
+  for (let i = 0; i < (w * h) / 26; i++) {
+    const p = a + 3 + r() * (w - 8),
+      q = b + 3 + r() * (h - 6);
+    box(x, r() > 0.5 ? mix(LEATHER[1], LEATHER[2], 0.45) : mix(LEATHER[1], LEATHER[0], 0.35), p, q, r() > 0.6 ? 2 : 1, 1);
+  }
+  box(x, LEATHER[3], a + 4, b + 2, w - 8, 1);
+  box(x, LEATHER[2], a + 3, b + 3, w - 6, 1);
+  box(x, LEATHER[2], a + 2, b + 4, 1, h - 8);
+  box(x, LEATHER[0], a + 3, b + h - 4, w - 6, 2);
+  box(x, LEATHER[0], a + w - 4, b + 4, 2, h - 8);
+}
+/* gold on a corner of the cover. i, j: which way it points */
+function corner(x, a, b, i, j, n = 26) {
+  for (let q = 0; q < n; q++)
+    for (let p = 0; p < n - q; p++) {
+      if (p + q < 3) continue;
+      const edge = p + q > n - 4 || p < 2 || q < 2,
+        v = (p + q * 2) / (n * 1.5);
+      box(
+        x,
+        p + q > n - 3
+          ? DARK
+          : edge
+            ? GOLD[2]
+            : p === q + 3 || p === q + 4
+              ? GOLD[3]
+              : v < 0.32
+                ? mix(GOLD[1], GOLD[2], 0.5)
+                : GOLD[1],
+        a + i * p,
+        b + j * q,
+      );
+    }
+  for (const [p, q] of [
+    [7, 7],
+    [15, 4],
+    [4, 15],
+  ]) {
+    box(x, GOLD[0], a + i * p - 1, b + j * q - 1, 3, 3);
+    box(x, GOLD[3], a + i * p, b + j * q);
+  }
+}
+const stitches = (x, a, b, w, h) => {
+  for (let i = a; i < a + w - 4; i += 7)
+    for (const y of [b, b + h]) (box(x, '#e8b98a', i, y, 4, 1), box(x, LEATHER[0], i, y + 1, 4, 1));
+  for (let j = b + 3; j < b + h - 4; j += 7)
+    for (const y of [a, a + w]) (box(x, '#e8b98a', y, j, 1, 4), box(x, LEATHER[0], y + 1, j, 1, 4));
+};
+
+/* what lies on it, what lies over that, and the places that can be pressed */
+function layers(p) {
+  p.lies = [];
+  p.spots = [];
+  p.over = make(p.w, p.h)[0];
+  p.top = p.over.getContext('2d');
+}
+const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
+
+/* ---- the open book, with nothing on it yet ---- */
+export function open(tab, t) {
+  const p = new Print(BOOK.w, BOOK.h),
+    { x } = p;
+  layers(p);
+  /* its shadow on whatever is behind it */
+  for (let i = 5; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', BX - 2, BY + i + 3, BW + 4, BH + 1, 3);
+  ['days', 'cards'].forEach((k, i) => {
+    const on = k === tab,
+      y = BY + 26 + i * 50,
+      w = on ? 34 : 27,
+      c = ['#d9534a', '#4f83cc'][i];
+    soft(x, DARK, BX + BW - 6, y, w + 6, 40, 2);
+    soft(x, c, BX + BW - 6, y + 1, w + 5, 38, 2);
+    box(x, mix(c, '#ffffff', 0.4), BX + BW, y + 1, w - 3, 1);
+    box(x, mix(c, '#000000', 0.25), BX + BW, y + 38, w - 3, 1);
+    for (let q = 0; q < 5; q++) box(x, `rgba(20,10,20,${0.3 - q * 0.05})`, BX + BW + q, y + 1, 1, 38);
+    const icon =
+      k === 'days'
+        ? ['.w...w.', 'wwwwwww', 'w.....w', 'w.w.w.w', 'w.....w', 'w.w.w.w', 'wwwwwww']
+        : ['..wwwww', '..w...w', 'wwwww.w', 'w...w.w', 'w...w.w', 'w...www', 'wwwww..'];
+    dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
+    spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on });
+    p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
+  });
+  leather(x, BX, BY, BW, BH);
+  for (const [a, b, i, j] of [
+    [BX + 2, BY + 2, 1, 1],
+    [BX + BW - 3, BY + 2, -1, 1],
+    [BX + 2, BY + BH - 3, 1, -1],
+    [BX + BW - 3, BY + BH - 3, -1, -1],
+  ])
+    corner(x, a, b, i, j, 22);
+  /* the pages lie on each other */
+  for (let i = 4; i >= 0; i--) {
+    box(x, i % 2 ? '#c9b48a' : '#f3e6c6', PX - i * 2, PY + i, PW * 2 + i * 4, PH);
+    box(x, '#a58c62', PX - i * 2, PY + i + PH - 1, PW * 2 + i * 4, 1);
+  }
+  box(x, PAPER, PX, PY, PW * 2, PH);
+  const r = dice(11);
+  for (let i = 0; i < 900; i++)
+    box(x, r() > 0.5 ? '#f8ebcf' : '#fffaeb', PX + r() * (PW * 2 - 2), PY + r() * (PH - 1), r() > 0.7 ? 2 : 1, 1);
+  /* it bends down towards the middle, and is a little darker at the edges */
+  for (let y = 0; y < PH; y++)
+    for (let i = 0; i < 30; i++) {
+      const v = (1 - i / 30) ** 2;
+      for (const a of [MID - 1 - i, MID + i])
+        if (v > grain(a, y) * 1.15) box(x, i < 2 ? '#cbb185' : i < 6 ? '#e2cfa8' : '#f3e6c8', a, PY + y);
+      if (i < 10)
+        for (const a of [PX + i, PX + PW * 2 - 1 - i]) if ((1 - i / 10) * 0.55 > grain(a, y)) box(x, '#f3e5c5', a, PY + y);
+    }
+  for (let y = 0; y < PH; y += 1) box(x, '#a98a5c', MID, PY + y);
+  for (let i = 0; i < 4; i++) {
+    const y = PY + 40 + i * 92;
+    box(x, '#fff8e6', MID - 1, y, 3, 14);
+    box(x, '#c5aa7c', MID + 2, y, 1, 14);
+  }
+  return p;
+}
+function ribbon(p, colour = '#c8414b') {
+  const { top: x } = p,
+    a = MID - 14,
+    end = BY + BH + 14;
+  for (let y = PY - 1; y < end; y++) {
+    const s = 0,
+      cut = Math.max(0, y - end + 5);
+    for (let i = 0; i < 9; i++) {
+      if (Math.abs(i - 4) < cut) continue;
+      box(x, i < 1 || i > 7 ? mix(colour, '#000000', 0.32) : i < 3 ? mix(colour, '#ffffff', 0.24) : colour, a + i + s, y);
+    }
+    if (y < PY + PH) box(p.x, 'rgba(94,62,30,.16)', a + 9 + s, y, 2, 1);
+  }
+}
+
+/* ---- what holds things on a page ---- */
+const TAPES = {
+  stripes: (i, j) => ((i + j) % 8 < 4 ? '#f2a6b0' : '#fbd9dc'),
+  dots: (i, j) => ((i % 7 === 3 && j % 6 === 2) || (i % 7 === 0 && j % 6 === 5) ? '#ffffff' : '#8fc6b4'),
+  check: (i, j) => ['#f7dc8b', '#eebf5e', '#f2cd74'][(Math.floor(i / 3) % 2) + (Math.floor(j / 3) % 2)],
+  snow: (i, j) => ((i % 9 === 4 && j > 2 && j < 8) || (j === 5 && i % 9 > 1 && i % 9 < 7) ? '#ffffff' : '#7fa7dd'),
+};
+export function tape(p, a, b, w = 40, kind = 'stripes') {
+  const h = 11,
+    { top: x } = p;
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      if ((i === 0 || i === w - 1) && j % 2) continue;
+      x.globalAlpha = 0.9;
+      box(
+        x,
+        j === 0
+          ? mix(TAPES[kind](i, j), '#ffffff', 0.4)
+          : j === h - 1
+            ? mix(TAPES[kind](i, j), '#6b4a3a', 0.25)
+            : TAPES[kind](i, j),
+        a + i,
+        b + j,
+      );
+    }
+  x.globalAlpha = 1;
+}
+export function corners(p, a, b, w, h, colour = '#3b3448') {
+  const n = 13;
+  for (const [u, v, i, j] of [
+    [a - 2, b - 2, 1, 1],
+    [a + w + 1, b - 2, -1, 1],
+    [a - 2, b + h + 1, 1, -1],
+    [a + w + 1, b + h + 1, -1, -1],
+  ])
+    for (let q = 0; q < n; q++)
+      for (let k = 0; k < n - q; k++) box(p.top, k + q > n - 3 ? mix(colour, '#ffffff', 0.35) : colour, u + i * k, v + j * q);
+}
+export function clip(p, a, b) {
+  const l = [
+      '..kkkkk..',
+      '.kssssdk.',
+      'ksdkkksdk',
+      'ksk...ksk',
+      'kskkk.ksk',
+      'ksksk.ksk',
+      'ksksk.ksk',
+      'ksksk.ksk',
+      'ksksk.ksk',
+      'ksksk.ksk',
+      'ksksk.ksk',
+      'ksksk.ksk',
+    ],
+    end = ['ksksk.ksk', 'kskskkksk', '.k.ksssk.', '....kkk..'];
+  dots(p.top, [...l, ...end], { k: '#54607c', s: '#dfe7f5', d: '#a9b6d0' }, a, b);
+}
+
+/* lay: { print, dx, dy } from formats.js, cut: the mascots */
+function put(p, laid, cut, x, y) {
+  under(p.x, x + 1, y + 1, laid.print.w - 2, laid.print.h - 2);
+  p.lies.push({ laid, cut, x, y });
+}
+const FLAKE = [
+  '....w....',
+  '.w..w..w.',
+  '..w.w.w..',
+  '...www...',
+  'wwwwwwwww',
+  '...www...',
+  '..w.w.w..',
+  '.w..w..w.',
+  '....w....',
+];
+/* a twig of a fir with something on it, over the corner of the page */
+function twig(p, a, b) {
+  const { top: x } = p,
+    r = dice(3);
+  for (let i = 0; i < 74; i++) {
+    const X = a - i,
+      Y = b + Math.round(i * 0.3 + 3 * Math.sin(i / 16));
+    for (const s of [-1, 1]) {
+      const n = 5 + Math.floor(r() * 5) - Math.floor(i / 20);
+      if (i % 2)
+        for (let k = 1; k < n; k++)
+          box(x, k > n - 3 ? '#58a37c' : k % 3 ? '#2f7a5c' : '#24614c', X - Math.round(k * 0.8), Y + s * k);
+    }
+    box(x, '#7a4f36', X, Y, 1, 2);
+  }
+  for (const [i, j, c] of [
+    [16, 12, '#e2574c'],
+    [40, 17, '#f0b93f'],
+    [60, 22, '#5f8fd0'],
+  ]) {
+    box(x, '#8a6a47', a - i + 3, b + j - 3, 1, 3);
+    soft(x, DARK, a - i - 1, b + j - 1, 9, 9, 2);
+    soft(x, c, a - i, b + j, 7, 7, 2);
+    box(x, mix(c, '#ffffff', 0.65), a - i + 1, b + j + 2, 2, 2);
+    box(x, mix(c, '#000000', 0.25), a - i + 2, b + j + 6, 4, 1);
+  }
+}
+/* somebody walked over the page: which feet, and from where to where */
+const FEET = {
+  gus: ['...o...', 'o..o..o', 'o..o..o', 'ooooooo', '.ooooo.', '..ooo..', '...o...'],
+  bruno: ['..o.o..', 'o.o.o.o', 'o.....o', '..ooo..', '.ooooo.', '.ooooo.', '..o.o..'],
+  rollo: ['.oo.oo.', '.oo.oo.', '..o.o..', '..ooo..', '...oo..', '...o...', '.......'],
+};
+function steps(p, id, a, b, n, colour = '#e4d2ab') {
+  for (let i = 0; i < n; i++) {
+    const l = (FEET[id] || FEET.bruno).map(r => r);
+    /* walking to the right: the foot is turned */
+    const turned = l[0].split('').map((_, q) =>
+      l
+        .map(r => r[q])
+        .reverse()
+        .join(''),
+    );
+    dots(p.x, turned, { o: colour }, a + i * 12, b + (i % 2 ? 6 : 0) - Math.round(4 * Math.sin(i / 3)));
+  }
+}
+const ICONS = {
+  egg: ['..kkk..', '.kwyyk.', 'kwyyyyk', 'kryyryk', 'kyrryrk', '.kyyyk.', '..kkk..'],
+  heart: ['.kk.kk.', 'kwrkrrk', 'krrrrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...'],
+  time: ['..kkk..', '.kwkwk.', 'kwwkwwk', 'kwwkkwk', 'kwwwwwk', '.kwwwk.', '..kkk..'],
+  star: ['...k...', '..kyk..', 'kkkykkk', 'kyyyyyk', '.kyyyk.', 'kyykyyk', 'kkk.kkk'],
+};
+const INKS = { k: DARK, w: '#ffffff', y: '#ffd45e', r: '#e2495b' };
+
+/* ---- a day ---- */
+const SCATTER = {
+  winter: [FLAKE, { w: '#a9c4ea' }],
+  spring: [['.pp.pp.', 'ppppppp', '.ppypp.', 'ppyyypp', '.ppypp.', 'ppppppp', '.pp.pp.'], { p: '#f6b9cf', y: '#f3c74b' }],
+  summer: [['...y...', '.y...y.', '..yyy..', 'y.yyy.y', '..yyy..', '.y...y.', '...y...'], { y: '#f3b93f' }],
+  autumn: [['...o...', '.o.o.o.', '.ooooo.', 'ooorooo', '.ooroo.', '...r...', '...r...'], { o: '#e08a45', r: '#b3532b' }],
+};
+/* day: { at, under, page, season, feet, sits, lines, note, moments: [{ id, name, wide, laid, cut, card: { laid, cut } }] }
+   first: no page of this day lies before this one, so what happened and what you wrote is here */
+export function dayPages(day, t) {
+  const p = open('days', t),
+    { x } = p,
+    d = new Date(day.at);
+  /* the leaf of a calendar */
+  under(x, LEFT, PY + 13, 38, 42);
+  soft(x, DARK, LEFT - 1, PY + 12, 40, 44, 2);
+  soft(x, '#fffdf7', LEFT, PY + 13, 38, 42, 1);
+  soft(x, '#d9534a', LEFT, PY + 13, 38, 14, 1);
+  box(x, '#b53d37', LEFT, PY + 26, 38, 1);
+  for (const a of [9, 27]) (box(x, DARK, LEFT + a, PY + 10, 3, 6), box(x, '#dfe7f5', LEFT + a + 1, PY + 10, 1, 5));
+  p.small(t(`mon_${d.getMonth()}`).slice(0, 3).toUpperCase(), LEFT + 19, PY + 24, {
+    colour: '#ffffff',
+    align: 'center',
+    size: 7.4,
+  });
+  p.title(String(d.getDate()), LEFT + 19, PY + 48, { align: 'center', colour: INK });
+  p.title(t(`day_${d.getDay()}`), LEFT + 48, PY + 34, { colour: INK });
+  p.small(day.under, LEFT + 48, PY + 49, { colour: SOFT, size: 9 });
+  const stick = (m, as, a, b) => {
+    put(p, as.laid, as.cut, a, b);
+    spot(p, { take: m.id }, a, b, as.laid.print.w, as.laid.print.h, m.name);
+  };
+  const [big, ...rest] = day.moments;
+  if (big) {
+    const { w } = big.laid.print,
+      a = LEFT + Math.round((284 - w) / 2);
+    stick(big, big, a, PY + 68);
+    tape(p, a + Math.round(w / 2) - 25, PY + 62, 50, day.season === 'winter' ? 'snow' : 'check');
+  } else p.small(t('book_none'), LEFT + 142, PY + 140, { colour: SOFT, size: 9, align: 'center' });
+  const y = PY + 232;
+  day.lines.slice(0, 6).forEach(([icon, text], i) => {
+    dots(x, ICONS[icon], INKS, LEFT + 2, y + i * 17 - 7);
+    p.small(text, LEFT + 15, y + i * 17, { colour: INK, size: 9, most: 268 });
+  });
+  for (let i = 0; day.first && i < 6; i++) for (let a = 0; a < 284; a += 3) box(x, RULE, LEFT + 2 + a, y + 4 + i * 17, 2, 1);
+  steps(p, day.feet, LEFT + 112, y + 5 * 17 + 13, 11);
+  /* the other page. A wide one lies across it, else the second one is a card and lies beside the others */
+  const wide = rest[0]?.wide,
+    [one, two, three] = wide ? [rest[0], null, rest[1]] : rest;
+  if (one) {
+    const a = wide ? RIGHT + Math.round((292 - one.laid.print.w) / 2) : RIGHT + 4;
+    stick(one, one, a, PY + (wide ? 30 : 20));
+    corners(p, a, PY + (wide ? 30 : 20), one.laid.print.w, one.laid.print.h);
+  }
+  if (two) {
+    stick(two, two.card, RIGHT + 148, PY + 52);
+    clip(p, RIGHT + 166, PY + 44);
+  }
+  if (three) {
+    stick(three, three, RIGHT + 14, PY + 190);
+    tape(p, RIGHT + 14 + 38, PY + 185, 40, 'stripes');
+  }
+  /* what you wrote takes the room that is left */
+  const top = PY + (two ? 276 : wide || one ? 214 : 60),
+    from = three || two ? RIGHT + 146 : RIGHT + 4,
+    n = Math.floor((PY + PH - 24 - top) / 17) + 1,
+    long = RIGHT + 288 - from;
+  for (let i = 0; day.first && i < n; i++) for (let a = 0; a < long; a += 3) box(x, RULE, from + a, top + 4 + i * 17, 2, 1);
+  if (day.first) p.note = { x: from, y: top - 12, w: long, h: n * 17, step: 17, size: 9 };
+  if (day.season === 'winter') twig(p, PX + PW * 2 - 1, PY + 2);
+  for (const [a, b] of [
+    [262, 24],
+    [240, 38],
+    [276, 44],
+  ])
+    dots(x, ...SCATTER[day.season], LEFT + a, PY + b);
+  numbers(p, day.page);
+  turn(p, day.turns, t);
+  ribbon(p);
+  /* whoever was in it most sits on the book */
+  if (day.sits) p.top.drawImage(day.sits, LEFT + 190, BY + 3 - day.sits.height);
+  return p;
+}
+const numbers = (p, n) => {
+  p.small(String(n), PX + 18, PY + PH - 5, { colour: SOFT, size: 8 });
+  p.small(String(n + 1), PX + PW * 2 - 18, PY + PH - 5, { colour: SOFT, size: 8, align: 'right' });
+};
+/* the corners you turn the pages with. [back, on]: whether there is one before and after it */
+function turn(p, [back, on] = [], t) {
+  for (const [is, side, k] of [
+    [back, -1, 'back'],
+    [on, 1, 'on'],
+  ]) {
+    if (!is) continue;
+    const a = side < 0 ? PX : PX + PW * 2 - 1,
+      b = PY + PH - 1,
+      n = 17;
+    for (let q = 0; q < n; q++)
+      for (let i = 0; i < n - q; i++) {
+        /* folded up: the back of the page, and under it the next one */
+        const c = i + q > n - 3 ? '#c5aa7c' : i + q > n - 6 ? '#fffaf0' : i + q > n - 12 ? '#f1e3c4' : '#e6d5b0';
+        box(p.top, c, a - side * i, b - q);
+      }
+    spot(p, { turn: side }, side < 0 ? PX : a - 38, b - 38, 39, 39, t(`book_${k}`));
+  }
+}
+
+/* ---- the cards ---- */
+function pocket(p, a, b, w = 88) {
+  const { x } = p;
+  box(x, SHADE, a - 4, b - 4, w + 8, 140);
+  line(x, '#d5c29a', a - 4, b - 4, w + 8, 140);
+  box(x, '#fff9ea', a - 3, b + 135, w + 6, 1);
+  for (let i = a - 1; i < a + w; i += 5) box(x, '#c3ab7d', i, b + 134, 3, 1);
+  for (let j = b; j < b + 130; j += 5) for (const q of [a - 3, a + w + 2]) box(x, '#c3ab7d', q, j, 1, 3);
+}
+/* the clear front of a pocket, with the light on it */
+function front(p, a, b, w = 88) {
+  const { top: x } = p;
+  for (let j = 14; j < 133; j++) {
+    for (const [at, n, v] of [
+      [w * 0.9, 9, '24'],
+      [w * 0.9 + 14, 3, '1c'],
+    ]) {
+      const q = Math.round(at - (j - 14) * 0.55),
+        f = Math.max(0, q),
+        e = Math.min(w, q + n);
+      if (e > f) box(x, `#ffffff${v}`, a + f, b + j, e - f, 1);
+    }
+  }
+  /* cut out at the top, for a finger */
+  for (let i = 0; i < w; i++) {
+    const m = Math.abs(i - w / 2 + 0.5),
+      y = m < 15 ? 14 + Math.round(Math.sqrt(225 - m * m) * 0.5) : 14;
+    box(x, '#ffffff66', a + i, b + y, 1, 1);
+  }
+}
+/* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
+export function cardPages({ who, crew, slots, kept, page, turns }, t) {
+  const p = open('cards', t);
+  const { x } = p;
+  /* one tab for each of them, with its head */
+  const y = BY - 35,
+    step = Math.min(40, Math.floor((PW * 2 - 50) / Math.max(1, crew.length - 1)));
+  const tabs = make(BOOK.w, BOOK.h);
+  crew.forEach((m, i) => {
+    const a = PX + 8 + i * step,
+      on = m.id === who.id,
+      up = on ? 7 : 0;
+    soft(tabs[1], DARK, a, y - up, 36, 56 + up, 3);
+    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, 34, 56 + up, 3);
+    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, 28, 1);
+    tabs[1].drawImage(m.head, a + Math.round(18 - m.head.width / 2), y + 36 - m.head.height);
+  });
+  crew.forEach((m, i) => spot(p, { who: m.id }, PX + 8 + i * step, y - 7, 36, 42, m.name, { on: m.id === who.id }));
+  /* behind the book */
+  const book = make(BOOK.w, BOOK.h);
+  book[1].drawImage(p.c, 0, 0);
+  x.clearRect(0, 0, BOOK.w, BOOK.h);
+  x.drawImage(tabs[0], 0, 0);
+  x.drawImage(book[0], 0, 0);
+
+  /* who they are of */
+  soft(x, DARK, LEFT - 1, PY + 11, 42, 42, 4);
+  soft(x, GOLD[1], LEFT, PY + 12, 40, 40, 4);
+  soft(x, mix(who.colour, '#ffffff', 0.62), LEFT + 2, PY + 14, 36, 36, 3);
+  const [face, f] = make(36, 36);
+  f.drawImage(who.head, Math.round(18 - who.head.width / 2), 36 - who.head.height);
+  x.drawImage(face, LEFT + 2, PY + 14);
+  p.title(who.name, LEFT + 50, PY + 29, { colour: INK });
+  p.small(who.count, LEFT + 284, PY + 28, { colour: SOFT, size: 9, align: 'right' });
+  const all = who.all,
+    w = 234;
+  soft(x, DARK, LEFT + 50, PY + 38, w, 11, 2);
+  soft(x, '#fff9ea', LEFT + 51, PY + 39, w - 2, 9, 1);
+  for (let i = 0; i < all; i++) {
+    const a = LEFT + 52 + Math.round((i * (w - 4)) / all),
+      b = LEFT + 52 + Math.round(((i + 1) * (w - 4)) / all) - 1,
+      c = ['#ff9fb2', '#ffc78f', '#f7dc74', '#a9ecb4', '#9fdcff', '#c3b2ff'][i % 6];
+    box(x, i < who.got ? c : '#eadcbb', a, PY + 40, b - a, 7);
+    if (i < who.got) (box(x, '#ffffffaa', a, PY + 40, b - a, 2), box(x, '#00000022', a, PY + 46, b - a, 1));
+  }
+  const place = (side, i) => [(side ? RIGHT + 4 : LEFT) + (i % 3) * 98, PY + 63 + Math.floor(i / 3) * 144];
+  const fill = (side, l) => {
+    let i = 0;
+    for (const s of l) {
+      const [a, b] = place(side, i),
+        w = s?.laid ? s.laid.print.w : 88;
+      pocket(p, a, b, w);
+      if (s?.laid) {
+        put(p, s.laid, s.cut, a, b);
+        spot(p, { take: s.id }, a, b, w, 132, s.name);
+        front(p, a, b, w);
+        if (s.fresh) {
+          soft(p.top, DARK, a + w - 24, b - 7, 30, 13, 2);
+          soft(p.top, '#e2574c', a + w - 23, b - 6, 28, 11, 2);
+          p.high = [
+            ...(p.high || []),
+            { text: t('book_new'), x: a + w - 9, y: b + 2.2, colour: '#ffffff', align: 'center', size: 7.4 },
+          ];
+        }
+      } else if (s?.shape) {
+        soft(x, '#dfcda5', a + 4, b + 4, 80, 124, 2);
+        for (let j = 0; j < 124; j++)
+          for (let q = 0; q < 80; q++) if ((q + j) % 8 === 0 && (q - j + 800) % 8 === 0) box(x, '#d3bf93', a + 4 + q, b + 4 + j);
+        const c = flat(s.shape, '#bda678');
+        const [win, v] = make(78, 84);
+        v.drawImage(c, Math.round(39 - c.width / 2), 82 - c.height);
+        x.drawImage(win, a + 5, b + 6);
+        p.small(s.hint, a + 44, b + 108, { colour: '#8f7849', align: 'center', size: 7.6, most: 74 });
+        p.small(s.nr, a + 44, b + 120, { colour: '#a8925f', align: 'center', size: 7 });
+        front(p, a, b, w);
+      } else front(p, a, b, w);
+      i += w > 100 ? 2 : 1;
+    }
+  };
+  fill(0, slots);
+  p.title(t('book_rest'), RIGHT + 4, PY + 29, { colour: INK });
+  p.small(who.rest, RIGHT + 4, PY + 45, { colour: SOFT, size: 9 });
+  fill(1, kept);
+  numbers(p, page);
+  turn(p, turns, t);
+  ribbon(p, '#4f83cc');
+  return p;
+}
+
+/* ---- closed ---- */
+export function cover({ crew, name, count, since }, t) {
+  const W = 372,
+    H = 452,
+    p = new Print(W, H),
+    { x } = p,
+    a = 14,
+    b = 22,
+    w = 332,
+    h = 404;
+  layers(p);
+  for (let i = 5; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', a - 2, b + i + 3, w + 6, h + 1, 3);
+  /* the pages can be seen at the side */
+  soft(x, DARK, a + 6, b + 4, w, h - 5, 3);
+  for (let i = 0; i < 5; i++) box(x, i % 2 ? '#c9b48a' : '#f3e6c6', a + w + i, b + 7, 1, h - 11);
+  leather(x, a, b, w, h);
+  /* the back of it */
+  for (let i = 0; i < 24; i++)
+    box(x, `rgba(30,10,10,${[0.35, 0.2, 0.1, 0.05][Math.min(3, Math.abs(i - 21))] ?? 0})`, a + 2 + i, b + 4, 1, h - 8);
+  for (const y of [40, 120, 270, 350]) {
+    box(x, GOLD[0], a + 2, b + y + 5, 20, 1);
+    box(x, GOLD[1], a + 2, b + y, 20, 5);
+    box(x, GOLD[3], a + 2, b + y + 1, 20, 1);
+  }
+  stitches(x, a + 34, b + 12, w - 48, h - 25);
+  corner(x, a + w - 3, b + 2, -1, 1, 40);
+  corner(x, a + w - 3, b + h - 3, -1, -1, 40);
+  /* a window in the middle with all of them in it */
+  const wx = a + 54,
+    wy = b + 108,
+    ww = 244,
+    wh = 190;
+  soft(x, LEATHER[0], wx - 7, wy - 7, ww + 14, wh + 14, 5);
+  soft(x, GOLD[0], wx - 5, wy - 5, ww + 10, wh + 10, 4);
+  soft(x, GOLD[2], wx - 4, wy - 4, ww + 8, wh + 8, 3);
+  soft(x, GOLD[1], wx - 3, wy - 3, ww + 6, wh + 6, 3);
+  line(x, DARK, wx - 1, wy - 1, ww + 2, wh + 2);
+  const view = crew.view(ww, wh);
+  x.drawImage(view, wx, wy);
+  for (let j = 0; j < wh; j++) {
+    const q = Math.round(ww * 0.8 - j * 0.7);
+    for (const [d, n] of [
+      [0, 20],
+      [28, 5],
+    ]) {
+      const f = Math.max(0, q + d),
+        e = Math.min(ww, q + d + n);
+      if (e > f) box(x, '#ffffff1c', wx + f, wy + j, e - f, 1);
+    }
+  }
+  spot(p, { tab: 'days' }, a, b, w, h, t('book_open'));
+  /* pressed into the leather in gold */
+  const mid = wx + ww / 2;
+  soft(x, LEATHER[0], mid - 87, b + 31, 174, 52, 5);
+  soft(x, GOLD[0], mid - 85, b + 33, 170, 48, 4);
+  soft(x, GOLD[2], mid - 84, b + 34, 168, 46, 3);
+  soft(x, GOLD[1], mid - 82, b + 36, 164, 42, 3);
+  soft(x, PAPER, mid - 81, b + 37, 162, 40, 3);
+  line(x, SHADE, mid - 78, b + 40, 156, 34);
+  p.title(name, mid, b + 63, { colour: LEATHER[0], align: 'center' });
+  const rule = y => {
+    for (let i = 0; i < 70; i++) for (const s of [-1, 1]) box(x, i % 9 === 8 ? GOLD[3] : GOLD[1], mid + s * (12 + i), y);
+    dots(
+      x,
+      ['...g...', '..gwg..', '.gwggg.', 'gwggggg', '.ggggg.', '..ggg..', '...g...'],
+      { g: GOLD[1], w: GOLD[3] },
+      mid - 3,
+      y - 3,
+    );
+  };
+  rule(b + 326);
+  p.small(count, mid, b + 350, { colour: GOLD[2], align: 'center', size: 9.6 });
+  p.small(since, mid, b + 364, { colour: '#d8a583', align: 'center', size: 8.4 });
+  for (let y = b + h - 4; y < H - 4; y++)
+    for (let i = 0; i < 9; i++)
+      if (Math.abs(i - 4) >= y - H + 9) box(x, i < 1 || i > 7 ? '#8d2c35' : i < 3 ? '#dc6d73' : '#c8414b', a + 60 + i, y);
+  return p;
+}
+
+/* One of them by itself, and beside it what can be done with it: taken out of the book, or about to go in.
+   rows: [what it is about, [[value, word] …], which one is on, what a press does]   keys: [word, what it does, how large]
+   strip: { cuts, laid, at }: the last seconds, to choose the moment from */
+export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close }) {
+  const { w: cw, h: ch } = laid.print,
+    w = 222,
+    high = Math.max(ch, 206),
+    W = 40 + cw + 20 + w,
+    H = 40 + high + (strip ? 74 : 0),
+    p = new Print(W, H),
+    { x } = p,
+    a = 16,
+    b = 16 + Math.round((high - ch) / 2),
+    c = a + cw + 24;
+  layers(p);
+  for (let i = 4; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', 2 - i / 2, i + 3, W - 6, H - 8, 4);
+  soft(x, DARK, 3, 2, W - 6, H - 7, 4);
+  soft(x, LEATHER[1], 4, 3, W - 8, H - 9, 4);
+  soft(x, LEATHER[3], 5, 3, W - 10, 1, 0);
+  soft(x, PAPER, 8, 7, W - 16, H - 17, 3);
+  p.lies.push({ laid, cut, x: a, y: b });
+  under(x, a + 1, b + 1, cw - 2, ch - 2);
+  const n = p.title(name, c, 33, { colour: INK, most: w - 26 });
+  const y = 33 + (n - 1) * 14;
+  p.small(when, c, y + 15, { colour: SOFT, size: 9, most: w });
+  dots(x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, 18);
+  spot(p, close, W - 31, 12, 18, 18, 'close');
+  rows.forEach(([what, l, on, does], i) => {
+    const q = y + 28 + i * 40,
+      wide = (w - 4) / l.length;
+    p.small(what, c, q + 6, { colour: SOFT, size: 8.4 });
+    soft(x, SHADE, c - 1, q + 11, w - 2, 20, 2);
+    l.forEach(([v, word], k) => {
+      const f = Math.round(c + k * wide),
+        m = Math.floor(wide);
+      if (v === on) {
+        soft(x, DARK, f, q + 12, m, 18, 2);
+        soft(x, '#fffdf7', f + 1, q + 13, m - 2, 16, 2);
+      }
+      p.small(word, f + m / 2, q + 24, { colour: v === on ? INK : SOFT, align: 'center', size: 9, most: m - 6 });
+      spot(p, does(v), f, q + 12, m, 18, word, { on: v === on });
+    });
+  });
+  const room = w - 2 - 6 * (keys.length - 1);
+  let k = c - 1,
+    r = y + 28 + rows.length * 40 + 6;
+  for (const [word, does, size, main] of keys) {
+    const m = Math.round(room * size);
+    soft(x, DARK, k, r, m, 24, 3);
+    soft(x, main ? '#d99a2b' : SHADE, k + 1, r + 1, m - 2, 22, 2);
+    soft(x, main ? '#f3c74b' : '#fffdf7', k + 1, r + 1, m - 2, 19, 2);
+    p.small(word, k + m / 2, r + 14, { colour: INK, align: 'center', size: 9.6, most: m - 8 });
+    spot(p, does, k, r, m, 24, word);
+    k += m + 6;
+  }
+  r += 40;
+  if (says) says.forEach((l, i) => p.small(l, c, r + i * 12, { colour: SOFT, size: 8.6, most: w }));
+  if (more) {
+    p.small(more[0], c + w / 2, r, { colour: '#b3483f', align: 'center', size: 9 });
+    spot(p, more[1], c + 40, r - 12, w - 80, 18, more[0]);
+  }
+  if (strip) {
+    const top = 26 + high + 6,
+      many = strip.cuts.length,
+      each = (W - 32) / many;
+    const small = (q, i) => {
+      const f = Math.round(a + i * each),
+        m = Math.floor(each) - 3;
+      box(x, DARK, f, top, m, 38);
+      const [see, v] = make((m - 2) * 2, 72);
+      v.drawImage(strip.back, 0, 0);
+      if (q) v.drawImage(q, Math.round(see.width / 2 - 132), strip.down);
+      p.lies.push({ picture: see, x: f + 1, y: top + 1, w: m - 2, h: 36 });
+    };
+    strip.cuts.forEach(small);
+    small(strip.now, strip.at); // the one you chose, over the others
+    const f = Math.round(a + strip.at * each),
+      m = Math.floor(each) - 3;
+    for (let i = 1; i < 4; i++) line(p.top, i === 3 ? DARK : GOLD[i === 1 ? 2 : 1], f - i, top - i, m + 2 * i, 38 + 2 * i);
+    line(p.top, DARK, f, top, m, 38);
+    p.strip = { x: a, y: top - 3, w: W - 32, h: 44, many };
+    p.small(strip.words[0], a, top + 52, { colour: SOFT, size: 8.4 });
+    p.small(strip.words[1], W / 2, top + 52, { colour: SOFT, size: 8.4, align: 'center' });
+    p.small(strip.words[2], W - 19, top + 52, { colour: SOFT, size: 8.4, align: 'right' });
+  }
+  return p;
+}
+
+/* all of it at k times the size */
+export function printBook(p, k) {
+  const [c, x] = make(p.w * k, p.h * k);
+  x.drawImage(p.c, 0, 0, p.w * k, p.h * k);
+  for (const { laid, cut, picture, x: a, y: b, w, h } of p.lies) {
+    x.imageSmoothingEnabled = !!picture && k % 2 > 0; // the small ones look from further away
+    if (picture) x.drawImage(picture, a * k, b * k, w * k, h * k);
+    else x.drawImage(show(laid, cut, k)[0], a * k, b * k);
+  }
+  x.imageSmoothingEnabled = false;
+  x.drawImage(p.over, 0, 0, p.w * k, p.h * k);
+  for (const l of [p.words, p.high || []])
+    if (l.length) {
+      const q = new Print(p.w, p.h);
+      q.words = l;
+      x.drawImage(show({ print: q }, null, k)[0], 0, 0);
+    }
+  return c;
+}

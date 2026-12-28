@@ -22,7 +22,11 @@ Pour les essayer sans installer, prends plutôt le fichier zip, décompresse-le 
 - **Settings › Places** dit pour chaque programme, sous **Programs**, si elles peuvent se tenir sur ses fenêtres. DeepSeek Harness est exclu dès le début, car il peut avoir ses propres mascottes.
 - Les écrans qu'elles peuvent utiliser y sont aussi. **Settings › App** dit si elles démarrent avec Windows.
 - Quand quelque chose remplit l'écran, un jeu ou un film, elles le quittent et reviennent après.
+- **Care**, dans le panneau, contient **Keep this moment** : une carte postale, une photo instantanée ou une carte à collectionner de ce qu’elles viennent de faire, fixe ou animée. Ce que tu gardes va dans un livre avec une page par jour et des pochettes pour les cartes.
+- **Settings › App** contient un raccourci clavier pour les faire partir ou revenir, un autre pour garder un moment, et une sauvegarde du tout dans un seul fichier.
 - **Time**, dans le panneau, contient un minuteur de concentration avec des pauses : l’une des mascottes travaille à côté de toi avec un sablier pendant que les autres dorment. Les rappels y sont aussi. À l’heure choisie, quelqu’un apporte une lettre, et elle reste là jusqu’à ta réponse.
+- Pendant que tu travailles, un escargot facteur apporte un baluchon, deux fois par jour au plus : des friandises, parfois des pièces et de temps en temps de quoi s'habiller. Clique dessus et l'une d'elles l'ouvre. **Settings › Progress** dit quand arrive le prochain et ce qu'il peut contenir.
+- Tu travailles avec Claude Code, Codex ou OpenCode ? **Settings › Behaviour › News from coding tools** donne une mascotte à chacun. Elle travaille tant que l'outil travaille, t'appelle quand il te demande quelque chose et te prévient quand il a fini. Tout est désactivé tant que tu ne l'actives pas, et tu vois d'abord ce qui est écrit dans les réglages de l'outil. Dans Codex, tape ensuite `/hooks` et autorise les lignes. Tout reste sur ton PC.
 - Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 <img src="../../guides/images/windows.png" width="320" alt="Le panneau de l'app : Salty en pudding de Noël, et des chapeaux à essayer">

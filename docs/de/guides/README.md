@@ -9,6 +9,7 @@ So bekommst du die Maskottchen, eine Anleitung für jeden Ort, an dem sie leben 
 - [ChatGPT](chatgpt.md), ein schwebendes Pet für die Desktop-App
 - [OpenCode](opencode.md), ein Plugin für die Desktop-App und das Terminal
 - [Windows](windows.md), eine App für den Desktop selbst
+- [Linux](linux.md), eine App für den Desktop selbst
 
 Jeder Ort hat seine eigenen Maskottchen. Level, Münzen und Kleidung wandern nicht mit.
 

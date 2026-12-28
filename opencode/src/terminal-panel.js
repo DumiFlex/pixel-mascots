@@ -16,7 +16,7 @@ const PAGES = [
     ['finds', 'Finds'],
     ['settings', 'Settings'],
   ],
-  RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
+  RACKS = ['head', 'neck', 'hand', 'full', 'colours', 'backs'],
   KINDS = [
     ['games', 'Games'],
     ['cosy', 'Cosy'],
@@ -38,11 +38,13 @@ const PAGES = [
   ],
   WHAT = { pictures: 'real pictures', fine: 'fine blocks', plain: 'plain blocks' },
   STAGE = 40, // how wide the stage is beside words
-  LOW = 9, // how high its ground is, as in land.js
+  LOW = 7, // so far from the bottom they stand, in drawn pixels
   WHITE = 0xffffffff,
   INK = 0xff2b1317,
   GOLD = 0xff4dc0ff;
 
+const PUTS = { wear: 'put', colours: 'colour', backs: 'back' }; // what is asked for once it is theirs
+const STOPS = { foods: 'Not now', backs: t('backStop') };
 export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn, update, notes }) {
   const { renderer } = ctx,
     sheet = createSheet(player),
@@ -166,15 +168,27 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     const room = Math.min(88, renderer.width - 2) - 4 - (beside() ? left() + 2 : 0);
     return Math.floor(room / Math.max(1, Math.floor(room / (least + 1)))) - 1;
   };
+  /* a background as large as its place on a card, eight cells wide and four high */
+  const viewOf = scene => {
+    const [w, h] = pixels.cell(),
+      k = half(unit());
+    return `land ${scene} ${Math.floor((8 * w) / k)} ${Math.floor((4 * h) / k)} light`;
+  };
   /* a card: a picture, and beside it what it is */
-  const card = (key, name, run, { image, w = across(19), h = 4, wide = 9, feet, note, ...more }) =>
+  const card = (key, name, run, { image, w = across(19), h = 4, wide = 9, gap = 0, feet, note, ...more }) =>
     press(key, name, run, {
       ...more,
       w,
       h,
       children: word => [
         pic(image, wide, h, feet),
-        col([word, note && say(note, { dim: true })], { flexGrow: 1, flexShrink: 1, flexBasis: 0, justifyContent: 'center' }),
+        col([word, note && say(note, { dim: true })], {
+          flexGrow: 1,
+          flexShrink: 1,
+          flexBasis: 0,
+          justifyContent: 'center',
+          paddingLeft: gap,
+        }),
       ],
     });
   const press = (key, label, run, more) => {
@@ -286,15 +300,15 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       ];
     },
     looks() {
-      const racks = RACKS.filter(k => (k === 'colours' ? p.colours.length : p.wear.some(x => x.rack === k))),
+      const racks = RACKS.filter(k => p[k]?.length || p.wear.some(x => x.rack === k)),
         rack = racks.includes(see.rack) ? see.rack : racks[0],
-        type = rack === 'colours' ? 'colours' : 'wear',
-        list = type === 'colours' ? p.colours : p.wear.filter(x => x.rack === rack);
+        type = p[rack] ? rack : 'wear',
+        list = p[rack] || p.wear.filter(x => x.rack === rack);
       return [
         section(
           kinds(
             'rack',
-            racks.map(k => [k, k === 'colours' ? 'Colours' : p.racks[k]]),
+            racks.map(k => [k, p.racks[k] || t(k)]),
             rack,
             k => look({ rack: k, trying: null }),
           ),
@@ -304,22 +318,36 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
             list.map(x => {
               const run = () => {
                   if (x.price) return tryOn(type, x);
-                  ask(type === 'wear' ? 'put' : 'colour', p.id, x.id);
+                  ask(PUTS[type], p.id, x.id);
                   look({ trying: null });
                 },
                 more = { dim: x.price, on: see.trying ? see.trying.id === x.id : x.on };
               return rich
                 ? card(`${type}-${x.id}`, x.name, run, {
                     ...more,
-                    image: type === 'wear' ? `wear ${p.id} ${x.alone} ${p.looks[1]}` : `wear ${p.id} ${p.plain} ${x.id}`,
+                    image:
+                      type === 'backs'
+                        ? viewOf(x.scene)
+                        : type === 'wear'
+                          ? `wear ${p.id} ${x.alone} ${p.looks[1]}`
+                          : `wear ${p.id} ${p.plain} ${x.id}`,
+                    ...(type === 'backs' && { wide: 8, gap: 1 }),
                     w: across(22), // so a name fits on one line
-                    note: x.price ? coins(x.price) : x.on ? 'Wears it' : 'Yours',
+                    note: x.price
+                      ? coins(x.price)
+                      : x.on
+                        ? type === 'backs'
+                          ? 'Here'
+                          : 'Wears it'
+                        : type === 'backs'
+                          ? ''
+                          : 'Yours',
                   })
                 : press(`${type}-${x.id}`, x.price ? `${x.name}, ${coins(x.price)}` : x.name, run, more);
             }),
           ),
         ),
-        say('Pick something to try it on. You pay only to keep it.', { dim: true }),
+        say(rack === 'backs' ? t('backHelp') : 'Pick something to try it on. You pay only to keep it.', { dim: true }),
       ];
     },
     finds() {
@@ -474,11 +502,18 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           many('things', t('things'), t('thingsHelp')),
           pick('tidy', t('tidy'), minutes),
           pick('sleep', t('sleep'), minutes),
-          section(tick('hunger', t('hunger')), tick('bubbles', t('bubbles')), tick('eyes', t('eyes'))),
+          section(
+            tick('hunger', t('hunger')),
+            tick('bubbles', t('bubbles')),
+            tick('eyes', t('eyes')),
+            tick('company', t('company')),
+          ),
           many('helpers', t('helpers')),
         ],
         sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],
         progress: () => [
+          tick('snail', t('snail')),
+          say(menu.snail, { dim: true }),
           section(tick('unlocked', t('unlocked')), tick('snacks', t('earn'))),
           line(
             t('sAgain'),
@@ -565,21 +600,26 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     row(
       [
         say(`${x.name}. ${x.about}`, { bold: true, flexShrink: 1 }),
-        press('not-now', see.trying.type === 'foods' ? 'Not now' : 'Take off', () => look({ trying: null })),
-        x.price > menu.coins
-          ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
-          : press(
-              'buy',
-              `Buy for ${coins(x.price)}`,
-              () => {
-                const { type } = see.trying;
-                ask('buy', p.id, type, x.id);
-                if (type !== 'foods') ask(type === 'wear' ? 'put' : 'colour', p.id, x.id);
-                look({ trying: null });
-                if (type !== 'foods') act('party');
-              },
-              { main: true },
-            ),
+        row(
+          [
+            press('not-now', STOPS[see.trying.type] || 'Take off', () => look({ trying: null })),
+            x.price > menu.coins
+              ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
+              : press(
+                  'buy',
+                  `Buy for ${coins(x.price)}`,
+                  () => {
+                    const { type } = see.trying;
+                    ask('buy', p.id, type, x.id);
+                    if (type !== 'foods') ask(PUTS[type], p.id, x.id);
+                    look({ trying: null });
+                    if (type !== 'foods') act('party');
+                  },
+                  { main: true },
+                ),
+          ],
+          { flexShrink: 0 },
+        ),
       ],
       { marginTop: 1 },
     );
@@ -726,9 +766,10 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           }),
     );
   };
+  const sceneNow = () => trying()?.scene || p?.scene || 'meadow';
   const landOf = (w, h) => {
-    const way = `${w} ${h} ${dark()} ${new Date().getMonth()}`;
-    if (land?.way !== way) land = { way, pic: player.landscape(w, h, dark(), new Date()) };
+    const way = `${sceneNow()} ${w} ${h} ${dark()} ${new Date().getMonth()}`;
+    if (land?.way !== way) land = { way, pic: player.landscape(sceneNow(), w, h, dark(), new Date()) };
     return land.pic;
   };
   /* the stage beside words, in blocks */
@@ -739,7 +780,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     sheet.stamp(landOf(w * 2, h * 4), 0, 0);
     if (shown) {
       const { pack, px } = shown;
-      sheet.stamp({ w: pack.W, px }, w - pack.feet.x, h * 4 - LOW + 5 - pack.feet.y);
+      sheet.stamp({ w: pack.W, px }, w - pack.feet.x, h * 4 - LOW - pack.feet.y);
     }
     const [cell, text] = painter(buf, canvas.x, canvas.y);
     sheet.show(cell, text, INK, drawnAs() === 'fine');
@@ -755,8 +796,8 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
   const paintWide = buf => {
     const [w, h] = [canvas.width, canvas.height],
       u = unit(),
-      k = Math.max(1, Math.min(Math.round(3.4 * u), Math.floor((h * pixels.cell()[1]) / 52))), // a tall hat has to fit
-      key = `${w} ${h} ${pixels.cell()} ${dark()} ${p && [p.name, p.level, p.part, menu.coins]}`;
+      k = Math.max(1, Math.min(Math.round(3.4 * u), Math.floor((h * pixels.cell()[1]) / 55))), // a tall hat has to fit
+      key = `${sceneNow()} ${w} ${h} ${pixels.cell()} ${dark()} ${p && [p.name, p.level, p.part, menu.coins]}`;
     if (scenery?.key !== key) {
       const on = sheetOf(w, h, INK),
         [a, b] = [Math.ceil(on.w / k), Math.ceil(on.h / k)],
@@ -772,7 +813,12 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         words(p.name, '#ffffff', 12 * u, 4 * u, half(2.5 * u));
         fill(on, INK, 12 * u, 48 * u, wide, 8 * u);
         fill(on, GOLD, 12 * u, 48 * u, wide * Math.min(1, p.part || 0), 6 * u);
-        words(`Level ${p.level || 1}`, '#ffffff', 12 * u, 58 * u, half(1.5 * u));
+        /* on a dark plate, for a background can be busy right here */
+        const level = `Level ${p.level || 1}`,
+          q = player.picture(player.packs, `text #ffffff #14122b ${level}`),
+          size = half(1.5 * u);
+        fill(on, INK, 12 * u, 60 * u, q.w * size + 8 * u, q.h * size + 4 * u);
+        words(level, '#ffffff', 16 * u, 62 * u, size);
         const n = words(String(menu.coins), '#ffd34d', -12 * u, 8 * u, half(2 * u));
         const c = player.picture(player.packs, 'coin'),
           s = half(2 * u);
@@ -784,7 +830,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
       now = { ...on, px: on.px.slice() };
     if (shown) {
       const { pack, px } = shown;
-      stamp(now, { w: pack.W, h: pack.H, px }, on.w / 2 - pack.feet.x * k, on.h - (LOW - 5 + pack.feet.y) * k, k, player.ink);
+      stamp(now, { w: pack.W, h: pack.H, px }, on.w / 2 - pack.feet.x * k, on.h - (LOW + pack.feet.y) * k, k, player.ink);
     }
     /* parts would leave a thin line between them where a cell is not whole pixels wide */
     const part = Number.isInteger(pixels.cell()[0]) ? 12 : w;
@@ -814,6 +860,9 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
   };
 
   const panel = {
+    get open() {
+      return open;
+    },
     updating: false, // while OpenCode installs a newer version
     told: '', // how that went: a message of OpenCode lies behind the panel
     show(tab, pet) {

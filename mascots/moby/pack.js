@@ -16,7 +16,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'sink', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['read', 'sonar', 'dig'], subagents: ['sonar', 'song', 'work'], calling: ['horn'], thanks: ['proud'], compacting: ['gulp', 'load'],
     waiting: ['wave', 'horn', 'slap', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ruffle'], tickle: ['ruffle', 'squirt'],
     hungry: ['hungry', 'tummy', 'beg', 'wilt'], full: ['full'], kick: ['slap'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'song', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['tuba'], ready: ['tuba-wait'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
+    music: ['tuba'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['tuba-wait'], scared: ['scared'], slip: ['slip'], sing: ['sing'], faint: ['down'], revive: ['getup'], shout: ['horn'], stomp: ['slap'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'],
   },
   glide: [20, 36],
   pace: { id: 'pace', speed: ANIM.pace.speed },
@@ -36,6 +36,7 @@ Object.assign(own, {
   mouth: [19, 8],
   swim: { id: 'walk', deep: 9, say: 'Finally.' },                                                    // when the page is under water (player/water.js)
   watches: { notice: ['wave', '!'], warn: ['slap', '$!'], ouch: ['scared'], blame: ['ponder'], gotcha: ['bubbles', 'Ohhh!'], laugh: ['spout'] }, // what it does while others are on stage
+  onlooker: { wakes: 1, nosy: 0.55, shy: 0.3, own: ['itch', 'bubbles'] }, // while others are on stage
   crowd: { angry: 'scared', kaiju: 'scared', petunia: 'scared', probe: 'scared', orchestra: 'dance', rainbow: 'dance', fluent: 'laugh', balloon: 'laugh' }, // how the others take his easter eggs
   shake: { from: 'mouth', out: ['shell', 'bottle', 'boat', 'duck', 'starfish', 'anchor'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: LOOKS, slotNames: { neck: 'Face and tail' },

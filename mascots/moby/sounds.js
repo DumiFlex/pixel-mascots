@@ -350,6 +350,7 @@
         ),
     },
     cues: {
+      well: { 13: 'slap' },
       tuba: { 0: 'part' },
       run: { 2: 'waves', 14: 'splash', 26: 'call', 31: 'waves' },
       roll: { 2: 'thump', 25: 'thump' },
@@ -500,6 +501,7 @@
       read: { first: { ...takes, 40: 'page' } },
     },
     soft: {
+      types: { 4: 'tick', 14: 'tick', 24: 'tick', 34: 'puff', 44: 'tick', 54: 'tick', 64: 'puff', 70: 'tick' }, // prettier-ignore
       idle: { 15: 'hm' },
       sway: { 18: 'slap', 42: 'slap', 66: 'slap' },
       stare: { 22: 'hm', 70: 'hm' },

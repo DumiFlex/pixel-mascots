@@ -104,6 +104,14 @@
 .pxm-layer div.pxm-thing {
   pointer-events: none;
 }
+/* the snail post */
+.pxm-layer .pxm-parcel {
+  pointer-events: none;
+}
+.pxm-layer button.pxm-parcel {
+  pointer-events: auto;
+  cursor: pointer;
+}
 .pxm-layer .pxm-ball {
   cursor: grab;
   touch-action: none;
@@ -153,7 +161,9 @@
 }
 .pxm-layer .pxm-shout {
   font: 700 16px/1 var(--pxm-font, system-ui, sans-serif);
-  text-shadow: 2px 2px 0 #2a2145;
+  /* dark all the way round: it has to be read over a white window too */
+  -webkit-text-stroke: 3px #2a2145;
+  paint-order: stroke fill;
   white-space: nowrap;
 }
 .pxm-layer .pxm-fade {

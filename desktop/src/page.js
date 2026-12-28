@@ -5,16 +5,26 @@ import { createMascots, createShelf, css, packs } from '../../player/all.js';
 import { lookout } from '../../player/post.js';
 import look from '../../plugin/src/style.css';
 import font from '../../plugin/src/jersey-10.woff2';
+import small from '../fonts/nunito-bold.woff2';
 import { createUi } from '../../plugin/src/ui.js';
 import { WORDS, say } from '../../plugin/src/words.js';
+import { createAlbum } from './album.js';
 import { createAsk } from './ask.js';
 import { createDesk } from './desk.js';
+import { createDiary } from './diary.js';
 import { createFocus } from './focus.js';
 import { createLife } from './life.js';
+import { Moments } from './moments.js';
+import { createNews } from './news.js';
+import { frame as framed, pick } from './pick.js';
+import * as pictures from './pictures/index.js';
+import { print, sheet } from './print.js';
+import { reach } from './reach.js';
 import { extra } from './settings.js';
 import { timePage } from './time.js';
-import { WORDS as MINE } from './words.js';
+import { LINUX, NO_WINDOWS, WORDS as MINE } from './words.js';
 
+const OURS = '.pxm-panel, .pxm-book'; // what wants the keyboard
 const { desktop } = window,
   $ = id => document.getElementById(id);
 Object.assign(WORDS, MINE);
@@ -37,13 +47,17 @@ window.cancelAnimationFrame = id => (id < 0 ? never(-id) : clearTimeout(id));
 async function begin() {
   const kept = await desktop.begin(),
     layer = $('mascots'),
-    desk = createDesk({ layer, marks: $('desk') });
+    desk = createDesk({ layer, marks: $('desk') }),
+    { can } = kept.own;
+  if (can.linux) Object.assign(WORDS, LINUX);
+  if (!can.windows) Object.assign(WORDS, NO_WINDOWS);
   let own = kept.own,
     life = null,
     time = null, // the focus timer and the reminders, see main/timer.js
+    tools = [], // what the coding tools are at, see main/tools.js
     locked = false;
   const style = document.createElement('style');
-  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}${css}${look}`;
+  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${look}`;
   document.head.prepend(style);
 
   const store = createMascots({
@@ -51,8 +65,9 @@ async function begin() {
     key: 'pixel-mascots-desktop',
     t: say,
     starter: true,
-    places: desk.places,
+    places: desk.places.filter(p => can.windows || p.id !== 'windows'),
     screens: desk.screens,
+    snail: { runsOn: 30, hush: () => focus.on },
     naps: () => !open && LEAST, // every edge they stand on comes with a message, see 'desk'
     /* nothing to be heard over a film, or while you are away */
     heard: () => !locked && !!desk.now?.at && !desk.now.full,
@@ -88,6 +103,30 @@ async function begin() {
     )
       store.show(null);
   };
+  /* ---- the moments that were kept ---- */
+  const moments = new Moments(() => store.world),
+    album = createAlbum({
+      React,
+      store,
+      desktop,
+      moments,
+      t: say,
+      room: () => {
+        if (!open) seat(true);
+        const { offsetWidth: w, offsetHeight: h } = $('book');
+        return { w: w - 16, h: h - 16 };
+      },
+    });
+  /* what is asked for in the panel comes in its place */
+  const openBook = tab => {
+      album.show(tab);
+      store.show(null);
+    },
+    snap = only => {
+      const ok = album.keep(only);
+      if (ok) store.show(null);
+      return ok;
+    };
   const ui = createUi(
     React,
     store,
@@ -98,10 +137,13 @@ async function begin() {
       life: () => life,
       desktop,
       acted,
+      openBook,
+      snap,
       page: timePage({ time: () => time, say: (...x) => desktop.say('time', ...x) }),
     }),
   );
   createRoot($('panel')).render(React.createElement(ui.Panel));
+  createRoot($('book')).render(React.createElement(album.View));
   let open = false,
     spot = null; // the screen the panel is on
   /* whoever stands where the panel comes up runs out from behind it, and stays out while it is open */
@@ -109,7 +151,7 @@ async function begin() {
   const aside = () => {
     clearTimeout(clear);
     const e = document.querySelector('.pxm-panel');
-    if (!e) return desk.aside(null);
+    if (!e) return desk.aside(null); // the book lies over everything
     const b = layer.getBoundingClientRect(),
       r = e.getBoundingClientRect(),
       gap = 16,
@@ -131,26 +173,30 @@ async function begin() {
       clear = setTimeout(() => desk.aside(at), 1800);
     }, 1800);
   };
-  const frame = () => {
-    const is = !!document.querySelector('.pxm-panel');
-    if (is) {
-      const p = store.pet(store.open),
-        d = desk.now,
-        [x, y] = d?.at || [0, 0],
-        s = (p && desk.screenAt(p.x, p.y)) || desk.screenAt(x, y);
-      const fresh = !open,
-        all = `${d?.w} ${d?.h}`;
-      if (fresh) desktop.say('panel', true);
-      /* it stays where it opened, until the screens themselves are others */
-      if (s && (fresh || !spot || spot.all !== all))
-        spot = { ...((!fresh && desk.screens().find(q => q.id === spot?.id)) || s), all };
-      if (spot)
-        Object.assign($('panel').style, {
+  /* it stays where it opened, until the screens themselves are others */
+  const seat = fresh => {
+    const p = store.pet(store.open),
+      d = desk.now,
+      [x, y] = d?.at || [0, 0],
+      s = (p && desk.screenAt(p.x, p.y)) || desk.screenAt(x, y),
+      all = `${d?.w} ${d?.h}`;
+    if (s && (fresh || !spot || spot.all !== all))
+      spot = { ...((!fresh && desk.screens().find(q => q.id === spot?.id)) || s), all };
+    if (spot)
+      for (const id of ['panel', 'book'])
+        Object.assign($(id).style, {
           left: `${spot.work.x0 - x}px`,
           top: `${spot.work.y0 - y}px`,
           width: `${spot.work.x1 - spot.work.x0}px`,
           height: `${spot.work.y1 - spot.work.y0}px`,
         });
+  };
+  const frame = () => {
+    const is = !!document.querySelector(OURS);
+    if (is) {
+      const fresh = !open;
+      if (fresh) desktop.say('panel', true);
+      seat(fresh);
       open = true;
       if (fresh) aside();
     } else if (open) {
@@ -160,9 +206,15 @@ async function begin() {
       aside();
     }
   };
-  new MutationObserver(frame).observe($('panel'), { childList: true });
+  const watch = new MutationObserver(frame);
+  for (const id of ['panel', 'book']) watch.observe($(id), { childList: true });
   const show = tab => {
-    if (!tab) return store.show(null);
+    if (!tab) {
+      album.close();
+      return store.show(null);
+    }
+    if (tab === 'book') return openBook();
+    album.close();
     if (!store.met.length) {
       store.later = false;
       return store.tell();
@@ -180,7 +232,14 @@ async function begin() {
     at = null,
     down = false;
   const touch = () => {
-    if (down || !at) return;
+    if (down) return;
+    if (can.boxes) {
+      const l = reach(),
+        now = JSON.stringify(l);
+      if (now !== solid) desktop.say('solid', ((solid = now), l));
+      return;
+    }
+    if (!at) return;
     const e = document.elementFromPoint(at.x, at.y),
       on = !!e && e !== document.documentElement && e !== document.body;
     if (on !== solid) desktop.say('solid', (solid = on));
@@ -200,7 +259,7 @@ async function begin() {
     'pointerdown',
     e => {
       down = true;
-      if (e.target.closest?.('.pxm-panel')) desktop.say('type');
+      if (e.target.closest?.(OURS)) desktop.say('type');
     },
     true,
   );
@@ -218,11 +277,12 @@ async function begin() {
   for (const x of ['pointerout', 'blur'])
     addEventListener(x, e =>
       setTimeout(() => {
-        if (at && !e.relatedTarget && store.world) store.world.pointer ||= { ...at, down: false, touch: false };
+        if (at && !can.blind && !e.relatedTarget && store.world) store.world.pointer ||= { ...at, down: false, touch: false };
       }),
     );
-  setInterval(touch, 100); // somebody walked under a pointer that stands still
+  setInterval(touch, can.boxes ? 50 : 100); // somebody walked under a pointer that stands still
   desktop.on('pointer', p => {
+    if (down) return;
     at = p;
     /* on what it is over, so that things say what they are */
     (document.elementFromPoint(p.x, p.y) || document.documentElement).dispatchEvent(
@@ -262,12 +322,13 @@ async function begin() {
   setInterval(() => ask(open), 500);
   desktop.on('freed', () => life?.freed());
   desktop.on('tug', p => life?.tugged(p));
+  let front = null; // where the window in front is
   let playing = false; // it may have started before anybody was here
   const start = () => {
     store.mount(layer);
     world = store.world;
     shelf.start();
-    life = createLife({ store, desk, own: () => own, say, desktop, hush: () => focus.on });
+    life = createLife({ front: () => front, store, desk, own: () => own, say, desktop, hush: () => focus.on });
     life.music(playing);
     store.known = true;
     store.tell();
@@ -294,6 +355,7 @@ async function begin() {
     store.world?.wake();
     if (open) frame();
   });
+  desktop.on('front', r => (front = r ?? undefined));
   desktop.on('idle', s => life?.idle(s));
   desktop.on('music', on => {
     playing = on;
@@ -309,14 +371,28 @@ async function begin() {
     store.tell();
   });
   const focus = createFocus({ store, time: () => time, say, desktop });
-  desktop.on('news', focus.news);
+  desktop.on('tools', l => (tools = l));
+  const news = createNews({ store, list: () => tools, by: x => own.tools[x], focus, say, desktop });
   desktop.on('panel', show);
   desktop.on('home', () => store.goHome());
   desktop.on('out', on => store.set({ on }));
+  const diary = createDiary({ store, t: say, days: () => album.days, write: album.writeDay });
+  desktop.on('news', kind => {
+    focus.news(kind);
+    /* the time you worked is over: the break begins, or that was all of it */
+    if (['rest', 'over'].includes(kind)) diary.worked(time?.focus.minutes || 0);
+  });
+  desktop.on('snap', () => album.open || snap());
+  moments.start();
   window.pixelMascots = {
+    say,
     store,
+    moments: Object.assign(moments, { framed, pick, pictures, print, sheet }),
     desk,
     focus,
+    news,
+    album,
+    diary,
     get life() {
       return life;
     },

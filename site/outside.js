@@ -394,6 +394,35 @@ const GOODS = {
     ])
       p.put(x + a, y + b, '#ffffff');
   },
+  linux(p, x, y) {
+    /* a penguin that came with the shop, and tools to take everything apart with */
+    p.glow(x + 24, y + 16, 34, 30, '#ffe9a0', 0.4);
+    p.wood(x + 2, y + 17, 25, 3, '#8a6a3c');
+    p.part(t => (t.rect(x + 5, y + 8, 3, 9, '#d9604a'), t.rect(x + 6, y + 3, 1, 5, '#c8ccd4')));
+    p.part(t => (t.rect(x + 11, y + 7, 3, 10, '#8a93a4'), t.rect(x + 10, y + 3, 2, 4, '#c8ccd4'), t.rect(x + 13, y + 3, 2, 4, '#c8ccd4')));
+    p.part(t => (t.rect(x + 18, y + 10, 7, 7, '#4f8fc0'), t.rect(x + 18, y + 10, 7, 2, '#8ac4e8')));
+    p.block(x + 3, y + 23, 22, 11, '#3a3444');
+    p.rect(x + 5, y + 25, 18, 7, '#141a18');
+    p.rect(x + 6, y + 26, 2, 1, '#ffd45e');
+    p.rect(x + 9, y + 26, 9, 1, '#8af0a0');
+    p.rect(x + 6, y + 28, 6, 1, '#e8f4ea');
+    p.rect(x + 6, y + 30, 2, 1, '#ffd45e');
+    p.rect(x + 9, y + 30, 2, 1, '#e0ffe8');
+    p.part(t => {
+      t.ell(x + 38, y + 24, 9, 10, '#2c2a3a');
+      t.ell(x + 38, y + 13, 6.5, 6.5, '#2c2a3a');
+      t.ell(x + 38, y + 26, 6, 7.5, '#fff6e2');
+      t.rect(x + 34, y + 11, 3, 4, '#fff6e2');
+      t.rect(x + 39, y + 11, 3, 4, '#fff6e2');
+      t.rect(x + 35, y + 15, 6, 2, '#ffb23e');
+      t.rect(x + 36, y + 17, 4, 1, '#d98a24');
+      t.rect(x + 30, y + 33, 7, 2, '#ffb23e');
+      t.rect(x + 39, y + 33, 7, 2, '#ffb23e');
+    });
+    p.rect(x + 35, y + 12, 1, 2, INK);
+    p.rect(x + 40, y + 12, 1, 2, INK);
+    p.rect(x + 31, y + 19, 2, 6, '#45425a');
+  },
 };
 export function shop(id, colour) {
   const p = new Picture(SHOP.w, SHOP.h),

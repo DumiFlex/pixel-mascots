@@ -1,5 +1,5 @@
 /* The mascots inside a mod's drawing. The host calls this function to draw; everything else happens on its clock.
-   props   { surface, cell, state, moments: [[n, kind]], asks: [[n, what, ...]], wants: [picture], focus: who the panel shows, kept: { save, settings } }
+   props   { surface, cell, state, moments: [[n, kind]], asks: [[n, what, ...]], typed: when you last wrote something, wants: [picture], focus: who the panel shows, kept: { save, settings } }
            { sheet } for the drawings over the first one, { ruler } for the one that finds out how large a cell is,
            { actor } for the mascot in the panel (actor.js)
    posts   { kept: { save?, settings? }, panel: [id, tab], menu, pictures: { name: [w, h, svg] }, facts }, at most one a frame
@@ -9,13 +9,14 @@
      them therefore has its own clock, and none ever sets the state of another;
    - at most 100000 characters in one drawing, in its props and in what it posts, and one post a frame, the last one wins;
    - no element of the hooks (Svg, Image, Client) in here. */
-import { cupboard, emit, layer, letters, point, run, setDensity, under } from './page.js';
+import { cupboard, due, emit, layer, letters, point, run, setDensity, under } from './page.js';
 import { createMascots, speak } from './player.js';
 import { menuOf } from './menu.js';
 import { actor } from './actor.js';
-import { picture } from './pictures.js';
+import { picture, scenery } from './pictures.js';
 import { packs } from 'mascots';
 import { Animator } from '../../player/animator.js';
+import { nap } from '../../player/nap.js';
 import { Pet } from '../../player/pet.js';
 import { reuse, thrift } from './reuse.js';
 import { deal, desktop, looks, scene } from './view.js';
@@ -172,6 +173,7 @@ function start(surface) {
     key: KEY,
     t: speak,
     starter: !props.all,
+    snail: { runsOn: 120 }, // only typing is heard here
     still: () => surface.isMotionReduced,
     onOpen: () => {},
     onPanel: (id, tab) => {
@@ -179,6 +181,7 @@ function start(surface) {
       return true;
     },
     quakes: () => null,
+    naps: () => false, // it naps in its own way, see beat
     glides: false, // every place is a message to the app
     places: [
       { id: 'box', elements: () => under.filter(e => e.kind === 'box') },
@@ -198,6 +201,7 @@ function start(surface) {
   for (const [n] of props.moments || []) seen.moment = Math.max(seen.moment, n);
   for (const [n] of props.asks || []) seen.ask = Math.max(seen.ask, n);
   seen.news = props.news?.[0] || 0;
+  seen.typed = props.typed || 0;
   stop = store.mount(layer);
   /* A web page may only make a noise after a click on it. The app has no such rule, and a click elsewhere in it never gets here,
      so nobody waits for one. Should a page like this be kept silent after all, the sounds are dropped and nothing comes late */
@@ -264,6 +268,8 @@ function hear() {
     seen.state = s;
     store.world.onState(state);
   }
+  if (props.typed > seen.typed) store.world.types('box');
+  seen.typed = props.typed || 0;
   const fresh = props.newer?.version || '';
   if (fresh !== offered) {
     offered = fresh;
@@ -284,6 +290,7 @@ function hear() {
 
 /* pictures for the panel, a few at a time. The hooks go on asking until they have them, so one that gets lost comes again */
 const sent = new Map();
+let drawing = false; // what is behind them
 function draws(t) {
   const list = (props.wants || []).filter(w => !(t - sent.get(w) < 1000));
   if (!list.length || box) return;
@@ -291,13 +298,24 @@ function draws(t) {
     t0 = performance.now();
   let size = 0;
   for (const name of list) {
+    if (name.startsWith('land ')) {
+      /* one at a time, for a post may only be so long */
+      if (drawing || size) continue;
+      drawing = true;
+      sent.set(name, t);
+      scenery(name)
+        .then(p => tell({ pictures: { ...box?.pictures, [name]: p } }))
+        .catch(() => {}) // then it stays away, and they stand on a plain wall
+        .finally(() => (drawing = false));
+      continue;
+    }
     const p = picture(packs, name);
     size += p[2].length;
     pictures[name] = p;
     sent.set(name, t);
     if (size > 40000 || performance.now() - t0 > 12) break;
   }
-  tell({ pictures });
+  if (size) tell({ pictures });
 }
 
 /* Turns can follow each other without a pause here, so somebody new may be asked for a step before its first animation */
@@ -342,7 +360,8 @@ let sheets = [],
   frames = 0,
   late = 16,
   tickAt = 0,
-  restUntil = 0;
+  restUntil = 0,
+  napUntil = 0; // nobody moves, and no picture is due before: see player/nap.js
 /* When it takes a lot, fewer in-between frames are drawn, and then the clock goes slower. It goes faster again as soon as that
    would leave enough for the app, and when that turns out to be wrong it waits longer the next time */
 function ease(t) {
@@ -363,6 +382,9 @@ function ease(t) {
   eased = t;
   late = 16;
 }
+/* what the drawing lies over: when that moves, whoever stands on it moves at once */
+let lay = '';
+const lies = ({ beneath = [], columns, rows }) => [columns, rows, ...beneath.flatMap(b => [b.x, b.y, b.columns, b.rows])].join();
 function beat(surface) {
   const t0 = performance.now(),
     { columns, rows } = surface;
@@ -370,7 +392,7 @@ function beat(surface) {
   if (tickAt && t0 - tickAt < 200) late += (t0 - tickAt - late) * 0.05;
   tickAt = t0;
   if (++frames % pace) return;
-  if (!columns || !rows || !props.surface || t0 < restUntil) return;
+  if (!columns || !rows || !props.surface || t0 < restUntil || (t0 < napUntil && lies(surface) === lay)) return;
   Object.assign(layer.style, { width: columns * cell.w + 'px', height: rows * cell.h + 'px' });
   aside(surface.beneath || [], columns, rows, t0);
   note(surface.beneath || [], columns, rows);
@@ -389,6 +411,7 @@ function beat(surface) {
     }
   hear();
   others(t0);
+  thrift.owed = false;
   run();
   if (coming.length) {
     const [next] = coming.splice(0, 1);
@@ -430,6 +453,9 @@ function beat(surface) {
   }
   const t2 = performance.now();
   restUntil = t2 + (t2 - t0) / 2; // some of the time is for everybody else in here
+  lay = lies(surface);
+  const w = store.world;
+  napUntil = w && !thrift.owed && !hold && !coming.length && !stale && !box ? Math.min(w.last + nap(w, w.last), due()) : 0;
   took += (t2 - t0 - took) * 0.03;
   /* while they come in everybody is drawn for the first time, which says nothing about later */
   if (coming.length || !began) {
@@ -461,7 +487,16 @@ function beat(surface) {
           sheets: sheets.map(l => l.length),
           columns,
           rows,
-          who: (store.world?.pets || []).map(p => [p.pack.id, Math.round(p.x), Math.round(p.y), p.on, p.status]),
+          who: (store.world?.pets || []).map(p => [
+            p.pack.id,
+            Math.round(p.x),
+            Math.round(p.y),
+            p.on,
+            p.status,
+            p.busy,
+            p.player.id,
+          ]),
+          typed: Math.round(t0 - store.world?.company.last),
           lately,
         },
       });
@@ -521,6 +556,7 @@ export default function Stage(next, surface) {
     { columns, rows } = surface,
     { Box } = surface.elements;
   if (!sheet) {
+    if (next !== props) napUntil = 0;
     props = next || {};
     cell = props.cell || cell;
     Object.assign(letters, cell, {
@@ -535,6 +571,7 @@ export default function Stage(next, surface) {
     });
     surface.onPointer(e => {
       if (!store) return;
+      napUntil = 0;
       const x = (e.fine?.x ?? e.x + 0.5) * cell.w,
         y = (e.fine?.y ?? e.y + 0.5) * cell.h,
         type = { down: 'down', up: 'up', move: 'move' }[e.type];

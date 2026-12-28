@@ -9,6 +9,7 @@ Como ter os mascotes, um guia para cada lugar onde eles podem viver:
 - [ChatGPT](chatgpt.md), um pet flutuante para o app de computador
 - [OpenCode](opencode.md), um plugin para o app de computador e o terminal
 - [Windows](windows.md), um app para a própria área de trabalho
+- [Linux](linux.md), um app para a própria área de trabalho
 
 Cada lugar tem seus próprios mascotes. Níveis, moedas e roupas não passam de um para o outro.
 

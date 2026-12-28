@@ -45,7 +45,7 @@ You choose the first one. The others follow as it gains levels, or all at once w
 - **You see what your chats do.** They think, write and use tools along with the answer. When a chat needs you, a mascot says so, and a click on it opens that chat.
 - **They are fun to have around.** Feed them, throw them, dress them up, and see what they do to each other.
 - **There is a lot to find.** Every mascot has its own secrets and achievements.
-- **They keep out of your way.** They hold still while you type, step aside from buttons, and have a quiet mode. Sounds are one click to turn off.
+- **They keep out of your way.** They sit down with you while you type, step aside from buttons, and have a quiet mode. Sounds are one click to turn off.
 - **You can add your own.** [Make one](https://dumiflex.github.io/pixel-mascots/make.html) from a few pictures, no programming needed.
 
 ## Use it
@@ -66,7 +66,9 @@ It works on its own and next to the Claude Code Style plugin.
 - **Together.** They throw parties, race, have snowball fights, dress up as heroes, run from Salty's boulder and Rollo's yarn, and use, kick or steal each other's things. They also play hide and seek and football, take baths and group photos, swap hats, watch each other's secrets and steal the show, and end up friends or rivals. In races and football Bruno's bird is the referee, with yellow and red cards. The band has an instrument for each of them and Gus at the microphone. And when the spy hangs on his wire, somebody cuts it.
 - **Characters.** Gus chases the others, honks sleepers awake and steals fish (Salty catches lava fish). Bruno doesn't care, Rollo makes himself invisible, Salty hits back. Moby sings everybody to sleep, Bruno is good to stand on, and whoever slides over the ice leaves some behind for the others to slip on.
 - **Pace.** Easter eggs, games and other big scenes wait their turn, and rare gags stay rare.
-- **Coins.** Every new level brings a coin, so does every day you see each other, and very rarely a mascot finds one. Outfits, colours and new kinds of snacks cost 1 to 5.
+- **Coins.** Every new level brings a coin, and so does the first bundle of the snail post each day. The rarer an outfit, a colour or a snack is, the more it costs: 1, 2, 3, 6 or 10.
+- **Snail post.** While you work, a snail in uniform brings a bundle: the first after 15 active minutes, a second one after 90 more. There are snacks in it, sometimes coins, and now and then an outfit, a colour or a new snack, the rarer the bigger the show. Nothing comes twice, and after 14 bundles with nothing to keep the next one has something. It only counts how long you are active, never what you do. The settings show the odds and have a switch.
+- **Backgrounds.** On its stage every mascot has a place of its own behind it: Salty a lava cave, Moby the harbour. Under **Outfits › Backgrounds** you pick another for each: its room, the meadow, or one of seven trips, from the beach to the moon. A trip is paid for once, and then all of them can go.
 - **Seasons.** New Year, Valentine's, spring, Easter, summer, autumn, Halloween, Christmas and winter each bring everybody something to wear. It is free once the season is here and stays theirs, or you buy it earlier. In festive times they put on something small by themselves, another thing every day, and the whole costume on the day itself.
 - **Moving in.** You choose your first mascot. The others follow as those you have gain levels, or sooner for 5 coins. A setting opens everything right away.
 - **Finds.** Every mascot has its own secrets and achievements. One you have found can be switched off, so that it only plays when you click it.

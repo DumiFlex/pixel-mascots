@@ -11,6 +11,7 @@ import { lend, spotOf } from './hands.js';
 import { hatch, pocket, unpack } from './unpack.js';
 import { PAPER } from './post.js';
 
+const TURN = 170; // ms it takes to turn round
 const PEEKS = 0.35; // how often it looks round the corner before it comes back in
 /* how fast the take-off is played */
 const RUNUP = 1.4;
@@ -19,6 +20,8 @@ const SOON = 1.7, // seconds: as long as the others wait for somebody without ge
   THROW = 1500,
   FAR = 12; // drawn pixels: more than that in one go is no stride, and it is simply there
 
+/* what it looks round from, with its head, while something goes on */
+const STANDS = ['idle', 'quiet'];
 const BRIEF = ['done', 'tap', 'tickle', 'failed', 'thanks', 'thinking', 'full', 'meet'];
 /* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
 const COIN_AT = 34.5;
@@ -282,6 +285,8 @@ export class Pet {
     this.cast = null; // whose scene for several it takes part in
     this.part = null; // and that scene, when somebody else has started it
     this.item = null;
+    this.looks = null; // gives { x, y } of what it looks at, see crowd.js
+    this.hushed = false; // it does something for itself while a scene goes on: that makes no sound
     if (this.played) this.costume();
     this.asleep = false;
     this.leaving = false;
@@ -506,7 +511,7 @@ export class Pet {
     const P = this.pack,
       m = this.roof ? P.hang.walk : P.moves[kind] || (far > 260 && !kind && P.moves.run) || P.moves.walk;
     await this.away();
-    await this.stride(x, this.cast && !this.roof ? this.hurry(far, m) : m);
+    await this.stride(x, this.cast && !this.roof && kind !== 'calm' ? this.hurry(far, m) : m);
   }
   /* With others waiting for it nobody strolls: it runs, and moves its legs as much faster as it takes to be there in good
      time. So those with a long way arrive about when the others do */
@@ -530,6 +535,13 @@ export class Pet {
       if (this.moved > 24) this.go(() => this.back());
     } else this.moved = 0;
   }
+  /* How fast it is after so many px, out of 1: it gets going and slows down again, its legs too. through: only the start of
+     that, because it goes on from there */
+  speedUp(done, left, through) {
+    const near = clamp(this.half * 0.9, 12, 60),
+      k = (x, low) => low + (1 - low) * ease(clamp(x / near, 0, 1));
+    return Math.min(k(done, 0.45), through ? 1 : k(left, 0.5));
+  }
   /* the walking itself, also past the end of the ground */
   async stride(x, m) {
     if (Math.abs(x - this.x) < 1) return;
@@ -537,9 +549,13 @@ export class Pet {
     const way = (this.way = { key: this.on, x }),
       /* past the end only on the way out: anywhere else the end is as far as it gets, and it stops there */
       goal = () => (this.side || this.leaving || this.air ? way.x : clamp(way.x, ...this.range()));
-    const ice = this.world.together.ice;
+    const ice = this.world.together.ice,
+      from = this.x,
+      slow = m.speed * this.cell * this.pack.fps(m.id) * (m.rate || 1) < 45 * this.world.unit, // on tiptoe it is slow enough as it is
+      even = m.ice || this.side || this.leaving, // it slides, or it is on its way out: no slowing down there
+      rate = m.rate || 1;
     for (let slips = true; slips;) {
-      this.loop(m.id, { rate: m.rate, item: this.item });
+      this.loop(m.id, { rate: rate * (m.ice || slow ? 1 : this.speedUp(Math.abs(this.x - from), Infinity)), item: this.item });
       slips = false;
       await this.each(n => {
         const left = goal() - this.x,
@@ -547,6 +563,8 @@ export class Pet {
         this.x += Math.sign(left) * d;
         if (m.ice) ice.lay(this);
         else slips = ice.under(this);
+        if (!m.ice)
+          this.player.pace(rate * this.speedUp(Math.abs(this.x - from), left ? Math.abs(left) - d : 0, even || m.through));
         return slips || Math.abs(goal() - this.x) < 1;
       });
       if (slips) await ice.slip(this);
@@ -1108,8 +1126,9 @@ export class Pet {
     await this.touch(this.pack.states.touchdown ? 'touchdown' : 'land');
   }
   /* The window is very clean, and a bird only finds out when it is there: flat against it, down it, off it. `pane` in the
-     pack: { odds, hit, slide, after, lines }: the drawing it hits the glass with, the frame from which it slides, what it does on
-     the ground afterwards, and what it says to the glass with the last of that */
+     pack: { odds, hit, slide, round, off, hop, after, lines }: the drawing it hits the glass with, the frame from which it slides,
+     the one from which that goes round until it is down, how it gets off the wall at the bottom, the frames of that in which it
+     hops clear of it, what it does afterwards, and what it says to the glass with the last of that */
   async pane() {
     const w = this.world,
       p = this.pack.pane,
@@ -1123,18 +1142,50 @@ export class Pet {
       top = Math.min(this.sky, s.y);
     await this.flap(touching(this.pack.moves.fly.id, 0), clamp(s.y - (60 + Math.random() * 60) * w.unit, top, s.y), true);
     this.dir = side;
-    const end = this.pack.total(p.hit) - 1;
-    let v = 0;
-    this.play(p.hit);
+    let v = 0,
+      under = null;
+    this.play(p.hit, { stay: [p.round, this.pack.total(p.hit) - 1] });
     await this.each(n => {
-      const f = Math.min(end, Math.floor(this.player.f));
-      if (this.player.id !== p.hit) return false;
+      if (this.player.id !== p.hit) return true;
+      const f = Math.floor(this.player.f),
+        y = this.y;
       this.x = touching(p.hit, f);
-      if (f >= p.slide) this.y += v = Math.min(2 * this.cell, v + 0.1 * this.cell * n);
-      return f >= end || this.y > w.bottom(this.x) - 4 * this.cell;
+      if (f < p.slide) return false;
+      this.y += v = Math.min(2 * this.cell, v + 0.1 * this.cell * n);
+      /* the first thing down there that reaches as far as the wall */
+      under = w
+        .standing(this)
+        .filter(q => !q.hang && this.x >= q.x0 - 4 && this.x <= q.x1 + 4 && y <= q.y + 3 && this.y >= q.y)
+        .sort((a, b) => a.y - b.y)[0];
+      return !!under || this.y > w.bottom(this.x) - 4 * this.cell;
     });
-    await this.fall(0, 60, false);
-    await this.wait(250);
+    /* nothing to sit down on: it drops off the glass */
+    if (!under) await this.fall(0, 60, false);
+    else {
+      /* it stays at the wall until it hops, nearer to it than anybody stands, and then it has room for whatever comes next */
+      const room = Math.max(...p.after.flatMap(id => Array.from({ length: this.pack.total(id) }, (_, f) => this.front(id, f)))),
+        [a, b] = p.hop;
+      let from = null;
+      this.y = under.y;
+      const over = this.play(p.off);
+      await this.each(() => {
+        if (this.player.id !== p.off) return true;
+        const f = Math.floor(this.player.f);
+        under = w.surface(under.key) || under;
+        this.y = under.y;
+        if (f < a) {
+          const x = touching(p.off, f);
+          this.x = side > 0 ? Math.min(this.x, x) : Math.max(this.x, x);
+          return false;
+        }
+        from ??= this.x;
+        const clear = clamp(wall() - side * (room + 3 * this.cell), ...this.range(under));
+        this.x = from + (clear - from) * clamp((f - a) / (b - a), 0, 1);
+        return f >= b;
+      });
+      this.land(under, this.x);
+      await over;
+    }
     for (const id of p.after.slice(0, -1)) await this.play(id);
     if (p.lines) this.say(one(p.lines), null, 3200);
     this.dir = side;
@@ -1229,7 +1280,11 @@ export class Pet {
     }
     if (this.busy === 'work' && status !== 'waiting' && was !== 'waiting') return; // see turnTo
     if (this.busy === 'act' && was !== 'idle' && status !== 'waiting') return; // a step out of the way: it works on after that
-    this.go(() => this.work(), 'work');
+    const sat = this.busy === 'mind';
+    this.go(async () => {
+      if (sat && status !== 'waiting') await this.world.company.nod(this); // you have sent it
+      await this.work();
+    }, 'work');
   }
   /* what it should be seen doing. Many tool calls are over in a blink, and still each of them happened */
   get doing() {
@@ -1390,7 +1445,7 @@ export class Pet {
         return;
       }
     }
-    if (this.ducks && ['', 'work', 'sleep'].includes(this.busy)) return this.duckDown();
+    if (this.ducks && ['', 'work', 'sleep', 'mind'].includes(this.busy)) return this.duckDown();
     if (!this.asleep && t - (this.ate ??= t) >= 60000) {
       this.ate = t;
       if (this.own.empty < HUNGRY) {
@@ -1398,11 +1453,16 @@ export class Pet {
         w.store();
       }
     }
+    if (!this.busy && this.status === 'idle' && !this.roof && w.together.attend(this)) return;
     /* not in the middle of what the others play */
     const out = this.busy || this.status !== 'idle' || this.roof || t < (this.outAt || 0) ? undefined : w.together.inMiddle(this);
+    this.pressed = out === undefined ? 0 : this.pressed || t;
+    if (this.pressed && t < this.pressed + 2000 && w.together.passing(this)) return; // they will be past in a moment
     if (out !== undefined) {
       this.outAt = t + 1500;
+      this.pressed = 0;
       this.go(async () => {
+        await this.wait(Math.random() * 500);
         await this.walk(out);
         this.loop(this.idle());
       });
@@ -1477,7 +1537,7 @@ export class Pet {
   }
   /* standing in front of a button, or in somebody else, is fine for a moment, staying there is not */
   makeWay(t) {
-    if ((this.busy && !['work', 'sleep', 'hello'].includes(this.busy)) || this.gone) {
+    if ((this.busy && !['work', 'sleep', 'hello', 'mind'].includes(this.busy)) || this.gone || this.passing === this.run) {
       this.inWay = 0;
       return false;
     }
@@ -2002,14 +2062,23 @@ export class Pet {
   dressUp() {
     this.hit.ariaLabel = this.more.ariaLabel = this.world.t('open', { name: this.name });
     const s = this.world.settings,
-      wear = wearing(this.pack, this.own, s),
-      colour = coloured(this.pack, this.own, s);
+      own = [wearing(this.pack, this.own, s), coloured(this.pack, this.own, s)];
+    /* you picked something else meanwhile */
+    if (this.tries && own.join() !== this.tries.over.join()) this.tries = null;
+    const [wear, colour] = this.tries?.look || own;
     if (wear === this.wears && colour === this.colour) return;
     this.wears = wear;
     this.colour = colour;
     this.player.dress = this.pack.dress(wear, colour);
     this.measure();
     this.player.redraw = true;
+  }
+  /* It has something on for a while to see how it looks, [outfit, colour], and nothing of that is saved. Without one it is back in
+     its own clothes */
+  tryOn(look) {
+    const s = this.world.settings;
+    this.tries = look && { look, over: [wearing(this.pack, this.own, s), coloured(this.pack, this.own, s)] };
+    this.dressUp();
   }
   /* dressed up for one scene; without a name it gets its own clothes back */
   costume(wear) {
@@ -2296,21 +2365,24 @@ export class Pet {
   step(t, dt, look) {
     /* Rollo's eyes go along in nearly everything he does; the others look with more than their eyes, and only while they
        have nothing else to do */
-    const eyes =
-        look && !this.asleep && this.pack.gaze?.eyes
+    const seen = this.looks?.();
+    if (seen) look = seen;
+    const minds = this.world.company?.look(this, dt),
+      eyes =
+        look && this.busy !== 'mind' && !this.asleep && this.pack.gaze?.eyes
           ? {
               lx: clamp((look.x - this.x) / 160, -1.4, 1.4) * (this.pack.turn === 'flip' && this.flip ? -1 : 1),
               ly: clamp((look.y - this.y + this.pack.body.h * this.cell * 0.6) / 160, -1, 1),
             }
           : undefined,
-      flip = this.mirrored;
+      flip = this.swung(t, this.mirrored);
     const gaze = this.watch(dt, look);
     if (flip !== this.flip) this.player.redraw = true; // letters in the drawing have to turn round with it
     this.flip = flip;
     /* whatever went wrong: nobody stays behind in a scene that is over */
     if (!this.part || this.part.open || this.busy !== 'group') this.late = 0;
     else if (t - (this.late ||= t) > 9000) this.go(() => this.back());
-    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), flip, room: this.margins }),
+    const n = this.player.step(t, { ...eyes, gaze: gaze && gaze.view(flip), ...minds, flip, room: this.margins }),
       from = this.x + this.behind(t);
     let strode = false;
     if (this.moves.length) {
@@ -2390,20 +2462,44 @@ export class Pet {
     const { pack } = this;
     if (pack.gaze === false) return undefined;
     const g = (this.gaze ||= new Gaze(pack.gaze)),
-      idle =
-        !this.busy &&
-        !this.scene &&
-        !this.item &&
+      stands =
         !this.held &&
         !this.air &&
         !this.asleep &&
         !this.roof &&
         !this.gone &&
-        !this.side &&
-        this.status === 'idle' &&
-        pack.states.idle.includes(this.player.id) &&
         !this.world.still &&
-        !this.world.calm();
+        STANDS.some(s => pack.states[s]?.includes(this.player.id)),
+      scene = stands && this.looks?.();
+    /* something goes on: it looks there, wherever the pointer is. How long is up to crowd.js */
+    if (scene) {
+      g.rest = g.spent = 0;
+      g.step(
+        dt,
+        { dx: clamp(scene.x - this.x, -240, 240), dy: clamp(scene.y - (this.y - pack.body.h * this.cell * 0.75), -160, 160) },
+        1,
+        this.dir,
+      );
+      return g;
+    }
+    if (stands && this.busy && (g.k > 0.01 || g.qk > 0.01)) {
+      g.step(dt, null, 1, this.dir);
+      return g;
+    }
+    const idle =
+      !this.busy &&
+      !this.scene &&
+      !this.item &&
+      !this.held &&
+      !this.air &&
+      !this.asleep &&
+      !this.roof &&
+      !this.gone &&
+      !this.side &&
+      this.status === 'idle' &&
+      pack.states.idle.includes(this.player.id) &&
+      !this.world.still &&
+      !this.world.calm();
     if (!idle) {
       g.stop();
       return undefined;
@@ -2426,6 +2522,40 @@ export class Pet {
       r = Math.max(x1 - this.x, this.half) / c;
     return [...(this.mirrored ? [r, l] : [l, r]), (this.y - y0) / c].map(Math.floor);
   }
+  /* Turning round takes a moment: it gets narrow, and wide again the other way round. Only while it stands or walks about; in
+     anything else what it holds would come off its hand. Gives which way round it is shown now */
+  swung(t, flip) {
+    const { pack: P } = this,
+      id = this.player.id,
+      q = this.turning;
+    if (this.flip === undefined || this.pack.turn !== 'flip') return flip;
+    if (q ? q.to !== flip : this.flip !== flip) {
+      const calm =
+        !this.world.still &&
+        !this.item &&
+        !this.held &&
+        !this.air &&
+        !this.gone &&
+        !this.roof &&
+        !this.scene?.busy &&
+        (P.moves.walk.id === id || P.moves.run?.id === id || STANDS.some(s => P.states[s]?.includes(id)));
+      if (!calm) {
+        this.turning = null;
+        return flip;
+      }
+      /* on its way round and back again: from where it is */
+      this.turning = { to: flip, since: q ? t - Math.max(0, TURN - (t - q.since)) : t, thin: 1 };
+    }
+    const w = this.turning;
+    if (!w) return flip;
+    const k = (t - w.since) / TURN;
+    if (k >= 1) {
+      this.turning = null;
+      return flip;
+    }
+    w.thin = Math.round((0.55 + 0.45 * Math.abs(2 * k - 1)) * 20) / 20;
+    return k < 0.5 ? !w.to : w.to;
+  }
   /* is the canvas the mirror image of what is drawn? */
   get mirrored() {
     return this.pack.turn === 'flip' && this.dir * this.pack.faces < 0;
@@ -2444,15 +2574,15 @@ export class Pet {
     if (Math.abs(peek - this.low) < 0.01) this.low = peek;
     const sink = Math.max(ease(this.sink), this.low),
       off = sink * (roof ? p.H - feet.y : feet.y) * c * (this.low === sink && sink ? p.body.h / feet.y : 1),
-      flip = this.mirrored,
+      flip = this.flip,
       side = this.side,
       edge = side && (side > 0 ? this.ground.x1 : this.ground.x0),
       deep = this.air && !this.held && !this.pulled ? w.behind(this.x, this.y) : 0, // it jumped down behind the taskbar
       hide = this.gone || w.mode() === 'hidden';
-    this.flip = flip;
+    const thin = this.turning ? this.turning.thin : 1;
     const lag = (this.lag = this.behind(w.last)),
       at = this.x + lag; // where it is seen
-    if (dt > 0) this.pace = Math.hypot(at - (this.was?.[0] ?? at), this.y - (this.was?.[1] ?? this.y)) / dt;
+    if (dt > 0) this.going = Math.hypot(at - (this.was?.[0] ?? at), this.y - (this.was?.[1] ?? this.y)) / dt;
     this.was = [at, this.y];
     const key = [
       this.close,
@@ -2471,6 +2601,7 @@ export class Pet {
       lane,
       this.row,
       over,
+      thin,
     ].join();
     if (key !== this.drawn) {
       this.drawn = key;
@@ -2485,7 +2616,7 @@ export class Pet {
       this.root.style.zIndex = this.row || '';
       s.width = p.W * c + 'px';
       s.height = p.H * c + 'px';
-      s.transform = `translate(${crisp(at - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
+      s.transform = `translate(${crisp(at - feet.x * c)}px,${crisp(this.y - feet.y * c + (roof ? -off : off) + lane)}px)${flip ? ` translateX(${2 * feet.x * c}px) scaleX(-1)` : ''}${thin === 1 ? '' : ` translateX(${feet.x * c}px) scaleX(${thin}) translateX(${-feet.x * c}px)`}${flat === 1 ? '' : ` translate(${feet.x * c}px,${feet.y * c}px) scale(${1 + (1 - flat) * 0.45},${flat}) translate(${-feet.x * c}px,${-feet.y * c}px)`}`;
       s.clipPath =
         roof && off >= 1
           ? `inset(${feet.y * c + off}px -40px -40px)`

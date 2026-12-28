@@ -506,9 +506,10 @@ const HATS = {
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
 const NECKS = {
   bow: { s: (a, x, y, f, up) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, Math.min(y + (up ? 7 : 9), FLOOR - 6), up); }, f: (a, x, y, f, up) => ribbon(a, x, Math.min(y + (up ? 7 : 9), FLOOR - 6), up) },
+  /* thick and striped, the end hangs down in front with a fringe */
   scarf: {
-    s: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 5, y + 7], [x + 10, y + 6], [x + 11 + w, y + 14], [x + 6 + w, y + 15]], 1); woolly(a, l, y); } const l = layer(); strapOf(l, x, y, 4); woolly(a, l, y, true); },
-    f: (a, x, y, f, up) => { if (!up) { const l = layer(), w = Math.round(wave(f)); poly(l, [[x + 1, y + 9], [x + 6, y + 9], [x + 6 + w, y + 16], [x + 1 + w, y + 16]], 1); woolly(a, l, y); } const l = layer(); rect(l, Math.round(x - 7), Math.round(y + 7), 15, 4, 1); woolly(a, l, y, true); },
+    s: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 7, y + 8, f); const l = layer(); poly(l, [[x + 9, y - 2], [x + 13, y - 1], [x + 13, y + 4], [x + 9, y + 9], [x + 3, y + 11], [x - 1, y + 11], [x - 2, y + 7], [x + 5, y + 6]], WOOL[1]); for (const [p, q, u, v] of [[8, 1, 14, 3], [5, 6, 9, 12], [0, 6, 0, 12]]) onto(l, [[x + p, y + q], [x + p + 2, y + q], [x + u + 2, y + v], [x + u, y + v]]); stamp(a, l, { thin: l }); if (!up) knot(a, x + 7, y + 7); },
+    f: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 5, y + 12, f); const l = layer(); poly(l, [[x - 9, y + 6], [x - 3, y + 9], [x + 4, y + 9], [x + 10, y + 6], [x + 10, y + 10], [x + 4, y + 14], [x - 3, y + 14], [x - 9, y + 10]], WOOL[1]); for (const k of [-6, 0]) onto(l, [[x + k, y + 5], [x + k + 1, y + 5], [x + k + 1, y + 15], [x + k, y + 15]]); stamp(a, l, { thin: l }); if (!up) knot(a, x + 5, y + 11); },
   },
   /* the star postie's bag hangs at his side, so it only follows his head a little */
   satchel: { s: (a, x, y) => { strap(a, x, y, '#dc4654', 2); satchel(a, 46 + (x - 28) * .3, 36 + (y - 31) * .4); }, f: (a, x, y) => { const l = layer(); line(l, x - 6, y + 6, x + 8, y + 11, '#dc4654', 2); stamp(a, l, { thin: l }); satchel(a, x + 9, y + 9); } },
@@ -520,7 +521,7 @@ const NECKS = {
 const lentOn = (a, x, y, p) => { const l = layer(); p.rows.forEach((r, j) => [...r].forEach((k, i) => { if (p.pal[k]) put(l, Math.round(x) + i - p.x, Math.round(y) + j - p.y, p.pal[k]); })); stamp(a, l, { shade: false }); };
 const tailor = {
   bite: ['eat', 'apple'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
-  head: (id, p) => { if (p) HATS[id] = { s: (a, x, y) => lentOn(a, x + 3, y - 6, p), f: (a, x, y) => lentOn(a, x, y - 7, p), sink: 3 }; else delete HATS[id]; },
+  head: (id, p) => { if (p) HATS[id] = { s: (a, x, y) => lentOn(a, x + 3, y - 6, p), f: (a, x, y) => lentOn(a, x, y - 7, p.front || p), sink: 3 }; else delete HATS[id]; },
   neck: (id, p) => { if (p) NECKS[id] = { s: (a, x, y) => lentOn(a, x + 3, Math.min(y + 9, FLOOR - 6), p), f: (a, x, y) => lentOn(a, x, Math.min(y + 9, FLOOR - 6), p) }; else delete NECKS[id]; },
 };
 function neckOn(a, draw, x, y, P, f) { const l = layer(); draw(l, Math.round(x), Math.round(y), f, P.hang2 || P.hang); l.forEach((c, i) => { if (c && i < FLOOR * W) a[i] = c; }); }
@@ -531,7 +532,11 @@ function ribbon(a, x, y, up) {
   const l = layer(); for (const s of [-1, 1]) for (let i = 1; i < 9; i++) { const h = i > 7 ? 3 : Math.min(4, 1 + Math.ceil(i / 2)); for (let j = -h; j <= h; j++) put(l, x + s * i, y + j, [[4, -1], [6, 2], [7, -2]].some(([p, q]) => p === i && q === j) ? '#fffaf0' : '#e8374a'); } stamp(a, l);
   const k = layer(); rect(k, x - 1, y - 2, 3, 5, '#ff7d8c'); stamp(a, k, { shade: false });
 }
-function woolly(a, l, y, thin) { l.forEach((v, i) => { if (v) { const r = Math.floor(i / W) - y; l[i] = thin ? Math.floor((i % W) / 3) % 2 ? '#ffd166' : '#ff7a59' : Math.floor(r / 2) % 2 ? '#ffd166' : '#ff7a59'; } }); stamp(a, l, thin ? { thin: l } : {}); }
+const WOOL = ['#c94a34', '#ff7a59', '#ffd166'];
+/* a stripe on what is there already */
+const onto = (l, p) => { const t = layer(); poly(t, p, WOOL[2]); t.forEach((c, i) => { if (c && l[i]) l[i] = c; }); };
+function scarfEnd(a, x, y, f) { const w = Math.round(wave(f)), e = Math.min(y + 9, FLOOR - 3), l = layer(); poly(l, [[x - 2, y], [x + 3, y], [x + 3 + w, e], [x - 3 + w, e]], WOOL[1]); for (let i = -4; i < 6; i++) for (const j of [3, 4]) if (get(l, x + i + w, e - j + 1)) put(l, x + i + w, e - j + 1, WOOL[2]); stamp(a, l, { thin: l }); for (const i of [-3, -1, 1, 3]) { put(a, x + i + w, e + 1, WOOL[1]); put(a, x + i + w, e + 2, WOOL[0]); } }
+const knot = (a, x, y) => { const l = layer(); rect(l, x - 2, y - 2, 5, 5, WOOL[1]); for (const i of [-2, 2]) for (const j of [-2, 2]) l[(y + j) * W + x + i] = null; stamp(a, l, { shade: false }); rect(a, x - 1, y - 2, 2, 1, '#ffb59e'); put(a, x - 2, y - 1, '#ffb59e'); line(a, x + 2, y, x + 1, y + 2, WOOL[0], 1); put(a, x, y + 2, WOOL[0]); };
 const sash = (a, x0, y0, x1, y1) => { const l = layer(); line(l, x0, y0, x1, y1, '#4f8df5', 4); line(l, x0 + 1, y0, x1 + 1, y1, '#fffaf0', 1); stamp(a, l, { thin: l }); };
 function kerchief(a, pts, x, y) { const l = layer(); poly(l, pts, '#3d6fe0'); l.forEach((v, i) => { if (v && (i % W - x + 60) % 4 === 1 && (Math.floor(i / W) - y + 60) % 4 === 1) l[i] = '#fffaf0'; }); stamp(a, l); }
 function coin(a, x, y, f) { const l = layer(); circ(l, x, y, 4.4, '#f5a81c'); circ(l, x, y, 3.2, '#ffd34d'); stamp(a, l); for (const [i, j, w] of [[0, -2, 1], [-2, -1, 5], [-1, 0, 3], [-1, 1, 1], [1, 1, 1]]) rect(a, x + i, y + j, w, 1, '#b86a10'); put(a, x - 2, y - 3, '#fff3c4'); put(a, x - 3, y - 2, '#fff3c4'); if (f % 48 < 5) { put(a, x + 3, y - 4, '#ffffff'); put(a, x + 4, y - 3, '#ffffff'); } }
@@ -729,6 +734,16 @@ function blend(q, p, k, up) {
   if (k < .5) { out.mouth = q.mouth; out.tail = q.tail; if (p.walk === undefined) out.walk = q.walk; }
   return { ...out, fill };
 }
+const YOURS = 'While you type', pale = f => (x, y) => { const c = GREEN, r = y - 26 >> 0, l = Math.floor(r / 3), on = (r % 3 + 3) % 3 === 0 && (x * 7 + l * 5) % 11 > 2 && x < 18 + ((f + l * 9) % 48) * 1.2; return on ? '#a9a3c9' : '#f3ecdc'; };
+A.mind = { group: YOURS, name: 'Turns the colour of paper', len: 48, pose: f => ({ hx: -1, hy: 3, low: 2, lx: -1 + 1.8 * ramp(f, 3, 40) * (1 - ramp(f, 42, 46)), ly: 1, eye: 'open', curl: .2 * wave(f), fill: pale(f) }) };
+A.well = { group: YOURS, name: 'A small nod', len: 28, once: 1, pose: f => ({ hy: f > 3 && f < 8 || f > 12 && f < 17 ? 2 : 0, eye: f > 3 && f < 24 ? 'happy' : 'open', mouth: 'smile', curl: .4 * arc(f / 28) }) };
+
+/* every key is a colour, and he turns into the one he hits */
+const PLAYS = [0, 2, 4, 1, 3, 0], KEYX = [2, 6, 10, 14, 18], LICKS = f => { const n = Math.floor(f / 8) % 6, g = f % 8; return { n, g, key: PLAYS[n], out: g < 1 ? .5 : g < 4 ? 1 : g < 5 ? .5 : 0 }; };
+A.types = { group: YOURS, name: 'Plays the rainbow keys', len: 48, stash: 1, loose: 1, pose: f => { const { n, g, key, out } = LICKS(f), c = KINDS[key], was = KINDS[PLAYS[(n + 5) % 6]]; return { hx: 2 - (key < 2 ? 1 : 0), hy: 2, lx: -1, ly: 1, mouth: out ? 'open' : 'smile', eye: 'open', curl: .25 * wave(f, 3), fill: (x, y) => Math.hypot(x - 20, y - 34) < (g + 1) * 7 ? c : was }; },
+  prop: (d, f, P, o) => { const { key, g } = LICKS(f), on = (o.t ?? 1) >= 1; flat(d, 0, 45, 22, 3, '#4a4080'); KEYX.forEach((x, i) => { const p = on && i === key && g > 0 && g < 4 ? 1 : 0; flat(d, x - 1, 42 + p, 3, 3, p ? '#ffffff' : KINDS[i]); }); },
+  after: (d, f, P, o) => { if ((o.t ?? 1) < 1) return; const { key, out } = LICKS(f); if (!out) return; const m = [P.head[0] - 6, P.head[1] + 4], e = [KEYX[key], 41], u = m[0] + (e[0] - m[0]) * out, v = m[1] + (e[1] - m[1]) * out; line(d, m[0], m[1], u, v, '#ff6b8f'); rect(d, Math.round(u) - 1, Math.round(v) - 1, 3, 2, '#ff6b8f'); put(d, Math.round(u) - 1, Math.round(v) - 1, '#ffc2d2'); } };
+
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
 function draw(id, frame, o = {}) { const own = GREEN, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; UP = was; BACK = back; ROOM = room; } }
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };

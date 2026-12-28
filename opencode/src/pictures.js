@@ -52,11 +52,11 @@ const MAKE = {
 };
 /* what is whole already */
 const READY = {
-  land: (w, h, dark) => landscape(+w, +h, dark === 'dark', new Date()),
+  land: (scene, w, h, dark) => landscape(scene, +w, +h, dark === 'dark', new Date()),
   text: (colour, edge, ...words) => written(words.join(' '), colour, edge === '-' ? '' : edge),
   coin,
 };
-/* name: 'wear gus tophat+bow white', 'land 150 60 dark', 'text #ffffff #14122b Who moves in first?' */
+/* name: 'wear gus tophat+bow white', 'land beach 150 60 dark', 'text #ffffff #14122b Who moves in first?' */
 export function picture(packs, name) {
   const [kind, id, ...rest] = String(name).split(' '),
     pack = packs.find(p => p.id === id);

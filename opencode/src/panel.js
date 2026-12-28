@@ -17,13 +17,16 @@ const UPDATES = 'You update it in the settings of OpenCode, under Extensions.',
 const PAD = 16,
   STAGE = 184, // how high the stage is, in px
   ROOM = 1420, // so wide is the window beside the panel when it covers nothing of the message box, and then it stays when they act
-  CELL = 3, // how large a drawn pixel of the landscape is
-  LOW = 9 * CELL, // how high its ground is, as in land.js
+  CELL = 2, // how large a drawn pixel is, of them and of what is behind them
+  LOW = 7 * CELL, // so far from the bottom they stand
   INK = '#17132b';
+const VIEW = 160; // how much of a background is seen on its card
 const TABS = ['care', 'looks', 'finds', 'settings'],
-  RACKS = ['head', 'neck', 'hand', 'full', 'colours'],
+  RACKS = ['head', 'neck', 'hand', 'full', 'colours', 'backs'],
   KINDS = ['games', 'cosy', 'pranks', 'yours'],
   GROWS = { small: 0.5, compact: 0.75, medium: 1, large: 1.5, huge: 2 };
+const PUTS = { wear: 'put', colours: 'colour', backs: 'back' }; // what is asked for once it is theirs
+const STOPS = { foods: 'Not now', backs: t('backStop') };
 const NAMES = {
   care: 'Care',
   looks: 'Outfits',
@@ -229,7 +232,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               role: 'tab',
               label: name,
               h: 32,
-              mr: 16,
+              mr: 12, // so all six kinds of outfits stay on one line
               justify: 'between',
               shrink: false,
               cursor: 'pointer',
@@ -323,7 +326,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
   const ICON = {
     close: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
     sound: ['...#...', '..##..#', '####.#.', '####.#.', '####.#.', '..##..#', '...#...'],
-    mute: ['...#...', '..##...', '####.#.', '####..#', '####.#.', '..##...', '...#...'],
+    mute: ['...#....', '..##....', '####.#.#', '####..#.', '####.#.#', '..##....', '...#....'], // crossed out
     sun: ['...#...', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '...#...'],
     moon: ['..###..', '.##....', '##.....', '##.....', '##....#', '.#####.', '..###..'],
   };
@@ -354,29 +357,29 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
 
   /* ---- the stage ---- */
   const landOf = () => {
-    const [w, h] = [Math.ceil(across / CELL), Math.ceil(STAGE / CELL)];
-    return [`land ${w} ${h} ${dark ? 'dark' : 'light'}`, w, h];
+    const [w, h] = [Math.ceil(across / CELL), Math.ceil(STAGE / CELL)],
+      x = tryingOf();
+    return [`land ${x?.scene || p?.scene || 'meadow'} ${w} ${h} ${dark ? 'dark' : 'light'}`, w, h];
   };
   const stage = () => {
     const [land, w, h] = landOf(),
-      image = drawn(land, CELL),
       rests = menu && menu.settings.quiet !== 'off';
     const l = [ui.box({ key: 'sky', pin: { left: 0, top: 0 }, w: across, h: STAGE, fill: dark ? '#251f49' : '#a3d0ef' })];
-    if (image != null) l.push(ui.image({ key: 'land', image, pin: { left: 0, top: 0 }, w: w * CELL, h: h * CELL, fit: 'fill' }));
+    if (!none.has(land)) l.push(ui.box({ key: 'land', pin: { left: 0, top: 0 } }, [portrait('land', land, w * CELL, h * CELL)]));
     if (p && onStage) {
       const [n, ...place] = onStage,
-        k = 2, // as in DeepSeek Harness: the tallest costume (64) fits, and stays clear of the coins
+        k = CELL,
         poses = shelf.show('actor', n, place);
       if (poses.length)
         l.push(
-          ui.box({ key: 'shadow', pin: { left: across / 2 - 18, top: STAGE - LOW + 10 }, w: 36, h: 4, fill: '#00000033' }),
+          ui.box({ key: 'shadow', pin: { left: across / 2 - 18, top: STAGE - LOW - 4 }, w: 36, h: 4, fill: '#00000033' }),
           /* each picture in its own size, for the one before may be somebody else */
           ...poses.map(([image, [W, H, fx, fy], opacity]) =>
             ui.image({
               key: `actor ${nameOf(image, opacity)}`,
               ...AT_ONCE,
               image,
-              pin: { left: Math.round(across / 2 - fx * k), top: STAGE - LOW + 14 - fy * k },
+              pin: { left: Math.round(across / 2 - fx * k), top: STAGE - LOW - fy * k },
               w: W * k,
               h: H * k,
               fit: 'fill',
@@ -387,7 +390,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
             key: 'tap',
             role: 'button',
             label: `Say hello to ${p.name}`,
-            pin: { left: across / 2 - 48, top: STAGE - LOW + 14 - 128 },
+            pin: { left: across / 2 - 48, top: STAGE - LOW - 128 },
             w: 96,
             h: 128,
             cursor: 'pointer',
@@ -402,7 +405,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           ? [
               named('name', p.name, 2, '#ffffff', INK),
               ui.box({ w: 108, h: 8, fill: `${INK}99` }, [ui.box({ w: Math.round(108 * (p.part || 0)), h: 6, fill: '#ffc04d' })]),
-              p.level && named('level', `Level ${p.level}`, 1.25, '#ffffff', INK),
+              p.level &&
+                ui.row([
+                  ui.box({ px: 6, pt: 3, pb: 2, radius: 4, fill: `${INK}d9` }, [
+                    named('level', `Level ${p.level}`, 1.5, '#ffffff'),
+                  ]),
+                ]),
             ].filter(Boolean)
           : [pixels('Who moves in first?', 2, '#ffffff', INK)],
       ),
@@ -544,7 +552,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
   const offer = x =>
     ui.row({ key: 'offer', px: PAD, py: 12, gap: 8, align: 'center', shrink: false, fill: 'surface-1', border: 'border-weak' }, [
       ui.col({ grow: 1, minW: 0 }, [say(x.name, { weight: 'semibold' }), dim(x.about)]),
-      press('not-now', see.trying.type === 'foods' ? 'Not now' : 'Take off', () => look({ trying: null }), {
+      press('not-now', STOPS[see.trying.type] || 'Take off', () => look({ trying: null }), {
         fill: 'surface-2',
         hover: 'surface-3',
       }),
@@ -556,7 +564,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
             () => {
               const { type } = see.trying;
               ask('buy', p.id, type, x.id);
-              if (type !== 'foods') ask(type === 'wear' ? 'put' : 'colour', p.id, x.id);
+              if (type !== 'foods') ask(PUTS[type], p.id, x.id);
               see.trying = null;
               if (type !== 'foods') act('party');
               else onChange();
@@ -659,47 +667,74 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         ]),
     ];
   };
+  const views = list =>
+    cards(
+      list.map(
+        x => wide =>
+          card(
+            `backs-${x.id}`,
+            x.price ? `${t('backLook', { name: x.name })}, ${x.price} coins` : x.name,
+            () => {
+              if (x.price) return tryOn('backs', x);
+              ask('back', p.id, x.id);
+              look({ trying: null });
+            },
+            [
+              ui.box({ key: 'view', pin: { left: 0, right: 0, top: 0 }, h: 76, clip: true, align: 'center' }, [
+                pic(`land ${x.scene} ${VIEW} 76 light`, VIEW, 76, 1),
+              ]),
+              ui.row({ key: 'name', h: 20, gap: 7, align: 'center' }, [small(x.name), x.price && price(x.price)].filter(Boolean)),
+            ],
+            { wide, h: 108, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
+          ),
+      ),
+      3,
+    );
   const looks = () => {
-    const racks = RACKS.filter(k => (k === 'colours' ? p.colours.length : p.wear.some(x => x.rack === k))),
+    const racks = RACKS.filter(k => p[k]?.length || p.wear.some(x => x.rack === k)),
       rack = racks.includes(see.rack) ? see.rack : racks[0],
-      type = rack === 'colours' ? 'colours' : 'wear',
-      [list, more] = part(type === 'colours' ? p.colours : p.wear.filter(x => x.rack === rack), 16),
+      type = p[rack] ? rack : 'wear',
+      [list, more] = part(p[rack] || p.wear.filter(x => x.rack === rack), 16),
       nameOf = x => (type === 'wear' ? `wear ${p.id} ${x.alone} ${p.looks[1]}` : `wear ${p.id} ${p.plain} ${x.id}`),
       /* all of them as large as each other, or a tall hat would shrink who wears it */
       k = Math.min(...list.map(x => fitOf(nameOf(x), 88, 76)));
     return [
       kinds(
         'rack',
-        racks.map(r => [r, r === 'colours' ? 'Colours' : p.racks[r]]),
+        racks.map(r => [r, p.racks[r] || t(r)]),
         rack,
         r => look({ rack: r, trying: null, page: 0 }),
       ),
       dim(
-        menu.settings.unlocked
-          ? 'A hat, a scarf and more can go together.'
-          : 'Click something to try it on. You pay only to keep it.',
+        rack === 'backs'
+          ? t('backHelp')
+          : menu.settings.unlocked
+            ? 'A hat, a scarf and more can go together.'
+            : 'Click something to try it on. You pay only to keep it.',
       ),
-      cards(
-        list.map(
-          x => wide =>
-            card(
-              `${type}-${x.id}`,
-              x.price ? `Try on ${x.name}, ${x.price} coins` : x.name,
-              () => {
-                if (x.price) return tryOn(type, x);
-                ask(type === 'wear' ? 'put' : 'colour', p.id, x.id);
-                look({ trying: null });
-              },
-              [
-                pic(nameOf(x), 88, 82, Number.isFinite(k) ? k : 0, 'center'),
-                small(x.name),
-                x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours'),
-              ],
-              { wide, h: 146, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
+      rack === 'backs'
+        ? views(list)
+        : cards(
+            list.map(
+              x => wide =>
+                card(
+                  `${type}-${x.id}`,
+                  x.price ? `Try on ${x.name}, ${x.price} coins` : x.name,
+                  () => {
+                    if (x.price) return tryOn(type, x);
+                    ask(PUTS[type], p.id, x.id);
+                    look({ trying: null });
+                  },
+                  [
+                    pic(nameOf(x), 88, 82, Number.isFinite(k) ? k : 0, 'center'),
+                    small(x.name),
+                    x.price ? price(x.price) : dim(x.on ? 'Wears it' : 'Yours'),
+                  ],
+                  { wide, h: 146, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
+                ),
             ),
-        ),
-        4,
-      ),
+            4,
+          ),
       more,
     ];
   };
@@ -998,10 +1033,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         tick('hunger', t('hunger')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
+        tick('company', t('company')),
         slide('helpers', t('helpers')),
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],
       progress: () => [
+        tick('snail', t('snail'), menu.snail),
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
         tick('snacks', t('earn')),
         field('again', t('sAgain'), t('againHelp'), again()),

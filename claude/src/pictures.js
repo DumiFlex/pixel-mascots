@@ -1,6 +1,9 @@
 /* Small still pictures for the panel. The hooks ask for them by name, because the drawings are in here. */
 import { paint } from '../../player/animator.js';
+import { cut as cutout } from '../../player/backgrounds/index.js';
+import { seasonOf } from '../../player/rules.js';
 import { document } from './page.js';
+import { png } from './png.js';
 import { css, mesh } from './view.js';
 
 /* a part of one frame, round where the mascot stands; a tail or a tall hat that sticks out makes it larger */
@@ -84,6 +87,14 @@ const MAKE = {
     shapes(cut(pack, pack.draw(id, Math.floor(pack.total(id) * 0.55), pack.dress(wear, pack.colours[0]?.id)), 14)),
   badge: (pack, id, got) => shapes(pack.badge(id, got === 'got')),
 };
+/* what is behind them, the meadow by day or by night, as it is outside: a mod isn't told whether Claude is light or dark.
+   name: 'land beach 210 90'. This one takes a moment */
+export async function scenery(name) {
+  const [, scene, w, h] = name.split(' '),
+    now = new Date(),
+    p = cutout(scene, +w, +h, { season: seasonOf(now), dark: now.getHours() < 7 || now.getHours() >= 18 });
+  return [+w, +h, await png(p, 2)];
+}
 /* name: 'wear gus tophat+bow white'. Something that can't be drawn is an empty picture, so nobody asks for it again and again */
 export function picture(packs, name) {
   const [kind, id, ...rest] = name.split(' '),

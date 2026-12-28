@@ -4,6 +4,10 @@
 import koffi from 'koffi';
 import path from 'node:path';
 
+/* nothing to wait for, and nothing it can't do: Linux is more careful there (linux.js) */
+export const can = { windows: true, pointer: true, shake: true, private: true, keys: true, types: true },
+  begin = () => {};
+
 const user = koffi.load('user32.dll'),
   dwm = koffi.load('dwmapi.dll'),
   kernel = koffi.load('kernel32.dll'),
