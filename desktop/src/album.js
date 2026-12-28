@@ -2,7 +2,23 @@
    places in it that can be pressed, so the keyboard and a screen reader find them too. */
 import { bestOf, boxOf, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
-import { BOOK, TAB, alone, asks, blank, cardPages, cover, dayPages, head, pose, printBook } from './pictures/book.js';
+import {
+  BOOK,
+  TAB,
+  alone,
+  asks,
+  blank,
+  cardPages,
+  cover,
+  dayPages,
+  doll,
+  face,
+  head,
+  pose,
+  printBook,
+  shelves,
+  wardrobe,
+} from './pictures/book.js';
 import { ONE, onePage } from './pictures/one.js';
 import { swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
@@ -54,7 +70,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   });
 
   /* ---- what is in the book ---- */
-  async function film(id) {
+  async function drawn(id) {
     if (!films.has(id)) {
       const f = desktop.film(id).then(async x => x && { ...x, cuts: await Promise.all(x.cuts.map(image)) });
       f.catch(() => films.delete(id));
@@ -63,6 +79,18 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     }
     return films.get(id).catch(() => null);
   }
+  const loadedThings = f => (f.things ||= Promise.all(f.poses.things.map(image)));
+  /* as they are dressed in it now */
+  async function film(id) {
+    const f = await drawn(id),
+      { clothes } = book.moments.find(m => m.id === id) || {};
+    if (!clothes || !canDress(f)) return f;
+    const key = JSON.stringify(clothes);
+    if (f.worn?.key !== key) f.worn = { key, film: pictures.clothes.dressed(f, clothes, await loadedThings(f), store.pack) };
+    return f.worn.film;
+  }
+  /* everybody in it has to be here, and the picture has to know how they stood */
+  const canDress = f => !!f?.poses && f.poses.frames.flat().every(p => !p.pet || store.pack(p.pet));
   /* what you said yes to. A picture somebody took is in the book as well, but waits for that */
   const kept = () => book.moments.filter(m => !m.waits),
     stillOf = (m, f) => Math.min(f.cuts.length - 1, m.pic ?? f.still);
@@ -275,6 +303,83 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     }
     return out;
   };
+  /* who can be dressed in it, and what they wear: [id, name, where they are, wear, colour] */
+  async function peopleOf(m, f, at) {
+    if (!canDress(f)) return [];
+    const { clothes } = pictures,
+      was = clothes.worn(f),
+      l = clothes.parts(f, at, m.clothes || {}, await loadedThings(f), store.pack);
+    return clothes
+      .places(l)
+      .filter(([id]) => store.pack(id).wear.length > 1)
+      .map(([id, b]) => [id, store.nameOf(id), b, m.clothes?.[id] || was.get(id)[0], was.get(id)[1] ?? undefined]);
+  }
+  const seen = new Map(); // small pictures of them
+  const smallOf = (make, id, wear, colour, ...size) => {
+    const key = [make.name, id, wear, colour].join();
+    if (!seen.has(key)) seen.set(key, make(store.pack(id), wear, colour, ...size));
+    return seen.get(key);
+  };
+  /* somebody chooses what one of them wears in it */
+  function drawWardrobe(v, m, f, people) {
+    const [id, name, , wear, colour] = people.find(p => p[0] === v.dress),
+      pack = store.pack(id),
+      { racks, wearsIt, worn } = pictures.clothes,
+      all = racks(pack, x => store.owns(id, 'wear', x), `${wear}+${worn(f).get(id)[0]}`),
+      [kind, list] = all.find(([k]) => k === v.kind) || all.find(([k]) => k === 'full') || all[0] || ['full', [pack.wear[0]]],
+      items = list.map(x => {
+        const on = wearsIt(pack, wear, kind, x.id),
+          next = on ? wear : pictures.clothes.change(pack, wear, kind, x.id);
+        return [x.id, x.name, smallOf(doll, id, next, colour), on];
+      }),
+      rows = shelves(items.map(([, , d]) => d)),
+      many = Math.max(1, Math.ceil(items.length / (3 * rows))),
+      page = Math.min(many - 1, Math.max(0, v.page || 0));
+    Object.assign(v, { from: 0, to: 0, kind, page });
+    const it = {
+      laid: (v.laid = lay(m, v.as)),
+      cut: f.cuts[v.at],
+      name: t('dress_who', { name }),
+      under: t('dress_now', { what: pictures.wornBy(pack, wear) || t('nothing') }),
+      people,
+      who: id,
+      kinds: all.map(([k]) => [k, pack.slotNames?.[k] || t(`wear_${k}`)]),
+      kind,
+      items: items.slice(page * 3 * rows, (page + 1) * 3 * rows),
+      rows,
+      pages: [page, many],
+      hint: people.length > 1 && t('dress_other'),
+      keys: [
+        [t('dress_done'), { dressed: true }, 0.6, true],
+        [t('dress_was'), { undress: id }, 0.4],
+      ],
+      close: { close: true },
+    };
+    const [beside, below] = [wardrobe(it), wardrobe({ ...it, below: true })];
+    return sizeOf(below.w, below.h) > sizeOf(beside.w, beside.h) ? below : beside;
+  }
+  /* wear: what they have on from now on, or null for what they had on when the picture was taken */
+  async function putOnIn(v, id, wear) {
+    const m = book.moments.find(x => x.id === v.take),
+      f = await drawn(m.id),
+      old = pictures.clothes.worn(f),
+      { [id]: _, ...others } = m.clothes || {},
+      clothes = wear && wear !== old.get(id)[0] ? { ...others, [id]: wear } : others,
+      was = m.was || { box: m.box, wears: m.wears };
+    if (!Object.keys(clothes).length) return change(m.id, { clothes: {}, was: null, ...was });
+    const l = pictures.clothes.parts(f, stillOf(m, f), clothes, await loadedThings(f), store.pack),
+      now = [m.by, ...m.who.filter(x => x !== m.by)].map(x => {
+        const pack = store.pack(x);
+        return pack ? pictures.wornBy(pack, clothes[x] || old.get(x)?.[0] || '') : '';
+      }),
+      words = now.filter(Boolean).join(', ').split(', ');
+    return change(m.id, {
+      clothes,
+      was,
+      box: pictures.clothes.boxWith(was.box, l),
+      wears: words.length > 3 ? `${words.slice(0, 3).join(', ')} …` : words.join(', '), // of all of them, as far as there is room
+    });
+  }
   async function drawTaken(v) {
     const m = book.moments.find(x => x.id === v.take),
       f = m && (await film(m.id));
@@ -283,8 +388,12 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     const last = f.cuts.length - 1;
     Object.assign(v, { from: 0, to: last, at: Math.min(last, v.at ?? stillOf(m, f)) });
     v.rec = { ...m, ...f, still: v.at };
-    if (!v.thumbs || v.where !== m.back) {
+    const people = await peopleOf(m, await drawn(m.id), v.at);
+    if (v.dress && people.some(p => p[0] === v.dress)) return drawWardrobe(v, m, f, people);
+    v.dress = null;
+    if (!v.thumbs || v.where !== m.back || v.wore !== m.clothes) {
       v.where = m.back;
+      v.wore = m.clothes;
       v.thumbs = pictures.strip(m, f.cuts, THUMBS);
     }
     const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: store.nameOf(m.taker) }) : '',
@@ -295,7 +404,20 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       renames: true,
       name: m.name,
       under: `${m.names[0]}${m.names.length > 1 ? ` +${m.names.length - 1}` : ''}, ${whenOf(m)}`,
-      rows: choices(v, m),
+      rows: [
+        ...choices(v, m),
+        ...(people.length
+          ? [
+              [
+                t('dress_them'),
+                people.map(([id, name, , wear, colour]) => [id, name, smallOf(face, id, wear, colour, 40, 23)]),
+                null,
+                id => ({ dress: id }),
+              ],
+            ]
+          : []),
+      ],
+      people,
       keys: m.waits
         ? [
             [t('keepIn'), { yes: true }, 0.52, true],
@@ -380,6 +502,20 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     if (!v) return;
     if ('tab' in what) return go({ tab: what.tab });
     if ('who' in what) return go({ tab: 'cards', who: what.who });
+    if (v.dress) {
+      if (what.close || what.dressed) return go({ ...v, dress: null, page: 0, moving: v.moved });
+      if (what.turn) return go({ ...v, page: v.page + what.turn });
+      if (what.kind) return go({ ...v, kind: what.kind, page: 0 });
+      if (what.piece || what.undress) {
+        const m = book.moments.find(x => x.id === v.take),
+          f = await drawn(m.id),
+          now = m.clothes?.[v.dress] || pictures.clothes.worn(f).get(v.dress)[0];
+        await putOnIn(v, v.dress, what.piece ? pictures.clothes.change(store.pack(v.dress), now, v.kind, what.piece) : null);
+        return view === v && go({ ...v });
+      }
+    }
+    if (what.dress)
+      return go({ ...v, dress: what.dress, page: 0, moving: false, moved: v.dress ? v.moved : v.moving, sure: false });
     if ('turn' in what) return go({ ...v, i: v.i + what.turn });
     if ('as' in what || 'moving' in what || 'place' in what) {
       if (!('moving' in what) && (v.take || v.kept)) change(v.take || v.kept, what.place ? { back: what.place } : what);
@@ -705,7 +841,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             'aria-label': s.label === 'close' ? t('book_close') : s.label,
             'data-fold': s.fold,
             'aria-pressed': 'on' in s ? !!s.on : undefined,
-            title: s.does.take || s.does.who ? s.label : undefined,
+            title: s.does.take || s.does.who || s.does.piece || s.does.dress ? s.label : undefined,
             style: at(s),
             onClick: () => (s.does.turn ? step(s.does.turn) : does(s.does)),
           }),
@@ -793,7 +929,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         ok = await desktop.store({ ...plain, ms, still, poses, cuts: cuts.map(c => c.toDataURL()) });
       if (!ok) return null;
       book = { ...book, moments: [...book.moments, plain] };
-      films.set(plain.id, Promise.resolve({ cuts, ms, still }));
+      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses }));
       const waits = book.moments.filter(m => m.waits);
       if (waits.length > WAITING) settle(waits[0].id, false);
       changed();

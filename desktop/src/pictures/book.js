@@ -23,10 +23,10 @@ export const LEFT = PX + 18,
   RIGHT = MID + 20;
 
 /* a mascot, or only the top of it, cut to size. wear: what it has on */
-export function pose(pack, id, f, wear = pack.wear[0].id, part) {
+export function pose(pack, id, f, wear = pack.wear[0].id, part, colour = pack.colours[0]?.id) {
   if (!pack.anims[id]) id = [pack.states.idle].flat(2).find(x => pack.anims[x]);
   const [c] = make(pack.W, pack.H);
-  paint(c, pack.W, pack.H, pack.draw(id, f, { dir: -1, ...pack.dress?.(wear, pack.colours[0]?.id) }));
+  paint(c, pack.W, pack.H, pack.draw(id, f, { dir: -1, ...pack.dress?.(wear, colour) }));
   const { data } = c.getContext('2d').getImageData(0, 0, pack.W, pack.H);
   let [a, b, r, d] = [pack.W, pack.H, 0, 0];
   for (let y = 0, i = 3; y < pack.H; y++)
@@ -49,8 +49,8 @@ export function pose(pack, id, f, wear = pack.wear[0].id, part) {
 }
 /* the top of a mascot, for a place of w by h: from the tip of its hat down, without what floats beside it (smoke, notes, a hat in
    the air). Who is wider than the place shows its face, which is on the left */
-export function head(pack, w, h) {
-  const all = pose(pack, 'idle', 0),
+export function head(pack, w, h, wear, colour) {
+  const all = pose(pack, 'idle', 0, wear, undefined, colour),
     { width: W, height: H } = all,
     { data } = all.getContext('2d').getImageData(0, 0, W, H),
     of = new Int32Array(W * H);
@@ -689,36 +689,175 @@ export function cover({ crew, name, count, since }, t) {
   return p;
 }
 
-/* One of them by itself, and beside it what can be done with it: taken out of the book, or about to go in.
-   rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
-   they lie side by side, five or six in a row   keys: [word, what it does, how large]
-   strip: { cuts, laid, at }: the last seconds, to choose the moment from
-   below: what can be done comes below it, for a narrow screen */
-export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames, below }) {
+/* The window for one picture: the picture on the left, or on top, and room for w x tall beside or below it. foot: room under both.
+   c: where that begins   down: how far down */
+function windowFor({ laid, cut, w, tall, below, foot = 0 }) {
   const { w: cw, h: ch } = laid.print,
-    w = below ? Math.max(270, cw) : 222,
     down = below ? ch + 14 : 0,
-    ROW = below ? 6 : 5, // small pictures
-    tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
-    taken = rows.reduce((n, r) => n + tall(r), 0),
-    asks = 98 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
-    high = below ? down + asks : Math.max(ch, asks),
+    high = below ? down + tall : Math.max(ch, tall),
     W = below ? 36 + w : 40 + cw + 20 + w,
-    H = 40 + high + (strip ? 74 : 0),
+    H = 40 + high + foot,
     p = new Print(W, H),
     { x } = p,
-    a = 16,
-    left = below ? Math.round((W - cw) / 2) : a, // of the picture
-    b = below ? 18 : 16 + Math.round((high - ch) / 2),
-    c = below ? a + 2 : a + cw + 24;
+    left = below ? Math.round((W - cw) / 2) : 16, // of the picture
+    top = below ? 18 : 16 + Math.round((high - ch) / 2);
   layers(p);
   for (let i = 4; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', 2 - i / 2, i + 3, W - 6, H - 8, 4);
   soft(x, DARK, 3, 2, W - 6, H - 7, 4);
   soft(x, LEATHER[1], 4, 3, W - 8, H - 9, 4);
   soft(x, LEATHER[3], 5, 3, W - 10, 1, 0);
   soft(x, PAPER, 8, 7, W - 16, H - 17, 3);
-  p.lies.push({ laid, cut, x: left, y: b });
-  under(x, left + 1, b + 1, cw - 2, ch - 2);
+  p.lies.push({ laid, cut, x: left, y: top });
+  under(x, left + 1, top + 1, cw - 2, ch - 2);
+  return { p, x, W, high, down, left, top, c: below ? 18 : cw + 40 };
+}
+/* whoever is in the picture can be clicked on: people: [id, name, [left, top, right, bottom] on the sheet] */
+function touch(p, { laid, left, top }, people, does) {
+  const { hole } = laid.print;
+  return people.map(([id, name, b]) => {
+    const a = Math.max(0, b[0] + laid.dx),
+      u = Math.max(0, b[1] + laid.dy),
+      w = Math.min(hole.w, b[2] + laid.dx) - a,
+      h = Math.min(hole.h, b[3] + laid.dy) - u,
+      at = [left + hole.x + a, top + hole.y + u, w, h];
+    if (w > 4 && h > 4) spot(p, does(id), ...at, name, { lit: [0, 0, 0, 0] });
+    return [id, at];
+  });
+}
+const cross = (p, W, down, close) => {
+  dots(p.x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, down + 18);
+  spot(p, close, W - 31, down + 12, 18, 18, 'close');
+};
+/* two to four words to choose one of, on w pixels */
+function oneOf(p, l, on, does, c, y, w) {
+  const wide = (w - 4) / l.length;
+  soft(p.x, SHADE, c - 1, y, w - 2, 20, 2);
+  l.forEach(([v, word], k) => {
+    const f = Math.round(c + k * wide),
+      m = Math.floor(wide);
+    if (v === on) {
+      soft(p.x, DARK, f, y + 1, m, 18, 2);
+      soft(p.x, '#fffdf7', f + 1, y + 2, m - 2, 16, 2);
+    }
+    p.small(word, f + m / 2, y + 13, { colour: v === on ? INK : SOFT, align: 'center', size: 9, most: m - 6 });
+    spot(p, does(v), f, y + 1, m, 18, word, { on: v === on, lit: [1, 1, 1, 1] });
+  });
+}
+function buttons(p, keys, c, y, w) {
+  const room = w - 2 - 6 * (keys.length - 1);
+  let k = c - 1;
+  for (const [word, does, size, main] of keys) {
+    const m = Math.round(room * size);
+    soft(p.x, DARK, k, y, m, 24, 3);
+    soft(p.x, main ? '#d99a2b' : SHADE, k + 1, y + 1, m - 2, 22, 2);
+    soft(p.x, main ? '#f3c74b' : '#fffdf7', k + 1, y + 1, m - 2, 19, 2);
+    p.small(word, k + m / 2, y + 14, { colour: INK, align: 'center', size: 9.6, most: m - 8 });
+    spot(p, does, k, y, m, 24, word, { lit: [1, 1, 1, 2] });
+    k += m + 6;
+  }
+}
+/* somebody from head to foot */
+export const doll = (pack, wear, colour) => pose(pack, 'idle', 0, wear, undefined, colour);
+/* and only the head, on white paper */
+export function face(pack, wear, colour, w, h) {
+  const c = head(pack, w - 4, h - 2, wear, colour),
+    [o, x] = make(w, h);
+  box(x, '#fffdf7', 0, 0, w, h);
+  x.drawImage(c, Math.round((w - c.width) / 2), h - c.height);
+  return o;
+}
+const SHELVES = 186; // how high all of them are together
+/* three of them where nobody is taller than that, else two */
+export const shelves = dolls => (dolls.every(d => d.height <= 51) ? 3 : 2);
+
+/* What somebody in a picture wears. people: as in touch()   who: one of them   kinds: [kind, word], kind: the one that is open
+   items: [id, name, doll, is it on], at most three times `rows`   pages: [which, how many]   hint: what to do */
+export function wardrobe({
+  laid,
+  cut,
+  name,
+  under: wears,
+  people,
+  who,
+  kinds,
+  kind,
+  items,
+  rows,
+  pages,
+  hint,
+  keys,
+  close,
+  below,
+}) {
+  const { w: cw } = laid.print,
+    w = below ? Math.max(270, cw) : 222,
+    q = windowFor({ laid, cut, w, tall: 322, below }),
+    { p, x, W, c, down } = q,
+    each = (w + 2) / 3,
+    wide = Math.floor(each) - 4,
+    tall = SHELVES / rows - 4;
+  p.title(name, c, down + 33, { colour: INK, most: w - 26, lines: 1 });
+  p.small(wears, c, down + 48, { colour: SOFT, size: 9, most: w - 4 });
+  cross(p, W, down, close);
+  const at = touch(p, { laid, ...q }, people, id => ({ dress: id })).find(([id]) => id === who)?.[1];
+  /* an arrow over the one it is about */
+  if (at && people.length > 1)
+    dots(
+      p.top,
+      ['kkkkkkkkk', 'kyyyyyyyk', '.kyyyyyk.', '..kyyyk..', '...kyk...', '....k....'],
+      { k: DARK, y: GOLD[2] },
+      Math.round(at[0] + at[2] / 2) - 4,
+      Math.max(q.top + laid.print.hole.y + 1, at[1] - 8),
+    );
+  let y = down + 60;
+  if (kinds.length > 1) oneOf(p, kinds, kind, k => ({ kind: k }), c, y, w);
+  y += 28;
+  items.forEach(([id, word, picture, on], i) => {
+    const a = Math.round(c - 1 + (i % 3) * each),
+      b = y + Math.floor(i / 3) * (tall + 4),
+      { width: W, height: H } = picture,
+      s = [1, 1.5, 2].find(n => W <= (wide - 2) * n && H <= (tall - 6) * n) || 3; // who is larger is looked at from further away
+    soft(x, DARK, a, b, wide, tall, 2);
+    soft(x, on ? '#fdeeb8' : '#fffdf7', a + 1, b + 1, wide - 2, tall - 2, 1);
+    box(x, on ? '#f3d98c' : SHADE, a + 2, b + tall - 9, wide - 4, 7);
+    p.lies.push({ picture, x: a + Math.round((wide - W / s) / 2), y: b + tall - 5 - Math.round(H / s), w: W / s, h: H / s });
+    if (on)
+      [GOLD[2], GOLD[1]].forEach((colour, n) => line(p.top, colour, a - n - 1, b - n - 1, wide + 2 + 2 * n, tall + 2 + 2 * n));
+    spot(p, { piece: id }, a, b, wide, tall, word, { on, lit: [1, 1, 1, 1] });
+  });
+  y += SHELVES;
+  const [page, many] = pages,
+    side = (by, f, l) => {
+      const can = by < 0 ? page > 0 : page < many - 1;
+      dots(x, l, { k: can ? INK : '#d9cbae' }, f, y + 4);
+      if (can) spot(p, { turn: by }, f - 7, y - 2, 19, 18, String(page + by + 1), { lit: [0, 0, 0, 0] });
+    };
+  if (hint) p.small(hint, c, y + 10, { colour: SOFT, size: 8.4, most: w - 66 });
+  if (many > 1) {
+    side(-1, c + w - 56, ['..kk', '.kk.', 'kk..', '.kk.', '..kk']);
+    p.small(`${page + 1} / ${many}`, c + w - 30, y + 10, { colour: INK, size: 9, align: 'center' });
+    side(1, c + w - 9, ['kk..', '.kk.', '..kk', '.kk.', 'kk..']);
+  }
+  buttons(p, keys, c, y + 20, w);
+  return p;
+}
+
+/* One of them by itself, and beside it what can be done with it: taken out of the book, or about to go in.
+   rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
+   they lie side by side, five or six in a row   keys: [word, what it does, how large]
+   strip: { cuts, laid, at }: the last seconds, to choose the moment from
+   below: what can be done comes below it, for a narrow screen */
+export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames, below, people = [] }) {
+  const { w: cw } = laid.print,
+    w = below ? Math.max(270, cw) : 222,
+    ROW = below ? 6 : 5, // small pictures
+    tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
+    taken = rows.reduce((n, r) => n + tall(r), 0),
+    asks = 95 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
+    win = windowFor({ laid, cut, w, tall: asks, below, foot: strip ? 68 : 0 }),
+    { p, x, W, high, down, c } = win,
+    a = 16;
+  touch(p, { laid, ...win }, people, id => ({ dress: id }));
   const n = p.title(name, c, down + 33, { colour: INK, most: w - (renames ? 42 : 26) });
   /* a pencil: the name can be another one */
   if (renames) {
@@ -733,12 +872,10 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   }
   const y = down + 33 + (n - 1) * 14;
   p.small(when, c, y + 15, { colour: SOFT, size: 9, most: w });
-  dots(x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, down + 18);
-  spot(p, close, W - 31, down + 12, 18, 18, 'close');
+  cross(p, W, down, close);
   let q = y + 28;
   for (const row of rows) {
-    const [what, l, on, does] = row,
-      wide = (w - 4) / l.length;
+    const [what, l, on, does] = row;
     p.small(what, c, q + 6, { colour: SOFT, size: 8.4 });
     if (l[0][2]) {
       p.small(l.find(([v]) => v === on)?.[1] || '', c + w - 3, q + 6, { colour: INK, size: 8.4, align: 'right' });
@@ -755,32 +892,11 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
       q += tall(row);
       continue;
     }
-    soft(x, SHADE, c - 1, q + 11, w - 2, 20, 2);
-    l.forEach(([v, word], k) => {
-      const f = Math.round(c + k * wide),
-        m = Math.floor(wide);
-      if (v === on) {
-        soft(x, DARK, f, q + 12, m, 18, 2);
-        soft(x, '#fffdf7', f + 1, q + 13, m - 2, 16, 2);
-      }
-      p.small(word, f + m / 2, q + 24, { colour: v === on ? INK : SOFT, align: 'center', size: 9, most: m - 6 });
-      spot(p, does(v), f, q + 12, m, 18, word, { on: v === on, lit: [1, 1, 1, 1] });
-    });
+    oneOf(p, l, on, does, c, q + 11, w);
     q += tall(row);
   }
-  const room = w - 2 - 6 * (keys.length - 1);
-  let k = c - 1,
-    r = q + 6;
-  for (const [word, does, size, main] of keys) {
-    const m = Math.round(room * size);
-    soft(x, DARK, k, r, m, 24, 3);
-    soft(x, main ? '#d99a2b' : SHADE, k + 1, r + 1, m - 2, 22, 2);
-    soft(x, main ? '#f3c74b' : '#fffdf7', k + 1, r + 1, m - 2, 19, 2);
-    p.small(word, k + m / 2, r + 14, { colour: INK, align: 'center', size: 9.6, most: m - 8 });
-    spot(p, does, k, r, m, 24, word, { lit: [1, 1, 1, 2] });
-    k += m + 6;
-  }
-  r += 40;
+  buttons(p, keys, c, q + 6, w);
+  let r = q + 46;
   if (says) says.forEach((l, i) => p.small(l, c, r + i * 12, { colour: SOFT, size: 8.6, most: w }));
   if (more) {
     if (says) r += says.length * 12 + 4;
