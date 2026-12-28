@@ -57,6 +57,8 @@ const dragon = {
       if (force > 0.5) for (const q of others) tell(q, x => ((x.dir = d), x.loop(x.pick('scared'))));
       await s.wait(560);
     }
+    /* they have been heard: from here on they only tremble, or nobody hears anything else */
+    let calm = s.mute(others);
     await s.walk(home, 'run');
     gus.dir = d;
     s.set('stare');
@@ -82,7 +84,9 @@ const dragon = {
     s.eyes = () => it.x;
     pole.prop.el.style.zIndex = 6;
     it.eyes = 'wide';
+    calm(); // but this is worth a scream
     await s._(it.run(near + d * 26 * u, { slide: 34, heavy: true }));
+    calm = s.mute(others);
     it.eye = gus;
     s.sound('drumroll', { loud: 0.5 });
     await s._(it.to({ wing: 1, nod: 0.35, hy: -4, hx: 5 }, 620));
@@ -95,8 +99,6 @@ const dragon = {
     it.pants = true;
     it.joy = 1;
     await s._(it.to({ wing: 0, nod: 0, hy: 0, hx: 0 }, 300));
-    const pant = setInterval(() => s.open && it.pants && !it.hold && s.sound('pant', { x: it.x, loud: 0.5 }), 1500);
-    s.risks.push(() => clearInterval(pant));
     await s.wait(700);
 
     /* the knight charges, and he can't believe his luck: a stick! */
@@ -140,7 +142,7 @@ const dragon = {
       pole.dir = d;
       pole.show(...it.head(...HELD), -DOWN.nod);
       pole.fly(...at, 100, { high: 0, a: 0 });
-      s.sound('clink', { x: at[0] });
+      s.sound('clatter', { x: at[0], loud: 0.5 });
       it.eye = pole;
       await s._(it.up(260));
       /* a step back from it, so that there is room to throw it */
@@ -187,6 +189,7 @@ const dragon = {
     await step;
     gus.dir = d;
     await drop(3);
+    calm();
     for (const q of others) tell(q, x => ((x.dir = d), quiet(x)));
     await pick();
     s.says(gus, 'Shoo!', 1100);
@@ -198,7 +201,7 @@ const dragon = {
     await s._(it.turn(d));
     await lands;
     const there = s._(it.run(over, { slide: 14, eye: pole }));
-    s.sound('clink', { x: spot });
+    s.sound('clatter', { x: spot, loud: 0.9 });
     pole.a = -Math.PI * 3;
     pole.show(spot, gus.y - 3 * u);
     await has;
@@ -237,20 +240,22 @@ const dragon = {
     it.eyes = 'look';
     it.dir = -d;
     Object.assign(it.P, SNIFF);
-    const sniff = setInterval(() => s.open && s.sound('pant', { x: it.x, loud: 0.4 }), 500);
-    s.risks.push(() => clearInterval(sniff));
+    const sniff = () => s.sound('sniff', { x: it.x });
     it.eye = { x: home, y: gus.y };
     for (const [far, ms] of [
       [104, 420],
       [84, 300],
       [56, 380],
     ]) {
+      sniff();
       await s._(it.go(near + d * far * u, { rounds: 1.8 }));
-      await s.wait(ms);
+      await s.wait(ms * 0.3);
+      sniff();
+      await s.wait(ms * 0.7);
     }
-    clearInterval(sniff);
     await s._(it.up(280));
     s.says(it.top, '?', 1000);
+    s.sound('huh', { x: it.x });
     it.eye = gus;
     await s._(it.sit());
     await s._(it.to({ nod: 0.22, hx: 3 }, 200));
@@ -274,17 +279,20 @@ const dragon = {
     await s.all([last.lands, last.has]);
     pole.hide();
     gus.dir = d;
-    s.set('proud');
+    /* he has his triumph to the end, and then it is very quiet */
+    const triumph = s.play('proud', { rate: 1.7 });
     await gone;
+    await triumph;
+    s.set('stare');
+    await s.wait(250);
     s.sound('cricket', { loud: 0.6 });
-    await s.wait(1100);
+    await s.wait(1300);
 
     /* and he comes back with something better */
     for (const force of [0.4, 0.7]) {
       rumble(force);
       await s.wait(420);
     }
-    s.set('stare');
     it.hold = 'log';
     it.joy = 1;
     const far = near + d * 26 * u;
@@ -316,10 +324,11 @@ const dragon = {
     it.pants = false;
     it.joy = 0;
     it.to({ hy: 7, ear: -0.3 }, 400);
+    s.wait(450).then(() => s.sound('whine', { x: it.x }));
     await s.wait(1200);
     it.to({ hy: 0, ear: 0.6 }, 160);
     it.eyes = 'wide';
-    s.sound('pop', { x: it.x });
+    s.sound('yip', { x: it.x });
     s.says(it.top, '!', 800);
     await s.wait(500);
     it.eyes = 'look';
@@ -385,7 +394,7 @@ const dragon = {
     await s._(it.to({ hy: 0, hx: 0 }, 220));
     it.prop.el.style.zIndex = '';
     wet.then(() => s.set(gus.pick('quiet')));
-    await s.wait(900);
+    await s.wait(1500);
 
     /* off he goes, and he doesn't forget his stick */
     it.pants = false;

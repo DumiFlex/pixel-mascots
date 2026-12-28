@@ -18,11 +18,11 @@ import { clamp } from './rules.js';
 import { crisp, ease, hill, lerp, now } from './util.js';
 import { paint } from './animator.js';
 
-export const W = 184,
+export const W = 248,
   H = 118,
   FLOOR = 106,
-  MIDDLE = 92; // where he stands, from the left of his picture
-const LEFT = 16,
+  MIDDLE = 124; // where he stands, from the left of his picture
+const LEFT = 48,
   TOP = FLOOR - 82; // the numbers below are from an older, smaller sheet
 
 const INK = '#1a1424',
@@ -486,19 +486,16 @@ function round3(P) {
     s.box(x - 3, y - 3, 3, 1, '#efe6ff');
     if (Math.abs(c) < 0.8) for (const j of [-3, 2]) s.box(x + j - 2 * c, y + 1, 2, 1, '#15102a');
     if (hold === 'log') {
-      const [a, b] = [of([34 - LOG / 2 + 3, 40, 3 * c]), of([34 + LOG / 2 - 3, 40, 3 * c])],
-        near = a[2] > b[2] ? a : b;
+      const [a, b] = [of([34 - LOG / 2 + 3, 40, 0]), of([34 + LOG / 2 - 3, 40, 0])];
       s.part(s.poly([[a[0], a[1] - 6], [b[0], b[1] - 6], [b[0], b[1] + 6], [a[0], a[1] + 6]]), BARK, { deep: 2 }); // prettier-ignore
       for (const [k, v, n] of [[-38, -2, 11], [-20, 2, 14], [-6, -3, 9], [8, 1, 16], [30, -2, 12], [-34, 3, 7]]) s.line([of([34 + k, 40 + v, 0]), of([34 + k + n, 40 + v, 0])], BARK[0], BARK); // prettier-ignore
       const twig = l => l.map(([x, y, r]) => [...of([34 + x, 40 + y, 0]).slice(0, 2), r]),
         broad = Math.max(0.6, Math.abs(c));
       s.part(s.tube(twig([[18, -3, 2.6], [22, -11, 2], [28, -15, 1.4]])), BARK); // prettier-ignore
       for (const [x, y] of twig([[31, -19, 0], [34, -12, 0]])) s.part(s.oval(x, y, 4.6 * broad, 3.6, -0.3 * c), LEAF); // prettier-ignore
-      if (Math.sin(face) > 0.25) {
-        // the sawn end shows once he turns towards you
-        s.part(s.oval(near[0], near[1], 3.4 + 2.6 * Math.abs(Math.sin(face)), 6.2), ['#c99a5c', '#ecc88e', '#fff0cc']);
-        s.part(s.oval(near[0], near[1], 1.4 + 1.2 * Math.abs(Math.sin(face)), 2.6), ['#a8743c', '#c99a5c', '#c99a5c']);
-      }
+      // the sawn end is the one at his nose, as on the trunk on the ground
+      s.part(s.oval(a[0], a[1], 3.4 + 2.6 * Math.abs(Math.sin(face)), 6.2), ['#c99a5c', '#ecc88e', '#fff0cc']);
+      s.part(s.oval(a[0], a[1], 1.4 + 1.2 * Math.abs(Math.sin(face)), 2.6), ['#a8743c', '#c99a5c', '#c99a5c']);
     } else if (hold) {
       const p = k => of([k, 38, 0]).slice(0, 2);
       s.part(
@@ -877,6 +874,11 @@ export class Dragon {
     this.slip = part(this.slip + (wants && wants === this.lolls ? past / 260 : -past / 180));
     q.tongue = this.hold ? '' : this.slip > 0 ? this.lolls : '';
     if (q.tongue) q.out = round(ease(this.slip), 10);
+    /* he pants as long as you see his tongue hang out, not a breath longer */
+    if (q.tongue === 'out' && this.slip === 1 && now() - (this.breath ?? 0) > 950) {
+      this.breath = now();
+      this.s.sound('pant', { x: this.x, loud: 0.45 });
+    }
     if (q.tongue) q.flap = q.tongue === 'lick' ? round(this.lap ?? 0, 6) : round(Math.sin(t * (q.tongue === 'side' ? 17 : 8)), 2);
     if (this.eye) {
       const [hx, hy] = this.head(49, 15),
@@ -943,7 +945,7 @@ export class Dragon {
       this.going = { gait, step: first + on * r, amp: Math.max(0, amp(r)) };
       if (gait === 'gallop' && Math.floor(first + r + 0.5) > beat) {
         beat++;
-        s.sound('gallop', { loud: heavy ? 0.7 : 0.45, x: this.x });
+        s.sound('paws', { loud: heavy ? 1 : 0.6, pitch: heavy ? 0.75 : 1, x: this.x });
         this.dust(2);
       }
     });

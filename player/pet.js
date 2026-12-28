@@ -394,10 +394,17 @@ export class Pet {
     return !!(this.roof ? this.pack.hang?.states[state] : this.pack.states[state]);
   }
   pick(state) {
+    /* scenes ask for `quiet` when somebody only stands there. What it does in quiet hours, holding its breath or tying its beak
+       shut, belongs to quiet hours alone */
+    if (state === 'quiet' && !this.hushed()) return ((this.roof && this.pack.hang?.states.idle) || this.pack.states.idle)[0];
     return one((this.roof && this.pack.hang?.states[state]) || this.pack.states[state] || this.pack.states.idle);
   }
   idle() {
     return this.pick(this.world.calm() || this.world.together?.hush?.open ? 'quiet' : 'idle');
+  }
+  /* is it being quiet for you, and not in the middle of something with the others? */
+  hushed() {
+    return !!this.world.calm() && !(this.scene || this.cast || this.part);
   }
   rest() {
     if (!this.world.gone) this.loop(this.idle());

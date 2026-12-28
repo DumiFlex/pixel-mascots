@@ -2,7 +2,7 @@
    goes the way he goes. His picture looks to the left, so that way is the smaller x. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GAITS, footOf, roundOf } from '../player/dragon.js';
+import { GAITS, H, W, draw, footOf, roundOf } from '../player/dragon.js';
 
 const FEET = [
   [true, false],
@@ -35,5 +35,20 @@ test('a walk has four beats and three feet on the ground or two', () => {
   for (let i = 0; i < 64; i++) {
     const down = FEET.filter(foot => !footOf({ gait: 'walk', step: i / 64 }, ...foot)[1]).length;
     assert.ok(down >= 2 && down <= 3, `${down} at ${i / 64}`);
+  }
+});
+
+test('nothing of him, his tongue or what he carries is cut off by the edge of his picture', () => {
+  const poses = [];
+  for (const bow of [0, 1])
+    for (const tongue of ['', 'out', 'side', 'lick'])
+      for (const flap of [-1, 0, 0.5, 1])
+        for (const wag of [-1, 1]) for (const up of [-1, 1]) poses.push({ bow, tongue, flap, wag, up });
+  for (const hold of ['log', 'lance'])
+    for (const bow of [0, 1]) for (const yaw of [undefined, 0, 0.4, 0.8, 1.2, 1.57, 2, 2.6, 3.14]) poses.push({ hold, bow, yaw });
+  for (const pose of poses) {
+    const { px } = draw(pose);
+    for (let y = 0; y < H; y++) assert.ok(!px[y * W] && !px[y * W + W - 1], `cut at the side: ${JSON.stringify(pose)}`);
+    for (let x = 0; x < W; x++) assert.ok(!px[x], `cut at the top: ${JSON.stringify(pose)}`);
   }
 });
