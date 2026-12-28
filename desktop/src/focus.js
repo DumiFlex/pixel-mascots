@@ -5,7 +5,7 @@
    after a restart, after full screen, and whatever you do with the mascots meanwhile. */
 import { paint } from '../../player/animator.js';
 import { borrow } from '../../player/hands.js';
-import { one } from '../../player/rules.js';
+import { onShow, one } from '../../player/rules.js';
 import { now } from '../../player/util.js';
 import { leftOf } from '../main/timer.js';
 import { glass } from './glass.js';
@@ -347,7 +347,7 @@ export function createFocus({ store, time, say, desktop }) {
   async function treat(p) {
     const l = [
         ...TREATS.filter(id => p.pack.anims[id]).map(id => [id]),
-        ...p.pack.foods.filter(f => p.pack.anims[f.eat]).map(f => [f.eat, { item: f.id }]),
+        ...p.pack.foods.filter(f => p.pack.anims[f.eat] && onShow('foods', f, p.own)).map(f => [f.eat, { item: f.id }]),
       ],
       it = one(l);
     if (it) await p.play(...it);
