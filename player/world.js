@@ -1,7 +1,7 @@
 /* Everything on one transparent layer over a page: the mascots, their helpers, the things they bring and the ball.
    It knows nothing about the page it is on, and nothing about any one mascot. */
 import { sharpen } from './animator.js';
-import { nap } from './nap.js';
+import { listen, nap } from './nap.js';
 import { NEAR } from './gaze.js';
 import { density, el, now, unitOf } from './util.js';
 import { LUCKY, MAX_SNACKS, TOOLS, XP, bought, carriedAlong, levelCoins, levelOf, one, quietMode } from './rules.js';
@@ -11,6 +11,7 @@ import { icon } from './icons.js';
 import { Pet } from './pet.js';
 import { Scene } from './scene.js';
 import { Crew } from './little.js';
+import { SnailPost } from './snailpost.js';
 import { Ball, Things } from './things.js';
 import { Tag } from './tag.js';
 import { Together } from './together.js';
@@ -19,6 +20,7 @@ import { Sounds } from './sound.js';
 import { Company } from './company.js';
 import { Odds } from './odds.js';
 import { order } from './order.js';
+import { Nest } from './nest.js';
 import { Post } from './post.js';
 
 const STEP = 28, // px between two cards they just step over
@@ -70,6 +72,7 @@ export class World {
     heard,
     avoid = () => [],
     mail = null,
+    parcels = null,
     naps = null,
     glides = true,
   }) {
@@ -91,7 +94,7 @@ export class World {
       screens,
       heard,
       avoid,
-      naps, // while the page calls wake() for whatever moves on it: () => how many ms before a frame it has to be asked for one, else false
+      naps, // for a host that calls wake() itself for whatever moves: () => how many ms before a frame it has to be asked for one, or false for no naps
       glides, // false: the host lets them glide from one place to the next by itself
       stirred: now(),
       pets: [],
@@ -120,7 +123,9 @@ export class World {
     this.odds = new Odds(this);
     this.things = new Things(this);
     this.tag = new Tag(this);
+    this.nest = new Nest(this);
     this.post = new Post(this, mail);
+    this.snailpost = new SnailPost(this, parcels);
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.manners = new Manners(this);
@@ -206,15 +211,18 @@ export class World {
       },
       true,
     );
+    const ears = naps ? null : listen(this);
+    if (ears) this.offs.push(ears.stop);
     const tick = t2 => {
       this.raf = requestAnimationFrame(tick);
       /* the first frame after a nap may say it began before the picture was due, and then nobody would change it */
       this.step(this.dozed ? Math.max(t2, now()) : t2);
       this.dozed = false;
       if (this.empty && !this.parting.size) return this.rest();
-      const early = this.naps?.() ?? false,
+      const early = this.naps ? this.naps() : ears ? 0 : false,
         ms = early === false ? 0 : nap(this, this.last);
       if (!ms) return;
+      ears?.see([layer, ...this.surfaces().flatMap(s => s.el || [])]);
       cancelAnimationFrame(this.raf);
       this.raf = 0;
       this.dozed = true;
@@ -244,7 +252,7 @@ export class World {
   /* How fast the fastest of them is on the screen, in pixels a second. A stroll doesn't count, however quick somebody's is */
   get pace() {
     const l = [...this.pets, ...this.parting].filter(p => p.air || p.player.id !== p.pack.moves.walk.id);
-    return Math.max(0, ...l.map(p => p.pace || 0)) * density();
+    return Math.max(0, ...l.map(p => p.going || 0)) * density();
   }
   /* asked every time, so a switch on the page works right away */
   get still() {
@@ -394,6 +402,8 @@ export class World {
       if (!was || !shifted(was, s)) continue;
       const to = (x, half) => carriedAlong(x, was, s, half);
       for (const p of this.pets) p.slide(s.key, to);
+      this.nest.slide(s.key, to);
+      this.snailpost.slide(s.key, to);
       for (const l of this.littles)
         if (l.surface === s.key) {
           l.x = to(l.x, 0);
@@ -496,7 +506,8 @@ export class World {
   /* is there room for one more? */
   roomy(pet, s) {
     const l = this.pets.filter(p => p !== pet && !p.gone && (p.heading || p.on) === s.key);
-    return l.reduce((sum, p) => sum + p.half * 1.7, pet.half * 1.7) <= s.x1 - s.x0;
+    const taken = this.nest.on && this.nest.key === s.key && !this.nest.sitter ? this.nest.half * 1.7 : 0;
+    return l.reduce((sum, p) => sum + p.half * 1.7, pet.half * 1.7 + taken) <= s.x1 - s.x0;
   }
   standing(pet) {
     const l = this.surfaces().filter(s => this.settings.places.includes(s.place) && (!s.hang || pet.pack.hang));
@@ -529,6 +540,7 @@ export class World {
       x = at && at.x - b.left,
       y = at && at.y - b.top,
       t = now();
+    this.nest.yield(at, x, y);
     for (const p of this.pets) {
       const up = at && (p.roof ? y - p.y : p.y - y), // how far from its feet, towards its head
         far = at && x - p.x,
@@ -564,6 +576,7 @@ export class World {
     return free(true) ?? free(false);
   }
   crowded(p, x, s) {
+    if (this.nest.crowds(p, x, s)) return true;
     return this.pets.some(
       q =>
         q !== p &&
@@ -664,7 +677,7 @@ export class World {
   /* very rarely it is a coin that turns up, and never more than so many a day */
   lucky(odds = 1 / 15) {
     const { purse } = this.save;
-    if (this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > odds) return false;
+    if (this.snailpost.on || this.settings.unlocked || purse.lucky >= LUCKY || Math.random() > odds) return false;
     purse.lucky++;
     return true;
   }
@@ -714,8 +727,8 @@ export class World {
   check(p) {
     const l = collect(p.pack, p.own);
     for (const a of l) {
-      this.earn(p, 'badge');
-      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id));
+      if (a.earns) this.earn(p, 'badge');
+      this.news(p, this.t('badge', { name: p.called(a.name) }), 'finds', icon(p.id, a.id, a.metal));
     }
     this.store();
   }
@@ -874,9 +887,11 @@ export class World {
     this.safely(() => this.slide());
     for (const p of [...this.pets, ...this.parting]) this.safely(() => p.step(t, dt, look), p);
     this.safely(() => order(this.pets));
+    this.safely(() => this.nest.step(dt));
     this.safely(() => this.crew.step(t));
     this.safely(() => this.together.step(t));
     for (const l of [...this.littles]) this.safely(() => l.step(t));
+    this.safely(() => this.snailpost.step(t));
     this.safely(() => this.toy?.step(dt, t));
     this.safely(() => this.things.step(dt));
     this.safely(() => this.tag.step(t));
@@ -894,6 +909,7 @@ export class World {
     this.safely(() => this.company.step(t));
     this.ask();
     this.safely(() => this.post.step(t));
+    this.safely(() => this.snailpost.think(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
     if (hidden !== this.layer.classList.contains('pxm-hidden')) {
@@ -904,6 +920,7 @@ export class World {
   dispose() {
     this.water?.end();
     this.sounds.close();
+    this.snailpost.clear();
     for (const t of [...this.things.meals]) this.things.lift(t);
     this.gone = true;
     clearTimeout(this.dozes);

@@ -11,10 +11,11 @@ De petites mascottes vivantes, dessinées en code. Pas d'images, pas de biblioth
 <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
-<a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>
+<a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>&nbsp;&nbsp;&nbsp;
+<a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-Regarde **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** et **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** en direct, ou **[tout le monde à la fois](https://dumiflex.github.io/pixel-mascots/together.html)** : clique, lance, envoie un message, clique sur ce qu'on t'apporte, ou laisse-les tranquilles et regarde.
+Regarde **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** et **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** en direct, ou **[tout le monde à la fois](https://dumiflex.github.io/pixel-mascots/together.html)** : clique, lance, envoie un message, clique sur ce qu'on t'apporte, ou laisse-les tranquilles et regarde.
 
 ## Où elles vivent
 
@@ -25,6 +26,7 @@ Regarde **[Salty](https://dumiflex.github.io/pixel-mascots/)**, **[Rollo](https:
 | <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | L'une d'elles, habillée par toi, flotte au-dessus de tes fenêtres et réagit à tes chats                    | Prêt, se fait sur le site      | [Guide](guides/chatgpt.md)          |
 | <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | Sur la zone de message, dans l'app de bureau et dans le terminal                                           | Prêt, sur npm                  | [Guide](guides/opencode.md)         |
 | <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | Le long de la barre des tâches et des bords de tes fenêtres, avec n'importe quel programme                 | Version de test, à télécharger | [Guide](guides/windows.md)          |
+| <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="22" alt="Linux"></a>                                                                                                                       | **Linux**            | En bas de l’écran et, là où le bureau le permet, le long des bords de tes fenêtres                         | Version de test, à télécharger | [Guide](guides/linux.md)            |
 
 <p><img src="../guides/images/deepseek-harness.gif" width="640" alt="Moby sur la zone de message de DeepSeek Harness : il tombe dessus quand une question part, souffle un jet d'eau pendant que la réponse s'écrit et chante quand elle est finie"></p>
 
@@ -60,7 +62,7 @@ Une oie. Il sait ce qu'il a fait.
 
 <p><img src="../../mascots/gus/gifs/honk.gif" width="245" alt="Il cacarde"> <img src="../../mascots/gus/gifs/window.gif" width="259" alt="Il traîne une fenêtre"> <img src="../../mascots/gus/gifs/crew.gif" width="270" alt="Il défile avec les oisons"></p>
 
-Il y a 133 animations, chacune aussi en GIF dans [`mascots/gus/gifs/`](../../mascots/gus/gifs).
+Il y a 136 animations, chacune aussi en GIF dans [`mascots/gus/gifs/`](../../mascots/gus/gifs).
 
 ## Moby
 

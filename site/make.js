@@ -56,7 +56,13 @@ const mascots = createMascots({
   places: [{ id: 'box', elements: () => [$('box')] }],
   quakes: () => stage,
   t: (key, v = {}) =>
-    ({ found: `Easter egg: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, open: v.name })[key] || '',
+    ({
+      found: `Easter egg: ${v.name}`,
+      badge: `Achievement: ${v.name}`,
+      ball: 'A ball. Throw it',
+      thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`,
+      open: v.name,
+    })[key] || '',
 });
 mascots.mount($('layer'));
 sounds($('stage'), mascots);
@@ -218,29 +224,31 @@ function buttons() {
       ...group(
         'Secrets',
         'Easter eggs happen by themselves now and then. In the plugin people have to find them.',
-        pack.secrets.filter(x => !x.reward).map(x => ({
-          label: x.name,
-          go: () => {
-            if (x.wear && !mascots.isOn(pack.id, x.wear[0])) mascots.putOn(pack.id, x.wear[0]);
-            own()?.secret(x.id);
-          },
-          how: how(
-            'secrets',
-            x.id,
-            {
-              wall: 'Happens when you throw it against the side of the window.',
-              space: 'Happens when you throw it out at the top.',
-            }[x.on] ||
-              (from('secrets', x.id)?.stolen &&
-                'A list of steps, and in `stolen` another ending for when somebody steals the show.') ||
-              (x.wear
-                ? 'Only happens while it wears the right thing: `wear`.'
-                : x.level
-                  ? 'Only from a certain level on: `level`. It also asks something with `if`.'
-                  : 'A list of steps. `hint` is all people read before they find it.'),
-            'A mascot without easter eggs gets three simple ones.',
-          ),
-        })),
+        pack.secrets
+          .filter(x => !x.reward)
+          .map(x => ({
+            label: x.name,
+            go: () => {
+              if (x.wear && !mascots.isOn(pack.id, x.wear[0])) mascots.putOn(pack.id, x.wear[0]);
+              own()?.secret(x.id);
+            },
+            how: how(
+              'secrets',
+              x.id,
+              {
+                wall: 'Happens when you throw it against the side of the window.',
+                space: 'Happens when you throw it out at the top.',
+              }[x.on] ||
+                (from('secrets', x.id)?.stolen &&
+                  'A list of steps, and in `stolen` another ending for when somebody steals the show.') ||
+                (x.wear
+                  ? 'Only happens while it wears the right thing: `wear`.'
+                  : x.level
+                    ? 'Only from a certain level on: `level`. It also asks something with `if`.'
+                    : 'A list of steps. `hint` is all people read before they find it.'),
+              'A mascot without easter eggs gets three simple ones.',
+            ),
+          })),
       ),
       ...group(
         'Together',

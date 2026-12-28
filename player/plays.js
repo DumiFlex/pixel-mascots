@@ -12,6 +12,7 @@ import { BALL, BALL_SIZE } from './things.js';
 import { ROUND } from './band.js';
 import { cheater, referee, sulks } from './referee.js';
 import { sings } from './band.js';
+import { BAR, listen, nod, places, others } from './beat.js';
 import { carolFor } from './carol.js';
 import { holds, bottomOf, lend, mouth } from './hands.js';
 import { PAIL, pail } from './pail.js';
@@ -516,7 +517,7 @@ export const PLAYS = {
         await s._(ride);
       }
       water.away();
-      for (const g of l) g.do(x => x.act('tickle', { rate: 1.2 }));
+      s.each(l, x => x.act('tickle', { rate: 1.2 }));
       await s._(p.act('done'));
       for (const x of everyone(s, l)) s.world.count(x, 'fountain');
     },
@@ -1082,7 +1083,10 @@ export const PLAYS = {
           x.loop(x.idle());
         }, 70000),
       );
-      for (const g of l) if (!hiders.includes(g)) g.do(x => (face(x, p.x), x.loop(x.pick('quiet'))));
+      s.each(
+        l.filter(g => !hiders.includes(g)),
+        x => (face(x, p.x), x.loop(x.pick('quiet'))),
+      );
       /* it counts to ten, and on for as long as somebody is still on the way */
       for (let i = 1; i <= 10 || (i <= 30 && hiders.some(g => g.here && !hidden.has(g))); i++) {
         p.say(String(i), null, 690);
@@ -1126,11 +1130,11 @@ export const PLAYS = {
         await s.wait(900);
         s.burst(best.pet.x, best.pet.y - best.pet.high, NOTES, 20, 70 * u, 2 * u);
         s.sound('tada', { x: best.pet.x });
-        for (const g of l) g.do(x => x.act(g === best ? 'party' : 'tickle'));
+        s.each(l, (x, g) => x.act(g === best ? 'party' : 'tickle'));
         s.world.count(best.pet, 'hidden');
         await s._(p.act('failed', { rate: 1.2 }));
       } else {
-        for (const g of l) g.do(x => x.act('party'));
+        s.each(l, x => x.act('party'));
         await s._(p.act('done'));
       }
     },
@@ -1368,7 +1372,7 @@ export const PLAYS = {
       await s.wait(500);
       await same('kick', { rate: 1.2 });
       /* he looks at them; they look at something else */
-      for (const g of l) g.do(x => ((x.dir = -x.dir), x.loop(x.idle())));
+      s.each(l, x => ((x.dir = -x.dir), x.loop(x.idle())), 260);
       p.dir = -p.dir;
       p.loop(p.pick('thinking'));
       await s.wait(1700);
@@ -1456,6 +1460,57 @@ export const PLAYS = {
       s.shade(0);
       for (const q of all) s.world.count(q, 'band');
       await s.all(all.map(q => (q === singer ? drop : tell(q, x => x.act('done'), 7000))));
+    },
+  },
+  /* Music is on and they listen to it, all to the same beat (beat.js). First they only nod along; then one after another
+     takes out what it hears its music with, and at the end everything goes back to where it came from. Is there real music on
+     this computer (`hears` of the world), they listen to that, for as long as it lasts */
+  listen: {
+    lead: p => has(p, 'nod'),
+    with: q => has(q, 'nod'),
+    several: true,
+    mood: 1,
+    play: async (s, l) => {
+      const w = s.world,
+        all = everyone(s, l),
+        tell = teller(s, l),
+        real = !!w.hears,
+        width = all.reduce((n, q) => n + q.half * 3, 0),
+        floor = w.together.stage(s.pet, width),
+        { spots, dirs, gear } = places(all, floor, s.u, others(w, all, floor.key));
+      await s.all(
+        all.map(q =>
+          tell(q, async x => {
+            const to = clamp(spots.get(x), ...x.range(floor));
+            if (x.key !== floor.key) await x.jump(floor, to);
+            else if (Math.abs(to - x.x) > 3) await x.walk(to);
+            x.dir = dirs.get(x);
+            nod(x);
+          }),
+        ),
+      );
+      let quiet = 0; // since when nothing is heard any more; the moment between two songs doesn't count
+      const on = () => {
+        if (!real || w.hears) quiet = 0;
+        else quiet ||= now();
+        return !quiet || now() - quiet < 800;
+      };
+      const start = Math.ceil((now() + 300) / BAR) * BAR,
+        step = gear.size > 5 ? BAR / 2 : BAR,
+        end = start + (gear.size + 1) * step + (real ? rnd(16, 30) * 1000 : 5 * BAR);
+      await s.wait(start - now());
+      const music = !real && s.asked && s.music('groove', { loop: true });
+      s.every(BAR / 2, () => {
+        for (const q of all) if (!has(q, 'listen') && !q.gone && q.player.id === q.pick('nod')) note(s, q);
+      });
+      await s.all(
+        mix([...gear]).map((q, i) =>
+          tell(q, async x => (await listen(x, start + (i + 1) * step, end, on), nod(x)), end - start + 9000),
+        ),
+      );
+      while (on() && now() < end) await s.wait(200);
+      music?.stop?.();
+      await s.wait(BAR / 4);
     },
   },
   /* A carol, each with a voice of its own (carol.js has the words and who sings when). It snows for
@@ -1587,7 +1642,7 @@ export const PLAYS = {
       }
       s.sound('sting', { x: p.x, loud: 0.9 });
       await s.carry(260, t => (open = lerp(0.4, 1, t)));
-      for (const g of l) g.do(x => x.loop(x.pick('scared')));
+      s.each(l, x => x.loop(x.pick('scared')), 260);
       await s.wait(1100);
       s.says({ x: p.x + (lean / 2) * u, y: y - 33 * max * u }, 'BOO!', 1300); // over its eyes
       /* into the arms of the one who never minds, or of the biggest */
@@ -1663,7 +1718,7 @@ export const PLAYS = {
       await s.walk(clamp(x - d * (p.half + 8 * u), a, b), 'run');
       p.dir = d;
       await s._(p.act('take', { rate: 1.3, item: p.pack.hands && lend(p.pack, 'nothing') })); // only the button
-      for (const g of l) g.do(z => ((z.dir = d), z.loop(z.pick('party'))));
+      s.each(l, z => ((z.dir = d), z.loop(z.pick('party'))));
       s.every(500, () => s.bit(x, box.y - 23 * u, { color: '#ff5f6d', size: 3 * u, ms: 240, to: [[0, 0, 1]] }));
       await s.walk(own, 'run');
       p.dir = d;

@@ -25,7 +25,15 @@ export function* readable(p) {
   for (const k of ['foods', 'things', 'wear', 'colours', 'acts']) for (const x of p[k] || []) yield [x, 'name'];
   for (const x of p.secrets || []) yield* ['name', 'hint'].map(k => [x, k]);
   for (const x of p.achievements || []) yield* ['name', 'how'].map(k => [x, k]);
-  for (const l of [p.slotNames, p.sayings, p.post, p.recalls?.lines, p.pane?.lines])
+  if (p.nest) yield [p.nest, 'name'];
+  for (const l of [
+    p.slotNames,
+    p.sayings,
+    p.post,
+    p.recalls?.lines,
+    p.pane?.lines,
+    ...['mine', 'back', 'spite', 'top'].map(k => p.nest?.[k]),
+  ])
     if (l) for (const k of Object.keys(l)) yield [l, k];
 }
 
@@ -65,7 +73,7 @@ export function createTongue(langs = LANGS) {
       if (next === id) return;
       id = next;
       texts = langs[id]?.texts || {};
-      speak(langs[id]?.words);
+      speak(langs[id]?.words, id);
       done = new WeakSet();
       fresh(store);
       for (const p of store.world?.pets || []) p.dressUp(); // what a screen reader says of them

@@ -1,7 +1,7 @@
 /* What the panel shows, as plain data. The hooks draw it, because buttons only work there; the mascots live in here. */
 import { LINKS, TIPS, crewOf, stampOf } from '../../plugin/src/tips.js';
 import { nameOf } from '../../player/backgrounds/list.js';
-import { achievementsOf, secretsOf } from '../../player/book.js';
+import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
   MAX_HELPERS,
@@ -18,6 +18,8 @@ import {
   putOn,
   rarityOf,
 } from '../../player/rules.js';
+import { PARCELS } from '../../player/parcels.js';
+import { snailLine } from '../../plugin/src/words.js';
 import { speak as t } from './player.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
@@ -27,6 +29,7 @@ const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes'
     'campfire',
     'carol',
     'band',
+    'listen',
     'bath',
     'story',
     'photo',
@@ -60,7 +63,7 @@ const WORDS = Object.fromEntries(
       'forgetDo',
     ],
     ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'company', 'helpers'],
-    ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'unlocked', 'unlockedHelp'],
+    ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'snail', 'unlocked', 'unlockedHelp'],
     ...['backs', 'backHelp', 'backLook', 'backStop'],
     ...['whatsNew', 'update', 'dismiss', 'updates'],
     ...[
@@ -92,7 +95,7 @@ const goods = (s, pack, own, kind, more) =>
       ...(has
         ? {}
         : {
-            price: priceOf(x),
+            price: priceOf(x, true),
             about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
           }),
       ...more(x),
@@ -110,6 +113,7 @@ export function menuOf(s, pet) {
   const { settings } = s;
   return {
     coins: s.coins,
+    snail: snailLine(s.snail, PARCELS),
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
     version: s.version && t('version', { v: s.version }),
@@ -127,6 +131,7 @@ export function menuOf(s, pet) {
         'bubbles',
         'eyes',
         'company',
+        'snail',
         'snacks',
         'hunger',
         'season',
@@ -225,7 +230,7 @@ export function menuOf(s, pet) {
           name: nameOf(x.scene),
           scene: x.scene,
           ...(x.rarity ? { rare: RARITY[x.rarity].colour } : {}),
-          ...(x.open ? {} : { price: priceOf(x), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
+          ...(x.open ? {} : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
         })),
         acts: (pack.acts || []).map(a => [
@@ -253,7 +258,8 @@ export function menuOf(s, pet) {
           how: a.how,
           n: a.n,
           of: a.of,
-          ...(a.got ? { got: true } : {}),
+          ...(a.got ? { got: true, metal: a.metal } : {}),
+          ...(a.done ? { done: medalDay(a.at) || 'Reached' } : {}),
         })),
       };
     }),

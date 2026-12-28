@@ -7,6 +7,7 @@ import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
 import { borrow, holds, lies, mouth } from './hands.js';
 import { PRANKS, Ice, aside } from './pranks.js';
+import { Onlooker, brave, temperOf } from './crowd.js';
 import { WAKE } from './odds.js';
 import { cheater, referee, sulks } from './referee.js';
 import { PLAYS } from './plays.js';
@@ -15,6 +16,7 @@ import { MISCHIEF } from './mischief.js';
 import { HOUSECALLS } from './neighbours.js';
 import { COURT } from './court.js';
 import { DRAGON } from './court-dragon.js';
+import { NESTS } from './nest.js';
 import { TWISTS } from './twists.js';
 
 const COLOURS = ['#ff5f6d', '#ffd45e', '#5fd0c0', '#c39bff', '#7fd46a', '#6cc4ec'];
@@ -55,6 +57,7 @@ export class Guest {
           await this.rest?.(pet);
         }
       }
+      await this.onlooker?.over();
       await pet.back();
       await pet.settle();
     }, 'group');
@@ -110,7 +113,7 @@ export const GROUP = {
       const k = one(kids);
       if (k.alive && !k.moves.length) k.hop();
     });
-    for (const g of l) g.do(p => p.loop(p.pick('party')));
+    s.each(l, p => p.loop(p.pick('party')));
     s.set(s.pet.pick('party'));
     await s.wait(7500);
     for (const p of all) s.world.count(p, 'party');
@@ -240,7 +243,7 @@ export const GROUP = {
             const m = runs(q),
               speed = m.speed * q.pack.fps(m.id) * (m.rate || 1),
               /* everybody has a chance, however short the legs: a little is what it is like, most of it is the day it has */
-              pace = { ...m, rate: ((m.rate || 1) * (rnd(62, 82) + clamp((speed - 70) * 0.1, -5, 5))) / speed },
+              pace = { ...m, through: true, rate: ((m.rate || 1) * (rnd(62, 82) + clamp((speed - 70) * 0.1, -5, 5))) / speed },
               end = goal + lean(all.indexOf(q)) - d * nose.get(q);
             if (q === falls) {
               await q.stride(lerp(q.x, end, rnd(0.35, 0.65)), pace);
@@ -304,13 +307,13 @@ export const GROUP = {
       });
       await s.wait(320);
     }
-    for (const g of l) g.do(p => p.loop(p.pick('tickle')));
+    s.each(l, p => p.loop(p.pick('tickle')));
     await s.play(s.pet.pick('tickle'));
   },
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...COURT, ...DRAGON };
+const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...COURT, ...DRAGON, ...NESTS };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -361,6 +364,7 @@ const MOODS = {
   chase: -2,
   wake: -2,
   fish: -2,
+  squatter: -1,
 };
 const LONGEST = 75000, // no scene goes on for longer, whatever happens in it
   NEAR = 380, // how far away somebody still notices, at normal size
@@ -379,6 +383,7 @@ export class Together {
     this.ice = new Ice(world);
     this.brought = brought(world.packs);
     this.score = new Map(); // who has been at the others lately, and how often
+    this.spots = new WeakMap(); // where they were a moment ago
   }
   /* a mascot moved in or out */
   know() {
@@ -529,7 +534,9 @@ export class Together {
     return l.some(p => make.lead(p) && l.some(q => q !== p && (!make.with || make.with(q, p))));
   }
   partners(id, lead, asked) {
-    const make = this.scene(id);
+    const make = this.scene(id),
+      picked = make.pick?.(lead);
+    if (picked) return picked.filter(p => !p.held && !p.air && p.status === 'idle');
     return (make.sleepers && !asked ? this.asleep(lead) : this.others(lead, asked)).filter(p => !make.with || make.with(p, lead));
   }
   asleep(lead) {
@@ -544,6 +551,7 @@ export class Together {
       lead.cast = lead;
       const s = (lead.scene = new Scene(lead));
       s.asked = asked;
+      s.name = id;
       const l = WHOLE.includes(id) ? await this.everybody(s) : s.invite(asked);
       if (!l.length) return;
       await s.gather(l);
@@ -576,6 +584,7 @@ export class Together {
   async act(id, s, asked) {
     const make = this.scene(id);
     s.asked = asked;
+    s.name = id;
     if (make.whole) {
       asked = true;
       await this.land(s);
@@ -631,6 +640,12 @@ export class Together {
     const mid = (s.x0 + s.x1) / 2,
       go = async p => {
         const to = spots.get(p);
+        /* called over: it looks up first, and nobody sets off with the others */
+        if (p !== lead) {
+          p.looks = () => (stage.open ? { x: lead.x, y: lead.y - lead.high * 0.5 } : null);
+          await p.wait(60 + Math.random() * (160 + 420 * temperOf(p).wakes));
+          p.looks = null;
+        }
         if (p.key !== s.key) await p.jump(s, to);
         else await p.walk(to, 'run');
         p.dir = p === lead ? (to > mid ? -1 : 1) : to > spots.get(lead) ? -1 : 1;
@@ -647,9 +662,20 @@ export class Together {
     if (w.still) return;
     this.others(p)
       .filter(q => Math.abs(q.x - p.x) < NEAR * w.unit + p.half + q.half)
-      .forEach((q, i) => {
-        if (this.inMiddle(q) || Math.random() < 0.85)
-          setTimeout(() => this.watch(q, p, stage), 700 + i * 350 + Math.random() * 400);
+      .forEach(q => {
+        const { wakes, nosy } = temperOf(q);
+        setTimeout(
+          () => {
+            if (!stage.open) return;
+            if (Math.abs(q.x - p.x) < this.beside(q, p) - 4 || Math.random() < 0.3 + nosy * 0.7) return this.watch(q, p, stage);
+            /* the others look up for a moment, and that was it */
+            if (q.busy) return;
+            const till = now() + 1500 + Math.random() * 3000,
+              looks = () => (stage.open && now() < till ? { x: p.x, y: p.y - p.high * 0.5 } : null);
+            q.looks = looks;
+          },
+          300 + Math.random() * (700 + wakes * 1600),
+        );
       });
   }
   /* somebody is being shaken: whoever is near looks up, and is worried or finds it very funny */
@@ -660,9 +686,11 @@ export class Together {
       if (q === p || q.busy || q.asleep || q.held || q.air || q.silent || q.roof || q.status !== 'idle') continue;
       if (Math.abs(q.x - p.x) > NEAR * w.unit + p.half + q.half) continue;
       q.go(async () => {
-        q.dir = p.x < q.x ? -1 : 1;
         q.loop(q.pick('quiet'));
-        await q.wait(300 + Math.random() * 500);
+        q.looks = () => ({ x: p.x, y: p.y - p.high * 0.5 });
+        await q.wait(200 + Math.random() * (300 + 700 * temperOf(q).wakes));
+        q.dir = p.x < q.x ? -1 : 1;
+        await q.wait(200 + Math.random() * 400);
         await q.act(this.mood(q, p) <= RIVALS || Math.random() < 0.4 ? 'tickle' : 'scared');
       }, 'watch');
     }
@@ -694,9 +722,26 @@ export class Together {
     for (let x = out; x >= x0 && x <= x1; x += d * 8 * this.world.unit) if (free(x)) return x;
     return out;
   }
+  /* is somebody of the scene it stands in the way of on the move just now, walking or being carried along? */
+  passing(q) {
+    const s = this.show(q),
+      t = now();
+    let any = false;
+    for (const p of s ? this.world.pets.filter(p => showOf(p) === s) : []) {
+      const was = this.spots.get(p);
+      if (!was || t - was.t > 400) this.spots.set(p, { x: p.x, t, moves: true });
+      else if (t - was.t > 90) this.spots.set(p, { x: p.x, t, moves: Math.abs(p.x - was.x) > 2 * this.world.unit });
+      any ||= !!p.way || this.spots.get(p).moves;
+    }
+    return any;
+  }
+  /* how far from p it has to stand so as not to be in its drawing */
+  beside(q, p) {
+    return (p.pack.W / 2) * p.cell * 0.9 + q.half;
+  }
   /* where q watches p from: next to the drawing and not in front of it, and not where somebody else watches already */
   seat(q, p) {
-    const room = (p.pack.W / 2) * p.cell * 0.9 + q.half,
+    const room = this.beside(q, p),
       [a, b] = q.range(),
       side = q.x < p.x ? -1 : 1,
       free = x =>
@@ -712,40 +757,62 @@ export class Together {
     const l = [side, -side].flatMap(k => Array.from({ length: 12 }, (_, i) => p.x + k * (room + i * 24 * this.world.unit)));
     return l.filter(x => x >= a && x <= b).find(free) ?? q.x;
   }
+  /* Something goes on where it is, and nobody has told it what to do meanwhile: it watches as long as it likes. False when it
+     has seen enough, or for an easter egg, which has a crowd of its own (onStage) */
+  attend(q) {
+    const s = this.show(q);
+    if (!s || s.pet.busy !== 'group' || s.missed?.has(q) || this.hush?.open || this.world.still || this.world.calm())
+      return false;
+    const o = new Onlooker(q, s);
+    q.go(async () => {
+      await o.notice(this.inMiddle(q) !== undefined);
+      const till = now() + 1000 * (8 + 22 * o.temper.nosy) * (0.7 + Math.random() * 0.6);
+      while (s.open && now() < till) {
+        await q.wait(100);
+        await o.live();
+      }
+      (s.missed ||= new Set()).add(q);
+      await o.over();
+      await q.back();
+    }, 'watch');
+    return true;
+  }
   watch(q, p, stage) {
     if (!stage.open || !this.others(p).includes(q)) return;
     const like = p.pack.crowd?.[stage.secret?.id],
       mood = this.mood(q, p),
-      look = () => {
-        if (!p.gone && Math.abs(p.x - q.x) > 8) q.dir = p.x < q.x ? -1 : 1;
-      };
+      o = new Onlooker(q, stage, { eyes: () => (p.gone ? q.x : p.x), like });
     q.go(async () => {
-      const to = this.seat(q, p);
-      if (Math.abs(to - q.x) > 4) await q.walk(to);
-      look();
-      q.loop(q.pick(like === 'dance' ? 'party' : 'quiet'));
+      const inside = Math.abs(q.x - p.x) < this.beside(q, p) - 4;
+      await o.notice(inside);
+      if (inside) {
+        const to = this.seat(q, p);
+        if (Math.abs(to - q.x) > 4) await o.walk(to);
+      } else o.stand();
       const mine = q.reaction('secret', p, stage.secret?.id);
-      if (mine) await q.respond(mine, p);
-      const t0 = now(),
-        there = () => stage.open && now() - t0 < 20000;
-      let next = t0 + 1500 + Math.random() * 1500;
-      while (there()) {
-        await q.wait(200);
-        /* the scene has come this way */
-        const out = this.inMiddle(q);
-        if (out !== undefined) {
-          await q.walk(out);
-          q.loop(q.pick(like === 'dance' ? 'party' : 'quiet'));
-        }
-        look();
+      if (mine) {
+        q.looks = null;
+        await q.respond(mine, p);
+        o.look();
+      }
+      /* until it is over, or it has seen enough */
+      const till = now() + 1000 * (6 + 16 * o.temper.nosy) * (0.7 + Math.random() * 0.6);
+      let next = now() + 1500 + Math.random() * 1500;
+      while (stage.open && now() < till) {
+        await q.wait(100);
+        await o.live();
         if (now() < next || like === 'dance') continue;
         next = now() + 3500 + Math.random() * 3000;
+        if (!o.minds || !stage.open) continue;
         await q.act(like === 'laugh' ? 'tickle' : like === 'scared' ? 'scared' : 'meet');
-        q.loop(q.pick('quiet'));
+        o.stand();
       }
-      look();
+      const all = !stage.open; // did it see how it ended?
+      await o.over();
+      if (!all) return q.back();
+      if (!p.gone && Math.abs(p.x - q.x) > 8) q.dir = p.x < q.x ? -1 : 1;
       if (!p.gone && mood <= RIVALS) await q.act(q.pack.states.snubbed ? 'snubbed' : 'failed');
-      else
+      else if (o.minds)
         await q.act(
           like === 'scared' ? one(['scared', 'waking']) : like === 'laugh' ? 'tickle' : one(['done', 'tickle', 'thanks']),
         );
@@ -892,8 +959,13 @@ export class Together {
       far = () => (p.x - h.x) * h.dir - h.half - p.half * 0.8,
       close = () => !h.on || far() < Math.max(6 * u, Math.abs(h.v) * 0.12);
     p.hush();
+    /* it sees it before it knows what to make of it, and not everybody is frightened from far off */
+    const soon = Math.max(0, far()) / Math.max(60, Math.abs(h.v));
+    p.loop(p.pick('quiet'));
+    p.looks = () => (h.on ? { x: h.x, y: p.y - h.half } : null);
+    await p.wait(1000 * Math.min(soon * 0.3, rnd(0.1, 0.2 + temperOf(p).wakes)));
     p.dir = -h.dir;
-    p.loop(p.pick('scared'));
+    if (soon < 0.8 || !brave(p)) p.loop(p.pick('scared'));
     const nerve = rnd(50, 130) * u;
     await p.every(() => !h.on || far() < nerve);
     if (h.on) {

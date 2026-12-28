@@ -10,8 +10,8 @@ const thing = (id, f) => { const l = own.draw(id, f); return kit.crop(q => l.for
 /* a jump by hand, onto something that is no ground */
 const leap = async (s, x, y, high, ms = 520) => { const p = s.pet, a = p.x, b = p.y; if (Math.abs(x - a) > 2) p.dir = x < a ? -1 : 1; s.show(a, b); s.set('diving'); await s.carry(ms, t => { p.x = lerp(a, x, t); p.y = lerp(b, y, t) - high * 4 * t * (1 - t); }); };
 
-/* whoever stands between a and b steps out of the way, and then watches. Answers who else is here */
-const clear = (s, a, b) => { const l = s.invite(), [c, d] = [s.ground.x0, s.ground.x1]; for (const g of l) { const q = g.pet, h = q.half + 6 * s.u; if (q.key !== s.pet.key || q.x + h < a || q.x - h > b) continue; const left = a - h > c + h, right = b + h < d - h, x = left && (!right || q.x < (a + b) / 2) ? a - h : right ? b + h : q.x; g.do(async z => { await z.walk(x, 'run'); z.dir = x < (a + b) / 2 ? 1 : -1; z.loop(z.idle()); }); } return l; };
+/* whoever stands between a and b steps out of the way, and the others watch. Answers who else is here */
+const clear = (s, a, b) => s.aside(a, b);
 
 const SCENES = {
   /* he is only the foreman, and nobody asked who lives there */
@@ -29,7 +29,7 @@ const SCENES = {
     /* there is a knock from inside */
     s.set('stare'); for (let i = 0; i < 3; i++) { s.shake(3); await s.wait(330); }
     const door = built[Math.floor(N / 2) - (N % 2 ? 0 : 1)], dx = door[1]; door[0].away(0); s.box(dx - 8 * u, y - 10 * u, 16 * u, 10 * u, 'background:#2a2230').el.classList.add('pxm-back'); s.burst(dx, y - 5 * u, ['#b98f55', '#e3bd80', '#f6dcaa'], 18, 60, 2 * u);
-    for (const g of all) g.do(x => x.act('scared')); s.set('scared'); const out = c - side * (half + 16 * u); await s.actor('mummy', 1700, t => ({ x: lerp(dx, out, t), y: y - 9 * u, flip: out > dx, size: Math.min(1, .7 + t) }));
+    s.each(all, x => x.act('scared')); s.set('scared'); const out = c - side * (half + 16 * u); await s.actor('mummy', 1700, t => ({ x: lerp(dx, out, t), y: y - 9 * u, flip: out > dx, size: Math.min(1, .7 + t) }));
     s.say('Nobody told me that it was taken.', 2600); const flees = (async () => { await leap(s, c + side * (half + 30 * u), y, 26 * u, 460); s.land(on, p.x); await s.walk(s.inside(p.x + side * 50 * u, p.half + 4), 'flee'); p.dir = -side; s.set('scared'); })();
     await s.actor('mummy', 700, t => ({ x: lerp(out, c, t), y: lerp(y - 9 * u, top - 9 * u, t) - 30 * u * 4 * t * (1 - t), flip: out < c })); const king = s.prop(thing('throne'), c, top); s.shake(3); await flees; await s.wait(1500);
     /* and down it goes again, for another four thousand years */
@@ -64,9 +64,9 @@ const SCENES = {
     const beams = hues.map((c, i) => { const b = s.box(0, 0, 46 * u, H * 1.15, `background:linear-gradient(${c}aa,${c}00);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;mix-blend-mode:screen;opacity:0;transition:opacity .4s`); b.el.classList.add('pxm-back'); return b; }), t0 = performance.now();
     s.tick(t => { beams.forEach((b, i) => { b.el.style.opacity = lit && Math.floor((t - t0) / 480 + i) % 4 !== 3 ? 1 : 0; b.el.style.transform = `translate(${on.x0 + ((i + .5) / 4) * W - 23 * u}px,${y - H}px) rotate(${.5 * Math.sin((t - t0) / 700 + i * 1.7)}rad)`; }); return true; });
     const guests = s.invite(), n = Math.max(2, Math.min(7, Math.floor(W / (46 * u)))), small = []; for (let i = 0; i < n; i++) { const x = on.x0 + ((i + .5) / n) * W; if (Math.abs(x - p.x) > 38 * u && !guests.some(g => Math.abs(g.pet.x - x) < g.pet.half + 12 * u)) small.push(s.little({ x, look: i })); }
-    for (const g of guests) g.do(x => x.loop(x.pick('party'))); s.all(small.map(async (l, i) => { await s.wait(i * 160); await s._(l.rise()); l.set('happy'); })); await s.play('rave');
+    s.each(guests, x => x.loop(x.pick('party'))); s.all(small.map(async (l, i) => { await s.wait(i * 160); await s._(l.rise()); l.set('happy'); })); await s.play('rave');
     /* and then the plug comes out */
-    lit = false; s.shade(.3); for (const g of guests) g.do(x => x.loop(x.idle())); const last = small.sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; for (const l of small) if (l !== last) l.set('resting'); if (!last) return s.play('sulk'); s.set('stare'); p.dir = last.x < p.x ? -1 : 1; const spot = s.box(last.x - 24 * u, y - 70 * u, 48 * u, 70 * u, 'background:linear-gradient(#fff6c800,#fff6c866);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)');
+    lit = false; s.shade(.3); s.each(guests, x => x.loop(x.idle())); const last = small.sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; for (const l of small) if (l !== last) l.set('resting'); if (!last) return s.play('sulk'); s.set('stare'); p.dir = last.x < p.x ? -1 : 1; const spot = s.box(last.x - 24 * u, y - 70 * u, 48 * u, 70 * u, 'background:linear-gradient(#fff6c800,#fff6c866);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)');
     await s.wait(1300); for (const l of small) if (l !== last) { l.duck(); await s.wait(140); } s.say('The music has stopped.', 2300); await s.wait(2500); s.say('He has not noticed.', 2000); await s.wait(1900); s.say('Fine. One more.', 2000); s.shade(0); spot.away(400); await s.play('dance');
   },
   /* they stand from one end of the room to the other, and he stands in the row */

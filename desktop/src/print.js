@@ -1,0 +1,39 @@
+/* Draws a moment again, on the grid of the picture: one pixel of a mascot is one pixel here */
+import { paint } from '../../player/index.js';
+
+export const sheet = (w, h) => {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  return [c, x];
+};
+/* x, y: where the desktop's own corner is on it */
+export function print(to, parts, x, y) {
+  for (const p of parts) {
+    const [a, b, c, d, e, f] = p.m;
+    to.save();
+    to.globalAlpha = p.fade ?? 1;
+    to.setTransform(a, b, c, d, e + x, f + y);
+    if (p.pack || p.px) {
+      const w = p.pack?.W ?? p.w,
+        h = p.pack?.H ?? p.h,
+        [o] = sheet(1, 1);
+      paint(o, w, h, p.pack ? (p.px ||= p.pack.draw(...p.shown)) : p.px);
+      const [l, t, r, u] = p.clip || [0, 0, w, h];
+      if (r > l && u > t) to.drawImage(o, l, t, r - l, u - t, l, t, r - l, u - t);
+    } else if (p.text) {
+      to.font = `700 ${p.size}px system-ui, sans-serif`;
+      to.textBaseline = 'top';
+      to.fillStyle = '#2a2145';
+      to.fillText(p.text, 1, 1);
+      to.fillStyle = p.colour;
+      to.fillText(p.text, 0, 0);
+    } else {
+      to.fillStyle = p.colour;
+      to.fillRect(0, 0, p.wide, p.tall);
+    }
+    to.restore();
+  }
+}

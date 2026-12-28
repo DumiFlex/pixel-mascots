@@ -14,6 +14,7 @@ const ink = c => {
 export const album = new Album(ink);
 /* one frame onto a canvas that is exactly as large as the picture */
 const drawn = new WeakMap(); // what is on a canvas, and how many times as large it is painted there
+export const onCanvas = canvas => drawn.get(canvas); // { w, h, px }, for whoever wants to draw it somewhere else
 export function paint(canvas, w, h, px) {
   if (canvas.show) return canvas.show(w, h, px); // a canvas that isn't one of a browser takes the picture as it is
   const n = drawn.get(canvas)?.n || 1,
@@ -135,6 +136,12 @@ export class Animator {
     this.pic = this.from = null;
     this.mix = 1;
   }
+  /* goes on at another speed from where it is, without a jump */
+  pace(rate, now = performance.now()) {
+    if (rate === this.rate || !this.id) return;
+    this.t0 = now - ((now - this.t0) * this.rate) / rate;
+    this.rate = rate;
+  }
   settle(ok) {
     const d = this.done;
     this.done = null;
@@ -145,7 +152,7 @@ export class Animator {
   }
   /* Puts the prop away from wherever it is now, so nothing vanishes. False when there is nothing to put away. */
   finish(rate = 2, now = performance.now()) {
-    if (!this.id) return false; // nothing has been drawn yet, so there is nothing to put away
+    if (!this.id || this.opts.laid) return false; // nothing has been drawn yet, or what he has with him lies on the page (nest.js)
     const p = this.pack,
       [into, last, thrown = Infinity] = p.hold?.(this.id) || [0, Infinity], // from where to where in the loop it has the thing in its hand, and when it lets go of it
       round = p.total(this.id) - p.intro(this.id) - p.outro(this.id),

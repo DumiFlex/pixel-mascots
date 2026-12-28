@@ -21,7 +21,7 @@ A new mascot, or a new animation for an old one, follows [the standard for our m
 
 The panel is the same in every place the mascots live. [panel.md](panel.md) says what is where.
 
-Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own.
+Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own. The five setup guides on the website are built from `docs/guides/*.md` by `npm run build`, so change the guide.
 
 ## Languages
 
@@ -45,7 +45,7 @@ A mascot says something with `say()`, which looks it up. Mascots people add keep
 3. Pull request from `dev` into `main`, merged with a merge commit. [site.yml](../.github/workflows/site.yml) puts the website online.
 4. [npm.yml](../.github/workflows/npm.yml) does the rest: version, tag, GitHub release, and the package on npm, where a maintainer approves it.
 
-The Windows app has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
+The app for Windows and Linux has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
 
 The website can't go out alone while `dev` has a `feat` or `fix` for the plugin: its new version then waits for notes, or is released too. Leave a release pull request open to hold the plugin back.
 

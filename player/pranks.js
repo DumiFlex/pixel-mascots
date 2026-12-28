@@ -4,6 +4,7 @@
    the others, as guests. */
 import { clamp, one } from './rules.js';
 import { ease, el, hill, lerp, now, row } from './util.js';
+import { Onlooker, makeRoom } from './crowd.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a),
   has = (p, state) => !!p.pack.states[state],
@@ -11,15 +12,15 @@ const rnd = (a, b) => a + Math.random() * (b - a),
   away = p => p.pack.moves.flee || p.pack.moves.run || p.pack.moves.walk,
   secs = (p, id) => p.pack.total(id) / p.pack.fps(id);
 const beside = (p, q, k = 0.95) => (p.half + q.half) * k;
-const face = (p, q) => {
+export const face = (p, q) => {
   p.dir = q.x < p.x ? -1 : 1;
 };
 /* it stands there and does something until the other one is ready */
-const until = (p, ok, most = 8000) => {
+export const until = (p, ok, most = 8000) => {
   const t0 = now();
   return p.every(() => ok() || now() - t0 > most);
 };
-const shout = p => p.act(has(p, 'shout') ? 'shout' : 'hello', { rate: 1.3 });
+export const shout = p => p.act(has(p, 'shout') ? 'shout' : 'hello', { rate: 1.3 });
 /* goes after somebody who moves, until it is there or `stop` says so */
 const after = (p, q, m, stop = () => false, k = 0.95) => {
   p.loop(m.id, { rate: m.rate });
@@ -33,49 +34,50 @@ const after = (p, q, m, stop = () => false, k = 0.95) => {
   });
 };
 /* one that is hit so hard that it flies, and gets up again */
-const flung = async (p, dir, force = 1) => {
+export const flung = async (p, dir, force = 1) => {
   await p.fall(dir * 240 * force, -520 * force);
 };
 
-/* whoever else is there makes room between a and b, and watches */
+/* Whoever else is there watches, each in its own way, see crowd.js. Who stands between a and b makes room first. Gives all of them */
 export const aside = (s, a, b) => {
+  const all = s.invite(false),
+    pets = all.map(g => g.pet),
+    here = s.world.pets.filter(q => q !== s.pet && !pets.includes(q) && !q.gone && q.key === s.pet.key && q.part !== s),
+    spots = makeRoom(pets, [a, b], p => p.range(), here, s.u) || closeUp(s, all, a, b);
+  s.kept = [a, b];
+  for (const g of all) {
+    const o = (g.onlooker = new Onlooker(g.pet, s)),
+      to = spots.get(g.pet);
+    s.crowd.add(g.pet);
+    g.do(async x => {
+      await o.notice(to !== undefined);
+      if (to === undefined) return;
+      await x.walk(to);
+      o.stand();
+      o.face();
+    });
+    g.rest = () => o.live();
+  }
+  return all;
+};
+/* there isn't room beside those who stand there already: all of them move together, as close as it takes */
+const closeUp = (s, all, a, b) => {
   const [x0, x1] = [s.ground.x0, s.ground.x1],
     ends = { '-1': a, 1: b },
     left = a - x0 > 60 * s.u,
     right = x1 - b > 60 * s.u;
-  const all = s.invite(false),
+  const spots = new Map(),
     wide = all.reduce((n, g) => n + g.pet.half * 2.1, 0),
     /* a little air between them, where there is some to spare */
     air = all.length ? clamp(((left ? a - x0 : 0) + (right ? x1 - b : 0) - wide) / all.length, 0, 16 * s.u) : 0;
-  for (const g of all.sort((p, q) => Math.abs(p.pet.x - (a + b) / 2) - Math.abs(q.pet.x - (a + b) / 2))) {
-    s.crowd.add(g.pet);
-    const p = g.pet,
-      near = p.x < (a + b) / 2 ? -1 : 1,
+  for (const { pet: p } of [...all].sort((p, q) => Math.abs(p.pet.x - (a + b) / 2) - Math.abs(q.pet.x - (a + b) / 2))) {
+    const near = p.x < (a + b) / 2 ? -1 : 1,
       d = near < 0 ? (left ? -1 : right ? 1 : -1) : right ? 1 : left ? -1 : 1,
       to = clamp(ends[d] + d * (p.half + air), ...p.range());
     ends[d] = to + d * p.half * 1.05;
-    g.do(async x => {
-      await x.walk(to, 'run');
-      x.dir = -d;
-      x.loop(x.idle());
-    });
-    /* the scene can come its way later on: then it goes on, but not for somebody who only flies past */
-    let since = 0;
-    g.rest = async x => {
-      const out = s.world.together.inMiddle(x);
-      if (out === undefined) {
-        since = 0;
-        const to = s.eyes() - x.x; // its eyes follow what goes on
-        if (Math.abs(to) > x.half) x.dir = Math.sign(to);
-      } else if (!since) since = now();
-      else if (now() - since > 500) {
-        await x.walk(out);
-        since = 0;
-        x.dir = x.x < s.pet.x ? 1 : -1;
-        x.loop(x.idle());
-      }
-    };
+    spots.set(p, to);
   }
+  return spots;
 };
 
 /* the ways to take being chased. Each gets the stage, the one who chases, the guest and what to tell him */
@@ -189,7 +191,7 @@ async function flight(s, p, g, legs) {
   }
   if (g.here) await s._(after(p, q, m));
 }
-const take = q => {
+export const take = q => {
   const l = ['unmoved', 'hide', 'stomp'].filter(k => has(q, k));
   return l.length && (l[0] === 'unmoved' || Math.random() < 0.6) ? one(l) : 'run';
 };
@@ -202,6 +204,7 @@ export const PRANKS = {
       const p = s.pet,
         [g] = s.invite(true, q);
       if (!g) return;
+      s.passes = true; // up and down, right past everybody: whoever watches stays where they are
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
       face(p, q);
       g.do(async x => {

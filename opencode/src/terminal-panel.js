@@ -171,15 +171,27 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     const room = Math.min(88, renderer.width - 2) - 4 - (beside() ? left() + 2 : 0);
     return Math.floor(room / Math.max(1, Math.floor(room / (least + 1)))) - 1;
   };
+  /* a background as large as its place on a card, eight cells wide and four high */
+  const viewOf = scene => {
+    const [w, h] = pixels.cell(),
+      k = half(unit());
+    return `land ${scene} ${Math.floor((8 * w) / k)} ${Math.floor((4 * h) / k)} light`;
+  };
   /* a card: a picture, and beside it what it is */
-  const card = (key, name, run, { image, w = across(19), h = 4, wide = 9, feet, note, ...more }) =>
+  const card = (key, name, run, { image, w = across(19), h = 4, wide = 9, gap = 0, feet, note, ...more }) =>
     press(key, name, run, {
       ...more,
       w,
       h,
       children: word => [
         pic(image, wide, h, feet),
-        col([word, note && say(note, { dim: true })], { flexGrow: 1, flexShrink: 1, flexBasis: 0, justifyContent: 'center' }),
+        col([word, note && say(note, { dim: true })], {
+          flexGrow: 1,
+          flexShrink: 1,
+          flexBasis: 0,
+          justifyContent: 'center',
+          paddingLeft: gap,
+        }),
       ],
     });
   const press = (key, label, run, more) => {
@@ -318,10 +330,11 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                     ...more,
                     image:
                       type === 'backs'
-                        ? `land ${x.scene} 80 60 light`
+                        ? viewOf(x.scene)
                         : type === 'wear'
                           ? `wear ${p.id} ${x.alone} ${p.looks[1]}`
                           : `wear ${p.id} ${p.plain} ${x.id}`,
+                    ...(type === 'backs' && { wide: 8, gap: 1 }),
                     w: across(22), // so a name fits on one line
                     note: x.price
                       ? coins(x.price)
@@ -383,10 +396,10 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           : [...p.badges]
               .sort((a, b) => !!b.got - !!a.got || b.n / b.of - a.n / a.of)
               .map(a => {
-                const far = a.got || a.of < 2 ? '' : ` (${a.n} of ${a.of})`;
+                const far = a.done || a.of < 2 ? '' : ` (${a.n} of ${a.of})`;
                 return rich
                   ? withPic(
-                      `badge ${p.id} ${a.id} ${a.got ? 'got' : 'not'}`,
+                      `badge ${p.id} ${a.id} ${a.metal || 'none'}`,
                       say(a.name, { bold: a.got }),
                       say(a.how + far, { dim: true }),
                     )
@@ -502,6 +515,8 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         ],
         sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],
         progress: () => [
+          tick('snail', t('snail')),
+          say(menu.snail, { dim: true }),
           section(tick('unlocked', t('unlocked')), tick('snacks', t('earn'))),
           line(
             t('sAgain'),
@@ -610,21 +625,26 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
     row(
       [
         say(`${x.name}. ${x.about}`, { bold: true, flexShrink: 1 }),
-        press('not-now', STOPS[see.trying.type] || 'Take off', () => look({ trying: null })),
-        x.price > menu.coins
-          ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
-          : press(
-              'buy',
-              `Buy for ${coins(x.price)}`,
-              () => {
-                const { type } = see.trying;
-                ask('buy', p.id, type, x.id);
-                if (type !== 'foods') ask(PUTS[type], p.id, x.id);
-                look({ trying: null });
-                if (type !== 'foods') act('party');
-              },
-              { main: true },
-            ),
+        row(
+          [
+            press('not-now', STOPS[see.trying.type] || 'Take off', () => look({ trying: null })),
+            x.price > menu.coins
+              ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
+              : press(
+                  'buy',
+                  `Buy for ${coins(x.price)}`,
+                  () => {
+                    const { type } = see.trying;
+                    ask('buy', p.id, type, x.id);
+                    if (type !== 'foods') ask(PUTS[type], p.id, x.id);
+                    look({ trying: null });
+                    if (type !== 'foods') act('party');
+                  },
+                  { main: true },
+                ),
+          ],
+          { flexShrink: 0 },
+        ),
       ],
       { marginTop: 1 },
     );
@@ -818,7 +838,12 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         words(p.name, '#ffffff', 12 * u, 4 * u, half(2.5 * u));
         fill(on, INK, 12 * u, 48 * u, wide, 8 * u);
         fill(on, GOLD, 12 * u, 48 * u, wide * Math.min(1, p.part || 0), 6 * u);
-        words(`Level ${p.level || 1}`, '#ffffff', 12 * u, 58 * u, half(1.5 * u));
+        /* on a dark plate, for a background can be busy right here */
+        const level = `Level ${p.level || 1}`,
+          q = player.picture(player.packs, `text #ffffff #14122b ${level}`),
+          size = half(1.5 * u);
+        fill(on, INK, 12 * u, 60 * u, q.w * size + 8 * u, q.h * size + 4 * u);
+        words(level, '#ffffff', 16 * u, 62 * u, size);
         const n = words(String(menu.coins), '#ffd34d', -12 * u, 8 * u, half(2 * u));
         const c = player.picture(player.packs, 'coin'),
           s = half(2 * u);

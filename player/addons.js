@@ -7,10 +7,11 @@
      say(text, opts)     one of them says something; opts: { who, onClick }
    Everything in the description is written down in docs/other-plugins.md. Something wrong in it throws, and says where.
 
-   Things are called `plugin:thing` from then on, so two plugins never get in each other's way, and carry `from: { id, name }`
-   for the badge. People can leave a plugin out (the setting `without`): then nothing of it is there, and react() does nothing. */
+   Things are called `plugin:thing` from then on, so two plugins never get in each other's way, and carry
+   `from: { id, name, icon, colour }` for the badge. People can leave a plugin out (the setting `without`): then nothing of it is there, and react() does nothing. */
 import { album } from './animator.js';
 import { types } from './format.js';
+import { fitted } from './guests.js';
 import { MOVES, MOVE_FPS, MOVE_FRAMES, mover } from './moves.js';
 import { open } from './open.js';
 import { PICS, mirrored } from './pictures.js';
@@ -23,7 +24,7 @@ import { now } from './util.js';
 export const GAP = 20000;
 /* the most of everything */
 const MOST = { outfits: 40, colours: 16, snacks: 16, tricks: 24, animations: 40, places: 12, mascots: 4 },
-  LARGEST = { head: [44, 32], neck: [44, 32], snack: [16, 16], frame: [128, 128], prop: [64, 64] };
+  LARGEST = { head: [44, 32], neck: [44, 32], snack: [16, 16], frame: [128, 128], prop: [64, 64], icon: [11, 11] };
 
 /* ---- what a description can hold ---- */
 const { bad, text, number, whole, yes, colour, id, word, list, some, map, object, either, steps } = types;
@@ -62,6 +63,8 @@ const piece = either([isText, id], [isThing, object({ picture: image, pin: [poin
 const DESCRIPTION = object({
   id: [id, '', true],
   name: [text(40), '', true],
+  icon: [image[0], ''],
+  colour: [colour, ''],
   pictures: [map(drawing, 80), ''],
   places: [list(object({ ...goods, elements: [fn, '', true], at: [fn, ''], hang: [yes, ''], on: [yes, ''] }), MOST.places), ''],
   avoid: [fn, ''],
@@ -74,6 +77,7 @@ const DESCRIPTION = object({
         pin: [point, ''],
         head: [piece, ''],
         neck: [piece, ''],
+        fits: [map(piece, 16), ''],
         tones: [some(3, colour, 'three colours, from dark to light'), ''],
         ...forWhom,
         ...price,
@@ -150,7 +154,23 @@ function sewn(pic, pin, flip) {
   const x = Math.round(pin[0]);
   return { ...p, rows, pal, x: flip ? p.w - 1 - x : x, y: Math.round(pin[1]) };
 }
-const dark = c => [0.3, 0.59, 0.11].reduce((n, k, i) => n + k * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0) < 80;
+/* What is drawn for everybody comes with an outline, and every mascot of ours puts its own round it: theirs goes, or it is
+   twice as thick. One somebody made wears a picture as it is */
+const INK = 70,
+  tone = c => [0.3, 0.59, 0.11].reduce((n, k, i) => n + k * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
+function peeled(p) {
+  const { w, h, px } = p,
+    free = (x, y) => x < 0 || y < 0 || x >= w || y >= h || !px[y * w + x],
+    out = px.map((c, i) => {
+      const x = i % w,
+        y = Math.floor(i / w);
+      const rim = [-1, 0, 1].some(a => [-1, 0, 1].some(b => free(x + a, y + b)));
+      return c && rim && tone(c) < INK ? null : c;
+    });
+  /* a line drawing would be gone altogether */
+  return out.filter(Boolean).length * 3 > px.filter(Boolean).length ? { ...p, px: out } : p;
+}
+const dark = c => tone(c) < 80;
 const EYE = '#ffe08a';
 
 /* Lets a pack play and wear what isn't its own. Its functions stay wrapped once they are: what has been taken out may still be
@@ -275,6 +295,8 @@ class Addon {
         p = pic(o.picture, at, LARGEST[on]);
       return p && { pic: p, pin: o.pin || (on === 'head' ? [(p.w - 1) / 2, p.h - 1] : [(p.w - 1) / 2, 1]) };
     };
+    if (this.d.icon) this.from.icon = pic(this.d.icon, 'icon', LARGEST.icon);
+    if (this.d.colour) this.from.colour = this.d.colour;
     this.wear = (this.d.outfits || []).map((o, i) => {
       const at = `outfits[${i}]`;
       if (o.on === 'full') {
@@ -282,7 +304,9 @@ class Addon {
         return { ...o, head: o.head && sat(o.head, 'head', `${at}.head`), neck: o.neck && sat(o.neck, 'neck', `${at}.neck`) };
       }
       if (!o.picture) return bad(c, `${at}.picture`, 'is missing');
-      return { ...o, [o.on]: sat(o.picture, o.on, `${at}.picture`, o.pin) };
+      const fits = {};
+      for (const [who, v] of Object.entries(o.fits || {})) fits[who] = sat(v, o.on, `${at}.fits.${who}`, o.pin);
+      return { ...o, fits, [o.on]: sat(o.picture, o.on, `${at}.picture`, o.pin) };
     });
     this.eats = (this.d.snacks || []).map((x, i) => ({ ...x, pic: pic(x.picture, `snacks[${i}].picture`, LARGEST.snack) }));
     this.films = (this.d.animations || []).map((a, i) => ({
@@ -340,7 +364,10 @@ class Addon {
       sew = (on, name, x) => {
         /* the drawing goes after its name: nobody asks for it any more by then */
         out.push(() => pack.tailor[on](name, null));
-        pack.tailor[on](name, sewn(x.pic, x.pin, flip));
+        const own = fitted(name, pack.id) || x,
+          cut = own === x ? sewn(pack.custom ? x.pic : peeled(x.pic), x.pin, flip) : sewn(own, own.pin);
+        if (own.front) cut.front = sewn(own.front, own.front.pin);
+        pack.tailor[on](name, cut);
         slot(on, name);
       },
       dye = (name, tones) => {
@@ -350,7 +377,7 @@ class Addon {
     for (const x of this.wear.filter(may)) {
       const name = this.named(x.id);
       if (x.on !== 'full') {
-        sew(x.on, name, x[x.on]);
+        sew(x.on, name, x.fits[pack.id] || x[x.on]);
         put(pack.wear, keep(x, name));
         continue;
       }
@@ -373,10 +400,11 @@ class Addon {
       const name = this.named(x.id),
         items = !pack.custom && pack.hands?.items,
         own = pack.foods.find(f => f.eat === host.base) || pack.foods[0];
-      host.food[name] = x.pic;
+      const pic = fitted(name, pack.id) || x.pic;
+      host.food[name] = pic;
       if (items) {
         const { rect, whole: large } = pack.hands,
-          { w, h, px } = x.pic;
+          { w, h, px } = pic;
         items[name] = (d, a, b) => {
           const x0 = Math.round(a) - (w >> 1),
             y0 = Math.round(b) - h + 1,
@@ -385,7 +413,7 @@ class Addon {
           else draw();
         };
       }
-      pack.tailor.food?.(name, x.pic);
+      pack.tailor.food?.(name, pic);
       const mine = this.store.save.pets[pack.id];
       if (mine) mine.snacks[name] ??= 0;
       put(pack.foods, { ...keep(x, name), eat: host.base || own.eat, ...(own.skip && { skip: true }) });

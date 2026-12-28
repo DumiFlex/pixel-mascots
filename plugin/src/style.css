@@ -638,39 +638,70 @@
 .pxm-ui .pxm-views .pxm-item[aria-pressed='true'] .pxm-view {
   clip-path: inset(2px 0 0);
 }
-/* which plugin it came with */
+/* which plugin it came with: a ribbon in the plugin's colour, folded round the edges of the card */
 .pxm-ui .pxm-from {
-  display: inline-block;
+  --shade: color-mix(in srgb, var(--ribbon) 62%, #000);
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
+  height: 17px;
   padding: 0 5px;
-  border-radius: 3px;
+  font: 400 16px/1 var(--pxm-pixel);
+  vertical-align: middle;
+  color: #fff;
+  background: var(--ribbon);
+  box-shadow:
+    inset 0 2px color-mix(in srgb, var(--ribbon) 72%, #fff),
+    inset 0 -2px var(--shade);
+}
+.pxm-ui .pxm-from .pxm-pic {
+  flex: none;
+}
+.pxm-ui .pxm-from span {
+  min-width: 0;
   overflow: hidden;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: middle;
-  color: var(--pxm-text);
-  background: var(--pxm-tint);
 }
-/* at the top of a card, so faces and names stay level with their neighbours; under the number, where there is one */
 .pxm-ui .pxm-item > .pxm-from {
-  display: -webkit-box;
-  flex: none;
-  margin: -5px 2px auto;
-  max-width: calc(100% - 4px);
-  line-height: 13px;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: -2px;
+  right: -2px;
+  max-width: none;
+  padding: 0 3px;
 }
-.pxm-ui .pxm-item:has(> em) > .pxm-from {
-  margin-top: 13px;
+.pxm-ui .pxm-item > .pxm-from::before,
+.pxm-ui .pxm-item > .pxm-from::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 2px;
+  height: 2px;
+  background: var(--shade);
 }
-.pxm-ui .pxm-row button > .pxm-from,
-.pxm-ui .pxm-field .pxm-from {
+.pxm-ui .pxm-item > .pxm-from::before {
+  left: 0;
+}
+.pxm-ui .pxm-item > .pxm-from::after {
+  right: 0;
+}
+/* room for it, and for the number under it */
+.pxm-ui button.pxm-item:has(> .pxm-from) {
+  padding-top: 27px;
+  overflow: visible;
+}
+.pxm-item:has(> .pxm-from) > em {
+  top: 25px;
+}
+.pxm-ui .pxm-from.pxm-small {
   margin-left: 6px;
+}
+.pxm-ui .pxm-addons .pxm-from {
+  margin-left: 0;
 }
 .pxm-addons {
   display: flex;

@@ -1,0 +1,49 @@
+# The mascots on your Linux desktop
+
+**English** · [中文](../zh/guides/linux.md) · [日本語](../ja/guides/linux.md) · [Español](../es/guides/linux.md) · [Français](../fr/guides/linux.md) · [Deutsch](../de/guides/linux.md) · [Русский](../ru/guides/linux.md) · [Português](../pt/guides/linux.md)
+
+An app of their own: they walk along the bottom of the screen and the top edges of your windows, whatever program you use.
+
+<img src="images/linux.png" width="800" alt="A Linux desktop: Salty and Rollo stand on two windows, Bruno and Gus walk along the panel at the bottom">
+
+It is a first test version, for 64-bit computers with an Intel or AMD processor. It was tried on Xfce, GNOME and KDE Plasma in a test environment, not on every distribution.
+
+## Install
+
+1. Open the [downloads](https://github.com/DumiFlex/pixel-mascots/releases?q=desktop) and take the newest version:
+   - **Debian, Ubuntu, Mint and relatives:** the file that ends in `.deb`. Open it, or run `sudo apt install ./Pixel-Mascots-*-amd64.deb` in its folder.
+   - **Everything else:** the file that ends in `.AppImage`. Allow it to run in its properties, or with `chmod +x Pixel-Mascots-*.AppImage`, and open it. Nothing gets installed.
+2. Start **Pixel Mascots**. A window asks who moves in.
+
+How to build it yourself is in [its README](../../desktop/README.md#working-on-it).
+
+## What they can do on yours
+
+Linux desktops differ in how much an app may know, and the settings only offer what works on yours:
+
+| Your desktop                                           | What they do                                                                                                            |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Any desktop under X11: Xfce, Cinnamon, MATE and others | Everything                                                                                                              |
+| KDE Plasma 6 under Wayland                             | Everything, except that Gus can’t take the pointer, nobody can shake a window and shortcuts don’t work                  |
+| GNOME and others under Wayland                         | They live along the bottom and the top of the screen. No app is told where the windows are, so they can’t stand on them |
+
+## First steps
+
+- Click a mascot to tickle it, drag it anywhere, right-click it for its panel.
+- If your desktop shows icons by the clock, one of them opens the panel too, and its menu sends everybody away. Where there is none, start **Pixel Mascots** again to open the panel.
+- **Settings › Places** has the screens they may use and, where they can stand on windows, a choice for each program. **Settings › App** has whether they start when you log in.
+- When something fills the screen, a game or a film, they leave it and come back afterwards. On GNOME under Wayland they only notice some programs: for the others, switch them off meanwhile with **Settings › Mascots › Show mascots**.
+- **Time** in the panel has a focus timer with breaks, and reminders.
+- Do you work with Claude Code, Codex or OpenCode? **Settings › Behaviour › News from coding tools** gives each of them a mascot. It works while the tool works, calls you when the tool asks you something, and tells you when it is done. Every tool is off until you switch it on, and you see first what is written into its settings. In Codex, type `/hooks` afterwards and allow the lines. Everything stays on your PC.
+
+## Update and remove
+
+When there is a new version, one of them brings you a parcel, and **Download** in the panel gets it. Install the new `.deb`, or put the new AppImage in the place of the old one. For that the app asks GitHub once a day; nothing about you is sent. To remove it, run `sudo apt remove pixel-mascots`, or delete the AppImage. Levels and clothes stay in `~/.config/Pixel Mascots`; delete that folder if you don’t want them anymore.
+
+## If something is off
+
+- **They stand still:** animations are turned off in your system. **Settings › App** has a switch to move all the same.
+- **They avoid a program:** look under **Settings › Places**, at the end.
+- **They only walk along the bottom:** your desktop runs under Wayland and tells no app where windows are. If your login screen offers an X11 session, they can do everything there.
+
+What it knows about you, and how it is built, is in [its README](../../desktop/README.md).

@@ -1,5 +1,5 @@
 /* What the panel shows, as plain data. The app and the terminal draw it. */
-import { achievementsOf, secretsOf } from '../../player/book.js';
+import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
   MAX_HELPERS,
@@ -19,7 +19,8 @@ import {
 import { hearNews } from './news.js';
 import { crewOf } from '../../plugin/src/tips.js';
 import { nameOf } from '../../player/backgrounds/list.js';
-import { say as t } from '../../plugin/src/words.js';
+import { PARCELS } from '../../player/parcels.js';
+import { say as t, snailLine } from '../../plugin/src/words.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
@@ -28,6 +29,7 @@ const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes'
     'campfire',
     'carol',
     'band',
+    'listen',
     'bath',
     'story',
     'photo',
@@ -50,7 +52,7 @@ const goods = (s, pack, own, kind, more) =>
       ...(has
         ? {}
         : {
-            price: priceOf(x),
+            price: priceOf(x, true),
             about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
           }),
       ...more(x),
@@ -112,6 +114,7 @@ export function menuOf(s, pet) {
   const { settings } = s;
   return {
     coins: s.coins,
+    snail: snailLine(s.snail, PARCELS),
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
     version: s.version || '',
@@ -130,6 +133,7 @@ export function menuOf(s, pet) {
         'bubbles',
         'eyes',
         'company',
+        'snail',
         'shake',
         'snacks',
         'hunger',
@@ -203,7 +207,7 @@ export function menuOf(s, pet) {
           name: nameOf(x.scene),
           scene: x.scene,
           ...(x.rarity ? { rare: RARITY[x.rarity].colour } : {}),
-          ...(x.open ? {} : { price: priceOf(x), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
+          ...(x.open ? {} : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
         })),
         acts: (pack.acts || []).map(a => [
@@ -231,7 +235,8 @@ export function menuOf(s, pet) {
           how: a.how,
           n: a.n,
           of: a.of,
-          ...(a.got ? { got: true } : {}),
+          ...(a.got ? { got: true, metal: a.metal } : {}),
+          ...(a.done ? { done: medalDay(a.at) || 'Reached' } : {}),
         })),
       };
     }),

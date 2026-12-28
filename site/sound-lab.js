@@ -1,4 +1,4 @@
-/* The Sounds tab of make.html: a ready-made voice, an instrument, and which picture of a drawing makes which sound.
+/* The step Sound in the workshop on make.html: a ready-made voice, an instrument, and which picture of a drawing makes which sound.
    Everything you press is heard at once and written into the file. */
 import { INSTRUMENTS, NOISES, TUNES, VOICES, WORDS, paint, written } from '../dist/pixel-mascots.mjs';
 

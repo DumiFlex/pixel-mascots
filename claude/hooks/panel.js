@@ -686,7 +686,15 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       kind === 'secrets'
         ? [...p.secrets].sort((a, b) => !!b.found - !!a.found || (a.level || 0) - (b.level || 0))
         : [...p.badges].sort((a, b) => !!b.got - !!a.got || b.n / b.of - a.n / a.of),
-      Math.max(2, Math.min(10, Math.floor((left - (CHIP + SPACE) * 2 - 20 - SPACE - (width < 560 ? 34 : 16) - SPACE + 8) / 74))),
+      Math.max(
+        2,
+        Math.min(
+          10,
+          Math.floor(
+            (left - (CHIP + SPACE) * 2 - 20 - SPACE - (width < 560 ? 34 : 16) - SPACE + 8) / (kind === 'secrets' ? 74 : 86),
+          ),
+        ),
+      ),
     );
     const unknown = Box({
       width: 48 / cell.w,
@@ -710,7 +718,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       dim(
         kind === 'secrets'
           ? 'They happen by themselves, or when you do something clever. Here is a hint for each.'
-          : 'Each one gives a little experience.',
+          : 'Every one is a medal. Most start in bronze and go on to silver and gold.',
       ),
       section(
         kind === 'secrets'
@@ -742,10 +750,10 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
             )
           : list.map(a =>
               item(
-                pic(`badge ${p.id} ${a.id} ${a.got ? 'got' : 'not'}`, 48, 0, 48),
+                pic(`badge ${p.id} ${a.id} ${a.metal || 'none'}`, 60, 0, 60),
                 a.name,
-                [dim(a.how), !a.got && a.of > 1 && progress(a.n / a.of, 160)].filter(Boolean),
-                dim(a.got ? 'Reached' : a.of > 1 ? `${a.n} of ${a.of}` : '', { size: 'footnote' }),
+                [dim(a.how), !a.done && a.of > 1 && progress(a.n / a.of, 160)].filter(Boolean),
+                dim(a.done ? a.done : a.of > 1 ? `${a.n} of ${a.of}` : '', { size: 'footnote' }),
               ),
             ),
       ),
@@ -975,7 +983,12 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       ],
       sound: () => [...(menu.audio ? [volume, choice('ears', w.ears, w.earsHelp)] : []), choice('quiet', w.quiet)],
       /* what can't be undone is always at the end */
-      progress: () => [tick('unlocked', w.unlocked, w.unlockedHelp), tick('snacks', w.earn), again],
+      progress: () => [
+        tick('snail', w.snail, menu.snail),
+        tick('unlocked', w.unlocked, w.unlockedHelp),
+        tick('snacks', w.earn),
+        again,
+      ],
       app: () => [
         tick('updates', w.updates, w.updatesHelp),
         [

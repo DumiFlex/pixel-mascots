@@ -3,6 +3,7 @@ import { paint, sharp } from '../../player/animator.js';
 import { cut as cutout } from '../../player/backgrounds/index.js';
 import { coinIcon } from '../../player/coin.js';
 import { rarityOf, seasonOf } from '../../player/rules.js';
+import { markOf, shortened } from './badges.js';
 
 export const CROSS =
   'M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z';
@@ -96,8 +97,17 @@ export function createPieces({ React, h, t, useStore }) {
   const Bar = ({ part }) => h('div', { className: 'pxm-bar' }, h('i', { style: { width: `${part * 100}%` } }));
   const rarity = thing => t(`rarity_${rarityOf(thing)}`);
 
-  /* the badge on what another plugin brought */
-  const From = ({ x }) => x.from && h('small', { className: 'pxm-from', title: t('fromPlugin', x.from) }, x.from.name);
+  /* the ribbon on what another plugin brought: across the top of a card, or a short one in a line of text */
+  const From = ({ x: { from }, small }) => {
+    if (!from) return null;
+    const { icon, colour } = markOf(from);
+    return h(
+      'small',
+      { className: `pxm-from${small ? ' pxm-small' : ''}`, style: { '--ribbon': colour }, title: t('fromPlugin', from) },
+      h(Pic, { data: icon, k: 1 }),
+      h('span', null, small ? from.name : shortened(from.name)),
+    );
+  };
 
   /* what you picked, and what you can do with it: at the bottom of the page, or right under where you picked it */
   const Offer = ({ title, sub, foot, children }) =>

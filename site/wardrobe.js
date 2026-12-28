@@ -116,7 +116,7 @@ export function wardrobe(box, pack, { button, isOn, putOn, colour, paintIt }) {
       'p',
       'tiers',
       'In the plugin you buy these with coins: ',
-      ...Object.entries(RARITY).flatMap(([k, r]) => [make('span', '', tier(null, k), ` ${r.price}`), ' ']),
+      ...Object.entries(RARITY).flatMap(([k, r]) => [make('span', '', tier(null, k), ` ${r.dear || r.price}`), ' ']),
     ),
   );
   open(kinds[0].name);

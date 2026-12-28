@@ -234,7 +234,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               role: 'tab',
               label: name,
               h: 32,
-              mr: 16,
+              mr: 12, // so all six kinds of outfits stay on one line
               justify: 'between',
               shrink: false,
               cursor: 'pointer',
@@ -328,7 +328,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
   const ICON = {
     close: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
     sound: ['...#...', '..##..#', '####.#.', '####.#.', '####.#.', '..##..#', '...#...'],
-    mute: ['...#...', '..##...', '####.#.', '####..#', '####.#.', '..##...', '...#...'],
+    mute: ['...#....', '..##....', '####.#.#', '####..#.', '####.#.#', '..##....', '...#....'], // crossed out
     sun: ['...#...', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '...#...'],
     moon: ['..###..', '.##....', '##.....', '##.....', '##....#', '.#####.', '..###..'],
   };
@@ -407,7 +407,12 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           ? [
               named('name', p.name, 2, '#ffffff', INK),
               ui.box({ w: 108, h: 8, fill: `${INK}99` }, [ui.box({ w: Math.round(108 * (p.part || 0)), h: 6, fill: '#ffc04d' })]),
-              p.level && named('level', `Level ${p.level}`, 1.25, '#ffffff', INK),
+              p.level &&
+                ui.row([
+                  ui.box({ px: 6, pt: 3, pb: 2, radius: 4, fill: `${INK}d9` }, [
+                    named('level', `Level ${p.level}`, 1.5, '#ffffff'),
+                  ]),
+                ]),
             ].filter(Boolean)
           : [pixels('Who moves in first?', 2, '#ffffff', INK)],
       ),
@@ -680,10 +685,9 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
               ui.box({ key: 'view', pin: { left: 0, right: 0, top: 0 }, h: 76, clip: true, align: 'center' }, [
                 pic(`land ${x.scene} ${VIEW} 76 light`, VIEW, 76, 1),
               ]),
-              small(x.name),
-              x.price ? price(x.price) : dim(x.on ? 'Here' : ' '),
+              ui.row({ key: 'name', h: 20, gap: 7, align: 'center' }, [small(x.name), x.price && price(x.price)].filter(Boolean)),
             ],
-            { wide, h: 126, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
+            { wide, h: 108, rare: x.rare, on: see.trying ? see.trying.id === x.id : !!x.on },
           ),
       ),
       3,
@@ -777,7 +781,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       dim(
         kind === 'secrets'
           ? 'They happen by themselves, or when you do something clever. The switch says whether one may play by itself.'
-          : 'Each one gives a little experience.',
+          : 'Every one is a medal. Most start in bronze and go on to silver and gold.',
         { w: 'full' },
       ),
       col(
@@ -813,10 +817,10 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
           : list.map(a =>
               item(
                 a.id,
-                pic(`badge ${p.id} ${a.id} ${a.got ? 'got' : 'not'}`, 48, 48),
+                pic(`badge ${p.id} ${a.id} ${a.metal || 'none'}`, 60, 60),
                 a.name,
-                [dim(a.how), ...(!a.got && a.of > 1 ? [bar(a.n / a.of, 160)] : [])],
-                dim(a.got ? 'Reached' : a.of > 1 ? `${a.n} of ${a.of}` : ''),
+                [dim(a.how), ...(!a.done && a.of > 1 ? [bar(a.n / a.of, 160)] : [])],
+                dim(a.done ? a.done : a.of > 1 ? `${a.n} of ${a.of}` : ''),
               ),
             ),
         { gap: 0 },
@@ -1036,6 +1040,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],
       progress: () => [
+        tick('snail', t('snail'), menu.snail),
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
         tick('snacks', t('earn')),
         field('again', t('sAgain'), t('againHelp'), again()),

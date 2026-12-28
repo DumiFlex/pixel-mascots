@@ -3,13 +3,16 @@
      plugin/client.js         the DeepSeek Harness plugin
      opencode/                the OpenCode plugin: opencode/build.mjs says which files
      claude/hooks/            the Claude Code plugin: claude/build.mjs
+     site/pages/              the setup guides, from docs/guides: tools/guides.mjs
    `node tools/build.mjs --check` fails when any is out of date. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { schema, tables } from '../player/format.js';
 import { zip } from '../player/open.js';
 import { claude } from '../claude/build.mjs';
 import { opencode } from '../opencode/build.mjs';
+import { guides } from './guides.mjs';
 import { ids, plugins } from './mascots.mjs';
 import { STARTER } from './starter.mjs';
 
@@ -19,7 +22,7 @@ const root = new URL('..', import.meta.url),
 const make = async (entry, format, banner) =>
   (
     await build({
-      entryPoints: [at(entry).pathname],
+      entryPoints: [fileURLToPath(at(entry))],
       bundle: true,
       write: false,
       format,
@@ -50,7 +53,7 @@ if (existsSync(at('plugin/src/entry.js')))
     'iife',
     '/* Built by tools/build.mjs from plugin/src, player/ and mascots/. Change those, not this file. */',
   );
-Object.assign(out, await opencode(ids), await claude(ids));
+Object.assign(out, await opencode(ids), await claude(ids), guides());
 /* What people need to make a mascot of their own: the starter as one file, the format as a page and for editors */
 const line = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 out['site/mascot.schema.json'] = JSON.stringify(schema(), null, 1) + '\n';

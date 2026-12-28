@@ -1,6 +1,7 @@
 /* What is kept: settings, progress and the app's own choices, one JSON file each in the user's app data folder */
 import fs from 'node:fs';
 import path from 'node:path';
+import { TOOLS } from './tools.js';
 
 export function files(dir) {
   const at = name => path.join(dir, `${name}.json`);
@@ -26,6 +27,10 @@ export function files(dir) {
 }
 const list = (l, ok, most) => (Array.isArray(l) ? [...new Set(l.filter(ok))].slice(0, most) : []);
 const text = x => typeof x === 'string' && x.length > 0 && x.length < 200;
+/* A shortcut has Ctrl or Alt in it, so it never takes a letter away from what you type */
+const KEYS = /^(?=.*(?:Ctrl|Alt)\+)(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/;
+const key = x => (typeof x === 'string' && KEYS.test(x) ? x : '');
+const name = x => (typeof x === 'string' && x.length < 60 ? x : '');
 /* the app's own settings. off: programs they stay away from; closed: screens they stay away from; seen: names of programs */
 export const cleanOwn = raw => {
   const s = raw && typeof raw === 'object' ? raw : {},
@@ -42,6 +47,8 @@ export const cleanOwn = raw => {
     move: yes('move', false), // even when Windows has its animations turned off
     asked: yes('asked', false), // whether they may
     pointer: yes('pointer', false), // Gus may fly off with it
+    tools: Object.fromEntries(TOOLS.map(x => [x, name(s.tools?.[x])])), // who works for which coding tool, '' for the usual one
+    keys: { away: key(s.keys?.away), keep: key(s.keys?.keep) }, // shortcuts, none from the start
   };
 };
 /* Some programs are better left alone from the start. DeepSeek Harness has mascots of its own */

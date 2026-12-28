@@ -233,7 +233,7 @@ test('every achievement has a picture of its own, in colour and in grey', () => 
     for (const a of p.achievements) {
       assert.ok(hasIcon(p.id, a.id), `${p.id}: ${a.id} (draw it in tools/badges.mjs)`);
       assert.notEqual(icon(p.id, a.id, false), icon(p.id, a.id));
-      assert.equal(p.badge(a.id, true).px.length, 24 * 24);
+      assert.equal(p.badge(a.id, true).px.length, 40 * 40);
     }
   }
 });
@@ -247,7 +247,7 @@ test('who is based on somebody else says so everywhere', () => {
       'plugin/README.md',
       'plugin/NOTICE.md',
       'site/pages/together.html',
-      `site/pages/${p.id === 'cobble' ? 'index' : p.id}.html`,
+      `site/pages/${p.id === 'cobble' ? 'salty' : p.id}.html`,
     ]) {
       const text = read(f);
       assert.ok(text.includes(`${p.name} is a fan-made mascot based on ${p.basedOn.what}`), `${p.id} in ${f}`);
