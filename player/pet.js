@@ -2390,6 +2390,7 @@ export class Pet {
         const s = this.met;
         if (s?.play) {
           this.scene = new Scene(this);
+          this.scene.secret = s;
           await this.scene._(s.play(this.scene));
         }
         if (q.shake?.dizzy && !up) await q.shake.after();

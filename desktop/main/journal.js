@@ -54,6 +54,7 @@ export function cleanMoment(raw) {
     as: AS.includes(raw.as) ? raw.as : 'card',
     ...(typeof raw.back === 'string' && PLACE.test(raw.back) && { back: raw.back }), // the background it has
     fresh: raw.fresh === true,
+    ...(raw.first === true && { first: true }), // of an easter egg nobody had seen before: that one waits as long as it takes
     ...(raw.waits === true && { waits: true }), // one of them took it, and you haven't said whether you want it
     ...(raw.taker && { taker: text(raw.taker, 60) }), // who that was
     ...(Object.keys(clothes).length && was && { clothes, was: { box: was, wears: text(raw.was.wears, 120) } }), // and how it was before
@@ -136,7 +137,7 @@ export function journal(dir, now = Date.now()) {
   const drop = id => {
     for (const end of ['.json', '.json.old']) fs.rmSync(path.join(dir, 'moments', id + end), { force: true });
   };
-  const old = moments.filter(m => m.waits && now - m.at > WEEK);
+  const old = moments.filter(m => m.waits && !m.first && now - m.at > WEEK);
   if (old.length) {
     moments = moments.filter(m => !old.includes(m));
     write();
