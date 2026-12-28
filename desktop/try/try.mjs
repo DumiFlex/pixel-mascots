@@ -68,13 +68,23 @@ try {
   await shot('2-on-the-taskbar');
   /* before the pointer has been on any of them */
   {
-    const { clicks } = await ask();
-    await tell(`mouse ${one.x + 120} ${one.y + 90 + 200}`);
+    const { clicks } = await ask(),
+      [x, y] = [one.x + 120, one.y + 90 + 200];
+    /* the way a hand moves it: a desktop inside another may not hear of a single jump */
+    for (let i = 10; i >= 0; i--) await tell(`mouse ${x + i * 6} ${y - i * 4}`);
     await wait(500);
     await tell('down');
     await tell('up');
     await wait(400);
-    check('the very first click goes to the window behind', (await ask()).clicks === clicks + 1);
+    const over = await page.run(
+      (x, y) => [
+        document.elementFromPoint(x, y)?.className,
+        ...[...document.querySelectorAll('.pxm-hit')].map(e => e.getBoundingClientRect()),
+      ],
+      x,
+      y,
+    );
+    check('the very first click goes to the window behind', (await ask()).clicks === clicks + 1, [x, y, over]);
   }
   if (can.windows) {
     check('Salty climbs onto window one', await climb('cobble', one.id));
