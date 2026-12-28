@@ -71,7 +71,7 @@ export function createPages(kit) {
       h(
         'div',
         { className: 'pxm-grid' },
-        byRarity(pack.foods).map(f => {
+        byRarity(pack.foods.filter(f => onShow('foods', f, own))).map(f => {
           const open = has(f),
             n = own.snacks[f.id] || 0;
           return h(

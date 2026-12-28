@@ -15,10 +15,13 @@ import { fitted } from './guests.js';
 import { MOVES, MOVE_FPS, MOVE_FRAMES, mover } from './moves.js';
 import { open } from './open.js';
 import { PICS, mirrored } from './pictures.js';
+import { kitchen, serve } from './kitchen.js';
+import { letGo, treasures } from './treasures.js';
 import { MOTIONS, STATES } from './format.js';
 import { RARITY, one } from './rules.js';
+import { sewn } from './sewing.js';
 import { runner } from './steps.js';
-import { now } from './util.js';
+import { drop, now } from './util.js';
 
 /* the least time between two reactions of one plugin nobody asked for */
 export const GAP = 20000;
@@ -130,30 +133,6 @@ const fail = c => {
 };
 
 /* ---- the drawings ---- */
-/* the same picture as rows of letters, the way the mascots draw their own hats. pin: the spot that sits on the head or neck */
-function sewn(pic, pin, flip) {
-  const p = flip ? mirrored(pic) : pic,
-    pal = {},
-    names = new Map(),
-    rows = [];
-  for (let y = 0; y < p.h; y++)
-    rows.push(
-      p.px
-        .slice(y * p.w, (y + 1) * p.w)
-        .map(c => {
-          if (!c) return '.';
-          if (!names.has(c)) {
-            const k = String.fromCharCode(0xe000 + names.size);
-            names.set(c, k);
-            pal[k] = c.slice(0, 7);
-          }
-          return names.get(c);
-        })
-        .join(''),
-    );
-  const x = Math.round(pin[0]);
-  return { ...p, rows, pal, x: flip ? p.w - 1 - x : x, y: Math.round(pin[1]) };
-}
 /* What is drawn for everybody comes with an outline, and every mascot of ours puts its own round it: theirs goes, or it is
    twice as thick. One somebody made wears a picture as it is */
 const INK = 70,
@@ -178,12 +157,11 @@ const EYE = '#ffe08a';
 const lent = new WeakMap();
 function lend(pack) {
   if (lent.has(pack)) return lent.get(pack);
-  const own = Object.fromEntries(['draw', 'total', 'fps', 'intro', 'outro', 'dress', 'thing'].map(k => [k, pack[k]])),
+  kitchen(pack); // under all of this, so that it eats in the poses it is lent as well
+  const own = Object.fromEntries(['draw', 'total', 'fps', 'intro', 'outro', 'dress'].map(k => [k, pack[k]])),
     plan = Object.create(null),
     suits = Object.create(null),
-    food = Object.create(null),
-    { W, H, feet, body } = pack,
-    [base, stands] = pack.tailor?.bite || [];
+    { W, H, feet, body } = pack;
   const moved = mover({ W, H, fx: feet.x, fy: feet.y, faces: pack.faces || 1, bw: body.w, bh: body.h });
   const still = o => ({ ...o, from: undefined, mix: 1 });
   pack.draw = (n, f, o = {}) => {
@@ -207,16 +185,7 @@ function lend(pack) {
       });
       return out;
     }
-    /* it eats something of its own, and what it was given is drawn in its place */
-    const items = pack.hands?.items;
-    if (n !== base || !stands || !food[o.item] || !items?.[o.item]) return own.draw(n, f, o);
-    const mine = items[stands];
-    items[stands] = items[o.item];
-    try {
-      return own.draw(n, f, o);
-    } finally {
-      items[stands] = mine;
-    }
+    return own.draw(n, f, o);
   };
   pack.total = (n, cycles = 1) =>
     plan[n] ? (plan[n].move ? MOVE_FRAMES : plan[n].frames.length) * (plan[n].once ? 1 : cycles) : own.total(n, cycles);
@@ -227,12 +196,9 @@ function lend(pack) {
     const s = suits[wear];
     return s ? own.dress(s.wear || pack.wear[0].id, s.colour || tint) : own.dress(wear, tint);
   };
-  pack.thing = (n, o) => food[n] || own.thing(n, o);
   const host = {
     plan,
     suits,
-    food,
-    base,
     /* a drawing with a move on top, for steps that ask for it */
     mixed: (n, move) => {
       const name = `${n}~${move}`;
@@ -247,12 +213,6 @@ function lend(pack) {
   lent.set(pack, host);
   return host;
 }
-
-/* takes a thing out of a list without making a new one: others hold on to it */
-const drop = (l, x) => {
-  const i = l ? l.indexOf(x) : -1;
-  if (i >= 0) l.splice(i, 1);
-};
 
 /* ---- one plugin ---- */
 class Addon {
@@ -339,6 +299,7 @@ class Addon {
   /* Everything of it for one mascot. What it gives back takes it out again */
   fit(pack) {
     if (this.undo.has(pack) || !pack.tailor) return;
+    letGo(pack, `${this.id}:`); // it brings them itself
     const { from } = this,
       host = lend(pack),
       out = [],
@@ -397,27 +358,10 @@ class Addon {
       put(pack.colours, { ...keep(x, name), swatch: x.tones[1] });
     }
     for (const x of this.eats.filter(may)) {
-      const name = this.named(x.id),
-        items = !pack.custom && pack.hands?.items,
-        own = pack.foods.find(f => f.eat === host.base) || pack.foods[0];
-      const pic = fitted(name, pack.id) || x.pic;
-      host.food[name] = pic;
-      if (items) {
-        const { rect, whole: large } = pack.hands,
-          { w, h, px } = pic;
-        items[name] = (d, a, b) => {
-          const x0 = Math.round(a) - (w >> 1),
-            y0 = Math.round(b) - h + 1,
-            draw = () => px.forEach((c, i) => c && rect(d, x0 + (i % w), y0 + Math.floor(i / w), 1, 1, c));
-          if (large) large(a, b, draw);
-          else draw();
-        };
-      }
-      pack.tailor.food?.(name, pic);
+      const name = this.named(x.id);
       const mine = this.store.save.pets[pack.id];
       if (mine) mine.snacks[name] ??= 0;
-      put(pack.foods, { ...keep(x, name), eat: host.base || own.eat, ...(own.skip && { skip: true }) });
-      out.push(() => pack.tailor.food?.(name, null));
+      out.push(serve(pack, keep(x, name), fitted(name, pack.id) || x.pic));
     }
     for (const x of this.films.filter(may)) {
       const name = this.named(x.id);
@@ -445,6 +389,7 @@ class Addon {
     const l = this.undo.get(pack);
     this.undo.delete(pack);
     if (l) for (const fn of l.reverse()) fn();
+    treasures(pack);
   }
 }
 
