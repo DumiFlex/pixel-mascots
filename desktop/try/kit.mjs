@@ -66,7 +66,16 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       },
       stdio: 'inherit',
     });
+  /* Taken hold of too early, before the app has loaded its page, the line can stay silent for good. A new one answers */
   async function connect() {
+    for (let i = 0; i < 4; i++) {
+      const page = await attach();
+      if (page) return page;
+      console.log('the page doesn’t answer, once more');
+    }
+    throw new Error('the page never came');
+  }
+  async function attach() {
     const target = await until(
       async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'),
       60000,
@@ -101,8 +110,10 @@ export function begin({ exe, port, own, more = [], env = {} }) {
       });
     /* a question from before the page was there can get lost */
     const there = () => send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true }, 2000);
-    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 30000)))
-      throw new Error('the page never came');
+    if (!(await until(async () => (await there()).result?.result?.value === 'complete', 10000))) {
+      ws.close();
+      return null;
+    }
     return {
       close: () => ws.close(),
       send,
