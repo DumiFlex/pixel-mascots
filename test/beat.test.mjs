@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs } from '../dist/pixel-mascots.mjs';
-import { BAR, listen, nod, places } from '../player/beat.js';
+import { BAR, listen, nod, others, places } from '../player/beat.js';
 import { reach } from '../player/reach.js';
 
 const stand = (pack, x, dir = 1) => ({
@@ -59,6 +59,18 @@ test('they keep clear of somebody who stands there and takes no part', () => {
       const [c, d] = across(p, spots.get(p), dirs.get(p), 'listen');
       assert.ok(d <= a || c >= b, `${p.pack.id} stands in front of ${other.id}`);
     }
+  }
+});
+test('they keep clear of the snail post', () => {
+  const all = packs.slice(0, 4).map((p, i) => stand(p, 900 + i * 90)),
+    snail = { x: 1180, surface: 'floor', at: { w: 40 } },
+    w = { pets: all, unit: 2, snailpost: { all: [snail, { ...snail, surface: 'elsewhere' }] } },
+    by = others(w, all, 'floor'),
+    { spots, dirs, gear } = places(all, { x0: 0, x1: 1400 }, 2, by);
+  assert.equal(by.length, 1);
+  for (const p of all) {
+    const [a, b] = across(p, spots.get(p), dirs.get(p), gear.has(p) ? 'listen' : 'nod');
+    assert.ok(b <= snail.x - 40 || a >= snail.x + 40, `${p.pack.id} stands in front of the snail`);
   }
 });
 test('one alone takes nothing out where there is no room for it', () => {

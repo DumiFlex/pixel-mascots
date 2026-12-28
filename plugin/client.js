@@ -1932,16 +1932,16 @@ fps,out:P.outro(id3)/fps,round:round3,fits:round3>0&&mod(round3+1,BAR)<2}};funct
 id3),!fits2)return;let at3=mod(now()-late(p),round3);p.player.t0=now()-at3,p.player.f=Math.floor(at3/1e3*p.pack.fps(id3))-1}async function listen2(p,from,until3,on=()=>!0){let id3=p.
 pick("listen"),{into,out,round:round3}=times(p,id3),first=from+into-late(p),start=from+mod(-first,BAR);if(await p.wait(Math.max(0,start-now())),!on())return;p.seen(id3);let over4=!1,
 cycles=Math.max(1,Math.round((until3-start-into-out)/round3)),done2=p.player.play(id3,{dir:p.dir,cycles}).then(()=>over4=!0);for(p.player.t0=Math.min(now(),start);!over4;)if(await Promise.
-race([done2,p.wait(200)]),!over4&&!on())return p.away()}var others=(w,all2,key)=>w.pets.filter(q=>!all2.includes(q)&&!q.gone&&!q.air&&q.key===key);function places(all2,{x0,x1},u,by=[],gap=5){let row3=[...all2].sort((a2,b)=>a2.x-b.x),mid2=Math.
-ceil(row3.length/2),alone=row3.length===1,dirs=new Map(row3.map((p,i)=>[p,alone?p.dir:i<mid2?1:-1])),gear=new Set(row3.filter(p=>p.has("listen"))),sides=(p,state)=>{let[a2,b]=reach2(
-p,state).map(n=>(n+gap/2)*p.cell);return p.pack.turn==="flip"&&dirs.get(p)!==p.pack.faces?[b,a2]:[a2,b]},of=p=>sides(p,gear.has(p)?"listen":p.has("nod")?"nod":"quiet"),wide4=()=>row3.
-reduce((n,p)=>n+of(p)[0]+of(p)[1],0),more=p=>{let[a2,b]=sides(p,"listen"),[c,d]=sides(p,p.has("nod")?"nod":"quiet");return a2+b-c-d},middle2=row3.reduce((n,p)=>n+p.x,0)/row3.length,
-bare=row3.reduce((n,p)=>n+sides(p,p.has("nod")?"nod":"quiet").reduce((a2,b)=>a2+b),0),want=wide4(),ends=by.map(q=>[q.bound,(Math.max(...reach2(q,"quiet"))+gap/2)*q.cell]).map(([x2,
-r2])=>[x2-r2,x2+r2]).sort((a2,b)=>a2[0]-b[0]),gaps=[],from=x0;for(let[a2,b]of[...ends,[x1,x1]])gaps.push([from,Math.min(a2,x1)]),from=Math.max(from,b);let far=([a2,b])=>Math.abs(clamp(
-middle2,a2+want/2,b-want/2)-middle2),fit=gaps.filter(([a2,b])=>b-a2>=want).sort((a2,b)=>far(a2)-far(b))[0],best=fit||gaps.reduce((a2,b)=>b[1]-b[0]>a2[1]-a2[0]?b:a2);for(best[1]-best[0]>=
-Math.min(bare,x1-x0)?[x0,x1]=best:alone&&gear.clear();gear.size>(alone?0:1)&&wide4()>x1-x0;){let most=[...gear].reduce((a2,b)=>more(b)>more(a2)?b:a2);if(more(most)<=u)break;gear.delete(
-most)}let k=Math.min(1,(x1-x0)/wide4()),spots3=new Map,x=clamp(middle2-wide4()*k/2,x0,Math.max(x0,x1-wide4()*k));for(let p of row3){let[a2,b]=of(p);spots3.set(p,x+a2*k),x+=(a2+b)*k}
-return{spots:spots3,dirs,gear}}var INK6="#241822",WIRE="#dfe5ee",R=5,H2=9,HANDLE=7,tub=(x,y,full2)=>{let half=y<2?5.6:5-(y-2)*.35;return y<0||y>=H2-1||Math.abs(x)>half?null:y<1?full2?Math.abs(x+2)<1.2?"#c8ecff":
+race([done2,p.wait(200)]),!over4&&!on())return p.away()}var others=(w,all2,key)=>[...w.pets.filter(q=>!all2.includes(q)&&!q.gone&&!q.air&&q.key===key),...(w.snailpost?.all||[]).filter(q=>q.surface===key&&q.at).map(q=>({bound:q.x,wide:q.
+at.w/2*w.unit}))];function places(all2,{x0,x1},u,by=[],gap=5){let row3=[...all2].sort((a2,b)=>a2.x-b.x),mid2=Math.ceil(row3.length/2),alone=row3.length===1,dirs=new Map(row3.map((p,i)=>[
+p,alone?p.dir:i<mid2?1:-1])),gear=new Set(row3.filter(p=>p.has("listen"))),sides=(p,state)=>{let[a2,b]=reach2(p,state).map(n=>(n+gap/2)*p.cell);return p.pack.turn==="flip"&&dirs.get(
+p)!==p.pack.faces?[b,a2]:[a2,b]},of=p=>sides(p,gear.has(p)?"listen":p.has("nod")?"nod":"quiet"),wide4=()=>row3.reduce((n,p)=>n+of(p)[0]+of(p)[1],0),more=p=>{let[a2,b]=sides(p,"list\
+en"),[c,d]=sides(p,p.has("nod")?"nod":"quiet");return a2+b-c-d},middle2=row3.reduce((n,p)=>n+p.x,0)/row3.length,bare=row3.reduce((n,p)=>n+sides(p,p.has("nod")?"nod":"quiet").reduce(
+(a2,b)=>a2+b),0),want=wide4(),ends=by.map(q=>[q.bound,q.wide?q.wide+gap/2*u:(Math.max(...reach2(q,"quiet"))+gap/2)*q.cell]).map(([x2,r2])=>[x2-r2,x2+r2]).sort((a2,b)=>a2[0]-b[0]),gaps=[],
+from=x0;for(let[a2,b]of[...ends,[x1,x1]])gaps.push([from,Math.min(a2,x1)]),from=Math.max(from,b);let far=([a2,b])=>Math.abs(clamp(middle2,a2+want/2,b-want/2)-middle2),fit=gaps.filter(
+([a2,b])=>b-a2>=want).sort((a2,b)=>far(a2)-far(b))[0],best=fit||gaps.reduce((a2,b)=>b[1]-b[0]>a2[1]-a2[0]?b:a2);for(best[1]-best[0]>=Math.min(bare,x1-x0)?[x0,x1]=best:alone&&gear.clear();gear.
+size>(alone?0:1)&&wide4()>x1-x0;){let most=[...gear].reduce((a2,b)=>more(b)>more(a2)?b:a2);if(more(most)<=u)break;gear.delete(most)}let k=Math.min(1,(x1-x0)/wide4()),spots3=new Map,
+x=clamp(middle2-wide4()*k/2,x0,Math.max(x0,x1-wide4()*k));for(let p of row3){let[a2,b]=of(p);spots3.set(p,x+a2*k),x+=(a2+b)*k}return{spots:spots3,dirs,gear}}var INK6="#241822",WIRE="#dfe5ee",R=5,H2=9,HANDLE=7,tub=(x,y,full2)=>{let half=y<2?5.6:5-(y-2)*.35;return y<0||y>=H2-1||Math.abs(x)>half?null:y<1?full2?Math.abs(x+2)<1.2?"#c8ecff":
 "#6cc4ec":"#3f4a5e":y<2||y>=4.6&&y<5.6?"#5d6a80":x<2-half?"#dfe5ee":x>half-1.6?"#737f93":"#a3aebf"},drawn3=(high,a2,full2)=>{let at3=new Map,[sin,cos]=[Math.sin(a2),Math.cos(a2)],low=Math.
 max(high,Math.round(Math.abs(R*sin))+3),put2=(x,y,c)=>at3.set(`${x} ${y}`,[x,y,c]);for(let y=-H2;y<=H2;y++)for(let x=-H2;x<=H2;x++){let c=tub(x*cos+y*sin,y*cos-x*sin+.01,full2);c&&
 put2(x,low+y,c)}for(let k of[-1,1]){let[x,y]=[k*R*cos,low+k*R*sin];for(let i=0;i<=20;i++){let t=i/20*(Math.PI/2);put2(Math.round(x*Math.sin(t)),Math.round(y*(1-Math.cos(t))),WIRE)}}

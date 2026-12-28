@@ -63,8 +63,11 @@ export async function hears(p, ms, { gear = false, on = () => true } = {}) {
   while (on() && now() - t0 < ms) await p.wait(200);
 }
 
-/* whoever stands on the same edge and doesn't take part */
-export const others = (w, all, key) => w.pets.filter(q => !all.includes(q) && !q.gone && !q.air && q.key === key);
+/* whoever stands on the same edge and doesn't take part, and the snail post with its bundle */
+export const others = (w, all, key) => [
+  ...w.pets.filter(q => !all.includes(q) && !q.gone && !q.air && q.key === key),
+  ...(w.snailpost?.all || []).filter(q => q.surface === key && q.at).map(q => ({ bound: q.x, wide: (q.at.w / 2) * w.unit })),
+];
 /* Where everybody stands: in the order they are in, turned to the middle, and with as much room as each needs, so that
    nothing of one is in front of another, and beside those who don't take part (by). Where that is too much, whoever needs most for its things leaves them where they are.
    Gives { spots, dirs, gear }: x and dir of each, and who takes something out */
@@ -91,7 +94,7 @@ export function places(all, { x0, x1 }, u, by = [], gap = 5) {
     want = wide(),
     /* the gaps between the others: the nearest that is wide enough, or else the widest */
     ends = by
-      .map(q => [q.bound, (Math.max(...reach(q, 'quiet')) + gap / 2) * q.cell])
+      .map(q => [q.bound, q.wide ? q.wide + (gap / 2) * u : (Math.max(...reach(q, 'quiet')) + gap / 2) * q.cell])
       .map(([x, r]) => [x - r, x + r])
       .sort((a, b) => a[0] - b[0]),
     gaps = [];
