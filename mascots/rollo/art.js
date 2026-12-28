@@ -615,7 +615,11 @@ function garland(a, at, from = 0) {
 /* the jester: a cap with three horns and a bell on each, and a collar of points */
 const FOOL = ['#d8344e', '#7d4cc4', '#ffc531'];
 const bell = (a, x, y) => { const l = layer(); circ(l, x, y, 2, '#ffd34d'); stamp(a, l); rect(a, x, y + 1, 1, 1, '#7a4a10'); };
+/* nose up on a wall his front horn would reach out of the picture, so it swings over his forehead, away from the wall */
+const SWUNG = [[-5, -7], [-8, -13], [-9, -18], [-7, -20], [-4, -20], [-3, -16], [-3, -12], [-3, -6]], swung = ([u, v], [m, n]) => [u + (m - u) * TILTED, (v + (n - v) * TILTED) * DUCKS];
+let TILTED = 0, DUCKS = 1; // lower while he turns, where it would reach highest
 function fool(a, horns, bells, b, x, y, w) {
+  if (TILTED) { horns = horns.map((h, i) => (i === 1 ? h.map((q, n) => swung(q, SWUNG[n])) : h)); bells = bells.map((q, i) => (i === 1 ? swung(q, [-6, -21]) : q)); }
   horns.forEach((pts, i) => { const l = layer(), k = w * .5; poly(l, pts.map(([u, v], n) => [x + u, y + v + (n > 2 && n < 6 ? k : 0)]), FOOL[i]); stamp(a, l); bell(a, Math.round(x + bells[i][0]), Math.round(y + bells[i][1] + k)); });
   const r = layer(); line(r, x + b[0], y + b[1], x + b[2], y + b[3], '#fff6e0', 3); stamp(a, r, { thin: r });
 }
@@ -795,6 +799,7 @@ function paintRollo(id, frame, o) {
   if (A[id].flip) { const u = draw(A[id].flip, frame, { ...o, shadow: false, up: true }), z = layer(); z.P = u.P; z.src = { ...u.src, id }; for (let y = 3; y < H; y++) for (let x = 0; x < W; x++) z[y * W + x] = u[(54 - y) * W + x]; return z; }
   const a = A[id], N = a.len || LOOP, f = ((Math.floor(frame) % N) + N) % N, d = layer(), rest = o.from && o.mix < 1 ? o.mix : 1, body = layer(), t = o.t ?? 1, blinking = f === 30 || f === 31 || f === 36;
   let P = { lx: 0, ly: 0, mouth: 'smile' }; for (const [k, v] of Object.entries(poseOf(a, f))) if (v !== undefined) P[k] = v;
+  TILTED = Math.min(1, (P.tilt || 0) * 1.6); DUCKS = 1 - .3 * Math.sin(2 * (P.tilt || 0));
   // the colour he changes to shines through his costume; where nothing changes on him, nothing changes on it
   const through = q => (q && SUIT && q.fill && !OWN_SUIT.has(id) ? { ...q, fill: (x, y) => { const c = SKIN(x, y), his = GREEN; GREEN = c; const n = q.fill(x, y); GREEN = his; return n === c || c === his ? n : mix(c, n, .65); } } : q); P = through(P);
   if (P.ball === undefined && !P.fade) { // no hard cuts inside an animation either: he eases into the next pose over four frames
