@@ -234,6 +234,9 @@
         ),
     },
     cues: {
+      homage: { 10: 'hm', 40: 'tweet' },
+      dine: { 8: 'munch', 20: 'munch', 30: 'munch', 41: 'hm' },
+      fanfare: { 8: 'rustle', 64: 'fanfare', 96: 'crowd', 150: 'rustle' },
       tunes: { 0: 'groove' },
       nod: { 0: 'groove' },
       well: { 9: 'tweet' },

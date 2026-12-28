@@ -150,6 +150,10 @@ Object.assign(STAFF, {
       const c = v < -10 ? ['#c98a1c', '#ffc23d', '#ffe08a'] : v < -5 ? [g[0], g[1], g[2]] : ['#2f8fa8', '#4fc3d9', '#a3e8f2']; pl(u, v, u < -2 ? c[2] : u > 2 ? c[0] : u === 0 && v > -12 && v < -2 ? c[0] : c[1]); }
     pl(-2, -12, '#fff6dc'); pl(-2, -9, g[3]); pl(-2, -8, g[3]); } },
 });
+/* the court wizard's: a crystal ball in a golden claw */
+STAFF.orb = { wood: ['#7a4d12', '#d99a26', '#ffe08a'], gem: ['#2f6fc9', '#4fb0f2', '#a8e4ff', '#ffffff'], tip: [0, -6], whole: (pl, g) => {
+  for (let v = -11; v < -1; v++) for (let u = -5; u < 6; u++) { const z = Math.hypot(u, v + 6.5); if (z < 4.9) pl(u, v, u < 0 && v < -7 && Math.hypot(u + 2, v + 8.5) < 1.3 ? g[3] : Math.hypot(u + 1, v + 7.5) < 3 ? g[2] : u + v > -4 ? g[0] : g[1]); }
+  for (const [u, v, k] of [[-5, -5, 2], [-5, -4, 2], [-4, -3, 1], [-3, -2, 1], [-2, -1, 1], [-1, -1, 2], [0, -1, 1], [1, -1, 1], [2, -1, 1], [3, -2, 1], [4, -3, 0], [5, -4, 0], [5, -5, 0], [0, -2, 2], [0, -3, 1], [-1, 0, 2], [0, 0, 1], [1, 0, 0]]) pl(u, v, ['#a8721c', '#e0a52a', '#ffe08a'][k]); } };
 /* these belong to a costume. solid: it isn't a light, so it doesn't go dim with him */
 Object.assign(STAFF, {
   lamp: { wood: ['#23262e', '#4a505e', '#8b93a5'], gem: ['#c98a1c', '#ffc23d', '#ffe08a', '#fffbe6'], tip: [0, -6], whole: (pl, g) => {      // a street lamp. Somebody will miss it
@@ -165,14 +169,14 @@ Object.assign(STAFF, {
 });
 /* a whole costume: what is on his head and in his hand with it */
 const FULL = { moss: { head: 'moss', hand: 'sprout' }, hood: { head: 'hood', hand: 'blade' }, clay: { head: 'none', hand: 'lamp' },
-  disco: { head: 'disco', hand: 'mic' }, quartz: { head: 'quartz', hand: 'heart' }, cactus: { head: 'cactus', hand: 'sprout' }, chick: { head: 'chick', hand: 'egg' }, beach: { head: 'beach', hand: 'lolly' }, acorn: { head: 'acorn', hand: 'leaf' }, cauldron: { head: 'cauldron', hand: 'ladle' }, snow: { head: 'snow', hand: 'broom' }, pudding: { head: 'pudding', hand: 'cane' } };
+  disco: { head: 'disco', hand: 'mic' }, quartz: { head: 'quartz', hand: 'heart' }, cactus: { head: 'cactus', hand: 'sprout' }, chick: { head: 'chick', hand: 'egg' }, beach: { head: 'beach', hand: 'lolly' }, acorn: { head: 'acorn', hand: 'leaf' }, cauldron: { head: 'cauldron', hand: 'ladle' }, snow: { head: 'snow', hand: 'broom' }, pudding: { head: 'pudding', hand: 'cane' }, court: { head: 'court', hand: 'orb' } };
 /* the colours of his stone in a costume, dark to light, and what shines out of it instead of lava */
 const SKIN = {
   disco: [['#4b5270', '#7480a6', '#a6b3d6', '#cbd6f2', '#f4f8ff'], '#7480a6'], quartz: [['#7c2f5c', '#b04a82', '#e279ac', '#f7a8cb', '#ffe0ee'], '#ffd3e6'], cactus: [['#1f5a3a', '#2f8049', '#4faa58', '#82cf72', '#c4f0a4'], '#2f8049'],
   chick: [['#b8741a', '#e6a52a', '#ffd34d', '#ffe588', '#fff6c8'], '#e6a52a'], beach: [['#8f9ac0', '#c3cbe6', '#f6f8ff', '#ffffff', '#ffffff'], '#c3cbe6'], acorn: [['#6b3d1c', '#9a5c2a', '#c98544', '#e6ad6c', '#ffd9a0'], '#9a5c2a'], snow: [['#8fa3c9', '#c3d2ee', '#f2f7ff', '#ffffff', '#ffffff'], '#c3d2ee'], pudding: [['#3a1f1a', '#5a3226', '#7d4a34', '#a56a4a', '#cf9a74'], '#5a3226'], cauldron: [['#15161f', '#262835', '#3a3d4f', '#565b73', '#8289a6'], '#7be04a'],
 };
 /* what goes where. The hat he came with is 'plain'; one of each kind can be on, as 'scarf+tophat+moon' */
-const SLOTS = { neck: ['scarf', 'bow', 'jester', 'bandana', 'bell', 'lei', 'amulet', 'potion', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie'] };
+const SLOTS = { neck: ['scarf', 'bow', 'jester', 'bandana', 'bell', 'lei', 'amulet', 'potion', 'beard'], head: ['plain', 'woolly', 'frost', 'santa', 'blue', 'grey', 'straw', 'party', 'tophat', 'miner', 'flowers', 'crown', 'midnight', 'meadow', 'bunny', 'maple', 'pumpkin', 'none'], hand: ['oak', 'crook', 'cane', 'flake', 'sprout', 'amethyst', 'moon', 'heart', 'lolly'], full: ['moss', 'hood', 'clay', 'disco', 'quartz', 'cactus', 'chick', 'beach', 'acorn', 'cauldron', 'snow', 'pudding', 'postie', 'court'] };
 const OPEN_TOP = ['none', 'party', 'flowers', 'crown', 'postie'];   // the stone shows round it
 const clothes = o => { const l = String(o.outfit || 'plain').split('+'), of = k => l.find(x => SLOTS[k].includes(x)); const full = of('full'); return full === 'postie' ? { head: 'postcap', neck: 'satchel' } : full ? { full, ...FULL[full] } : { head: of('head') || 'plain', neck: of('neck'), hand: of('hand') }; };
 const OUTFITS = ['plain', 'santa', 'frost', 'woolly'];
@@ -231,6 +235,17 @@ const NEW_HATS = {
     part(d, t => { poly(t, rim, GOLD[1]); poly(t, Q([[33, 12], [36, 19], [42, 14], [41, 26], [34, 26]]), GOLD[0]); line(t, Q([[11, 16], [12, 22]]), GOLD[3]); line(t, Q([[19, 14], [19, 20]]), GOLD[2]); line(t, Q([[26, 12], [26, 18]]), GOLD[2]); poly(t, Q([[11, 23], [41, 23], [41, 26], [11, 26]]), GOLD[2]); line(t, Q([[11, 26], [41, 26]]), GOLD[0]); }, rim);
     for (const [x, c, l] of [[17, '#3f8fd0', '#b9ecfb'], [26, '#d62f3f', '#ffb0ba'], [35, '#3f9b57', '#c9f5a8']]) { const [u, v] = q([x, 22]).map(Math.round); rect(d, u - 1, v - 1, 3, 3, c); put(d, u - 1, v - 1, l); }
   },
+};
+/* the court wizard: a tall hat with a golden edge, a moon and stars, and a star on the end of it */
+const REGAL = ['#2b2474', '#463bb0', '#7166e0', '#b3a9fa'];
+NEW_HATS.court = (d, q, Q) => {
+  const cone = Q([[12, 21], [15, 13], [19, 5], [24, -2], [30, -6], [37, -6], [43, -3], [46, 2], [43, 4], [39, 1], [35, 1], [37, 9], [40, 21]], [0, 0, .05, .2, .4, .7, 1, 1, 1, .7, .3, 0, 0]), brim = Q([[3, 25], [13, 20], [39, 20], [49, 25], [47, 29], [36, 27], [16, 27], [5, 29]]);
+  part(d, t => { poly(t, brim, REGAL[1]); line(t, Q([[5, 24], [13, 21]]), REGAL[3]); line(t, Q([[5, 28], [16, 26], [36, 26], [47, 28]]), GOLD[1]); line(t, Q([[5, 27], [16, 25], [36, 25], [47, 27]]), GOLD[2]); });
+  part(d, t => { poly(t, cone, REGAL[1]); poly(t, Q([[33, 1], [36, 9], [40, 21], [33, 21], [32, 10], [29, 2], [34, -6], [43, -3], [46, 2], [43, 4], [39, 1]], [.3, 0, 0, 0, 0, .2, .6, 1, 1, 1, .7]), REGAL[0]); line(t, Q([[14, 18], [17, 11], [21, 4], [25, -1]], [0, 0, .1, .25]), REGAL[3]); poly(t, Q([[13, 17], [39, 17], [40, 21], [12, 21]]), GOLD[1]); line(t, Q([[13, 17], [30, 17]]), GOLD[3]); line(t, Q([[12, 21], [40, 21]]), GOLD[0]); }, cone);
+  const [x, y] = q([25, 10], .05).map(Math.round); art(d, x - 3, y - 4, ['..yyy.', '.yy...', 'yy....', 'yy....', 'yy...y', '.yyyy.'], { y: '#ffe08a' });
+  for (const [u, v, w] of [[19, 13, 0], [32, 13, 0], [29, 1, .2]]) star(d, ...q([u, v], w).map(Math.round), 1, '#ffd45e');
+  const [a, b] = q([45, 6], 1).map(Math.round); part(d, t => art(t, a - 3, b - 2, STAR7, { y: '#ffc83d', w: '#fff0b0' }));
+  const [m, n] = q([26, 19]).map(Math.round); part(d, t => ell(t, m, n, 2.4, 2.4, '#4fb0f2')); put(d, m - 1, n - 1, '#dff6ff');
 };
 /* a carved pumpkin: his own light shines out of it */
 NEW_HATS.pumpkin = (d, q, Q, P) => {
@@ -436,6 +451,16 @@ const SUITS = {
   /* a carrot, and a scarf */
   snow: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2); NECK.scarf(d, g, Math.round(P.tx / 2), P, o.f || 0); const s = Math.abs(P.tx) > .8 ? Math.sign(P.tx) : Math.abs(P.lx) > .8 ? Math.sign(P.lx) : 0;          // the carrot points where he looks, and at you when he looks at you
     part(d, t => { if (!s) { rect(t, x - 1, y - 2, 3, 3, '#ff9a2e'); rect(t, x - 1, y, 3, 1, '#e0701c'); put(t, x + 1, y - 1, '#e0701c'); put(t, x - 1, y - 2, '#ffc27a'); return; } for (let i = -1; i < 5; i++) { const h = i < 1 ? 3 : i < 3 ? 2 : 1; for (let j = 0; j < h; j++) put(t, x + s * i, y - 1 + j + (h < 2 ? 1 : 0), j === h - 1 && h > 1 ? '#e0701c' : i === 2 ? '#ffc27a' : '#ff9a2e'); } }); },
+  /* the court wizard's robe: wide at the bottom, a golden hem, a golden collar and stars. It hangs from his chin down, so his face is free */
+  court: (d, P, T, g) => {
+    const c = Math.round(P.tx / 3), e = Math.min(46 + Math.max(0, g / 2), P.sit ? 45 : 46), robe = [[11, 34 + g], [17, 38 + g], [26, 40 + g], [35, 38 + g], [41, 34 + g], [42, 40 + g], [44, e], [8, e], [10, 40 + g]];
+    part(d, t => {
+      poly(t, robe, REGAL[1]); poly(t, [[36, 37 + g], [41, 34 + g], [42, 40 + g], [44, e], [36, e]], REGAL[0]); line(t, [[12, 37 + g], [11, 41 + g], [10, e - 3]], REGAL[3]);
+      line(t, [[8, e], [44, e]], GOLD[0]); line(t, [[9, e - 1], [43, e - 1]], GOLD[2]); poly(t, [[24 + c, 40 + g], [28 + c, 40 + g], [28 + c, e - 1], [24 + c, e - 1]], GOLD[1]); line(t, [[24 + c, 41 + g], [24 + c, e - 2]], GOLD[3]);
+    }, robe);
+    part(d, t => { const band = [[11, 34 + g], [17, 38 + g], [26, 40 + g], [35, 38 + g], [41, 34 + g], [41, 36 + g], [35, 40 + g], [26, 42 + g], [17, 40 + g], [11, 36 + g]]; poly(t, band, GOLD[1]); line(t, [[12, 35 + g], [18, 39 + g], [25, 40 + g]], GOLD[3]); });
+    for (const [x, y] of [[17, 42], [35, 42], [31, 43]]) star(d, x + c, Math.min(y + g, e - 3), x < 20 || x > 33 ? 1 : 0, '#ffd45e');
+  },
   disco() {}, quartz() {}, cactus() {}, beach() {}, acorn() {}, cauldron() {},
   /* a beak where his mouth was */
   chick: (d, P, T, g, o) => { const x = 26 + Math.round(P.tx), y = 34 + g + Math.round(P.br / 2), b = ['open', 'o', 'yawn', 'grin'].includes(o.mouth) ? 2 : 0; rect(d, x - 3, y + 1, 8, 5, '#ffd34d'); if (b) part(d, t => { rect(t, x - 1, y + 2, 4, 2, '#8a2f1c'); rect(t, x - 1, y + 4, 4, 1, '#e07a1c'); }); part(d, t => { rect(t, x - 1, y - 1, 4, 1, '#ffb84a'); rect(t, x - 2, y, 6, 1, '#ff9a2e'); rect(t, x - 1, y + 1, 4, 1, '#e07a1c'); if (!b) rect(t, x, y + 2, 2, 1, '#c96414'); }); },
@@ -567,6 +592,7 @@ function figure(d, P, o) {
     rect(t, u - 2, v - 1, 5, 3, R[2]); rect(t, u - 1, v - 2, 3, 5, R[2]); line(t, [[u - 1, v - 2], [u + 1, v - 2]], light); put(t, r((x * 2 + u) / 3), r((y * 2 + v) / 3), lava);
     if (o.full === 'clay') { rect(t, u - 3, v - 2, 7, 5, R[2]); rect(t, u - 2, v - 3, 5, 7, R[2]); line(t, [[u - 2, v - 3], [u + 2, v - 3]], light); for (const i of [-1, 1]) rect(t, u + i, v - 1, 1, 3, R[0]); }
     if (o.full === 'hood') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (t[j * W + i] && Math.hypot(i - ox - u, j - oy - v) > 3.6) t[j * W + i] = j - oy < y ? ROBE[2] : ROBE[1];          // a sleeve
+    if (o.full === 'court') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const z = Math.hypot(i - ox - u, j - oy - v); if (t[j * W + i] && z > 3.2) t[j * W + i] = z < 4.6 ? GOLD[2] : x < 26 ? REGAL[2] : REGAL[1]; }
   });
   if (o.front === 1) pole();
   if (o.ball || o.melt > .5) o.hold = 2;
@@ -1023,6 +1049,11 @@ const beast = (d, f, x, y, roar) => {
   for (const s of [-5, 2]) { rect(d, x + s, y - 23, 3, 2, L2); put(d, x + s + (s < 0 ? 2 : 0), y - 22, WHITE); } const m = roar ? 4 : 1; rect(d, x - 4, y - 18, 7, m, L1); if (roar) { rect(d, x - 3, y - 17, 5, 2, L2); put(d, x - 3, y - 18, WHITE); put(d, x + 1, y - 18, WHITE); }
   line(d, [[x - 8, y - 8], [x - 4, y - 5], [x - 5, y - 1]], L1); line(d, [[x + 3, y - 11], [x + 7, y - 7], [x + 5, y - 3]], L1);
 };
+/* the court wizard's own secret: the ball on his staff shows him what comes next, and it is right */
+const pebble = (d, x, y, rx, ry, C = PEB) => part(d, l => { ell(l, x, y, rx, ry, C[0]); ell(l, x - .5, y - .5, rx - .5, ry - .5, C[1]); if (rx > 2) ell(l, x - rx * .35, y - ry * .4, rx * .4, ry * .32, C[2]); });
+const BALL = (d, f, P, k) => { if (k < .03) return; const [gx, gy] = gemAt(P), R = lerp(4, 15, k), X = lerp(gx, 0, k), Y = lerp(gy, -9 + 1.5 * Math.sin(f / 7), k), t = layer(), see = bump(f, 44, 54, 92, 98); for (let y = -20; y < 20; y++) for (let x = -20; x < 20; x++) { const r = Math.hypot(x, y), a = Math.atan2(y, x), s = Math.sin(a * 3 + r / 2.6 - f / 3.5); rect(t, X + x, Y + y, 1, 1, r > R - 2.6 ? '#5bb8ff' : see > .5 ? '#1c2150' : s > .4 ? '#bfe8ff' : s > -.3 ? '#8fd6ff' : '#4a8fe8'); } if (see > .5) { const hit = f > 80 ? bump(f, 80, 82, 85, 91) : 0, b = Y + 11, h = 1.5 * hit; part(t, l => poly(l, [[X - 7, b - 6 + h], [X, b - 19 + 2 * h], [X + 4, b - 17 + h], [X + 7, b - 6 + h]], REGAL[2])); star(t, X - 1, b - 10 + h, 1); pebble(t, X, b - 1, 5.6, 4.8, ['#3d3a48', '#6c6878', '#8a8698']); rect(t, X - 9, b - 6 + h, 19, 2, GOLD[1]); for (const m of [-3, 2]) rect(t, X + m, b - 2, 2, 2, hit > .3 ? '#1c1a26' : '#ffe08a'); const y = f < 80 ? lerp(-34, -14, ramp(f, 62, 80) ** 2) : -14; if (f > 62 && f < 82) pebble(t, X + 1, b + y - 4, 2.6, 2.2); if (f >= 80 && f < 86) star(t, X + 1, b - 18, 2); } part(d, l => ell(l, X, Y, R, R, '#5bb8ff')); t.forEach((c, i) => { if (c && Math.hypot(i % W - OX - X, (i / W | 0) - OY - Y) < R - 1) d[i] = c; }); ell(d, X - R * .45, Y - R * .5, R * .2, R * .14, '#ffffff'); };
+const soft = (f, a, b) => ease(ramp(f, a, b)), PEB = ['#6d6a7a', '#a5a1b3', '#d3d0dd'];
+add('foresee', EGG, 'He saw it coming', { once: 1, len: 164, pose: f => { const hit = bump(f, 122, 124, 128, 136), look = f > 98 && f < 122; return { ...staff(-1, 0), hy: 2 * hit, br: hit > .4 ? 1 : 0, by: 2 * hit, lx: f > 14 && f < 96 ? -1.5 : 0, ly: f > 14 && f < 96 ? -1 : look ? -1.5 : 0, tx: f > 18 && f < 94 ? -1 : 0, ax: lerp(43, 47, bump(f, 10, 18, 94, 102)), ay: lerp(39, 27, bump(f, 10, 18, 94, 102)) + (f > 18 && f < 94 ? 1.5 * Math.sin(f / 4) : 0), eye: f > 80 && f < 122 ? 'wide' : f >= 122 && f < 132 ? 'shut' : f > 132 && f < 152 ? 'half' : 'open', mouth: f > 80 && f < 124 ? 'o' : f > 132 && f < 152 ? 'side' : 'flat', power: 10 * bump(f, 8, 18, 96, 104) }; }, fx: (d, f, P) => { BALL(d, f, P, soft(f, 14, 32) * (1 - soft(f, 100, 114))); const X = 27, top = -10; if (f > 106 && f < 124) pebble(d, X, lerp(-46, top, ramp(f, 108, 123) ** 2), 4.6, 4); if (f >= 123) { const k = f - 123; if (k < 5) star(d, X, top, 4 - (k >> 1)); [[-1.5, -1.6], [-.6, -2.6], [.8, -2.4], [1.7, -1.4], [.2, -1.8]].forEach(([u, v], i) => { const x = X + u * k * 1.1, y = Math.min(45, top + v * k * .8 + .22 * k * k), z = 2.2 * (1 - ramp(f, 138, 150)); if (z > .5) pebble(d, x, y, z, z * .9); }); } } });
 add('steal-wire', EGG, 'Had a closer look, with a light', { once: 1, len: 104, keep: 1, pose: f => { const k = bump(f, 4, 16, 66, 76), o = f > 64 && f < 92; return { ...staff(-3 * k, 0, -9 * k), tx: -3 * k, tilt: -1.2 * k, tipx: 2 * k, lx: -1.6, eye: o ? 'wide' : f % 40 > 35 ? 'shut' : 'open', mouth: o ? 'o' : k > .5 ? 'smile' : 'flat', br: o ? -1 : 0, gem: 1 + .9 * k + .2 * k * wave(f, 6), glow: 1 + .5 * k, ax: 43, ay: 39 - 4 * (o ? 1 : 0) }; } });
 add('pass', EGG, 'You shall not pass', { once: 1, len: 122, pose: f => { const up = bump(f, 34, 42, 47, 50), hit = f > 48 && f < 74; return flips(f, 9, 110, { ...worn(f, 9, 110, { hat: 'grey' }), ...worn(f, 11, 108, { beard: Math.min(ramp(f, 10, 16), 1 - ramp(f, 103, 108)) }), ...staff(-3 * up, -9 * up), ax: lerp(43, 47, up), ay: lerp(39, 23, up), dy: -2 * up, br: hit && f < 53 ? 3 : 0, lx: f > 14 && f < 88 ? 1.5 : 0, eye: f > 16 && f < 30 ? 'wide' : f > 30 && f < 74 ? 'cross' : f > 80 && f < 90 ? 'half' : f > 110 ? 'happy' : 'open', mouth: f > 34 && f < 60 ? 'yawn' : f > 110 ? 'grin' : 'flat', gem: up > .2 || hit ? 2 : 1, glow: hit ? 1.8 : 1 }); },
   bg: (d, f) => { if (f < 16 || f > 78) return; const fall = Math.max(0, f - 60); ground(d, t => beast(t, f, 60 + (f > 50 && f < 60 ? f % 2 : 0), 48 + 40 * (1 - snap(ramp(f, 16, 30))) + fall * fall * .22, f > 24 && f < 60)); },
@@ -1106,6 +1137,7 @@ add('moonride', EGG, 'Phones home', { speed: 3, pose: (f, o) => ({ ...A.fly.pose
 
 // with the others
 const CREWED = 'With the others', CLAY = ['#7c3512', '#ad541d', '#dc7a2e', '#f09a4a', '#ffc27c'], drops = (d, f, x, y, s = 1) => { for (const o of [0, 8]) { const k = (f + o) % 16; if (k < 10) { put(d, x + s * k * .7, y - 3 + k * k * .12 - k * .5, '#8fd4ee'); put(d, x + s * k * .7, y - 4 + k * k * .12 - k * .5, '#d6f2fb'); } } };
+add('dine', CREWED, 'Eats at a table', { reward: 'tip', once: 1, len: 46, pose: f => { const k = bump(f, 0, 7, 11, 18), ch = f > 16 && f < 40 ? 1 : 0, c = ch * (f % 6 < 3 ? 1 : 0); return { hy: 3 * k, tilt: -1.2 * k, by: Math.round(k), mouth: f > 2 && f < 11 ? 'open' : ch ? (c ? 'open' : 'smile') : 'smile', br: c, eye: f < 5 ? 'open' : f < 14 ? 'calm' : f < 42 ? 'happy' : 'open' }; } });
 add('sing', CREWED, 'Sings along', { pose: f => ({ tilt: wave(f), hx: wave(f), dx: Math.round(wave(f)), mouth: f % 12 < 7 ? 'yawn' : 'dot', eye: 'happy', ax: 44, ay: 34 + 2 * wave(f, 2), br: f % 12 < 6 ? 1 : 0, ...staff(-1, f % 24 < 4 ? -2 : 0), glow: 1.4, gem: 1.5, blush: 2 }) });
 add('scared', CREWED, 'Sees what is coming', { pose: (f, o) => { const s = o.dir || 1, t = f % 4 < 2 ? 1 : 0; return { dx: t, by: 1, br: t, hy: -3 + t, tipy: -3, tilt: -s, lx: 1.5 * s, tx: 2 * s, eye: 'wide', mouth: f % 24 < 14 ? 'wavy' : 'o', ax: 40, ay: 34 + t, ...staff(0, -1, wave(f, 12) * .8), glow: .6 + .3 * t, gem: .7 }; }, bg: (d, f, P, o) => drops(d, f, 26 - (o.dir || 1) * 23, 18, -(o.dir || 1)) });
 add('flee', CREWED, 'Runs for his life', { speed: 3, pose: (f, o) => { const s = o.dir || 1, back = bump(f, 20, 24, 36, 40); return { ...gait(f, s, 3, 8, 5), ax: 47 + wave(f, 6), ay: 24 + 3 * wave(f, 6, .2), hy: -4 + 2 * wave(f, 6), tipx: -5 * s, tipy: -2, tx: lerp(4 * s, -3 * s, back), lx: lerp(1.5 * s, -1.5 * s, back), eye: 'wide', mouth: 'open', glow: 1.5 }; }, bg: (d, f, P, o) => { const s = o.dir || 1; for (const j of [0, 4, 8]) { const k = (f + j) % 12, z = 2.6 - k * .2; if (z > .5) ell(d, 26 - s * (12 + k * 2.4), 46 - k * .5, z, z * .8, k < 6 ? '#8a8494' : '#6b6675'); } drops(d, f, 26 - s * 26, 17, -s); } });

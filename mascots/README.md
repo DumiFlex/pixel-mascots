@@ -179,6 +179,7 @@ PIXEL_MASCOTS.gus.sounds = {
 - `make`: `k.chip(start, seconds, pitch, { w, duty, arp, vib, env, g })` is one voice. `w` is `'pulse'`, `'noise'`, `'metal'`, `k.TRI`, or a wave of your own from `k.table(fn)` or `k.throat(pitch, form)`. A pitch or `env` can be a line, `[[0, 300], [1, 500]]`. `k.tune(start, [[note, frames], ...])` plays a melody, and `k.mix(parts, { loud, echo })` puts it all together, as loud as everybody else
 - About 60 sounds are there for everybody, from `coin` and `thump` to `camera` and `thunder` (`SHARED` in `player/sound.js`)
 - Tunes for easter eggs are in `player/tunes.js`, all of them our own: no known melodies, not even a few notes. A tune stops when its animation ends
+- `mouth: { mutter: [[0, 0.09, 0.4], [0.13, 0.09, 0.4]] }`: when its mouth is open for what comes out of it, `[from, for how long, how far]` in seconds. The drawing gets how far as `o.talk` for exactly as long as you hear it, whatever it is doing
 - `sing: (k, n, d) => [...]` is one note of the carol in his voice (`n` a half tone, `d` seconds); without it he hums
 - `tone` is the half tone he talks at (60 is the middle C). His giggle and his squeak are made from it and `sing`
 - Every animation needs a sound in `cues` or `soft`. One that is silent on purpose is named in `QUIET` in `test/sound.test.mjs`; the tests fail for any other
@@ -190,6 +191,7 @@ PIXEL_MASCOTS.gus.sounds = {
 `{ id, name, hint, play }`. Without `play` the animation with the same id runs. The name is shown once found, the hint before that.
 
 - `level`, `wear`, `needs: 'ceiling'`: only then
+- `reward: 'tip'`: belongs to the costume with the same `reward`, which `wear` names. It plays only in that costume, and nobody without it hears of it: it isn't in the lists and isn't counted
 - `on: 'wall'` or `'space'`: found by throwing it there
 - `byHand: true`: the scene calls `s.found()` itself, for a secret you have to do something for
 

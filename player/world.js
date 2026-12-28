@@ -15,6 +15,7 @@ import { SnailPost } from './snailpost.js';
 import { Ball, Things } from './things.js';
 import { Tag } from './tag.js';
 import { Together } from './together.js';
+import { Manners } from './manners.js';
 import { Sounds } from './sound.js';
 import { Company } from './company.js';
 import { Odds } from './odds.js';
@@ -127,6 +128,7 @@ export class World {
     this.snailpost = new SnailPost(this, parcels);
     this.crew = new Crew(this);
     this.together = new Together(this);
+    this.manners = new Manners(this);
     this.sounds = new Sounds(this);
     this.company = new Company(this);
     this.offs = [];
@@ -903,6 +905,7 @@ export class World {
     this.thought = t;
     this.yield(); // it may have walked there while the pointer stood still
     for (const p of this.pets) this.safely(() => p.think(t), p);
+    this.safely(() => this.manners.step());
     this.safely(() => this.company.step(t));
     this.ask();
     this.safely(() => this.post.step(t));

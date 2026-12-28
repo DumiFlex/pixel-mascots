@@ -162,7 +162,7 @@ const armS = (P, sh = SHORT, ox = 0, oy = 0) => {
   const l = layer(), [x, y] = P.paw.map(Math.round), sy = 38 + sh, b = x < 24 ? Math.max(0, Math.min(1, (39 - y) / 4)) : 0, m = [(31 + x + 2) / 2, (sy + y + 1) / 2], e = [m[0] + (Math.min(24, x + 9) - m[0]) * b, m[1] + (42 - m[1]) * b];
   line(l, 31 + ox, sy + oy, Math.round(e[0]) + ox, Math.round(e[1]) + oy, 1, 3); line(l, Math.round(e[0]) + ox, Math.round(e[1]) + oy, x + 1 + ox, y + 1 + oy, 1, 3); rect(l, x + ox, y + oy, 5, 4, 2); return l;
 };
-const paintArm = (l, fill) => { l.forEach((v, i) => { if (v) { const c = fill(i % W, Math.floor(i / W)); l[i] = v === 1 ? mix(c, '#2a1f66', .2) : c; } }); return l; }; // the hand a shade lighter than the arm
+const paintArm = (l, fill) => { l.forEach((v, i) => { if (v) { const c = fill(i % W, Math.floor(i / W)); l[i] = v === 1 ? mix(c, '#2a1f66', .2) : SUIT?.paw?.() || c; } }); return l; }; // the hand a shade lighter than the arm
 const SHORT = 3; // how far the body sits down on its legs
 function side(a, P, f, o) {
   const fill = P.fill || SKIN, paint = (l, m = 0) => { l.forEach((v, i) => { if (v === 1) { const c = fill(i % W, Math.floor(i / W)); l[i] = m ? mix(c, '#2a1f66', m) : c; } }); return l; };
@@ -221,7 +221,7 @@ function front(a, P, f, o) { // facing you: both turret eyes, each going its own
   }
   frontHead(a, P, f, o, hx, hy, fill, paint); if (P.pre) P.over = a.map((c, i) => c !== P.pre[i] && !(P.armPix?.[i])); P.pre = undefined;
 }
-const armF = (a, s, [x, y], paint) => { const l = layer(); line(l, 32 + s * 6 - 1, 40, x + 1, y + 1, 1, 3); rect(l, Math.round(x), Math.round(y), 4, 4, 1); stamp(a, paint(l)); return l; };
+const armF = (a, s, [x, y], paint) => { const l = layer(); line(l, 32 + s * 6 - 1, 40, x + 1, y + 1, 1, 3); rect(l, Math.round(x), Math.round(y), 4, 4, SUIT?.paw?.() || 1); stamp(a, paint(l)); return l; };
 const restF = s => [32 + s * 9 - 2, 44], raised = (s, r) => lerp(restF(s), [32 + s * (13 + 2 * r) - 2, 37 - r * 3], Math.min(1, Math.max(0, r) / .6));
 function frontHead(a, P, f, o, hx, hy, fill, paint, gap = 9) {
   part('head', hx, hy);
@@ -238,7 +238,7 @@ function frontHead(a, P, f, o, hx, hy, fill, paint, gap = 9) {
     if (own) { if (!P.late && !(s > 0 && P.back)) armF(a, s, own, paint); continue; }
     if (r !== undefined && r > .04) { armF(a, s, raised(s, r), paint); continue; }
     if (P.headOnly) continue;
-    part('sleeve'); const l = layer(), x = 32 + s * 9; line(l, 32 + s * 6, 39, x, 43, 1, 3); rect(l, x - 2, 44, 5, 4, 1); stamp(a, paint(l)); put(a, x, 47, EDGE);
+    part('sleeve'); const l = layer(), x = 32 + s * 9; line(l, 32 + s * 6, 39, x, 43, 1, 3); rect(l, x - 2, 44, 5, 4, SUIT?.paw?.() || 1); stamp(a, paint(l)); put(a, x, 47, EDGE);
   }
   P.head = [hx, hy];
 }
@@ -338,6 +338,7 @@ const glance = (f, l) => { let v = l[0][1]; for (const [t, x] of l) v += (x - v)
 const SCOPE = (d, k, turn) => { const l = layer(), y = 27 + 26 * (1 - k); for (let i = 0; i <= 30; i++) disc(l, 53 - 2 * Math.sin(i / 30 * Math.PI), y + 28 - i * 28 / 30, 4.6 - i / 30); for (let i = 0; i <= 90; i++) { const g = i / 90 * TAU * 1.05, r = 5 - i / 90 * 3.4; disc(l, 53 + (turn < 0 ? 1 : -1) * (Math.max(.35, Math.abs(turn)) * (r * Math.cos(g) - 5)), y - r * Math.sin(g), 3.6 - i / 90 * 1.2); } l.forEach((v, i) => { if (v) l[i] = i < FLOOR * W ? SKIN(i % W, Math.floor(i / W)) : null; }); const q = layer(); stamp(q, l); q.forEach((c, i) => { if (c && i < FLOOR * W) d[i] = c; }); };
 /* everything that much lower, cut off at the edge */
 const peeping = (d, P, a, f, o) => { const l = layer(), k = Math.round(P.sunk) * W; a.edge?.(l, f, P, o); for (let i = 0; i + k < FLOOR * W; i++) if (d[i]) l[i + k] = d[i]; l.forEach((c, i) => { d[i] = c; }); };
+const BALLWAY = t => t < .68 ? [10 + 46 * t / .68, 28 - 25 * arc(t / .68)] : [56 - 46 * (t - .68) / .32, 28 + 9 * arc((t - .68) / .32)], JUGGLED = f => { if (f > 124) return -1; if (f > 92) return Math.min(4, Math.floor((f - 93) / 6)); return f > 30 ? Math.floor((f - 30) / 10) % 5 : -1; };
 /* four thumps with his tail, the last one with everything he has. It lifts the rest of him off the ground */
 const THUMP = f => { const p = f % 12, big = f > 35 ? 1.5 : 1, up = p < 7 ? ease(p / 6) : p < 9 ? 1 - ((p - 6) / 2) ** 2 : 0, k = ease(ramp(f, 0, 4)) * (1 - ease(ramp(f, 47, 54))); return { p, big, up, k, hop: f < 48 && p > 7 && f > 6 ? arc(ramp(p, 7.5, 12)) * big : 0 }; };
 /* all his colours at once, stirred round */
@@ -515,10 +516,12 @@ const HATS = {
   shell: { s: (a, x, y) => shell(a, x + 3, y - 4, .14), f: (a, x, y) => shell(a, x, y - 5, 0) },
   acorn: { s: (a, x, y) => acorn(a, x + 3, y - 5, .14), f: (a, x, y) => acorn(a, x, y - 5, 0) },
   antlers: { s: (a, x, y, w, f) => antlers(a, [[x + 1, y - 6, -1], [x + 6, y - 5, 1]], f), f: (a, x, y, w, f) => antlers(a, [[x - 4, y - 6, -1], [x + 4, y - 6, 1]], f) },
+  fool: { s: (a, x, y, w) => fool(a, [[[5, -8], [8, -14], [13, -15.4], [18, -12], [20, -6], [17, -7], [14, -10], [11, -5]], [[-5, -7], [-3, -13], [-8, -17.6], [-13, -16], [-16, -10], [-12, -12], [-9, -12.6], [-3, -6]], [[-3, -8], [0, -16], [3, -22], [8, -24.6], [12, -21], [9, -20.4], [8, -14], [8, -7]]], [[19, -4], [-16, -8.6], [13, -19]], [-5, -7, 11, -5], x, y, w), f: (a, x, y, w) => fool(a, [[[1, -8], [4, -14], [9, -16.4], [14, -13], [16, -6], [12, -8], [10, -11], [7, -6]], [[-1, -8], [-4, -14], [-9, -16.4], [-14, -13], [-16, -6], [-12, -8], [-10, -11], [-7, -6]], [[-5, -8], [-4, -16], [0, -23], [5, -24], [7, -20], [4, -19], [4, -15], [5, -8]]], [[16, -4], [-16, -4], [8, -18]], [-7, -7, 7, -7], x, y, w) },
   prop: { s: (a, x, y, w, f) => propeller(a, x + 3, y, 7, -4, 3, f), f: (a, x, y, w, f) => propeller(a, x, y, 6.5, 0, 0, f) },
 };
 /* round his neck, under his head: s from the side, f from the front. x, y is the middle of his head; loose ends don't hang up on the roof */
 const NECKS = {
+  ruff: { s: (a, x, y) => points(a, [[x + 10, y + 1, x + 15, y + 7], [x + 6, y + 6, x + 9, y + 13], [x, y + 8, x + 1, y + 14]]), f: (a, x, y) => points(a, [[x - 8, y + 6, x - 12, y + 10], [x + 8, y + 6, x + 12, y + 10], [x - 4, y + 8, x - 6, y + 14], [x + 4, y + 8, x + 6, y + 14], [x, y + 8, x, y + 15]]) }, // it belongs to the jester
   bow: { s: (a, x, y, f, up) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, Math.min(y + (up ? 7 : 9), FLOOR - 6), up); }, f: (a, x, y, f, up) => ribbon(a, x, Math.min(y + (up ? 7 : 9), FLOOR - 6), up) },
   /* thick and striped, the end hangs down in front with a fringe */
   scarf: {
@@ -609,6 +612,21 @@ function lei(a, at) {
 function garland(a, at, from = 0) {
   at.forEach(([x, y], n) => { x = Math.round(x); y = Math.min(Math.round(y), FLOOR - 4); const l = layer(), c = PETALS[(n + from) % 5], m = mix(c, '#7a4a8c', .28); for (const [i, j] of [[0, -2], [-2, 0], [2, 0], [0, 2]]) { put(l, x + i, y + j, c); put(l, x + i / 2, y + j / 2, c); } for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(l, x + i, y + j, j > 0 ? m : c); for (const [i, j] of [[-1, -2], [2, -1], [1, 2], [-2, 1]]) put(l, x + i, y + j, m); rect(l, x, y, 1, 1, c === '#ffd84d' ? '#c9722a' : '#ffc94d'); stamp(a, l, { shade: false }); });
 }
+/* the jester: a cap with three horns and a bell on each, and a collar of points */
+const FOOL = ['#d8344e', '#7d4cc4', '#ffc531'];
+const bell = (a, x, y) => { const l = layer(); circ(l, x, y, 2, '#ffd34d'); stamp(a, l); rect(a, x, y + 1, 1, 1, '#7a4a10'); };
+/* nose up on a wall his front horn would reach out of the picture, so it swings over his forehead, away from the wall */
+const SWUNG = [[-5, -7], [-8, -13], [-9, -18], [-7, -20], [-4, -20], [-3, -16], [-3, -12], [-3, -6]], swung = ([u, v], [m, n]) => [u + (m - u) * TILTED, (v + (n - v) * TILTED) * DUCKS];
+let TILTED = 0, DUCKS = 1; // lower while he turns, where it would reach highest
+function fool(a, horns, bells, b, x, y, w) {
+  if (TILTED) { horns = horns.map((h, i) => (i === 1 ? h.map((q, n) => swung(q, SWUNG[n])) : h)); bells = bells.map((q, i) => (i === 1 ? swung(q, [-6, -21]) : q)); }
+  horns.forEach((pts, i) => { const l = layer(), k = w * .5; poly(l, pts.map(([u, v], n) => [x + u, y + v + (n > 2 && n < 6 ? k : 0)]), FOOL[i]); stamp(a, l); bell(a, Math.round(x + bells[i][0]), Math.round(y + bells[i][1] + k)); });
+  const r = layer(); line(r, x + b[0], y + b[1], x + b[2], y + b[3], '#fff6e0', 3); stamp(a, r, { thin: r });
+}
+function points(a, list) {
+  list.forEach(([x0, y0, x1, y1], i) => { y1 = Math.min(y1, FLOOR - 3); const l = layer(), n = Math.hypot(x1 - x0, y1 - y0) || 1, u = -(y1 - y0) / n * 4, v = (x1 - x0) / n * 4; poly(l, [[x0 + u, y0 + v], [x0 - u, y0 - v], [x1, y1]], FOOL[i % 2 ? 0 : 2]); stamp(a, l); });
+  for (const [, , x, y] of list) rect(a, Math.round(x), Math.min(Math.round(y), FLOOR - 3), 1, 1, '#fff3a8');
+}
 function rocket(a, x, y, f) {
   x = Math.round(x); const u = Math.floor(f / 3) % 2, fire = layer(); poly(fire, [[x - 2, y - 2], [x + 2, y - 2], [x + 1, y + 1 + u], [x - 1, y + 1 + u]], '#ff9a3c'); stamp(a, fire, { shade: false }); put(a, x, y - 1, '#fff3a8');
   const l = layer(); poly(l, [[x - 7, y - 2], [x - 6, y - 5], [x - 3, y - 9], [x + 3, y - 9], [x + 6, y - 5], [x + 7, y - 2], [x + 4, y - 4], [x - 4, y - 4]], '#f04a55'); stamp(a, l); const b = layer(); rect(b, x - 2, y - 13, 5, 11, '#fbf5ea'); stamp(a, b); const t = layer(); poly(t, [[x - 3, y - 13], [x, y - 19], [x + 3, y - 13]], '#f04a55'); stamp(a, t); rect(a, x - 1, y - 11, 3, 3, '#4f8df5'); put(a, x - 1, y - 11, '#cfe4ff');
@@ -652,6 +670,9 @@ const flower = (x, y, dots, c, m) => { for (const [i, j] of dots) { const u = x 
 const near = (x, y, dots, r = 1.6) => dots.some(([i, j]) => Math.hypot(x - i, y - j) <= r);
 /* costumes: what covers him (fill), what is behind his back, what shows of his face. skin: his own skin shows round his eyes, so his eyelids are skin too. mask: only an open mouth is seen */
 const SUITS = {
+  /* the jester: purple with gold diamonds, his own head and tail, and a bell on the tip of it */
+  court: { smooth: true, paw: () => GREEN, bare: false, hat: 'fool', neck: 'ruff', fill: (x, y, q = {}) => { if (q.k === 'head' || q.tail?.[Math.floor(y) * W + Math.floor(x)] && (q.k !== 'body' || x > 47)) return GREEN; if (q.k === 'leg' || q.k === 'sleeve' || q.k === 'arm') return y > 47 ? FOOL[0] : (q.x || x) > 36 ? FOOL[2] : FOOL[1]; if (q.k === 'belly') return FOOL[2]; const v = y - (q.y || 0); return q.k === 'body' && [[38, 31], [44, 34]].some(([i, j]) => Math.abs(x - i) / 2 + Math.abs(v - j) / 3 <= 1) || q.k === 'ball' && [[31, 33], [40, 32], [35, 39], [42, 39]].some(([i, j]) => Math.abs(x - i) / 2 + Math.abs(y - j) / 3 <= 1) ? FOOL[2] : FOOL[1]; },
+    over: (a, x, y, pts, front) => { if (front !== 'belly' && pts?.length) bell(a, ...pts[pts.length - 1].map(Math.round)); } },
   spider: { fill: (x, y, q = {}) => WEB(x, y, q.k === 'head'), mask: true, eye: 'mask' },
   ninja: { fill: (x, y) => y > 44 ? '#453f72' : '#625b98', mask: true, skin: true, hat: 'band', face: (a, h, x, y, w) => { for (let j = -4; j <= 3; j++) for (let i = -Math.ceil(w); i <= w; i++) if ((i / w) ** 2 + (j / 4.6) ** 2 <= 1 && get(h, Math.round(x + i), Math.round(y + j)) && get(h, Math.round(x + i) + Math.sign(i), Math.round(y + j))) put(a, x + i, y + j, GREEN); } },
   bee: { fill: (x, y, q = {}) => y > 44 || (q.k === 'head' || q.k === 'sleeve' || q.k === 'arm' ? false : q.k === 'belly' ? Math.floor((y - (q.y || 0)) / 3) % 2 === 1 : q.k === 'ball' ? Math.floor((x - 24) / 4) % 2 === 0 : x > 35 && Math.floor((x - 36) / 4) % 2 === 0) ? '#4a4266' : '#ffc94d', hat: 'feelers', back: (a, x, y, f, front) => { const u = f % 4 < 2 ? 1 : 0; for (const [i, j] of front ? [[-13, -1], [13, -1]] : [[6, -7], [1, -8]]) { const l = layer(); ell(l, x + i, y + j - u, front ? 6 : 3.6, front ? 4 : 6.4, '#d8efff'); stamp(a, l); } } },
@@ -772,12 +793,13 @@ A.types = { group: YOURS, name: 'Plays the rainbow keys', len: 48, stash: 1, loo
   after: (d, f, P, o) => { if ((o.t ?? 1) < 1) return; const { key, out } = LICKS(f); if (!out) return; const m = [P.head[0] - 6, P.head[1] + 4], e = [KEYX[key], 41], u = m[0] + (e[0] - m[0]) * out, v = m[1] + (e[1] - m[1]) * out; line(d, m[0], m[1], u, v, '#ff6b8f'); rect(d, Math.round(u) - 1, Math.round(v) - 1, 3, 2, '#ff6b8f'); put(d, Math.round(u) - 1, Math.round(v) - 1, '#ffc2d2'); } };
 
 /* o.from: the pose to come from, o.src: what he was doing, o.mix: how far along he is, o.turn: 1 while he turns round */
-function draw(id, frame, o = {}) { const own = GREEN, fed = FED, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; UP = !!o.up; FED = o.item; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; FED = fed; UP = was; BACK = back; ROOM = room; } }
+function draw(id, frame, o = {}) { const own = GREEN, fed = FED, was = UP, back = BACK, room = ROOM, suit = SUIT; if (o.suit === 'postie') o = { ...o, suit: '', hat: 'postcap', neck: 'satchel' }; SUIT = o.suit && !o.tint && !SPIDER.has(id) && SUITS[o.suit] || null; if (SUIT?.hat && !o.hat) o = { ...o, hat: SUIT.hat }; if (SUIT?.neck && !o.neck) o = { ...o, neck: SUIT.neck }; UP = !!o.up; FED = o.item; BACK = !!o.flip; ROOM = o.up ? null : o.room; if (o.tint) GREEN = o.tint; try { return paintRollo(id, frame, o); } finally { SUIT = suit; GREEN = own; FED = fed; UP = was; BACK = back; ROOM = room; } }
 const poseOf = (a, f) => { const p = a.pose(f); if (p.arm !== undefined && !p.front) p.paw = [22 - 3 * p.arm, Math.min(43, 42 - 5 * p.arm)]; return p; };
 function paintRollo(id, frame, o) {
   if (A[id].flip) { const u = draw(A[id].flip, frame, { ...o, shadow: false, up: true }), z = layer(); z.P = u.P; z.src = { ...u.src, id }; for (let y = 3; y < H; y++) for (let x = 0; x < W; x++) z[y * W + x] = u[(54 - y) * W + x]; return z; }
   const a = A[id], N = a.len || LOOP, f = ((Math.floor(frame) % N) + N) % N, d = layer(), rest = o.from && o.mix < 1 ? o.mix : 1, body = layer(), t = o.t ?? 1, blinking = f === 30 || f === 31 || f === 36;
   let P = { lx: 0, ly: 0, mouth: 'smile' }; for (const [k, v] of Object.entries(poseOf(a, f))) if (v !== undefined) P[k] = v;
+  TILTED = Math.min(1, (P.tilt || 0) * 1.6); DUCKS = 1 - .3 * Math.sin(2 * (P.tilt || 0));
   // the colour he changes to shines through his costume; where nothing changes on him, nothing changes on it
   const through = q => (q && SUIT && q.fill && !OWN_SUIT.has(id) ? { ...q, fill: (x, y) => { const c = SKIN(x, y), his = GREEN; GREEN = c; const n = q.fill(x, y); GREEN = his; return n === c || c === his ? n : mix(c, n, .65); } } : q); P = through(P);
   if (P.ball === undefined && !P.fade) { // no hard cuts inside an animation either: he eases into the next pose over four frames
@@ -946,6 +968,10 @@ const GAUNTLET = (d, x, y, f, glow) => { x = Math.round(x); y = Math.round(y) - 
 const SNAP = { hand: f => { const up = ease(ramp(f, 2, 12)), back = ease(ramp(f, 80, 90)), pick = ease(ramp(f, 72, 78)); return f < 60 ? [lerp([17], [12], up)[0], lerp([39], [22], up)[0] - (f > 21 && f < 24 ? 2 : 0)] : lerp(lerp([17, 39], [13, 41], pick), [17, 39], back); },
   glove: f => { if (f < 40) { const [x, y] = SNAP.hand(f); return [x, y - 5]; } if (f < 78) { const t = f - 40, y = t < 7 ? 17 + 24 * (t / 7) ** 2 : 41 - Math.round(4 * arc(ramp(t, 7, 13))); return [12, Math.min(41, y)]; } const [x, y] = SNAP.hand(f), k = ease(ramp(f, 78, 84)); return [12 + (x - 12) * k, 41 + (y - 5 - 41) * k]; } };
 Object.assign(A, {
+  /* the jester's own secret: five balls out of his suit, over his cap and down again, and in the end he eats them. Each one changes his colour */
+  dine: { reward: 'tip', group: 'eat', once: 1, len: 36, name: 'Eats at a table', pose: f => { const k = ease(ramp(f, 0, 6)) * (1 - ease(ramp(f, 9, 14))), ch = f > 12 && f < 31; return { hy: Math.round(6 * k), hx: Math.round(-3 * k), mouth: f > 2 && f < 10 ? 'open' : ch && f % 5 < 2 ? 'dot' : 'smile', br: ch && f % 5 < 2 ? 1 : 0, eye: f > 11 && f < 33 ? 'happy' : 'open' }; } },
+  bow: { reward: 'tip', group: 'chat', once: 1, len: 46, name: 'Bows far too deep', pose: f => { const a = ease(ramp(f, 2, 9)), b = ease(ramp(f, 11, 18)), z = ease(ramp(f, 35, 43)), k = b * (1 - ease(ramp(f, 32, 40))); return { low: 2 * k, hy: Math.round(9 * k - 2 * a * (1 - b)), hx: Math.round(-k), eye: f > 6 && f < 40 ? 'happy' : 'open', mouth: 'grin', ...(f > 1 && f < 43 ? { paw: [Math.round(22 - 12 * a + 2 * b + 10 * z), Math.round(43 - 12 * a * (1 - b) + b * (1 - z))] } : {}), curl: .3 * k }; } },
+  'egg-juggle': { group: 'egg', once: 1, len: 132, name: 'Five at once', about: 'Only in his jester suit', pose: f => { const up = ease(ramp(f, 2, 8)) * (1 - ease(ramp(f, 109, 117))), eat = f > 84 && f < 118, n = JUGGLED(f); return { front: true, armL: up * (1.5 + .35 * wave(f, 8)), armR: up * (1.5 + .35 * wave(f, 8, .5)), lx: eat ? 0 : 1.6 * wave(f, 4), ly: f > 6 && f < 116 ? -1.4 : 0, eye: f > 118 && f < 126 ? 'happy' : 'open', mouth: eat ? 'open' : f > 117 && f < 122 ? 'dot' : 'grin', br: eat && (f - 86) % 6 < 2 ? 1 : 0, blush: false, fill: () => (n < 0 ? GREEN : KINDS[n]) }; }, prop: (d, f) => { for (let i = 0; i < 5; i++) { const s = 6 + i * 5, e = 84 + i * 6; if (f < s || f >= e + 9) continue; const k = (f - s) / 25, t = k % 1; let x, y; if (f < s + 4) { const u = (f - s) / 4; x = 34 + (10 - 34) * u; y = 40 + (28 - 40) * u; } else if (f >= e) { const u = (f - e) / 9, [a, b] = BALLWAY(((e - s) / 25) % 1); x = a + (34 - a) * u; y = b + (31 - b) * u * u - 3 * arc(u); } else [x, y] = BALLWAY(t); const l = layer(); ell(l, x, y, 2.6, 2.6, KINDS[i]); stamp(d, l); put(d, x - 1, y - 1, '#ffffff'); } } },
   'steal-mirror': { group: 'egg', once: 1, len: 96, name: 'The mirror is better at it', about: 'Takes over the mirror of Gus', pose: f => {
     const mine = f < 40 ? fadeTo(SKIN, solid('#fbbf24'), ramp(f, 22, 28)) : f < 60 ? fadeTo(solid('#fbbf24'), solid('#a78bfa'), ramp(f, 40, 46)) : f < 74 ? fadeTo(solid('#a78bfa'), bands(f * 2), ramp(f, 58, 63)) : f < 84 ? fadeTo(bands(f * 2), solid('#d9d6ea'), ramp(f, 74, 78)) : fadeTo(solid('#d9d6ea'), SKIN, ramp(f, 84, 94));
     const near = ease(ramp(f, 8, 14)) * (1 - ease(ramp(f, 50, 54))); return { fill: mine, hx: Math.round(-1 * near + 2 * ease(ramp(f, 70, 74)) * (1 - ease(ramp(f, 86, 94)))), lx: -1.2, ly: 0, eye: f > 50 && f < 58 || f > 69 && f < 84 ? 'wide' : f > 59 && f < 68 ? 'angry' : f > 28 && f < 38 ? 'half' : 'open', mouth: f > 71 && f < 84 ? 'open' : f > 58 && f < 70 ? 'grit' : f > 28 && f < 40 ? 'smile' : 'flat', blush: false, dx: Math.round(2 * ease(ramp(f, 0, 8)) * (1 - ease(ramp(f, 88, 95)))) + (f > 60 && f < 69 && f % 4 < 2 ? 1 : 0), curl: f < 60 ? .3 * wave(f) : 0, uncurl: .7 * ease(ramp(f, 70, 74)) * (1 - ease(ramp(f, 86, 94))) }; },
@@ -1092,7 +1118,7 @@ const item = (id, frame = 0) => {
 };
 const rollo = {
   id: 'rollo', name: 'Rollo', W, H, feet: { x: 34, y: 48 }, facing: 'left',
-  anims: Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { name: a.name, group: a.group, once: !!a.once, about: a.about }])),
+  anims: Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { name: a.name, group: a.group, once: !!a.once, about: a.about, reward: a.reward }])),
   draw: (id, frame, opts = {}) => { const n = lengthOf(id), q = at(id, ((Math.floor(frame) % n) + n) % n, 1, opts.cut); return draw(id, q.f, { ...opts, t: q.t }); },
   total: id => lengthOf(id), loop: loopOf, intro: id => inOf(A[id]), outro: id => outOf(A[id]), fps: () => FPS,
   states: { idle: 'idle-calm', thinking: 'think-slots', writing: 'work-pencil', tool: 'build-hammer', search: 'search-glass', subagents: 'wait-wave', waiting: 'wait-sign', done: 'done-cheer', failed: 'stuck-dizzy', asleep: 'sleep-cap', hungry: 'hungry', eating: 'eat', full: 'full', playing: 'play-ball', growing: 'grow', quiet: 'quiet' },

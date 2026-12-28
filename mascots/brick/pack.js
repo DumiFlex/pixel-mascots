@@ -30,7 +30,7 @@ Object.assign(own, {
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['hammer', 'drill', 'read'], subagents: ['hammer', 'measure', 'work'], calling: ['clang'], thanks: ['party'], compacting: ['press', 'load'],
     waiting: ['wave', 'clang', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'crack', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'poked'], tickle: ['ruffle', 'pinch'],
     hungry: ['hungry', 'tummy', 'beg', 'melt'], full: ['full'], kick: ['stomp'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'click', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['drums'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], snip: ['snip'], wet: ['melt'],
+    music: ['drums'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], dine: ['dine'], homage: ['homage'], snip: ['snip'], wet: ['melt'],
   },
   glide: [26, 38],
   pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
@@ -50,6 +50,7 @@ Object.assign(own, {
     { id: 'clock', name: 'Two minutes to midnight', rarity: 'epic', season: 'newyear' }, { id: 'letter', name: 'Love letter', rarity: 'epic', season: 'valentine' }, { id: 'flowerbox', name: 'Window box', rarity: 'epic', season: 'spring' }, { id: 'eggs', name: 'Box of eggs', rarity: 'epic', season: 'easter' }, { id: 'castle', name: 'Sandcastle', rarity: 'epic', season: 'summer' }, { id: 'crate', name: 'Harvest crate', rarity: 'epic', season: 'autumn' }, { id: 'telly', name: 'Haunted television', rarity: 'epic', season: 'halloween' }, { id: 'chimney', name: 'Chimney with a visitor', rarity: 'legendary', season: 'christmas' },
     { id: 'toast', name: 'Slice of toast', rarity: 'epic' }, { id: 'blazer', name: 'Shopkeeper', rarity: 'epic' }, { id: 'robot', name: 'Giant robot', rarity: 'epic' }, { id: 'hero', name: 'Shield captain', rarity: 'legendary' },
     { id: 'postie', name: 'Star postie', rarity: 'legendary', reward: 'shared' },
+    { id: 'court', name: 'Castle', rarity: 'legendary', reward: 'tip' },
   ],
   colours: [{ id: 'clay', name: 'Clay' }, { id: 'sand', name: 'Sandstone', rarity: 'common' }, { id: 'slate', name: 'Slate', rarity: 'common' }, { id: 'moss', name: 'Moss', rarity: 'uncommon' }, { id: 'berry', name: 'Berry', rarity: 'uncommon' }, { id: 'china', name: 'Blue china', rarity: 'rare' }, { id: 'coal', name: 'Glowing coal', rarity: 'epic' }].map(c => ({ swatch: SKINS[c.id].skin[1], ...c })),
   costume: 'hero', // what he wears among the heroes
@@ -70,6 +71,8 @@ Object.assign(own, {
     { id: 'anvil', name: 'Harder than it looks', hint: 'In cartoons it always hits somebody' }, { id: 'kiln', name: 'A thousand degrees', hint: 'He goes in dull and comes out shiny' }, { id: 'rival', name: 'The one with the screen', hint: 'There is somebody he does not like to talk about', play: SCENES.rival }, { id: 'stack', name: 'A straight tower', hint: 'Help him, with a steady finger', play: SCENES.stack, byHand: true },
     { id: 'wall', name: 'Among friends', hint: 'Throw him at the side of the window, hard', on: 'wall', play: SCENES.wall }, { id: 'space', name: 'Seen from very far away', hint: 'Throw him straight up, out of sight', on: 'space', play: SCENES.space }, { id: 'igloo', name: 'Bricks of snow', hint: 'He needs something warm to wear', wear: SNOWY }, { id: 'snowcube', name: 'A snowman with corners', hint: 'Dress him for a whole day in the snow', wear: SNOWY },
     { id: 'right', name: 'He never says no', hint: 'Tell him that two and two is five' }, { id: 'tungsten', name: 'Management of a very small shop', hint: 'He sells one thing, and it is heavy' }, { id: 'bridge', name: 'For one day he was a bridge', hint: 'It is long, it is orange, and it is often in the fog' },
+    /* the thank-you for a tip: only with the costume that comes with it, and it is never counted as missing */
+    { id: 'salute', name: 'One shot for the king', hint: 'A castle has its own way to say good day', wear: ['court'], reward: 'tip' },
   ],
   /* whose easter egg he can take over, and what he makes of it */
   copies: { 'cobble:sword': 'steal-sword', 'moby:blocks': 'steal-blocks', 'bruno:slab': 'steal-slab', 'cobble:boulder': 'steal-boulder' },

@@ -42,8 +42,8 @@ export const TRIPS = [
   { id: 'seafloor', rarity: 'rare' },
   { id: 'moon', rarity: 'epic' },
 ];
-/* And these come with an award (`reward`), like the clothes that do: they can't be had for coins, and store.js keeps them out of
-   the list until the award is there */
+/* And these come with an award (`reward`), like the clothes that do: they can't be had for coins, and store.js says
+   whether they are open */
 export const REWARDS = [{ id: 'throne', reward: 'tip' }];
 /* what a mascot can choose from: { id: what is saved, scene: what is drawn }. '' is what it starts with */
 export const backsOf = pack => {

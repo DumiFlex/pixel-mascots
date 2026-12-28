@@ -65,9 +65,12 @@ export function middle(pack, id, f, cycles = 1) {
 /* everything on the layer as it is now */
 export function look(w, now) {
   const u = w.unit,
+    on = going(w),
     pets = new Map(w.pets.map(p => [p.root, p])),
     parts = [],
-    crew = [];
+    crew = [],
+    /* whoever takes a picture brings things that don't belong in it, see player/snap.js */
+    out = new Set(w.pets.flatMap(p => (p.scene?.unseen ? [...p.scene.parts] : [])));
   let said = '';
   for (const e of w.layer.children) {
     const pet = pets.get(e);
@@ -78,6 +81,7 @@ export function look(w, now) {
       const [id, f, o] = q.shown,
         k = pet.cell,
         { from: _, mix: __, ...plain } = o; // the pose itself, not halfway from the last one to it
+      if (id === 'selfie') plain.bare = true; // nobody sees the phone in its own picture
       parts.push({
         z: 2 + (pet.row || 0),
         pack,
@@ -106,6 +110,8 @@ export function look(w, now) {
     }
     if (e.classList.contains('pxm-say')) continue;
     if (e.classList.contains('pxm-shade')) continue;
+    if (on && e.classList.contains('pxm-parcel')) continue; // the snail only passes by
+    if (out.has(e) || e.classList.contains('pxm-snap')) continue;
     const c = e.tagName === 'CANVAS' ? e : e.querySelector('canvas'),
       s = e.style,
       fade = s.opacity === '' ? 1 : Number(s.opacity);
@@ -145,7 +151,6 @@ export function look(w, now) {
         fade: Number(g.opacity),
       });
   }
-  const on = going(w);
   /* what is said in it. Never what somebody only passes on to you: that may be private */
   if (on)
     for (const p of [on.run.pet, ...w.pets])

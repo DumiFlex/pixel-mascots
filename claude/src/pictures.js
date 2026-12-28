@@ -3,6 +3,7 @@ import { paint } from '../../player/animator.js';
 import { cut as cutout } from '../../player/backgrounds/index.js';
 import { seasonOf } from '../../player/rules.js';
 import { tidy } from '../../player/tidy.js';
+import { partsOf, sizeOf } from '../../plugin/src/tips.js';
 import { document } from './page.js';
 import { png } from './png.js';
 import { css, mesh } from './view.js';
@@ -90,11 +91,21 @@ const MAKE = {
   badge: (pack, id, got) => shapes(pack.badge(id, got !== 'none' && got)),
 };
 /* what is behind them, the meadow by day or by night, as it is outside: a mod isn't told whether Claude is light or dark.
-   name: 'land beach 210 90'. This one takes a moment */
+   name: 'land beach 210 90', with ' seal' after it while it waits for a tip: nothing can lie on a picture in the panel, so the
+   seal is in it. This one takes a moment */
 export async function scenery(name) {
-  const [, scene, w, h] = name.split(' '),
+  const [, scene, w, h, seal] = name.split(' '),
     now = new Date(),
     p = cutout(scene, +w, +h, { season: seasonOf(now), dark: now.getHours() < 7 || now.getHours() >= 18 });
+  if (seal) {
+    /* in the middle of the floor: the throne in the corner is as red as the seal */
+    const left = (p.w >> 1) - sizeOf('seal')[0],
+      top = p.h - 34;
+    for (const [x, y, n, ink] of partsOf('seal')) {
+      const dot = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
+      for (let k = 0; k < 4 * n; k++) p.data.set(dot, ((top + 2 * y + (k & 1)) * p.w + left + 2 * x + (k >> 1)) * 4);
+    }
+  }
   return [+w, +h, await png(p, 2)];
 }
 /* name: 'wear gus tophat+bow white'. Something that can't be drawn is an empty picture, so nobody asks for it again and again */

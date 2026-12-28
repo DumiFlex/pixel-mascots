@@ -1,4 +1,5 @@
 /* What the panel shows, as plain data. The hooks draw it, because buttons only work there; the mascots live in here. */
+import { LINKS, TIPS, crewOf, partsOf, stampOf } from '../../plugin/src/tips.js';
 import { nameOf } from '../../player/backgrounds/list.js';
 import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import {
@@ -12,6 +13,7 @@ import {
   hungry,
   levelOf,
   onShow,
+  sealed,
   priceOf,
   progress,
   putOn,
@@ -23,7 +25,23 @@ import { speak as t } from './player.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
-  COSY = ['party', 'campfire', 'carol', 'band', 'listen', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
+  COSY = [
+    'party',
+    'campfire',
+    'carol',
+    'band',
+    'listen',
+    'bath',
+    'story',
+    'photo',
+    'sit',
+    'lullaby',
+    'share',
+    'yawn',
+    'setfree',
+    'court',
+    'dragon',
+  ];
 
 /* the words of the settings, the same as everywhere else (docs/panel.md). The hooks have no words of their own */
 const WORDS = Object.fromEntries(
@@ -47,13 +65,29 @@ const WORDS = Object.fromEntries(
     ],
     ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'company', 'helpers'],
     ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'snail', 'unlocked', 'unlockedHelp'],
-    ...['backs', 'backHelp', 'backLook', 'backStop'],
+    ...['backs', 'backHelp', 'backLook', 'backStop', 'sealed', 'sealedTip', 'sealedGo'],
     ...['whatsNew', 'update', 'dismiss', 'updates'],
-    ...['reset', 'resetHelp', 'resetDo', 'sAgain', 'againHelp', 'againAll', 'againYes', 'againNo', 'sCredits'],
+    ...[
+      'reset',
+      'resetHelp',
+      'resetDo',
+      'sAgain',
+      'againHelp',
+      'againAll',
+      'againYes',
+      'againNo',
+      'sTips',
+      'tipAsk',
+      'tipped',
+      'tipThanks',
+      'sCredits',
+      'letterTo',
+      'letter',
+    ],
   ].map(k => [k, t(k)]),
 );
 const goods = (s, pack, own, kind, more) =>
-  byRarity(pack[kind].filter(x => onShow(kind, x, own))).map(x => {
+  byRarity(pack[kind].filter(x => onShow(kind, x, own) || sealed(kind, x, own))).map(x => {
     const has = bought(kind, x, own, s.settings);
     return {
       id: x.id,
@@ -61,10 +95,12 @@ const goods = (s, pack, own, kind, more) =>
       rare: RARITY[rarityOf(x)].colour,
       ...(has
         ? {}
-        : {
-            price: priceOf(x, true),
-            about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
-          }),
+        : x.reward
+          ? { sealed: true, about: t('sealed') }
+          : {
+              price: priceOf(x, true),
+              about: [t(`rarity_${rarityOf(x)}`), x.season && t(`free_${x.season}`)].filter(Boolean).join('. '),
+            }),
       ...more(x),
     };
   });
@@ -126,6 +162,11 @@ export function menuOf(s, pet) {
       ...s.packs.filter(p => s.met.includes(p.id)).map(p => [p.id, s.nameOf(p.id), t('againSure', { name: s.nameOf(p.id) })]),
       ['all', t('againAll'), t('againSureAll')],
     ],
+    seal: { on: partsOf('seal'), heart: stampOf('heart', 2) },
+    tips: TIPS.map(x => ({ ...x, stamp: stampOf(x.id, 3) })),
+    links: LINKS.map(([k, href]) => ({ href, label: t(k) })),
+    crew: crewOf(s.packs, s.tipped), // who signs the letter
+    tipped: s.tipped,
     credits: [
       ...s.packs
         .filter(p => p.basedOn || p.inspiredBy)
@@ -193,7 +234,11 @@ export function menuOf(s, pet) {
           name: nameOf(x.scene),
           scene: x.scene,
           ...(x.rarity ? { rare: RARITY[x.rarity].colour } : {}),
-          ...(x.open ? {} : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
+          ...(x.open
+            ? {}
+            : x.reward
+              ? { sealed: true, about: t('sealed') }
+              : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
         })),
         acts: (pack.acts || []).map(a => [

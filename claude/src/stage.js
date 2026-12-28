@@ -231,6 +231,7 @@ const ASKS = {
   restart: id => store.restart(id === 'all' ? undefined : id),
   reset: () => store.reset(),
   dismiss: () => store.dismiss(),
+  thank: () => store.thank(),
 };
 /* Another session has the same mascots. Now and then the hooks look whether something was changed there */
 const AGAIN = 3000;

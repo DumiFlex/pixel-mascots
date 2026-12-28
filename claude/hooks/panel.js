@@ -1,7 +1,7 @@
 /* Built by claude/build.mjs. Change claude/src, player/ or mascots/, not this file. */
-/* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds and settings. It is the
+/* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds, settings and about. It is the
    "Stage" look of the DSH plugin (plugin/src), out of what Claude lets a mod draw. */
-import { GROUND, bar, coinPicture, landscape, line, plate, purse, title } from './land.js';
+import { GROUND, bar, coinPicture, ink, landscape, line, plate, purse, title } from './land.js';
 
 const BLUE = '#6ea0ff',
   SOFT = '#8888881c',
@@ -19,6 +19,7 @@ export const TABS = [
   ['looks', 'Outfits'],
   ['finds', 'Finds'],
   ['settings', 'Settings'],
+  ['about', 'About'],
 ];
 const RACKS = ['head', 'neck', 'hand', 'full', 'colours', 'backs'],
   GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
@@ -63,9 +64,11 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
 
   /* What is behind them, over all of w by h px: many colours, so it is a whole picture, which Claude shows since 2.1.337.
      Before that it is the small landscape */
-  const view = (scene, w, h, unit) => {
+  const view = (scene, w, h, unit, sealed) => {
     const [columns, rows] = [Math.ceil(w / cell.w), Math.ceil(h / cell.h)],
-      p = to.pic(`land ${scene} ${Math.round((columns * cell.w) / unit)} ${Math.round((rows * cell.h) / unit)}`);
+      p = to.pic(
+        `land ${scene} ${Math.round((columns * cell.w) / unit)} ${Math.round((rows * cell.h) / unit)}${sealed ? ' seal' : ''}`,
+      );
     return p?.[2] && Image({ source: { png: p[2] }, columns, rows, alt: ' ' });
   };
   /* a picture out of the stage's drawer, as large as fits into max; until it is there, its room is kept */
@@ -76,7 +79,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
     const f = Math.min(max / p[0], tall / p[1]);
     return Math.max(Math.min(f, 1), Math.floor(f * 2) / 2);
   };
-  const pic = (name, max, k, tall = max) => {
+  const pic = (name, max, k, tall = max, sealed = false) => {
     const p = to.pic(name),
       room = children =>
         Box({ width: max / cell.w, height: tall / cell.h, alignItems: 'flex-end', justifyContent: 'center', children });
@@ -88,6 +91,18 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       fits = Math.min(max / w, tall / h),
       s = k ? Math.min(k, fits) : fitOf(name, max, tall),
       [a, b] = [Math.round(w * s), Math.round(h * s)];
+    /* the royal seal is in its corner, and there is only one layer, so it is in the same picture */
+    if (sealed) {
+      const seal = menu.seal.on.map(([x, y, n, c]) => `<path fill='${c}' d='M${x} ${y}h${n}v1h-${n}z'/>`).join('');
+      used += seal.length;
+      return room([
+        image({
+          source: `<svg xmlns='http://www.w3.org/2000/svg' width='${max}' height='${tall}' viewBox='0 0 ${max} ${tall}' shape-rendering='crispEdges'><g transform='translate(${Math.round((max - a) / 2)} ${tall - b}) scale(${s})'>${body}</g><g transform='translate(${max - 30} 0) scale(2)'>${seal}</g></svg>`,
+          width: max,
+          height: tall,
+        }),
+      ]);
+    }
     return room([
       image({
         source: `<svg xmlns='http://www.w3.org/2000/svg' width='${a}' height='${b}' viewBox='0 0 ${w} ${h}' shape-rendering='crispEdges'>${body}</svg>`,
@@ -142,6 +157,14 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       columnGap: 'xs',
       alignItems: 'center',
       children: [image(coinPicture, 'coins'), say(String(n), { weight: 'semibold' })],
+    });
+  /* in its place on what comes with a tip */
+  const tip = () =>
+    Box({
+      flexDirection: 'row',
+      columnGap: 'xs',
+      alignItems: 'center',
+      children: [image({ source: menu.seal.heart, width: 14, height: 14 }), say(menu.words.sealedTip, { weight: 'semibold' })],
     });
   /* The app's letters can't be measured, so this is a little more than they need */
   const roomOf = c => (/[iljtfr .,'I]/.test(c) ? 4.8 : /[mwMW]/.test(c) ? 13 : /[A-Z]/.test(c) ? 10 : 8.1);
@@ -350,7 +373,8 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
   /* somebody else was picked a moment ago, and what they have isn't here yet */
   const here = !!p.foods;
   const act = (what, opts) => to.look({ cue: [(see.cue?.[0] || 0) + 1, what, opts || {}] });
-  const trying = here && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && x.price) : null;
+  const trying =
+    here && see.trying?.pet === p.id ? p[see.trying.type].find(x => x.id === see.trying.id && (x.price || x.sealed)) : null;
   const [wear, colour] = [
     trying && see.trying.type === 'wear' ? trying.worn : p.looks[0],
     trying && see.trying.type === 'colours' ? trying.id : p.looks[1],
@@ -475,20 +499,22 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
           press('not-now', { foods: 'Not now', backs: menu.words.backStop }[see.trying.type] || 'Take off', () =>
             to.look({ trying: null }),
           ),
-          trying.price > menu.coins
-            ? dim(`${trying.price - menu.coins} coins short`)
-            : press(
-                'buy',
-                `Buy for ${trying.price} ${trying.price === 1 ? 'coin' : 'coins'}`,
-                () => {
-                  const { type } = see.trying;
-                  to.ask('buy', p.id, type, trying.id);
-                  if (type !== 'foods') to.ask(PUTS[type], p.id, trying.id);
-                  to.look({ trying: null });
-                  if (type !== 'foods') act('party');
-                },
-                { variant: 'primary' },
-              ),
+          trying.sealed
+            ? press('letter', menu.words.sealedGo, () => to.look({ tab: 'about', trying: null, page: 0 }), { variant: 'primary' })
+            : trying.price > menu.coins
+              ? dim(`${trying.price - menu.coins} coins short`)
+              : press(
+                  'buy',
+                  `Buy for ${trying.price} ${trying.price === 1 ? 'coin' : 'coins'}`,
+                  () => {
+                    const { type } = see.trying;
+                    to.ask('buy', p.id, type, trying.id);
+                    if (type !== 'foods') to.ask(PUTS[type], p.id, trying.id);
+                    to.look({ trying: null });
+                    if (type !== 'foods') act('party');
+                  },
+                  { variant: 'primary' },
+                ),
         ]),
       ],
     });
@@ -514,7 +540,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
     NEWS = 48,
     left = height - STAGE - SPACE - 38 - SPACE - (tall + 20 + SPACE) - (isNews ? NEWS + SPACE : 0);
   const link = x => Link({ href: x.notes, label: menu.words.whatsNew });
-  /* there is a newer version: on every page until you close it, and then still in the settings, which is where it says how */
+  /* there is a newer version: on every page until you close it, and then still under About, which is where it says how */
   const news = () =>
     Box({
       flexDirection: 'row',
@@ -529,7 +555,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
         col([say(menu.newer.name, { weight: 'semibold' }), link(menu.newer)], { flexShrink: 1 }),
         row(
           [
-            press('update', menu.words.update, () => to.look({ tab: 'settings', group: 'app', page: 0, sure: '' }), {
+            press('update', menu.words.update, () => to.look({ tab: 'about', page: 0, sure: '' }), {
               variant: 'primary',
             }),
             press('hide', '×', () => to.ask('dismiss'), { plain: true }),
@@ -607,7 +633,11 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
   };
   const scenery = (x, wide) => {
     const w = Math.floor(wide - 24 / cell.w);
-    return Box({ width: w, height: 80 / cell.h, children: [Image && view(x.scene, w * cell.w, 80, 1)].filter(Boolean) });
+    return Box({
+      width: w,
+      height: 80 / cell.h,
+      children: [Image && view(x.scene, w * cell.w, 80, 1, x.sealed)].filter(Boolean),
+    });
   };
   const looks = () => {
     const racks = RACKS.filter(k => p[k]?.length || p.wear.some(x => x.rack === k)),
@@ -642,20 +672,28 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
           x => wide =>
             card(
               `${type}-${x.id}`,
-              !x.price
+              !x.price && !x.sealed
                 ? x.name
-                : `${type === 'backs' ? menu.words.backLook.replace('{name}', x.name) : `Try on ${x.name}`}, ${x.price} coins`,
+                : `${type === 'backs' ? menu.words.backLook.replace('{name}', x.name) : `Try on ${x.name}`}, ${x.sealed ? menu.words.sealed : `${x.price} coins`}`,
               () => {
-                if (x.price) return tryOn(type, x);
+                if (x.price || x.sealed) return tryOn(type, x);
                 to.ask(PUTS[type], p.id, x.id);
                 to.look({ trying: null });
               },
               [
-                type === 'backs' ? scenery(x, wide) : pic(nameOf(x), 88, k, 80),
+                type === 'backs'
+                  ? scenery(x, wide)
+                  : pic(nameOf(x), x.sealed ? Math.round(wide * cell.w) - 24 : 88, k, 80, x.sealed),
                 say(x.name, { wrap: 'truncate-end', ...(x.name.length > 14 ? { size: 'footnote' } : {}) }),
-                foot(x.price ? price(x.price) : dim(type === 'backs' ? (x.on ? 'Here' : ' ') : x.on ? 'Wears it' : 'Yours')),
+                foot(
+                  x.sealed
+                    ? tip()
+                    : x.price
+                      ? price(x.price)
+                      : dim(type === 'backs' ? (x.on ? 'Here' : ' ') : x.on ? 'Wears it' : 'Yours'),
+                ),
               ],
-              { wide, rare: x.price && x.rare, on: trying ? trying === x : !!x.on },
+              { wide, rare: (x.price || x.sealed) && x.rare, on: trying ? trying === x : !!x.on },
             ),
         ),
         least,
@@ -989,20 +1027,6 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
         again,
       ],
       app: () => [
-        menu.newer
-          ? [
-              20 + 20 + written(HOW) + 44 + 12,
-              () =>
-                section(
-                  [
-                    col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
-                    dim(HOW),
-                    col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
-                  ],
-                  { rowGap: 'xs' },
-                ),
-            ]
-          : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
         tick('updates', w.updates, w.updatesHelp),
         [
           ROW + (far ? 0 : 16),
@@ -1013,7 +1037,6 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
               press('reset', w.resetDo, () => to.ask('reset')),
             ),
         ],
-        [20 + written(menu.credits), () => col(named(w.sCredits, menu.credits))],
       ],
     };
     if (!v.on) return [tick('on', w.on, AWAY)[1]()];
@@ -1022,12 +1045,119 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       rowsIn(pages[group]().filter(Boolean), room),
     ];
   };
+  /* a letter from everybody, on paper, under it the ways to leave a tip, which version runs, whose they are, and where to read
+     more. The tips are beside the paper and not on it: a link has the app's colour, which can only be read on the app's own */
+  const about = () => {
+    const w = menu.words,
+      inner = width - 34,
+      each = Math.floor(inner / (inner >= 8 * 44 ? 8 : 4)),
+      text = Math.ceil((w.letter.length * 7.6) / inner) * 20,
+      rows = Math.ceil(menu.crew.length / Math.floor(inner / each));
+    const letter = [
+      34 + 26 + 8 + text + 12 + rows * 80 - 8,
+      () =>
+        Box({
+          flexDirection: 'column',
+          rowGap: 12 / cell.h,
+          width: width / cell.w,
+          paddingX: 16 / cell.w,
+          paddingY: 16 / cell.h,
+          borderStyle: 'round',
+          borderColor: '#d9c3a4',
+          backgroundColor: '#fff6e0',
+          children: [
+            col([image(ink(w.letterTo), w.letterTo), say(w.letter, { color: '#33202c' })], { rowGap: 8 / cell.h }),
+            Box({
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              rowGap: 8 / cell.h,
+              children: menu.crew.map(x =>
+                Box({
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  rowGap: 2 / cell.h,
+                  width: each / cell.w,
+                  children: [
+                    pic(looksOf(x.id, x.looks), Math.min(64, each - 6), 0, 50),
+                    say(x.name, { size: 'footnote', weight: 'semibold', color: '#33202c' }),
+                  ],
+                }),
+              ),
+            }),
+          ],
+        }),
+    ];
+    const third = (width - 16) / 3 / cell.w;
+    const tips = [
+      86,
+      () =>
+        Box({
+          flexDirection: 'row',
+          columnGap: 8 / cell.w,
+          children: menu.tips.map(x =>
+            Box({
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              rowGap: 6 / cell.h,
+              width: third,
+              height: 86 / cell.h,
+              borderStyle: 'round',
+              borderColor: EDGE,
+              backgroundColor: SOFT,
+              children: [image({ source: x.stamp, width: 36, height: 33 }, x.name), Link({ href: x.url, label: x.name })],
+            }),
+          ),
+        }),
+    ];
+    const asks = menu.tipped ? w.tipThanks : w.tipAsk,
+      beside = width - (menu.tipped ? 0 : 130);
+    const tipped = [
+      Math.max(menu.tipped ? 0 : 32, Math.ceil((asks.length * 7.6) / beside) * 20),
+      () =>
+        Box({
+          flexDirection: 'row',
+          alignItems: 'center',
+          columnGap: 10 / cell.w,
+          children: [
+            Box({ width: (beside - 10) / cell.w, children: [say(asks)] }),
+            !menu.tipped && press('tipped', w.tipped, () => to.ask('thank'), { variant: 'primary' }),
+          ].filter(Boolean),
+        }),
+    ];
+    return [
+      rowsIn(
+        [
+          letter,
+          tips,
+          tipped,
+          menu.newer
+            ? [
+                20 + 20 + written(HOW) + 44 + 12,
+                () =>
+                  section(
+                    [
+                      col([say(menu.newer.name, { weight: 'medium' }), dim(`${menu.version} runs here.`)]),
+                      dim(HOW),
+                      col(UPDATE.map(l => say(l, { mono: true, size: 'footnote' }))),
+                    ],
+                    { rowGap: 'xs' },
+                  ),
+              ]
+            : menu.version && [20, () => say(menu.version, { weight: 'medium' })],
+          [20 + written(menu.credits), () => col([say(w.sCredits, { weight: 'medium' }), dim(menu.credits)])],
+          [20, () => row(menu.links.map(x => Link(x)))],
+        ].filter(Boolean),
+        left,
+      ),
+    ];
+  };
   return col(
     [
       stage,
       isNews && news(),
       ...(out ? [who(), tabs] : settings()),
-      ...(out && here ? { care, looks, finds, settings }[see.tab]() : []),
+      ...(out && here ? { care, looks, finds, settings, about }[see.tab]() : []),
     ],
     {
       rowGap: 'md',

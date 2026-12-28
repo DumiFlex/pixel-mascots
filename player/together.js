@@ -14,6 +14,8 @@ import { PLAYS } from './plays.js';
 import { PESKY } from './pesky.js';
 import { MISCHIEF } from './mischief.js';
 import { HOUSECALLS } from './neighbours.js';
+import { COURT } from './court.js';
+import { DRAGON } from './court-dragon.js';
 import { NESTS } from './nest.js';
 import { TWISTS } from './twists.js';
 
@@ -311,7 +313,7 @@ export const GROUP = {
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...NESTS };
+const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...COURT, ...DRAGON, ...NESTS };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -490,6 +492,8 @@ export class Together {
       ...['hide', 'goal', 'copy', 'band', 'photo', 'yawn'].map(id => [id, 3]),
       ...['behind', 'shove'].map(id => [id, sour ? 6 : 2]),
       ['ice', 3],
+      ['court', 8],
+      ['dragon', 5],
       ['carol', isChristmas(new Date()) && this.world.settings.season ? 9 : 0],
       ...[...this.brought].map(([id, x]) => [id, x.lead(lead) ? x.often * 2 : 0]),
     ].filter(([id, k]) => k > 0 && can(id));
@@ -590,7 +594,7 @@ export class Together {
     /* friends for the nice ones, rivals for the others */
     const n = make.mood ?? MOODS[id] ?? 0,
       who = make.several ? s.invite(asked) : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
-    await s._(Promise.race([make.play(s, who), s.wait(LONGEST)]));
+    await s._(Promise.race([make.play(s, who), s.wait(make.longest ?? LONGEST)]));
     this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q, s.pet)) : [who]);
   }
   /* Everybody is in it: whoever sleeps, stands somewhere else or is busy with something is called over, and who is in the
@@ -901,7 +905,9 @@ export class Together {
     const l = this.world.pets
       .filter(p => (!star || p === star) && !p.held)
       .flatMap(p =>
-        p.pack.secrets.filter(egg => !p.muted(egg.id)).flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))),
+        p.pack.secrets
+          .filter(egg => !p.muted(egg.id) && p.dressed(egg))
+          .flatMap(egg => this.turns(p, egg, asked).map(x => ({ ...x, star: p }))),
       );
     if (!l.length) return;
     const kinds = [...new Set(l.map(x => x.id))],

@@ -52,7 +52,7 @@ $('box').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); 
 const button = (text, onclick, ...before) => { const b = make('button', { type: 'button' }, ...before, text); b.onclick = () => { world.touched = performance.now(); onclick(b); }; return b; };
 let deck = [];
 const secret = key => { const s = pack.secrets.find(x => x.id === key); if (s.wear && !s.wear.some(x => me().wears.split('+').includes(x))) mascots.wear(id, s.wear[0]); me().secret(s.id); };
-const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand).sort(() => Math.random() - 0.5); secret(deck.pop().id); };
+const reveal = () => { if (!deck.length) deck = pack.secrets.filter(s => !s.on && !s.byHand && !s.reward).sort(() => Math.random() - 0.5); secret(deck.pop().id); };
 $('play').prepend(surprise(() => { world.touched = performance.now(); reveal(); }, still, id));
 $('do').append(
   button('Bring me something', () => me().fetch()), button('Play ball', () => world.ball(me())), ...(pack.acts || []).map(a => button(a.name, () => me().special(a.id))), button('Little helpers', () => ask('Can you all help me with this?')), button('Make it go wrong', () => ask('Can you do the impossible?', true)), button('Sleep', () => me().sleep()));
