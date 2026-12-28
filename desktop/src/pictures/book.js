@@ -46,6 +46,53 @@ export function pose(pack, id, f, wear = pack.wear[0].id, part) {
   x.drawImage(c, -a, -b);
   return o;
 }
+/* the top of a mascot, for a place of w by h: from the tip of its hat down, without what floats beside it (smoke, notes, a hat in
+   the air). Who is wider than the place shows its face, which is on the left */
+export function head(pack, w, h) {
+  const all = pose(pack, 'idle', 0),
+    { width: W, height: H } = all,
+    { data } = all.getContext('2d').getImageData(0, 0, W, H),
+    of = new Int32Array(W * H);
+  let best = [0];
+  for (let i = 0, n = 0; i < W * H; i++) {
+    if (of[i] || data[i * 4 + 3] <= 90) continue;
+    const l = [i];
+    of[i] = ++n;
+    for (const q of l)
+      for (const [a, b] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ]) {
+        const x = (q % W) + a,
+          y = Math.floor(q / W) + b,
+          k = y * W + x;
+        if (x < 0 || y < 0 || x >= W || y >= H || of[k] || data[k * 4 + 3] <= 90) continue;
+        of[k] = n;
+        l.push(k);
+      }
+    if (l.length > best.length) best = l;
+  }
+  const xs = best.map(q => q % W),
+    ys = best.map(q => Math.floor(q / W)),
+    [a, b] = [xs, ys].map(l => l.reduce((m, v) => Math.min(m, v))),
+    [e, f] = [xs, ys].map(l => l.reduce((m, v) => Math.max(m, v)) + 1),
+    [c, x] = make(Math.min(w, e - a), Math.min(h, f - b));
+  x.drawImage(all, -a, -b);
+  return c;
+}
+/* whether its outline says nothing: a picture that fills its whole box, such as somebody in front of a screen */
+export const blank = c => {
+  const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+  let n = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 90) n++;
+  return n > c.width * c.height * 0.8;
+};
 const flat = (from, colour) => {
   const [c, x] = make(from.width, from.height);
   x.drawImage(from, 0, 0);
@@ -466,24 +513,26 @@ function front(p, a, b, w = 88) {
     box(x, '#ffffff66', a + i, b + y, 1, 1);
   }
 }
+/* the tab of a mascot, as far as it looks out from behind the book */
+export const TAB = { w: 46, h: 42 };
 /* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
 export function cardPages({ who, crew, slots, kept, page, turns }, t) {
   const p = open('cards', t);
   const { x } = p;
   /* one tab for each of them, with its head */
-  const y = BY - 35,
-    step = Math.min(40, Math.floor((PW * 2 - 50) / Math.max(1, crew.length - 1)));
+  const y = BY - TAB.h - 2,
+    step = Math.min(TAB.w + 4, Math.floor((PW * 2 - TAB.w - 16) / Math.max(1, crew.length - 1)));
   const tabs = make(BOOK.w, BOOK.h);
   crew.forEach((m, i) => {
     const a = PX + 8 + i * step,
       on = m.id === who.id,
-      up = on ? 7 : 0;
-    soft(tabs[1], DARK, a, y - up, 36, 56 + up, 3);
-    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, 34, 56 + up, 3);
-    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, 28, 1);
-    tabs[1].drawImage(m.head, a + Math.round(18 - m.head.width / 2), y + 36 - m.head.height);
+      up = on ? 4 : 0;
+    soft(tabs[1], DARK, a, y - up, TAB.w, TAB.h + 20 + up, 3);
+    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, TAB.w - 2, TAB.h + 20 + up, 3);
+    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, TAB.w - 8, 1);
+    tabs[1].drawImage(m.head, a + Math.round((TAB.w - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
   });
-  crew.forEach((m, i) => spot(p, { who: m.id }, PX + 8 + i * step, y - 7, 36, 42, m.name, { on: m.id === who.id }));
+  crew.forEach((m, i) => spot(p, { who: m.id }, PX + 8 + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id }));
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
   book[1].drawImage(p.c, 0, 0);
@@ -492,21 +541,19 @@ export function cardPages({ who, crew, slots, kept, page, turns }, t) {
   x.drawImage(book[0], 0, 0);
 
   /* who they are of */
-  soft(x, DARK, LEFT - 1, PY + 11, 42, 42, 4);
-  soft(x, GOLD[1], LEFT, PY + 12, 40, 40, 4);
-  soft(x, mix(who.colour, '#ffffff', 0.62), LEFT + 2, PY + 14, 36, 36, 3);
-  const [face, f] = make(36, 36);
-  f.drawImage(who.head, Math.round(18 - who.head.width / 2), 36 - who.head.height);
-  x.drawImage(face, LEFT + 2, PY + 14);
-  p.title(who.name, LEFT + 50, PY + 29, { colour: INK });
+  soft(x, DARK, LEFT - 1, PY + 6, 50, 49, 4);
+  soft(x, GOLD[1], LEFT, PY + 7, 48, 47, 4);
+  soft(x, mix(who.colour, '#ffffff', 0.62), LEFT + 2, PY + 9, 44, 43, 3);
+  x.drawImage(who.head, LEFT + 2 + Math.round((44 - who.head.width) / 2), PY + 52 - who.head.height);
+  p.title(who.name, LEFT + 58, PY + 29, { colour: INK });
   p.small(who.count, LEFT + 284, PY + 28, { colour: SOFT, size: 9, align: 'right' });
   const all = who.all,
-    w = 234;
-  soft(x, DARK, LEFT + 50, PY + 38, w, 11, 2);
-  soft(x, '#fff9ea', LEFT + 51, PY + 39, w - 2, 9, 1);
+    w = 226;
+  soft(x, DARK, LEFT + 58, PY + 38, w, 11, 2);
+  soft(x, '#fff9ea', LEFT + 59, PY + 39, w - 2, 9, 1);
   for (let i = 0; i < all; i++) {
-    const a = LEFT + 52 + Math.round((i * (w - 4)) / all),
-      b = LEFT + 52 + Math.round(((i + 1) * (w - 4)) / all) - 1,
+    const a = LEFT + 60 + Math.round((i * (w - 4)) / all),
+      b = LEFT + 60 + Math.round(((i + 1) * (w - 4)) / all) - 1,
       c = ['#ff9fb2', '#ffc78f', '#f7dc74', '#a9ecb4', '#9fdcff', '#c3b2ff'][i % 6];
     box(x, i < who.got ? c : '#eadcbb', a, PY + 40, b - a, 7);
     if (i < who.got) (box(x, '#ffffffaa', a, PY + 40, b - a, 2), box(x, '#00000022', a, PY + 46, b - a, 1));
