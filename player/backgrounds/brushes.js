@@ -209,10 +209,10 @@ export class Picture {
 }
 
 export const th = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-/* sky: even bands, mixed only where they meet */
-export function sky(p, cols, to, from = 0) {
+/* sky: even bands, mixed only where they meet. In a higher picture they are wider */
+export function sky(p, cols, to, from = T * 0.7) {
   const n = cols.length;
-  for (let y = from || T; y < to; y++) {
+  for (let y = T; y < to; y++) {
     const v = ((y - from) / (to - from)) * n - 0.5;
     for (let x = L; x < R; x++) p.put(x, y, cols[Math.max(0, Math.min(n - 1, Math.floor(v + 0.5 + (th(x, y) - 0.5) * 0.5)))]);
   }
@@ -282,17 +282,59 @@ export function high(p, cols) {
       );
     }
 }
-/* leaves in a crown */
-export function crown(p, x, y, r, c, seed = 1) {
+/* the leaves of a tree: heaps of them, the lower ones in front, each with its light above and its own shadow below. x and y are
+   the middle, r half the width; flat: how high it is against that */
+export function crown(p, x, y, r, c, seed = 1, flat = 0.72) {
   const [a, b, d, e] = tones(c),
-    at = [];
-  for (let i = 0; i < 11; i++)
-    at.push([
-      x + (hash(i + seed) - 0.5) * r * 1.9,
-      y + (hash(i + seed + 20) - 0.5) * r * 1.1,
-      r * (0.42 + hash(i + seed + 9) * 0.22),
-    ]);
-  puff(p, at.sort((m, n) => n[1] - m[1]).reverse(), [mix(d, e, 0.4), d, b, a], 999);
+    deep = mix(a, INK, 0.25),
+    rows = r < 7 ? 2 : r < 15 ? 3 : 4,
+    heaps = [];
+  for (let k = 0; k < rows; k++) {
+    const v = rows < 2 ? 0 : k / (rows - 1),
+      n = Math.max(1, Math.round(rows * (0.6 + Math.sin((0.2 + v * 0.55) * Math.PI) * 0.75))),
+      half = r * (0.2 + Math.sin((0.1 + v * 0.52) * Math.PI) * 0.54);
+    for (let i = 0; i < n; i++) {
+      const u = n < 2 ? 0 : (i / (n - 1)) * 2 - 1;
+      heaps.push([
+        x + u * half + (hash(k * 7 + i + seed) - 0.5) * r * 0.16,
+        y + (v * 1.25 - 0.66) * r * flat + Math.abs(u) * r * 0.12 + (hash(k * 3 + i * 5 + seed) - 0.5) * r * 0.12,
+        (r / (rows + 0.35)) * (0.95 + hash(i * 3 + k + seed) * 0.35) * (r < 7 ? 1.35 : 1.12),
+      ]);
+    }
+  }
+  const own = new Map();
+  heaps.sort((m, n) => m[1] - n[1]);
+  for (const [hx, hy, hr] of heaps)
+    for (let j = -Math.ceil(hr); j <= hr; j++)
+      for (let i = -Math.ceil(hr); i <= hr; i++) {
+        const X = Math.round(hx + i),
+          Y = Math.round(hy + j),
+          far = Math.hypot(i, j) / hr + (hash(X * 3.7 + Y * 9.1) - 0.5) * 0.2; // leaves stick out here and there
+        if (far <= 1) own.set(X * 4096 + Y, [i / hr, j / hr]);
+      }
+  for (const [k, [i, j]] of own) {
+    const Y = ((k % 4096) + 4096) % 4096 > 2048 ? (((k % 4096) + 4096) % 4096) - 4096 : ((k % 4096) + 4096) % 4096,
+      X = Math.round((k - Y) / 4096),
+      whole = ((X - x) / r) * 0.3 - (Y - y) / (r * flat + 1) * 0.5,
+      v = i * 0.4 - j * 0.62 + whole + (hash(X * 1.3 + Y * 5.7) - 0.5) * 0.34;
+    p.put(X, Y, v > 0.86 ? mix(d, e, 0.55) : v > 0.34 ? d : v > -0.22 ? b : v > -0.72 ? a : deep);
+  }
+}
+/* a whole tree: a trunk that grows wider at its foot, two boughs, and its leaves on top. h: from the ground to the top */
+export function tree(p, x, y, h, r, c, { bark = '#6e4a3a', seed = 1, flat = 0.72, ink } = {}) {
+  const [a, b, d] = tones(bark),
+    w = Math.max(1.4, r * 0.13),
+    m = y - h + r * flat;
+  p.part(t => {
+    for (let j = 0; j < h - r * flat * 0.9; j++) {
+      const half = w * (0.8 + Math.max(0, 1 - j / (r * 0.4)) ** 2 * 0.9),
+        q = x + Math.sin(j / 9 + seed) * w * 0.4;
+      for (let i = -half; i <= half; i++) t.put(q + i, y - 1 - j, i > half * 0.4 ? d : i < -half * 0.3 ? a : b);
+    }
+    for (const s of [-1, 1])
+      for (let k = 0; k < r * 0.62; k++) t.rect(x + s * k * 0.9, m + r * flat * 0.72 - k * 0.7, 2, 1, s < 0 ? a : b);
+  }, ink);
+  p.part(t => crown(t, x, m, r, c, seed, flat), ink);
 }
 export const shadow = (p, x, y, w) => {
   p.rect(x - w / 2, y, w, 1, '#17131c70');

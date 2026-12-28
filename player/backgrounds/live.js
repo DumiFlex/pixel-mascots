@@ -1,7 +1,9 @@
 /* What moves in each background, drawn on an empty sheet above it. f counts up, SPEED times a second; what comes back does so
    after a while of its own, so nothing ever jumps. Pictures that stand still show f = 0. */
 import { HIGH, INK, L, R, WIDE, across, along, hash, mix, mod, within } from './brushes.js';
-import { bricks, lavafall, steam, waterfall } from './places.js';
+import { lavafall } from './cave.js';
+import { steam, waterfall } from './places.js';
+import { bricks, drum, jib } from './site.js';
 
 export const SPEED = 6;
 const SIDE = (WIDE - 134) / 2; // where a room begins
@@ -139,14 +141,12 @@ export const live = {
   spring(p, f, below) {
     within(p, below, water, () => glints(p, f, 9, [98, 84, 66, 5], '#d4fbe4'));
     [
-      [70, 34, 1],
-      [92, 40, 3],
-      [116, 36, 5],
-      [137, 30, 2],
-      [80, 26, 6],
-      [105, 28, 0],
+      [72, 30, 1],
+      [93, 36, 3],
+      [113, 26, 0],
+      [130, 32, 5],
     ].forEach(([x, h, s]) => steam(p, x, 82, h, s, '#fff4f0', f));
-    for (let i = 0; i < 4; i++) leafDown(p, f, i, [4, 28, 62, 66], ['#f2703a', '#e0452f', '#ff9a4a']);
+    for (let i = 0; i < 7; i++) leafDown(p, f, i, [4, 28, 80, 66], ['#ffc4d8', '#ff9ec0', '#ffe4ee']);
     within(p, below, night, () => twinkle(p, f, 6, 24, '#ffffff', 4));
   },
   cave(p, f, below) {
@@ -216,43 +216,32 @@ export const live = {
     /* the load goes up and down and swings a little */
     const lift = Math.round((1 - Math.cos(f / 22)) * 3),
       dx = Math.round(Math.sin(f / 9) * 1.4),
-      x = 93 + dx,
-      y = 43 + lift;
-    p.line(
-      [
-        [93, 37],
-        [x, y],
-      ],
-      INK,
-    );
-    p.line(
-      [
-        [x, y],
-        [x - 7, y + 5],
-      ],
-      INK,
-    );
-    p.line(
-      [
-        [x, y],
-        [x + 8, y + 5],
-      ],
-      INK,
-    );
-    p.part(t => bricks(t, x - 9, y + 6, 19, 8, '#d0603c', 5));
-    p.wood(x - 10, y + 14, 21, 2, '#c89058');
-    /* the drum turns */
-    for (let i = 0; i < 3; i++) {
-      const a = mod(f / 14 + i / 3, 1);
+      x = 88 + dx,
+      y = jib() + 13 + lift;
+    p.block(85, jib() + 5, 7, 2, '#5a5f74');
+    p.rect(88, jib() + 8, 1, y - jib() - 8, INK);
+    p.block(x - 1, y - 2, 3, 3, '#e8a13c');
+    for (const [from, to] of [
+      [x - 1, x - 8],
+      [x + 1, x + 8],
+    ])
       p.line(
         [
-          [153 + a * 15, 73],
-          [150 + a * 21, 79],
+          [from, y + 2],
+          [to, y + 7],
         ],
-        '#b45a1c',
+        INK,
       );
-    }
-    gull(p, f, 1, 28);
+    p.part(t => bricks(t, x - 9, y + 8, 19, 8, '#d0603c', 5));
+    p.wood(x - 10, y + 16, 21, 2, '#c89058');
+    /* the drum turns: what is welded on it goes round */
+    drum(p, (s, u) => {
+      if (Math.abs(u) > 0.94) return null;
+      const a = mod(Math.asin(u) / 6.283 - f / 26 + s * 0.012, 0.25);
+      if (s > -3.4 && s < 0.6) return Math.abs(s + 1.4) < 1 || mod(a * 24, 1) > 0.5 ? null : '#c4c2cc';
+      return a < 0.022 && s > 1 && s < 11 ? '#a8501c' : a > 0.022 && a < 0.04 && s > 1 && s < 11 ? '#ffc888' : null;
+    });
+    gull(p, f, 1, 24);
   },
   street(p, f, below) {
     within(p, below, night, () => twinkle(p, f, 18, 40, '#ffffff', 31));
