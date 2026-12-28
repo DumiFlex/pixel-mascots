@@ -3,19 +3,20 @@ const own = PIXEL_MASCOTS.nook, { kit, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: L
 const { lerp } = kit, SNOWY = ['beanie', 'santa', 'scarf', 'stuck'], LOOKS = own.SLOTS;
 const hats = LOOKS.head.filter(c => !['beanie', 'santa', 'stuck', 'horseshoe', 'lovebirds', 'stork', 'ears', 'parasol', 'swallows', 'witch'].includes(c));
 Object.assign(own, {
-  about: 'Our take on OpenCode: a small house on two legs, and somebody is home', basedOn: { what: 'the OpenCode logo', owner: 'the OpenCode project' }, feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { w: 31, h: 37, over: 8, reach: 24 }, turn: 'flip', faces: -1,
+  about: 'Our take on OpenCode: a small house on two legs, and somebody is home', basedOn: { what: 'the OpenCode logo', owner: 'the OpenCode project' }, feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 4, w: 31, h: 37, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => kit.frame(id, f, o), intro: kit.introOf, outro: kit.outroOf, hold: id => ANIM[id]?.up, stands: id => ANIM[id]?.at && (38.5 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
-  gaze: { speed: 6, patience: 18, turns: false }, // how he looks at the pointer, see player/gaze.js. The house stays where it is, he goes to that side of the window
+  gaze: { speed: 6, patience: 18 }, // how he looks at the pointer, see player/gaze.js. He goes to that side of the window
   peeks: .03, // how far his feet stay behind the edge of the page when he looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'lounge', 'stare', 'hide'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'drink', 'yawn', 'sneeze', 'blinds', 'switch', 'mouse', 'water', 'bird', 'dusting', 'ball'],
     thinking: ['think', 'rounds', 'lamp', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['torch', 'read', 'toolbox', 'hammer'], subagents: ['toolbox', 'work', 'hammer'], calling: ['bell'], thanks: ['flag'], compacting: ['load', 'unpack'],
     waiting: ['wave', 'bell', 'sign', 'ask', 'knock'], done: ['party', 'rave', 'flag', 'ribbon'], failed: ['burnt', 'slam', 'error', 'dizzy', 'faint'], asleep: ['sleep', 'snore', 'nightcap'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'ring', 'tickled'], tickle: ['ruffle', 'bucket'],
     hungry: ['hungry', 'tummy', 'beg', 'bare'], full: ['full'], kick: ['slam'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'welcome', 'nuzzle', 'ring'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['squeeze'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
+    music: ['squeeze'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['squeeze-wait'], scared: ['scared'], slip: ['slip'], faint: ['down'], revive: ['getup'], snubbed: ['slam'], hide: ['hide'], party: ['rave'], leap: ['diving'], hero: ['heropose'], pour: ['bucket'], sing: ['sing'],
   },
   glide: [22, 44],
   pace: { id: 'walk', speed: ANIM.walk.speed },
+  mishap: { odds: .05, level: 2, play: MISHAP },
   moves: Object.fromEntries([['walk', { rate: 1.9 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.9 }], ['sneak'], ['roll', { level: 2 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [44, 23], word: 'SNIP', tell: 'hide' }, heavy: .7,
   pranks: { housecall: 5, campfire: 3, fountain: 3, tower: 2, wake: 2 }, // what he starts with the others

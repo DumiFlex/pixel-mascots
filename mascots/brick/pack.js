@@ -21,19 +21,20 @@ Object.assign(SOLO, {
 });
 const hats = LOOKS.head.filter(c => !['rocket', 'hearts', 'nest', 'chocbunny', 'dropped', 'squirrel', 'candle'].includes(c));
 Object.assign(own, {
-  about: 'Our take on Claude: a small block of clay, solid in every sense', basedOn: { what: 'Claude, and on Clawd, the mascot of Claude Code', owner: 'Anthropic' }, feet: { x: 36 + LEFT, y: GROUND + 1 + TOP }, body: { w: 34, h: 28, over: 8, reach: 24 }, turn: 'flip', faces: -1,
+  about: 'Our take on Claude: a small block of clay, solid in every sense', basedOn: { what: 'Claude, and on Clawd, the mascot of Claude Code', owner: 'Anthropic' }, feet: { x: 36 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 7, back: 23, w: 34, h: 28, over: 8, reach: 24 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, hold: id => ANIM[id]?.up, undo: true, stands: id => ANIM[id]?.at && (36 - ANIM[id].at[0]) * kit.SIZE, fps: id => ANIM[id]?.fps || RATE,
-  gaze: { speed: 5, patience: 14, turns: false }, // how it looks at the pointer, see player/gaze.js
+  gaze: { speed: 5, patience: 14 }, // how it looks at the pointer, see player/gaze.js
   peeks: 0, // how far its feet stay behind the edge of the page when it looks round the corner, in body widths
   states: {
     idle: ['idle', 'idle', 'sway', 'roof', 'stare'], quiet: ['quiet', 'roof'], bedtime: ['off'], peek: ['peek'], over: ['over'], moment: ['jump', 'click', 'bits', 'dent', 'tall', 'measure', 'groove', 'pebble', 'yawn', 'sneeze', 'ball', 'yoyo'],
     thinking: ['think', 'ponder', 'pace'], writing: ['work', 'rush', 'scribe'], tool: ['hammer', 'drill', 'read'], subagents: ['hammer', 'measure', 'work'], calling: ['clang'], thanks: ['party'], compacting: ['press', 'load'],
     waiting: ['wave', 'clang', 'ask', 'knock'], done: ['party', 'dance', 'proud'], failed: ['tantrum', 'dizzy', 'faint', 'crack', 'sulk'], asleep: ['sleep', 'snore'], waking: ['wake', 'stretch'], tap: ['hearts', 'nuzzle', 'poked'], tickle: ['ruffle', 'pinch'],
     hungry: ['hungry', 'tummy', 'beg', 'melt'], full: ['full'], kick: ['stomp'], growing: ['grow'], hello: ['wave'], coin: ['coin'], meet: ['wave', 'click', 'nuzzle', 'dance'], give: ['give'], take: ['take'], drag: ['drag'], shaken: ['shaken'], woozy: ['woozy'], air: ['fall'], land: ['land'],
-    music: ['drums'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], snip: ['snip'], wet: ['melt'],
+    music: ['drums'], listen: ['tunes'], nod: ['nod'], mind: ['mind'], types: ['types'], well: ['well'], ready: ['drums-wait'], scared: ['scared'], slip: ['slip'], unmoved: ['stare'], faint: ['down'], revive: ['getup'], shout: ['clang'], stomp: ['stomp'], party: ['dance'], leap: ['diving'], hero: ['heropose'], takeoff: ['takeoff'], touchdown: ['touchdown'], block: ['block'], sing: ['sing'], snip: ['snip'], wet: ['melt'],
   },
   glide: [26, 38],
   pace: { id: 'walk', speed: ANIM.walk.speed },                                     // slower than when it is going somewhere
+  mishap: { odds: .05, level: 3, play: MISHAP },
   moves: Object.fromEntries([['walk', { rate: 1.7 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.7 }], ['sneak'], ['roll', { level: 2 }], ['fly', { rate: 1.7, level: 3 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [30, 46, 62], at: [50, 29], word: 'SNIP', tell: 'click' }, heavy: .7, insulated: true, pranks: { unplug: 5, block: 4, tower: 3, campfire: 2 },                                                  // what he starts with the others
   foods: [{ id: 'bread', name: 'Loaf of bread', eat: 'eat' }, { id: 'water', name: 'Glass of water', eat: 'drink' }, { id: 'cheese', name: 'Cheese', eat: 'eat-cheese' }, { id: 'waffle', name: 'Waffle', eat: 'eat-waffle' }, { id: 'soup', name: 'Hot soup', eat: 'eat-soup' }, { id: 'cake', name: 'Slice of cake', eat: 'eat-cake', rarity: 'common' }, { id: 'lump', name: 'Lump of clay', eat: 'eat-lump', rarity: 'uncommon' }],

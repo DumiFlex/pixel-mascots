@@ -230,7 +230,7 @@ Object.assign(HATS, {
   hen: [['..r..r...', '.rhr.rr.r', '.rrrrrrrr', '.drrrrrr.'], 4, { r: '#e23b4e', h: '#ff8a8a', d: '#a81b36' }, 1],
   flamingo: [['.....p.p..', '....ppppp.', '.....pyp..', '...gppppp.', '..gg.p.p..'], 3, { p: '#fff3f6', y: '#ffc531', g: '#4fae58' }],
   tree: [['....y....', '...yhy...', 'yyyhyyyyy', '.yyyyydd.', '..yyydd..', '..yd.yd..', '.gg...gg.'], 4, { y: '#ffd34d', h: '#fff4c4', d: '#d99526', g: '#2f8a4c' }],
-  fox: [['.k.....k..', '.kk...kk..', '.oik..oik.', '.ooio.oiio', '.ooooooooo'], 4, { k: '#2b2230', o: '#ee7a2e', i: '#ffd9b8' }, 1],
+  fox: [['.k......k..', '.kk....kkk.', '.oik..kiio.', '.oiio.oiio.', 'ooiio.oiioo', '.ooo...ooo.'], 4, { k: '#2b2230', o: '#ee7a2e', i: '#ffd9b8' }, 1],
 });
 /* the sequins catch the light in turn */
 const SEQUIN = [{ a: WHITE, b: '#ff8fd0' }, { a: '#8a45c9', b: '#ffe08a' }, { a: '#ff8fd0', b: WHITE }, { a: '#ffe08a', b: '#8a45c9' }];
@@ -440,7 +440,17 @@ const pull = (a, k, P, m) => {
   TURN = k > .7 ? 1 : P.face; GROWN = go(k, .3, .5); AWAY = 1 - go(k, .8, .86);
   const [x, y] = tip(P), on = go(k, .78, .86); return { x: lerp(x, tx, on), y: lerp(y + 4, ty, on), size: go(k, .3, .45), beak: k < .84 };
 };
-const straw = (d, y) => { part(d, l => poly(l, [[18, y], [59, y], [55, 57], [22, 57]]), WOOD, { tidy: false }); for (let i = 0; i < 9; i++) line(d, 18 + i * 4.4, 56 - (i % 3), 23 + i * 4, y + (i % 2), i % 2 ? '#d8a868' : WOOD[0]); };
+/* His nest: a wide cup of twigs. It is the same from both sides, so it stays as it is while he turns round, and it is there without him
+   too (see player/nest.js). The far side of it is behind whoever sits in it, the near side in front. `high`: how far the rim is up */
+const TWIG = ['#4d3022', '#80532f', '#a9764a', '#d0a064', '#efd096'];
+const both = (l, x, fn) => { for (const s of [1, -1]) fn((a, b, c, e, k) => line(l, s > 0 ? x + a : x - 1 - a, b, s > 0 ? x + c : x - 1 - c, e, k)); };
+const WOVEN = [[0, 1, 7, 0, 3], [9, 1, 16, 1, 4], [17, 0, 21, 1, 2], [2, 3, 10, 2, 2], [12, 3, 19, 2, 3], [0, 4, 5, 5, 4], [7, 4, 15, 5, 0], [16, 5, 19, 4, 2], [1, 7, 9, 6, 3], [10, 7, 17, 6, 2], [4, 8, 12, 9, 0], [0, 9, 4, 8, 2], [13, 8, 16, 8, 3]];
+const farRim = (d, x, high) => { const y = 56 - high; part(d, l => { rect(l, x - 18, y - 1, 36, 4); rect(l, x - 14, y - 2, 28, 1); }, [TWIG[0], TWIG[1], TWIG[1]], { tidy: false }); rect(d, x - 17, y + 1, 34, 2, '#2f1d15'); both(d, x, t => { t(1, y - 2, 6, y - 1, TWIG[2]); t(8, y - 1, 12, y - 2, TWIG[3]); t(13, y - 1, 16, y, TWIG[2]); }); shadow(d, x, Math.round(15 + high * .6)); };
+const nearRim = (d, x, high) => { const y = 56 - high, l = layer(), w = layer(), n = Math.min(5, high >> 1);
+  part(l, t => { rect(t, x - 21, y, 42, 3); poly(t, [[x - 20, y + 2], [x + 20, y + 2], [x + 20 - n, 56], [x - 20 + n, 56]]); }, TWIG, { tidy: false });
+  both(w, x, t => { for (const [a, b, c, e, k] of WOVEN) t(a, y + b, c, y + e, TWIG[k]); });
+  l.forEach((c, i) => { if (c) d[i] = w[i] && c !== INK ? w[i] : c; });
+  if (high > 6) both(d, x, t => { t(19, y, 22, y - 3, INK); t(20, y, 23, y - 3, TWIG[3]); t(21, y, 24, y - 3, INK); t(20, y + 5, 22, y + 6, TWIG[2]); t(12, y - 1, 15, y - 2, TWIG[4]); }); };
 /* ---- the animations ----
    pose(f)       numbers from REST to change, plus an eye
    bg, fx        what is drawn behind and in front of him; held goes in his beak
@@ -516,11 +526,44 @@ add('butterfly', 'Small moments', 'Follows a butterfly', { len: 80, once: 1, pos
 
 // loading
 add('load', 'Loading a model', 'Flaps up to speed', { pose: f => { const s = Math.sin(TAU * f / 6); return { wing: .55 + .42 * s, dy: -2 - Math.round(1.5 * -s), l1x: 1, l2x: -1, l1y: 2, l2y: 2, lean: 6, hy: -s, eye: 'mad' }; }, fx: (d, f) => { for (const s of [0, 12, 24, 36]) dust(d, (f + s) % 48 % 12, 38, 10); } });
-const twigs = (d, x, y) => { for (const [i, j, k] of [[-5, -1, 0], [-4, 1, 2], [-5, 0, 1]]) line(d, x + i, y + j, x - i, y - j + k - 1, [WOOD[2], '#d8a868', WOOD[1]][k]); };
-const heap = (d, k, y, top) => { if (k > .05) straw(d, lerp(57, top, k)); };
-const laid = f => (go(f, 14, 18) + go(f, 32, 36) + go(f, 50, 54)) / 3;
-add('nest', 'Loading a model', 'Builds a nest', { keep: 0, len: 96, pose: f => { const g = f % 48, k = bump(g, 2, 10, 18, 26); return { ...pose(PECK, k), face: 1 - 2 * bump(g, 24, 30, 40, 46), hx: lerp(-6 * k, 9, bump(g, 24, 32, 40, 46)), hy: lerp(18 * k, 15, bump(g, 24, 32, 40, 46)), by: 1, eye: k > .5 ? 'shut' : 'calm' }; }, held: (d, f, P) => { const g = f % 48; if (g > 12 && g < 38) { const [x, y] = tip(P); line(d, x - 5, y - 1, x + 5, y + 1, WOOD[2]); } }, bg: d => straw(d, 49), fx: d => straw(d, 52),
-  intro: { len: 58, pose: f => { const g = f < 54 ? f % 18 : 0, n = f < 54 ? f / 18 | 0 : 2, D = { ...reach([15, 22, 18][n], 52, -40), lean: -9, eye: 'shut' }; return { ...(f < 54 ? glide(g, [0, n ? { ...reach([15, 22, 18][n - 1], 52, -40), lean: -9 } : {}], [8, STASH], [10, STASH], [17, D], [18, D]) : glide(f, [54, { ...reach(18, 52, -40), lean: -9 }], [58, {}])), by: laid(f) }; }, held: (d, f, P) => { const g = f % 18; if (f < 54 && g > 7 && g < 17) { const [x, y] = tip(P); grow(d, ramp(g, 7, 10), x, y, l => twigs(l, x, y)); } }, bg: (d, f) => heap(d, laid(f), 0, 49), fx: (d, f) => heap(d, laid(f), 0, 52) } });
+/* the twigs before they are a nest: k 0 together, as they are in his beak, to 1 spread over the ground */
+const STRAWS = [[-15, 0, 1], [-11, -1, -1], [-7, 0, -1], [-4, -2, 1], [0, 0, 1], [3, -1, -1], [7, 0, -1], [11, -1, 1], [15, 0, -1]];
+const straws = (d, x, y, k = 1, r = 99) => part(d, l => STRAWS.forEach(([u, v, s], i) => { const a = Math.round(x + lerp((i % 3 - 1) * 2, u, k)), b = Math.round(y + lerp(-(i % 4), v, k)), c = TWIG[[2, 3, 1, 4, 2][i % 5]], p = Math.max(a - 6, Math.round(x - r)), q = Math.min(a + 5, Math.round(x + r)); if (q >= p) { rect(l, p, b, q - p + 1, 1, c); if (r > 90) rect(l, s > 0 ? q : p, b - 1, 1, 1, c); } }), TWIG, { tidy: false });
+const cup = (d, x, high) => { farRim(d, x, high); nearRim(d, x, high); }, RIM = 10, SEAT = 5;    // SEAT: how far above the ground he sits in it
+/* what holds the nest on the page while he plays this (player/nest.js): it is there already, so only he is drawn, and he is as far down as the page has him up */
+const onPageNest = (P, o) => (o?.laid ? { ...P, dy: (P.dy || 0) + SEAT, noshadow: 1 } : P);
+const nestled = f => ({ dy: -SEAT, by: 4, ...breathe(f) });
+/* how he builds it, in one go: a bundle from under his wing, raked in under himself, trampled until it is a nest, and down into it */
+const RAKED = [18, 34], TROD = [36, 64], rimAt = f => Math.round(lerp(3, RIM, ramp(f, ...TROD))), rakedAt = f => go(f, ...RAKED);
+const building = f => { const t = f >= TROD[0] && f < TROD[1], q = (f - TROD[0]) / 4, s = t ? Math.sin(Math.PI * (q % 1)) : 0, up = Math.round(SEAT * ramp(f, TROD[0] + 4, TROD[1])), w = f > 66 && f < 78 ? Math.sin((f - 66) * Math.PI / 3) : 0, sit = go(f, 64, 71), low = { ...reach(15, 52, -34), lean: -9, eye: 'shut' };
+  return { ...glide(f, [0, {}], [8, STASH], [11, STASH], [19, low], [21, low], [34, { ...reach(24, 53, -46), lean: -8, eye: 'shut' }], [42, { hy: 3, hx: -1, ha: -8, eye: 'open' }], [62, { hy: 2, hx: -1, ha: -6, eye: 'open' }], [70, {}]), dy: -up, by: 4 * sit + (t ? 1 - s : 0), l1y: t && Math.floor(q) % 2 ? -5 * s : 0, l2y: t && !(Math.floor(q) % 2) ? -5 * s : 0, tail: t ? 1.6 * Math.sin(q * Math.PI) : 2 * w, dx: Math.round(w), ...(f > 66 ? { eye: f < 78 ? 'happy' : 'calm' } : {}) }; };
+const raking = packs => ({ len: 80, pose: building, held: (d, f, P) => { if (f > 8 && f < 20) { const [x, y] = tip(P); straws(d, x, y + 2, 0, lerp(3, 9, ramp(f, 8, 12))); } }, bg: (d, f) => { if (f >= TROD[0]) farRim(d, 38, rimAt(f)); }, fx: (d, f) => { if (f >= TROD[0]) nearRim(d, 38, rimAt(f)); else if (f > 19) straws(d, lerp(15, 38, rakedAt(f)), 55, rakedAt(f)); if (!packs) for (const s of [40, 48, 56]) dust(d, f - s, 38, 21); } });   // packs: the same backwards, so no dust
+add('nest', 'Loading a model', 'Builds a nest', { keep: 0, len: 144, pose: (f, o) => { const k = bump(f, 22, 32, 52, 62), n = k > .9 ? Math.sin((f - 32) * Math.PI / 5) : 0, w = f > 90 && f < 108 ? Math.sin((f - 90) * Math.PI / 3) : 0; return onPageNest({ ...nestled(f), hx: -9 * k + 1.5 * n, hy: 17 * k - Math.abs(n), ha: -34 * k, lean: -5 * k, tail: 2 * w + (k > .9 ? n : 0), dx: Math.round(w), eye: k > .5 ? 'shut' : f > 88 && f < 112 ? 'happy' : f > 126 && f < 129 ? 'shut' : 'calm' }, o); }, bg: (d, f, P, o) => o.laid || farRim(d, 38, RIM), fx: (d, f, P, o) => o.laid || nearRim(d, 38, RIM),
+  intro: raking(), outro: back(raking(true)) });
+/* and then he sits, for as long as he likes: his eyes close, his head sinks, and every now and then one eye has a look who is there */
+add('brood', 'Small moments', 'Sits in his nest', { keep: 1, len: 192, pose: (f, o) => { const k = bump(f, 20, 60, 128, 136), up = bump(f, 128, 134, 158, 168); return onPageNest({ ...nestled(f), hx: 3 * k - 2 * up, hy: 9 * k - 2 * up, ha: -6 * k, eye: up > .5 ? 'mad' : k > .8 ? 'shut' : k > .3 || f > 184 || f < 4 ? 'half' : 'calm', lx: up > .5 ? (f < 146 ? -1 : 1) : 0 }, o); }, bg: (d, f, P, o) => o.laid || farRim(d, 38, RIM), fx: (d, f, P, o) => o.laid || nearRim(d, 38, RIM) });
+/* from outside: three tugs and it comes apart, he rakes the twigs together, and they go back under the wing */
+const TUGS = [16, 25, 34], NESTX = 11, FLAT_AT = 42, torn = f => RIM - TUGS.reduce((n, t) => n + go(f, t, t + 3) * 2.4, 0);
+add('unnest', 'Small moments', 'Takes his nest apart', { len: 96, once: 1, keep: 1, pose: f => { const G = { ...reach(21, 47, -30), lean: -9, eye: 'mad' }, far = { ...reach(9, 52, -30), lean: -13, eye: 'shut' }, near = { ...reach(19, 53, -44), lean: -9, eye: 'shut' }, t = TUGS.reduce((n, q) => n + bump(f, q - 2, q + 2, q + 3, q + 7), 0); return plus(glide(f, [0, {}], [11, G], [40, G], [48, far], [50, far], [62, near], [64, near], [75, STASH], [79, STASH], [90, {}]), { hx: 5 * t, hy: -3 * t, lean: 5 * t, wing: .35 * t }, f > 88 ? { tail: 2 * Math.sin(f * 1.4) } : {}); },
+  held: (d, f, P) => { if (f >= 63 && f < 78) { const [x, y] = tip(P); straws(d, x, y + 2, 0, lerp(9, 3, ramp(f, 74, 78))); } },
+  bg: (d, f, P, o) => { if (f < FLAT_AT) o.laid || cup(d, NESTX, Math.round(torn(f))); else if (f < 63) { const k = 1 - go(f, 50, 62); straws(d, lerp(19, NESTX, k), 55, k); } },
+  fx: (d, f) => { for (const t of TUGS) for (const i of [0, 1, 2]) { const k = f - t - i; if (k > 0 && k < 12) line(d, NESTX - 14 + i * 13 + k * (i - 1), 46 - 13 * arc(k / 12) + k * .7, NESTX - 9 + i * 13 + k * (i - 1), 45 - 13 * arc(k / 12) + k * .7 + (i % 2 ? 2 : -1), TWIG[2 + i]); } } });
+/* The nest by itself, for the page: what is behind whoever sits in it (with its shadow) and what is in front. `x` and `y`: where its
+   middle and the ground are in that picture */
+const NEST = { w: 52, h: 16, x: 26, y: 14, rim: RIM, flat: FLAT_AT, gap: 38 - NESTX }, nestPics = {};
+const nestPic = high => (nestPics[high] ||= Object.fromEntries([['far', d => { if (high > 2) farRim(d, 38, high); else { straws(d, 38, 55, 1); shadow(d, 38, 15); } }], ['near', d => { if (high > 2) nearRim(d, 38, high); }]].map(([k, fn]) => { const l = layer(), px = []; fn(l); for (let y = 0; y < NEST.h; y++) for (let x = 0; x < NEST.w; x++) px.push(l[(56 - NEST.y + y + OY) * W + 38 - NEST.x + x + OX]); return [k, { w: NEST.w, h: NEST.h, px }]; })));
+/* he is taken away from it in the middle of things: how high it is then, and how far it is ahead of him. Nothing while the twigs are in his beak */
+const nestLeft = (id, f) => { if (id === 'unnest') return f < 50 ? { high: f < FLAT_AT ? Math.round(torn(f)) : 0, ahead: NEST.gap } : null; if (id !== 'nest') return null; const n = inLen(id), k = Math.min(f, total(id) - 1 - f); return k < 20 ? null : { high: k < TROD[0] ? 0 : k < n ? rimAt(k) : RIM, ahead: 0 }; };
+/* the broom, crosswise in his beak: (x, y) is where he has hold of it, `a` how far it is turned. Its bristles are ahead of him */
+const broom = (d, x, y, a, t = 1, r = 99) => { t = Math.abs(t) < .3 ? .3 * (t < 0 ? -1 : 1) : t; const l = layer(), X = u => x + u * t, box = (k, u, v, w, h, c) => poly(k, [[X(u), y + v], [X(u + w), y + v], [X(u + w), y + v + h], [X(u), y + v + h]], c);
+  inFrame(0, 0, a, x, y, () => { part(l, k => box(k, -14, -1, 24, 2), WOOD, { tidy: false }); part(l, k => poly(k, [[X(-13), y - 3], [X(-13), y + 3], [X(-24), y + 6], [X(-24), y - 6]]), GOLD, { tidy: false }); box(l, -15, -2, 2, 4, REDS[1]); for (const v of [-3, 0, 3]) line(l, X(-16), y + v * .6, X(-23), y + v * 1.3, GOLD[0]); });
+  l.forEach((c, i) => { if (!c) return; const q = Math.hypot(i % W - OX - x, (i / W | 0) - OY - y); if (q <= r) d[i] = q > r - 1 ? INK : c; }); };
+/* Out of there! Two short ones, and a big one that starts from behind */
+const SWEEPS = [27, 41, 64];
+add('sweep', 'With the others', 'Sweeps somebody away', { len: 100, once: 1, keep: 1, pose: f => { const hit = SWEEPS.map(t => bump(f, t - 3, t, t + 3, t + 9)), wind = bump(f, 14, 20, 24, 27) * .5 + bump(f, 34, 37, 38, 41) * .5 + bump(f, 48, 56, 60, 63), b = Math.max(...hit), low = { ...reach(13, 45, -14), lean: -11, eye: 'mad' }, m = f > 18 && f < 76; return plus(glide(f, [0, {}], [8, STASH], [11, STASH], [20, { eye: 'mad' }], [76, { eye: 'mad' }], [86, STASH], [90, STASH], [99, {}]), { hx: (low.hx + (f > 50 ? -3 : 0)) * b + 7 * wind, hy: low.hy * b - 3 * wind, lean: -11 * b + 9 * wind, wing: m ? .35 * b + .7 * wind : 0, far: m ? .4 * wind : 0, tail: 2 * b }); },
+  held: (d, f, P) => { if (f < 9 || f > 88) return; const [x, y] = tip(P), out = f < 14 ? lerp(5, 25, ramp(f, 9, 14)) : f > 84 ? lerp(25, 5, ramp(f, 84, 88)) : 99, hit = Math.max(...SWEEPS.map(t => bump(f, t - 3, t, t + 3, t + 9))), wind = bump(f, 48, 56, 60, 63); broom(d, x, y, -.42 * hit + .9 * wind, P.face, out); },
+  bg: (d, f) => { for (const [i, t] of SWEEPS.entries()) { const k = f - t; if (k >= 0 && k < 8) for (const s of [0, 1, 2]) ell(d, -4 - k * (1.2 + s * .5) - s * 2, 52 - k * (.5 + s * .5) - s * 2, 2.4 - k * .22 + (i > 1 ? .6 : 0), 2.4 - k * .22 + (i > 1 ? .6 : 0), DUSTY); } } });
+
 
 // thinking
 const dots = (d, f, P, k = 1) => bubble(d, 1 + P.hx, 4, 17, 9, (x, y) => { for (let i = 0; i < 3; i++) rect(d, x + 3 + i * 4, y + 4 - (((f - i * 4 + 48) % 24) < 6 ? 2 : 0), 2, 2, '#5b55a0'); }, k);
@@ -767,7 +810,7 @@ add('off', 'Switched off', 'Goes to bed', { len: 64, once: 1, hold: 1, pose: f =
 /* upside down, nothing sinks into the floor: a hat is squashed flat */
 A.faint.post = d => { for (let y = FLOOR + OY + 2; y < H; y++) for (let x = 0; x < W; x++) if (d[y * W + x]?.length === 7) d[y * W + x] = null; for (let i = (FLOOR + OY + 1) * W; i < (FLOOR + OY + 2) * W; i++) if (d[i]?.length === 7) d[i] = INK; return d; };
 A.topple.post = (d, f) => (f > 2 && f < 73 ? A.faint.post(d) : d);
-const EXTRA = { gosling, feather, coat, mirror };
+const EXTRA = { gosling, feather, coat, mirror, NEST, nestPic, nestLeft, torn, SWEEPS };
 
 // together with the others
 const FLATOUT = { by: 6, hx: -7, hy: 20, wing: 0 };
@@ -957,6 +1000,27 @@ const seal = d => {
 };
 
 /* ---- one frame ---- */
+/* ---- music: a beat is 8 frames, 120 a minute, so everybody keeps time with everybody. sway goes left and right once in four beats, for all of them ---- */
+const kick = (f, n = 8) => (1 - ((f % n) + n) % n / n) ** 2, sway = f => Math.sin(TAU * f / 32), tapping = f => (f % 16 > 7 && f % 16 < 12 ? arc((f % 16 - 7) / 5) : 0);
+/* Notes float up from behind what they come from, one every two beats, and each is gone before the round begins again. spots: [frame, x, y, which way, quavers joined, colour] */
+const TONES = ['#ffd166', '#a9e0ff', '#ff9db0', '#c3a6ff'];
+const tones = (d, f, spots) => { for (const [at, x, y, dir, two, c] of spots) { const k = f - at; if (k >= 0 && k < 31) art(d, Math.round(x + dir * k * .32 + 1.8 * Math.sin(k / 4.5)), Math.round(y - k * .7), two ? ['.####', '.#..#', '.#..#', '##.##', '##.##'] : ['.##', '.#.', '.#.', '##.', '##.'], { '#': TONES[c] + (k > 28 ? '55' : k > 25 ? 'aa' : '') }); } };
+/* a boombox. Whose it is, nobody asks. (x, y) is the middle of its bottom edge */
+const RED = ['#a81b2c', '#d62f3f', '#f0616a'];
+const boombox = (d, x, y, f) => { const on = f >= 0, z = on && kick(f, 16) > .35 ? 1 : 0, X = x - 12, Y = y - 14 - (on && kick(f, 16) > .6 ? 1 : 0);
+  part(d, l => { rect(l, X + 4, Y - 4, 17, 2); rect(l, X + 4, Y - 4, 2, 5); rect(l, X + 19, Y - 4, 2, 5); }, ['#5a5b67', '#8a8c9c', '#c3c6d4'], { tidy: false }); part(d, l => rect(l, X, Y, 25, 15), RED, { tidy: false });
+  rect(d, X + 2, Y + 2, 21, 2, '#4d0f1b'); for (let i = 0; i < 7; i++) rect(d, X + 3 + i * 3, Y + 2, 2, 1, on && i / 7 < .25 + .75 * kick(f) ? (i > 4 ? '#ffd84d' : '#8fe05a') : '#7c2130'); rect(d, X + 4 + (on ? Math.floor(f / 8) % 4 * 5 : 0), Y + 3, 1, 1, '#ffffff');
+  for (const u of [X + 5.5, X + 18.5]) { ell(d, u, Y + 9.5, 4.2, 4.2, '#c3c6d4'); ell(d, u, Y + 9.5, 3.5, 3.5, '#17131f'); ell(d, u, Y + 9.5, 2 + z * .9, 2 + z * .9, '#6d6f80'); ell(d, u, Y + 9.5, 1, 1, '#e6e8f2'); }
+  rect(d, X + 10, Y + 6, 5, 4, '#ffe9a0'); rect(d, X + 10, Y + 7, 5, 2, INK); for (const i of [0, 3]) rect(d, X + 10 + i + (on ? Math.floor(f / 4) % 2 : 0), Y + 7 + (on ? Math.floor(f / 8) % 2 : 0), 1, 1, '#ffffff'); for (const i of [0, 2, 4]) rect(d, X + 10 + i, Y + 12, 1, 1, on && i === 2 ? '#8fe05a' : '#4d0f1b'); };
+const BOX = [-1, 55];
+/* what comes out of it reaches him, and no further */
+const gusts = (d, f) => { for (const o of [0, 5]) { const k = f % 16 - o; if (k < 1 || k > 6) continue; const r = 3 + k * 1.2; for (let a = -4; a <= 4; a++) raw(d, 9 + r * Math.cos(a * .17), 47 + r * Math.sin(a * .17), k > 4 ? '#8f8bab' : '#fbf5ea'); } };
+/* he hauls it up over the edge with three tugs. The box hangs on his beak by its handle, so it is where his beak is: stretch says what his neck does for that */
+const haulAt = f => .3 * go(f, 11, 17) + .3 * go(f, 20, 26) + .4 * go(f, 28, 33), GRIP = [BOX[0] + 8, BOX[1] - 17];
+const stretch = (x, y, ha) => { const c = Math.cos(ha * DEG), s = Math.sin(ha * DEG); return [x - 24 + 9.5 * c + 2.4 * s, y - 27 + 9.5 * s - 2.4 * c]; };
+add('tunes', 'Listening to music', 'Stands right in front of his box', { len: 64, keep: 1, pose: f => { const k = kick(f, 16), n = kick(f + 8, 16); return { hx: 4.4 * k + 1.4 * n, hy: 5 + 4 * n - 3 * k, ha: 12 * k - 8 * n, lean: 6 * k, wing: .5 * k + .1 * n, far: .3 * k, tail: k > .4 ? 1 : 0, l1y: -2 * tapping(f), eye: 'shut', beak: f > 48 ? .5 * k : 0 }; }, bg: (d, f) => { tones(d, f, [[0, -6, 40, -1, 0, 3], [16, 2, 40, 1, 1, 0], [32, -4, 40, -1, 1, 2]]); boombox(d, ...BOX, f); gusts(d, f); },
+  intro: { len: 44, pose: f => { const a = haulAt(f), r = go(f, 0, 10) * (1 - go(f, 34, 43)), t = bump(f, 11, 15, 16, 19) + bump(f, 20, 24, 25, 28), ha = -30 * r * (1 - .7 * a), [x, y] = stretch(GRIP[0], GRIP[1] + 19 * (1 - a), ha); return { hx: lerp(0, x, r), hy: lerp(5 * go(f, 34, 43), y, r), ha, lean: (-11 + 7 * a) * r, wing: .35 * t, tail: t > .4 ? Math.sin(f * 2) : 0, beak: f < 11 ? .7 * go(f, 3, 8) * (1 - go(f, 9, 10)) : bump(f, 33, 35, 36, 39) * .5, eye: f > 38 ? 'shut' : f > 10 && f < 34 ? 'mad' : 'calm' }; }, bg: (d, f) => { if (f > 8) sunk(d, haulAt(f), 19, l => boombox(l, ...BOX, -1)); } } });
+add('nod', 'Listening to music', 'Nods, and will not admit it', { len: 64, pose: f => ({ hx: 1.6 - 3.2 * go(f % 8, 0, 4), hy: Math.round(1.8 * kick(f)), lean: 2 * sway(f), l1y: -2 * tapping(f), eye: f > 36 ? 'shut' : 'half' }), bg: (d, f) => tones(d, f, [[0, 23, 31, -1, 0, 0], [32, 27, 32, 1, 1, 1]]) });
 const YOURS = 'While you type', line2 = f => lerp(-1, 1, ramp(f % 48, 4, 40)) * (1 - go(f % 48, 42, 47)) - go(f % 48, 42, 47);
 const PEEK = reach(-3, 44, 6, { lean: -9 });
 add('mind', YOURS, 'Peeks, and was never looking', { len: 96, pose: (f, o = {}) => (o.gaze ? { away: bump(f, 60, 66, 86, 95), eye: f > 60 && f < 63 ? 'wide' : f > 66 && f < 86 ? 'half' : 'open' } : { ...glide(f, [0, {}], [6, {}], [18, PEEK], [34, { ...PEEK, hx: PEEK.hx + 1 }], [56, { ...PEEK, hx: PEEK.hx + 5 }], [60, { ...PEEK, hx: PEEK.hx + 5 }], [66, { hy: -1, hx: 1, face: -1, ha: 8 }], [86, { hy: -1, hx: 1, face: -1, ha: 8 }], [96, {}]), ly: f > 14 && f < 61 ? 1 : f > 63 && f < 88 ? -1 : 0, lx: f < 60 ? -1 + 1.6 * ramp(f, 34, 56) : 1, eye: f > 60 && f < 63 ? 'wide' : f > 66 && f < 86 ? 'half' : 'open', beak: 0 }) });

@@ -5,6 +5,7 @@ export const KINDS = [
   { name: 'Waiting', about: 'Nothing is running', least: 3, most: 6 },
   { name: 'Small moments', about: 'Now and then, while waiting', least: 6, most: 14 },
   { name: 'Toys and hobbies', about: 'What he does with his things, or just because', least: 8, most: 14 },
+  { name: 'Listening to music', about: 'There is music on. They hear it, they do not have to dance', least: 2, most: 3 },
   {
     name: 'While you type',
     about: 'They keep you company, one types along now and then, and a nod when you are done',
@@ -24,7 +25,7 @@ export const KINDS = [
   { name: 'You click', about: 'One click', least: 2, most: 4 },
   { name: 'You keep clicking', about: 'Three clicks, then more', least: 2, most: 4 },
   { name: 'You pick it up', about: 'Drag, shake and let go', least: 4, most: 6 },
-  { name: 'Getting around', about: 'Moving about the page', least: 4, most: 13 },
+  { name: 'Getting around', about: 'Moving about the page', least: 4, most: 15 },
   { name: 'Bringing you things', about: 'Fetched, and put down for you', least: 4, most: 6 },
   { name: 'Eating', about: 'What you feed him', least: 3, most: 8 },
   { name: 'Hungry', about: 'When he has not eaten for a while', least: 4, most: 5 },
@@ -80,6 +81,7 @@ const SAME = {
   ...to('Looking after him', 'full grow quiet ball'),
   ...to('Getting around', 'takeoff touchdown'),
   ...to('With the others', 'flee drums keys'),
+  ...to('Listening to music', 'tunes nod'),
   ...to('While you type', 'mind types well'),
   ...to('Toys and hobbies', 'story'),
 };

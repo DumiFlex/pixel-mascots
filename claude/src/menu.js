@@ -1,6 +1,6 @@
 /* What the panel shows, as plain data. The hooks draw it, because buttons only work there; the mascots live in here. */
 import { nameOf } from '../../player/backgrounds/list.js';
-import { achievementsOf, secretsOf } from '../../player/book.js';
+import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
   MAX_HELPERS,
@@ -23,7 +23,7 @@ import { speak as t } from './player.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank. As in plugin/src/pages.js */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
-  COSY = ['party', 'campfire', 'carol', 'band', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
+  COSY = ['party', 'campfire', 'carol', 'band', 'listen', 'bath', 'story', 'photo', 'sit', 'lullaby', 'share', 'yawn', 'setfree'];
 
 /* the words of the settings, the same as everywhere else (docs/panel.md). The hooks have no words of their own */
 const WORDS = Object.fromEntries(
@@ -221,7 +221,8 @@ export function menuOf(s, pet) {
           how: a.how,
           n: a.n,
           of: a.of,
-          ...(a.got ? { got: true } : {}),
+          ...(a.got ? { got: true, metal: a.metal } : {}),
+          ...(a.done ? { done: medalDay(a.at) || 'Reached' } : {}),
         })),
       };
     }),

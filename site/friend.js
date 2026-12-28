@@ -79,7 +79,7 @@ function finds() {
   panels.count('Secrets', `${s.filter(x => x.found).length}/${s.length}`);
   $('hints').replaceChildren(...s.map(x => row(x.found, x.found ? x.name : '', x.hint)));
   panels.count('Achievements', `${a.filter(x => x.got).length}/${a.length}`);
-  $('badges').replaceChildren(...a.map(x => { const li = row(x.got, x.name, x.how + (x.got || x.of === 1 ? '' : ` (${x.n} of ${x.of})`)); li.prepend(Object.assign(make('img'), { src: badge(id, x.id, x.got), alt: '', width: 48, height: 48 })); return li; }));
+  $('badges').replaceChildren(...a.map(x => { const li = row(x.got, x.name, x.how + (x.done || x.of === 1 ? '' : ` (${x.n}\u00a0of\u00a0${x.of})`)); li.prepend(Object.assign(make('img'), { src: badge(id, x.id, x.metal), alt: '', width: 60, height: 60 })); return li; }));
 }
 let drawn = '';
 const refresh = () => { marks.forEach(f => f()); const key = JSON.stringify([own().secrets, own().badges, own().n]); if (key !== drawn) { drawn = key; finds(); } };

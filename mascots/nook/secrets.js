@@ -1,4 +1,5 @@
 /* Nook's secrets that need more than one animation. Each gets the stage described in player/scene.js; u is one drawn pixel. */
+const smooth = t => t * t * (3 - 2 * t);
 /* once the drawing is at that frame */
 const until = async (s, f) => { while (s.pet.player.f < f) await s.wait(30); };
 
@@ -25,4 +26,17 @@ const SCENES = {
   },
   wall: async s => { const p = s.pet, u = s.u; p.dir = p.x < s.w / 2 ? -1 : 1; s.shake(6); s.burst(p.x + p.dir * p.half, p.y - 20 * u, ['#c98f56', '#8b8483', '#ffffff'], 18, 60, 2 * u); await s.play('dizzy'); s.say('Semi-detached. Very sought after.', 3500); await s.play('hammer'); },
   space: async s => { s.say('Lovely view up there. Terrible heating.', 4000); await s.play('sneeze'); s.say('And no neighbours at all.', 3000); await s.play('blinds'); },
+};
+/* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
+const MISHAP = async s => {
+  const p = s.pet, u = s.u;
+  const room = 40 * u, [l, r] = [p.view.x0 + room, p.view.x1 - room]; if (p.x < l || p.x > r) await s.walk(Math.max(l, Math.min(r, p.x)));
+  await s.play('sheet-up'); await s.soar('sheet-fly', { up: 70, along: 30, ms: 2600 });
+  const { side, hold } = await s.glass('sheet-fly', { speed: 45, clear: 0 });
+  s.sound('thump');
+  await s.cling('sheet-hang', hold, f => f > 117);
+  const x0 = p.x, [a, b] = p.range(), x1 = Math.max(a, Math.min(b, x0 - side * 14 * u)), y0 = p.y;
+  await s.carry(1900, t => { p.x = x0 + (x1 - x0) * smooth(t); p.y = y0 + Math.min(16 * u, Math.max(0, s.ground.y - y0)) * t * t; });
+  await s.descend('sheet-fly', { fast: 55 });
+  await s.play('sheet-in');
 };

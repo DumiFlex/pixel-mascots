@@ -31,7 +31,8 @@ Object.assign(WORDS, MINE);
 /* nobody finishes answers here, they keep you company */
 for (const p of packs)
   for (const a of p.achievements)
-    if (a.id === 'answers-100') Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours' });
+    if (a.id === 'answers-100')
+      Object.assign(a, { name: 'By your side', how: 'Keep you company for 40 hours', steps: [25, 100, 500], per: 0.4 });
 
 /* About 60 pictures a second are enough while they walk about or stand, also on a screen that shows 180: every one of them costs
    something, and this app is always open. But whoever runs, flies or falls gets every picture there is, or its edges look
