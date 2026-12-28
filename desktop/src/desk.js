@@ -1,9 +1,11 @@
 /* The desktop as the player sees it: an element for every edge somebody can stand on or hang from, moved along with the
    real windows. Positions come from the main process, in pixels of the layer. */
+const ON = 600; // px a second: less than this isn't the rest of a quick move
 export function createDesk({ layer, marks, over = [] }) {
   const lines = new Map(), // key: { el, kind, ...edge }
     byEl = new WeakMap();
   let desk = null,
+    since = 0, // ms between the last two looks at the windows
     panel = null; // where the panel is: nobody stands behind it
   const line = (key, kind, e) => {
     let l = lines.get(key);
@@ -20,10 +22,21 @@ export function createDesk({ layer, marks, over = [] }) {
       const [a, b] = e.all || [e.x0, e.x1],
         [c, d] = l.all || [l.x0, l.x1],
         fresh = t - l.at < 200,
-        vx = fresh && Math.abs(b - a - (d - c)) < 2 ? (a - c) / dt : 0,
-        vy = fresh ? (e.y - l.y) / dt : 0;
-      l.vx += (vx - l.vx) * 0.5;
-      l.vy += (vy - l.vy) * 0.5;
+        same = Math.abs(b - a - (d - c)) < 2,
+        /* it stood still until the look before this one, so it is at least this fast. A window that only jumps somewhere else
+           doesn't go on, and that is no speed: it counts from the second look on */
+        s = fresh ? dt : Math.max(8, Math.min(200, since || 200)) / 1000,
+        vx = same ? (a - c) / s : 0,
+        vy = (e.y - l.y) / s;
+      if (fresh) {
+        const [x, y] = !l.began ? [l.vx, l.vy] : Math.hypot(vx, vy) > ON ? l.began : [0, 0];
+        l.vx = (x + vx) / 2;
+        l.vy = (y + vy) / 2;
+        l.began = null;
+      } else {
+        l.vx = l.vy = 0;
+        l.began = [vx, vy];
+      }
       l.moved = a !== c || e.y !== l.y;
     }
     Object.assign(l, e, { at: t });
@@ -46,6 +59,7 @@ export function createDesk({ layer, marks, over = [] }) {
       const first = !desk,
         wins = new Set((desk?.edges || []).map(e => e.win));
       desk = d;
+      since = d.since;
       const [x, y] = d.at || [0, 0];
       for (const e of [layer, marks, ...over])
         Object.assign(e.style, { left: `${-x}px`, top: `${-y}px`, width: `${d.w}px`, height: `${d.h}px` });
