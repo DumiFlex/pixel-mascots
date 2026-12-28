@@ -3,7 +3,8 @@
 import { bestOf, boxOf, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
 import { BOOK, TAB, alone, asks, blank, cardPages, cover, dayPages, head, pose, printBook } from './pictures/book.js';
-import { swingOpen, turnPage } from './pictures/turn.js';
+import { ONE, onePage } from './pictures/one.js';
+import { swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
 import { cardsOf, daysOf, wideAsPhoto } from './shelves.js';
@@ -78,8 +79,11 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     const p = store.pack(id);
     return p && pose(p, 'idle', 0, undefined, [0, 80, 48]);
   };
-  /* a screen that is too narrow for both pages */
-  const narrow = () => room().w < BOOK.w * 1.5;
+  /* whether one page at a time is larger than both, or both don't fit at all */
+  const narrow = () => {
+    const both = sizeOf(BOOK.w, BOOK.h);
+    return sizeOf(ONE, BOOK.h) > both || room().w < BOOK.w * both;
+  };
   const placeOf = scene => {
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
@@ -285,7 +289,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     }
     const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: store.nameOf(m.taker) }) : '',
       word = says || [by, m.waits && t('shot_waits')].filter(Boolean).join(' ');
-    return alone({
+    return fits({
       laid: (v.laid = lay(m, v.as)),
       cut: f.cuts[v.at],
       renames: true,
@@ -326,7 +330,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       v.thumbs = pictures.thumbs({ list: v.shots, at: v.at, only: v.only, from: v.from, to: v.to, n: THUMBS, look: r });
     }
     const ago = Math.round((v.shots.at(-1).t - v.shots[v.from].t) / 1000);
-    return alone({
+    return fits({
       laid: v.laid,
       cut: r.cuts[r.still],
       name: t('keepNow'),
@@ -488,14 +492,21 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       style: { left: x * k, top: y * k, width: w * k, height: hi * k },
     });
   }
+  /* one of the two pages by itself */
+  const turned = (all, side) => ({ ...all, side, ...onePage(all.both, all.whole, all.fine, side, t) });
+  /* one picture and what can be done with it: side by side, or one below the other where that comes out larger */
+  const fits = it => {
+    const [beside, below] = [alone(it), alone({ ...it, below: true })];
+    return sizeOf(below.w, below.h) > sizeOf(beside.w, beside.h) ? below : beside;
+  };
   function View() {
     const [, again] = React.useReducer(n => n + 1, 0),
       [done, set] = React.useState(null),
-      [side, turn] = React.useState(1), // which half shows where both don't fit
       root = React.useRef(null),
       sheet = React.useRef(null),
       over = React.useRef(null),
       was = React.useRef(null), // what was open before
+      first = React.useRef(0), // which page comes first where both don't fit: 0 left, 1 right
       run = React.useRef(0);
     tell = again;
     const v = view;
@@ -529,17 +540,21 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         if (!p) return go(v.back || null);
         v.print = p;
         const half = p.w === BOOK.w && narrow(),
-          k = sizeOf(half ? p.w / 2 + 16 : p.w, p.h),
+          k = sizeOf(half ? ONE : p.w, p.h),
           d = window.devicePixelRatio || 1,
           fine = Math.ceil(k * d);
-        set({ v, p, k, half, picture: printBook(p, fine) });
+        const all = { v, p, k, half, fine, book: p.w === BOOK.w, both: p, picture: printBook(p, fine) },
+          b = was.current;
+        if (!half) return set(all);
+        /* a day begins on the left one and so do the easter eggs. What was only changed stays where it is */
+        const same = b?.half && b.v.tab === v.tab && b.v.who === v.who && b.v.i === v.i;
+        set(turned({ ...all, whole: all.picture }, same ? b.side : first.current));
+        first.current = 0;
       })().catch(e => {
         console.error(e);
         go(null);
       });
     }, [v]);
-    /* where only one page fits: the left one first, for a day begins there and so do the easter eggs */
-    React.useEffect(() => turn(0), [v?.tab, v?.who]);
     React.useLayoutEffect(() => {
       const c = sheet.current;
       if (!c || !done) return;
@@ -570,11 +585,13 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       const c = over.current,
         page = x => x.v.tab && x.v.tab !== 'cover',
         opens = a.v.tab === 'cover' && page(b),
-        turns = page(a) && page(b) && (a.v.tab !== b.v.tab || a.v.who !== b.v.who || a.v.i !== b.v.i);
-      if (!c || b.half || a.half || calm() || !(opens || turns) || a.picture.height !== b.picture.height) return undefined;
+        turns = page(a) && page(b) && (a.v.tab !== b.v.tab || a.v.who !== b.v.who || a.v.i !== b.v.i || a.side !== b.side);
+      if (!c || !b.half !== !a.half || (opens && b.half) || calm() || !(opens || turns) || a.picture.height !== b.picture.height)
+        return undefined;
       const fine = b.picture.width / b.p.w,
         x = c.getContext('2d'),
-        dir = a.v.tab === b.v.tab && a.v.who === b.v.who ? Math.sign(b.v.i - a.v.i) : b.v.tab === 'days' ? -1 : 1,
+        dir =
+          a.v.tab === b.v.tab && a.v.who === b.v.who ? Math.sign(b.v.i - a.v.i || b.side - a.side) : b.v.tab === 'days' ? -1 : 1,
         ms = opens ? OPENS : TURNS,
         start = performance.now();
       let id = 0;
@@ -593,6 +610,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         x.imageSmoothingEnabled = false;
         const e = q * q * (3 - 2 * q);
         if (opens) swingOpen(x, fine, a.picture, b.picture, e);
+        else if (b.half) turnOne(x, fine, a.picture, b.picture, e, dir);
         else turnPage(x, fine, a.picture, b.picture, e, dir);
         id = requestAnimationFrame(step);
         return undefined;
@@ -605,9 +623,15 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       if (done) root.current?.focus({ preventScroll: true });
     }, [!!done]);
     if (!v || !done) return null;
-    const { p, k, half } = done,
-      from = half && side ? p.w / 2 - 8 : 0,
-      w = half ? p.w / 2 + 8 : p.w;
+    const { p, k, half, side, book } = done,
+      { w } = p;
+    /* one page on or back: the other one of these two, or another day */
+    const step = by => {
+      if (half && side !== (by > 0 ? 1 : 0)) return set(turned(done, by > 0 ? 1 : 0));
+      if (!done.both.spots.some(s => s.does.turn === by)) return undefined;
+      first.current = by > 0 ? 0 : 1;
+      return does({ turn: by });
+    };
     const key = e => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -616,12 +640,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!by || /TEXTAREA|INPUT/.test(e.target.tagName)) return undefined;
       if (v.to > v.from) return move(v.at + by);
-      if (half && side !== (by > 0 ? 1 : 0)) return turn(by > 0 ? 1 : 0);
-      if (p.spots.some(s => s.does.turn === by)) {
-        turn(by > 0 ? 0 : 1);
-        return does({ turn: by });
-      }
-      return undefined;
+      return step(by);
     };
     const move = at => {
       const to = Math.max(v.from, Math.min(v.to, Math.round(at)));
@@ -640,7 +659,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     /* the buttons stay under the pointer when another kind of picture makes the window wider or taller */
     const { w: W, h: H } = room(),
       tall = p.h * k;
-    if (p.w !== BOOK.w && !v.tab) v.seat ||= [(W + w * k) / 2, (H - tall) / 2];
+    if (!book && !v.tab) v.seat ||= [(W + w * k) / 2, (H - tall) / 2];
     const [right, top] = v.seat || [],
       shift = v.seat && {
         left: Math.round(Math.max(0, right - w * k) - (W - w * k) / 2),
@@ -659,7 +678,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       'div',
       {
         ref: root,
-        className: `pxm-book${p.w === BOOK.w ? '' : ' pxm-one'}`,
+        className: `pxm-book${book ? '' : ' pxm-one'}`,
         role: 'dialog',
         'aria-label': t(v.shots ? 'keepNow' : 'book'),
         tabIndex: -1,
@@ -668,7 +687,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       },
       h(
         'div',
-        { className: 'pxm-leaf', style: { width: p.w * k, height: p.h * k, left: -from * k } },
+        { className: 'pxm-leaf', style: { width: w * k, height: tall } },
         h('canvas', { ref: sheet, 'aria-hidden': true, style: { left: 0, top: 0, width: p.w * k, height: p.h * k } }),
         v.moving && done.v === v && v.laid && h(Moving, { v, k }),
         h('canvas', {
@@ -688,7 +707,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             'aria-pressed': 'on' in s ? !!s.on : undefined,
             title: s.does.take || s.does.who ? s.label : undefined,
             style: at(s),
-            onClick: () => does(s.does),
+            onClick: () => (s.does.turn ? step(s.does.turn) : does(s.does)),
           }),
         ),
         p.strip &&
@@ -741,17 +760,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             onChange: e => writeDay(v.day, { note: e.target.value }),
           }),
       ),
-      p.w === BOOK.w && !half && shut({ top: 44 * k - 40, right: (BOOK.w - 700) * k }),
-      /* the ribbons are on the right page, so the left one has them down here */
-      half &&
-        h(
-          'div',
-          { className: 'pxm-half' },
-          !side && v.tab !== 'days' && h('button', { type: 'button', onClick: () => does({ tab: 'days' }) }, t('book_days')),
-          h('button', { type: 'button', 'aria-label': t('book_other'), onClick: () => turn(side ? 0 : 1) }, side ? '‹' : '›'),
-          !side && v.tab !== 'cards' && h('button', { type: 'button', onClick: () => does({ tab: 'cards' }) }, t('book_cards')),
-          shut(), // above the page it would lie on the tabs
-        ),
+      book && shut({ top: 44 * k - 40, right: half ? -6 : (BOOK.w - 700) * k }),
     );
   }
   return {

@@ -1,6 +1,7 @@
 /* How the book moves: a page goes over, and the cover swings open. Both are drawn column by column from the pictures of the pages, so
    nothing is painted twice. k: how large a pixel is; q goes from 0 to 1 */
 import { BOOK } from './book.js';
+import { ONE } from './one.js';
 
 const PAGE = { left: 26, y: 58, w: 329, h: 362 },
   MID = PAGE.left + PAGE.w,
@@ -56,6 +57,22 @@ export function turnPage(x, k, a, b, q, dir) {
   else sheet(x, k, B, { x: PAGE.left, y: PAGE.y, w: PAGE.w, h: PAGE.h }, lies, -1, wide, 0.07 * up, 0.22 * up);
   /* the bookmark lies over all of them */
   only(x, k, MID - 14, PAGE.y - 1, 9, PAGE.h, () => x.drawImage(b, 0, 0));
+}
+
+/* the same where one page is seen at a time: it goes over to the left, or comes back from there */
+export function turnOne(x, k, a, b, q, dir) {
+  const wide = Math.cos(((dir > 0 ? q : 1 - q) * Math.PI) / 2),
+    up = Math.sqrt(1 - wide * wide),
+    page = { x: PAGE.left, y: PAGE.y, w: ONE - 2 * PAGE.left - 26, h: PAGE.h },
+    [over, below] = dir > 0 ? [a, b] : [b, a];
+  x.clearRect(0, 0, x.canvas.width, x.canvas.height);
+  x.drawImage(b, 0, 0);
+  only(x, k, page.x, page.y, page.w, page.h, () => {
+    x.drawImage(below, 0, 0);
+    x.fillStyle = `rgba(60,36,16,${0.28 * up * wide})`;
+    x.fillRect(page.x * k, page.y * k, Math.round(page.w * Math.min(1, wide + 0.12)) * k, page.h * k);
+  });
+  sheet(x, k, over, page, page, 1, wide, 0.05 * up * wide, 0.3 * up);
 }
 
 /* the closed book (a) opens, and moves over so that the pages (b) end where they stay */

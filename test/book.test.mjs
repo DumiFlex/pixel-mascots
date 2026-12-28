@@ -1,0 +1,60 @@
+/* the book on a screen both pages don't fit on: one page at a time, and always a whole book */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { BOOK, PAGE, fold } from '../desktop/src/pictures/book.js';
+import { ONE, onePage } from '../desktop/src/pictures/one.js';
+
+/* a canvas that only writes down what is drawn */
+const drawn = [];
+globalThis.document ??= {
+  createElement: () => ({
+    getContext: () => ({
+      save() {},
+      restore() {},
+      scale() {},
+      fillRect() {},
+      drawImage: (_, ...at) => drawn.push(at),
+    }),
+  }),
+};
+const t = x => x,
+  RIGHT = PAGE.x + PAGE.w,
+  both = {
+    w: BOOK.w,
+    h: BOOK.h,
+    note: { x: RIGHT + 24, y: 120, w: 280, h: 200 },
+    spots: [
+      { does: { tab: 'days' }, x: 700, y: 74, w: 34, h: 40 },
+      { does: { who: 'nook' }, x: 327, y: 0, w: 46, h: 48 },
+      { does: { take: 'left' }, x: 60, y: 120, w: 88, h: 132 },
+      { does: { take: 'right' }, x: RIGHT + 24, y: 120, w: 88, h: 132 },
+    ],
+  };
+const names = l => l.map(s => Object.values(s.does)[0]);
+
+test('one page has what is on it, the ribbons, the tabs, and a corner to the other one', () => {
+  const [left, right] = [0, 1].map(side => onePage(both, {}, 1, side, t).p);
+  assert.deepEqual(names(left.spots), ['days', 'nook', 'left', 1]);
+  assert.deepEqual(names(right.spots), ['days', 'nook', 'right', -1]);
+  assert.equal(left.note, undefined, 'what you write is on the right one');
+  for (const { spots, note, w } of [left, right]) {
+    assert.equal(w, ONE);
+    for (const s of [...spots, note].filter(Boolean)) assert.ok(s.x >= 0 && s.x + s.w <= ONE, JSON.stringify(s));
+  }
+});
+test('it is put together without a gap', () => {
+  for (const side of [0, 1]) {
+    drawn.length = 0;
+    onePage(both, {}, 1, side, t);
+    const row = drawn.filter(([, y, , h]) => y <= 200 && y + h > 200).map(([, , w, , to]) => [to, to + w]);
+    assert.equal(row[0][0], 0);
+    assert.equal(row[0][1], row[1][0]);
+    assert.equal(row[1][1], ONE);
+  }
+});
+test('the corners to another day stay', () => {
+  const p = { ...both, spots: [], top: { fillRect() {} } };
+  fold(p, -1, PAGE.x, t);
+  fold(p, 1, PAGE.x + PAGE.w * 2 - 1, t);
+  for (const side of [0, 1]) assert.deepEqual(names(onePage(p, {}, 1, side, t).p.spots).sort(), [-1, 1]);
+});

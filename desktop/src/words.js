@@ -152,7 +152,6 @@ export const WORDS = {
   in_autumn: 'autumn',
   nrOf: '{n} of {all}',
   friendsN: '{n} friends',
-  book_other: 'The other page',
   book_days: 'Days',
   book_cards: 'Cards',
   book_new: 'new',
