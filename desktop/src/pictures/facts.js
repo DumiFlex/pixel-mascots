@@ -83,6 +83,13 @@ const ALONE = [
   [/^(campfire|marshmallow|tale)/, 'By the fire'],
 ];
 
+/* what they wear, in words. Nothing where they wear nothing */
+const clothesOf = (pack, wear) => pack?.wear.filter(x => wear.split('+').includes(x.id) && x !== pack.wear[0]) || [];
+export const wornBy = (pack, wear) =>
+  clothesOf(pack, wear)
+    .map(x => x.name.toLowerCase())
+    .join(', ');
+
 /* what is saved with a moment besides its pictures. k: what pick() and aim() found */
 export function recordOf({ m, at, store, now = new Date() }) {
   const { on } = m,
@@ -91,7 +98,7 @@ export function recordOf({ m, at, store, now = new Date() }) {
     pack = store.pack(lead),
     egg = on?.kind === 'egg' && pack?.secrets.find(s => s.id === on.id),
     wear = of?.wear || '',
-    dressed = pack?.wear.filter(x => wear.split('+').includes(x.id) && x !== pack.wear[0]) || [],
+    dressed = clothesOf(pack, wear),
     kind = egg ? 'egg' : at.who.length > 1 ? 'together' : dressed.length ? 'season' : 'everyday';
   return {
     at: now.getTime(),
@@ -107,7 +114,7 @@ export function recordOf({ m, at, store, now = new Date() }) {
           ? 'Side by side'
           : ALONE.find(([r]) => r.test(of?.anim || ''))?.[1] || `Just ${store.nameOf(lead)}`,
     names: (at.who.length ? at.who : [lead]).map(id => store.nameOf(id)),
-    wears: dressed.map(x => x.name.toLowerCase()).join(', '),
+    wears: wornBy(pack, wear),
     said: m.said || '',
     back: store.scene(lead).scene,
     ...(egg && { nr: [pack.secrets.indexOf(egg) + 1, pack.secrets.length] }), // the pocket it has in the book

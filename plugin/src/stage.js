@@ -109,6 +109,7 @@ export function createStage({ React, h, t, cue }) {
       const step = () => {
         if (!ref.current) return; // it is on its way out
         const m = now.current;
+        if (m.pack !== pack.id) return; // somebody else is on the stage already
         if (cue.n !== m.seen) {
           m.seen = cue.n;
           if (cue.pet === pack.id && pack.anims[cue.id])

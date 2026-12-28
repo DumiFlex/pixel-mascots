@@ -186,7 +186,9 @@ async function begin() {
     const p = store.pet(store.open),
       d = desk.now,
       [x, y] = d?.at || [0, 0],
-      s = (p && desk.screenAt(p.x, p.y)) || desk.screenAt(x, y),
+      /* the book without the panel: where you clicked, or where they are when nobody says where the pointer is */
+      q = p || (at && { x: at.x + x, y: at.y + y }) || store.world?.pets[0],
+      s = q ? desk.screenAt(q.x, q.y) : desk.screens()[0],
       all = `${d?.w} ${d?.h}`;
     if (s && (fresh || !spot || spot.all !== all))
       spot = { ...((!fresh && desk.screens().find(q => q.id === spot?.id)) || s), all };
@@ -200,7 +202,8 @@ async function begin() {
         });
   };
   const frame = () => {
-    const is = !!document.querySelector(OURS);
+    /* while the book comes in the place of the panel, or the other way round, neither is there for a moment */
+    const is = !!document.querySelector(OURS) || album.open || !!store.open;
     peek.behind(document.querySelector('.pxm-panel:not(.pxm-first)'));
     if (is) {
       const fresh = !open;

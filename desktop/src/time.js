@@ -172,8 +172,8 @@ export const timePage =
                           type: 'button',
                           className: 'pxm-x',
                           disabled: off,
-                          'aria-label': t('forget', { text: x.text }),
-                          title: t('forget', { text: x.text }),
+                          'aria-label': t('unremind', { text: x.text }),
+                          title: t('unremind', { text: x.text }),
                           onClick: () => say('remove', x.id),
                         },
                         h(

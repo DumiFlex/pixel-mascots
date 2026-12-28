@@ -14,18 +14,29 @@ const ID = /^[0-9a-f]{12}$/,
   KINDS = ['everyday', 'season', 'together', 'egg'],
   AS = ['card', 'photo', 'postcard'],
   PLACE = /^(room:)?[a-z]{2,20}$/,
-  CHANGES = ['as', 'back', 'fresh', 'waits', 'pic', 'name'],
+  CHANGES = ['as', 'back', 'fresh', 'waits', 'pic', 'name', 'clothes', 'box', 'wears', 'was'],
+  WEAR = /^[\w:+-]{1,200}$/,
   ICONS = ['egg', 'heart', 'time', 'star'];
 const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
   whole = (x, from, to) => (Number.isFinite(x) ? Math.min(to, Math.max(from, Math.round(x))) : from),
   list = (l, most, one) => (Array.isArray(l) ? l.slice(0, most).map(one) : []);
 
+const boxed = l => Array.isArray(l) && l.length === 4 && l.map(x => whole(x, 0, 264));
+/* what you put on somebody in it, by who it is */
+const cleanClothes = raw =>
+  Object.fromEntries(
+    Object.entries(raw && typeof raw === 'object' ? raw : {})
+      .filter(([k, v]) => k.length <= 60 && k !== '__proto__' && typeof v === 'string' && WEAR.test(v))
+      .slice(0, 20),
+  );
 /* what is written about a moment, or null when it can't be one */
 export function cleanMoment(raw) {
   if (!raw || typeof raw !== 'object' || !ID.test(raw.id) || !KINDS.includes(raw.kind) || !Number.isFinite(raw.at)) return null;
   if (!Number.isFinite(new Date(raw.at).getTime()) || !Array.isArray(raw.box) || raw.box.length !== 4) return null;
   const who = list(raw.who, 20, x => text(x, 60)).filter(Boolean);
   if (!who.length) return null;
+  const clothes = cleanClothes(raw.clothes),
+    was = boxed(raw.was?.box);
   return {
     id: raw.id,
     at: raw.at,
@@ -38,13 +49,14 @@ export function cleanMoment(raw) {
     wears: text(raw.wears, 120),
     said: text(raw.said, 160),
     nr: Array.isArray(raw.nr) ? [whole(raw.nr[0], 0, 999), whole(raw.nr[1], 0, 999)] : null,
-    box: raw.box.map(x => whole(x, 0, 264)),
+    box: boxed(raw.box),
     ground: whole(raw.ground, 0, 400),
     as: AS.includes(raw.as) ? raw.as : 'card',
     ...(typeof raw.back === 'string' && PLACE.test(raw.back) && { back: raw.back }), // the background it has
     fresh: raw.fresh === true,
     ...(raw.waits === true && { waits: true }), // one of them took it, and you haven't said whether you want it
     ...(raw.taker && { taker: text(raw.taker, 60) }), // who that was
+    ...(Object.keys(clothes).length && was && { clothes, was: { box: was, wears: text(raw.was.wears, 120) } }), // and how it was before
     ...(Number.isFinite(raw.pic) && { pic: whole(raw.pic, 0, FRAMES - 1) }), // the picture you chose instead of the usual one
   };
 }
@@ -145,7 +157,9 @@ export function journal(dir, now = Date.now()) {
     },
     /* what you chose for it, or that you have seen it */
     change(id, x) {
-      const mine = Object.fromEntries(CHANGES.filter(k => x[k] !== undefined && x[k] !== '').map(k => [k, x[k]]));
+      const mine = Object.fromEntries(
+        CHANGES.filter(k => x[k] !== undefined && (x[k] !== '' || k === 'wears')).map(k => [k, x[k]]),
+      );
       moments = moments.map(m => (m.id === id ? cleanMoment({ ...m, ...mine }) : m));
       write();
     },
