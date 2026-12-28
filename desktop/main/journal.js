@@ -52,7 +52,51 @@ export function cleanMoment(raw) {
 export function cleanFilm(raw) {
   const cuts = list(raw?.cuts, FRAMES, x => x);
   if (!cuts.length || !cuts.every(x => typeof x === 'string' && x.length < LARGE && PNG.test(x))) return null;
-  return { cuts, ms: cuts.map((_, i) => whole(raw.ms?.[i], 20, 2000)), still: whole(raw.still, 0, cuts.length - 1) };
+  const poses = cleanPoses(raw.poses, cuts.length);
+  return {
+    cuts,
+    ms: cuts.map((_, i) => whole(raw.ms?.[i], 20, 2000)),
+    still: whole(raw.still, 0, cuts.length - 1),
+    ...(poses && { poses }),
+  };
+}
+/* and what they were drawn from (src/pictures/poses.js), or null: a picture does without it, but then nobody in it can change */
+const PARTS = 400, // in one picture
+  THINGS = 3000,
+  HEAVY = 12e6; // letters all of it has at most
+const at = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
+function part(p, things) {
+  if (!p || typeof p !== 'object' || !at(p.m, 6)) return null;
+  const where = {
+    m: p.m,
+    ...(at(p.clip, 4) && { clip: p.clip }),
+    ...(Number.isFinite(p.fade) && { fade: Math.min(1, Math.max(0, p.fade)) }),
+  };
+  if (typeof p.pet === 'string') {
+    const [id, f, o] = Array.isArray(p.shown) ? p.shown : [];
+    if (typeof id !== 'string' || !Number.isFinite(f) || !o || typeof o !== 'object' || Array.isArray(o)) return null;
+    return {
+      pet: text(p.pet, 60),
+      shown: [id, f, o],
+      wears: list(p.wears, 2, x => (typeof x === 'string' ? text(x, 200) : null)),
+      ...where,
+    };
+  }
+  if (Number.isInteger(p.thing)) return p.thing >= 0 && p.thing < things ? { thing: p.thing, ...where } : null;
+  if (typeof p.colour !== 'string') return null;
+  const colour = text(p.colour, 60);
+  if (typeof p.text === 'string')
+    return { text: text(p.text), colour, size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9, ...where };
+  return { colour, wide: whole(p.wide, 1, 600), tall: whole(p.tall, 1, 600), ...where };
+}
+function cleanPoses(raw, n) {
+  if (!raw || !Array.isArray(raw.things) || !Array.isArray(raw.frames) || raw.frames.length !== n) return null;
+  const { things } = raw;
+  if (things.length > THINGS || !things.every(x => typeof x === 'string' && x.length < LARGE && PNG.test(x))) return null;
+  const frames = raw.frames.map(l => (Array.isArray(l) && l.length <= PARTS ? l.map(p => part(p, things.length)) : [null]));
+  if (frames.some(l => l.includes(null))) return null;
+  const poses = { things, frames };
+  return JSON.stringify(poses).length < HEAVY ? poses : null;
 }
 const cleanDays = raw =>
   Object.fromEntries(

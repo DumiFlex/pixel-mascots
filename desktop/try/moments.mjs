@@ -1,7 +1,8 @@
 /* Tries keeping a moment, the book, saving, the backup and the shortcuts in the built app, on a computer somebody may be working on:
      node desktop/try/moments.mjs "…/Pixel Mascots.exe" pictures [--keys]
    It opens no windows of its own, makes no sound and never touches the pointer, and the pictures show the app's own page and
-   nothing of your screen. --keys also presses the shortcuts, so only where nobody is typing. */
+   nothing of your screen. --keys also presses the shortcuts and copies pictures, so only where nobody is working. */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -94,6 +95,39 @@ try {
   await shot('2-postcard');
   await press('Save');
   check('and one that moves', !!(await until(async () => saved('.gif').length === 1, 40000)), saved(''));
+  if (process.argv.includes('--keys')) {
+    const says = () => page.run(() => document.querySelector('.pxm-said')?.textContent || ''),
+      /* what another program would get, asked from outside the app */
+      pasted = what =>
+        execFileSync('powershell', [
+          '-NoProfile',
+          '-STA',
+          '-Command',
+          `Add-Type -A System.Windows.Forms, System.Drawing; ${what}`,
+        ])
+          .toString()
+          .trim(),
+      copy = async word => {
+        await press('Copy');
+        return !!(await until(async () => (await says()).includes(word), 40000));
+      };
+    await until(async () => (await says()).startsWith('Saved as'), 10000); // until then it takes no other button
+    check('a moving one is copied', await copy('into a chat or a folder'), await says());
+    if (process.platform === 'win32') {
+      const file = pasted('[Windows.Forms.Clipboard]::GetFileDropList()');
+      check(
+        'as a file that moves',
+        file.endsWith('.gif') && fs.readFileSync(file).equals(fs.readFileSync(path.join(into, saved('.gif')[0]))),
+        file,
+      );
+    }
+    await press('Still');
+    check('a still one is copied', await copy('into a chat or a picture'), await says());
+    if (process.platform === 'win32') {
+      const size = pasted('[Windows.Forms.Clipboard]::GetImage().Width');
+      check('as a picture', Number(size) > 100, size);
+    }
+  }
   await wait(500);
   check(
     'of a reasonable size',

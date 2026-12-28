@@ -18,6 +18,7 @@ const { x: BX, y: BY, wide: BW, tall: BH } = BOOK,
   PW = 329, // a page
   PH = BH - 22,
   MID = PX + PW;
+export const PAGE = { x: PX, y: PY, w: PW, h: PH };
 export const LEFT = PX + 18,
   RIGHT = MID + 20;
 
@@ -475,22 +476,20 @@ const numbers = (p, n) => {
 };
 /* the corners you turn the pages with. [back, on]: whether there is one before and after it */
 function turn(p, [back, on] = [], t) {
-  for (const [is, side, k] of [
-    [back, -1, 'back'],
-    [on, 1, 'on'],
-  ]) {
-    if (!is) continue;
-    const a = side < 0 ? PX : PX + PW * 2 - 1,
-      b = PY + PH - 1,
-      n = 17;
-    for (let q = 0; q < n; q++)
-      for (let i = 0; i < n - q; i++) {
-        /* folded up: the back of the page, and under it the next one */
-        const c = i + q > n - 3 ? '#c5aa7c' : i + q > n - 6 ? '#fffaf0' : i + q > n - 12 ? '#f1e3c4' : '#e6d5b0';
-        box(p.top, c, a - side * i, b - q);
-      }
-    spot(p, { turn: side }, side < 0 ? PX : a - 38, b - 38, 39, 39, t(`book_${k}`), { fold: side });
-  }
+  if (back) fold(p, -1, PX, t);
+  if (on) fold(p, 1, PX + PW * 2 - 1, t);
+}
+/* one of them. a: the edge of the page it is at */
+export function fold(p, side, a, t) {
+  const b = PY + PH - 1,
+    n = 17;
+  for (let q = 0; q < n; q++)
+    for (let i = 0; i < n - q; i++) {
+      /* folded up: the back of the page, and under it the next one */
+      const c = i + q > n - 3 ? '#c5aa7c' : i + q > n - 6 ? '#fffaf0' : i + q > n - 12 ? '#f1e3c4' : '#e6d5b0';
+      box(p.top, c, a - side * i, b - q);
+    }
+  spot(p, { turn: side }, side < 0 ? a : a - 38, b - 38, 39, 39, t(`book_${side < 0 ? 'back' : 'on'}`), { fold: side });
 }
 
 /* ---- the cards ---- */
@@ -531,23 +530,21 @@ export function cardPages({ who, crew, slots, kept, page, turns, half }, t) {
   const { x } = p;
   /* one tab for each of them, with its head. All of them above the left page where only that one is seen (half) */
   const y = BY - TAB.h - 2,
+    wide = half ? TAB.w - 2 : TAB.w,
     first = half ? BOOK.x + 2 : PX + 8,
-    step = Math.min(
-      TAB.w + 4,
-      Math.floor(((half ? BOOK.w / 2 + 6 - first : PW * 2 - 16) - TAB.w) / Math.max(1, crew.length - 1)),
-    );
+    step = Math.min(wide + 4, Math.floor(((half ? BOOK.w / 2 - 10 - first : PW * 2 - 16) - wide) / Math.max(1, crew.length - 1)));
   const tabs = make(BOOK.w, BOOK.h);
   crew.forEach((m, i) => {
     const a = first + i * step,
       on = m.id === who.id,
       up = on ? 4 : 0;
-    soft(tabs[1], DARK, a, y - up, TAB.w, TAB.h + 20 + up, 3);
-    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, TAB.w - 2, TAB.h + 20 + up, 3);
-    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, TAB.w - 8, 1);
-    tabs[1].drawImage(m.head, a + Math.round((TAB.w - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
+    soft(tabs[1], DARK, a, y - up, wide, TAB.h + 20 + up, 3);
+    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, wide - 2, TAB.h + 20 + up, 3);
+    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, wide - 8, 1);
+    tabs[1].drawImage(m.head, a + Math.round((wide - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
   });
   crew.forEach((m, i) =>
-    spot(p, { who: m.id }, first + i * step, y - 4, TAB.w, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
+    spot(p, { who: m.id }, first + i * step, y - 4, wide, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
   );
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
@@ -694,31 +691,35 @@ export function cover({ crew, name, count, since }, t) {
 
 /* One of them by itself, and beside it what can be done with it: taken out of the book, or about to go in.
    rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
-   they lie side by side, five in a row   keys: [word, what it does, how large]
-   strip: { cuts, laid, at }: the last seconds, to choose the moment from */
-export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames }) {
+   they lie side by side, five or six in a row   keys: [word, what it does, how large]
+   strip: { cuts, laid, at }: the last seconds, to choose the moment from
+   below: what can be done comes below it, for a narrow screen */
+export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames, below }) {
   const { w: cw, h: ch } = laid.print,
-    w = 222,
-    FIVE = 5,
-    tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / FIVE) : 40),
+    w = below ? Math.max(270, cw) : 222,
+    down = below ? ch + 14 : 0,
+    ROW = below ? 6 : 5, // small pictures
+    tall = ([, l]) => (l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
-    high = Math.max(ch, 98 + taken + 12 * (says?.length || 0) + (more ? 16 : 0)),
-    W = 40 + cw + 20 + w,
+    asks = 98 + taken + 12 * (says?.length || 0) + (more ? 16 : 0),
+    high = below ? down + asks : Math.max(ch, asks),
+    W = below ? 36 + w : 40 + cw + 20 + w,
     H = 40 + high + (strip ? 74 : 0),
     p = new Print(W, H),
     { x } = p,
     a = 16,
-    b = 16 + Math.round((high - ch) / 2),
-    c = a + cw + 24;
+    left = below ? Math.round((W - cw) / 2) : a, // of the picture
+    b = below ? 18 : 16 + Math.round((high - ch) / 2),
+    c = below ? a + 2 : a + cw + 24;
   layers(p);
   for (let i = 4; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', 2 - i / 2, i + 3, W - 6, H - 8, 4);
   soft(x, DARK, 3, 2, W - 6, H - 7, 4);
   soft(x, LEATHER[1], 4, 3, W - 8, H - 9, 4);
   soft(x, LEATHER[3], 5, 3, W - 10, 1, 0);
   soft(x, PAPER, 8, 7, W - 16, H - 17, 3);
-  p.lies.push({ laid, cut, x: a, y: b });
-  under(x, a + 1, b + 1, cw - 2, ch - 2);
-  const n = p.title(name, c, 33, { colour: INK, most: w - (renames ? 42 : 26) });
+  p.lies.push({ laid, cut, x: left, y: b });
+  under(x, left + 1, b + 1, cw - 2, ch - 2);
+  const n = p.title(name, c, down + 33, { colour: INK, most: w - (renames ? 42 : 26) });
   /* a pencil: the name can be another one */
   if (renames) {
     dots(
@@ -726,14 +727,14 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
       ['.....kk', '....kyk', '...kyk.', '..kyk..', '.kyk...', 'kwk....', 'kk.....'],
       { k: SOFT, y: '#f3c74b', w: '#fffdf7' },
       W - 46,
-      18,
+      down + 18,
     );
-    p.name = { x: c - 3, y: 16, w: w - 24, h: 22 };
+    p.name = { x: c - 3, y: down + 16, w: w - 24, h: 22 };
   }
-  const y = 33 + (n - 1) * 14;
+  const y = down + 33 + (n - 1) * 14;
   p.small(when, c, y + 15, { colour: SOFT, size: 9, most: w });
-  dots(x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, 18);
-  spot(p, close, W - 31, 12, 18, 18, 'close');
+  dots(x, ['kk...kk', '.kk.kk.', '..kkk..', '..kkk..', '.kk.kk.', 'kk...kk'], { k: SOFT }, W - 26, down + 18);
+  spot(p, close, W - 31, down + 12, 18, 18, 'close');
   let q = y + 28;
   for (const row of rows) {
     const [what, l, on, does] = row,
@@ -742,8 +743,8 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
     if (l[0][2]) {
       p.small(l.find(([v]) => v === on)?.[1] || '', c + w - 3, q + 6, { colour: INK, size: 8.4, align: 'right' });
       l.forEach(([v, word, picture], k) => {
-        const f = c - 1 + (k % FIVE) * 45,
-          g = q + 11 + Math.floor(k / FIVE) * 28,
+        const f = c - 1 + (k % ROW) * 45,
+          g = q + 11 + Math.floor(k / ROW) * 28,
           is = v === on;
         soft(x, DARK, f, g, 42, 25, 1);
         p.lies.push({ picture, x: f + 1, y: g + 1, w: 40, h: 23 });

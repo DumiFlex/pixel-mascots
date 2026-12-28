@@ -361,8 +361,7 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
 .pxm-leaf textarea::placeholder {
   color: #b9a583;
 }
-.pxm-book .pxm-shut,
-.pxm-half button {
+.pxm-book .pxm-shut {
   min-width: 32px;
   height: 32px;
   border: 2px solid #2b2433;
@@ -374,10 +373,6 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   top: 0;
   right: 0;
 }
-.pxm-half .pxm-shut.pxm-shut {
-  position: static;
-  padding: 0;
-}
 .pxm-book .pxm-shut::before {
   content: '';
   display: block;
@@ -387,19 +382,6 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   background:
     linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),
     linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);
-}
-.pxm-half {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-.pxm-half button {
-  padding: 0 12px;
-  font:
-    700 15px/1 'Pixel Mascots Small',
-    system-ui;
 }
 @media (prefers-reduced-motion: reduce) {
   .pxm-book {
@@ -625,4 +607,13 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
     animation: none;
     transition: none;
   }
+}
+.pxm-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -4,6 +4,7 @@ import { aim, cutOut, round } from './cut.js';
 import { factsOf, lookOf, recordOf } from './facts.js';
 import { FORMATS, little as small } from './formats.js';
 import { moveUp } from '../pick.js';
+import { partsOf, posesOf } from './poses.js';
 import { gif } from './gif.js';
 import { SMALL, TITLE } from './grid.js';
 import { backdrop } from './backdrop.js';
@@ -12,7 +13,7 @@ import { show } from './show.js';
 export * as book from './book.js';
 export * as little from './little.js';
 export { backdrop, lookOf };
-export { show };
+export { partsOf, show };
 
 export const KINDS = Object.keys(FORMATS);
 const K = 4; // how large a pixel of the grid is in what you save
@@ -33,6 +34,7 @@ export function take({ list: all, i, only, store, now, film = true }) {
     cuts: l.map(x => cutOut(x, at, lead)),
     ms: l.map((x, q) => Math.min(500, Math.round((l[q + 1]?.t ?? x.t + 100) - x.t))),
     still,
+    ...(film && { poses: posesOf(l, at, lead) }),
   };
 }
 const words = t => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });

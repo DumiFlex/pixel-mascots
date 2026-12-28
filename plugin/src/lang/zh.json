@@ -20,6 +20,7 @@
     "buyFor": "用 {n} 枚金币购买{name}",
     "buy": "购买",
     "short": "还差 {n} 枚金币",
+    "shortOne": "还差 1 枚金币",
     "free_newyear": "新年期间免费",
     "free_valentine": "情人节免费",
     "free_spring": "春天免费",

@@ -89,6 +89,7 @@ export function look(w, now) {
         m: place(s, pack.W * k, pack.H * k, u, k),
         clip: shows(s.clipPath, pack.W, pack.H, k),
         pet: pet.id,
+        wears: [String(pet.wears), pet.colour ?? null],
       });
       const whole =
         !pet.side && !pet.sink && !pet.leaving && !pet.held && pet.x - pet.half >= 0 && pet.x + pet.half <= w.layer.clientWidth;

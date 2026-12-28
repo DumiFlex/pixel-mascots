@@ -16,11 +16,11 @@ export function print(to, parts, x, y) {
     to.save();
     to.globalAlpha = p.fade ?? 1;
     to.setTransform(a, b, c, d, e + x, f + y);
-    if (p.pack || p.px) {
-      const w = p.pack?.W ?? p.w,
-        h = p.pack?.H ?? p.h,
-        [o] = sheet(1, 1);
-      paint(o, w, h, p.pack ? (p.px ||= p.pack.draw(...p.shown)) : p.px);
+    if (p.pack || p.px || p.sheet) {
+      const w = p.pack?.W ?? p.sheet?.width ?? p.w,
+        h = p.pack?.H ?? p.sheet?.height ?? p.h,
+        o = p.sheet || sheet(1, 1)[0];
+      if (!p.sheet) paint(o, w, h, p.pack ? (p.px ||= p.pack.draw(...p.shown)) : p.px);
       const [l, t, r, u] = p.clip || [0, 0, w, h];
       if (r > l && u > t) to.drawImage(o, l, t, r - l, u - t, l, t, r - l, u - t);
     } else if (p.text) {

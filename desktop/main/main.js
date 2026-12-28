@@ -9,6 +9,7 @@ import {
   Notification,
   Tray,
   clipboard,
+  ClipboardItem,
   dialog,
   globalShortcut,
   ipcMain,
@@ -21,9 +22,9 @@ import {
   utilityProcess,
 } from 'electron';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as backups from './backup.js';
 import { choose, cleanOwn, files, staysOff } from './files.js';
 import { cleanEar, createEar } from './ear.js';
@@ -732,11 +733,27 @@ async function start() {
     const id = kindOf(bytes);
     return id ? saveAs(bytes, fileName(name), { id, name: id === 'gif' ? 'GIF' : 'PNG' }, 'pictures') : false;
   });
-  answer('copy', bytes => {
-    const picture = kindOf(bytes) === 'png' && nativeImage.createFromBuffer(Buffer.from(bytes));
-    if (!picture || picture.isEmpty()) return false;
-    clipboard.writeImage(picture);
-    return true;
+  /* A still picture is copied as a picture. A moving one would stand still like that, so it is copied as a file, the way a
+     file manager does it. That file stays until the next one is copied, because it is only read when it is pasted */
+  const COPIED = path.join(data, 'copied');
+  answer('copy', async (bytes, name) => {
+    const id = kindOf(bytes);
+    if (!id) return false;
+    try {
+      let what = { 'image/png': new Blob([bytes], { type: 'image/png' }) };
+      if (id === 'gif') {
+        const file = path.join(COPIED, `${fileName(name)}.gif`);
+        rmSync(COPIED, { recursive: true, force: true });
+        mkdirSync(COPIED, { recursive: true });
+        writeFileSync(file, bytes);
+        what = { 'text/uri-list': pathToFileURL(file).href };
+      }
+      await clipboard.write([new ClipboardItem(what)]);
+      return await clipboard.has(Object.keys(what)[0]);
+    } catch (e) {
+      console.error('pixel mascots:', e.message);
+      return false;
+    }
   });
   const BACKUP = { id: 'mascots', name: 'Pixel Mascots backup' };
   answer('backup', () =>
