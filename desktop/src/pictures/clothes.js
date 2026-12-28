@@ -64,10 +64,38 @@ export function worn({ poses, still }) {
 const fits = (p, was, clothes) =>
   p.pet && clothes[p.pet] ? wearing(p, instead(p.pack, was.get(p.pet)[0], clothes[p.pet], p.wears[0])) : p;
 
-/* The parts of picture i with everybody in these clothes. film: from the book, with poses   things: its things, loaded */
-export function parts(film, i, clothes, things, packOf) {
+const inThem = (film, i, clothes, things, packOf) => {
   const was = worn(film);
   return partsOf(film.poses.frames[i], things, packOf).map(p => fits(p, was, clothes));
+};
+/* A wide costume may hang over the side of the sheet. Then all of it moves over, as far as there is room on the other side.
+   It is the same for all pictures of a film, or everybody would jump */
+function aside(film, clothes, things, packOf) {
+  const b = places(inThem(film, film.still, clothes, things, packOf)).reduce((n, [, q]) => around(n, q), null);
+  if (!b) return 0;
+  const [left, right] = [Math.floor(b[0]), Math.floor(SHEET.w - b[2])]; // the room there is
+  return left < 0 && right > 0 ? Math.min(-left, right) : right < 0 && left > 0 ? -Math.min(-right, left) : 0;
+}
+/* The parts of picture i with everybody in these clothes. film: from the book, with poses   things: its things, loaded */
+export function parts(film, i, clothes, things, packOf) {
+  const l = inThem(film, i, clothes, things, packOf),
+    by = Object.keys(clothes).length ? aside(film, clothes, things, packOf) : 0;
+  if (!by) return l;
+  return l.map(p => ({ ...p, m: p.m.map((v, k) => (k === 4 ? v + by : v)) }));
+}
+/* Some scenes dress them: a superhero stays one. Is there a piece among these that would be seen on them in this picture? */
+export function shows(part, wear, kind, list) {
+  const { pack } = part,
+    drawn = w => {
+      const [id, f, o] = wearing(part, w).shown;
+      return pack.draw(id, f, o);
+    },
+    now = drawn(wear);
+  return list.slice(0, 4).some(x => {
+    if (wearsIt(pack, wear, kind, x.id)) return false;
+    const next = drawn(change(pack, wear, kind, x.id));
+    return next.some((v, i) => v !== now[i]);
+  });
 }
 /* the same film, drawn when a picture of it is asked for: there may be fifty, and mostly one is enough */
 export function dressed(film, clothes, things, packOf) {

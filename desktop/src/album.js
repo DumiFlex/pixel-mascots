@@ -303,7 +303,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     }
     return out;
   };
-  /* who can be dressed in it, and what they wear: [id, name, where they are, wear, colour] */
+  /* who can be dressed in it, and what they wear: [id, name, where they are, wear, colour, what there is to choose from] */
   async function peopleOf(m, f, at) {
     if (!canDress(f)) return [];
     const { clothes } = pictures,
@@ -311,8 +311,17 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       l = clothes.parts(f, at, m.clothes || {}, await loadedThings(f), store.pack);
     return clothes
       .places(l)
-      .filter(([id]) => store.pack(id).wear.length > 1)
-      .map(([id, b]) => [id, store.nameOf(id), b, m.clothes?.[id] || was.get(id)[0], was.get(id)[1] ?? undefined]);
+      .map(([id, b]) => {
+        const pack = store.pack(id),
+          [first, colour] = was.get(id),
+          wear = m.clothes?.[id] || first,
+          part = l.findLast(p => p.pet === id),
+          all = clothes
+            .racks(pack, x => store.owns(id, 'wear', x), `${wear}+${first}`)
+            .filter(([kind, list]) => clothes.shows(part, wear, kind, list));
+        return [id, store.nameOf(id), b, wear, colour ?? undefined, all];
+      })
+      .filter(p => p[5].length);
   }
   const seen = new Map(); // small pictures of them
   const smallOf = (make, id, wear, colour, ...size) => {
@@ -322,11 +331,10 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   };
   /* somebody chooses what one of them wears in it */
   function drawWardrobe(v, m, f, people) {
-    const [id, name, , wear, colour] = people.find(p => p[0] === v.dress),
+    const [id, name, , wear, colour, all] = people.find(p => p[0] === v.dress),
       pack = store.pack(id),
-      { racks, wearsIt, worn } = pictures.clothes,
-      all = racks(pack, x => store.owns(id, 'wear', x), `${wear}+${worn(f).get(id)[0]}`),
-      [kind, list] = all.find(([k]) => k === v.kind) || all.find(([k]) => k === 'full') || all[0] || ['full', [pack.wear[0]]],
+      { wearsIt } = pictures.clothes,
+      [kind, list] = all.find(([k]) => k === v.kind) || all.find(([k]) => k === 'full') || all[0],
       items = list.map(x => {
         const on = wearsIt(pack, wear, kind, x.id),
           next = on ? wear : pictures.clothes.change(pack, wear, kind, x.id);
@@ -355,8 +363,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       ],
       close: { close: true },
     };
-    const [beside, below] = [wardrobe(it), wardrobe({ ...it, below: true })];
-    return sizeOf(below.w, below.h) > sizeOf(beside.w, beside.h) ? below : beside;
+    return fits(wardrobe, it);
   }
   /* wear: what they have on from now on, or null for what they had on when the picture was taken */
   async function putOnIn(v, id, wear) {
@@ -398,7 +405,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     }
     const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: store.nameOf(m.taker) }) : '',
       word = says || [by, m.waits && t('shot_waits')].filter(Boolean).join(' ');
-    return fits({
+    return fits(alone, {
       laid: (v.laid = lay(m, v.as)),
       cut: f.cuts[v.at],
       renames: true,
@@ -450,7 +457,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       v.thumbs = pictures.thumbs({ list: v.shots, at: v.at, only: v.only, from: v.from, to: v.to, n: THUMBS, look: r });
     }
     const ago = Math.round((v.shots.at(-1).t - v.shots[v.from].t) / 1000);
-    return fits({
+    return fits(alone, {
       laid: v.laid,
       cut: r.cuts[r.still],
       name: t('keepNow'),
@@ -630,9 +637,11 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   /* one of the two pages by itself */
   const turned = (all, side) => ({ ...all, side, ...onePage(all.both, all.whole, all.fine, side, t) });
   /* one picture and what can be done with it: side by side, or one below the other where that comes out larger */
-  const fits = it => {
-    const [beside, below] = [alone(it), alone({ ...it, below: true })];
-    return sizeOf(below.w, below.h) > sizeOf(beside.w, beside.h) ? below : beside;
+  /* what can be done comes beside the picture, or below it where it is larger that way or would hang over the side */
+  const fits = (draw, it) => {
+    const [beside, below] = [draw(it), draw({ ...it, below: true })],
+      [a, b] = [beside, below].map(p => sizeOf(p.w, p.h));
+    return b > a || (b === a && beside.w * a > room().w) ? below : beside;
   };
   function View() {
     const [, again] = React.useReducer(n => n + 1, 0),
