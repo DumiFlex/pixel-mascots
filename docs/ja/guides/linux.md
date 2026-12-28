@@ -4,7 +4,7 @@
 
 専用のアプリです。どのプログラムを使っていても、画面の下とウィンドウの上の縁を歩きます。
 
-<img src="../../guides/images/linux.png" width="800" alt="Linux のデスクトップ。Salty と Rollo は二つのウィンドウの上に立ち、Bruno と Gus は下のパネルの上を歩いています">
+<img src="../../guides/images/linux.gif" width="800" alt="Linux のデスクトップ。Salty と Rollo は二つのウィンドウの上に立ち、Bruno と Gus は下のパネルの上を歩いています">
 
 Intel または AMD プロセッサの 64 ビットパソコン向けの、最初のテスト版です。Xfce、GNOME、KDE Plasma をテスト環境で試しましたが、すべてのディストリビューションで試したわけではありません。
 

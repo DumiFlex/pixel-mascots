@@ -4,7 +4,7 @@
 
 Una app propia: caminan por la parte de abajo de la pantalla y el borde superior de tus ventanas, uses el programa que uses.
 
-<img src="../../guides/images/linux.png" width="800" alt="Un escritorio Linux: Salty y Rollo están sobre dos ventanas, Bruno y Gus caminan por la barra de abajo">
+<img src="../../guides/images/linux.gif" width="800" alt="Un escritorio Linux: Salty y Rollo están sobre dos ventanas, Bruno y Gus caminan por la barra de abajo">
 
 Es una primera versión de prueba para ordenadores de 64 bits con procesador Intel o AMD. Se ha probado con Xfce, GNOME y KDE Plasma en un entorno de pruebas, no con todas las distribuciones.
 

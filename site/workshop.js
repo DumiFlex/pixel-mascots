@@ -502,4 +502,5 @@ if (wanted.startsWith('f-')) {
     d.scrollIntoView();
   }
 }
+$('shop').classList.remove('waiting');
 document.body.dataset.ready = 'yes';
