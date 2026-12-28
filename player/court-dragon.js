@@ -9,6 +9,7 @@ import { Dragon, HELD, LOG, Lance, log } from './dragon.js';
 /* nose on the ground: this is how he lays it down and picks it up. And how he takes it, playing: right on the point */
 const DOWN = { bow: 0.45, hx: -5, hy: 21, nod: -0.3 },
   SNAP = { bow: 1, hx: 0, hy: 3, nod: 0 },
+  WIDE = { jaw: 0.9 }, // he opens his mouth for what he takes, and closes it on it
   SNIFF = { bow: 0.3, hx: -6, hy: 25, nod: -0.2 },
   AHEAD = 230; // how much room they need in front of the knight
 /* a point of the knight's own drawing on the page. He is drawn looking to the left, with his feet at 38, 56 */
@@ -71,7 +72,7 @@ const dragon = {
         p.dir = d;
         p.loop(p.pick('scared'));
       });
-    s.says(gus, 'A dragon! Stand behind me!', 1900);
+    s.says(gus, 'A dragon! Stand behind me!', 1900, { as: 'yelp' });
     await gusTo('enguard');
     s.set('guard');
 
@@ -92,7 +93,7 @@ const dragon = {
     await s._(it.to({ wing: 1, nod: 0.35, hy: -4, hx: 5 }, 620));
     await s.wait(420);
     it.to({ wing: 0.2, nod: -0.05, hy: 3, hx: -5 }, 120).then(() => it.jump(4, 200));
-    s.sound('yip', { x: it.x });
+    it.says('yip');
     s.says(it.top, 'Woof!', 1100);
     it.eyes = 'look';
     await s.wait(500);
@@ -102,7 +103,7 @@ const dragon = {
     await s.wait(700);
 
     /* the knight charges, and he can't believe his luck: a stick! */
-    it.to({ ...SNAP, wing: 0.3 }, 300);
+    it.to({ ...SNAP, ...WIDE, wing: 0.3 }, 300);
     s.set('charge');
     await s.carry(340, () => {});
     it.pants = false;
@@ -115,6 +116,7 @@ const dragon = {
     const take = what => {
       pole.hide();
       it.hold = what;
+      it.P.jaw = 0;
       s.sound('snap', { x: it.x });
     };
     take('lance');
@@ -141,9 +143,10 @@ const dragon = {
       it.hold = '';
       pole.dir = d;
       pole.show(...it.head(...HELD), -DOWN.nod);
-      pole.fly(...at, 100, { high: 0, a: 0 });
-      s.sound('clatter', { x: at[0], loud: 0.5 });
+      it.P.jaw = 0.8;
       it.eye = pole;
+      await s._(pole.fly(...at, 100, { high: 0, a: 0 }));
+      s.sound('clatter', { x: at[0], loud: 0.5 }); // when it is down
       await s._(it.up(260));
       /* a step back from it, so that there is room to throw it */
       await s._(it.go(near + d * 13 * u, { back: true }));
@@ -192,7 +195,7 @@ const dragon = {
     calm();
     for (const q of others) tell(q, x => ((x.dir = d), quiet(x)));
     await pick();
-    s.says(gus, 'Shoo!', 1100);
+    s.says(gus, 'Shoo!', 1100, { as: 'cross' });
     const spot = clamp(near + d * 150 * u, ...[x0 + 14 * u, x1 - 14 * u]);
     const { lands, has } = await hurl(spot, 1150, 146),
       /* where he has to stand for it to be right under his mouth */
@@ -208,7 +211,7 @@ const dragon = {
     gus.dir = d;
     s.set(gus.pick('quiet'));
     const fetch = async () => {
-      await s._(it.to(DOWN, 280));
+      await s._(it.to({ ...DOWN, ...WIDE }, 280));
       take('lance');
       await s.wait(80);
       await s._(it.up(260));
@@ -240,22 +243,20 @@ const dragon = {
     it.eyes = 'look';
     it.dir = -d;
     Object.assign(it.P, SNIFF);
-    const sniff = () => s.sound('sniff', { x: it.x });
     it.eye = { x: home, y: gus.y };
+    it.sniffing = true;
     for (const [far, ms] of [
       [104, 420],
       [84, 300],
       [56, 380],
     ]) {
-      sniff();
       await s._(it.go(near + d * far * u, { rounds: 1.8 }));
-      await s.wait(ms * 0.3);
-      sniff();
-      await s.wait(ms * 0.7);
+      await s.wait(ms);
     }
+    it.sniffing = false;
     await s._(it.up(280));
     s.says(it.top, '?', 1000);
-    s.sound('huh', { x: it.x });
+    it.says('huh');
     it.eye = gus;
     await s._(it.sit());
     await s._(it.to({ nod: 0.22, hx: 3 }, 200));
@@ -301,6 +302,7 @@ const dragon = {
     await s.wait(380);
     await s._(it.to({ hy: 9, hx: -4, bow: 0.8 }, 340));
     it.hold = '';
+    it.P.jaw = 0.8;
     const wood = s.prop(log(), 0, 0, 'pxm-back'),
       [wx, wy] = it.head(34, 40);
     wood.el.style.transformOrigin = '50% 50%';
@@ -316,7 +318,7 @@ const dragon = {
     gus.dir = d;
     await s.carry(200, t => lay(wx, gus.y - 5 * u * hill(t)));
     lay(wx, gus.y);
-    await s._(it.to({ hy: 0, hx: 0, bow: 0 }, 220));
+    await s._(it.to({ hy: 0, hx: 0, bow: 0, jaw: 0 }, 220));
     await s._(it.sit());
     it.pants = true;
     await s.wait(600);
@@ -324,11 +326,11 @@ const dragon = {
     it.pants = false;
     it.joy = 0;
     it.to({ hy: 7, ear: -0.3 }, 400);
-    s.wait(450).then(() => s.sound('whine', { x: it.x }));
+    s.wait(450).then(() => it.says('whine'));
     await s.wait(1200);
     it.to({ hy: 0, ear: 0.6 }, 160);
     it.eyes = 'wide';
-    s.sound('yip', { x: it.x });
+    it.says('yip');
     s.says(it.top, '!', 800);
     await s.wait(500);
     it.eyes = 'look';
@@ -381,7 +383,7 @@ const dragon = {
     await s._(put);
     it.eye = gus;
     await s._(it.go(near - d * 14 * u));
-    await s._(it.to({ hy: 8, hx: -7, bow: 0.7 }, 260));
+    await s._(it.to({ hy: 8, hx: -7, bow: 0.7, jaw: 0.6 }, 260));
     it.prop.el.style.zIndex = 6; // his tongue is in front of him
     it.eyes = 'happy';
     it.tongue = 'lick';
@@ -391,7 +393,7 @@ const dragon = {
     await s.carry(520, t => ((it.lap = -0.6 + 1.5 * ease(t)), (it.P.hy = 8 - 6 * ease(t)), (it.P.bow = 0.7 * (1 - ease(t)))));
     it.tongue = '';
     it.pants = true;
-    await s._(it.to({ hy: 0, hx: 0 }, 220));
+    await s._(it.to({ hy: 0, hx: 0, jaw: 0 }, 220));
     it.prop.el.style.zIndex = '';
     wet.then(() => s.set(gus.pick('quiet')));
     await s.wait(1500);
@@ -400,11 +402,12 @@ const dragon = {
     it.pants = false;
     it.eyes = 'look';
     s.says(it.top, 'Woof!', 1000);
-    s.sound('woof', { x: it.x });
+    it.says('woof');
     await s.wait(700);
     await s._(it.go(far, { back: true }));
-    await s._(it.to({ hy: 14, hx: -4, bow: 0.9 }, 340));
+    await s._(it.to({ ...WIDE, hy: 14, hx: -4, bow: 0.9 }, 340));
     it.hold = 'log';
+    it.P.jaw = 0;
     wood.away(0);
     s.sound('snap', { x: it.x });
     await s._(it.to({ hy: 0, hx: 0, bow: 0 }, 260));

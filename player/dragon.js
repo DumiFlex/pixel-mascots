@@ -15,7 +15,7 @@
      eyes     'look' with lx and ly, 'happy', 'wide', 'shut'
      hold     what he has in his mouth: 'lance' or 'log' */
 import { clamp } from './rules.js';
-import { crisp, ease, hill, lerp, now } from './util.js';
+import { crisp, ease, hill, lerp, mouthOf, now } from './util.js';
 import { paint } from './animator.js';
 
 export const W = 248,
@@ -694,8 +694,13 @@ export function draw(P) {
   s.part(s.tube([[56, 12, 3], [57, 4, 2.4], [63, -2, 1.8], [69, -3, 1]]), HORN); // prettier-ignore
   s.part(s.tube([[66, 14, 3.4], [71, 6, 2.8], [79, 1, 2], [86, 2, 1.1]]), HORN); // prettier-ignore
   for (const p of [[[68, 8], [73, 11]], [[74, 3], [77, 7]]]) s.line(p, HORN[0], HORN); // prettier-ignore
-  s.part(s.blob([[66, 31], [46, 32], [29, 33], [24, 37], [28, 42], [42, 44], [58, 43], [69, 36]]), BELLY); // prettier-ignore
-  s.part(s.poly([[28, 31], [60, 31], [58, 37], [45, 40], [31, 39]]), MOUTH, { flat: true }); // prettier-ignore
+  /* his lower jaw turns round where it hangs, and what is in it goes along */
+  const jaw = 0.4 * (P.jaw || 0),
+    [cj, sj] = [Math.cos(jaw), Math.sin(jaw)],
+    hang = ([x, y, ...r]) => [64 + (x - 64) * cj + (y - 33) * sj, 33 - (x - 64) * sj + (y - 33) * cj, ...r];
+  s.part(s.blob([...[[66, 31], [46, 32], [29, 33], [24, 37], [28, 42], [42, 44], [58, 43]].map(hang), [69, 36]]), BELLY); // prettier-ignore
+  s.part(s.poly([[28, 31], [60, 31], ...[[58, 37], [45, 40], [31, 39]].map(hang)]), MOUTH, { flat: true }); // prettier-ignore
+  if (jaw > 0.15 && !tongue && !hold) s.part(s.blob([[34, 38], [42, 36.5], [54, 36], [54, 39], [44, 40.5], [35, 40]].map(hang)), TONGUE); // prettier-ignore
   const licks = {
     out: [[38, 37, 3.4], [35, 44, 3.8], [35 + 3 * (P.flap || 0), 53, 4.2], [36 + 5 * (P.flap || 0), 59, 4.2]],
     side: [[38, 37, 3.4], [46, 43, 3.8], [55, 46 + 3 * (P.flap || 0), 4.1], [64, 47 + 7 * (P.flap || 0), 4]],
@@ -703,7 +708,11 @@ export function draw(P) {
   }[tongue]; // prettier-ignore
   if (licks) {
     /* it comes out of his mouth from the root on, and goes back in the same way */
-    const all = smooth(licks, false, 8),
+    const all = smooth(
+        licks.map((q, i) => (i < 2 ? hang(q) : [q[0], q[1] + 16 * sj, q[2]])),
+        false,
+        8,
+      ),
       far = (all.length - 1) * (P.out ?? 1),
       some = all.slice(0, Math.floor(far) + 1);
     if (some.length < all.length) some.push(all[some.length - 1].map((v, k) => v + (all[some.length][k] - v) * (far % 1)));
@@ -780,6 +789,16 @@ export class Lance {
   }
 }
 
+/* how his mouth goes with what comes out of it: [from, for how long, how far], in seconds */
+const MOUTHS = {
+  yip: [[0, 0.22, 1]],
+  woof: [[0, 0.14, 1], [0.2, 0.14, 1]],
+  huh: [[0, 0.26, 0.5]],
+  whine: [[0, 0.42, 0.35]],
+}; // prettier-ignore
+const BREATHS = [0, 0.17, 0.34], // three quick ones, and then a rest
+  SNIFFS = [0, 0.16];
+
 export class Dragon {
   joy = 0; // how much he wags
   pants = false;
@@ -792,7 +811,7 @@ export class Dragon {
   slip = 0; // how far his tongue is out, and which one it is
   lolls = '';
   constructor(s, x, dir, of) {
-    const first = draw((this.P = { sit: 0, bow: 0, low: 0, brake: 0, fly: 0, hx: 0, hy: 0, nod: 0, wing: 0, ear: 0 }));
+    const first = draw((this.P = { sit: 0, bow: 0, low: 0, brake: 0, fly: 0, hx: 0, hy: 0, nod: 0, wing: 0, ear: 0, jaw: 0 }));
     Object.assign(this, {
       s,
       x,
@@ -837,10 +856,20 @@ export class Dragon {
       },
     };
   }
+  /* he says something, and his mouth goes with it */
+  says(name) {
+    this.voice = { at: now(), beats: MOUTHS[name] };
+    this.s.sound(name, { x: this.x });
+  }
   show() {
     const t = now() / 1000 + this.mind,
       { P, s } = this,
       { u, ground } = s,
+      says = mouthOf(this.voice, now()),
+      /* nose on the ground: it goes up a little with every sniff */
+      nose = this.sniffing ? this.breathes('sniff', SNIFFS, 0.1, 620, 0.7) : 0,
+      /* he pants as long as you see his tongue hang out, not a breath longer. Head and tongue go with each breath */
+      puff = this.lolls === 'out' && this.pants && this.slip === 1 ? this.breathes('pant', BREATHS, 0.14, 900, 0.45) : 0,
       q = {
         sit: round(P.sit, 5),
         bow: round(P.bow, 5),
@@ -851,7 +880,8 @@ export class Dragon {
         brake: round(P.brake, 4),
         fly: round(P.fly, 3),
         hx: Math.round(P.hx),
-        hy: Math.round(P.hy + (this.pants ? Math.sin(t * 16) > 0 : Math.sin(t * 2.2) > 0.3)),
+        hy: Math.round(P.hy + (this.pants ? 1 - puff : Math.sin(t * 2.2) > 0.3) - 2 * says - 2 * nose),
+        jaw: round(Math.max(P.jaw, says, puff * 0.35), 5),
         wag: round(this.joy * Math.sin(t * (9 + 6 * this.joy)), 4),
         lift: 0,
         eyes: this.eyes === 'look' && t % 3.7 < 0.13 ? 'shut' : this.eyes,
@@ -874,12 +904,8 @@ export class Dragon {
     this.slip = part(this.slip + (wants && wants === this.lolls ? past / 260 : -past / 180));
     q.tongue = this.hold ? '' : this.slip > 0 ? this.lolls : '';
     if (q.tongue) q.out = round(ease(this.slip), 10);
-    /* he pants as long as you see his tongue hang out, not a breath longer */
-    if (q.tongue === 'out' && this.slip === 1 && now() - (this.breath ?? 0) > 950) {
-      this.breath = now();
-      this.s.sound('pant', { x: this.x, loud: 0.45 });
-    }
-    if (q.tongue) q.flap = q.tongue === 'lick' ? round(this.lap ?? 0, 6) : round(Math.sin(t * (q.tongue === 'side' ? 17 : 8)), 2);
+    if (q.tongue)
+      q.flap = q.tongue === 'lick' ? round(this.lap ?? 0, 6) : q.tongue === 'side' ? round(Math.sin(t * 17), 2) : puff;
     if (this.eye) {
       const [hx, hy] = this.head(49, 15),
         a = Math.atan2(this.eye.y - hy, (this.eye.x - hx) * -this.dir);
@@ -905,6 +931,20 @@ export class Dragon {
     e.style.transformOrigin = '50% 50%';
     e.style.transform = `translate(${crisp(a)}px,${crisp(this.y - FLOOR * u)}px) scaleX(${-this.dir})`;
     e.style.clipPath = `inset(0 ${this.dir < 0 ? r : l}px 0 ${this.dir < 0 ? l : r}px)`;
+  }
+  /* One breath after another, each with its own sound at the very moment it moves him: 1 while there is one, 0 between them.
+     when: in one round of so many ms, in seconds */
+  breathes(name, when, long, every, loud) {
+    const t = now();
+    if (!this.breath || this.breath.name !== name || t - this.breath.at >= every) this.breath = { name, at: t, n: 0 };
+    const { breath } = this,
+      k = (t - breath.at) / 1000;
+    if (k >= when[breath.n]) {
+      breath.n++;
+      /* the sound for a sniff has both of them */
+      if (name !== 'sniff' || breath.n === 1) this.s.sound(name, { x: this.x, loud, pitch: breath.n % 2 ? 1 : 0.8 });
+    }
+    return when.some(a => k >= a && k < a + long) ? 1 : 0;
   }
   /* what changes glides there */
   to(o, ms = 260) {
@@ -938,26 +978,47 @@ export class Dragon {
         big * (r < grow ? (r * r) / 2 / grow : !stop || r < all - grow ? r - grow / 2 : all - grow - (all - r) ** 2 / 2 / grow),
       /* a gallop that ends in a slide ends on the front feet */
       first = gait === 'gallop' ? 0.52 - all : 0.1;
-    let beat = Math.floor(first + 0.5);
+    /* what you hear is a foot that comes down */
+    const { front, hind } = GAITS[gait].first,
+      falls = [...new Set([...hind, ...front])],
+      down = r => falls.map(f => Math.floor(first + on * r - f));
+    let beat = Math.floor(first + 0.5),
+      trod = down(0);
     await s.carry((all / rounds) * 1000, t => {
       const r = t * all;
       this.x = x0 + dir * come(r) * roundOf(gait) * u;
       this.going = { gait, step: first + on * r, amp: Math.max(0, amp(r)) };
-      if (gait === 'gallop' && Math.floor(first + r + 0.5) > beat) {
-        beat++;
-        s.sound('paws', { loud: heavy ? 1 : 0.6, pitch: heavy ? 0.75 : 1, x: this.x });
-        this.dust(2);
-      }
+      const is = down(r);
+      if (gait === 'gallop') {
+        /* the hind legs come first, and the sound has all four of them */
+        if (is[0] > trod[0]) s.sound('paws', { loud: heavy ? 1 : 0.6, pitch: heavy ? 0.85 : 1, x: this.x });
+        /* only one leap: there is nothing but his front feet to hear */
+        if (first >= 0 && is[2] > trod[2]) this.tread(0.6);
+        if (Math.floor(first + r + 0.5) > beat) {
+          beat++;
+          this.dust(2);
+        }
+      } else if (is.some((n, i) => n !== trod[i])) this.tread(this.sniffing ? 0.22 : 0.4);
+      trod = is;
     });
     this.x = x;
     if (stop) this.going = null;
+  }
+  /* one foot comes down. Nobody hears that when he is out of sight */
+  tread(loud) {
+    const { ground } = this.s;
+    if (this.x > ground.x0 && this.x < ground.x1) this.s.sound('step', { loud, pitch: 0.8, x: this.x });
   }
   /* Round to the other side, past whoever watches: his head goes first, his body follows, and his feet step after it, always two
      that are across from each other */
   async turn(dir = -this.dir, ms = 620) {
     if (dir === this.dir) return;
     const STEPS = 3;
+    let trod = 0;
     await this.s.carry(ms, t => {
+      const n = Math.floor((t * 1.1 - 0.05) * STEPS * 2);
+      if (n > trod && n <= STEPS * 2) this.tread(0.3);
+      trod = Math.max(trod, n);
       const face = ease(part(t * 1.4)),
         yaw = ease(part(t * 1.12 - 0.12));
       this.turning = {
@@ -976,8 +1037,8 @@ export class Dragon {
   /* up on all fours, with nothing left of what he was doing */
   async up(ms = 240) {
     const { P } = this;
-    if (P.sit || P.bow || P.hx || P.hy || P.nod || P.wing || P.low || P.brake)
-      await this.to({ sit: 0, bow: 0, low: 0, brake: 0, hx: 0, hy: 0, nod: 0, wing: 0 }, P.sit ? ms * 1.3 : ms);
+    if (P.sit || P.bow || P.hx || P.hy || P.nod || P.wing || P.low || P.brake || P.jaw)
+      await this.to({ sit: 0, bow: 0, low: 0, brake: 0, hx: 0, hy: 0, nod: 0, wing: 0, jaw: 0 }, P.sit ? ms * 1.3 : ms);
   }
   /* he gallops there, and when he was fast he leans back and slides the last bit */
   async run(x, { rounds = 2.7, slide = 0, heavy = false, eye = null } = {}) {
@@ -988,7 +1049,7 @@ export class Dragon {
     this.eye = eye;
     await this.go(x - dir * slide * u, { gait: 'gallop', rounds, heavy, stop: !slide });
     if (!slide) return;
-    s.sound('scrape', { loud: 0.5, x });
+    s.sound('scrape', { loud: 0.5, x, pitch: clamp(31 / slide, 1, 1.5) }); // as long as the slide
     const from = this.x,
       last = this.going;
     let n = 0;
@@ -1028,8 +1089,10 @@ export class Dragon {
         s.bit(x, this.y - 2 * u, { color: ['#b8b0c4', '#8f8a9a'][i % 2], size: (3 - (i % 2)) * u, ms: 460, to: [[-this.dir * (6 + 4 * i) * u, -(4 + 3 * i) * u, 0.7], [-this.dir * (11 + 5 * i) * u, -(5 + 3 * i) * u, 0]] }); // prettier-ignore
     }
   }
-  sit(ms = 420) {
-    return this.to({ sit: 1, bow: 0, hx: 0, hy: 0, nod: 0 }, ms);
+  async sit(ms = 420) {
+    const was = this.P.sit;
+    await this.to({ sit: 1, bow: 0, hx: 0, hy: 0, nod: 0 }, ms);
+    if (!was) this.s.sound('thump', { x: this.x, loud: 0.3 });
   }
   leave() {
     this.gone = true;

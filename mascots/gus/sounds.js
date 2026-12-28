@@ -41,6 +41,16 @@
     hello: 'honk',
     calls: ['honk', 'yelp'], // his beak opens for these, so whenever you see that you hear it
     little: 'gosling',
+    /* when his beak is open for what comes out of it: [from, for how long, how far] in seconds */
+    mouth: {
+      mutter: [[0, 0.09, 0.4], [0.13, 0.09, 0.4], [0.3, 0.12, 0.5]],
+      giggle: [[0, 0.07, 0.4], [0.11, 0.07, 0.5], [0.22, 0.07, 0.4], [0.33, 0.07, 0.5], [0.44, 0.13, 0.4]],
+      glad: [[0, 0.15, 0.7], [0.19, 0.15, 0.7], [0.38, 0.27, 0.9]],
+      honk: [[0, 0.28, 0.9]],
+      yelp: [[0, 0.17, 0.8]],
+      cross: [[0, 0.3, 0.9]],
+      sorry: [[0, 0.2, 0.4]],
+    }, // prettier-ignore
     tone: 66,
     sing: (k, n, d) =>
       k.chip(
@@ -338,11 +348,11 @@
       joust: { 14: 'rustle', 40: 'step', 55: 'gallop', 70: 'clang', 80: 'boing', 92: 'twinkle', 134: 'rustle' },
       enguard: { 8: 'rustle', 30: 'clink' },
       charge: { 1: 'gallop', 13: 'gallop', 25: 'gallop', 37: 'gallop' },
-      robbed: { 5: 'boing', 22: 'mutter' },
+      robbed: { 4: 'yelp', 22: 'mutter' },
       picks: { 11: 'clink' },
       hurls: { 13: 'whoosh' },
       feints: { 6: 'rustle', 19: 'whoosh' },
-      sniggers: { 0: 'giggle' },
+      sniggers: { 0: 'giggle', 16: 'giggle' },
       dubs: { 17: 'clink', 39: 'clink' },
       licked: { 1: 'slurp', 26: 'flap' },
       sheathes: { 12: 'rustle' },

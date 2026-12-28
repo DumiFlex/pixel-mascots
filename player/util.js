@@ -5,6 +5,13 @@ export const DAY = 864e5; // ms
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = t => t * t * (3 - 2 * t);
 export const hill = t => 4 * t * (1 - t);
+/* how far a mouth is open for a voice that began at `at`. beats: [from, for how long, how far], in seconds */
+export const mouthOf = (voice, t) => {
+  if (!voice?.beats) return 0;
+  const k = (t - voice.at) / 1000;
+  for (const [from, long, far] of voice.beats) if (k >= from && k < from + long) return far;
+  return 0;
+};
 /* Side by side from x on towards d, closer together when there is only so much space. Gives where each of them stands. */
 export const row = (pets, x, d, space = Infinity, k = 0.92) => {
   const need = pets.reduce((n, p, i) => n + (i ? p.half + pets[i - 1].half : 0), 0) * k,

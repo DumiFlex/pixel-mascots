@@ -8,6 +8,7 @@ import { castCarol, carolFor, hum } from '../player/carol.js';
 import { tunesOf } from '../player/tunes.js';
 import { VOICES, WORDS } from '../player/voices.js';
 import { KIT, SHARED, Sounds, cuesIn, gainOf, lean, recipe } from '../player/sound.js';
+import { mouthOf } from '../player/util.js';
 
 /* silent on purpose: standing still for quiet mode, hiding, frozen stiff, and singing, which has its own music */
 const QUIET = [
@@ -674,6 +675,7 @@ test('a mascot from a file, which has no sounds of its own, jumps without an err
       quiet: () => false,
       side: () => 0,
       play: (pack, name) => played.push(name),
+      speaks: Sounds.prototype.speaks,
     };
   const pack = { states: { idle: ['idle'] } };
   Sounds.prototype.cue.call(s, { pack, player: { id: 'leap' }, answers: false }, 'hop');
@@ -834,4 +836,20 @@ test("Nook's record plays for as long as it turns", () => {
     off = +Object.keys(gramophone).find(f => gramophone[f] === 'scratch'),
     end = at + (recipe(nook, 'record')(KIT).length / 44100) * nook.fps('gramophone');
   assert.ok(end > off - 10 && end <= off, `it stops at ${end}, and he takes it off at ${off}`);
+});
+
+test('a mouth is open for as long as you hear something out of it', () => {
+  for (const pack of packs)
+    for (const [name, beats] of Object.entries(pack.sounds?.mouth ?? {})) {
+      const x = recipe(pack, name)(KIT);
+      const heard = x.length / 44100;
+      const end = Math.max(...beats.map(([from, long]) => from + long));
+      assert.ok(beats[0][0] === 0 && end <= heard + 0.02, `${pack.id} ${name}: ${end} s open, ${heard} s heard`);
+    }
+});
+
+test('mouthOf: open during a beat, closed between two and afterwards', () => {
+  const voice = { at: 1000, beats: [[0, 0.1, 0.4], [0.2, 0.1, 0.9]] }; // prettier-ignore
+  assert.deepEqual([999, 1050, 1150, 1250, 1350].map(t => mouthOf(voice, t)), [0, 0.4, 0, 0.9, 0]); // prettier-ignore
+  assert.equal(mouthOf(null, 0), 0);
 });

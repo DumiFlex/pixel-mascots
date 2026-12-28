@@ -1,5 +1,5 @@
 /* One mascot: where it is, what it is doing, and what it does when you touch it. */
-import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
+import { NEVER, crisp, cutAt, ease, el, hill, lerp, mouthOf, now } from './util.js';
 import { coinIcon } from './coin.js';
 import { HUNGRY, allowed, called, MAX_SNACKS, clamp, coloured, has, hungry, isWinter, levelOf, one, wearing } from './rules.js';
 import { Animator } from './animator.js';
@@ -72,6 +72,7 @@ export class Pet {
       world.sounds.frames(this, from, to);
       this.strikes(from, to);
     };
+    this.player.says = t => mouthOf(this.voice, t);
     this.nextAt = now() + 4000;
     this.dressUp();
     this.pointer();

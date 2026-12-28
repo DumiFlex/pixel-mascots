@@ -36,7 +36,7 @@ export const TAKES = {
     at: { moby: 0.08, cobble: 0.2, bruno: 0.3, gus: 0.42 },
     wear: 'court',
     before: 1,
-    seconds: 92,
+    seconds: 93.5,
     start: together('dragon'),
   },
   /* the knight's own secret, close up: --width 450 --height 123 */
