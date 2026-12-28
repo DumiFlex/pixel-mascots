@@ -12,6 +12,7 @@ const ID = /^[0-9a-f]{12}$/,
   PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/,
   KINDS = ['everyday', 'season', 'together', 'egg'],
   AS = ['card', 'photo', 'postcard'],
+  PLACE = /^(room:)?[a-z]{2,20}$/,
   ICONS = ['egg', 'heart', 'time', 'star'];
 const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
   whole = (x, from, to) => (Number.isFinite(x) ? Math.min(to, Math.max(from, Math.round(x))) : from),
@@ -38,6 +39,7 @@ export function cleanMoment(raw) {
     box: raw.box.map(x => whole(x, 0, 264)),
     ground: whole(raw.ground, 0, 400),
     as: AS.includes(raw.as) ? raw.as : 'card',
+    ...(typeof raw.back === 'string' && PLACE.test(raw.back) && { back: raw.back }), // the background it has
     fresh: raw.fresh === true,
   };
 }
@@ -87,9 +89,11 @@ export function journal(dir) {
       return true;
     },
     /* what you chose for it, or that you have seen it */
-    change(id, { as, fresh }) {
+    change(id, { as, back, fresh }) {
       moments = moments.map(m =>
-        m.id === id ? cleanMoment({ ...m, ...(as && { as }), ...(typeof fresh === 'boolean' && { fresh }) }) : m,
+        m.id === id
+          ? cleanMoment({ ...m, ...(as && { as }), ...(back && { back }), ...(typeof fresh === 'boolean' && { fresh }) })
+          : m,
       );
       write();
     },

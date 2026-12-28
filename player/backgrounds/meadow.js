@@ -1,6 +1,8 @@
 /* The meadow they all share: it follows the year and the time of day. It is also home to whoever has no place of their own. */
 import {
+  B,
   HIGH,
+  T,
   INK,
   L,
   R,
@@ -10,6 +12,7 @@ import {
   crown,
   disc,
   full,
+  high,
   hash,
   mix,
   mod,
@@ -28,8 +31,8 @@ const LAND = {
   winter: { far: '#9dc1e2', near: '#b4d2e6', leaf: '#3a8274', top: '#f2f9ff', dots: ['#ffffff', '#b3cfe8', '#ffffff'] },
 };
 const NIGHT = '#1c1e52';
-export function meadow(more, { season = 'summer', dark = false } = {}) {
-  const p = sheet(more),
+export function meadow(more, { season = 'summer', dark = false, up, down } = {}) {
+  const p = sheet(more, up, down),
     at = (c, t = 0.6) => (dark ? mix(c, NIGHT, t) : c),
     land = LAND[season],
     snow = season === 'winter';
@@ -52,6 +55,7 @@ export function meadow(more, { season = 'summer', dark = false } = {}) {
     disc(p, 145, 35, 5, '#fffce4');
   }
   const cl = dark ? ['#5a5e9c', '#4c508e', '#40447e', '#363a70'] : ['#ffffff', '#ffffff', '#e6f1fa', '#c6def2'];
+  high(p, cl);
   puff(
     p,
     [
@@ -111,7 +115,7 @@ export function meadow(more, { season = 'summer', dark = false } = {}) {
   const hill = (seed, base, up, long, c) => {
     for (let x = L; x < R; x++) {
       const top = Math.round(base - rough(x, seed, long) * up);
-      for (let y = top; y < HIGH; y++) p.put(x, y, y === top ? mix(c, '#ffffff', dark ? 0.16 : 0.4) : c);
+      for (let y = top; y < B; y++) p.put(x, y, y === top ? mix(c, '#ffffff', dark ? 0.16 : 0.4) : c);
     }
   };
   hill(4, 80, 16, 40, at(mix(land.near, land.far, 0.45)));
@@ -167,7 +171,7 @@ export function meadow(more, { season = 'summer', dark = false } = {}) {
   /* the ground they stand on */
   for (let x = L; x < R; x++) {
     const top = Math.round(88 + rough(x, 15, 30) * 2);
-    for (let y = top; y < HIGH; y++) {
+    for (let y = top; y < B; y++) {
       const v = (y - top) / 16 + (th(x, y) - 0.5) * 0.2,
         c = snow
           ? v < 0.35
@@ -203,6 +207,6 @@ export function meadow(more, { season = 'summer', dark = false } = {}) {
       p.put(x, y, at('#f0a030', 0.4));
     }
   }
-  if (!dark && !snow) full(p, HIGH - 1, 1, mix(land.top, '#2f6a34', 0.4));
+  if (!dark && !snow) full(p, B - 1, 1, mix(land.top, '#2f6a34', 0.4));
   return p;
 }
