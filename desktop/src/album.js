@@ -2,24 +2,13 @@
    places in it that can be pressed, so the keyboard and a screen reader find them too. */
 import { bestOf, boxOf, pick } from './pick.js';
 import * as pictures from './pictures/index.js';
-import { BOOK, alone, cardPages, cover, dayPages, pose, printBook } from './pictures/book.js';
+import { BOOK, TAB, alone, blank, cardPages, cover, dayPages, head, pose, printBook } from './pictures/book.js';
 import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
 import { cardsOf, daysOf, wideAsPhoto } from './shelves.js';
 
 const CACHED = 40, // moments whose pictures are at hand
   THUMBS = 10;
-/* how much of each one is its head: [from the left, width, height, from the top] */
-const HEADS = {
-  gus: [0, 28, 30],
-  rollo: [0, 34, 30],
-  bruno: [0, 34, 31, 3],
-  cobble: [0.1, 36, 32, 12],
-  moby: [0, 34, 30],
-  brick: [0.05, 34, 27],
-  nimbo: [0.06, 34, 32],
-  nook: [0, 34, 31],
-};
 const COLOURS = {
   gus: '#f2a23c',
   rollo: '#6cc24a',
@@ -69,18 +58,16 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     book = { ...book, moments: book.moments.map(m => (m.id === id ? { ...m, ...value } : m)) };
     desktop.say('book', 'change', id, value);
   };
-  /* how often this easter egg was in the book before */
-  const before = r =>
-    r.kind === 'egg' ? book.moments.filter(m => m.kind === 'egg' && m.of === r.of && m.by === r.by && m.at < r.at).length : 0;
-  const face = id => {
+  /* whoever is on a stamp is on it whole; only the feet of a very tall one are below its edge */
+  const stamped = id => {
     const p = store.pack(id);
-    return p && pose(p, 'idle', 0, undefined, HEADS[id] || [0, 34, 30]);
+    return p && pose(p, 'idle', 0, undefined, [0, 80, 48]);
   };
   const placeOf = scene => {
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
   };
-  const lay = (r, as) => pictures.layOut(r, as, { t, seen: before(r), face: as === 'postcard' ? face(r.by) : null });
+  const lay = (r, as) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null });
   const dateOf = at => {
     const d = new Date(at);
     return `${d.getDate()} ${t(`mon_${d.getMonth()}`)} ${d.getFullYear()}`;
@@ -184,7 +171,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           id: p.id,
           name: store.nameOf(p.id),
           colour: COLOURS[p.id] || MORE[i % MORE.length],
-          head: face(p.id),
+          head: head(p, TAB.w - 2, TAB.h),
         })),
       who = crew.find(c => c.id === (v.who || book.moments.at(-1)?.by)) || crew[0],
       pack = store.pack(who.id),
@@ -202,8 +189,12 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         id = a || (pack.anims[egg.id] ? egg.id : [pack.states.idle].flat(2).find(x => pack.anims[x])),
         /* somebody who is away in the middle of it is there before or after */
         there = [0.5, 0.35, 0.65, 0.2, 0.8].map(x => Math.round(pack.total(id) * x)),
-        full = x => boxOf(pack.draw(id, x, {}), pack.W, pack.H);
-      return { shape: pose(pack, id, f ?? there.find(full) ?? 0), hint: '?', nr: `${nr}/${pack.secrets.length}` };
+        full = x => boxOf(pack.draw(id, x, {}), pack.W, pack.H),
+        /* the first picture whose outline looks like something */
+        look = [f, ...there.filter(full), 0].filter(x => x != null);
+      let shape;
+      for (const x of look) if (!blank((shape = pose(pack, id, x)))) break;
+      return { shape: blank(shape) ? pose(pack, 'idle', 0) : shape, hint: '?', nr: `${nr}/${pack.secrets.length}` };
     };
     const slots = await Promise.all(eggs.map(s => s && (s.m ? card(s.m) : shape(s)))),
       others = await Promise.all(rest.map(m => m && card(m)));
@@ -328,7 +319,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
   };
   const made = (v, as) => {
     const r = full(v),
-      o = { t, seen: before(r), face: as === 'postcard' ? face(r.by) : null };
+      o = { t, face: as === 'postcard' ? stamped(r.by) : null };
     return v.moving ? pictures.moving(r, as, o) : pictures.png(r, as, o);
   };
   const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');

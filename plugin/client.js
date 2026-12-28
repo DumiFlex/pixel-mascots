@@ -15426,36 +15426,39 @@ asked:!1}):!document.hidden&&++m.f>=pack.total(m.id)&&Object.assign(m,idle(),{as
 setTimeout(step3,1e3/pack.fps(now2.current.id)),()=>clearTimeout(timer)},[pack,wear,colour3]),h("canvas",{ref,className:"pxm-pic pxm-actor","aria-hidden":!0,style:{width:pack.W*UNIT,
 height:pack.H*UNIT,marginLeft:-pack.feet.x*UNIT,bottom:`calc(var(--pxm-ground) - ${(pack.H-pack.feet.y)*UNIT}px)`}})}function Stage({pack,scene,wear,colour:colour3,onPoke,name,children}){
 return h("div",{className:"pxm-stage"},h("div",{className:"pxm-scene"},h(Backdrop,{scene:scene||"meadow"}),pack&&h(Actor,{pack,wear,colour:colour3}),pack&&onPoke&&h("button",{type:"\
-button",className:"pxm-poke","aria-label":t("poke",{name}),style:{width:(pack.body.w+8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var MOON2="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z",THROUGH="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z";function createUi(React,store,marks,start,more){
-let h=React.createElement,t=say,useStore=()=>{let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={
-now:null},picked={looks:"",finds:"secrets",together:"games",settings:"who",sent:!1},act=(pack,id3,opts={})=>{let l=pack.anims[id3]?[id3]:pack.states[id3]||[];l.length&&Object.assign(
-cue,{pet:pack.id,id:l[Math.floor(Math.random()*l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),
-turn("settings")},Level=({off:off2})=>{let s=useStore(),{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,
-min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);
-s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};function Loud(){let s=useStore(),{sound,volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"\
-button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},
-h("svg",{viewBox:sound?"-0.5 0 14 11":"0 0 14 11",width:21,height:16.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"\
-pxm-level"},h("span",null,h(Level,{off:!s.writable}))))}let kit2={React,h,t,useStore,cue,act,trying,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(
-kit2));let TABS=["care",...kit2.page?[kit2.page.id]:[],"looks","finds","settings"],{Portrait,Coins,Bar,From,Offer,Buy,News}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,
-off:off2,first}){let s=useStore();return h("div",{className:"pxm-grid",role:"group","aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(
-p.id);return h("button",{key:p.id,type:"button",className:`pxm-item${met||first?"":" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===
-p.id&&!first;met&&here&&s.settings.pets.length<2?s.set({on:!1}):met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.pets,p.id]}):setSel(out?null:p.id),out||s.hello(
-p.id)}},h(From,{x:p}),h(Portrait,{pack:p,wear:met?s.wears(p):p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,size:72,k:p.body.w>60||p.body.
-h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}kit2.Arrivals=function({off:off2}){
-let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(sel),open3=p&&!s.met.includes(sel),price2=s.roomPrice;return h("div",{className:"pxm-arrivals"},h("p",null,price2===null?
-t("whoHelp"):price2?t("soonerHelp",s.next):t("moreHelp")),h(Faces,{sel,setSel,off:off2}),open3&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price2,name:p.name,word:t("take",{name:p.
-name}),onBuy:()=>s.choose(sel)})))};function First({later:later2}){let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],choose=id3=>{setSel(id3),act(
-s.pack(id3),"party"),s.tell()};return h("div",{className:"pxm-inside"},h(Stage,{pack:p,scene:s.backs(p.id)[0].scene,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(
-p,"tickle"),s.tell())},h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("b",{className:"pxm-name"},p.name)),h(Loud))),h("div",{className:"pxm-body"},h("section",null,h(
-"h3",null,t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.id,setSel:choose,off:!s.writable,first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later2&&h("button",{type:"b\
-utton",onClick:later2},t("later")),h(Buy,{n:0,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(
-kit2);function Hud({pack,close}){let s=useStore(),own3=s.save.pets[pack.id],level=levelOf(own3.xp),pct=Math.floor(progress(own3.xp)*100),{quiet,through}=s.settings;return h("div",{
-className:"pxm-hud"},h("div",{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own3.name,placeholder:pack.
-name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{own3.name=v})},onKeyDown:e2=>e2.key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own3.xp)}),h("span",{title:level>=MAX_LEVEL?
-t("topLevel",{n:level}):t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t(
-"coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="\
-off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:"0 0 12 13",width:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("pat\
-h",{fill:"currentColor",d:MOON2}))),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":through,"aria-label":t("through"),title:`${t("through")}
+button",className:"pxm-poke","aria-label":t("poke",{name}),style:{width:(pack.body.w+8)*UNIT,height:(pack.body.h+6)*UNIT},onClick:onPoke})),children)}return Stage}var MOON2="M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z",SUN="M6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM2 2h1v1h-1zM10 2h1v1h-1zM5 3h3v1\
+h-3zM4 4h5v1h-5zM3 5h7v1h-7zM0 6h2v1h-2zM3 6h7v1h-7zM11 6h2v1h-2zM3 7h7v1h-7zM4 8h5v1h-5zM5 9h3v1h-3zM2 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM6 12h1v1h-1\
+z",THROUGH="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z";function createUi(React,store,marks,start,more){let h=React.createElement,t=say,useStore=()=>{
+let[,set]=React.useState(0);return React.useEffect(()=>store.subscribe(()=>set(n=>n+1)),[]),store},cue={pet:"",id:"",opts:{},n:0},trying={now:null},picked={looks:"",finds:"secrets",
+together:"games",settings:"who",sent:!1},act=(pack,id3,opts={})=>{let l=pack.anims[id3]?[id3]:pack.states[id3]||[];l.length&&Object.assign(cue,{pet:pack.id,id:l[Math.floor(Math.random()*
+l.length)],opts,n:cue.n+1})},turn=x=>{trying.now=null,store.tab=x,store.tell()},invite=()=>{Object.assign(picked,{settings:"who",sent:!0}),turn("settings")},Level=({off:off2})=>{let s=useStore(),
+{sound,volume}=s.settings,before=React.useRef(volume);return h("input",{type:"range","aria-label":t("volume"),disabled:off2,min:0,max:MAX_VOLUME,value:sound?volume:0,onPointerDown:()=>before.
+current=volume||5,onKeyDown:e2=>e2.repeat||(before.current=volume||5),onChange:e2=>{let n=Number(e2.target.value);s.set(n?{sound:!0,volume:n}:{sound:!1,volume:before.current})}})};
+function Loud(){let s=useStore(),{sound,volume}=s.settings;return h("span",{className:"pxm-sound"},h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":sound,
+"aria-label":t("sSound"),title:t(sound?"soundOff":"soundOn"),onClick:()=>s.set({sound:!sound,volume:volume||5})},h("svg",{viewBox:sound?"-0.5 0 14 11":"0 0 14 11",width:21,height:16.5,
+shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:speaker(sound)}))),h("span",{className:"pxm-level"},h("span",null,h(Level,{off:!s.writable}))))}let kit2={
+React,h,t,useStore,cue,act,trying,picked,invite,Level};Object.assign(kit2,createPieces(kit2)),Object.assign(kit2,more?.(kit2));let TABS=["care",...kit2.page?[kit2.page.id]:[],"look\
+s","finds","settings"],{Portrait,Coins,Bar,From,Offer,Buy,News}=kit2,Stage=createStage(kit2);function Faces({sel,setSel,off:off2,first}){let s=useStore();return h("div",{className:"\
+pxm-grid",role:"group","aria-label":t("sWho")},s.packs.map(p=>{let met=s.met.includes(p.id),here=s.settings.pets.includes(p.id);return h("button",{key:p.id,type:"button",className:`\
+pxm-item${met||first?"":" pxm-shop"}`,disabled:off2,"aria-pressed":met?here:sel===p.id,onClick:()=>{let out=met?here:sel===p.id&&!first;met&&here&&s.settings.pets.length<2?s.set({on:!1}):
+met?s.set({pets:here?s.settings.pets.filter(x=>x!==p.id):[...s.settings.pets,p.id]}):setSel(out?null:p.id),out||s.hello(p.id)}},h(From,{x:p}),h(Portrait,{pack:p,wear:met?s.wears(p):
+p.wear[0].id,colour:met?coloured(p,s.save.pets[p.id],s.settings):p.colours[0]?.id,pad:14,size:72,k:p.body.w>60||p.body.h>60?void 0:1}),h("span",null,s.nameOf(p.id)),!met&&s.roomPrice>
+0&&h(Coins,{n:s.roomPrice}),!met&&!first&&s.roomPrice===0&&h("em",null,t("free")))}))}kit2.Arrivals=function({off:off2}){let s=useStore(),[sel,setSel]=React.useState(null),p=s.pack(
+sel),open3=p&&!s.met.includes(sel),price2=s.roomPrice;return h("div",{className:"pxm-arrivals"},h("p",null,price2===null?t("whoHelp"):price2?t("soonerHelp",s.next):t("moreHelp")),h(
+Faces,{sel,setSel,off:off2}),open3&&h(Offer,{title:p.name,sub:p.about},h(Buy,{n:price2,name:p.name,word:t("take",{name:p.name}),onBuy:()=>s.choose(sel)})))};function First({later:later2}){
+let s=useStore(),[sel,setSel]=React.useState(s.packs[0].id),p=s.pack(sel)||s.packs[0],choose=id3=>{setSel(id3),act(s.pack(id3),"party"),s.tell()};return h("div",{className:"pxm-ins\
+ide"},h(Stage,{pack:p,scene:s.backs(p.id)[0].scene,wear:p.wear[0].id,colour:p.colours[0]?.id,name:p.name,onPoke:()=>(act(p,"tickle"),s.tell())},h("div",{className:"pxm-hud"},h("div",
+{className:"pxm-id"},h("b",{className:"pxm-name"},p.name)),h(Loud))),h("div",{className:"pxm-body"},h("section",null,h("h3",null,t("first")),h("p",null,t("firstHelp"))),h(Faces,{sel:p.
+id,setSel:choose,off:!s.writable,first:!0})),h(Offer,{foot:!0,title:p.name,sub:p.about},later2&&h("button",{type:"button",onClick:later2},t("later")),h(Buy,{n:0,name:p.name,word:t(
+"take",{name:p.name}),onBuy:()=>s.choose(p.id)})))}let{Care,Finds,Looks,Till}=createPages(kit2),Settings=createSettings(kit2);function Hud({pack,close}){let s=useStore(),own3=s.save.
+pets[pack.id],level=levelOf(own3.xp),pct=Math.floor(progress(own3.xp)*100),{quiet,through}=s.settings;return h("div",{className:"pxm-hud"},h("div",{className:"pxm-id"},h("input",{type:"\
+text",className:"pxm-name","aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own3.name,placeholder:pack.name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{
+own3.name=v})},onKeyDown:e2=>e2.key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own3.xp)}),h("span",{title:level>=MAX_LEVEL?t("topLevel",{n:level}):t("levelLine",{n:level,pct})},
+t("atLevel",{n:level}))),!s.settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t("coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",
+{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet===
+"off"?"peek":"off"})},h("svg",{viewBox:quiet==="off"?"0 0 13 13":"0 0 12 13",width:quiet==="off"?16.25:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"\
+currentColor",d:quiet==="off"?SUN:MOON2}))),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":through,"aria-label":t("through"),title:`${t("through")}\
+
 ${t("throughHelp")}`,onClick:()=>s.set({through:!through})},h("svg",{viewBox:"0 0 8 13",width:10,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentC\
 olor",d:THROUGH}))),h(Loud),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t("close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,height:14,
 shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:CROSS2}))))}function Inside({id:id3,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack=s.

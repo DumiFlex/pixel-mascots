@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: the button for quiet at the top of the panel shows a sun while they are up and a moon while it is quiet. It was always a moon.
 - New: they listen to music. Nimbo turns into an equalizer, Brick has loudspeakers built in, Rollo and Bruno wear headphones, Gus drags a boombox along, Moby has a radio and a fountain that goes with the tune, Salty conducts his gramophone, and Nook has a party in the house. Or they only nod along. “Listen to music” in the panel brings them together: they find a place with room for their things, take them out one after another, and all move to the same beat.
 - Fixed: small mascots rested too close to wide ones, so Gus could stand in front of Bruno.
 - They stand somewhere now. Behind each mascot at the top of the panel is a place of its own, drawn pixel by pixel like the mascots, and things move in it: a lava cave for Salty, the rainforest for Rollo, a hot spring for Bruno, the village pond for Gus, the harbour for Moby, a building site for Brick, the sky above the clouds for Nimbo and an evening street for Nook. Under **Outfits › Backgrounds** you can give each of them their room, the meadow with its seasons, or a trip: the beach, a city roof, the desert, a magic forest, the northern lights, the sea floor or the moon. Places and rooms are free. A trip costs coins once, and then all of them can go.

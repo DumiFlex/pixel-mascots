@@ -112,7 +112,7 @@ test('a moment keeps the background you chose for it', t => {
 });
 
 test('a card has a word for everything on it', () => {
-  for (const x of ['when', 'where', 'wears', 'seen', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
+  for (const x of ['when', 'where', 'wears', 'everyday', 'season', 'together', 'egg']) assert.ok(WORDS[`card_${x}`], x);
 });
 
 test('a backup brings everything back, and nothing of what was there stays', t => {
@@ -228,7 +228,29 @@ test('an easter egg has a pocket of its own, and a wide card takes two', () => {
   const w = moment(9, { box: [0, 0, 200, 90] }),
     s = moment(8);
   assert.deepEqual(fill([s, s, w]), [[s, s, null, w, null]]);
+  assert.deepEqual(fill([s, s, w, s]), [[s, s, s, w, null]], 'a small one goes where a wide one has no room');
   assert.deepEqual(fill([]), [Array(6).fill(null)]);
+  /* whatever is caught, no page has more on it than it has pockets, and nobody is left out */
+  for (let bits = 0; bits < 256; bits++) {
+    const got = eggs.flatMap((e, i) => (bits & (1 << i) ? [{ ...egg(20 + i, e.id), box: [0, 0, 200, 90] }] : [])),
+      pages = cardsOf(got, 'gus', eggs).map(p => p.eggs),
+      size = x => (x?.m ? 2 : 1);
+    for (const p of pages)
+      assert.equal(
+        p.reduce((n, x) => n + size(x), 0),
+        6,
+        bits,
+      );
+    assert.deepEqual(
+      new Set(
+        pages
+          .flat()
+          .filter(Boolean)
+          .map(x => x.nr),
+      ).size,
+      8,
+    );
+  }
 });
 
 test('the diary has what is new, once, and leaves out who has only just moved in', () => {
