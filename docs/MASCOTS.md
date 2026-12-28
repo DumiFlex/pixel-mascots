@@ -102,7 +102,7 @@ In `art.js`, `item` is for things people give him. Everything else that goes on 
 | Food, things            | 4 dishes, 8 things. Each does something, and he eats what he was given                                                                                                                                                                |
 | Achievements            | 8 of his own, each with a drawn picture of 24 by 24 (`tools/badges.mjs`)                                                                                                                                                              |
 | Special moves           | 4 or more in `acts.js`                                                                                                                                                                                                                |
-| His temper              | `gaze` (how he looks at the pointer), `shake` with `shaken` and `woozy`, `swim`, `slip`, `watches`, `pranks`, `crowd`                                                                                                                 |
+| His temper              | `gaze` (how he looks at the pointer), `shake` with `shaken` and `woozy`, `swim`, `slip`, `watches`, `onlooker`, `pranks`, `crowd`                                                                                                     |
 | His little ones         | They help as subagents and come along in scenes                                                                                                                                                                                       |
 | Emojis                  | 22, in `tools/emojis/<id>.js`                                                                                                                                                                                                         |
 
@@ -125,7 +125,7 @@ Give rarities by what the others have: the same thing is equally rare for all of
 - His own things others can take (`props`), and how he holds theirs (`hands`).
 - At least one scene only he can start, and one of his secrets that others join (`player/together.js`, `player/twists.js`; Nook's are in `player/neighbours.js`).
 - Who comes by in a scene is the real mascot, and walks in from the side.
-- Those who watch react the way they are: `crowd`, `watches`, `insulated`, `heavy`, `unmoved`.
+- Those who watch react the way they are: `crowd`, `watches`, `onlooker`, `insulated`, `heavy`, `unmoved`. Nobody has to stand there and stare: everybody notices in their own time and looks first, and only whoever is in the way moves. In a scene use `s.aside(a, b)` for that, and `s.each(guests, …)` when several of them do the same, so they don't do it at the very same instant.
 - Not everything is Gus's fault. A joke that blames him needs an ending for when he isn't there.
 
 ## How he sounds
@@ -153,7 +153,8 @@ Give rarities by what the others have: the same thing is equally rare for all of
 | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `tailor` in `mascots/<id>/art.js`                                                                                  | Where a hat, a scarf, a colour and a snack from another plugin go on him                                  |
 | `player/backgrounds/`                                                                                              | His place in `places.js`, his room in `rooms.js`, what moves in both in `live.js`, and `OWN` in `list.js` |
-| `site/pages/<id>.html`                                                                                             | His page, and his face in the menu of all the other pages                                                 |
+| `site/pages/<id>.html`                                                                                             | His page, and his face in the row of faces on the others                                                  |
+| `site/rooms.js`, `site/home.js`, `site/pages/index.html`                                                           | His room in the house on the front page, and what he does when you arrive                                 |
 | `site/friends.js`, `friend.css`, `surprise.js`                                                                     | The scene behind him, his colours, what the surprise button does                                          |
 | `site/together.js`, `site/pages/together.html`                                                                     | Who he is, whom he likes, a button for his scene                                                          |
 | `site/card-<id>.png`                                                                                               | The picture for shared links, 1200 by 630                                                                 |

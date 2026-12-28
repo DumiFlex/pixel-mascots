@@ -1,7 +1,7 @@
 name: desktop
 
-# Builds the desktop app for Windows and tries it there, with real windows and a real pointer. The installer, the zip and
-# pictures of the try-out are kept with the run. Nothing is published.
+# Builds the desktop app for Windows and for Linux and tries it there, with real windows and a real pointer. The files and
+# pictures of the try-outs are kept with the run. Nothing is published.
 
 on:
   pull_request:
@@ -40,8 +40,75 @@ jobs:
       - run: node desktop/try/look.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try --now
       - run: node desktop/try/look.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/gentle --gentle
       - run: node desktop/try/focus.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
+      - run: node desktop/try/moments.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try --keys
+      - run: node desktop/try/parcel.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/parcel
+      - run: node desktop/try/tools.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: try-out
+          path: desktop/dist/try
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist:linux
+        working-directory: desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pixel-mascots-linux
+          path: desktop/dist/Pixel-Mascots-*
+          if-no-files-found: error
+      - name: The desktops to try it on
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xdotool imagemagick dbus dbus-x11 xfwm4 mutter xwayland adwaita-icon-theme
+      # installed from the package, as it is on a real computer: its program may use Chromium's own protection there
+      - run: sudo apt-get install -y ./desktop/dist/Pixel-Mascots-*-amd64.deb
+      - run: desktop/try/session.sh xfce "/opt/Pixel Mascots/pixel-mascots" desktop/dist/try/xfce
+      - if: success() || failure()
+        run: desktop/try/session.sh gnome "/opt/Pixel Mascots/pixel-mascots" desktop/dist/try/gnome
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: try-out-linux
+          path: desktop/dist/try
+
+  # Plasma 6 is only in the newer Ubuntu
+  kde:
+    needs: linux
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --omit=dev
+        working-directory: desktop
+      - uses: actions/download-artifact@v8
+        with:
+          name: pixel-mascots-linux
+          path: desktop/dist
+      - name: The desktop to try it on
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xdotool imagemagick dbus dbus-x11 kwin-wayland xwayland waybar libgtk-3-0t64 libnss3 libasound2t64
+      # the AppImage this time
+      - run: chmod +x desktop/dist/*.AppImage && desktop/try/session.sh kde desktop/dist/*.AppImage desktop/dist/try
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: try-out-kde
           path: desktop/dist/try

@@ -1,0 +1,67 @@
+/* From a moment to a picture you can keep. A moment that is kept is: what is written about it (facts.js), the sheets with the
+   mascots on them (cut.js), how long each is shown, and which one is the moment itself. */
+import { aim, cutOut, round } from './cut.js';
+import { factsOf, lookOf, recordOf } from './facts.js';
+import { FORMATS, little } from './formats.js';
+import { gif } from './gif.js';
+import { SMALL, TITLE } from './grid.js';
+import { scenery } from './scenery.js';
+import { show } from './show.js';
+
+export * as book from './book.js';
+export { scenery };
+export { show };
+
+export const KINDS = Object.keys(FORMATS);
+const K = 4; // how large a pixel of the grid is in what you save
+export const ready = () => Promise.all([document.fonts.load(`19px '${TITLE}'`), document.fonts.load(`700 9px '${SMALL}'`)]);
+
+/* moment i of the list, cut out. film: also what came right before and after it */
+export function take({ list, i, only, store, now, film = true }) {
+  const m = list[i],
+    lead = only || m.on?.by || m.crew[0]?.id,
+    at = aim(m, lead);
+  if (!at) return null;
+  const { l, still } = film ? round(list, i) : { l: [m], still: 0 };
+  return {
+    ...recordOf({ m, at, store, now }),
+    box: at.box,
+    ground: at.ground,
+    cuts: l.map(x => cutOut(x, at, lead)),
+    ms: l.map((x, q) => Math.min(500, Math.round((l[q + 1]?.t ?? x.t + 100) - x.t))),
+    still,
+  };
+}
+const words = t => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });
+/* as: postcard, photo, card or little */
+export const layOut = (r, as, { t, seen, face }) =>
+  (as === 'little' ? little : FORMATS[as])({ facts: factsOf(r, t, seen), cut: r, look: lookOf(r), words: words(t), face });
+
+export const png = (r, as, o) =>
+  new Promise((done, no) =>
+    show(layOut(r, as, o), r.cuts[r.still], K)[0].toBlob(
+      b => (b ? b.arrayBuffer().then(a => done(new Uint8Array(a))) : no(new Error('no picture'))),
+      'image/png',
+    ),
+  );
+/* the postcard is so large that three times is enough for it */
+export const moving = (r, as, o) => {
+  const k = as === 'postcard' ? 2 : 3,
+    laid = layOut(r, as, o),
+    to = show(laid, r.cuts[0], k),
+    { width: w, height: h } = to[0];
+  return gif(w, h, i => r.cuts[i] && show(laid, r.cuts[i], k, to)[1].getImageData(0, 0, w, h).data, r.ms, o.rest);
+};
+/* a few of the last seconds, small: n sheets, what is behind them, and how far down the mascots go on it */
+export function thumbs({ list, at, only, from, to, n, look }) {
+  const lead = only || list[at].on?.by || list[at].crew[0]?.id,
+    where = aim(list[at], lead),
+    down = 62 - look.ground;
+  const one = i => cutOut(list[i], where, lead);
+  return {
+    one, // for the one that is chosen
+    cuts: Array.from({ length: n }, (_, i) => one(Math.round(from + (i / (n - 1)) * (to - from)))),
+    back: scenery({ w: 150, h: 72, floor: 54, ...lookOf(look) }),
+    down,
+  };
+}

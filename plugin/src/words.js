@@ -11,11 +11,15 @@ export const WORDS = {
   coinTip: 'Click to pick it up',
   coinToday: 'Your coin for today',
   coinFound: 'Look what I found!',
+  snailParcel: 'A bundle from the snail post: open it',
+  snailHere: 'The snail post!',
+  snailBrought: 'From the snail post: {what}',
+  snailKept: 'New among the outfits: {what}. Click here to put it on.',
   seasonNew: 'New for the season: {what}',
   rewardNew: 'A present for you: {what}',
   coins: 'Coins: {n}',
   coinsHelp:
-    'Every new level brings a coin, and so does every day you see them. Now and then one of them finds one. The rarer something is, the more it costs. Season clothes are free once their season is here.',
+    'Every new level brings a coin, and so does the first bundle of the snail post each day. The rarer something is, the more it costs. Season clothes are free once their season is here.',
   buyFor: 'Buy {name} for {n}',
   buy: 'Buy',
   short: '{n} coins short',
@@ -336,6 +340,14 @@ export const WORDS = {
   season: 'Dress for the season',
   unlocked: 'Open everything now',
   unlockedHelp: 'Every mascot, outfit, colour and snack',
+  snail: 'Snail post',
+  snailHelp:
+    'While you work, a snail brings a bundle, at most twice a day. The first one of a day has your coin of the day in it.',
+  snailLeft: 'The next bundle is {n} active minutes away.',
+  snailReady: 'A bundle is waiting to be opened.',
+  snailDone: 'That was all for today. The snail sets out again tomorrow.',
+  snailOdds:
+    'Always {a} to {b} snacks. On top: coins {coins} %, common {common} %, uncommon {uncommon} %, rare {rare} %, epic {epic} %, legendary {legendary} %. Nothing comes twice, and at least one bundle in {sure} has something to keep.',
   hunger: 'Get peckish now and then',
   earn: 'Earn snacks',
   sleep: 'Fall asleep after',
@@ -374,3 +386,12 @@ export const speak = words => {
   other = words || {};
 };
 export const say = (k, v = {}) => (other[k] ?? WORDS[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+
+/* what the settings say about the snail post: how far it is, and what may be in a bundle */
+export function snailLine(way, { odds, snacks: [a, b], sure }) {
+  const minutes = way && Math.max(1, Math.ceil(way.left / 60)),
+    now = way && (way.ready ? say('snailReady') : way.done ? say('snailDone') : say('snailLeft', { n: minutes }));
+  return [say('snailHelp'), now, say('snailOdds', { a, b, sure, ...odds, coins: odds.coin + odds.coins })]
+    .filter(Boolean)
+    .join(' ');
+}

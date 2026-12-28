@@ -14,6 +14,7 @@ const ink = c => {
 export const album = new Album(ink);
 /* one frame onto a canvas that is exactly as large as the picture */
 const drawn = new WeakMap(); // what is on a canvas, and how many times as large it is painted there
+export const onCanvas = canvas => drawn.get(canvas); // { w, h, px }, for whoever wants to draw it somewhere else
 export function paint(canvas, w, h, px) {
   if (canvas.show) return canvas.show(w, h, px); // a canvas that isn't one of a browser takes the picture as it is
   const n = drawn.get(canvas)?.n || 1,
@@ -134,6 +135,12 @@ export class Animator {
   forget() {
     this.pic = this.from = null;
     this.mix = 1;
+  }
+  /* goes on at another speed from where it is, without a jump */
+  pace(rate, now = performance.now()) {
+    if (rate === this.rate || !this.id) return;
+    this.t0 = now - ((now - this.t0) * this.rate) / rate;
+    this.rate = rate;
   }
   settle(ok) {
     const d = this.done;

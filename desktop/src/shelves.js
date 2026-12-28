@@ -1,0 +1,66 @@
+/* How the moments are spread over the pages of the book: which days there are, and which card goes into which pocket */
+import { share } from './pictures/share.js';
+
+const POCKETS = 6;
+const widthOf = m => m.box[2] - m.box[0];
+export const wideAsPhoto = m => widthOf(m) > 94;
+const wideAsCard = m => widthOf(m) > 112;
+
+/* every two pages of the days, from the first day to the last: { day, moments } */
+export function daysOf({ moments, days }, dayKey) {
+  const all = new Map();
+  for (const k of Object.keys(days)) all.set(k, []);
+  for (const m of moments) {
+    const k = dayKey(m.at);
+    all.set(k, [...(all.get(k) || []), m]);
+  }
+  return [...all]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .flatMap(([day, l]) =>
+      share(
+        l.sort((a, b) => a.at - b.at),
+        wideAsPhoto,
+      ).map(m => ({ day, moments: m })),
+    );
+}
+/* a wide card needs two pockets beside each other */
+export function fill(cards) {
+  const pages = [[]];
+  let at = 0; // pockets that are taken on this page
+  for (const m of cards) {
+    const w = wideAsCard(m) ? 2 : 1;
+    if (w > 1 && at % 3 === 2 && at < POCKETS) {
+      pages.at(-1).push(null);
+      at++;
+    }
+    if (at >= POCKETS) {
+      pages.push([]);
+      at = 0;
+    }
+    pages.at(-1).push(m);
+    at += w;
+  }
+  while (at++ < POCKETS) pages.at(-1).push(null);
+  return pages;
+}
+/* the cards of one mascot, two pages at a time: { eggs: [{ egg, nr, m }], rest: [m or null], got } */
+export function cardsOf(moments, id, eggs) {
+  const first = new Map();
+  for (const m of moments) if (m.kind === 'egg' && m.by === id && !first.has(m.of)) first.set(m.of, m);
+  const slots = eggs.map((egg, i) => ({ egg, nr: i + 1, m: first.get(egg.id) })),
+    got = slots.filter(s => s.m).length,
+    others = moments.filter(m => m.who.includes(id) && !(m.kind === 'egg' && m.by === id && first.get(m.of) === m)),
+    /* an easter egg that isn't one of its own any more is still a card */
+    rest = fill(others.reverse()),
+    out = [];
+  for (let i = 0; i < Math.max(Math.ceil(slots.length / POCKETS), rest.length); i++) {
+    const l = slots.slice(i * POCKETS, (i + 1) * POCKETS);
+    out.push({
+      eggs: [...l, ...Array(POCKETS - l.length).fill(null)],
+      rest: rest[i] || Array(POCKETS).fill(null),
+      got,
+      more: others.length,
+    });
+  }
+  return out;
+}

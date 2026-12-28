@@ -6,14 +6,14 @@ const other = (s, id) => { const q = s.world.together.others(s.pet, true).find(x
 /* there and back between 0 and l */
 const fold = (v, l) => l - Math.abs((((v % (2 * l)) + 2 * l) % (2 * l)) - l);
 
-/* whoever stands between a and b steps out of the way, and then watches. Answers who else is here */
-const clear = (s, a, b) => { const l = s.invite(), [c, d] = [s.ground.x0, s.ground.x1]; for (const g of l) { const q = g.pet, h = q.half + 6 * s.u; if (q.key !== s.pet.key || q.x + h < a || q.x - h > b) continue; const left = a - h > c + h, right = b + h < d - h, x = left && (!right || q.x < (a + b) / 2) ? a - h : right ? b + h : q.x; g.do(async z => { await z.walk(x, 'run'); z.dir = x < (a + b) / 2 ? 1 : -1; z.loop(z.idle()); }); } return l; };
+/* whoever stands between a and b steps out of the way, and the others watch. Answers who else is here */
+const clear = (s, a, b) => s.aside(a, b);
 
 const SCENES = {
   /* the little game gets out of the screen, and it is still hungry */
   snake: async s => {
     const p = s.pet, u = s.u, on = s.ground, G = 8 * u, y = on.y, half = Math.ceil((p.half + 6 * u) / G), top = Math.min(9, Math.floor(y / G) - 1); await s.walk(s.inside(p.x, Math.min((on.x1 - on.x0) / 2, 14 * G))); const wide = Math.min(16, Math.floor(Math.min(on.x1 - p.x, p.x - on.x0) / G) - 1); const x0 = p.x, d = p.dir, all = clear(s, x0 - (half + 6) * G, x0 + (half + 6) * G);
-    s.set('snake'); await s.wait(3600); s.set('scared'); s.say('It got out.', 2200); for (const g of all) g.do(x => x.act('scared'));
+    s.set('snake'); await s.wait(3600); s.set('scared'); s.say('It got out.', 2200); s.each(all, x => x.act('scared'));
     /* corners of its way, in squares from his feet. It starts at his screen and ends at his other side */
     const way = [[0, 3], [half + 1, 3], [half + 1, 0], [wide, 0], [wide, 4], [half + 2, 4], [half + 2, top], [-half - 2, top], [-half - 2, 5], [-wide, 5], [-wide, 0], [-half + 1, 0]], path = [way[0]]; for (const [a, b] of way.slice(1)) for (;;) { const [m, n] = path[path.length - 1]; if (m === a && n === b) break; path.push([m + Math.sign(a - m), n + Math.sign(b - n)]); }
     const box = ([a, b], css, k = 1) => { const e = s.box(0, 0, G * k, G * k, css); e.go = ([m, n]) => e.at(x0 + d * m * G - G / 2, y - (n + 1) * G); e.go([a, b]); return e; }, food = [path.length * .22, path.length * .45, path.length * .7].map(i => Math.floor(i)).map(i => [i, box(path[i], `background:#e0393f;border-radius:${3 * u}px;box-shadow:inset 0 0 0 ${u}px #241822`)]);
@@ -37,7 +37,7 @@ const SCENES = {
   /* it used to fill the whole screen. Click and it closes */
   bsod: async s => {
     const p = s.pet, u = s.u, on = s.ground, y = on.y, side = s.side(118 * u); if ((side > 0 ? on.x1 - p.x : p.x - on.x0) < 112 * u) await s.walk(s.inside(side > 0 ? on.x1 - 118 * u : on.x0 + 118 * u, p.half)); p.dir = -1;
-    const near = p.x + side * (p.half + 16 * u), far = near + side * 48 * u, all = clear(s, Math.min(p.x - p.half, far - 14 * u), Math.max(p.x + p.half, far + 14 * u)), W = 62 * u, H = 12 * u, runs = s.play('bsod'); await s.wait(1000); s.shake(4); for (const g of all) g.do(q => q.loop(q.pick('scared')));
+    const near = p.x + side * (p.half + 16 * u), far = near + side * 48 * u, all = clear(s, Math.min(p.x - p.half, far - 14 * u), Math.max(p.x + p.half, far + 14 * u)), W = 62 * u, H = 12 * u, runs = s.play('bsod'); await s.wait(1000); s.shake(4); s.each(all, q => q.loop(q.pick('scared')));
     /* two small ones carry the progress in. There is not much of it */
     const l = [near, far].map((x, i) => s.little({ x: s.inside(x, 10 * u), look: i + 1 })); await s.all(l.map(async (q, i) => { await s.wait(i * 220); await s._(q.rise()); q.dir = i ? -side : side; q.set('happy'); }));
     const mid = (near + far) / 2, low = y - 17 * u - H, e = s.box(mid - W / 2, low, W, H, `box-sizing:border-box;border:${2 * u}px solid #17131f;border-radius:${2 * u}px;font:700 ${7 * u}px/${8 * u}px ui-monospace,Menlo,Consolas,monospace;text-align:center;color:#17131f;transform:scaleX(0);transition:transform .3s;pointer-events:auto;cursor:pointer`); let n = 0, over = false; const show = () => { e.el.textContent = n + ' %'; e.el.style.background = `linear-gradient(90deg,#5bb8ff ${n}%,#fbf5ea ${n}%)`; }; show(); await s.wait(30); e.el.style.transform = 'scaleX(1)'; e.el.onclick = () => { over = true; }; await s.wait(350);
@@ -45,7 +45,7 @@ const SCENES = {
     for (let i = 0; i < 34 && !over; i++) { if (i === 6) for (const q of l) q.set('resting'); if (i === 12) s.says({ x: mid, y: low }, '…', 1300); await s.wait(90); }
     /* it has been 99 for a while now, so the near one does what everybody does */
     s.set('stare'); s.world.sounds.effect('knock', { x: mid }); const a = low; await s.carry(330, t => { e.at(mid - W / 2, lerp(a, y - H, t * t)); }); s.shake(2); l[0].dir = -side; await s._(l[0].walk(p.x + side * (p.half + 9 * u))); await s._(l[0].over(300, t => { l[0].lift = 9 * u * 4 * t * (1 - t); })); l[0].lift = 0;
-    s.world.sounds.effect('click', { x: p.x }); s.burst(p.x + side * p.half, y - 12 * u, ['#fff0a0', '#ffffff'], 8, 30, 2 * u); await runs; s.set('sleep'); await s.wait(1100); e.away(300); for (const g of all) g.do(q => q.loop(q.idle())); await s.play('wake'); s.say('Turned me off and on again. A classic.', 3000); l[0].set('happy'); l[1].set('happy'); await s.play('proud');
+    s.world.sounds.effect('click', { x: p.x }); s.burst(p.x + side * p.half, y - 12 * u, ['#fff0a0', '#ffffff'], 8, 30, 2 * u); await runs; s.set('sleep'); await s.wait(1100); e.away(300); s.each(all, q => q.loop(q.idle())); await s.play('wake'); s.say('Turned me off and on again. A classic.', 3000); l[0].set('happy'); l[1].set('happy'); await s.play('proud');
   },
   /* one after the other, please */
   zeus: async s => {

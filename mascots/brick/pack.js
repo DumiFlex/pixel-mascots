@@ -55,6 +55,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 11], swim: { id: 'walk', sinks: true, after: 'melt', say: 'I do not float.' },
   watches: { notice: ['tall', '!'], warn: ['wave', '$!'], ouch: ['dent'], blame: ['click', 'Again?'], gotcha: ['stomp', 'Aha!'], laugh: ['ruffle'] }, // what it does while others are on stage
+  onlooker: { wakes: 0.9, nosy: 0.3, shy: 0.1, own: ['measure', 'bits', 'pebble', 'click'] }, // while others are on stage: he has work to do
   crowd: { claw: 'scared', anvil: 'scared', jenga: 'laugh', shuffle: 'dance', rave: 'dance', golem: 'scared', rubik: 'laugh', dominos: 'laugh', right: 'laugh', tungsten: 'scared', bridge: 'laugh' }, // how the others take his easter eggs
   shake: { bits: o => kit.clayOf(o), after: 'stare' },
   slots: LOOKS, slotNames: { neck: 'Face and front' },

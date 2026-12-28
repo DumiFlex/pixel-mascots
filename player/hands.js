@@ -34,8 +34,9 @@ export function borrow(pack, owner, id, dress) {
   if (!hands.items[name]) lend(pack, name, owner.thing(id, dress));
   return name;
 }
-/* any picture as something this pack can carry, under a name; no picture: its hands are empty */
-export function lend({ hands }, name, picture) {
+/* any picture as something this pack can carry, under a name; no picture: its hands are empty. pulls: it is the end of something
+   it pulls at, so whoever holds things up high keeps this one low */
+export function lend({ hands }, name, picture, pulls = false) {
   const pic = picture && trim(picture);
   hands.items[name] = (d, x, y) => {
     if (!pic) return;
@@ -45,6 +46,7 @@ export function lend({ hands }, name, picture) {
     if (hands.whole) hands.whole(x, y, draw);
     else draw();
   };
+  hands.items[name].pulls = pulls;
   return name;
 }
 
@@ -146,4 +148,29 @@ function look(pack, id, item, dir, last) {
       at = (x + t.w / 2 - feet.x) * (pack.turn === 'dir' ? 1 : dir); // that one holds things on the right, always
     }
   return best > all * 0.7 && at > pack.body.w * 0.4 ? at : 0; // nearer than that he is standing on it, or holds it
+}
+
+/* The same for any picture of any animation, whatever the thing is doing in it: [x, y] from its feet in pixels of the drawing, y
+   up, or null when it isn't to be seen there. It is asked for picture by picture, so what is known stays known */
+const ways = new WeakMap();
+export function wayOf(pack, id, f, item, dir) {
+  if (!ways.has(pack)) ways.set(pack, new Map());
+  const known = ways.get(pack),
+    d = pack.turn === 'dir' ? dir : pack.faces,
+    key = `${id} ${f} ${item} ${d}`;
+  if (!known.has(key)) {
+    const draw = item => pack.draw(id, f, { item, dir: d, lying: true, had: true, steady: true, shadow: false, cycles: 1e6 }),
+      empty = draw(lend(pack, 'nothing there', null, !!pack.hands.items[item]?.pulls)); // in the same pose
+    let x0 = Infinity,
+      x1 = -1,
+      y1 = -1;
+    draw(item).forEach((c, i) => {
+      if (c === empty[i]) return;
+      x0 = Math.min(x0, i % pack.W);
+      x1 = Math.max(x1, i % pack.W);
+      y1 = Math.floor(i / pack.W);
+    });
+    known.set(key, x1 < 0 ? null : [(x0 + x1 + 1) / 2 - pack.feet.x - 0.5, pack.feet.y - y1]);
+  }
+  return known.get(key);
 }

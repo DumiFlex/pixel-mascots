@@ -442,7 +442,7 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
       w = world(),
       { wander } = store.settings;
     if (music && may('music') && idle < 600 && t - danced > (danced ? between(1.5, 3.5) * MINUTE : 0)) dance();
-    const g = own().pointer && !desk.now?.game && wander !== 'none' && t > stole && goose();
+    const g = own().pointer && own().can.pointer && !desk.now?.game && wander !== 'none' && t > stole && goose();
     /* you are there, but the pointer rests */
     if (g && free(g) && idle < 60 && w.pointer && !w.pointer.down && t - (w.moved || 0) > 4000 && t - (w.moved || 0) < 60000) {
       stole = t + between(20, 45) * MINUTE * w.odds.busy;
@@ -488,8 +488,8 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
         if (store.settings.snacks) w.news(p, w.snack(p));
       }
       w.touched = Math.max(w.touched, t - s * 1000);
-      /* keys were pressed: the pointer stood still, and yet you did something */
-      if (s < 1 && t - (w.moved || 0) > 1200) {
+      /* keys were pressed: the pointer stood still, and yet you did something. On some Linux desktops nobody can tell */
+      if (s < 1 && own().can?.types && t - (w.moved || 0) > 1200) {
         const at = front();
         if (at === undefined) w.typed = t;
         else w.types(at);

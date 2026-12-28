@@ -56,6 +56,7 @@ PIXEL_MASCOTS.cobble = {
   },
   glide: [32, 50],
   moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, broom: { id: 'fly', speed: 3, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
+  copies: { 'rollo:tower': 'steal-tower', 'gus:golden': 'steal-golden', 'moby:leap': 'steal-leap', 'bruno:surf': 'steal-surf' }, // whose easter egg he has a version of his own of, after he has watched it
   cuts: { play: 'steal-wire', bites: [28, 46, 64], at: [30, 40], word: 'FSSS', burns: true, side: 1, tell: 'relight' }, fishes: { first: ['fish-bite'], item: 'lavafish', at: -34 }, spell: { play: 'cast', f: 15, at: [22, 40], side: -1 }, pranks: { campfire: 3, story: 3, spell: 5 }, insulated: true,      // what he starts with the others
   foods: [{ id: 'ember', name: 'Ember crystal', eat: 'eat' }, { id: 'frost', name: 'Frost crystal', eat: 'eat' }, { id: 'amethyst', name: 'Amethyst', eat: 'eat' }, { id: 'cake', name: 'Slice of cake', eat: 'cake', skip: true, rarity: 'common' }],
   things: THINGS, thing: id => picture(20, 18, l => ITEMS[id](l, 9, 16, 0)),
@@ -76,6 +77,7 @@ PIXEL_MASCOTS.cobble = {
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
   watches: { notice: ['tap-foot', '!'], warn: ['wave', '$?!'], ouch: ['hatslip'], blame: ['grumpy', 'Typical.'], gotcha: ['tap-foot', 'I knew it.'], laugh: ['giggle'] }, // what it does while others are on stage
+  onlooker: { wakes: 0.8, nosy: 0.3, shy: 0.1, own: ['cairn', 'chip', 'relight', 'firefly'] }, // while others are on stage: he has seen better
   crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
   shake: { bits: o => ['#6d6a7a', '#8a8494', '#4a4756', LAVA[o.lava] ? turned(L1, LAVA[o.lava]) : L1], after: ['grumpy', 'relight'] }, // held and shaken: what flies off, and what he thinks of it afterwards
   slots: SLOTS, brings: { santa: 'cane', frost: 'flake', woolly: 'crook' }, // the staff that comes with a hat, for when only the hat is taken
@@ -103,7 +105,7 @@ PIXEL_MASCOTS.cobble = {
   sayings: ['Whoever reads this is warm-hearted.', 'Water the moss one. It gets grumpy.', 'A smaller model that fits beats a bigger one that swaps.', 'Good answers cool slowly.', 'Commit before you experiment.', 'The bug is in the line you are sure about.', 'It is a shopping list. Hats, mostly.'],
   /* the pebbles */
   little: {
-    names: CREW, w: 26, h: 28, feet: { x: 13, y: 26 }, gap: 20, scale: 1, speed: 26, fps: FPS, total: (i, state) => (state === 'done' ? 24 : 32),
-    draw: (i, state, f, o) => picture(26, 28, l => kid(l, 13, 25, CREW[i % CREW.length], f, { job: { walking: 'walk', star: 'star', done: 'carry', working: JOBS[(i + (f >> 7)) % 3] }[state], hop: state === 'walking' || state === 'star' ? Math.round(2 * Math.abs(Math.sin(f / 2))) : 0, face: o.dir, mood: state === 'happy' || state === 'done' ? 'happy' : 0 })),
+    names: CREW, w: 26, h: 28, feet: { x: 13, y: 26 }, gap: 20, scale: 1, speed: 26, rolls: true, fps: FPS, total: (i, state) => (state === 'done' ? 24 : 32),
+    draw: (i, state, f, o) => picture(26, 28, l => kid(l, 13, 25, CREW[i % CREW.length], f, { job: { walking: 'walk', rolling: 'roll', star: 'star', done: 'carry', working: JOBS[(i + (f >> 7)) % 3] }[state], hop: state === 'walking' || state === 'star' ? Math.round(2 * Math.abs(Math.sin(f / 2))) : 0, face: o.dir, mood: state === 'happy' || state === 'done' ? 'happy' : 0 })),
   },
 };

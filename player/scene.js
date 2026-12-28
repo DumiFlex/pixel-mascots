@@ -8,6 +8,7 @@ import { Little } from './little.js';
 import { Visitor } from './visitor.js';
 import { GROUP } from './together.js';
 import { Water } from './water.js';
+import { aside } from './pranks.js';
 
 /* how anybody at all takes it: what it does (a state), and a word */
 export const WATCHES = {
@@ -28,7 +29,8 @@ export class Scene {
     this.parts = new Set();
     this.extras = new Set();
     this.guests = [];
-    this.crowd = new Set(); // those of them who only make room
+    this.crowd = new Set(); // those of them who only watch
+    this.kept = null; // [from, to]: they stay out of there
     this.thief = null; // who steals the show
     this.eyes = () => pet.x; // where they look
     this.apart = null; // who is part of it, but from further off
@@ -230,26 +232,42 @@ export class Scene {
      everybody can do. what: notice, warn, ouch, blame, gotcha or laugh. They take turns, one after another, and whoever is
      still busy with the last thing keeps out of it. who: whose name it calls */
   react(what, { most = 9, gap = 380, who = this.pet } = {}) {
-    this.guests
-      .filter(g => this.crowd.has(g.pet) && g.here && g.rest && !g.doing && !g.list.length)
-      .sort((a, b) => (a.reacted || 0) - (b.reacted || 0) || Math.random() - 0.5)
-      .slice(0, most)
-      .forEach((g, i) => {
-        g.reacted = now() + i;
-        g.do(async p => {
-          await p.wait(i * gap + Math.random() * 120);
-          if (!this.open) return;
-          const P = p.pack,
-            [id, text] = P.watches?.[what] || WATCHES[what] || [],
-            play = P.anims[id] ? id : p.pick(id),
-            d = Math.sign(this.eyes() - p.x);
-          if (d) p.dir = d;
-          if (text) {
-            this.says(p, this.world.line(text).replace('$', who.name), 1500, { loud: 0.35 });
-          }
-          await p.play(play, { rate: clamp(P.total(play) / P.fps(play) / 2.2, 1, 1.9) });
-          p.loop(p.pick('quiet'));
-        });
+    const free = this.guests
+        .filter(g => this.crowd.has(g.pet) && g.here && g.rest && !g.doing && !g.list.length && !g.pet.hushed)
+        .sort((a, b) => (a.reacted || 0) - (b.reacted || 0) || Math.random() - 0.5),
+      /* not all of them have something to say about everything, but somebody always does */
+      say = free.filter(g => !g.onlooker || g.onlooker.minds);
+    if (!say.length && free.length) say.push(free[0]);
+    for (const g of free) if (!say.includes(g)) g.onlooker.perk();
+    say.slice(0, most).forEach((g, i) => {
+      g.reacted = now() + i;
+      g.do(async p => {
+        await p.wait(i * gap * (0.7 + Math.random() * 0.8) + Math.random() * 220);
+        if (!this.open) return;
+        const P = p.pack,
+          [id, text] = P.watches?.[what] || WATCHES[what] || [],
+          play = P.anims[id] ? id : p.pick(id),
+          d = Math.sign(this.eyes() - p.x);
+        if (d) p.dir = d;
+        if (text) {
+          this.says(p, this.world.line(text).replace('$', who.name), 1500, { loud: 0.35 });
+        }
+        await p.play(play, { rate: clamp(P.total(play) / P.fps(play) / 2.2, 1, 1.9) });
+        p.loop(p.pick('quiet'));
+        g.onlooker?.set('look', 1 + Math.random() * 3);
+      });
+    });
+  }
+  /* whoever stands between a and b makes room, and all the others watch in a way of their own. Gives them, as guests */
+  aside(a, b) {
+    return aside(this, a, b);
+  }
+  /* the same for each of them, but nobody starts at the very same instant. most: how much later the last one does, in ms */
+  each(guests, fn, most = 380) {
+    for (const g of guests)
+      g.do(async p => {
+        await p.wait(Math.random() * most);
+        await fn(p, g);
       });
   }
   gather(guests, free, edge) {

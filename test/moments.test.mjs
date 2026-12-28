@@ -1,0 +1,318 @@
+/* The moments you keep: what goes into the book, what comes out of a backup, and how it is spread over the pages. How the
+   pictures look is not to be tested here. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import * as backups from '../desktop/main/backup.js';
+import { cleanOwn, files } from '../desktop/main/files.js';
+import { cleanMoment, journal } from '../desktop/main/journal.js';
+import { fileName, kindOf } from '../desktop/main/pictures.js';
+import { createDiary, dayKey, known, news } from '../desktop/src/diary.js';
+import { gif } from '../desktop/src/pictures/gif.js';
+import { share } from '../desktop/src/pictures/share.js';
+import { shortcutOf } from '../desktop/src/settings.js';
+import { cardsOf, daysOf, fill } from '../desktop/src/shelves.js';
+import { WORDS } from '../desktop/src/words.js';
+import { packs } from '../dist/pixel-mascots.mjs';
+
+const PNG = 'data:image/png;base64,iVBORw0KGgo=',
+  AT = +new Date(2026, 11, 26, 21, 5),
+  id = n => n.toString(16).padStart(12, '0');
+const moment = (n, more) => ({
+  id: id(n),
+  at: AT + n,
+  kind: 'everyday',
+  of: 'idle',
+  by: 'gus',
+  who: ['gus'],
+  name: 'Hello there',
+  names: ['Gus'],
+  box: [100, 60, 150, 110],
+  ground: 110,
+  as: 'card',
+  cuts: [PNG, PNG],
+  ms: [60, 60],
+  still: 1,
+  ...more,
+});
+const folder = t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moments-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+const names = b => b.all().moments.map(m => m.id);
+
+test('a moment is still there the next time, and gone with its pictures when you take it out', t => {
+  const dir = folder(t),
+    b = journal(dir);
+  assert.equal(b.add(moment(1, { fresh: true })), true);
+  assert.equal(b.add(moment(2)), true);
+  assert.equal(b.add(moment(2)), false, 'the same one twice');
+  b.change(id(1), { as: 'postcard', fresh: false });
+  b.day('2026-12-26', { note: 'A good day' });
+  const again = journal(dir);
+  assert.deepEqual(names(again), [id(1), id(2)]);
+  assert.deepEqual([again.all().moments[0].as, again.all().moments[0].fresh], ['postcard', false]);
+  assert.equal(again.all().days['2026-12-26'].note, 'A good day');
+  assert.deepEqual(again.film(id(1)), { cuts: [PNG, PNG], ms: [60, 60], still: 1 });
+  assert.equal('cuts' in again.all().moments[0], false, 'the list has no pictures in it');
+  again.remove(id(1));
+  assert.deepEqual(names(journal(dir)), [id(2)]);
+  assert.deepEqual(
+    fs.readdirSync(path.join(dir, 'moments')).filter(f => f.startsWith(id(1))),
+    [],
+  );
+});
+
+test('only a real moment gets into the book', t => {
+  const b = journal(folder(t));
+  for (const bad of [
+    null,
+    { id: '../../x' },
+    moment(1, { id: '../settings' }),
+    moment(1, { kind: 'gold' }),
+    moment(1, { at: 9e99 }),
+    moment(1, { who: [] }),
+    moment(1, { box: [1] }),
+    moment(1, { cuts: [] }),
+    moment(1, { cuts: ['https://example.com/a.png'] }),
+    moment(1, { cuts: ['data:image/svg+xml;base64,AAAA'] }),
+  ])
+    assert.equal(b.add(bad), false, JSON.stringify(bad)?.slice(0, 90));
+  assert.equal(b.film('../settings'), null);
+  b.day('../settings', { note: 'x' });
+  assert.deepEqual(b.all(), { moments: [], days: {} });
+  assert.equal(cleanMoment(moment(1, { name: 'x'.repeat(500), more: 1 })).name.length, 80);
+  assert.equal('more' in cleanMoment(moment(1, { more: 1 })), false);
+});
+
+test('a backup brings everything back, and nothing of what was there stays', t => {
+  const [from, to] = [folder(t), folder(t)],
+    a = files(from),
+    one = journal(from);
+  a.write('settings', { on: true, size: 'large' });
+  a.write('save', { pets: { gus: { xp: 5 } } });
+  a.write('app', { pointer: true, keys: { away: 'Ctrl+Alt+M' } });
+  one.add(moment(1));
+  one.day('2026-12-26', { note: 'Snow' });
+  const bytes = backups.packed(a, one, '0.1.0', AT);
+
+  const b = files(to),
+    two = journal(to);
+  two.add(moment(7));
+  two.day('2026-12-01', { note: 'Old' });
+  const x = backups.unpacked(bytes);
+  assert.equal(x.at, AT);
+  backups.restore(x, b, two, AT);
+  assert.deepEqual(b.read('settings'), { on: true, size: 'large' });
+  assert.deepEqual(b.read('save'), { pets: { gus: { xp: 5 } } });
+  assert.equal(cleanOwn(b.read('app')).keys.away, 'Ctrl+Alt+M');
+  const again = journal(to);
+  assert.deepEqual(names(again), [id(1)]);
+  assert.deepEqual(Object.keys(again.all().days), ['2026-12-26']);
+  assert.equal(again.film(id(1)).cuts.length, 2);
+  assert.equal(fs.existsSync(path.join(to, 'moments', `${id(7)}.json`)), false);
+});
+
+test('another file is no backup', () => {
+  const zip = x => gzipSync(JSON.stringify(x));
+  for (const bad of [
+    Buffer.from('hello'),
+    gzipSync('hello'),
+    zip(null),
+    zip({ what: 'something else' }),
+    zip({ what: 'pixel-mascots-backup', form: 1 }),
+    zip({ what: 'pixel-mascots-backup', form: 2, save: {}, settings: {} }),
+  ])
+    assert.equal(backups.unpacked(bad), null);
+});
+
+test('only pictures are saved, under a name Windows takes', () => {
+  assert.equal(kindOf(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1])), 'png');
+  assert.equal(kindOf(new TextEncoder().encode('GIF89a…')), 'gif');
+  assert.equal(kindOf(new TextEncoder().encode('MZ')), null);
+  assert.equal(kindOf('GIF89a'), null);
+  assert.equal(fileName('Gus, “What?” 26/12'), 'Gus, “What” 2612');
+  assert.equal(fileName('..\\..\\Startup\\x'), 'Startupx');
+  for (const x of ['', '...', null, '\n']) assert.equal(fileName(x), 'Pixel Mascots');
+});
+
+test('a shortcut has Ctrl or Alt in it, and there is none from the start', () => {
+  assert.deepEqual(cleanOwn({}).keys, { away: '', keep: '' });
+  const key = (code, more) => shortcutOf({ code, ...more });
+  assert.equal(key('KeyM', { ctrlKey: true, altKey: true }), 'Ctrl+Alt+M');
+  assert.equal(key('F9', { altKey: true, shiftKey: true }), 'Alt+Shift+F9');
+  assert.equal(key('Digit3', { ctrlKey: true }), 'Ctrl+3');
+  for (const x of [
+    key('KeyM', {}),
+    key('KeyM', { shiftKey: true }),
+    key('ControlLeft', { ctrlKey: true }),
+    key('F13', { altKey: true }),
+  ])
+    assert.equal(x, '');
+  const kept = away => cleanOwn({ keys: { away } }).keys.away;
+  for (const x of ['Ctrl+Alt+M', 'Alt+Shift+F9', 'Ctrl+3']) assert.equal(kept(x), x);
+  for (const x of ['M', 'Shift+M', 'F5', 'Ctrl+', 'Ctrl+F13', 'Super+L', 5]) assert.equal(kept(x), '');
+});
+
+test('two pages have one large photo and up to three small ones, or a wide one', () => {
+  const wide = x => x === 'W',
+    of = s => share([...s], wide).map(l => l.join(''));
+  assert.deepEqual(of(''), ['']);
+  assert.deepEqual(of('aaaaa'), ['aaaa', 'a']);
+  assert.deepEqual(of('WaWa'), ['Wa', 'Wa']);
+  assert.deepEqual(of('aWaa'), ['aWa', 'a']);
+  assert.deepEqual(of('WWW'), ['WW', 'W']);
+});
+
+test('the days are in order, also those without a photo', () => {
+  const l = daysOf(
+    {
+      moments: [moment(5), moment(1), moment(2, { at: +new Date(2026, 11, 24, 9) })],
+      days: { '2026-12-25': { note: 'x' } },
+    },
+    dayKey,
+  );
+  assert.deepEqual(
+    l.map(x => [x.day, x.moments.map(m => m.id)]),
+    [
+      ['2026-12-24', [id(2)]],
+      ['2026-12-25', []],
+      ['2026-12-26', [id(1), id(5)]],
+    ],
+  );
+});
+
+test('an easter egg has a pocket of its own, and a wide card takes two', () => {
+  const eggs = Array.from({ length: 8 }, (_, i) => ({ id: `e${i}` })),
+    egg = (n, of, by = 'gus') => moment(n, { kind: 'egg', of, by, who: [by] }),
+    l = cardsOf([egg(1, 'e6'), egg(2, 'e6'), egg(3, 'e1', 'rollo'), moment(4, { who: ['rollo', 'gus'] })], 'gus', eggs);
+  assert.equal(l.length, 2);
+  assert.equal(l[0].got, 1);
+  assert.deepEqual([l[1].eggs[0].nr, l[1].eggs[0].m.id], [7, id(1)]);
+  assert.deepEqual(l[1].eggs.slice(2), [null, null, null, null]);
+  assert.deepEqual(
+    l[0].rest.filter(Boolean).map(m => m.id),
+    [id(4), id(2)],
+    'the newest first, and the second time is one more card',
+  );
+  const w = moment(9, { box: [0, 0, 200, 90] }),
+    s = moment(8);
+  assert.deepEqual(fill([s, s, w]), [[s, s, null, w, null]]);
+  assert.deepEqual(fill([]), [Array(6).fill(null)]);
+});
+
+test('the diary has what is new, once, and leaves out who has only just moved in', () => {
+  const pack = i => packs.find(p => p.id === i),
+    gus = pack('gus'),
+    t = (k, v) => Object.entries(v || {}).reduce((s, [a, b]) => s.replace(`{${a}}`, b), WORDS[k]),
+    has = more => ({ pets: { gus: { secrets: [], xp: 0, n: {}, ...more } } }),
+    food = gus.foods[0],
+    say = { pack, nameOf: i => pack(i).name, t };
+  const l = news(
+    known(has()),
+    known({
+      pets: { ...has({ secrets: [gus.secrets[0].id], xp: 1e4, n: { [`feed:${food.id}`]: 1 } }).pets, rollo: { secrets: ['x'] } },
+    }),
+    say,
+  );
+  assert.deepEqual(
+    l.map(x => x[0]),
+    ['egg', 'star', 'heart'],
+  );
+  assert.ok(l[0][1].includes(gus.secrets[0].name));
+
+  const days = {},
+    store = { save: has(), subscribe() {}, pack, nameOf: say.nameOf },
+    diary = createDiary({ store, t, days: () => days, write: (d, v) => (days[d] = { ...days[d], ...v }), now: () => AT });
+  store.save = has({ secrets: gus.secrets.slice(0, 7).map(s => s.id), xp: 1e4 });
+  diary.look();
+  diary.look();
+  assert.equal(days['2026-12-26'].lines.length, 5);
+  assert.ok(days['2026-12-26'].lines.every(x => x[0] === 'egg'));
+  diary.worked(25);
+  diary.worked(50);
+  assert.equal(days['2026-12-26'].minutes, 75);
+});
+
+/* the pictures of a GIF as another program would see them: [[red, green, blue] of every pixel, how long] */
+function played(b) {
+  const word = i => b[i] | (b[i + 1] << 8),
+    [w, h, most] = [word(6), word(8), 2 << (b[10] & 7)],
+    colour = i => b.subarray(13 + i * 3, 16 + i * 3).join(),
+    all = Array(w * h).fill(''),
+    out = [];
+  let i = 13 + most * 3,
+    [wait, clear] = [0, -1];
+  while (b[i] !== 0x3b) {
+    if (b[i] === 0x21) {
+      if (b[i + 1] === 0xf9) [wait, clear] = [word(i + 4), b[i + 3] & 1 ? b[i + 6] : -1];
+      for (i += 2; b[i]; i += b[i] + 1);
+      i++;
+      continue;
+    }
+    const [x, y, wide] = [word(i + 1), word(i + 3), word(i + 5)],
+      least = b[i + 10],
+      data = [];
+    for (i += 11; b[i]; i += b[i] + 1) data.push(...b.subarray(i + 1, i + 1 + b[i]));
+    i++;
+    const [CLEAR, END] = [1 << least, (1 << least) + 1];
+    let [size, codes, was, at, n] = [least + 1, [], null, 0, 0];
+    for (;;) {
+      let c = 0;
+      for (let k = 0; k < size; k++, at++) c |= ((data[at >> 3] >> (at & 7)) & 1) << k;
+      if (c === END) break;
+      if (c === CLEAR) {
+        codes = Array.from({ length: CLEAR + 2 }, (_, k) => [k]);
+        [size, was] = [least + 1, null];
+        continue;
+      }
+      const l = codes[c] || [...was, was[0]];
+      if (was && codes.length < 4096) codes.push([...was, l[0]]);
+      if (codes.length === 1 << size && size < 12) size++;
+      was = l;
+      for (const v of l) {
+        if (v !== clear) all[(y + Math.floor(n / wide)) * w + x + (n % wide)] = colour(v);
+        n++;
+      }
+    }
+    out.push([[...all], wait]);
+  }
+  return out;
+}
+test('a GIF shows every picture as it was, for as long as it should', async () => {
+  const [w, h] = [97, 61],
+    ms = [100, 40, 250],
+    at = f => {
+      if (f >= ms.length) return null;
+      const px = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < w * h; i++)
+        px.set([((i * 7919) % 11) * 20, i % w > 30 + f * 20 ? 90 : 10, (i >> 6) % 3 ? 200 : 0, 255], i * 4);
+      return px;
+    },
+    b = await gif(w, h, at, ms),
+    seen = played(b);
+  assert.equal(kindOf(b), 'gif');
+  assert.deepEqual(
+    seen.map(x => x[1]),
+    [10, 4, 25],
+  );
+  for (const [f, [l]] of seen.entries()) {
+    const px = at(f);
+    assert.ok(
+      l.every((c, i) => c === px.subarray(i * 4, i * 4 + 3).join()),
+      `picture ${f}`,
+    );
+  }
+});
+
+test('the page may only ask for what the app answers', () => {
+  const read = f => fs.readFileSync(new URL(`../desktop/${f}`, import.meta.url), 'utf8'),
+    main = read('main/main.js'),
+    pre = read('main/preload.cjs');
+  for (const [, what] of pre.matchAll(/invoke\('(\w+)'/g))
+    assert.match(main, new RegExp(`(handle|answer)\\(\\s*'${what}'`), what);
+});

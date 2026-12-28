@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { createMascots, packs } from '../dist/pixel-mascots.mjs';
 import { cleanSettings } from '../player/rules.js';
 import { createService } from '../plugin/src/service.js';
+import { FITTED, fitted } from '../player/guests.js';
+import { markOf, shortened } from '../plugin/src/badges.js';
 import { hatsOf } from '../player/plays.js';
 import { starter } from '../tools/starter.mjs';
 
@@ -286,4 +288,53 @@ test('the example of the guide works on everybody', async () => {
     );
   remove();
   assert.equal(trace(s), before);
+});
+
+test('what the three plugins bring is drawn for each mascot', () => {
+  const large = { wear: [44, 32], snack: [16, 16] };
+  for (const thing of FITTED) {
+    const seen = new Set();
+    for (const { id } of packs) {
+      const p = fitted(thing, id),
+        [w, h] = p.pin ? large.wear : large.snack;
+      assert.ok(p.w <= w && p.h <= h, `${thing} of ${id} is ${p.w} by ${p.h}`);
+      for (const q of [p, p.front].filter(Boolean)) {
+        assert.equal(q.px.length, q.w * q.h);
+        assert.ok(q.px.every(c => !c || /^#[0-9a-f]{6}$/.test(c)));
+      }
+      seen.add(`${p.w}x${p.h}`);
+    }
+    assert.ok(seen.size > 1, `${thing} is the same size on everybody`);
+  }
+  assert.equal(fitted('demo:cap', 'gus'), null);
+  assert.equal(fitted('hwmon:propeller', 'morel'), null);
+});
+
+test('a plugin can bring a picture for one mascot, and a ribbon of its own', async () => {
+  const s = await make(),
+    tall = { rows: Array(12).fill('kyyyk'), colours: TAG.colours },
+    cap = { id: 'cap', name: 'Cap', on: 'head', picture: 'cap', pin: [2, 2] },
+    look = id => {
+      const p = s.pack(id);
+      return drawn(p, 'demo:cap', p.colours[0].id);
+    };
+  let h = s.extend(plug({ outfits: [cap] }));
+  const before = ['gus', 'moby'].map(look);
+  h.remove();
+  h = s.extend(plug({ outfits: [{ ...cap, fits: { gus: { picture: tall } } }], icon: BUN, colour: '#3d6f9e' }));
+  assert.notEqual(look('gus'), before[0]);
+  assert.equal(look('moby'), before[1]);
+  const { from } = s.pack('gus').wear.find(x => x.id === 'demo:cap');
+  assert.equal(from.colour, '#3d6f9e');
+  assert.deepEqual(markOf(from), { icon: from.icon, colour: from.colour });
+  assert.ok(markOf({ id: 'somebody' }).icon.px.some(Boolean));
+  assert.deepEqual(['Hardware Monitor', 'Comfy Chat', 'My Own Builds', 'Extraordinary'].map(shortened), [
+    'Hardware',
+    'Comfy Chat',
+    'My Own',
+    'Extraordinary',
+  ]);
+  h.remove();
+  assert.throws(() => s.extend(plug({ outfits: [{ ...cap, fits: { gus: 'cup' } }] })), /fits\.gus/);
+  assert.throws(() => s.extend(plug({ icon: { rows: ['k'.repeat(12)], colours: { k: '#17131f' } } })), /largest is 11 by 11/);
 });

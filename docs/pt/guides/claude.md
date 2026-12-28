@@ -38,6 +38,7 @@ Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta nã
 - `/mascots` abre o painel deles: cuidados, roupas, achados e configurações.
 - Pegue um com o mouse e solte, ou jogue-o.
 - O som fica desligado até você ligar em **Settings › Sound**.
+- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela e um deles abre. **Settings › Progress** diz quanto falta para a próxima e o que pode vir nela.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 ## Atualizar e remover

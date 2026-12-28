@@ -1,0 +1,181 @@
+/* The last few seconds, so that a moment can still be kept when it is over. What is remembered is who played which picture where,
+   never the screen: a picture is only drawn once you ask for one. */
+import { onCanvas } from '../../player/index.js';
+
+export const EVERY = 100, // ms between two of them
+  BACK = 10000, // ms: so far back you can go
+  LONG = 45000; // and so far when a scene or an easter egg took longer than that
+
+/* what goes in front of what, as in player/style.css */
+const DEEP = [
+  ['pxm-back', 0],
+  ['pxm-behind', 1],
+  ['pxm-front', 5],
+  ['pxm-top', 3],
+  ['pxm-among', 2],
+  ['pxm-pet', 2],
+];
+const deep = e => DEEP.find(([c]) => e.classList.contains(c))?.[1] ?? 4;
+
+/* where something is, in pixels of the drawing: its transform, around the point it turns about. Whatever stands upright lies
+   on whole pixels, so nothing gets wider or thinner than it was drawn */
+function place(style, wide, tall, u, k) {
+  const m = new DOMMatrix(style.transform === 'none' ? '' : style.transform),
+    [ox, oy] = (style.transformOrigin || '0 0')
+      .split(' ')
+      .map((v, i) => (v.endsWith('%') ? (parseFloat(v) / 100) * [wide, tall][i] : parseFloat(v) || 0)),
+    e = (m.e + ox - m.a * ox - m.c * oy) / u,
+    f = (m.f + oy - m.b * ox - m.d * oy) / u,
+    even = !m.b && !m.c;
+  return [(m.a * k) / u, (m.b * k) / u, (m.c * k) / u, (m.d * k) / u, even ? Math.round(e) : e, even ? Math.round(f) : f];
+}
+/* the part of it that shows, from `inset(top right bottom left)`, in pixels of the drawing */
+function shows(clip, w, h, k) {
+  const l = /^inset\(([^)]*)\)/
+    .exec(clip || '')?.[1]
+    .split(' ')
+    .map(v => parseFloat(v) / k || 0);
+  if (!l) return null;
+  const [t, r = t, b = t, a = r] = l;
+  return [Math.max(0, a), Math.max(0, t), Math.min(w, w - r), Math.min(h, h - b)];
+}
+
+/* What somebody is in the middle of: an easter egg, something they do together, or null */
+export function going(w) {
+  for (const p of w.pets)
+    if (p.scene?.open && p.scene.secret) return { kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene };
+  for (const p of w.pets)
+    if (p.scene?.open && p.scene.name)
+      return {
+        kind: 'group',
+        id: p.scene.name,
+        by: p.id,
+        run: p.scene,
+        with: w.pets.filter(q => q !== p && q.part === p.scene).map(q => q.id),
+      };
+  return null;
+}
+/* where in its animation a mascot is: taking something out or putting it away is no moment to keep */
+export function middle(pack, id, f, cycles = 1) {
+  const a = pack.intro(id),
+    b = pack.total(id, cycles) - pack.outro(id);
+  return f >= a && f < b;
+}
+
+/* everything on the layer as it is now */
+export function look(w, now) {
+  const u = w.unit,
+    pets = new Map(w.pets.map(p => [p.root, p])),
+    parts = [],
+    crew = [];
+  let said = '';
+  for (const e of w.layer.children) {
+    const pet = pets.get(e);
+    if (pet) {
+      const { player: q, pack } = pet,
+        s = pet.canvas.style;
+      if (pet.gone || e.style.visibility === 'hidden' || !q.shown) continue;
+      const [id, f, o] = q.shown,
+        k = pet.cell,
+        { from: _, mix: __, ...plain } = o; // the pose itself, not halfway from the last one to it
+      parts.push({
+        z: 2 + (pet.row || 0),
+        pack,
+        shown: [id, f, plain],
+        m: place(s, pack.W * k, pack.H * k, u, k),
+        clip: shows(s.clipPath, pack.W, pack.H, k),
+        pet: pet.id,
+      });
+      const whole =
+        !pet.side && !pet.sink && !pet.leaving && !pet.held && pet.x - pet.half >= 0 && pet.x + pet.half <= w.layer.clientWidth;
+      crew.push({
+        id: pet.id,
+        x: pet.x / u,
+        y: pet.y / u,
+        floor: (w.surface(pet.key)?.y ?? pet.y) / u,
+        half: pet.half / u,
+        high: pet.high / u,
+        anim: id,
+        f,
+        wear: String(pet.wears),
+        whole,
+        good: whole && middle(pack, id, f, o.cycles),
+        calm: !pet.busy && !pet.air,
+      });
+      continue;
+    }
+    if (e.classList.contains('pxm-say')) continue;
+    if (e.classList.contains('pxm-shade')) continue;
+    const c = e.tagName === 'CANVAS' ? e : e.querySelector('canvas'),
+      s = e.style,
+      fade = s.opacity === '' ? 1 : Number(s.opacity);
+    if (c) {
+      const d = onCanvas(c),
+        k = d && parseFloat(c.style.width || s.width) / d.w;
+      if (!d || !(k > 0) || !fade) continue;
+      const m = place({ transform: s.transform, transformOrigin: s.transformOrigin }, d.w * k, d.h * k, u, k);
+      parts.push({ z: deep(e), w: d.w, h: d.h, px: d.px, m, clip: shows(s.clipPath, d.w, d.h, k), fade });
+      continue;
+    }
+    /* sparks, confetti, ropes and words. What moves by itself isn't where its style says */
+    const g = getComputedStyle(e),
+      wide = parseFloat(g.width),
+      tall = parseFloat(g.height),
+      text = e.classList.contains('pxm-shout') && e.textContent;
+    if (!(wide > 0) || !(tall > 0) || Number(g.opacity) < 0.15) continue;
+    const m = place(g, wide, tall, u, u);
+    if (text)
+      parts.push({
+        z: 4,
+        text,
+        colour: g.color,
+        size: parseFloat(g.fontSize) / u,
+        m,
+        wide: wide / u,
+        tall: tall / u,
+        fade: Number(g.opacity),
+      });
+    else if (/^rgb/.test(g.backgroundColor) && g.backgroundColor !== 'rgba(0, 0, 0, 0)' && wide < 600)
+      parts.push({
+        z: deep(e),
+        colour: g.backgroundColor,
+        wide: Math.max(1, Math.round(wide / u)),
+        tall: Math.max(1, Math.round(tall / u)),
+        m,
+        fade: Number(g.opacity),
+      });
+  }
+  const on = going(w);
+  /* what is said in it. Never what somebody only passes on to you: that may be private */
+  if (on)
+    for (const p of [on.run.pet, ...w.pets])
+      if (!said && p?.bubble && !p.bubble.own && !p.asking && p.bubble.tagName === 'DIV') said = p.bubble.textContent;
+  parts.sort((a, b) => a.z - b.z);
+  return { t: now, on, parts, crew, said };
+}
+
+/* The last seconds. While something special goes on, all of it stays, from its beginning */
+export class Moments {
+  constructor(world) {
+    this.world = world; // world() gives the one there is now
+    this.list = [];
+  }
+  start() {
+    this.timer ||= setInterval(() => this.step(), EVERY);
+  }
+  step(now = performance.now()) {
+    const w = this.world();
+    if (!w || w.empty) {
+      this.list = [];
+      return;
+    }
+    const last = this.list.at(-1),
+      busy = w.pets.some(p => p.scene || p.busy);
+    /* while they only stand about, one now and then is enough */
+    if (last && !busy && !last.busy && now - last.t < EVERY * 4) return;
+    this.list.push({ ...look(w, now), busy });
+    const run = this.list.at(-1).on?.run || this.list.findLast(x => x.on && now - x.t < BACK)?.on.run,
+      first = run && this.list.find(x => x.on?.run === run)?.t;
+    this.list = this.list.filter(x => now - x.t < BACK || (run && x.t >= first && now - x.t < LONG));
+  }
+}

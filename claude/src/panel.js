@@ -973,7 +973,12 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       ],
       sound: () => [...(menu.audio ? [volume, choice('ears', w.ears, w.earsHelp)] : []), choice('quiet', w.quiet)],
       /* what can't be undone is always at the end */
-      progress: () => [tick('unlocked', w.unlocked, w.unlockedHelp), tick('snacks', w.earn), again],
+      progress: () => [
+        tick('snail', w.snail, menu.snail),
+        tick('unlocked', w.unlocked, w.unlockedHelp),
+        tick('snacks', w.earn),
+        again,
+      ],
       app: () => [
         menu.newer
           ? [

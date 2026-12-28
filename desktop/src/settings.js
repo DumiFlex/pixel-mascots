@@ -1,8 +1,16 @@
 /* The app's own part of the settings: programs, screens and what they notice */
+import { TOOLS } from './news.js';
+
+/* what was pressed, as main/files.js wants it, or '' while it isn't one yet: Ctrl or Alt, and a letter, a number or F1 to F12 */
+export function shortcutOf(e) {
+  const key = /^Key([A-Z])$/.exec(e.code)?.[1] || /^Digit(\d)$/.exec(e.code)?.[1] || /^F([1-9]|1[0-2])$/.exec(e.code)?.[0];
+  if (!key || !(e.ctrlKey || e.altKey) || e.metaKey) return '';
+  return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join('+');
+}
 export const extra =
-  ({ own, life, desktop, acted, page }) =>
+  ({ own, life, desktop, acted, page, openBook, snap }) =>
   kit => {
-    const { React, h, t, Field, Switch } = kit;
+    const { React, h, t, useStore, Field, Switch, Portrait } = kit;
     function Programs({ off }) {
       const [l, set] = React.useState([]),
         asked = React.useRef(0);
@@ -69,7 +77,11 @@ export const extra =
         h(
           'div',
           { className: 'pxm-row' },
-          ['catch', 'hide', 'dance', ...(life()?.goose ? ['pointer'] : [])].map(x =>
+          [
+            ...(own().can.windows ? ['catch', 'hide'] : []),
+            'dance',
+            ...(life()?.goose && own().can.pointer ? ['pointer'] : []),
+          ].map(x =>
             h(
               'button',
               { key: x, type: 'button', disabled: off, onClick: () => (set(!life().play(x)), acted()) },
@@ -77,7 +89,74 @@ export const extra =
             ),
           ),
         ),
-        h('p', null, t(no ? 'cannot' : 'showMeHelp')),
+        h('p', null, no ? t('cannot') : own().can.windows && t('showMeHelp')),
+      );
+    }
+    /* the pictures you keep of them */
+    function Kept({ off }) {
+      const [no, set] = React.useState(false);
+      return h(
+        'section',
+        null,
+        h('h3', null, t('book')),
+        h(
+          'div',
+          { className: 'pxm-row' },
+          h('button', { type: 'button', disabled: off, onClick: () => set(!snap()) }, t('keepNow')),
+          h('button', { type: 'button', onClick: () => openBook() }, t('book_open')),
+        ),
+        h('p', null, t(no ? 'keepNobody' : 'keepNowHelp')),
+      );
+    }
+    /* A shortcut is taken down while the button waits for it, and only then does the page look at what you press */
+    function Shortcut({ which }) {
+      const [asks, set] = React.useState(false),
+        now = own().keys[which],
+        put = x => desktop.say('own', { keys: { ...own().keys, [which]: x } }),
+        press = e => {
+          if (!asks) return;
+          if (e.key === 'Tab') return set(false);
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.key === 'Escape') return set(false);
+          const x = shortcutOf(e);
+          if (!x) return;
+          put(x);
+          set(false);
+        };
+      return h(
+        Field,
+        {
+          label: t(`keys_${which}`),
+          help: t(asks ? 'keysAsk' : own().taken?.includes(which) ? 'keysTaken' : `keys_${which}Help`),
+        },
+        h(
+          'span',
+          { className: 'pxm-keys' },
+          h(
+            'button',
+            { type: 'button', 'aria-pressed': asks, onClick: () => set(!asks), onKeyDown: press, onBlur: () => set(false) },
+            asks ? t('keysPress') : now ? now.replaceAll('+', ' + ') : t('keysNone'),
+          ),
+          now && h('button', { type: 'button', onClick: () => put('') }, t('keysOff')),
+        ),
+      );
+    }
+    function Backup() {
+      const [word, set] = React.useState(''),
+        ask = what => async () => {
+          const x = await desktop[what]();
+          set(x === false ? t(`${what}Not`) : typeof x === 'string' ? t('savedAs', { file: x }) : '');
+        };
+      return h(
+        Field,
+        { label: t('backup'), help: word || t('backupHelp'), tall: true },
+        h(
+          'span',
+          { className: 'pxm-keys' },
+          h('button', { type: 'button', onClick: ask('backup') }, t('backupDo')),
+          h('button', { type: 'button', onClick: ask('restore') }, t('restoreDo')),
+        ),
       );
     }
     const tick = (off, k, help) =>
@@ -108,17 +187,104 @@ export const extra =
         )
       );
     }
-    const Where = p => h(React.Fragment, null, h(Screens, p), h(Programs, p));
+    const Where = p => h(React.Fragment, null, h(Screens, p), own().can.windows && h(Programs, p));
+    /* The coding tools on this computer. Before a line is written you see which, and where */
+    function Tool({ x, off, done }) {
+      const s = useStore(),
+        [asks, set] = React.useState(false),
+        [failed, fail] = React.useState(false),
+        plan = React.useRef(null),
+        { name, by } = TOOLS[x.id],
+        who = own().tools[x.id] || by;
+      const link = on => {
+        set(false);
+        desktop.link(x.id, on).then(ok => {
+          fail(!ok);
+          done();
+        });
+      };
+      /* it opens below the switch, which may be the last you see of the page */
+      React.useEffect(() => {
+        if (asks) plan.current?.scrollIntoView({ block: 'nearest' });
+      }, [asks]);
+      return h(
+        'div',
+        { className: 'pxm-tool' },
+        h(Switch, {
+          label: name,
+          help: t(asks ? 'toolLook' : failed ? 'toolNot' : x.on ? (x.heard ? 'toolOn' : `toolWait_${x.id}`) : 'toolOff'),
+          off,
+          on: x.on || asks,
+          set: on => (on ? (fail(false), set(true)) : asks ? set(false) : link(false)),
+        }),
+        asks &&
+          h(
+            'div',
+            { className: 'pxm-plan', ref: plan },
+            h('p', null, t(x.id === 'opencode' ? 'toolPlanFile' : 'toolPlan', { name })),
+            h('code', null, x.file),
+            h('details', null, h('summary', null, t('toolLines')), h('pre', { tabIndex: 0 }, x.lines)),
+            h(
+              'span',
+              { className: 'pxm-keys' },
+              h('button', { type: 'button', className: 'pxm-go', onClick: () => link(true) }, t('toolYes')),
+              h('button', { type: 'button', onClick: () => set(false) }, t('toolNo')),
+            ),
+          ),
+        x.on &&
+          h(
+            'div',
+            { className: 'pxm-who', role: 'group', 'aria-label': t('toolWho', { name }) },
+            s.packs
+              .filter(p => s.met.includes(p.id) || p.id === who)
+              .map(p =>
+                h(
+                  'button',
+                  {
+                    key: p.id,
+                    type: 'button',
+                    disabled: off,
+                    title: s.save.pets[p.id]?.name || p.name,
+                    'aria-label': s.save.pets[p.id]?.name || p.name,
+                    'aria-pressed': who === p.id,
+                    onClick: () => desktop.say('own', { tools: { ...own().tools, [x.id]: p.id } }),
+                  },
+                  h(Portrait, { pack: p, colour: s.save.pets[p.id]?.colour, size: 38, pad: 4, k: 0.75 }),
+                ),
+              ),
+          ),
+      );
+    }
+    function Tools({ off }) {
+      const [l, set] = React.useState(null),
+        ask = () => desktop.links().then(set);
+      React.useEffect(() => {
+        const again = setInterval(ask, 2000);
+        ask();
+        return () => clearInterval(again);
+      }, []);
+      const here = l?.filter(x => x.here || x.on);
+      return h(
+        Field,
+        { label: t('tools'), help: t(here && !here.length ? 'toolsNone' : 'toolsHelp'), tall: true },
+        h(
+          'div',
+          { className: 'pxm-tools' },
+          here?.map(x => h(Tool, { key: x.id, x, off, done: ask })),
+        ),
+      );
+    }
     /* what they do by themselves */
     const Does = ({ off }) =>
       h(
         React.Fragment,
         null,
-        tick(off, 'windows', 'windowsHelp'),
+        own().can.windows && tick(off, 'windows', 'windowsHelp'),
         tick(off, 'music', 'musicHelp'),
-        life()?.goose && tick(off, 'pointer', 'pointerHelp'),
+        life()?.goose && own().can.pointer && tick(off, 'pointer', 'pointerHelp'),
         tick(off, 'night'),
         life()?.battery && tick(off, 'power'),
+        h(Tools, { off }),
       );
     /* what is about the app and not about them */
     const Desk = ({ off }) =>
@@ -127,12 +293,17 @@ export const extra =
         null,
         own().startup !== null && tick(off, 'startup'),
         (own().still || own().move) && tick(off, 'move', 'moveHelp'),
-        tick(off, 'private', 'privateHelp'),
+        own().can.private && tick(off, 'private', 'privateHelp'),
+        own().can.keys && h(Shortcut, { which: 'away' }),
+        own().can.keys && h(Shortcut, { which: 'keep' }),
+        h(Backup),
       );
     return {
-      extra: { care: ShowMe, where: Where, does: Does, app: Desk },
+      extra: { care: p => h(React.Fragment, null, h(Kept, p), h(ShowMe, p)), where: Where, does: Does, app: Desk },
       acted,
       page: { id: 'time', View: page(kit) },
       alone: true,
+      shakes: own().can.shake,
+      types: own().can.types,
     };
   };

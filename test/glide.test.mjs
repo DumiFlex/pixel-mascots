@@ -54,10 +54,10 @@ test('whoever is put somewhere else is there at once', () => {
   assert.equal(p.behind(10), 0, 'and in your hand it goes where you go');
 });
 test('only whoever hurries or is in the air makes the app draw more often', () => {
-  const pace = (id, pace, air = false) => {
+  const pace = (id, going, air = false) => {
     const w = Object.create(World.prototype);
     return Object.assign(w, {
-      pets: [{ pace, air, player: { id }, pack: { moves: { walk: { id: 'walk' } } } }],
+      pets: [{ going, air, player: { id }, pack: { moves: { walk: { id: 'walk' } } } }],
       parting: new Set(),
     }).pace;
   };

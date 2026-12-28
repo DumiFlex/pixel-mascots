@@ -31,6 +31,7 @@ Depois, reinicie o DSH.
 - Clique com o botão direito nele, ou nos três pontos ao lado, para abrir o painel: petiscos, roupas, o que você encontrou e as configurações.
 - Quando um chat precisa de você, um mascote avisa. Clique nele para abrir esse chat.
 - Os outros se mudam conforme os seus sobem de nível. Os **Ajustes** do painel podem liberar tudo na hora.
+- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela e um deles abre. **Ajustes › Progresso** diz quanto falta para a próxima e o que pode vir nela.
 
 Agitação demais? A lua no topo do painel os acalma, o alto-falante desliga os sons. Prefere não ver ninguém? Desligue **Ajustes › Mascotes › Mostrar mascotes** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 

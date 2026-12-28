@@ -1,7 +1,7 @@
 /* What is under the stage: looking after a mascot, dressing it, and what has been found. */
 import { achievementsOf, secretsOf } from '../../player/book.js';
 import { icon } from '../../player/icons.js';
-import { RARITY, bought, byRarity, coloured, hungry, one, onShow, priceOf, rarityOf } from '../../player/rules.js';
+import { RARITY, bought, byRarity, coloured, hungry, one, onShow, rarityOf } from '../../player/rules.js';
 
 /* what they can do together, by what kind of evening it is; anything else is a prank */
 const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes', 'copy', 'fountain', 'ride'],
@@ -81,7 +81,7 @@ export function createPages(kit) {
               className: `pxm-item${open ? '' : ' pxm-shop'}`,
               style: { '--rare': RARITY[rarityOf(f)].colour },
               title: [f.name, rarity(f), source(f)].filter(Boolean).join(', '),
-              'aria-label': open ? `${f.name}, ${t('left', { n })}` : t('buyFor', { name: f.name, n: priceOf(f) }),
+              'aria-label': open ? `${f.name}, ${t('left', { n })}` : t('buyFor', { name: f.name, n: s.priceOf(f) }),
               'aria-pressed': open ? undefined : want === f,
               disabled: open && (!n || !free(s, pack)),
               onClick: () => {
@@ -95,7 +95,7 @@ export function createPages(kit) {
             h(From, { x: f }),
             h(Thing, { pack, id: f.id }),
             h('span', null, f.name),
-            open ? h('em', null, n) : h(Coins, { n: priceOf(f) }),
+            open ? h('em', null, n) : h(Coins, { n: s.priceOf(f) }),
           );
         }),
       ),
@@ -103,7 +103,7 @@ export function createPages(kit) {
         h(
           Offer,
           { title: want.name, sub: `${about(want)}. ${t('snackNew')}` },
-          h(Buy, { n: priceOf(want), name: want.name, onBuy: () => s.buy(pack.id, 'foods', want.id) && setSel(null) }),
+          h(Buy, { n: s.priceOf(want), name: want.name, onBuy: () => s.buy(pack.id, 'foods', want.id) && setSel(null) }),
         ),
     );
   }
@@ -183,7 +183,7 @@ export function createPages(kit) {
         'button',
         { key: x.id || name, type: 'button', disabled: !ok, onClick: () => (fn(), kit.acted?.(pack.id)), ...more },
         name,
-        h(From, { x }),
+        h(From, { x, small: true }),
       );
     return h(
       React.Fragment,
@@ -399,7 +399,7 @@ export function createPages(kit) {
                 className: `pxm-item${open ? '' : ' pxm-shop'}`,
                 style: { '--rare': RARITY[rarityOf(x)].colour },
                 title: [x.name, rarity(x), source(x)].filter(Boolean).join(', '),
-                'aria-label': open ? x.name : `${t('tryOn', { name: x.name })}, ${t('coins', { n: priceOf(x) })}`,
+                'aria-label': open ? x.name : `${t('tryOn', { name: x.name })}, ${t('coins', { n: s.priceOf(x) })}`,
                 'aria-pressed': tried || (open && on && !trying.now),
                 disabled: open && !s.writable,
                 onClick: () => click(x),
@@ -416,7 +416,7 @@ export function createPages(kit) {
                     k: pack.body.w > 60 || pack.body.h > 60 ? undefined : 1,
                   }),
               h('span', null, x.name),
-              !open && h(Coins, { n: priceOf(x) }),
+              !open && h(Coins, { n: s.priceOf(x) }),
             );
           }),
         ),
@@ -440,7 +440,7 @@ export function createPages(kit) {
             className: `pxm-item${x.open ? '' : ' pxm-shop'}`,
             style: x.kind === 'trip' ? { '--rare': RARITY[rarityOf(x)].colour } : undefined,
             title: x.kind === 'trip' ? `${backName(x)}, ${rarity(x)}` : backName(x),
-            'aria-label': x.open ? backName(x) : `${t('backLook', { name: backName(x) })}, ${t('coins', { n: priceOf(x) })}`,
+            'aria-label': x.open ? backName(x) : `${t('backLook', { name: backName(x) })}, ${t('coins', { n: s.priceOf(x) })}`,
             'aria-pressed': tried || (scene.id === x.id && !trying.now),
             disabled: x.open && !s.writable,
             onClick: () => {
@@ -450,7 +450,7 @@ export function createPages(kit) {
             },
           },
           h(View, { scene: x.scene }),
-          h('span', { className: 'pxm-line' }, backName(x), !x.open && h(Coins, { n: priceOf(x) })),
+          h('span', { className: 'pxm-line' }, backName(x), !x.open && h(Coins, { n: s.priceOf(x) })),
         );
       }),
     );
@@ -489,7 +489,7 @@ export function createPages(kit) {
         t(trip ? 'backStop' : 'tryStop'),
       ),
       h(Buy, {
-        n: priceOf(x),
+        n: s.priceOf(x),
         name,
         onBuy: () => {
           if (!(trip ? s.travel(x.id) : s.buy(pack.id, type, x.id))) return;

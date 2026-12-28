@@ -509,6 +509,10 @@ export function createFocus({ store, time, say, desktop }) {
     get on() {
       return focused();
     },
+    /* who sits at the hourglass, also in the break */
+    get who() {
+      return run() ? worker : null;
+    },
     stop: () => clearInterval(ticks),
   };
 }

@@ -131,7 +131,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | **`id`** | short name: small letters, digits, dashes | A name for the file |
 | **`name`** | text, up to 40 letters | What people see |
 | **`picture`** | name of a picture | What it looks like |
-| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
+| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start |
 | `season` | `newyear` `valentine` `easter` `halloween` `christmas` `winter` `spring` `summer` `autumn` | A present once this season has begun |
 
 ## `outfits`
@@ -147,7 +147,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | `hero` | true or false | Its costume when they are heroes |
 | `sheet` | name of a .png or .webp | For `full`: the whole sheet again in other clothes, laid out the same |
 | `auto` | true or false | `false`: it doesn’t put this on by itself in its season |
-| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
+| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start |
 | `season` | `newyear` `valentine` `easter` `halloween` `christmas` `winter` `spring` `summer` `autumn` | A present once this season has begun |
 
 ## `colours`
@@ -158,7 +158,7 @@ Every field of `mascot.json`. How to begin is in [README.md](README.md). A name 
 | **`name`** | text, up to 40 letters | What people see |
 | **`swatch`** | colour like "#ffd45e" | The dot in the list |
 | **`swap`** | names, each with: colour like "#ffd45e" | Colours of the drawing and what they turn into |
-| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8. Without it, it is there from the start |
+| `rarity` | `common` `uncommon` `rare` `epic` `legendary` | Costs coins: 1, 2, 3, 5 or 8 (6 and 10 for the last two where the snail post comes). Without it, it is there from the start |
 | `season` | `newyear` `valentine` `easter` `halloween` `christmas` `winter` `spring` `summer` `autumn` | A present once this season has begun |
 
 ## `secrets`
