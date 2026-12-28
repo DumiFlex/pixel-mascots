@@ -93,8 +93,8 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="${escape(about)}">
 <link rel="icon" href="site/logo.png?v=131"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(about)}"><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="${SITE}site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/guide.css?v=131"></head>
+<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=131">
+<link rel="stylesheet" href="site/top.css?v=131"><link rel="stylesheet" href="site/guide.css?v=131"><link rel="modulepreload" href="site/guide.js?v=131"><link rel="modulepreload" href="site/outside.js?v=131"><link rel="modulepreload" href="site/rooms.js?v=131"><link rel="modulepreload" href="site/pixels.mjs?v=131"></head>
 <body>
 <nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b>${[
   ['./#house', 'Meet them'],
