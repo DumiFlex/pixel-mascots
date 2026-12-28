@@ -12,6 +12,7 @@ const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes'
     'carol',
     'band',
     'listen',
+    'housecall',
     'bath',
     'story',
     'photo',

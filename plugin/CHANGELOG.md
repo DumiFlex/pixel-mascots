@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: switching to another mascot in the panel could stop the picture at the top, now and then.
+- Fixed: one button under **Everybody** had no proper name. It is **Visit the small house**, for a visit to Nook.
+
 ## 1.4.0 — 2026-12-28
 
 - Fixed: the button for quiet at the top of the panel shows a sun while they are up and a moon while it is quiet. It was always a moon.
