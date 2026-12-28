@@ -357,8 +357,9 @@ export class SnailPost {
     const away = t - w.touched > REST && !this.active(t);
     if (away !== !!this.tucked) return this.run(() => this.tuck(away));
     if (away) return;
-    if (q.x - this.route.to > 4 * w.unit) return this.run(() => this.steps(2));
-    if (w.mode() === 'off' && !w.calm() && !this.box.hush()) return this.run(() => this.unload());
+    if (q.x - this.route.to > 4 * w.unit)
+      return this.run(() => this.steps(Math.min(4, Math.ceil((q.x - this.route.to) / (STEP * w.unit)))));
+    if (w.mode() === 'off' && !this.box.hush()) return this.run(() => this.unload());
     this.rest(t);
   }
   /* it blinks, and has a look round */

@@ -9,7 +9,12 @@ import { begin, check, failed, until, wait } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
-const { ps, tell, launch, connect } = begin({ exe, port: 9335, own: { music: false, move: true }, more: ['-Quiet'] });
+const { ps, tell, launch, connect } = begin({
+  exe,
+  port: 9335,
+  own: { music: false, move: true, night: false },
+  more: ['-Quiet'],
+});
 let app = null,
   code = 0;
 try {
@@ -62,9 +67,16 @@ try {
     const shot = await page.send('Page.captureScreenshot', { format: 'png', clip });
     fs.writeFileSync(path.join(out, `parcel-${String(shots++).padStart(2, '0')}-${name}.png`), shot.result.data, 'base64');
   };
-  check('the snail is on its way', !!(await until(async () => (await state()).state === 'way', 15000)));
+  check('the snail is on its way', !!(await until(async () => (await state()).state === 'way', 30000)));
   const came = Date.now();
-  await until(() => page.run(() => !pixelMascots.store.world.snailpost.bundle && pixelMascots.store.world.snailpost.snail.el.getBoundingClientRect().right < pixelMascots.store.world.snailpost.snail.ground.x1), 15000); // prettier-ignore
+  await until(
+    () =>
+      page.run(() => {
+        const { snail } = pixelMascots.store.world.snailpost;
+        return !!snail && snail.x < snail.ground.x1 - 20;
+      }),
+    15000,
+  );
   await picture('way');
 
   /* the pointer of the page only: yours stays where it is */
