@@ -143,7 +143,7 @@ export class Onlooker {
     const out = this.out;
     if (out === undefined) this.pressed = 0;
     else if (!this.pressed) this.pressed = t + rnd(250, 500 + wakes * 500);
-    else if (t > this.pressed + 2000 || (t > this.pressed && !w.together.passing(p))) {
+    else if (t > this.pressed + w.together.patience(p, out)) {
       this.pressed = 0;
       await this.walk(out);
       this.set('look', rnd(1.5, 4));

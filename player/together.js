@@ -718,6 +718,15 @@ export class Together {
     for (let x = out; x >= x0 && x <= x1; x += d * 8 * this.world.unit) if (free(x)) return x;
     return out;
   }
+  /* How long q bears it to stand in the way before it goes to x, in ms. Whoever would have to walk past others to get there stays
+     where it is for a while: most of the time it is over by then, or has moved on */
+  patience(q, x) {
+    const [a, b] = [q.x, x].sort((m, n) => m - n),
+      past =
+        b - a > q.half * 4 &&
+        this.world.pets.some(o => o !== q && !o.gone && o.key === q.key && !showOf(o) && o.x > a && o.x < b);
+    return past ? 5000 : this.passing(q) ? 2000 : 0;
+  }
   /* is somebody of the scene it stands in the way of on the move just now, walking or being carried along? */
   passing(q) {
     const s = this.show(q),
