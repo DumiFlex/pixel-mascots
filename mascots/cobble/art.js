@@ -483,12 +483,13 @@ const SUITS = {
 
 /* ---- the whole figure ---- */
 /* A sleeve or the staff in front of the hat can leave a sliver of brim showing on its far side, cut off from
-   the rest. That reads as a mistake, so what is left of a cut piece goes when it is that small. */
-function slivers(hat, top) {
+   the rest. That reads as a mistake, so what is left of a cut piece goes when it is that small. The ear flaps of the woolly hat are small
+   themselves: they stay as long as there is anything of them to see. */
+function slivers(hat, top, least = 18) {
   const near = i => [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1].filter(j => j >= 0 && j < hat.length);
   const islands = on => { const id = new Int32Array(hat.length), size = [0]; for (let s = 0; s < hat.length; s++) if (on(s) && !id[s]) { const n = size.length, q = [s]; id[s] = n; for (let h = 0; h < q.length; h++) for (const j of near(q[h])) if (on(j) && !id[j]) { id[j] = n; q.push(j); } size.push(q.length); } return { id, size }; };
   const cloth = i => hat[i] && hat[i] !== INK, all = islands(cloth), seen = islands(i => cloth(i) && !top[i]), gone = [];
-  for (let i = 0; i < hat.length; i++) if (seen.id[i] && seen.size[seen.id[i]] < 18 && seen.size[seen.id[i]] < .6 * all.size[all.id[i]]) gone.push(i);
+  for (let i = 0; i < hat.length; i++) if (seen.id[i] && seen.size[seen.id[i]] < least && seen.size[seen.id[i]] < .6 * all.size[all.id[i]]) gone.push(i);
   for (const i of gone) hat[i] = null;
   for (const i of gone) for (const j of near(i)) if (hat[j] === INK && !near(j).some(k => cloth(k) && !top[k])) hat[j] = null;
 }
@@ -649,7 +650,7 @@ function figure(d, P, o) {
   const hat = d; d = layer();
   if (raised) free();
   if (!P.hung && (o.front === 2 || !flat && !o.front)) pole(); if (!flat || o.front === 2) holding();          // the staff is always held out in front, never tucked behind the hat
-  slivers(hat, d); for (let i = 0; i < d.length; i++) { const c = d[i] || hat[i]; if (c) under[i] = c; }
+  slivers(hat, d, hat_ === 'woolly' ? 5 : 18); for (let i = 0; i < d.length; i++) { const c = d[i] || hat[i]; if (c) under[i] = c; }
   ox = OX; oy = OY;
 }
 
