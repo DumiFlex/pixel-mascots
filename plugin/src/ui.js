@@ -20,7 +20,9 @@ const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H
 /* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
    settings.js.
    `page` is a page of its own, { id, View }, with a tab after the first one. `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
-   asked a mascot for something, or all of them: the host may want to get the panel out of the way */
+   asked a mascot for something, or all of them: the host may want to get the panel out of the way.
+   `helpers: false` where nothing works in the background, `tips: false` where the letter with the tips may not be in the panel:
+   the host then shows `Letter` where it may */
 export function createUi(React, store, marks, start, more) {
   const h = React.createElement,
     t = say;
@@ -562,5 +564,5 @@ export function createUi(React, store, marks, start, more) {
       h('path', { fill: '#fff', d: 'M3 4h2v3H3zM7 4h2v3H7z' }),
       h('path', { fill: '#23241f', d: 'M4 5h1v2H4zM8 5h1v2H8z' }),
     );
-  return { Layer, Mark, Panel, Dock, Icon, Card };
+  return { Layer, Mark, Panel, Dock, Icon, Card, Letter: kit.Letter };
 }

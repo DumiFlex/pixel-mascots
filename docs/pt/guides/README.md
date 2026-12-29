@@ -9,6 +9,7 @@ Como ter os mascotes, um guia para cada lugar onde eles podem viver:
 - [ChatGPT](chatgpt.md), um pet flutuante para o app de computador
 - [OpenCode](opencode.md), um plugin para o app de computador e o terminal
 - [Pi](pi.md), uma extensão para o terminal
+- [ComfyUI](comfyui.md), uma extensão para a tela de trabalho e o modo App
 - [Windows](windows.md), um app para a própria área de trabalho
 - [Linux](linux.md), um app para a própria área de trabalho
 

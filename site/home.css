@@ -14,7 +14,7 @@ main { position: relative; overflow: hidden; }
 #house { position: relative; width: var(--wide); margin-left: var(--left); }
 #roof { position: relative; margin-left: calc(var(--u) * -9); margin-top: calc(var(--u) * 2); z-index: 1; }
 #smoke { position: absolute; top: calc(var(--u) * 2); }
-.sign .long { font-size: 0.76em; }
+.sign .long { font-size: 0.65em; }
 #smoke i { position: absolute; width: calc(var(--u) * 7); height: calc(var(--u) * 5); background: #f4fbfd; box-shadow: calc(var(--u) * 2) calc(var(--u) * -2) #fff, calc(var(--u) * -2) var(--u) #d4e8f0; opacity: 0; animation: smoke 6s linear infinite; }
 #smoke i:nth-child(2) { animation-delay: 2s; }
 #smoke i:nth-child(3) { animation-delay: 4s; }
@@ -38,7 +38,7 @@ main { position: relative; overflow: hidden; }
 #roof:not([width]) { background: #5a4a72; clip-path: polygon(6% 52%, 94% 52%, 100% 100%, 0 100%); }
 #walls:not([width]) { background: #a8503c; }
 .room > canvas:not([width]) { width: 100%; height: 100%; background: #3a2c38; }
-.shop canvas { width: calc(var(--u) * 90); height: calc(var(--u) * 118); }
+.shop canvas { width: calc(var(--u) * 80); height: calc(var(--u) * 118); }
 .shop canvas:not([width]) { background: #8a6a4c; }
 /* a room is dark until somebody is home */
 .room::before, .room::after { content: ''; position: absolute; pointer-events: none; transition: opacity 0.5s; }
@@ -64,11 +64,11 @@ main { position: relative; overflow: hidden; }
 .plate span { flex: none; padding: 1px 12px 5px; background: #fff7e6; box-shadow: inset 0 -3px #d3bf9c, 0 0 0 var(--u) #17131c; font-size: clamp(19px, calc(var(--u) * 12), 34px); }
 .plate:hover span { background: #ffd45e; box-shadow: inset 0 -3px #c99a2e, 0 0 0 var(--u) #17131c; }
 
-#street { position: relative; padding: calc(var(--u) * 14) calc(var(--u) * 14) 0; }
+#street { position: relative; padding: calc(var(--u) * 14) calc(var(--u) * 5) 0; }
 #front { position: absolute; left: 0; top: 0; }
 #street h2, #shops { position: relative; }
-#street h2 { padding-left: calc(var(--u) * 8); }
-#shops { display: grid; grid-template-columns: repeat(6, calc(var(--u) * 90)); justify-content: space-between; margin-top: calc(var(--u) * 9); padding: 0; list-style: none; }
+#street h2 { padding-left: calc(var(--u) * 17); }
+#shops { display: grid; grid-template-columns: repeat(7, calc(var(--u) * 80)); justify-content: space-between; margin-top: calc(var(--u) * 9); padding: 0; list-style: none; }
 .shop { position: relative; display: block; text-decoration: none; }
 .sign { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); top: calc(var(--u) * 10); height: calc(var(--u) * 20); display: flex; align-items: center; justify-content: center; gap: 9px; color: #fff3d2; font: calc(var(--u) * 12.5)/1 "Jersey 10", monospace; white-space: nowrap; }
 .sign img { width: calc(var(--u) * 12); height: calc(var(--u) * 12); object-fit: contain; }
@@ -100,12 +100,12 @@ main { position: relative; overflow: hidden; }
 [data-cols='2'] :is(.top .in, .hero, .below .in, .foot .in) { width: auto; margin-inline: var(--left); padding-inline: max(0px, calc(14px - var(--left, 0px))); }
 [data-cols='2'] .top .in { margin-inline: 0; padding-inline: 14px; }
 [data-cols='2'] #shops { grid-template-columns: 1fr; gap: 26px; }
-[data-cols='2'] #shops li { display: grid; grid-template-columns: calc(var(--u) * 90) 1fr; gap: 16px; align-items: end; }
+[data-cols='2'] #shops li { display: grid; grid-template-columns: calc(var(--u) * 80) 1fr; gap: 16px; align-items: end; }
 [data-cols='2'] #shops div { padding: 0 6px 14px 0; }
 [data-cols='2'] #shops div b { display: block; margin-bottom: 4px; font: 400 27px/1 "Jersey 10", monospace; }
 [data-cols='2'] .sign span { display: none; }
 [data-cols='2'] .sign img { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
-[data-cols='2'] #street { padding-bottom: 0; }
+[data-cols='2'] #street { padding-inline: calc(var(--u) * 14); padding-bottom: 0; }
 [data-cols='2'] #street h2 { padding-left: calc(var(--u) * 8); font-size: 40px; }
 [data-cols='2'] .part { grid-template-columns: minmax(0, 1fr); }
 [data-cols='2'] .shed .cave { order: 0; justify-self: center; }

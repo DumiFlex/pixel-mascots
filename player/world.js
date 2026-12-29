@@ -49,6 +49,8 @@ export class World {
               is covered is no longer there to stand on, but whoever stands on the rest isn't pushed along
        shut   [left, right] of an element: whether something is in the way at that end, so nobody comes or goes there
        apart  two of them side by side stay two ledges, also when there is hardly a gap: each can move on its own
+     What elements() gives needn't be an element: a page that paints everything on one canvas hands in objects with `drawn: true`,
+     isConnected, contains() and getBoundingClientRect(), and says itself what can be seen. The same goes for avoid().
      'floor' and 'ceiling' are the edges of the layer, unless their place finds elements of its own.
      screens() for a layer over several screens: [{ x0, y0, x1, y1 }] of each, in pixels of the layer. Without it the layer
                is one page. heard() says whether they may be heard, instead of whether the page is in front. */
@@ -73,6 +75,7 @@ export class World {
     screens,
     heard,
     avoid = () => [],
+    taken = null,
     mail = null,
     parcels = null,
     naps = null,
@@ -98,6 +101,7 @@ export class World {
       screens,
       heard,
       avoid,
+      taken, // for a host that knows what is where: (x0, y0, x1, y1) => is something of its own in this box of the window?
       naps, // for a host that calls wake() itself for whatever moves: () => how many ms before a frame it has to be asked for one, or false for no naps
       glides, // false: the host lets them glide from one place to the next by itself
       stirred: now(),
@@ -357,7 +361,7 @@ export class World {
         const r = e.isConnected && this.shown(e) ? e.getBoundingClientRect() : null;
         if (
           !r ||
-          this.off.some(q => q.e !== e && q.e.contains(e)) ||
+          (!e.drawn && this.off.some(q => q.e !== e && q.e.contains(e))) ||
           r.width < 60 ||
           r.right < b.left + 60 ||
           r.left > b.right - 60
@@ -421,6 +425,7 @@ export class World {
   /* Another page may lie over an element that is still there, or it is only hidden: nobody stands on that. A small menu
      over a part of it doesn't count. Looked at a few times a second. */
   shown(e) {
+    if (e.drawn) return true;
     const was = this.seen.get(e);
     if (was && this.last - was.at < 250) return was.ok;
     const r = e.getBoundingClientRect(),
@@ -576,7 +581,20 @@ export class World {
       l = [];
     for (let x = a; x <= b; x += 24) l.push(x);
     l.sort((m, n) => Math.abs(m - near) - Math.abs(n - near));
-    const free = talk => l.find(x => !this.covers(p, x, s, talk) && !this.crowded(p, x, s));
+    /* Asking the page what is at a point takes long on one with thousands of elements. A host that says itself what is taken
+       leaves only a few spots to be looked at */
+    const { left, top } = this.layer.getBoundingClientRect(),
+      full = x =>
+        this.taken?.(
+          x - p.half + left,
+          (s.hang ? s.y + 2 : s.y - p.high) + top,
+          x + p.half + left,
+          (s.hang ? s.y + p.high : s.y - 2) + top,
+        );
+    const free = talk => {
+      let tries = this.taken ? 3 : Infinity;
+      return l.find(x => !this.crowded(p, x, s) && !full(x) && tries-- > 0 && !this.covers(p, x, s, talk));
+    };
     return free(true) ?? free(false);
   }
   crowded(p, x, s) {

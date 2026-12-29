@@ -1,0 +1,56 @@
+/* The mascots' own colours come from ComfyUI's, in every palette somebody picks there */
+.pxm-layer,
+.pxm-ui {
+  --dsw-alias-font-family: Inter, system-ui, sans-serif;
+  --dsw-alias-bg-layer-1: var(--comfy-menu-bg, #171718);
+  --dsw-alias-bg-layer-2: var(--comfy-input-bg, #222);
+  --dsw-alias-label-primary: var(--fg-color, #fff);
+  --dsw-alias-label-secondary: color-mix(in srgb, var(--fg-color, #fff) 78%, var(--comfy-menu-bg, #171718));
+  --dsw-alias-label-tertiary: color-mix(in srgb, var(--fg-color, #fff) 62%, var(--comfy-menu-bg, #171718));
+  --dsw-alias-border-l2: var(--border-color, #4e4e4e);
+  --dsw-alias-state-business-primary: var(--primary-background, #0b8ce9);
+}
+.pxm-layer.pxc-layer {
+  position: fixed;
+  inset: auto;
+  z-index: 900; /* over the canvas and what belongs to it, under every menu and dialog */
+}
+.pxc-away {
+  visibility: hidden;
+}
+/* a node, a wire or the canvas is being dragged: they are in nobody's way, and nothing is dropped on them */
+.pxc-busy,
+.pxc-busy * {
+  pointer-events: none !important;
+}
+.pxc-window {
+  position: fixed;
+  inset: 46px 8px 8px 64px;
+  z-index: 950;
+  pointer-events: none;
+}
+.pxc-window > * {
+  pointer-events: auto;
+}
+.pxc-side {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--comfy-menu-bg, #171718);
+}
+.pxc-letter {
+  max-width: 460px;
+}
+/* where they can be, small */
+.pxm-map .pxm-at-nodes {
+  left: 30%;
+  width: 34%;
+  top: 96px;
+  height: 52px;
+}
+.pxm-map .pxm-at-minimap {
+  right: 2%;
+  width: 24%;
+  top: 136px;
+  height: 46px;
+}

@@ -26,6 +26,9 @@
                update() starts it, and without a version `key` names it. newer: that, with `hid` when you closed the line about
                it, or null; dismiss() closes it. Off with the setting `updates`, see post.js
      extend(description)  what another plugin brings, see addons.js; gives { react, say, remove }. addons: what there is
+     avoid()   more elements nobody should stand on or in front of, besides what other plugins ask for
+     taken(x0, y0, x1, y1)   for a host with very many elements: is something of its own in this box of the window? They look
+               for a free spot with it, and ask the page itself only about the few that are left
      snail     { runsOn, hush } where the snail post comes, see parcels.js: how many seconds you count as active after you last did
                something. hush() is true while nobody is to open its bundle by himself. The rarest things cost more there. store.snail: how far it is, or null
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
@@ -83,6 +86,8 @@ export function createMascots({
   heard,
   naps,
   glides,
+  avoid,
+  taken,
   snail = null,
   starter = false,
   cast = [],
@@ -487,9 +492,10 @@ export function createMascots({
         lands,
         screens,
         heard,
-        avoid: addons.avoid,
+        avoid: avoid ? () => [...addons.avoid(), ...avoid()] : addons.avoid,
         mail,
         naps,
+        taken,
         glides,
         parcels,
       }));

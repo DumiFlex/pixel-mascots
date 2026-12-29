@@ -1,0 +1,16 @@
+{
+  "PixelMascots_Show": {
+    "name": "マスコットを表示",
+    "tooltip": "オフなら完全にオフです。だれも描かれず、何も動きません。レベルと服は残ります。"
+  },
+  "PixelMascots_Follow": {
+    "name": "動いているノードへだれかが行く"
+  },
+  "PixelMascots_Button": {
+    "name": "サイドバーのボタン",
+    "tooltip": "ほかのことは全部この中にあります。食べ物、服、レベル、行ってよい場所。"
+  },
+  "PixelMascots_Letter": {
+    "name": "みんなからの手紙"
+  }
+}

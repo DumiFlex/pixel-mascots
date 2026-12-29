@@ -1,0 +1,16 @@
+{
+  "PixelMascots_Show": {
+    "name": "显示宠物",
+    "tooltip": "关了就真的关了：谁都不画，也没有任何东西在运行。等级和衣服会保留。"
+  },
+  "PixelMascots_Follow": {
+    "name": "让其中一个走到正在运行的节点"
+  },
+  "PixelMascots_Button": {
+    "name": "侧边栏里的按钮",
+    "tooltip": "关于它们的一切都在它后面：食物、衣服、等级，以及它们可以去哪里。"
+  },
+  "PixelMascots_Letter": {
+    "name": "它们写的一封信"
+  }
+}

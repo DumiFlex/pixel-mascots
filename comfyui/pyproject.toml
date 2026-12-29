@@ -1,0 +1,21 @@
+[project]
+name = "pixel-mascots"
+description = "Pixel mascots that live on your canvas. They stand on your nodes, watch your runs, eat, grow and play. No nodes, nothing to wire up."
+version = "0.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://dumiflex.github.io/pixel-mascots/"
+Repository = "https://github.com/DumiFlex/pixel-mascots"
+Documentation = "https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/comfyui.md"
+"Bug Tracker" = "https://github.com/DumiFlex/pixel-mascots/issues"
+
+[tool.comfy]
+PublisherId = "dumiflex"
+DisplayName = "Pixel Mascots"
+Icon = "https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/plugin/icon.svg"
+web = "web"
+# built by build.mjs and not kept in git
+includes = ["web"]

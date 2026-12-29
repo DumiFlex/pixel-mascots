@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **New: the mascots live in ComfyUI too.** They stand on your nodes and round the edges of the canvas, walk to the node that is at work and celebrate finished runs. It is an extension of its own, in ComfyUI's Manager: [how to get it](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/comfyui.md).
 - **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.

@@ -44,13 +44,18 @@ export function createAbout(kit) {
       ),
     );
 
+  /* the letter by itself, for a host where it has a place of its own */
+  kit.Letter = function OwnLetter() {
+    const s = useStore();
+    return h('div', { className: 'pxm-about' }, h(Letter, { packs: signed(s.packs), s }));
+  };
   return function About() {
     const s = useStore(),
       based = s.packs.filter(p => p.basedOn || p.inspiredBy);
     return h(
       'div',
       { className: 'pxm-about' },
-      h(Letter, { packs: signed(s.packs), s }),
+      kit.tips !== false && h(Letter, { packs: signed(s.packs), s }),
       s.version &&
         h(
           Field,

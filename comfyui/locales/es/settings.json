@@ -1,0 +1,16 @@
+{
+  "PixelMascots_Show": {
+    "name": "Mostrar mascotas",
+    "tooltip": "Apagado es apagado: no se dibuja a nadie y nada suyo se ejecuta. Los niveles y la ropa se quedan."
+  },
+  "PixelMascots_Follow": {
+    "name": "Una de ellas va al nodo que está trabajando"
+  },
+  "PixelMascots_Button": {
+    "name": "Botón en la barra lateral",
+    "tooltip": "Detrás está todo lo demás: comida, ropa, niveles y adónde pueden ir."
+  },
+  "PixelMascots_Letter": {
+    "name": "Una carta suya"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "PixelMascots_Show": {
+    "name": "Afficher les mascottes",
+    "tooltip": "Éteint veut dire éteint : personne n’est dessiné et rien ne tourne. Les niveaux et les tenues restent."
+  },
+  "PixelMascots_Follow": {
+    "name": "L’une d’elles va au nœud qui travaille"
+  },
+  "PixelMascots_Button": {
+    "name": "Bouton dans la barre latérale",
+    "tooltip": "Tout le reste est derrière : nourriture, tenues, niveaux et lieux permis."
+  },
+  "PixelMascots_Letter": {
+    "name": "Une lettre de leur part"
+  }
+}

@@ -9,6 +9,7 @@ Cómo conseguir las mascotas, una guía para cada lugar donde pueden vivir:
 - [ChatGPT](chatgpt.md), un pet flotante para la app de escritorio
 - [OpenCode](opencode.md), un plugin para la app de escritorio y el terminal
 - [Pi](pi.md), una extensión para el terminal
+- [ComfyUI](comfyui.md), una extensión para el lienzo y el modo App
 - [Windows](windows.md), una app para el propio escritorio
 - [Linux](linux.md), una app para el propio escritorio
 

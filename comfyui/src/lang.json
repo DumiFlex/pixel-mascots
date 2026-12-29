@@ -1,0 +1,184 @@
+{
+  "zh": {
+    "words": {
+      "away": "现在谁都不在，也没有任何东西在运行。这个开关也在 ComfyUI 的设置里，在 Pixel Mascots 下面。",
+      "snacksHelp": "完成的运行会带来更多",
+      "snackNew": "运行也会带来这些",
+      "place_nodes": "节点上",
+      "place_floor": "画布底部，应用模式里也是",
+      "place_minimap": "小地图上",
+      "place_ceiling": "标签栏下面（只限会倒挂的）",
+      "placesHelp": "点击它们可以去的地方。屏幕上太小的节点它们不会去。",
+      "map_nodes": "节点",
+      "map_floor": "底边",
+      "map_minimap": "小地图",
+      "map_ceiling": "标签栏",
+      "panelHelp": "在应用模式里，或者没有侧边栏按钮时，会以窗口打开。",
+      "throughHelp": "你仍然可以从侧边栏打开这里，或者用命令“Pixel Mascots: open their panel”。",
+      "shake": "有重物落地时，画布也跟着晃动",
+      "sideButton": "侧边栏里的按钮",
+      "sideButtonHelp": "没有它的话，点一下其中一只，再点它旁边的三个点。",
+      "toNode": "走到正在运行的节点",
+      "toNodeHelp": "第一只会跟着从一个节点走到下一个。"
+    },
+    "texts": {
+      "Finish 100 runs together": "一起完成 100 次运行"
+    }
+  },
+  "ja": {
+    "words": {
+      "away": "今は誰もいません。何も動いていません。このスイッチは ComfyUI の設定の Pixel Mascots にもあります。",
+      "snacksHelp": "実行が終わるともっともらえます",
+      "snackNew": "実行でこれももらえるようになります",
+      "place_nodes": "ノードの上",
+      "place_floor": "キャンバスの下端（アプリモードでも）",
+      "place_minimap": "ミニマップの上",
+      "place_ceiling": "タブの下（ぶら下がれる子だけ）",
+      "placesHelp": "行ってよい場所をクリックしてください。画面で小さすぎるノードには行きません。",
+      "map_nodes": "ノード",
+      "map_floor": "下端",
+      "map_minimap": "ミニマップ",
+      "map_ceiling": "タブ",
+      "panelHelp": "アプリモードのときやサイドバーのボタンがないときは、ウィンドウで開きます。",
+      "throughHelp": "ここはサイドバーから、またはコマンド「Pixel Mascots: open their panel」で開けます。",
+      "shake": "重いものが落ちたらキャンバスも揺らす",
+      "sideButton": "サイドバーのボタン",
+      "sideButtonHelp": "ないときは、だれかをクリックして、横の三つの点を押してください。",
+      "toNode": "動いているノードへ行く",
+      "toNodeHelp": "最初の子がノードからノードへついて行きます。"
+    },
+    "texts": {
+      "Finish 100 runs together": "いっしょに実行を100回終える"
+    }
+  },
+  "es": {
+    "words": {
+      "away": "No hay nadie fuera y no se ejecuta nada. Este interruptor también está en los ajustes de ComfyUI, en Pixel Mascots.",
+      "snacksHelp": "Las ejecuciones terminadas dan más",
+      "snackNew": "Las ejecuciones también darán estos",
+      "place_nodes": "Sobre los nodos",
+      "place_floor": "Parte inferior del lienzo, también en el modo aplicación",
+      "place_minimap": "Sobre el minimapa",
+      "place_ceiling": "Bajo las pestañas (solo los que saben colgarse)",
+      "placesHelp": "Haz clic en los sitios adonde pueden ir. No van a los nodos que se ven demasiado pequeños.",
+      "map_nodes": "Nodos",
+      "map_floor": "Borde inferior",
+      "map_minimap": "Minimapa",
+      "map_ceiling": "Pestañas",
+      "panelHelp": "En el modo aplicación, o sin el botón en la barra lateral, se abre como ventana.",
+      "throughHelp": "Puedes seguir abriendo esto desde la barra lateral o con el comando «Pixel Mascots: open their panel».",
+      "shake": "Sacudir también el lienzo cuando cae algo pesado",
+      "sideButton": "Botón en la barra lateral",
+      "sideButtonHelp": "Sin él, haz clic en uno de ellos y luego en los tres puntos que tiene al lado.",
+      "toNode": "Ir al nodo que está trabajando",
+      "toNodeHelp": "El primero de ellos va de nodo en nodo."
+    },
+    "texts": {
+      "Finish 100 runs together": "Terminad 100 ejecuciones juntos"
+    }
+  },
+  "fr": {
+    "words": {
+      "away": "Personne n’est là, et rien ne tourne. Cet interrupteur est aussi dans les paramètres de ComfyUI, sous Pixel Mascots.",
+      "snacksHelp": "Les exécutions terminées en rapportent plus",
+      "snackNew": "Les exécutions en rapporteront aussi",
+      "place_nodes": "Sur les nœuds",
+      "place_floor": "Bas du canevas, et en mode application",
+      "place_minimap": "Sur la mini-carte",
+      "place_ceiling": "Sous les onglets (seulement ceux qui savent se suspendre)",
+      "placesHelp": "Clique où ils peuvent aller. Ils évitent les nœuds trop petits à l’écran.",
+      "map_nodes": "Nœuds",
+      "map_floor": "Bas",
+      "map_minimap": "Mini-carte",
+      "map_ceiling": "Onglets",
+      "panelHelp": "En mode application, ou sans le bouton de la barre latérale, il s’ouvre dans une fenêtre.",
+      "throughHelp": "Tu peux toujours ouvrir ceci depuis la barre latérale, ou avec la commande « Pixel Mascots: open their panel ».",
+      "shake": "Secouer aussi le canevas quand quelque chose de lourd tombe",
+      "sideButton": "Bouton dans la barre latérale",
+      "sideButtonHelp": "Sans lui, clique sur l’un d’eux, puis sur les trois points à côté.",
+      "toNode": "Aller au nœud qui travaille",
+      "toNodeHelp": "Le premier d’entre eux va de nœud en nœud."
+    },
+    "texts": {
+      "Finish 100 runs together": "Terminez 100 exécutions ensemble"
+    }
+  },
+  "de": {
+    "words": {
+      "away": "Niemand ist da, und nichts läuft. Diesen Schalter findest du auch in den Einstellungen von ComfyUI unter Pixel Mascots.",
+      "snacksHelp": "Fertige Durchläufe bringen mehr",
+      "snackNew": "Durchläufe bringen dann auch diese",
+      "place_nodes": "Auf den Nodes",
+      "place_floor": "Unterer Rand der Arbeitsfläche, auch im App-Modus",
+      "place_minimap": "Auf der Minimap",
+      "place_ceiling": "Unter den Tabs (nur wer hängen kann)",
+      "placesHelp": "Klick an, wohin sie dürfen. Nodes, die auf dem Bildschirm zu klein sind, lassen sie aus.",
+      "map_nodes": "Nodes",
+      "map_floor": "Unten",
+      "map_minimap": "Minimap",
+      "map_ceiling": "Tabs",
+      "panelHelp": "Im App-Modus oder ohne den Knopf in der Seitenleiste öffnet es sich als Fenster.",
+      "throughHelp": "Das hier kannst du weiter über die Seitenleiste öffnen, oder mit dem Befehl „Pixel Mascots: open their panel“.",
+      "shake": "Auch die Arbeitsfläche wackeln lassen, wenn etwas Schweres landet",
+      "sideButton": "Knopf in der Seitenleiste",
+      "sideButtonHelp": "Ohne ihn klickst du einen von ihnen an und dann die drei Punkte daneben.",
+      "toNode": "Zum Node gehen, der gerade arbeitet",
+      "toNodeHelp": "Der erste von ihnen geht von Node zu Node mit."
+    },
+    "texts": {
+      "Finish 100 runs together": "Beendet zusammen 100 Durchläufe"
+    }
+  },
+  "ru": {
+    "words": {
+      "away": "Никого нет, и ничего не запущено. Этот переключатель есть и в настройках ComfyUI, в разделе Pixel Mascots.",
+      "snacksHelp": "Законченные запуски приносят ещё",
+      "snackNew": "Запуски принесут и эти",
+      "place_nodes": "На узлах",
+      "place_floor": "Низ холста, и в режиме приложения тоже",
+      "place_minimap": "На мини-карте",
+      "place_ceiling": "Под вкладками (только для тех, кто умеет висеть)",
+      "placesHelp": "Нажми на места, куда им можно. На узлы, которые на экране слишком малы, они не ходят.",
+      "map_nodes": "Узлы",
+      "map_floor": "Низ",
+      "map_minimap": "Мини-карта",
+      "map_ceiling": "Вкладки",
+      "panelHelp": "В режиме приложения или без кнопки на боковой панели откроется окно.",
+      "throughHelp": "Это всё ещё можно открыть с боковой панели или командой «Pixel Mascots: open their panel».",
+      "shake": "Трясти и холст, когда падает что-то тяжёлое",
+      "sideButton": "Кнопка на боковой панели",
+      "sideButtonHelp": "Без неё нажми на одного из них, а потом на три точки рядом.",
+      "toNode": "Идти к узлу, который работает",
+      "toNodeHelp": "Первый из них ходит от узла к узлу."
+    },
+    "texts": {
+      "Finish 100 runs together": "Закончите вместе 100 запусков"
+    }
+  },
+  "pt": {
+    "words": {
+      "away": "Não há ninguém por aqui e nada está rodando. Esta opção também fica nas configurações do ComfyUI, em Pixel Mascots.",
+      "snacksHelp": "Execuções terminadas trazem mais",
+      "snackNew": "Execuções também vão trazer estes",
+      "place_nodes": "Em cima dos nós",
+      "place_floor": "Parte de baixo da tela, também no modo aplicativo",
+      "place_minimap": "Em cima do minimapa",
+      "place_ceiling": "Embaixo das abas (só os que sabem se pendurar)",
+      "placesHelp": "Clique nos lugares aonde eles podem ir. Eles não vão aos nós que estão pequenos demais na tela.",
+      "map_nodes": "Nós",
+      "map_floor": "Borda de baixo",
+      "map_minimap": "Minimapa",
+      "map_ceiling": "Abas",
+      "panelHelp": "No modo aplicativo, ou sem o botão na barra lateral, ele abre como janela.",
+      "throughHelp": "Você ainda pode abrir isto pela barra lateral ou com o comando “Pixel Mascots: open their panel”.",
+      "shake": "Tremer também a tela quando algo pesado cai",
+      "sideButton": "Botão na barra lateral",
+      "sideButtonHelp": "Sem ele, clique em um deles e depois nos três pontos ao lado.",
+      "toNode": "Ir até o nó que está trabalhando",
+      "toNodeHelp": "O primeiro deles vai de nó em nó."
+    },
+    "texts": {
+      "Finish 100 runs together": "Terminem 100 execuções juntos"
+    }
+  }
+}

@@ -9,6 +9,7 @@
 - [ChatGPT](chatgpt.md)，桌面应用的浮动宠物
 - [OpenCode](opencode.md)，用于桌面应用和终端的插件
 - [Pi](pi.md)，用于终端的扩展
+- [ComfyUI](comfyui.md)，用于画布和应用模式的扩展
 - [Windows](windows.md)，桌面本身的应用
 - [Linux](linux.md)，桌面本身的应用
 
