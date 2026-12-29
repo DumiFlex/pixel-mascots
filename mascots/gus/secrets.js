@@ -10,10 +10,10 @@ const SCENES = {
   },
   /* wild geese fly past, and he thinks he is one of them */
   migrate: async s => {
-    const p = s.pet, u = s.u, on = s.ground, back = p.x, y = Math.max(80, on.y * .32), T = 6000, V = [[0, 0], [1, -1], [1, 1], [2, -2], [2, 2]];
-    V.forEach(([a, b], i) => s.actor('fly', T, t => ({ x: s.w + 80 - (s.w + 460) * t + a * 30 * u, y: y + b * 13 * u + 5 * Math.sin(t * 20 + i) }), { colour: i ? 'grey' : 'brown', outfit: 'plain' }, .5));
-    p.dir = -1; s.set('stare'); await s.wait(1300); await s.play('flap'); await s.walk(s.inside(p.x - 220, 40), 'run'); const x0 = p.x, y0 = p.y; s.show(x0, y0); s.set('fly'); await s.carry(1900, t => { p.x = lerp(x0, -90, t); p.y = lerp(y0, y, smooth(t)); }); s.hide(); await s.wait(1300);
-    s.show(s.w + 90, y); p.dir = -1; s.set('glide'); await s.carry(Math.max(1500, (s.w - back) * 3), t => { p.x = lerp(s.w + 90, back, t); p.y = lerp(y, on.y, smooth(t)); }); s.land(on, back); await s.play('land'); s.say('Wrong flock.', 3500); await s.play('proud');
+    const p = s.pet, u = s.u, on = s.ground, back = p.x, y = Math.max(s.screen.y0 + 80, s.down(.32)), v = s.sky(y), T = 6000, V = [[0, 0], [1, -1], [1, 1], [2, -2], [2, 2]];
+    V.forEach(([a, b], i) => s.actor('fly', T, t => ({ x: lerp(v.x1 + 80, v.x0 - 380, t) + a * 30 * u, y: y + b * 13 * u + 5 * Math.sin(t * 20 + i) }), { colour: i ? 'grey' : 'brown', outfit: 'plain' }, .5));
+    p.dir = -1; s.set('stare'); await s.wait(1300); await s.play('flap'); await s.walk(s.inside(p.x - 220, 40), 'run'); const x0 = p.x, y0 = p.y; s.show(x0, y0); s.set('fly'); await s.carry(1900, t => { p.x = lerp(x0, v.x0 - 90, t); p.y = lerp(y0, y, smooth(t)); }); s.hide(); await s.wait(1300);
+    s.show(v.x1 + 90, y); p.dir = -1; s.set('glide'); await s.carry(Math.max(1500, (v.x1 - back) * 3), t => { p.x = lerp(v.x1 + 90, back, t); p.y = lerp(y, on.y, smooth(t)); }); s.land(on, back); await s.play('land'); s.say('Wrong flock.', 3500); await s.play('proud');
   },
   /* five goslings, one conductor and hardly any talent */
   choir: async s => {
@@ -31,7 +31,7 @@ const SCENES = {
     if (!got) { await s.play('sulk'); return; } s.found(); s.burst(got.x, got.y, [...kit.coat(p.player.dress).slice(1), '#ffd166'], 16, 60, 5); s.say('You can keep it. I have hundreds.', 4000); await s.play('hearts');
   },
   /* he picks a fight with the side of the window */
-  wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; await s.play('dizzy'); await s.play('snap'); await s.play('honk'); },
+  wall: async s => { s.pet.dir = s.wall; await s.play('dizzy'); await s.play('snap'); await s.play('honk'); },
   space: async s => { s.say('Houston, honk.', 3500); await s.play('dizzy'); await s.play('proud'); },
   /* somebody rolled an egg over */
   clutch: async s => { const p = s.pet, u = s.u; await s.play('golden'); const l = s.little({ look: rnd(5) | 0, x: s.inside(p.x - p.dir * 26 * u), below: true }); l.dir = p.dir; await s._(l.rise()); await s._(l.play('happy', 2)); await s.play('hearts'); },

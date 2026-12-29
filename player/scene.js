@@ -53,6 +53,39 @@ export class Scene {
   get ground() {
     return this.pet.ground;
   }
+  /* ---- how far it can go: `w` and `h` are all screens together, and those need not be as high as each other ---- */
+  /* the one screen the mascot is on, all of the page when it is a page */
+  get screen() {
+    return this.world.screen(this.pet.x, this.ground.y - 1);
+  }
+  /* From where to where something can fly past at this height, as far as you see it: x0 and x1. Ask before the
+     mascot leaves. half: how far it reaches up and down, for something so large that it would be cut off on the next screen */
+  sky(y, half) {
+    const { y0, y1 } = this.screen;
+    return this.world.view(this.pet.x, clamp(y, y0 + 1, y1 - 1), half);
+  }
+  /* so far down from the top of its screen to its feet, 0 to 1 */
+  down(k) {
+    return lerp(this.screen.y0, this.ground.y, k);
+  }
+  /* somewhere to drop something from: { x, y }, at the top of any of the screens */
+  above() {
+    const x = Math.random() * this.w,
+      s = this.world.screen(x, this.ground.y - 1);
+    return { x: clamp(x, s.x0, s.x1), y: s.y0 };
+  }
+  /* where a crowd can stand: the floor of every screen, each at its own height, or only the edge it is on when that is up on a window */
+  get grounds() {
+    const w = this.world,
+      s = this.ground;
+    if (!w.screens?.()?.length) return [{ x0: 0, x1: this.w, y: s.y }];
+    return s.place === 'floor' ? w.surfaces().filter(q => q.place === 'floor') : [s];
+  }
+  /* which side of what you see it is nearer to: -1 for the left one */
+  get wall() {
+    const { x0, x1 } = this.pet.view;
+    return this.pet.x < (x0 + x1) / 2 ? -1 : 1;
+  }
   /* is there anything on the stage besides the mascot? */
   get busy() {
     return !!(this.parts.size || this.extras.size || this.guests.length || this.steps.size || this.risks.length);
@@ -433,11 +466,12 @@ export class Scene {
     this.world.water?.end();
     return (this.sea = this.world.water = new Water(this.world, this.pet));
   }
-  /* the mascot itself, while the water carries it */
+  /* the mascot itself, while the water carries it, no further than the water goes */
   swim(x, speed = 30) {
     const p = this.pet,
       a = p.x,
-      b = clamp(x, p.half, this.w - p.half);
+      { x0, x1 } = this.sea ? this.sea.basin(p.x, p.y) : { x0: 0, x1: this.w },
+      b = clamp(x, x0 + p.half, Math.max(x0 + p.half, x1 - p.half));
     p.dir = b < a ? -1 : 1;
     this.set(p.pack.swim?.id || p.pack.moves.walk.id, { shadow: false });
     return this.carry((Math.abs(b - a) / (speed * this.u)) * 1000, t => {
