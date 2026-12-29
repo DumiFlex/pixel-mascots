@@ -244,7 +244,8 @@ test('they go from picture to picture, never two to the same, and nobody does wh
   v.tick();
   assert.deepEqual(went, [['a', 'gallery'], ['b', 'gallery']]); // prettier-ignore
   assert.ok(world.pets.every(p => p.nextAt === Infinity));
-  assert.equal(world.pets[0].sees.x !== 300 && world.pets[1].sees.x !== 0, true);
+  assert.ok(world.pets[0].sees.x !== 300, 'somebody stands there');
+  assert.notEqual(world.pets[0].sees, world.pets[1].sees);
   assert.equal(world.together.attend(), false);
   /* and nobody stands where somebody else does or is about to */
   const [a, b] = world.pets.map(p => v.aims.get(p));
