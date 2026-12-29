@@ -764,6 +764,46 @@ meal('eat-yuzu', 'Eats a yuzu', 'yuzu', 120, { high: 8, pose: f => {
   if (f > 12 && f < 38) for (let i = 0; i < 3; i++) { const k = (f + i * 4) % 12; if (k < 8) drop(d, 3 + (i - 1) * (5 + k * .8), 34 - 5 * arc(k / 8) + k * .5, '#ffd98a'); }
   const t = f - 99; if (t > 0 && t < 17) { const [x, y] = spot(P, 24, 33); drop(d, x, Math.min(54, y + Math.max(0, t - 4) * 1.6)); }
 } });
+// a pumpkin: the bird has been at it for a while. He just bites
+ITEMS.pumpkin = (d, x, y) => { const R = ['#b8541a', '#ff8f2e', '#ffc06a']; part(d, l => { ell(l, x - 5, y - 5, 4, 5.4); ell(l, x + 5, y - 5, 4, 5.4); }, R); part(d, l => ell(l, x, y - 5.4, 4.4, 6), R); part(d, l => { rect(l, x, y - 14, 2, 3); rect(l, x + 1, y - 15, 2, 1); }, GREEN, { tidy: false }); };
+const TOCS = [10, 16, 22, 31], CRACK = 58, REST_OF_IT = 78;
+meal('eat-pumpkin', 'Eats a whole pumpkin', 'pumpkin', 128, { high: 13, pose: f => {
+  const n = Math.max(near(f, [CRACK], 12, 1, 3, 9), near(f, [REST_OF_IT])), peck = near(f, TOCS, 4, 0, 0, 4), up = bump(f, 23, 27, 28, 31), c = f > CRACK + 7 && f < 112 && n < .3, hit = f >= CRACK && f < CRACK + 6;
+  return { ...pose({ ...MUNCH, hy: 7 }, n), ...homeward(f, 38, 52, 3, 42), up: 10 * up, ...(up > .05 ? { flap: beat(f) } : {}), ba: 18 * up - 38 * peck, beye: peck > .6 ? 'shut' : f > 32 && f < 38 ? 'x' : f > CRACK - 6 && f < CRACK + 14 ? 'wide' : f > CRACK + 20 ? 'happy' : 'open', bo: f > CRACK + 13 && f < CRACK + 17 ? 1 : 0, open: f > CRACK - 12 && f < CRACK ? n : f < REST_OF_IT && n > .5 && f > REST_OF_IT - 8 ? .8 : 0, dx: hit ? (f % 2 ? 1 : -1) : 0, chew: c && f % 8 < 4 ? 1 : 0, cheek: c || hit ? 1 : 0, eye: f > 100 && f < 118 ? 'happy' : 'calm' };
+}, fx: (d, f, P) => {
+  bitten(d, 'pumpkin', 3, 55, f < CRACK ? 1 : f < REST_OF_IT ? .45 : 0); TOCS.forEach((s, i) => { const k = f - s; if (k >= 0 && k < 5) for (const j of [-1, 1]) raw(d, -6 + j * (2 + k), 42 - k, i > 2 ? '#fff0a0' : '#e6b06a'); });
+  for (let i = 0; i < 9; i++) { const k = f - CRACK, a = -2.9 + i * .33, u = 5 + Math.cos(a) * k * 1.5, v = 48 + Math.sin(a) * k * 1.7 + k * k * .1; if (k >= 0 && k < 22 && v < 55) rect(d, u, v, i % 3 ? 2 : 1, i % 3 ? 2 : 1, i % 3 ? (i % 2 ? '#ff8f2e' : '#ffc06a') : '#fff3c4'); }
+  crumbs(d, f, [REST_OF_IT], '#ff8f2e'); const k = (f - CRACK) / 15; if (k > 0 && k < 1) { const [x, y] = birdAt(P, P.o || {}); part(d, l => rect(l, lerp(6, x - 9, k), lerp(46, y - 6, k) - 16 * arc(k), 3, 2), ['#b8541a', '#ff8f2e', '#ffc06a'], { tidy: false }); }
+} });
+
+// dango: three on a skewer. The bird takes the first, and that is all it can carry. The last one doesn't want to let go of the plate
+const DANGO = [['#d9708c', '#ffa9bd', '#ffd9e2'], ['#c9c2b4', '#fff8ea', '#ffffff'], ['#6f9e52', '#a6d07e', '#d2ecb4']], ball = (d, x, y, i) => part(d, l => ell(l, x, y, 2.9, 2.7), DANGO[i]);
+const dango = (d, x, y, from = 0, to = 3) => { part(d, l => rect(l, x - 9, y - 1, 19, 2), ['#5f7f78', '#8fb5a8', '#c4ded2'], { tidy: false }); rect(d, x - 10, y - (from < to ? 5 : 2), 21, 1, '#c98a4b'); for (let i = from; i < to; i++) ball(d, x - 6 + i * 6, y - 5, i); };
+ITEMS.dango = (d, x, y) => dango(d, x, y); ITEMS.skewer = (d, x, y) => dango(d, x, y, 3);
+const TAKES = 14, GREEN_ONE = 48, WHITE_ONE = 74, SNAPS = 88;
+meal('eat-dango', 'Shares his dango', 'dango', 124, { back: 'skewer', high: 8, pose: f => {
+  const n = near(f, [GREEN_ONE, WHITE_ONE]), p = bump(f, 6, 11, 14, 20), c = f > GREEN_ONE + 5 && f < 116 && n < .3, z = bump(f, WHITE_ONE + 3, SNAPS - 1, SNAPS, SNAPS + 5), full = f > 40 && f < 100;
+  return { ...pose(MUNCH, n), ...(f > WHITE_ONE + 2 ? pose({ hx: 2, hy: -4, ha: 6 }, z) : {}), ...homeward(f, 20, 36, 1, 46), ba: -34 * p + (full && f % 8 < 4 ? -5 : 0), bo: f > 38 && f < 43 ? 1 : 0, beye: full ? (f % 16 < 8 ? 'shut' : 'happy') : f > 100 ? 'happy' : 'open', open: n > .5 ? .7 : 0, chew: c && f % 8 < 4 ? 1 : 0, cheek: c ? 1 : 0, eye: f > WHITE_ONE + 4 && f < SNAPS ? 'shut' : f >= SNAPS && f < SNAPS + 5 ? 'wide' : f > 104 && f < 120 ? 'happy' : 'calm' };
+}, fx: (d, f, P) => {
+  dango(d, 3, 55, f >= TAKES ? 1 : 0, f >= WHITE_ONE ? 1 : f >= GREEN_ONE ? 2 : 3); const [x, y] = birdAt(P, P.o || {}); if (f >= TAKES && f < 42) { const k = go(f, TAKES, TAKES + 4); ball(d, lerp(-3, x - 10 * P.bf, k), lerp(50, y - 5, k), 0); }
+  if (f >= WHITE_ONE && f < SNAPS + 5) { const [u, v] = tip(P), k = f < SNAPS ? 1 : 1 - (f - SNAPS) / 5, m = 2.4 * (1 - .6 * ramp(f, WHITE_ONE, SNAPS - 2)); part(d, l => { for (let i = 0; i <= 20; i++) { const t = i / 20; if (f < SNAPS || t > .5 + .5 * (1 - k)) ell(l, lerp(3, u + 2, t), lerp(50, v + 2, t) + (f < SNAPS ? 2 : 0) * arc(t), 1 + m * (2 * t - 1) ** 2 * .7, .8 + m * (2 * t - 1) ** 2 * .7); } }, DANGO[1], { tidy: false }); }
+} });
+
+// a lettuce with somebody in it. He leaves a leaf over, just like that, and the bird takes both home
+const SALAD = ['#3f8f45', '#7ccb5e', '#c4ee9a'], bug = (d, x, y, f = 0, eats = 0) => { const h = f % 12 < 6 ? 1 : 0; part(d, l => { rect(l, x + 5, y - 2, 2, 2); rect(l, x + 3, y - 2 - h, 2, 2); rect(l, x + 1, y - 2, 2, 2); }, ['#c79a1e', '#ffe05a', '#fff3b0'], { tidy: false }); part(d, l => rect(l, x - 3, y - 4 + (eats && f % 6 < 3 ? 1 : 0), 4, 4), ['#c79a1e', '#ffe05a', '#fff3b0'], { tidy: false }); const e = y - 3 + (eats && f % 6 < 3 ? 1 : 0); put(d, x - 2, e, INK); put(d, x, e, INK); put(d, x - 2, e - 3, INK); put(d, x + 1, e - 3, INK); };
+const leafOver = (d, x, y) => { part(d, l => blob(l, [[x - 8, y - 2], [x - 4, y - 4], [x + 2, y - 3], [x + 4, y - 1], [x, y + .9], [x - 6, y + .9]]), SALAD, { tidy: false }); line(d, x - 6, y - 1, x + 2, y - 1, SALAD[2]); };
+ITEMS.lettuce = (d, x, y) => { part(d, l => ell(l, x, y - 6, 6.6, 6.2), SALAD); for (const s of [-1, 1]) part(d, l => blob(l, [[x + s * 2, y + .9], [x + s * 8, y - 1], [x + s * 9, y - 6], [x + s * 6, y - 9], [x + s * 4, y - 4]]), SALAD); part(d, l => blob(l, [[x - 3, y + .9], [x - 5, y - 6], [x - 1, y - 9], [x + 4, y - 6], [x + 3, y + .9]]), SALAD); line(d, x, y - 1, x, y - 6, SALAD[2]); line(d, x, y - 4, x + 2, y - 6, SALAD[2]); };
+ITEMS.leaf1 = (d, x, y) => { leafOver(d, x, y); bug(d, x - 5, y - 3); };
+const LETTUCE = [62, 80];
+meal('eat-lettuce', 'Shares his lettuce', 'lettuce', 132, { back: 'leaf1', high: 12, pose: f => {
+  const n = near(f, LETTUCE), look = bump(f, 14, 19, 36, 40), c = f > LETTUCE[0] + 5 && f < 120 && n < .3;
+  return { ...pose({ ...MUNCH, hx: -3 }, n), ...homeward(f, 38, 52, 6, 43), up: 7 * bump(f, 12, 15, 16, 20), ...(f > 11 && f < 20 ? { flap: beat(f) } : {}), ba: -22 * look, beye: f > 12 && f < 38 ? 'wide' : f > 92 ? 'happy' : 'open', open: n > .5 ? .8 : 0, chew: c && f % 6 < 3 ? 1 : 0, cheek: c ? 1 : 0, ly: f > 88 && f < 116 ? 1 : 0, lx: -1, eye: f > 116 ? 'happy' : 'calm' };
+}, fx: (d, f) => {
+  const up = go(f, 6, 13), down = go(f, 22, 50), eats = f > 64 && f < 120;
+  if (f < LETTUCE[1]) { const t = layer(); if (down <= 0) { bug(t, 0, lerp(52, 45, up), f); for (let i = 0; i < t.length; i++) if (t[i]) d[i] = t[i]; } bitten(d, 'lettuce', 3, 55, f < LETTUCE[0] ? 1 : .6); } if (f >= LETTUCE[1]) leafOver(d, 3, 55);
+  if (down > 0) { const t = down; bug(d, Math.round(lerp(0, -2, t)), Math.round(lerp(45, 52, t * t)), f, eats); }
+  crumbs(d, f, LETTUCE, '#7ccb5e'); if (eats && f % 6 < 3) raw(d, -4 - f % 3, 50 + f % 3, '#c4ee9a');
+} });
 ITEMS.gone = () => {};
 ITEMS.tea = (d, x, y) => { part(d, l => blob(l, [[x - 6, y - 6], [x + 6, y - 6], [x + 5, y - 1], [x + 3, y + .9], [x - 3, y + .9], [x - 5, y - 1]]), ['#5f7f78', '#8fb5a8', '#c4ded2'], { tidy: false }); rect(d, x - 5, y - 6, 10, 1, '#8dc063'); };
 add('drink', 'Eating', 'Has a bowl of tea', { len: 96, once: 1, item: 'tea', at: [4, 55], high: 7, pose: f => { const n = bump(f, 6, 14, 26, 34) + bump(f, 44, 52, 62, 70); return { ...pose({ hx: -3, hy: 9, ha: -4 }, n), eye: n > .4 || f > 74 ? (f > 74 && f < 90 ? 'happy' : 'shut') : 'calm', ba: -10 }; }, fx: (d, f) => { ITEMS.tea(d, 4, 55); steam(d, f, 4, 47, 2, 5); } });

@@ -494,6 +494,7 @@
       'eat-krill': { 13: 'slurp', 26: 'slurp', 38: 'slurp', 57: 'gulp', 72: 'spout', 98: 'puff' },
       'eat-kelp': { 14: 'slurp', 28: 'slurp', 42: 'slurp', 55: 'slap', 66: 'munch', 79: 'puff' },
       'eat-fish': { 13: 'gulp', 26: 'munch', 38: 'munch', 51: 'spout', 69: 'clink' },
+      'eat-boba': { 12: 'slurp', 22: 'slurp', 40: 'slurp', 50: 'slurp', 66: 'bubbles', 94: 'spout', 116: 'gulp', 122: 'gulp', 128: 'gulp', 132: 'puff' },
       'eat-sushi': { 13: 'gulp', 27: 'munch', 39: 'squeak', 49: 'yelp', 58: 'puff', 88: 'giggle' },
       'eat-cone': { 13: 'gulp', 27: 'munch', 40: 'ice', 58: 'puff', 88: 'giggle' },
       story: { 30: 'page', 50: 'page', 70: 'hm' },

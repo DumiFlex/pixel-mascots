@@ -33,7 +33,7 @@ for (const p of packs)
     least('secrets for the winter', 2, p.secrets.filter(s => s.wear).length);
     least('copies', 4, Object.keys(p.copies || {}).length);
     least('cuts', 1, p.cuts ? 1 : 0);
-    least('foods', 4, p.foods.length);
+    least('foods', 7, p.foods.length);
     least('things', 8, p.things.length);
     least('looks', 30, p.wear.length);
     least('colours', 4, p.colours.length);

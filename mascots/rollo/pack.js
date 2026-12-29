@@ -30,7 +30,7 @@ Object.assign(R, {
   glide: [23, 29],
   mishap: { odds: .05, level: 2, play: MISHAP },
   moves: { walk: { id: 'walk', speed: 1.75, rate: 2 }, carry: { id: 'carry', speed: 1.75, rate: 2 }, sneak: { id: 'sneak', speed: .875 }, leave: { id: 'off-bindle', speed: 1.75, rate: 2, hidden: true }, flee: { id: 'egg-run', speed: 1.75, rate: 2.7, hidden: true }, slide: { id: 'slide', speed: 3, wear: ['beanie', 'santa', 'scarf'], ice: true } },
-  foods: [{ id: 'apple', name: 'Apple', eat: 'eat' }, { id: 'cookie', name: 'Cookie', eat: 'eat-cookie' }, { id: 'berry', name: 'Strawberry', eat: 'eat-berry' }, { id: 'chilli', name: 'Chilli', eat: 'eat', after: 'chilli', rarity: 'common' }],
+  foods: [{ id: 'apple', name: 'Apple', eat: 'eat' }, { id: 'cookie', name: 'Cookie', eat: 'eat-cookie' }, { id: 'berry', name: 'Strawberry', eat: 'eat-berry' }, { id: 'grapes', name: 'Bunch of grapes', eat: 'eat-grapes' }, { id: 'banana', name: 'Banana', eat: 'eat-banana' }, { id: 'chilli', name: 'Chilli', eat: 'eat', after: 'chilli', rarity: 'common' }, { id: 'lollipop', name: 'Lollipop', eat: 'eat-lollipop', rarity: 'uncommon' }],
   things: [
     { id: 'mug', name: 'Mug of coffee', use: 'sip' }, { id: 'paint', name: 'Pot of paint', use: SCENES.paint, quick: true }, { id: 'radio', name: 'Radio', use: SCENES.radio, quick: true }, { id: 'dice', name: 'Dice', use: SCENES.dice }, { id: 'card', name: 'Wildcard', use: SCENES.card }, { id: 'gift', name: 'Present', use: 'done-party', gives: 'snack' }, { id: 'globe', name: 'Snow globe', use: SCENES.globe }, { id: 'star', name: 'Star', use: SCENES.star },
     { id: 'balloon', name: 'Balloon', use: SCENES.balloon }, { id: 'shroom', name: 'Mushroom', use: SCENES.shroom }, { id: 'leaf', name: 'Leaf', use: SCENES.leaf },
