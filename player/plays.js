@@ -163,24 +163,81 @@ const CAMERA = sketch(
   '.kok.......kok.',
   '.kkk.......kkk.',
 );
-const LIGHT = sketch(
-  { w: '#ffffff', y: '#fff2ad' },
-  '.....w.....',
-  '.w...w...w.',
-  '..w..y..w..',
-  '...yywyy...',
-  '...ywwwy...',
-  'wwywwwwwyww',
-  '...ywwwy...',
-  '...yywyy...',
-  '..w..y..w..',
-  '.w...w...w.',
-  '.....w.....',
-);
-/* the light of a camera, at the camera and nowhere else: nobody wants the whole screen to blink */
+/* the light of a camera: it lights up, it is as bright as it gets, and it is gone */
+const BRIGHT = { w: '#ffffff', y: '#fff2ad', o: '#ffd76a', h: '#fff6c866' };
+export const LIGHTS = [
+  sketch(
+    BRIGHT,
+    '...............',
+    '...............',
+    '...............',
+    '...............',
+    '.......y.......',
+    '......ywy......',
+    '.....ywwwy.....',
+    '....ywwwwwy....',
+    '.....ywwwy.....',
+    '......ywy......',
+    '.......y.......',
+    '...............',
+    '...............',
+    '...............',
+    '...............',
+  ),
+  sketch(
+    BRIGHT,
+    '.......y.......',
+    '.......w.......',
+    '..o....w....o..',
+    '...y.hhwhh.y...',
+    '....whywyhw....',
+    '...hhwwwwwhh...',
+    '...hywwwwwyh...',
+    'ywwwwwwwwwwwwwy',
+    '...hywwwwwyh...',
+    '...hhwwwwwhh...',
+    '....whywyhw....',
+    '...y.hhwhh.y...',
+    '..o....w....o..',
+    '.......w.......',
+    '.......y.......',
+  ),
+  sketch(
+    BRIGHT,
+    '.......o.......',
+    '...............',
+    '.o.....y.....o.',
+    '...............',
+    '...............',
+    '......yyy......',
+    '.....yhwhy.....',
+    'o.y..ywwwy..y.o',
+    '.....yhwhy.....',
+    '......yyy......',
+    '...............',
+    '...............',
+    '.o.....y.....o.',
+    '...............',
+    '.......o.......',
+  ),
+];
+const LASTS = [40, 110, 80];
+/* one after the other. show(px): another picture in its place   gone: what takes it away. Who wants less movement gets only a
+   faint one */
+export const shine = (e, show, gone) => {
+  const less = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (less) {
+    e.style.opacity = 0.4;
+    setTimeout(gone, 160);
+    return;
+  }
+  LASTS.reduce((at, ms, i) => (setTimeout(() => (LIGHTS[i + 1] ? show(LIGHTS[i + 1].px) : gone()), at + ms), at + ms), 0);
+};
+/* at the camera and nowhere else: nobody wants the whole screen to blink */
 export const flash = (s, x, y) => {
-  const e = s.prop(LIGHT, x, y + (LIGHT.h / 2) * s.u, 'pxm-front pxm-snap');
-  setTimeout(() => e.away(140), 120);
+  const [first] = LIGHTS,
+    e = s.prop(first, x, y + (first.h / 2) * s.u, 'pxm-front pxm-snap');
+  shine(e.el, e.show, () => e.away(0));
 };
 const GOAL = pic(26, 48, (x, y) => {
   if (y < 3 || x < 3) return y === 0 || x === 0 || (y === 2 && x > 2) || (x === 2 && y > 2) ? '#8e93b5' : '#ffffff';

@@ -106,7 +106,7 @@ const part = (k, x = 0, y = 0, tail) => { AT = { k, x: Math.round(x), y: Math.ro
 const bare = () => !SUIT || SUIT.bare; // his own belly shows
 const tinge = (c, k) => k >= 1 ? c : (x, y) => mix(SKIN(x, y), c(x, y), Math.max(0, k));
 const block = (d, x, y, w, h, c) => { const l = layer(); rect(l, Math.round(x), Math.round(y), w, h, c); stamp(d, l); };
-const topper = (d, x, y) => { flat(d, x + 2, y - 5, 5, 5, '#4a4080'); flat(d, x, y, 9, 1, '#4a4080'); rect(d, x + 2, y - 1, 5, 1, '#e8374a'); };
+const littleHat = (d, x, y) => { flat(d, x + 2, y - 5, 5, 5, '#4a4080'); flat(d, x, y, 9, 1, '#4a4080'); rect(d, x + 2, y - 1, 5, 1, '#e8374a'); };
 const flat = (d, x, y, w, h, c) => { const l = layer(); rect(l, Math.round(x), Math.round(y), w, h, c); stamp(d, l, { shade: false }); };
 /* a heart grows out of nothing and shrinks away again: age counts up, left counts down */
 let BACK = false; // the page shows him mirrored, so letters are drawn mirrored too and read the right way round
@@ -187,7 +187,7 @@ function side(a, P, f, o) {
   leg(30, 0, false); leg(41, 1, false); const over = () => { P.over = a.map((c, i) => c !== pre[i]); }, neck = NECKS[o.neck];
   if (neck) neckOn(a, neck[P.turn ? 'f' : 's'], hx + (P.turn ? 1 + 4 * P.turn : 0), hy + (P.turn ? 1 : 0), P, f);
   if (P.turn) { frontHead(a, P, f, o, Math.round(hx + 1 + 4 * P.turn), Math.round(hy + 1), fill, paint, 6 + 2 * P.turn); over(); return; }
-  part('head', hx, hy); const flatTop = ((P.helmet || P.cap || P.phones) && P.worn) || (o.hat && !P.xmas && !P.antlers && !P.onBack) || (P.xmas && P.worn), h = layer();
+  part('head', hx, hy); const flatTop = ((P.helmet || P.cap || P.phones) && P.worn) || (o.hat && !HATS[o.hat]?.open && !P.xmas && !P.antlers && !P.onBack) || (P.xmas && P.worn), h = layer();
   poly(h, (flatTop ? [[-4, -4], [4, -7], [9, -5], [11, -1], [9.5, 3], [6, 5.6], [0, 5]] : [[-4, -3], [1, -7], [7, -12], [9, -11], [10, -6], [11, -1], [9.5, 3], [6, 5.6], [0, 5]]).map(([x, y]) => [hx + x, hy + y]), 1);
   ell(h, hx, hy, 8.6, 6.4, 1); stamp(a, paint(h)); SUIT?.face?.(a, h, hx, hy, 7.6);
   eye(a, hx, hy - 1, look(P.eye), P.lx, P.ly, SUIT?.skin ? GREEN : fill(hx, hy - 1));
@@ -226,8 +226,8 @@ const armF = (a, s, [x, y], paint) => { const l = layer(); line(l, 32 + s * 6 - 
 const restF = s => [32 + s * 9 - 2, 44], raised = (s, r) => lerp(restF(s), [32 + s * (13 + 2 * r) - 2, 37 - r * 3], Math.min(1, Math.max(0, r) / .6));
 function frontHead(a, P, f, o, hx, hy, fill, paint, gap = 9) {
   part('head', hx, hy);
-  const h = layer(); if (!o.hat) poly(h, [[hx - 7, hy - 4], [hx - 4, hy - 10], [hx - 1, hy - 14], [hx + 2, hy - 14], [hx + 5, hy - 10], [hx + 8, hy - 4]], 1); ell(h, hx, hy, gap + 2, 7.4, 1); stamp(a, paint(h)); SUIT?.face?.(a, h, hx, hy - 2, gap + 6);
-  if (!o.hat) line(a, hx, hy - 11, hx, hy - 7, mix(fill(hx, hy - 9), '#ffffff', .4));
+  const crest = !o.hat || HATS[o.hat]?.open, h = layer(); if (crest) poly(h, [[hx - 7, hy - 4], [hx - 4, hy - 10], [hx - 1, hy - 14], [hx + 2, hy - 14], [hx + 5, hy - 10], [hx + 8, hy - 4]], 1); ell(h, hx, hy, gap + 2, 7.4, 1); stamp(a, paint(h)); SUIT?.face?.(a, h, hx, hy - 2, gap + 6);
+  if (crest) line(a, hx, hy - 11, hx, hy - 7, mix(fill(hx, hy - 9), '#ffffff', .4));
   for (const s of [-1, 1]) { const e = look(P.eyes ? P.eyes[(s + 1) / 2] : P.eye); eye(a, hx + s * gap, hy - 3, e === 'mask' && s > 0 ? 'maskR' : e, P.l2 && s > 0 ? P.l2[0] : P.lx, P.l2 && s > 0 ? P.l2[1] : P.ly, SUIT?.skin ? GREEN : fill(hx + s * 9, hy - 3), 4.4); }
   if (!SUIT?.mask) { put(a, hx - 2, hy, mix(fill(hx, hy), INK, .5)); put(a, hx + 2, hy, mix(fill(hx, hy), INK, .5)); }
   if (hushed(P.mouth)); else if (P.mouth === 'smile' || P.mouth === 'grin') rect(a, hx - 2, hy + 4, 5, 1, INK); else mouth(a, hx, hy + 4, P.mouth);
@@ -449,7 +449,7 @@ const A = {
   marimba: { group: 'part', name: 'Plays the marimba', len: 96, loose: 1, pose: f => { const [i, k] = f < 90 ? mallet(f) : [0, .5], up = arc(k); return { hy: k < .25 ? 2 : 0, hx: 1, lx: -1, ly: 1, eye: f > 71 ? 'happy' : 'open', paw: [BAR[i & ~1], 37 - (i % 2 ? 3 : 4 * up)], curl: f % 12 < 6 ? .4 : -.3, tap: f % 12 < 6 ? 2 : 0, fill: bands(f) }; }, prop: (d, f, P) => marimba(d, P, ...(f < 90 ? mallet(f) : [0, .5])) },
   'marimba-wait': { group: 'part', name: 'Waits with the marimba', loose: 1, pose: f => ({ hx: 1, lx: f > 14 && f < 34 ? 1 : -1, ly: 0, eye: 'open', paw: [13, 35 + (f % 12 < 3 ? 1 : 0)], curl: .2 * wave(f, 1), tap: f % 12 < 3 ? 2 : 0 }), prop: (d, f, P) => marimba(d, P, 0, .5) },
   groove: { group: 'part', name: 'Moves to the music', pose: f => ({ hy: f % 12 < 6 ? 0 : 2, hx: Math.round(1.6 * wave(f, 2)), tap: f % 12 < 6 ? 2 : 0, eye: 'happy', curl: f % 12 < 6 ? .4 : -.3, fill: bands(f) }) },
-  snowman: { group: 'extra', name: 'Builds a snowman', stash: 'melt', about: 'Christmas', once: 1, pose: f => ({ lx: -1.2, ly: .6, hx: 2, paw: f < 30 ? lerp(REST, [15 + Math.round(1.5 * wave(f, 6)), 43 - Math.round(ramp(f, 8, 26) * 13)], ramp(f, 0, 5) * (1 - .5 * ramp(f, 27, 29))) : undefined, tailTo: f > 24 && f < 42 ? [f < 34 ? 40 + 8 * ease(ramp(f, 29, 34)) : Math.max(30, 48 - 38 * ramp(f, 34, 40)), f < 34 ? 38 - 22 * ease(ramp(f, 29, 34)) : 16 - 10 * arc(ramp(f, 34, 40)), ease(ramp(f, 24, 29)) * (1 - ease(ramp(f, 36, 41)))] : undefined, eye: f > 36 ? 'happy' : 'open' }), prop: (d, f) => { const g = (a, b) => ramp(f, a, b), b = (x, y, r) => { if (r < 1) return; const l = layer(); ell(l, x, y, r, r, '#f3f6ff'); stamp(d, l); }; b(8, 48 - 6 * g(0, 10), 6 * g(0, 10)); b(8, 40 - 4.4 * g(10, 20), 4.4 * g(10, 20)); b(8, 33 - 3.4 * g(20, 28), 3.4 * g(20, 28)); if (f > 29) { put(d, 7, 29, INK); put(d, 10, 29, INK); rect(d, 8, 30, 4, 1, '#ff8a3c'); put(d, 8, 35, INK); put(d, 8, 38, INK); } if (f > 33) { const q = ramp(f, 34, 40); topper(d, 4 + Math.round(38 * (1 - q)), Math.round(28 - 8 * (1 - q) - 14 * arc(q))); } for (let y = 48; y < H; y++) for (let x = 0; x < 16; x++) put(d, x, y, null); }, under: (d, f, P, o) => { if ((o.t ?? 1) >= 1 && f > 28 && f < 34) { const u = ease(ramp(f, 29, 34)); topper(d, Math.round(34 + 8 * u), Math.round(42 - 22 * u)); } } },
+  snowman: { group: 'extra', name: 'Builds a snowman', stash: 'melt', about: 'Christmas', once: 1, pose: f => ({ lx: -1.2, ly: .6, hx: 2, paw: f < 30 ? lerp(REST, [15 + Math.round(1.5 * wave(f, 6)), 43 - Math.round(ramp(f, 8, 26) * 13)], ramp(f, 0, 5) * (1 - .5 * ramp(f, 27, 29))) : undefined, tailTo: f > 24 && f < 42 ? [f < 34 ? 40 + 8 * ease(ramp(f, 29, 34)) : Math.max(30, 48 - 38 * ramp(f, 34, 40)), f < 34 ? 38 - 22 * ease(ramp(f, 29, 34)) : 16 - 10 * arc(ramp(f, 34, 40)), ease(ramp(f, 24, 29)) * (1 - ease(ramp(f, 36, 41)))] : undefined, eye: f > 36 ? 'happy' : 'open' }), prop: (d, f) => { const g = (a, b) => ramp(f, a, b), b = (x, y, r) => { if (r < 1) return; const l = layer(); ell(l, x, y, r, r, '#f3f6ff'); stamp(d, l); }; b(8, 48 - 6 * g(0, 10), 6 * g(0, 10)); b(8, 40 - 4.4 * g(10, 20), 4.4 * g(10, 20)); b(8, 33 - 3.4 * g(20, 28), 3.4 * g(20, 28)); if (f > 29) { put(d, 7, 29, INK); put(d, 10, 29, INK); rect(d, 8, 30, 4, 1, '#ff8a3c'); put(d, 8, 35, INK); put(d, 8, 38, INK); } if (f > 33) { const q = ramp(f, 34, 40); littleHat(d, 4 + Math.round(38 * (1 - q)), Math.round(28 - 8 * (1 - q) - 14 * arc(q))); } for (let y = 48; y < H; y++) for (let x = 0; x < 16; x++) put(d, x, y, null); }, under: (d, f, P, o) => { if ((o.t ?? 1) >= 1 && f > 28 && f < 34) { const u = ease(ramp(f, 29, 34)); littleHat(d, Math.round(34 + 8 * u), Math.round(42 - 22 * u)); } } },
   dice: { group: 'extra', stash: 1, name: 'Rolls the dice', about: 'You press Reroll or Try again', once: 1, pose: f => ({ lx: -1, ly: f < 20 ? 1 : 0, eye: f > 32 ? 'happy' : 'open', arm: f < 8 ? .3 + f * .1 : undefined, fill: x => f > 28 && x < 14 + (f - 28) * 7 && !(f > 38 && x < 14 + (f - 38) * 7) ? KINDS[1] : GREEN }), prop: (d, f, P, o) => { const p = Math.min(1, f / 26), h = fresh(o), [x, y] = lerp([18 - 12 * p, 40 - 14 * Math.abs(Math.sin(Math.PI * p * 2)) * (1 - p * .6)], [11, 29], h), n = !h && f < 26 ? Math.floor(f / 3) % 4 : 3; block(d, x - 3, y, 8, 8, PAPER); const q = [[[3, 3]], [[1, 1], [5, 5]], [[1, 1], [3, 3], [5, 5]], [[1, 1], [5, 1], [3, 3], [1, 5], [5, 5]]][n]; for (const [i, j] of q) rect(d, Math.round(x - 3) + i, Math.round(y) + j, 2, 2, n === 3 ? VIO : INK); } },
   hold: { group: 'part', name: 'Holds something', stash: 1, pose: () => ({ lx: -1, ly: .4, paw: [10, 36] }), prop: (d, f, P, o) => o.bites ? food(d, 12, 36, o.item, o.bites, f) : ITEMS[o.item || 'gift'](d, 12, 36, f) },
   fright: { group: 'part', once: 1, name: 'Gets a fright', pose: f => f < 14 ? { eye: 'wide', mouth: 'open', dy: -11 * arc(f / 14), uncurl: .9, paddle: true, fill: () => mix(GREEN, '#ffffff', .45) } : f < 34 ? { eye: 'wide', mouth: 'open', dx: f % 4 < 2 ? 1 : -1, uncurl: .5, lx: -1, fill: () => mix(GREEN, '#ffffff', .45 * (1 - ramp(f, 18, 34))) } : { eye: 'half', mouth: 'flat', lx: -1 }, prop: (d, f) => { if (f < 22) mark(d, 12, 8, '!'); } },
@@ -499,12 +499,12 @@ function hatFront(a, x, y, sway) {
 const HATS = {
   santa: { s: hatSide, f: hatFront },
   beanie: { s: (a, x, y, w) => knit(a, [[-4, -7], [-3, -12], [1, -15], [6, -15], [10, -12], [11, -6]], [-5, -8, 11, -6], [4, -18], x, y, w), f: (a, x, y, w) => knit(a, [[-6, -7], [-6, -12], [-3, -15], [3, -15], [6, -12], [6, -7]], [-7, -8, 6, -8], [0, -18], x, y, w) },
-  party: { s: (a, x, y, w) => cone(a, [[-3, -7], [6, -19], [10, -6]], [6, -20], x, y, w), f: (a, x, y, w) => cone(a, [[-6, -7], [0, -20], [6, -7]], [0, -21], x, y, w) },
-  straw: { s: (a, x, y) => { brimmed(a, x, y, [[-1, -8], [0, -13], [4, -15], [8, -13], [9, -7]], [-9, -7, 16, -5], '#f2cf6b', '#e8507a'); }, f: (a, x, y) => { brimmed(a, x, y, [[-5, -8], [-4, -13], [0, -15], [4, -13], [5, -8]], [-12, -7, 12, -7], '#f2cf6b', '#e8507a'); } },
-  top: { s: (a, x, y) => { brimmed(a, x, y, [[-2, -8], [-2, -18], [9, -17], [9, -6]], [-6, -8, 13, -6], '#4a4470', '#fbbf24'); }, f: (a, x, y) => { brimmed(a, x, y, [[-5, -8], [-5, -18], [5, -18], [5, -8]], [-9, -8, 9, -8], '#4a4470', '#fbbf24'); } },
+  party: { s: (a, x, y, w) => cone(a, [[-5, -7], [5, -22], [6, -22], [12, -5]], [6, -23], [-5, -7, 11, -5], x, y, w), f: (a, x, y, w) => cone(a, [[-8, -7], [0, -23], [1, -23], [8, -7]], [0, -24], [-8, -7, 7, -7], x, y, w) },
+  straw: { s: (a, x, y) => sunhat(a, [[-3, -7], [-2, -12], [1, -15], [7, -15], [10, -12], [11, -5]], [[-13, -5], [-11, -7.4], [-4, -9], [11, -7.4], [18, -4.4], [20, -1.6], [17, -1.6], [10, -4.6], [-4, -6.4], [-11, -4]], [-3, -8, 11, -6], [8, -9], x, y), f: (a, x, y) => sunhat(a, [[-7, -7], [-6, -12], [-3, -15], [3, -15], [6, -12], [7, -7]], [[-17, -4], [-14, -7], [-6, -8.6], [6, -8.6], [14, -7], [17, -4], [14, -3.4], [6, -5.6], [-6, -5.6], [-14, -3.4]], [-7, -8, 7, -8], [5, -9], x, y) },
+  top: { s: (a, x, y) => topper(a, [[-3, -7], [-4, -21], [11, -19.4], [10, -5]], [[-9, -9], [-7, -9.4], [-4, -8], [11, -6], [15, -6.6], [17, -5.6], [15, -3.6], [10, -3.4], [-4, -5.4], [-8, -7]], [-3, -9, 10, -7], x, y), f: (a, x, y) => topper(a, [[-6, -7], [-8, -21], [8, -21], [6, -7]], [[-13, -8.6], [-11, -9], [-7, -7.6], [7, -7.6], [11, -9], [13, -8.6], [11, -6], [6, -5], [-6, -5], [-11, -6]], [-6, -9, 6, -9], x, y) },
   postcap: { s: (a, x, y) => postcap(a, [[-4, -8], [-6, -12], [-2, -16], [8, -16], [13, -12], [10, -7]], [-4, -8, 10, -7], [[-9, -7], [-3, -9], [3, -8], [2, -7]], 3, x, y), f: (a, x, y) => postcap(a, [[-6, -8], [-9, -12], [-6, -16], [6, -16], [9, -12], [6, -8]], [-6, -8, 6, -8], [[-6, -6], [-5, -7], [5, -7], [6, -6]], 0, x, y) },
   crown: { s: (a, x, y) => crown(a, [[-4, -6], [-5, -13], [-1, -10], [2, -15], [5, -10], [9, -13], [9, -5]], [[-5, -14], [2, -16], [9, -14]], [2, -8], x, y), f: (a, x, y) => crown(a, [[-6, -7], [-7, -14], [-3, -11], [0, -16], [3, -11], [7, -14], [6, -7]], [[-7, -15], [0, -17], [7, -15]], [0, -9], x, y) },
-  band: { s: (a, x, y, w, f) => headband(a, x, y, [-5, -8, 8, -6], [9, -5], f), f: (a, x, y, w, f) => headband(a, x, y, [-7, -7, 7, -7], [5, -11], f), sink: 4 }, // these two belong to costumes
+  band: { s: (a, x, y, w, f) => headband(a, x, y, [-5, -9, 10, -6], [10, -5], f), f: (a, x, y, w, f) => headband(a, x, y, [-7, -9, 7, -9], [8, -9], f), sink: 4, open: true }, // these two belong to costumes. open: his crest shows over it
   feelers: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f), sink: 3 },
   bugs: { s: (a, x, y, w, f) => feelers(a, [[x + 1, y - 7, x - 3, y - 14], [x + 5, y - 7, x + 5, y - 15]], f, '#e8374a'), f: (a, x, y, w, f) => feelers(a, [[x - 3, y - 7, x - 6, y - 14], [x + 3, y - 7, x + 6, y - 14]], f, '#e8374a'), sink: 3 },
   hearts: { s: (a, x, y, w, f) => bopper(a, [[x + 1, y - 7, x - 3, y - 15], [x + 5, y - 7, x + 7, y - 15]], [x - 4, y - 7, x + 9, y - 5], f), f: (a, x, y, w, f) => bopper(a, [[x - 4, y - 7, x - 7, y - 15], [x + 4, y - 7, x + 7, y - 15]], [x - 7, y - 7, x + 7, y - 7], f) },
@@ -526,8 +526,8 @@ const NECKS = {
   bow: { s: (a, x, y, f, up) => { strap(a, x, y, '#b3243c', 2); ribbon(a, x + 3, Math.min(y + (up ? 7 : 9), FLOOR - 6), up); }, f: (a, x, y, f, up) => ribbon(a, x, Math.min(y + (up ? 7 : 9), FLOOR - 6), up) },
   /* thick and striped, the end hangs down in front with a fringe */
   scarf: {
-    s: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 7, y + 8, f); const l = layer(); poly(l, [[x + 9, y - 2], [x + 13, y - 1], [x + 13, y + 4], [x + 9, y + 9], [x + 3, y + 11], [x - 1, y + 11], [x - 2, y + 7], [x + 5, y + 6]], WOOL[1]); for (const [p, q, u, v] of [[8, 1, 14, 3], [5, 6, 9, 12], [0, 6, 0, 12]]) onto(l, [[x + p, y + q], [x + p + 2, y + q], [x + u + 2, y + v], [x + u, y + v]]); stamp(a, l, { thin: l }); if (!up) knot(a, x + 7, y + 7); },
-    f: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 5, y + 12, f); const l = layer(); poly(l, [[x - 9, y + 6], [x - 3, y + 9], [x + 4, y + 9], [x + 10, y + 6], [x + 10, y + 10], [x + 4, y + 14], [x - 3, y + 14], [x - 9, y + 10]], WOOL[1]); for (const k of [-6, 0]) onto(l, [[x + k, y + 5], [x + k + 1, y + 5], [x + k + 1, y + 15], [x + k, y + 15]]); stamp(a, l, { thin: l }); if (!up) knot(a, x + 5, y + 11); },
+    s: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 15, y + 5, f); wrap(a, [[x + 10, y - 1], [x + 14, y - 1], [x + 15, y + 3], [x + 12, y + 8], [x + 7, y + 11.4], [x + 1, y + 12.4], [x - 3, y + 11.4], [x - 4, y + 9], [x - 2, y + 6], [x + 5, y + 6]], [[x + 9, y + 5, x + 13, y + 9], [x + 3, y + 7, x + 5, y + 13], [x - 2, y + 6, x - 1, y + 13]]); if (!up) knot(a, x + 14, y + 4); },
+    f: (a, x, y, f, up) => { if (!up) scarfEnd(a, x + 5, y + 12, f); wrap(a, [[x - 11, y + 4], [x - 3, y + 7], [x + 4, y + 7], [x + 12, y + 4], [x + 13, y + 9], [x + 5, y + 14], [x - 4, y + 14], [x - 12, y + 9]], [[x - 7, y + 4, x - 8, y + 13], [x - 1, y + 6, x - 1, y + 15], [x + 9, y + 4, x + 10, y + 13]]); if (!up) knot(a, x + 5, y + 11); },
   },
   /* the star postie's bag hangs at his side, so it only follows his head a little */
   satchel: { s: (a, x, y) => { strap(a, x, y, '#dc4654', 2); satchel(a, 46 + (x - 28) * .3, 36 + (y - 31) * .4); }, f: (a, x, y) => { const l = layer(); line(l, x - 6, y + 6, x + 8, y + 11, '#dc4654', 2); stamp(a, l, { thin: l }); satchel(a, x + 9, y + 9); } },
@@ -553,14 +553,18 @@ function ribbon(a, x, y, up) {
 const WOOL = ['#c94a34', '#ff7a59', '#ffd166'];
 /* a stripe on what is there already */
 const onto = (l, p) => { const t = layer(); poly(t, p, WOOL[2]); t.forEach((c, i) => { if (c && l[i]) l[i] = c; }); };
-function scarfEnd(a, x, y, f) { const w = Math.round(wave(f)), e = Math.min(y + 9, FLOOR - 3), l = layer(); poly(l, [[x - 2, y], [x + 3, y], [x + 3 + w, e], [x - 3 + w, e]], WOOL[1]); for (let i = -4; i < 6; i++) for (const j of [3, 4]) if (get(l, x + i + w, e - j + 1)) put(l, x + i + w, e - j + 1, WOOL[2]); stamp(a, l, { thin: l }); for (const i of [-3, -1, 1, 3]) { put(a, x + i + w, e + 1, WOOL[1]); put(a, x + i + w, e + 2, WOOL[0]); } }
+/* wound round him, thick and striped */
+function wrap(a, pts, stripes) { const l = layer(); poly(l, pts, WOOL[1]); for (const s of stripes) { const q = layer(); line(q, ...s, 1, 2); q.forEach((c, i) => { if (c && l[i]) l[i] = WOOL[2]; }); } stamp(a, l, { thin: l }); }
+/* the end of it: two broad stripes and a fringe */
+function scarfEnd(a, x, y, f) { const w = Math.round(wave(f)), e = Math.min(y + 9, FLOOR - 3), l = layer(); poly(l, [[x - 2, y], [x + 3, y], [x + 3 + w, e], [x - 3 + w, e]], WOOL[1]); for (let i = -4; i < 6; i++) for (const j of [1, 2, 5, 6]) if (get(l, x + i + w, e - j)) put(l, x + i + w, e - j, WOOL[2]); stamp(a, l, { thin: l }); for (const i of [-3, -1, 1, 3]) { put(a, x + i + w, e + 1, WOOL[1]); put(a, x + i + w, e + 2, WOOL[0]); } }
 const knot = (a, x, y) => { const l = layer(); rect(l, x - 2, y - 2, 5, 5, WOOL[1]); for (const i of [-2, 2]) for (const j of [-2, 2]) l[(y + j) * W + x + i] = null; stamp(a, l, { shade: false }); rect(a, x - 1, y - 2, 2, 1, '#ffb59e'); put(a, x - 2, y - 1, '#ffb59e'); line(a, x + 2, y, x + 1, y + 2, WOOL[0], 1); put(a, x, y + 2, WOOL[0]); };
 const sash = (a, x0, y0, x1, y1) => { const l = layer(); line(l, x0, y0, x1, y1, '#4f8df5', 4); line(l, x0 + 1, y0, x1 + 1, y1, '#fffaf0', 1); stamp(a, l, { thin: l }); };
 function kerchief(a, pts, x, y) { const l = layer(); poly(l, pts, '#3d6fe0'); l.forEach((v, i) => { if (v && (i % W - x + 60) % 4 === 1 && (Math.floor(i / W) - y + 60) % 4 === 1) l[i] = '#fffaf0'; }); stamp(a, l); }
 function coin(a, x, y, f) { const l = layer(); circ(l, x, y, 4.4, '#f5a81c'); circ(l, x, y, 3.2, '#ffd34d'); stamp(a, l); for (const [i, j, w] of [[0, -2, 1], [-2, -1, 5], [-1, 0, 3], [-1, 1, 1], [1, 1, 1]]) rect(a, x + i, y + j, w, 1, '#b86a10'); put(a, x - 2, y - 3, '#fff3c4'); put(a, x - 3, y - 2, '#fff3c4'); if (f % 48 < 5) { put(a, x + 3, y - 4, '#ffffff'); put(a, x + 4, y - 3, '#ffffff'); } }
-function headband(a, x, y, b, knot, f) {
-  const t = layer(), w = Math.round(1.4 * wave(f, 2)); line(t, x + knot[0], y + knot[1], x + knot[0] + 6, y + knot[1] - 2 + w, '#c22a40', 2); line(t, x + knot[0], y + knot[1], x + knot[0] + 6, y + knot[1] + 3 + w, '#c22a40', 2); stamp(a, t, { thin: t });
-  const l = layer(); line(l, x + b[0], y + b[1], x + b[2], y + b[3], '#e8374a', 3); stamp(a, l, { thin: l });
+function headband(a, x, y, b, knot, f) { // tied behind his head, the ends blow about
+  const w = Math.round(1.2 * wave(f, 2)), u = x + knot[0], v = y + knot[1];
+  for (const q of [[[4, 3], [6, 7 + w], [5, 11 + w]], [[4, 0], [8, 2 - w], [11, 1 - w]]]) { const t = layer(); let from = [u + 1, v]; for (const [i, j] of q) { line(t, ...from, u + i, v + j, '#c22a40', 2); from = [u + i, v + j]; } stamp(a, t, { thin: t }); }
+  const l = layer(); line(l, x + b[0], y + b[1], x + b[2], y + b[3], '#e8374a', 3); stamp(a, l, { thin: l }); const k = layer(); circ(k, u, v, 1.6, '#e8374a'); stamp(a, k, { shade: false });
 }
 function feelers(a, two, f, c = '#ffd166') { const w = Math.round(wave(f, 2)); for (const [x0, y0, x1, y1] of two) { const l = layer(); line(l, x0, y0, x1 + w, y1, '#4a4266', 1); stamp(a, l, { shade: false }); const b = layer(); circ(b, x1 + w, y1, 2, c); stamp(a, b); } }
 const band = (a, b, c, t = 2) => { const l = layer(); line(l, b[0], b[1], b[2], b[3], c, t); stamp(a, l, { thin: l }); };
@@ -701,7 +705,7 @@ const SUITS = {
     leg: (a, x, x1, y0, y1) => { for (let j = 0; j < 3; j++) put(a, x1 + 1, y1 - 2 + j, BONE); put(a, x1 - 1, y1 + 1, BONE); put(a, x1 + 1, y1 + 1, BONE); put(a, x1 + 3, y1 + 1, BONE); },
     over: (a, x, y, pts, front) => { if (front !== 'belly') for (let n = 0, i = front ? 34 : 60; i < pts.length - 4; i += front ? 13 : 12, n++) { const [u, v] = pts[i]; rect(a, Math.round(u - 1), Math.round(v - 1), n > 7 ? 1 : 2, n > 7 ? 1 : 2, BONE); }
       if (front === 'belly') { line(a, 32, 37, 32, 45, BONE); for (const [j, w] of [[39, 4], [41, 5], [43, 4]]) rect(a, 32 - w, j, 2 * w + 1, 1, BONE); }
-      if (!front) { line(a, 34, 31 + y, 47, 33 + y, BONE); for (const [i, h] of [[36, 5], [39, 5], [42, 4]]) { line(a, i, 32 + y, i + 1, 31 + y + h, BONE); put(a, i, 32 + y + h, BONE); } } },
+      if (!front) { for (let i = 33; i < 50; i++) if (i % 3) rect(a, i, Math.round(30 + (i - 33) * .16 + y), 1, 2, BONE); for (const [i, h] of [[35, 6], [39, 6], [43, 5]]) { rect(a, i, 32 + y, 2, h, BONE); rect(a, i - 1, 32 + y + h, 2, 1, BONE); } } },
     face: (a, h, x, y, w) => { const e = w > 10 ? [[x - w + 6, y - 1], [x + w - 6, y - 1]] : [[x, y - 1]]; for (const [i, j] of e) { const l = layer(); circ(l, i, j, 5.6, '#3a3354'); l.forEach((c, n) => { if (c && h[n]) a[n] = c; }); }
       const m = w > 10 ? [x - 4, x + 4, y + 6] : [x - 7, x + 3, y + 4]; if (w > 10) { put(a, x - 1, y + 2, '#3a3354'); put(a, x + 1, y + 2, '#3a3354'); } for (let i = Math.round(m[0]); i <= m[1]; i++) { put(a, i, m[2], '#3a3354'); if ((i - Math.round(m[0])) % 2) put(a, i, m[2] + 1, '#3a3354'), put(a, i, m[2] - 1, '#3a3354'); } } },
 };
@@ -722,10 +726,24 @@ function knit(a, dome, b, pom, x, y, w) { // stripes go round the wool, the pomp
   const l = layer(); poly(l, moved(dome, x, y), 1); l.forEach((v, i) => { if (v) l[i] = Math.floor((Math.floor(i / W) - Math.round(y) + 60) / 2) % 2 ? '#4f8df5' : '#ffd166'; }); stamp(a, l);
   const p = layer(); circ(p, x + pom[0] + w * .4, y + pom[1], 2, '#fffaf0'); stamp(a, p); const r = layer(); line(r, x + b[0], y + b[1], x + b[2], y + b[3], '#fffaf0', 3); stamp(a, r, { thin: r });
 }
-function cone(a, pts, tip, x, y, w) {
-  const l = layer(); poly(l, moved(pts, x, y), 1); l.forEach((v, i) => { if (v) l[i] = Math.floor((i % W - Math.round(x) + Math.floor(i / W) - Math.round(y) + 90) / 3) % 3 ? '#a78bfa' : '#ffd166'; }); stamp(a, l);
-  const p = layer(); circ(p, x + tip[0] + w * .4, y + tip[1], 1.6, '#ff6b9d'); stamp(a, p);
+const partway = (a, b, k) => a + (b - a) * k;
+function cone(a, pts, tip, b, x, y, w) { // broad stripes go round it, with a ruffle under it and a pompom on top
+  const l = layer(); poly(l, moved(pts, x, y), 1); l.forEach((v, i) => { if (v) l[i] = (((Math.floor(i / W) - Math.round(y)) * 2 + i % W - Math.round(x) + 120) % 14) < 7 ? '#8f6cf0' : '#ffd166'; }); stamp(a, l);
+  const r = layer(); for (let i = 0; i < 5; i++) circ(r, x + partway(b[0], b[2], i / 4), y + partway(b[1], b[3], i / 4), 1.9, i % 2 ? '#fffaf0' : '#ff6b9d'); stamp(a, r, { thin: r });
+  const p = layer(); circ(p, x + tip[0] + w * .4, y + tip[1], 2.6, '#ff6b9d'); stamp(a, p);
 }
+/* a sun hat: a round crown, a ribbon with a daisy on it, and a brim that hangs down on both sides */
+function sunhat(a, dome, brim, b, daisy, x, y) {
+  const C = '#f2cf6b', weave = l => l.forEach((v, i) => { if (v && (i % W + Math.floor(i / W) * 2) % 5 === 0) l[i] = '#dcb24c'; }), l = layer(), r = layer(); poly(l, moved(dome, x, y), C); weave(l); stamp(a, l); ribboned(a, l, b, '#e8507a', x, y); poly(r, moved(brim, x, y), C); weave(r); stamp(a, r, { thin: r });
+  const [u, v] = [Math.round(x + daisy[0]), Math.round(y + daisy[1])], d = layer(); rect(d, u - 1, v - 2, 3, 5, '#fffaf0'); rect(d, u - 2, v - 1, 5, 3, '#fffaf0'); stamp(a, d, { shade: false }); put(a, u, v, '#ffb545');
+}
+/* a top hat, wider at the top, with a shine down its front and a brim that turns up */
+function topper(a, tube, brim, b, x, y) {
+  const C = '#4a4470', l = layer(), r = layer(); poly(l, moved(tube, x, y), C); stamp(a, l); const [[x0, y0], [x1, y1]] = tube; for (let j = 3; j < y0 - y1 - 5; j++) rect(a, Math.round(x + partway(x1, x0, j / (y0 - y1)) + 2), Math.round(y + y1 + j), 2, 1, '#7d76ad');
+  ribboned(a, l, b, '#fbbf24', x, y); poly(r, moved(brim, x, y), C); stamp(a, r, { thin: r });
+}
+/* the ribbon round a hat, three rows high */
+const ribboned = (a, l, [x0, y0, x1, y1], c, x, y) => { for (let i = 0; i < W; i++) { const m = Math.round(y + partway(y0, y1, (i - x - x0) / (x1 - x0))); for (let j = 0; j < 3; j++) if (get(l, i, m - 1 - j)) put(a, i, m - 1 - j, i > x + x1 - 3 ? mix(c, '#2a1f66', .3) : j > 1 ? mix(c, '#ffffff', .3) : c); } };
 function brimmed(a, x, y, top, b, c, band) {
   const l = layer(); poly(l, moved(top, x, y), c); stamp(a, l);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (get(l, i, j)) { const at = y + b[1] + (b[3] - b[1]) * (i - x - b[0]) / (b[2] - b[0]) - j; if (at >= 2 && at < 4.5) put(a, i, j, band); }

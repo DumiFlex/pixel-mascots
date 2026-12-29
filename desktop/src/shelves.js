@@ -58,3 +58,22 @@ export function cardsOf(moments, id, eggs) {
     out.push({ eggs: own[i] || none, rest: rest[i] || none, got, more: others.length });
   return out;
 }
+/* Where something lies that you haven't seen yet. A card lies with everybody who is on it, but only whoever it is of leads there: the
+   others only have it as well (guest).
+   days: every two pages, where a picture is new (diary) or waits for your answer   kept: the moments   crew: [who, its easter eggs]
+   Gives back { tab, who, i, side, id }: which two pages, and which of both */
+export function newsOf({ days, kept, crew }) {
+  const l = [];
+  days.forEach(({ moments }, i) =>
+    moments.forEach((m, n) => (m.diary || m.waits) && l.push({ tab: 'days', i, side: n ? 1 : 0, id: m.id })),
+  );
+  for (const [who, eggs] of crew) {
+    if (!kept.some(m => m.fresh && m.who.includes(who))) continue;
+    cardsOf(kept, who, eggs).forEach((page, i) =>
+      [page.eggs.map(s => s?.m), page.rest].forEach((cards, side) => {
+        for (const m of cards) if (m?.fresh) l.push({ tab: 'cards', who, i, side, id: m.id, guest: m.by !== who });
+      }),
+    );
+  }
+  return l;
+}

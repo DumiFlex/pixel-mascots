@@ -1,0 +1,17 @@
+{
+  "name": "pixel-mascots-relay",
+  "version": "0.1.0",
+  "description": "Where pixel mascots visit each other: hands small messages from one friend to the other and keeps nothing.",
+  "author": "DumiFlex",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

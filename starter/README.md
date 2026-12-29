@@ -1,6 +1,6 @@
 # Make a mascot of your own
 
-The easiest way is the [workshop](https://dumiflex.github.io/pixel-mascots/make.html) on the website: put one together from parts, turn a drawing into one, or draw it there, then dress it and teach it tricks. You never see the text behind it unless you want to. This folder is for drawing in a program of your own and writing the text by hand.
+The easiest way is the [workshop](https://dumiflex.github.io/pixel-mascots/make.html) on the website: put one together from parts, turn a drawing into one, or draw it there, then dress it and teach it tricks. You never see the text behind it unless you want to. This folder is for drawing in a program of your own and writing the text by hand. Under **Take it home** you can also send it in for [the pinboard](https://dumiflex.github.io/pixel-mascots/board.html), where everybody can see it.
 
 A mascot is one or more pictures and a text file, `mascot.json`. No programming: what it can do is a list of steps, and nothing in it is ever run as a program.
 
