@@ -24,7 +24,7 @@ Starte dann Pi, oder tippe `/reload`, wenn es schon läuft. Ein Fenster fragt, w
 - Mit der Maus: Klick eins an, streichle es, oder heb es hoch und setz es woanders ab. Die drei Punkte daneben öffnen das Panel. Ein Klick neben das Panel schließt es, Escape auch.
 - In Kitty, Ghostty, foot und Windows Terminal (ab 1.22) sind sie echte Bilder, klein und scharf. Andere Terminals zeichnen sie aus Blockzeichen, ebenso jedes Terminal in tmux. Sind sie dort zu grob, probier **Settings › App › Fine blocks**: Siehst du leere Kästchen, hat die Schrift noch keine.
 - Sind sie im Weg? Unter **Settings › Sound** im Panel gibt es einen Ruhemodus. Töne gibt es in Pi keine.
-- Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, und eins von ihnen macht es auf.
+- Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, und eins von ihnen macht es auf. Die Schnecke legt es ab und geht wieder, während du weiterarbeitest, und das Bündel wartet auf dich.
 - Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 ## Aktualisieren und entfernen

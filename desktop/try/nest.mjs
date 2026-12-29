@@ -1,8 +1,8 @@
 /* Gus's nest in the built app, on a real Windows:
      node desktop/try/nest.mjs "…/Pixel Mascots.exe" pictures
    He builds it at the bottom of the screen, it is carried onto a window with him in it and down again without him, its tag
-   says what a click does, and with a right-click he packs it away. The hand is the page's own, your pointer stays where it is;
-   the pictures show only the app's page. Takes about a minute. */
+   says what a click does, and with a right-click he packs it away. Your pointer is borrowed for two seconds, for the tag: that
+   goes by where the real one is. The hand that carries is the page's own, and the pictures show only the app's page. Takes about a minute. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { begin, check, failed, until, wait } from './kit.mjs';
@@ -37,10 +37,7 @@ try {
     { work } = desk.screens[0],
     at = [Math.round(corner[0] + work.x0 * k + 300), Math.round(corner[1] + work.y0 * k + 360)],
     id = Number(await tell(`still nest ${at.join(' ')} ${Math.round(560 * k)} ${Math.round(70 * k)} LightSteelBlue frame`));
-  const edge = await until(
-    () => page.run(id => (({ x0, x1, y }) => ({ x0, x1, y }))(pixelMascots.desk.now.edges.find(e => e.win === id) || {}), id),
-    8000,
-  );
+  const edge = await until(() => page.run(id => pixelMascots.desk.now.edges.find(e => e.win === id), id), 8000);
   let shots = 0;
   const now = () =>
       page.run(() => {
@@ -94,12 +91,16 @@ try {
   let q = await now();
   const { x: x0, y: y0, key: floor } = q;
   check('nothing lies over it', q.free);
-  await mouse('mouseMoved', q.x, q.y);
-  await wait(1200);
+  /* where the pointer finds something is said a moment after it came to lie there */
+  const spot = [corner[0] + q.x * k, corner[1] + q.y * k].map(Math.round);
+  await tell(`mouse ${spot.join(' ')}`);
+  await wait(200);
+  await tell(`mouse ${spot[0] + 1} ${spot[1]}`);
+  await wait(1300);
   q = await now();
   check('its tag says what your hand does', q.tag.split('\n').length === 4, q.tag);
   await picture('tag');
-  if (edge?.y) {
+  if (edge) {
     await carry((edge.x0 + edge.x1) / 2, edge.y - 120, 'with-him');
     q = await now();
     check('it lies on the window, and he still sits in it', q.key !== floor && q.sitter === 'gus', q);

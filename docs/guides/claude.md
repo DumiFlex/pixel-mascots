@@ -38,7 +38,7 @@ Then start a new session in the Code tab. A session that is already open doesn't
 - `/mascots` opens their panel: care, outfits, finds and settings.
 - Pick one up with the mouse and let go, or throw him.
 - Sound is off until you turn it on under **Settings › Sound**.
-- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, and one of them opens it. **Settings › Progress** says how far away the next one is and what can be in it. Every so often a bundle has something you can't buy, such as a beret or a propeller cap, in the right size for each of them.
+- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, on its back too, and one of them opens it. The snail puts it down and leaves again while you go on working, and the bundle waits for you. You can pick the snail up and put it somewhere else, like the mascots. **Settings › Progress** says how far away the next one is and what can be in it. Every so often a bundle has something you can't buy, such as a beret or a propeller cap, in the right size for each of them.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 ## Update and remove

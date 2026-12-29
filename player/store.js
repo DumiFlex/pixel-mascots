@@ -25,7 +25,7 @@
                it, or null; dismiss() closes it. Off with the setting `updates`, see post.js
      extend(description)  what another plugin brings, see addons.js; gives { react, say, remove }. addons: what there is
      snail     { runsOn, hush } where the snail post comes, see parcels.js: how many seconds you count as active after you last did
-               something. hush() is true while it is to wait with its bundle. The rarest things cost more there. store.snail: how far it is, or null
+               something. hush() is true while nobody is to open its bundle by himself. The rarest things cost more there. store.snail: how far it is, or null
      settings, set(change)   save, edit(fn)   open, show(id, tab)   subscribe(fn)   world */
 import {
   KINDS,

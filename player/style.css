@@ -126,6 +126,12 @@
   pointer-events: auto;
   cursor: pointer;
 }
+.pxm-layer .pxm-carry.pxm-held {
+  cursor: grabbing;
+}
+.pxm-layer button.pxm-carry {
+  touch-action: none;
+}
 .pxm-layer .pxm-ball {
   cursor: grab;
   touch-action: none;
