@@ -81,3 +81,81 @@ test('writing something changes nothing about what is written', async ($, on) =>
   expect(got).toEqual([e]);
   expect(asked).toBeGreaterThan(0); // and they noticed
 });
+
+/* the book of moments, from the button to the file: Claude Code has to take every page as it is drawn */
+test(
+  'a moment is kept in the book',
+  async ($, on) => {
+    const surface = 'desktop',
+      room = { columns: 116, rows: 14 },
+      SITE = { maxColumns: 20, floatRows: room.rows, floatColumns: room.columns, isWorking: false, view: 'main' };
+    const kept = new Map(),
+      disk = new Map();
+    let version = 0;
+    on('session.start', () => ({ cwd: '/work' }));
+    on('store.get', (_, e) => ({ value: kept.get(e.key) }));
+    on('store.set', (_, e) => {
+      kept.set(e.key, e.value);
+      return { value: undefined };
+    });
+    on('command.register', () => ({ value: undefined }));
+    on('ui.open', () => ({ value: { isPlaced: true } }));
+    on('ui.log', () => ({ value: undefined }));
+    on('clock.after', () => ({ value: undefined }));
+    on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }));
+    on('fs.stat', (_, e) => {
+      const f = disk.get(e.path);
+      if (!f) throw new Error(`fs.stat ${e.path} failed: ENOENT`);
+      return { value: { kind: 'file', size: f.text.length, version: f.version } as never };
+    });
+    on('fs.read', (_, e) => ({ value: disk.get(e.path).text }));
+    on('fs.list', () => ({ value: [] }));
+    on('fs.write', (_, e) => {
+      disk.set(e.path, { text: e.base64 ?? e.text, version: ++version });
+      return { value: { isSet: true, version } as never };
+    });
+    await $.session.start({ surface, isInteractive: true, cwd: '/work' });
+    const ui = await $.ui.mount({ plugin: 'pixel-mascots', surface, component: 'BesidePrompt', props: SITE });
+    for (let i = 0; i < 5; i++) await ui.resize({ in: `stage-${i}`, ...room });
+    await ui.advance(1500);
+    const pane = await $.ui.mount({
+      plugin: 'pixel-mascots',
+      surface,
+      component: 'Pane',
+      requestId: 'pixel-mascots',
+      props: { bodyColumns: 90, isFocused: false, placement: 'dock', scroll: { offset: 0, bodyRows: 40 } } as never,
+    });
+    await pane.resize({ in: 'ruler', columns: 30, rows: 12 });
+    await pane.resize({ in: 'ruler-page', columns: 26, rows: 12 });
+    await pane.advance(300);
+    await pane.press({ key: 'in-gus' });
+    const until = async (what: () => Promise<unknown>, ms = 9000) => {
+      for (const t0 = performance.now(); performance.now() - t0 < ms;) {
+        const found = await what();
+        if (found) return found as { key: string; props: { label: string } };
+        await ui.advance(40);
+      }
+      throw new Error(`waited in vain; there is ${(await pane.findAll({ type: 'Button' })).map(b => b.key).join(' ')}`);
+    };
+    const spot = (label: string) =>
+      until(async () => (await pane.findAll({ type: 'Button' })).find(b => b.props.label === label));
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2500) await ui.advance(40);
+    await pane.press({ key: 'tab-care' });
+    await until(() => pane.find({ key: 'keep' }));
+    await pane.press({ key: 'keep' });
+    await pane.press({ key: (await spot('Keep in the book')).key });
+    await pane.press({ key: (await spot('Open the book')).key });
+    await until(() => pane.find({ key: 'book-on' }));
+    expect(await pane.find({ type: 'Image' })).toBeDefined();
+    await pane.press({ key: 'book-on' });
+    const field = await until(() => pane.find({ type: 'Input' }));
+    await pane.input({ key: field.key, text: 'A good day' });
+    await until(async () => JSON.stringify([...disk]).includes('A good day'));
+    await pane.press({ key: 'book-close' });
+    await until(() => pane.find({ key: 'keep' }));
+    expect([...disk.keys()].every(p => p.startsWith('/me/.claude/pixel-mascots/book/'))).toBe(true);
+    expect(disk.has('/me/.claude/pixel-mascots/book/moments.json')).toBe(true);
+  },
+  60000,
+);
