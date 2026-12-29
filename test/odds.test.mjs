@@ -12,9 +12,11 @@ const dice =
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+/* every easter egg was found long ago */
+const all = () => ({ known: 99, fresh: 0, found: 99 });
 /* so many mascots with nothing else to do: what each of them starts, and when. A big thing takes 20 seconds, a small one 6 */
 function watch({ n = 1, hours = 100, wander = 'some', surprises = 'sometimes', save = {}, rnd = dice() } = {}) {
-  const world = { save, settings: { wander, surprises }, pets: Array(n).fill({}) },
+  const world = { save, settings: { wander, surprises }, pets: Array(n).fill({}), eggs: all },
     odds = new Odds(world, rnd),
     next = Array(n).fill(0),
     log = { egg: [], scene: [], steal: [], small: [], walk: [] },
@@ -77,7 +79,7 @@ test('a rare gag stays rare, also when the app is closed in between', () => {
   let seen = 0;
   /* ten weeks of five days with six hours each, the scene for it once an hour, saved and opened again every day */
   for (let day = 0; day < 50; day++) {
-    const odds = new Odds({ save, settings: { wander: 'some', surprises: 'sometimes' }, pets: [{}, {}] }, rnd);
+    const odds = new Odds({ save, settings: { wander: 'some', surprises: 'sometimes' }, pets: [{}, {}], eggs: all }, rnd);
     for (let h = 0; h < 6; h++) {
       for (let i = 0; i < 60; i++) odds.step(60);
       if (odds.rare('early')) seen++;
@@ -94,6 +96,52 @@ test('opened again, everything goes on where it was, however long it was closed'
   assert.equal(again.t, pace.t);
   assert.equal(again.due('egg'), pace.t >= pace.due.egg);
   assert.equal(pace.due.egg, odds.pace.due.egg);
+});
+/* so many days of eight hours with these mascots, and when somebody finds something new. missed: that many are not caught */
+function finds({ each = 23, n = 8, days = 30, surprises = 'sometimes', found = 0, missed = 0 } = {}) {
+  const rnd = dice(5),
+    eggs = { known: found, fresh: each * n - found, found },
+    odds = new Odds({ save: {}, settings: { wander: 'some', surprises }, pets: Array(n).fill({}), eggs: () => eggs }, rnd),
+    at = [],
+    again = [];
+  while (odds.t < days * 8 * HOUR) {
+    odds.step(10);
+    if (odds.due('fresh')) {
+      odds.tried();
+      odds.took('egg');
+      if (rnd() < missed) continue;
+      eggs.known++;
+      eggs.fresh--;
+      eggs.found++;
+      odds.learnt();
+      at.push(odds.t / HOUR);
+    } else if (odds.due('egg')) {
+      if (eggs.known) again.push(odds.t / HOUR);
+      odds.took('egg');
+    }
+  }
+  return { at, again, by: h => at.filter(t => t <= h).length };
+}
+test('about one new easter egg a day, and the first ones sooner', () => {
+  const { by, again } = finds();
+  assert.ok(by(1.5) >= 1, 'one in the first hour or so');
+  assert.ok(by(8) >= 2 && by(8) <= 4, `${by(8)} on the first day`);
+  assert.ok(by(56) >= 7 && by(56) <= 12, `${by(56)} in the first week`);
+  assert.ok(by(240) >= 26 && by(240) <= 38, `${by(240)} in a month`);
+  assert.ok(again.filter(t => t <= 8).length <= 8, 'on the first day the same two or three are not on all the time');
+  assert.ok(again.filter(t => t > 232).length > 30, 'those that were found still play');
+  const one = finds({ n: 1 }).by(56);
+  assert.ok(one >= 7 && one <= 12, `as many with one mascot: ${one}`);
+});
+test('whoever has found some already goes on at one a day, and the setting changes that', () => {
+  const [rarely, sometimes, often] = ['rarely', 'sometimes', 'often'].map(surprises => finds({ surprises, found: 15 }).at.length);
+  assert.ok(sometimes >= 25 && sometimes <= 35, `${sometimes} in a month`);
+  assert.ok(rarely * 1.6 < sometimes && sometimes * 1.6 < often);
+  assert.equal(finds({ surprises: 'never' }).at.length, 0);
+});
+test('one you did not catch does not cost the day, and once all are found nothing waits', () => {
+  assert.ok(finds({ found: 15, missed: 0.5 }).at.length >= 22);
+  assert.equal(finds({ n: 1, each: 5 }).at.length, 5);
 });
 test('nothing comes twice in a row', () => {
   const { odds } = watch({ hours: 1 }),

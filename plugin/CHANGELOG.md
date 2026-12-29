@@ -14,6 +14,7 @@
 - Fixed: Salty's hats keep their shape when he tilts, and his woolly hat keeps both ear flaps. The print on Nimbo's box stays on the box when he moves.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 - Fixed: in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
+- **New easter eggs are rarer.** The mascots show you about one new one a day now, in eight hours on screen and all of them together. The first few come sooner. It used to be dozens on the first day. What you have found stays found and still plays now and then, and what you set off yourself, such as a throw at the wall, counts at any time. **Secrets happen** in the settings makes it more or fewer.
 
 ## 1.5.0 — 2026-12-29
 

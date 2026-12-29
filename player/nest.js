@@ -704,7 +704,7 @@ export class Nest {
       }
       if (w.calm()) return true;
       /* an easter egg or something with the others: that is worth getting up for */
-      const big = p === w.pets[0] && (odds.due('egg') || (w.pets.length > 1 && odds.due('scene')));
+      const big = p === w.pets[0] && (odds.due('egg') || odds.due('fresh') || (w.pets.length > 1 && odds.due('scene')));
       if (odds.t > this.until || big)
         p.go(() => (mine && (odds.t > this.old || Math.random() < NEST.packs) ? this.packUp(p) : this.out(p)), 'nest');
       return true;

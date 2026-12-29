@@ -2,7 +2,8 @@
 
    Small things (a walk, a snack, a look round) are drawn from SMALL after a pause. The big ones each have a clock: the next
    one is due after its GAP, and whoever has nothing to do then plays it. So a second mascot doesn't make everything happen
-   twice as often.
+   twice as often. An easter egg nobody has seen yet has a slow clock of its own, so that finding one stays special: about one
+   a day, whoever it is.
 
    All times are minutes of being on screen. The clock stands still while the page is closed or in the background, and goes
    on where it stopped (`save.pace`): nothing piles up and nothing starts over. */
@@ -21,6 +22,7 @@ export const SMALL = { fetch: 0.12, old: 0.14, lurk: 0.04, stroll: 0.28 };
 /* minutes until the next big thing, for one or two mascots with "wander" on "some" */
 export const GAP = {
   egg: { never: Infinity, rarely: 45, sometimes: 15, often: 5 }, // the setting "surprises"
+  fresh: { never: Infinity, rarely: 960, sometimes: 480, often: 240 }, // one you haven't seen yet, for all of them together
   scene: 10, // something they do together
   steal: 90, // somebody walks into an easter egg
 };
@@ -28,6 +30,11 @@ export const GAP = {
 const BUSY = { none: 1.5, little: 1.5, some: 1, lots: 0.25 };
 /* each more mascot makes it this much shorter */
 const MORE = 0.15;
+/* The first new ones come sooner: the very first after this part of the gap, and it doubles with each one found. One that you
+   missed, or didn't catch, leaves the next one waiting no longer than that either */
+const SOONER = 1 / 8;
+/* minutes until the same easter egg may come again. With only a few found there is less to see, rather than always the same */
+const RERUN = 180;
 /* quiet after something big, in minutes, and again longer or shorter with "wander" */
 const REST = 2;
 /* and somebody is honked awake no more often than this, and not every time */
@@ -86,7 +93,7 @@ export function cleanPace(raw) {
     times = (o, ids) => Object.fromEntries(ids.filter(k => isTime(o?.[k])).map(k => [k, Math.round(o[k])]));
   return {
     t: isTime(r.t) ? Math.round(r.t) : 0,
-    due: times(r.due, ['egg', 'scene', 'steal']),
+    due: times(r.due, ['egg', 'fresh', 'scene', 'steal']),
     rare: times(r.rare, Object.keys(RARE)),
     past: (Array.isArray(r.past) ? r.past : []).filter(x => typeof x === 'string' && x.length < 80).slice(-KEPT),
   };
@@ -100,7 +107,8 @@ export function mergePace(a, b) {
 }
 
 export class Odds {
-  /* world: its `save`, `settings` and `pets` */
+  /* world: its `save`, `settings` and `pets`, and eggs(): how many easter eggs could play by themselves right now that are `known`
+     or `fresh`, and how many were `found` in all */
   constructor(world, rnd = Math.random) {
     this.world = world;
     this.rnd = rnd;
@@ -126,10 +134,15 @@ export class Odds {
   }
   /* seconds until the next one */
   gap(id) {
-    const { surprises } = this.world.settings,
-      n = Math.max(0, this.world.pets.length - (id === 'egg' ? 1 : 2)),
+    const { surprises } = this.world.settings;
+    if (id === 'fresh') {
+      const { fresh, found } = this.world.eggs();
+      return fresh ? GAP.fresh[surprises] * 60 * Math.min(1, SOONER * 2 ** found) : Infinity;
+    }
+    const n = Math.max(0, this.world.pets.length - (id === 'egg' ? 1 : 2)),
       min = id === 'egg' ? GAP.egg[surprises] : GAP[id];
-    return (min * 60 * this.busy) / (1 + MORE * n);
+    const gap = (min * 60 * this.busy) / (1 + MORE * n);
+    return id === 'egg' ? Math.max(gap, (RERUN * 60) / Math.max(1, this.world.eggs().known)) : gap;
   }
   /* Is it time for the next one? A changed setting counts right away: it is never further off than the longest gap now */
   due(id) {
@@ -148,6 +161,15 @@ export class Odds {
     if (what) p.past = [...p.past.filter(x => x !== what), what].slice(-KEPT);
     this.quiet = this.t + REST * 60 * this.busy;
     this.world.store?.();
+  }
+  /* one nobody has seen yet begins: until it is really found, the next one is not far off */
+  tried() {
+    this.pace.due.fresh = Math.round(this.t + GAP.fresh.sometimes * 60 * SOONER);
+  }
+  /* it was found */
+  learnt() {
+    const gap = this.gap('fresh');
+    if (Number.isFinite(gap)) this.pace.due.fresh = Math.round(this.t + gap * (0.6 + this.rnd() * 0.8));
   }
   /* how much longer or shorter everything takes with this setting */
   get busy() {

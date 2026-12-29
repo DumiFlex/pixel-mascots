@@ -21,6 +21,7 @@
 - Fixed: somebody took a picture, stood there and waited, and no question came. It comes now also when they had a long way to the camera, when whoever took it has gone in somewhere, when you had the panel open, and while a hat lies upside down on the ground. When they are called away before they press the button, somebody else or the bird takes the picture.
 - Fixed: on wide pictures and in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
 - **Easter eggs fit two screens of different height.** What marches, flies, falls or floats through them keeps to the floor, the edges and the top of the screen it is on. In Brick's "One of them moved" the bricks on the lower side of two screens used to stand below the edge, where nobody could see them. The same is fixed in about 25 other easter eggs and scenes, and water stands on the floor of each screen now.
+- **New easter eggs are rarer.** The mascots show you about one new one a day now, in eight hours on screen and all of them together. The first few come sooner. It used to be dozens on the first day. What you have found stays found and still plays now and then, and what you set off yourself, such as a throw at the wall, counts at any time. **Secrets happen** in the settings makes it more or fewer.
 
 ## 0.3.0
 

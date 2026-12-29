@@ -1554,7 +1554,7 @@ export class Pet {
     }
     /* the big things, each when its time has come */
     if (!w.together.showing(this)) {
-      if (w.odds.due('egg') && this.secret()) return;
+      if ((w.odds.due('fresh') || w.odds.due('egg')) && this.secret()) return;
       if (roam > 0 && w.odds.due('scene') && w.together.any(this)) return;
     }
     let p = Math.random(),
@@ -1728,16 +1728,28 @@ export class Pet {
         (!s.needs || s.needs !== 'ceiling' || w.above(this.x)),
     );
   }
-  /* turn: what somebody else makes of it, from together.turns. One it plays by itself gets that when it is time for it */
+  /* By itself it plays one you know, or, when it is time for that, one you haven't seen yet.
+     turn: what somebody else makes of it, from together.turns. One it plays by itself gets that when it is time for it */
   secret(id, turn) {
     const w = this.world,
       name = `egg:${this.id}:`,
-      l = w.odds.fresh(name, this.secrets(), x => x.id),
-      fresh = l.filter(s => !this.own.secrets.includes(s.id));
-    if (!id) turn = w.together.turn(this, l);
-    const s =
-      turn?.egg || (id ? this.pack.secrets.find(x => x.id === id) : fresh.length && Math.random() < 0.7 ? one(fresh) : one(l));
+      unseen = s => !this.own.secrets.includes(s.id);
+    let s = id && this.pack.secrets.find(x => x.id === id),
+      fresh = false;
+    if (!id) {
+      const all = this.secrets();
+      fresh = w.odds.due('fresh') && all.some(unseen);
+      if (!fresh && !w.odds.due('egg')) return false;
+      const l = w.odds.fresh(
+        name,
+        all.filter(x => unseen(x) === fresh),
+        x => x.id,
+      );
+      turn = w.together.turn(this, l);
+      s = turn?.egg || one(l);
+    }
     if (!s) return false;
+    if (fresh) w.odds.tried();
     w.odds.took('egg', name + s.id, !!id);
     this.go(async () => {
       if (this.roof && !s.anywhere) await this.down();
@@ -1745,7 +1757,10 @@ export class Pet {
       if (!s.byHand) await this.stage(w.crowded(this, this.x, this.ground) ? this.free(this.x) : this.x);
       const stage = (this.scene = new Scene(this)),
         found = () => {
-          if (stage.open) this.world.found(this, s);
+          if (!stage.open) return;
+          const first = unseen(s);
+          w.found(this, s);
+          if (first) w.odds.learnt();
         },
         soon = s.byHand ? 0 : setTimeout(found, 5000);
       stage.found = found;
