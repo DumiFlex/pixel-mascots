@@ -7,13 +7,13 @@ import look from '../../plugin/src/style.css';
 import font from '../../plugin/src/jersey-10.woff2';
 import small from '../../desktop/fonts/nunito-bold.woff2';
 import bookCss from '../../desktop/src/book.css';
-import { createBook } from '../../plugin/src/book.js';
+import { createBook, ways } from '../../plugin/src/book.js';
 import { createUi } from '../../plugin/src/ui.js';
 import { LANGS, createTongue } from '../../plugin/src/lang.js';
 import { WORDS, say } from '../../plugin/src/words.js';
 import own from './style.css';
 import others from './lang.json';
-import { createAlbumKeep } from './album.js';
+import { createAlbumKeep } from '../../desktop/main/folder.js';
 import { createKeep } from './keep.js';
 import { createPlaces } from './places.js';
 import { createSignals } from './signals.js';
@@ -83,7 +83,7 @@ export async function start(host) {
   store.version = host.version;
   tongue.use(host.locale(), store);
   store.subscribe(() => tongue.fresh(store)); // mascots that came in since
-  const book = createBook({ React, store, desktop: createAlbumKeep(keep.pages), t: say });
+  const book = createBook({ React, store, desktop: { ...createAlbumKeep(keep.pages), ...ways }, t: say });
   const shelf = createShelf({ store, name: KEY, host: keep.files });
 
   /* ---- the panel ---- */

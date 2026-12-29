@@ -2,17 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
-
-/* put together as in ComfyUI: the book brings its drawings along */
-const { outputFiles } = await build({
-  entryPoints: [fileURLToPath(new URL('../comfyui/src/album.js', import.meta.url))],
-  bundle: true,
-  write: false,
-  format: 'esm',
-});
-const { createAlbumKeep } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
+import { createAlbumKeep } from '../desktop/main/folder.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=',
   DAY = 864e5,
@@ -90,7 +80,7 @@ test('many at once all arrive', async () => {
 test('a picture nobody answered to goes after a week, and what was kept stays', async () => {
   const f = folder(),
     at = Date.now();
-  const keep = createAlbumKeep(f, () => at);
+  const keep = createAlbumKeep(f, { now: () => at });
   await keep.store({ ...moment(1, at - 8 * DAY), waits: true });
   await keep.store(moment(2, at - 8 * DAY));
   const { moments } = await keep.book();

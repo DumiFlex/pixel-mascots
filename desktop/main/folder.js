@@ -1,6 +1,6 @@
-/* The book of moments in ComfyUI's folder for user files, beside the settings (keep.js): user/<name>/pixel-mascots/book/moments.json is
-   the list, days.json what is written about each day, and <id>.json one moment with its pictures. It gives the book what the
-   desktop app's own window gives it there, see plugin/src/book.js. */
+/* The book of moments in a folder that is somewhere else: ComfyUI's one for user files, or that of Claude, which only the other half of
+   the plugin can reach. moments.json is the list, days.json what is written about each day, and <id>.json one moment with its
+   pictures. It gives the book what the desktop app's own window gives it there, see plugin/src/book.js. */
 import {
   DAY,
   ID,
@@ -12,11 +12,13 @@ import {
   cleanMoment,
   over,
   withDay,
-} from '../../desktop/main/moment.js';
-import { ways } from '../../plugin/src/book.js';
+} from './moment.js';
 
-/* files: get(name) gives an answer or null when there is none, put(name, text), del(name), names() of the book's folder */
-export function createAlbumKeep(files, now = Date.now) {
+const TRIES = 6;
+/* files: get(name) gives an answer or null when there is none, put(name, text), del(name), names() of the book's folder. An error with
+   `stale` says that somebody else wrote it since it was read: then all of it is done once more
+   film: what makes sure that the pictures of a moment are pictures */
+export function createAlbumKeep(files, { now = Date.now, film = cleanFilm } = {}) {
   const at = name => `book/${name}.json`;
   /* nothing when there is no such file, and `broken` when it isn't whole */
   const read = async (name, broken) => {
@@ -36,14 +38,22 @@ export function createAlbumKeep(files, now = Date.now) {
   let last = Promise.resolve();
   const turn = fn => {
     const locks = globalThis.navigator?.locks,
-      mine = last.then(() => (locks ? locks.request('pixel-mascots-book', fn) : fn()));
+      again = async (n = 1) => {
+        try {
+          return await fn();
+        } catch (e) {
+          if (!e?.stale || n === TRIES) throw e;
+          return again(n + 1);
+        }
+      },
+      mine = last.then(() => (locks ? locks.request('pixel-mascots-book', () => again()) : again()));
     last = mine.catch(e => console.error('Pixel Mascots:', e));
     return mine;
   };
   const does = {
     async add(raw) {
       const m = cleanMoment(raw),
-        f = cleanFilm(raw),
+        f = film(raw),
         l = await list();
       if (!m || !f || l.length >= MOST || l.some(x => x.id === m.id)) return false;
       await write(m.id, { ...m, ...f }); // the pictures first: a moment in the list always has some
@@ -85,7 +95,7 @@ export function createAlbumKeep(files, now = Date.now) {
         return { moments, days: cleanDays(await read('days')) };
       }),
     async film(id) {
-      const f = ID.test(id) && cleanFilm(await read(id));
+      const f = ID.test(id) && film(await read(id));
       if (!f) throw new Error('not here');
       return f;
     },
@@ -95,6 +105,5 @@ export function createAlbumKeep(files, now = Date.now) {
         () => false,
       ),
     say: (_, what, ...x) => void turn(() => does[what](...x)).catch(() => {}),
-    ...ways,
   };
 }

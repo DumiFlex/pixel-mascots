@@ -17,12 +17,17 @@ const short = l => l.map(v => Math.round(v * 1e5) / 1e5);
 export function posesOf(l, at, only) {
   const things = [],
     known = new Map(); // the same thing is in many of them
+  const same = new WeakMap(); // most of them are even the same pixels
   const thing = (p, w, h) => {
+    if (same.has(p.px)) return same.get(p.px);
     const [c] = make(w, h);
     print(c.getContext('2d'), [{ ...p, m: [1, 0, 0, 1, 0, 0], clip: null, fade: 1 }], 0, 0);
     const url = c.toDataURL();
-    if (!known.has(url)) known.set(url, things.push(url) - 1);
-    return known.get(url);
+    /* where a canvas is its own address it says itself what is on it (src/flat) */
+    const key = url.mark?.() ?? url;
+    if (!known.has(key)) known.set(key, things.push(url) - 1);
+    same.set(p.px, known.get(key)); // print() has drawn it now, if nobody had
+    return known.get(key);
   };
   const frames = l.map(m =>
     (frame(m, only)?.parts || [])
