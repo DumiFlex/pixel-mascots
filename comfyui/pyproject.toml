@@ -8,7 +8,8 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://dumiflex.github.io/pixel-mascots/"
-Repository = "https://github.com/DumiFlex/pixel-mascots"
+# only the finished extension: the Manager fetches this one for "nightly"
+Repository = "https://github.com/DumiFlex/ComfyUI-Pixel-Mascots"
 Documentation = "https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/comfyui.md"
 "Bug Tracker" = "https://github.com/DumiFlex/pixel-mascots/issues"
 

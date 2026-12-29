@@ -2,4 +2,5 @@
 .comfyignore
 art/
 build.mjs
+mirror.sh
 src/

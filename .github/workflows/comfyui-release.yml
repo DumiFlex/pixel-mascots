@@ -2,6 +2,8 @@ name: comfyui-release
 
 # Puts the extension for ComfyUI in the Comfy Registry, where ComfyUI's Manager finds it. When main gets another version in
 # comfyui/pyproject.toml, this tests it, builds it and publishes it. There is no approval after that. 0.0.0 means: not out yet.
+# Then the same files go to DumiFlex/ComfyUI-Pixel-Mascots, for everybody who installs from a Git link. RELEASE_TOKEN has to be
+# allowed to write there.
 
 on:
   push:
@@ -32,6 +34,7 @@ jobs:
             echo "Version 0.0.0 isn't published." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          echo "out=$version" >> "$GITHUB_OUTPUT"
           code=$(curl -sS -o versions.json -w '%{http_code}' https://api.comfy.org/nodes/pixel-mascots/versions)
           if [ "$code" = 404 ]; then echo '[]' > versions.json; elif [ "$code" != 200 ]; then echo "The Registry answers $code"; exit 1; fi
           if jq -e --arg v "$version" 'any(.[]; .version == $v)' versions.json > /dev/null; then
@@ -40,29 +43,28 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
           rm -f versions.json
-      - if: steps.look.outputs.new == 'true'
+      - if: steps.look.outputs.out
         uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
-      - if: steps.look.outputs.new == 'true'
+      - if: steps.look.outputs.out
         run: npm ci
       # The same checks as CI, on the commit that ships
-      - if: steps.look.outputs.new == 'true'
+      - if: steps.look.outputs.out
         run: npm run lint && npm test
       # comfyui/web isn't in the repository. `includes` in pyproject.toml puts it in the package all the same
-      - if: steps.look.outputs.new == 'true'
+      - if: steps.look.outputs.out
         run: |
           node comfyui/build.mjs
           test -s comfyui/web/pixel-mascots.js && test -s comfyui/web/lib/mascots.mjs
-      - if: steps.look.outputs.new == 'true'
+      - if: steps.look.outputs.out
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - if: steps.look.outputs.new == 'true'
+      - if: steps.look.outputs.out
+        name: Pack it
         working-directory: comfyui
-        env:
-          TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
         run: |
           pip install comfy-cli
           # what goes out is what is looked at here: the extension and nothing else of the repository
@@ -73,6 +75,19 @@ jobs:
             exit 1
           fi
           grep -qx web/lib/mascots.mjs files.txt
-          rm node.zip files.txt
+          mv node.zip "$RUNNER_TEMP/node.zip"
+          rm files.txt
+      - if: steps.look.outputs.new == 'true'
+        name: To the Registry
+        working-directory: comfyui
+        env:
+          TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
           comfy --skip-prompt --no-enable-telemetry node publish --token "$TOKEN"
           echo "Published. The Registry looks at it before the Manager shows it." >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.look.outputs.out
+        name: To the repository for Git links
+        env:
+          TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.look.outputs.out }}
+        run: sh comfyui/mirror.sh "$RUNNER_TEMP/node.zip" "$VERSION" "https://x-access-token:$TOKEN@github.com/DumiFlex/ComfyUI-Pixel-Mascots.git"
