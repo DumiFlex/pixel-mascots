@@ -134,7 +134,22 @@ export function journal(dir, now = Date.now()) {
     unique = l => [...new Map(l.map(m => [m.id, m])).values()].slice(-MOST);
   let moments = unique(list(own.read('moments'), Infinity, cleanMoment).filter(Boolean)),
     days = cleanDays(own.read('days'));
-  const write = () => own.write('moments', moments);
+  /* another window of the same program may have written since */
+  const list0 = path.join(dir, 'moments.json'),
+    stamp = () => {
+      const s = fs.statSync(list0, { throwIfNoEntry: false });
+      return s ? `${s.mtimeMs} ${s.size} ${s.ino}` : '';
+    };
+  let seen = stamp();
+  const write = () => {
+      own.write('moments', moments);
+      seen = stamp();
+    },
+    fresh = () => {
+      if (seen === stamp()) return;
+      seen = stamp();
+      moments = unique(list(own.read('moments'), Infinity, cleanMoment).filter(Boolean));
+    };
   const drop = id => {
     for (const end of ['.json', '.json.old']) fs.rmSync(path.join(dir, 'moments', id + end), { force: true });
   };
@@ -145,12 +160,17 @@ export function journal(dir, now = Date.now()) {
     for (const m of old) drop(m.id);
   }
   return {
-    all: () => ({ moments, days }),
+    all() {
+      fresh();
+      days = cleanDays(own.read('days'));
+      return { moments, days };
+    },
     film: id => (ID.test(id) ? cleanFilm(film.read(id)) : null),
     /* false when it can't be kept: there is no room, or something is wrong with it */
     add(raw) {
       const m = cleanMoment(raw),
         f = cleanFilm(raw);
+      fresh();
       if (!m || !f || moments.length >= MOST || moments.some(x => x.id === m.id)) return false;
       film.write(m.id, f); // the pictures first: a moment in the list always has some
       moments = [...moments, m];
@@ -159,6 +179,7 @@ export function journal(dir, now = Date.now()) {
     },
     /* what you chose for it, or that you have seen it */
     change(id, x) {
+      fresh();
       const mine = Object.fromEntries(
         CHANGES.filter(k => x[k] !== undefined && (x[k] !== '' || k === 'wears')).map(k => [k, x[k]]),
       );
@@ -166,6 +187,7 @@ export function journal(dir, now = Date.now()) {
       write();
     },
     remove(id) {
+      fresh();
       if (!moments.some(m => m.id === id)) return;
       moments = moments.filter(m => m.id !== id);
       write();
@@ -173,6 +195,8 @@ export function journal(dir, now = Date.now()) {
     },
     day(day, value) {
       if (!DAY.test(day)) return;
+      fresh();
+      days = cleanDays(own.read('days'));
       days = cleanDays({ ...days, [day]: { ...days[day], ...value } });
       own.write('days', days);
     },

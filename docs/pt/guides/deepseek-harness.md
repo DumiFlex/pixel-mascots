@@ -32,6 +32,7 @@ Depois, reinicie o DSH.
 - Quando um chat precisa de você, um mascote avisa. Clique nele para abrir esse chat.
 - Os outros se mudam conforme os seus sobem de nível. Os **Ajustes** do painel podem liberar tudo na hora.
 - Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela, mesmo quando ainda está nas costas dele, e um deles abre. O caracol a deixa no chão e vai embora enquanto você continua trabalhando, e a trouxinha espera por você. Dá para pegar o caracol e colocar em outro lugar, como os mascotes. **Ajustes › Progresso** diz quanto falta para a próxima e o que pode vir nela. Algumas trouxinhas trazem algo que não se compra, como uma boina ou um boné de hélice, no tamanho certo para cada um.
+- O livro aparece por trás da borda de cima do painel. De vez em quando um deles tira uma foto de algo especial e guarda ali, e um número vermelho diz quantas são novas. Clique no livro para folhear os dias e as cartas, escolher outro fundo ou outras roupas para uma foto, e copiá-la ou salvá-la. **Guardar este momento**, em **Cuidados**, faz uma dos últimos dez segundos.
 
 Agitação demais? A lua no topo do painel os acalma, o alto-falante desliga os sons. Prefere não ver ninguém? Desligue **Ajustes › Mascotes › Mostrar mascotes** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 

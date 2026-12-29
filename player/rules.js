@@ -26,6 +26,8 @@ export const DEFAULTS = {
   panel: 'side',
   quietTyping: true,
   company: true, // while you type they sit with you, see company.js
+  photos: true, // one of them may take a picture, where the host has the book of moments
+  askMe: false, // and ask about it at once; otherwise it waits in the book
   snail: true, // the snail post, where the host has it, see snailpost.js
   quietFrom: '',
   quietTo: '',
@@ -64,6 +66,8 @@ const SWITCHES = [
   'bubbles',
   'quietTyping',
   'snail',
+  'photos',
+  'askMe',
   'company',
   'eyes',
   'through',

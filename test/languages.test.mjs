@@ -50,6 +50,7 @@ function spoken(s) {
   return out;
 }
 const texts = new Set(TREASURES.map(x => x.name)),
+  names = read('desktop/src/pictures/facts.js'), // of the pictures in the book
   where = f => (existsSync(new URL(f, root)) ? [read(f)] : []);
 for (const p of packs) {
   for (const [at, k] of lang.readable(p)) if (at?.[k]) texts.add(at[k]);
@@ -63,6 +64,8 @@ for (const s of [
 ])
   for (const x of [...spoken(s), ...literals(s.match(/\b(?:JOKES|WATCHES) = [[{]([^]*?)[\]}];/)?.[1] || '')])
     if (/[A-Z]/.test(x)) texts.add(x);
+/* what they do in a picture, together or alone, and what stands beside it */
+for (const m of names.matchAll(/(?:^  \w+: |^  \[\/.*\/, |line\()('(?:[^']*)')/gm)) texts.add(m[1].slice(1, -1));
 for (const s of texts) if (!/\p{L}/u.test(s) || s in WORDS) texts.delete(s);
 
 const places = s => (s.match(/\{\w+\}|#/g) || []).sort().join();

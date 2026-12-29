@@ -33,6 +33,8 @@
   "files": [
     "index.js",
     "files.js",
+    "book.js",
+    "journal.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

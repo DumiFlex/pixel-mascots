@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { createMascots, createShelf, css, packs } from '../../player/all.js';
 import { lookout } from '../../player/post.js';
 import look from '../../plugin/src/style.css';
+import bookLook from './book.css';
 import font from '../../plugin/src/jersey-10.woff2';
 import small from '../fonts/nunito-bold.woff2';
 import { createUi } from '../../plugin/src/ui.js';
@@ -67,7 +68,7 @@ async function begin() {
     locked = false,
     quick = null; // what the three dots open
   const style = document.createElement('style');
-  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${look}`;
+  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${look}${bookLook}`;
   document.head.prepend(style);
 
   const store = createMascots({

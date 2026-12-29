@@ -21,7 +21,7 @@ export const ROUTE = '/pixel-mascots/files';
 export const isName = n => /^[a-z0-9_][a-z0-9_-]{0,40}\.mascot$/i.test(n) && !/^(con|prn|aux|nul|com\d|lpt\d)\./i.test(n);
 export const folder = () => join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'pixel-mascots');
 
-const answer = (res, status, body) => {
+export const answer = (res, status, body) => {
   const text = JSON.stringify(body);
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
@@ -31,12 +31,12 @@ const answer = (res, status, body) => {
   });
   res.end(text);
 };
-async function body(req) {
-  if (Number(req.headers['content-length']) > MOST) return null;
+export async function body(req, most = MOST) {
+  if (Number(req.headers['content-length']) > most) return null;
   const parts = [];
   let n = 0;
   for await (const p of req) {
-    if ((n += p.length) > MOST) return null;
+    if ((n += p.length) > most) return null;
     parts.push(p);
   }
   return Buffer.concat(parts);
@@ -49,15 +49,19 @@ const names = async dir => {
     throw e;
   }
 };
+/* why somebody who is signed in doesn't get in, or nothing */
+export const refused = (req, peer) => {
+  if (peer && peer.principal?.kind !== 'owner') return 'only for the owner';
+  /* Another page in the same browser can send requests here too. It can't add a header of its own without being asked
+     first, and nothing here says yes to that */
+  const site = req.headers['sec-fetch-site'];
+  return req.headers['x-pixel-mascots'] !== '1' || (site && site !== 'same-origin') ? 'not from here' : '';
+};
 export function handler(dir = folder) {
   return async (req, res, peer) => {
     try {
-      if (peer && peer.principal?.kind !== 'owner') return answer(res, 403, { error: 'only for the owner' });
-      /* Another page in the same browser can send requests here too. It can't add a header of its own without being asked
-         first, and nothing here says yes to that */
-      const site = req.headers['sec-fetch-site'];
-      if (req.headers['x-pixel-mascots'] !== '1' || (site && site !== 'same-origin'))
-        return answer(res, 403, { error: 'not from here' });
+      const no = refused(req, peer);
+      if (no) return answer(res, 403, { error: no });
       const path = new URL(req.url || '/', 'http://x').pathname.slice(ROUTE.length + 1),
         root = dir();
       if (!path)
@@ -115,11 +119,8 @@ export const admitted = (ctx, h) => (req, res, peer) => {
   const a = peer ? { peer } : (ctx.get('connection')?.admit?.(req) ?? { rejection: 503 });
   return a.peer ? h(req, res, a.peer) : answer(res, a.rejection ?? 403, { error: 'not signed in to DSH' });
 };
-export function serve(ctx) {
-  const h = admitted(ctx, handler());
+export function register(ctx, path, h) {
   for (const kind of ['exact', 'prefix'])
-    ctx.effect(
-      () => ctx.webServer.register({ kind, path: ROUTE, auth: 'required', handler: h }),
-      `pixel-mascots: ${kind} ${ROUTE}`,
-    );
+    ctx.effect(() => ctx.webServer.register({ kind, path, auth: 'required', handler: h }), `pixel-mascots: ${kind} ${path}`);
 }
+export const serve = ctx => register(ctx, ROUTE, admitted(ctx, handler()));

@@ -1,0 +1,308 @@
+/* The book of moments, what looks out of it behind the panel, and who asks about a picture. For every host that has the book */
+@keyframes pxm-come {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+/* ---- the book, and the window that keeps a moment: a picture with buttons over it ---- */
+.pxm-book {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  animation: pxm-come 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.pxm-leaf,
+.pxm-leaf > * {
+  position: absolute;
+}
+/* over the note as well, which is a field of its own */
+.pxm-leaf .pxm-over {
+  z-index: 1;
+  top: 0;
+  left: 0;
+}
+/* what stands up is larger than the book */
+.pxm-book.pxm-turns {
+  overflow: visible;
+}
+.pxm-turns canvas:not(.pxm-over),
+.pxm-opens .pxm-shut {
+  visibility: hidden;
+}
+.pxm-leaf canvas {
+  pointer-events: none;
+}
+.pxm-book button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #4a3a30;
+  cursor: pointer;
+}
+/* a picture is on its way out: what lies behind can be seen */
+.pxm-book {
+  transition: opacity 0.15s;
+}
+.pxm-book.pxm-aside {
+  opacity: 0.3;
+}
+.pxm-out {
+  cursor: grab;
+}
+.pxm-leaf button {
+  --wash: rgb(255 236 190 / 0.18);
+}
+.pxm-leaf button:active {
+  --wash: rgb(90 50 20 / 0.12);
+}
+.pxm-leaf button:is(:hover, :active) {
+  background: linear-gradient(var(--wash), var(--wash)) var(--lit, 0 0 / 100% 100%) no-repeat;
+}
+/* a tab that lies under another one comes up in front of it */
+.pxm-leaf button.pxm-rises {
+  background: none;
+}
+.pxm-rises canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.pxm-rises:is(:hover, :active, :focus-visible) {
+  z-index: 1;
+}
+.pxm-rises:is(:hover, :active, :focus-visible) canvas {
+  visibility: visible;
+  animation: pxm-rises 0.09s steps(3);
+}
+.pxm-turns .pxm-rises canvas {
+  visibility: hidden;
+}
+@keyframes pxm-rises {
+  from {
+    clip-path: inset(0 0 9% 0);
+    transform: translateY(9%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxm-rises canvas {
+    animation: none !important;
+  }
+}
+/* only the corner that is folded up */
+.pxm-leaf button[data-fold]:is(:hover, :active) {
+  background: linear-gradient(to top left, var(--wash) 22%, transparent 22%);
+}
+.pxm-leaf button[data-fold='-1']:is(:hover, :active) {
+  background: linear-gradient(to top right, var(--wash) 22%, transparent 22%);
+}
+.pxm-leaf textarea {
+  transition: opacity 0.2s;
+}
+.pxm-turns textarea {
+  opacity: 0;
+  transition: none;
+}
+/* it is chosen already, or a page is going over it */
+.pxm-leaf button[aria-pressed='true'],
+.pxm-turns .pxm-leaf button {
+  background: none !important;
+  cursor: default;
+}
+.pxm-book :is(button, .pxm-strip, textarea):focus-visible {
+  outline: 3px solid #4a6cf0;
+  outline-offset: 1px;
+}
+.pxm-strip {
+  cursor: ew-resize;
+  touch-action: none;
+}
+.pxm-leaf textarea {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5a6fae;
+  font-family: 'Pixel Mascots Small', system-ui, sans-serif;
+  font-weight: 700;
+  overflow: hidden;
+  resize: none;
+}
+.pxm-leaf textarea::placeholder {
+  color: #b9a583;
+}
+.pxm-book .pxm-shut {
+  min-width: 32px;
+  height: 32px;
+  border: 2px solid #2b2433;
+  border-radius: 6px;
+  background: #fdf4df;
+}
+.pxm-book .pxm-shut {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.pxm-book .pxm-shut::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background:
+    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxm-book {
+    animation: none;
+  }
+}
+.pxm-leaf .pxm-name {
+  box-sizing: border-box;
+  padding: 0 2px;
+  border: 0;
+  background: #fffdf7;
+  color: #4a3a30;
+  font-family: 'Pixel Mascots';
+  opacity: 0;
+  outline: none;
+  cursor: text;
+}
+.pxm-leaf .pxm-name:focus {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #d59a34;
+}
+.pxm-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* ---- the book behind the panel ---- */
+.pxm-peek {
+  position: absolute;
+  right: 40px;
+  width: 60px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: height 0.18s steps(5);
+  animation: pxm-peeks 0.35s 0.15s steps(8) backwards;
+}
+.pxm-peek:is(:hover, :focus-visible) {
+  height: 66px;
+}
+.pxm-peek canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  clip-path: inset(0);
+  image-rendering: pixelated;
+}
+.pxm-peek span {
+  position: absolute;
+  top: 8px;
+  right: 66px;
+  padding: 6px 9px;
+  border: 2px solid #2b2433;
+  background: #fdf4df;
+  color: #4a3a30;
+  font: 20px/1 'Pixel Mascots';
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.pxm-peek:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.pxm-peek i {
+  position: absolute;
+  top: -4px;
+  left: -10px;
+  min-width: 14px;
+  padding: 2px 4px;
+  border: 2px solid #2b2433;
+  background: #e2574c;
+  color: #fff;
+  font: 18px/1 'Pixel Mascots';
+  text-align: center;
+}
+.pxm-peek i:empty {
+  display: none;
+}
+@keyframes pxm-peeks {
+  from {
+    height: 0;
+  }
+}
+/* ---- somebody took a picture, and asks ---- */
+.pxm-asked {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+}
+.pxm-asked canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+/* the tip points at whoever asks */
+.pxm-asked::before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: calc(var(--at) - 8px);
+  width: 16px;
+  height: 10px;
+  background:
+    linear-gradient(#fdf4df, #fdf4df) 4px 0 / 8px 4px no-repeat,
+    linear-gradient(#2b2433, #2b2433) 2px 0 / 12px 6px no-repeat,
+    linear-gradient(#2b2433, #2b2433) 6px 0 / 4px 10px no-repeat;
+}
+.pxm-asked button {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.pxm-asked button:hover {
+  background: linear-gradient(rgb(255 236 190 / 0.32) 0 0) var(--lit) no-repeat;
+}
+.pxm-asked button:active {
+  background: linear-gradient(rgb(90 50 20 / 0.14) 0 0) var(--lit) no-repeat;
+}
+.pxm-asked > * {
+  animation: pxm-asks-you 0.24s steps(6);
+}
+.pxm-going {
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+@keyframes pxm-asks-you {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxm-peek,
+  .pxm-asked > * {
+    animation: none;
+    transition: none;
+  }
+}

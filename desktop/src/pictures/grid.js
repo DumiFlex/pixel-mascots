@@ -3,6 +3,10 @@
 export const TITLE = 'Pixel Mascots', // Jersey 10, the font of the panel
   SMALL = 'Pixel Mascots Small', // Nunito
   DARK = '#2b2433';
+const SMALLS = `'${SMALL}', system-ui, sans-serif`,
+  /* Jersey has no letters of these languages. A title in them is in the other font, about as tall */
+  FOREIGN = /[^\u0000-\u024f\u1e00-\u206f\u20ac]/,
+  TALL = 14;
 const JERSEY = 1400 / 75; // px: the size at which one of its dots is one pixel
 
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -75,7 +79,13 @@ function ink(text) {
   inks.set(text, got);
   return got;
 }
-export const wide = text => ink(text).w;
+/* how wide small words are */
+export function measure(text, size) {
+  const [, x] = make(1, 1);
+  x.font = `700 ${size}px ${SMALLS}`;
+  return x.measureText(text).width;
+}
+export const wide = text => (FOREIGN.test(text) ? measure(text, TALL) : ink(text).w);
 const ALIGN = { left: 0, center: 0.5, right: 1 };
 /* a title. y is the line it stands on; edge: a colour all around it */
 export function title(x, text, a, y, { colour = DARK, align = 'left', edge } = {}) {
@@ -122,6 +132,10 @@ export class Print {
   title(text, x, y, { most = Infinity, lines = 2, align = 'left', step = 16, ...o } = {}) {
     const l = [1, 2].slice(0, lines).map(n => split(text, n, wide));
     const fits = l.find(q => q.every(t => wide(t) <= most));
+    if (fits && FOREIGN.test(text)) {
+      fits.forEach((t, i) => this.small(t, x, y + i * step, { ...o, align, size: TALL }));
+      return fits.length;
+    }
     if (fits) {
       fits.forEach((t, i) => title(this.x, t, x, y + i * step, { ...o, align }));
       return fits.length;
@@ -155,9 +169,9 @@ export function develop(print, k, cut, dx, dy, to) {
   for (const w of print.words) {
     x.textAlign = w.align;
     let { size } = w;
-    x.font = `700 ${size * k}px '${SMALL}', system-ui, sans-serif`;
+    x.font = `700 ${size * k}px ${SMALLS}`;
     const is = x.measureText(w.text).width / k;
-    if (w.most && is > w.most) x.font = `700 ${(size *= w.most / is) * k}px '${SMALL}', system-ui, sans-serif`;
+    if (w.most && is > w.most) x.font = `700 ${(size *= w.most / is) * k}px ${SMALLS}`;
     if (w.edge) {
       x.strokeStyle = w.edge;
       x.lineWidth = 2 * k;

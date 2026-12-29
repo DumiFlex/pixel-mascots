@@ -17,6 +17,7 @@ Fang mit einem an, am Ende sind alle auf einmal da.
 
 - **Status.** Sie denken, schreiben und benutzen Werkzeuge im Takt der Antwort. Subagenten erscheinen als kleine Helfer. Wenn ein Chat dich braucht, sagt es dir ein Maskottchen, und ein Klick darauf öffnet diesen Chat.
 - **Pflege.** Fertige Antworten bringen Snacks. Füttern und Spielen gibt Erfahrung. Niemand verhungert, und nichts geht je verloren.
+- **Das Buch der Momente.** Ab und zu fotografiert eins von ihnen etwas Besonderes, und von jedem Geheimnis gibt es beim ersten Mal ein Bild. Sie kommen in ein Buch mit einer Seite für jeden Tag und einer Karte für jedes Geheimnis und warten dort eine Woche, wenn du sie nicht behältst. Kopiere ein Bild oder speichere es als Foto, Postkarte oder Karte, als Standbild oder bewegt. Nur die Maskottchen sind darauf, nie dein Bildschirm. Die Bilder liegen in `pixel-mascots/book` in deinem DSH-Ordner und gehen sonst nirgendwohin.
 - **Spielen.** Wirf sie, kitzle sie, spiel ihnen den Ball zu. Was sie dir bringen, tut etwas, wenn du darauf klickst.
 - **Zusammen.** Sie feiern Partys, laufen um die Wette, verkleiden sich als Helden, rennen vor Saltys Felsbrocken weg, stehlen einander die Show und manchmal einen Fisch.
 - **Münzen und Saison.** Level bringen Münzen für Outfits, Farben und Snacks, und die Schneckenpost auch, die bis zu zweimal am Tag kommt, während du arbeitest. Jede Saison hat eigene Kleidung, kostenlos, sobald sie da ist.

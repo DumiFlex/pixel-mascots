@@ -1,6 +1,8 @@
 /* What a moment is called, and what is written on its picture. All of it from what is saved with it, so a picture can be made
    again later. */
 import { backgrounds } from '../../../player/index.js';
+import { say } from '../../../plugin/src/words.js';
+import { both, low } from '../dates.js';
 import { lookAt } from './backdrop.js';
 
 const two = n => String(n).padStart(2, '0');
@@ -87,12 +89,13 @@ const ALONE = [
 const clothesOf = (pack, wear) => pack?.wear.filter(x => wear.split('+').includes(x.id) && x !== pack.wear[0]) || [];
 export const wornBy = (pack, wear) =>
   clothesOf(pack, wear)
-    .map(x => x.name.toLowerCase())
+    .map(x => low(x.name))
     .join(', ');
 
 /* what is saved with a moment besides its pictures. k: what pick() and aim() found */
 export function recordOf({ m, at, store, now = new Date() }) {
   const { on } = m,
+    line = store.line || (x => x), // these names are English in here
     lead = on?.by || at.who[0],
     of = m.crew.find(c => c.id === lead),
     pack = store.pack(lead),
@@ -109,10 +112,10 @@ export function recordOf({ m, at, store, now = new Date() }) {
     name: egg
       ? egg.name
       : on?.kind === 'group'
-        ? SCENES[on.id] || store.world.together.nameOf(on.id) || 'All together'
+        ? line(SCENES[on.id]) || store.world.together.nameOf(on.id) || line('All together')
         : at.who.length > 1
-          ? 'Side by side'
-          : ALONE.find(([r]) => r.test(of?.anim || ''))?.[1] || `Just ${store.nameOf(lead)}`,
+          ? line('Side by side')
+          : line(ALONE.find(([r]) => r.test(of?.anim || ''))?.[1]) || say('justOne', { name: store.nameOf(lead) }),
     names: (at.who.length ? at.who : [lead]).map(id => store.nameOf(id)),
     wears: wornBy(pack, wear),
     said: m.said || '',
@@ -120,14 +123,13 @@ export function recordOf({ m, at, store, now = new Date() }) {
     ...(egg && { nr: [pack.secrets.indexOf(egg) + 1, pack.secrets.length] }), // the pocket it has in the book
   };
 }
-const join = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 /* the words for a picture of it. t: words.js */
 export function factsOf(r, t) {
   const d = new Date(r.at);
   return {
     kind: r.kind,
     name: r.name,
-    who: join(r.names),
+    who: both(r.names),
     date: dateOf(d),
     day: dayOf(d),
     clock: clockOf(d),

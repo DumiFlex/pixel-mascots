@@ -32,6 +32,7 @@ Redémarre DSH ensuite.
 - Quand un chat a besoin de toi, une mascotte le dit. Clique dessus pour ouvrir ce chat.
 - Les autres emménagent quand les tiennes gagnent des niveaux. Les **Réglages** du panneau peuvent tout ouvrir tout de suite.
 - Pendant que tu travailles, un escargot facteur apporte un baluchon, deux fois par jour au plus : des friandises, parfois des pièces et de temps en temps de quoi s'habiller. Clique dessus, même quand il est encore sur son dos, et l'une d'elles l'ouvre. L'escargot le dépose et repart pendant que tu continues à travailler, et le baluchon t'attend. Tu peux prendre l'escargot et le poser ailleurs, comme les mascottes. **Réglages › Progrès** dit quand arrive le prochain et ce qu'il peut contenir. Certains baluchons contiennent quelque chose qui ne s'achète pas, comme un béret ou une casquette à hélice, à la taille de chacune.
+- Le livre dépasse derrière le haut du panneau. De temps en temps, l'un d'eux photographie quelque chose de spécial et range l'image dedans, et un nombre rouge dit combien sont nouvelles. Clique sur le livre pour feuilleter les jours et les cartes, choisir un autre fond ou d'autres vêtements pour une image, et la copier ou l'enregistrer. **Garder ce moment**, sous **Soins**, en fait une des dix dernières secondes.
 
 Trop d'agitation ? La lune en haut du panneau les calme, le haut-parleur coupe les sons. Tu préfères ne voir personne ? Désactive **Réglages › Mascottes › Afficher les mascottes** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 

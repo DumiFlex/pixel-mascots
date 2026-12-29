@@ -18,6 +18,7 @@
 - Fixed: in the window of a picture everything jumped each time you pressed **Copy**, **Share** or **Save**, and **Discard this picture** was gone for a moment. What it says has a place of its own now, and nothing moves.
 - Fixed: somebody took a picture, stood there and waited, and no question came. It comes now also when they had a long way to the camera, when whoever took it has gone in somewhere, when you had the panel open, and while a hat lies upside down on the ground. When they are called away before they press the button, somebody else or the bird takes the picture.
 - Fixed: on wide pictures and in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
+- The cover of the book says that a new picture is in it when you haven't kept any yet. It used to say that there was nothing.
 
 ## 0.3.0
 

@@ -1,13 +1,9 @@
 /* The book your moments are kept in: the cover, a page for every day, and pockets for the cards of each mascot. Drawn on the same
    grid as the pictures. A page is a list of what lies on it, from the bottom to the top. */
 import { paint } from '../../../player/index.js';
+import { month, weekday } from '../dates.js';
 import { show } from './show.js';
-import { DARK, Print, SMALL, box, dice, dots, grain, line, make, mix } from './grid.js';
-
-const measure = (x, text, size) => {
-  x.font = `700 ${size}px '${SMALL}'`;
-  return x.measureText(text).width;
-};
+import { DARK, Print, box, dice, dots, grain, line, make, measure, mix } from './grid.js';
 
 const PAPER = '#fdf4df',
   SHADE = '#eddfc1',
@@ -433,13 +429,13 @@ export function dayPages(day, t) {
   soft(x, '#d9534a', LEFT, PY + 13, 38, 14, 1);
   box(x, '#b53d37', LEFT, PY + 26, 38, 1);
   for (const a of [9, 27]) (box(x, DARK, LEFT + a, PY + 10, 3, 6), box(x, '#dfe7f5', LEFT + a + 1, PY + 10, 1, 5));
-  p.small(t(`mon_${d.getMonth()}`).slice(0, 3).toUpperCase(), LEFT + 19, PY + 24, {
+  p.small(month(day.at), LEFT + 19, PY + 24, {
     colour: '#ffffff',
     align: 'center',
     size: 7.4,
   });
   p.title(String(d.getDate()), LEFT + 19, PY + 48, { align: 'center', colour: INK });
-  p.title(t(`day_${d.getDay()}`), LEFT + 48, PY + 34, { colour: INK });
+  p.title(weekday(day.at), LEFT + 48, PY + 34, { colour: INK });
   p.small(day.under, LEFT + 48, PY + 49, { colour: SOFT, size: 9 });
   const stick = (m, as, a, b) => {
     put(p, as.laid, as.cut, a, b);
@@ -1000,7 +996,7 @@ export function alone({
     r += lines * 12 + 10;
     /* a bin beside the words, so it is found at once */
     const RED = '#b3483f',
-      wide = Math.ceil(measure(x, more[0], 9)) + 32;
+      wide = Math.ceil(measure(more[0], 9)) + 32;
     soft(x, RED, c, r - 14, wide, 21, 3);
     soft(x, '#fff6ee', c + 1, r - 13, wide - 2, 19, 2);
     dots(

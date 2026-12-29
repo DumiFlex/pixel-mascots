@@ -136,6 +136,7 @@ export function createMascots({
     writable: true,
     settings: null,
     save: save0,
+    line,
     subscribe: fn => {
       ears.add(fn);
       return () => ears.delete(fn);

@@ -17,6 +17,7 @@ Start with one, end up with all of them at once.
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
 - **Care.** Finished answers earn snacks. Feeding and playing gives experience. Nobody starves and nothing is ever lost.
+- **The book of moments.** Now and then one of them takes a picture of something special, and the first of every secret gets one. They go into a book with a page for every day and a card for every secret, and wait there a week unless you keep them. Copy a picture, or save it as a photo, a postcard or a card, still or moving. Only the mascots are in it, never your screen. The pictures lie in `pixel-mascots/book` in your DSH home and go nowhere else.
 - **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it.
 - **Together.** They throw parties, race, dress up as heroes, run from Salty's boulder, steal each other's show and sometimes a fish.
 - **Coins and seasons.** Levels bring coins for outfits, colours and snacks, and so does the snail post, which comes by up to twice a day while you work. Every season has clothes of its own, free once it is here.

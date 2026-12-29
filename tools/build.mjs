@@ -1,6 +1,6 @@
 /* Builds the files other projects load. Every folder in mascots/ with an art.js and a pack.js goes in.
      dist/pixel-mascots.mjs   the player and all mascots, for any page: import { createMascots, packs, css } from '...'
-     plugin/client.js         the DeepSeek Harness plugin
+     plugin/client.js         the DeepSeek Harness plugin, and plugin/journal.js what its server keeps the book with
      opencode/                the OpenCode plugin: opencode/build.mjs says which files
      pi/index.mjs             the extension for Pi: pi/build.mjs
      claude/hooks/            the Claude Code plugin: claude/build.mjs
@@ -55,6 +55,21 @@ if (existsSync(at('plugin/src/entry.js')))
     'iife',
     '/* Built by tools/build.mjs from plugin/src, player/ and mascots/. Change those, not this file. */',
   );
+/* the desktop app's book, for the plugin's server: that has only what is in its own folder */
+if (existsSync(at('plugin/book.js')))
+  out['plugin/journal.js'] = (
+    await build({
+      entryPoints: [fileURLToPath(at('desktop/main/journal.js'))],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      target: 'node20',
+      charset: 'utf8',
+      banner: { js: '/* Built by tools/build.mjs from desktop/main/journal.js. Change that, not this file. */' },
+      logLevel: 'warning',
+    })
+  ).outputFiles[0].text;
 Object.assign(out, await opencode(ids), await claude(ids), await pi(), guides());
 /* What people need to make a mascot of their own: the starter as one file, the format as a page and for editors */
 const line = s => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');

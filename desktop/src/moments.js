@@ -188,6 +188,10 @@ export class Moments {
   start() {
     this.timer ||= setInterval(() => this.step(), EVERY);
   }
+  stop() {
+    this.timer = clearInterval(this.timer);
+    this.list = [];
+  }
   step(now = performance.now()) {
     const w = this.world();
     if (!w || w.empty) {

@@ -73,6 +73,12 @@ export class Photographer {
   start() {
     this.timer ||= setInterval(() => this.step(), 250);
   }
+  stop() {
+    this.timer = clearInterval(this.timer);
+    this.runs.clear();
+    this.owed = [];
+    this.hits = [];
+  }
   /* What was found just now. Against a wall or up in the sky that is written down before there is anything to see of it. Several at
      once are no finds: a backup was brought back */
   notice(w, now) {

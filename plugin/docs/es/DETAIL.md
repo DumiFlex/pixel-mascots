@@ -17,6 +17,7 @@ Empieza con una y acaba con todas a la vez.
 
 - **Estado.** Piensan, escriben y usan herramientas a la vez que la respuesta. Los subagentes aparecen como pequeños ayudantes. Cuando un chat te necesita, una mascota lo dice, y al hacer clic en ella se abre ese chat.
 - **Cuidados.** Las respuestas terminadas dan bocaditos. Dar de comer y jugar da experiencia. Nadie pasa hambre y nunca se pierde nada.
+- **El libro de los momentos.** De vez en cuando uno de ellos hace una foto de algo especial, y cada secreto tiene la suya la primera vez. Van a un libro con una página para cada día y una carta para cada secreto, y esperan ahí una semana si no las guardas. Copia una foto o guárdala como foto, postal o carta, fija o en movimiento. Solo salen las mascotas, nunca tu pantalla. Las fotos están en `pixel-mascots/book`, en tu carpeta de DSH, y no van a ningún otro sitio.
 - **Jugar.** Lánzalas, hazles cosquillas, pásales el balón. Lo que te traen hace algo cuando haces clic.
 - **Juntas.** Hacen fiestas y carreras, se disfrazan de héroes, huyen de la roca de Salty, se roban el protagonismo y a veces un pez.
 - **Monedas y temporadas.** Los niveles dan monedas para atuendos, colores y bocaditos, y también el correo caracol, que pasa hasta dos veces al día mientras trabajas. Cada temporada tiene su propia ropa, gratis cuando llega.

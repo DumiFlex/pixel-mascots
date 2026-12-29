@@ -1410,3 +1410,29 @@ label.pxm-field {
     transition: none;
   }
 }
+/* ---- the book of moments, see book.js: what asks, what looks out from behind the panel, and the book itself ---- */
+.pxm-over-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pxm-over-book {
+  display: grid;
+  place-items: center;
+}
+.pxm-over-book > * {
+  pointer-events: auto;
+}
+/* over the edge of the panel, and never over its buttons */
+.pxm-over-peek .pxm-peek {
+  right: 56px;
+}
+.pxm-ui .pxm-fresh {
+  margin-left: 8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #e2574c;
+  color: #fff;
+  font: 700 12px/1.2 var(--pxm-font);
+}

@@ -17,6 +17,7 @@ Commence avec une, tu finiras avec toutes à la fois.
 
 - **État.** Elles réfléchissent, écrivent et utilisent des outils en même temps que la réponse. Les sous-agents apparaissent comme de petits assistants. Quand un chat a besoin de toi, une mascotte le dit, et un clic dessus ouvre ce chat.
 - **Soins.** Les réponses terminées rapportent des friandises. Nourrir et jouer donne de l'expérience. Personne ne meurt de faim et rien n'est jamais perdu.
+- **Le livre des moments.** De temps en temps, l'un d'eux photographie quelque chose de spécial, et chaque secret a son image la première fois. Elles vont dans un livre avec une page pour chaque jour et une carte pour chaque secret, et y attendent une semaine sauf si tu les gardes. Copie une image, ou enregistre-la en photo, en carte postale ou en carte, fixe ou animée. On n'y voit que les mascottes, jamais ton écran. Les images sont dans `pixel-mascots/book`, dans ton dossier DSH, et ne vont nulle part ailleurs.
 - **Jeu.** Lance-les, chatouille-les, passe-leur le ballon. Ce qu'elles t'apportent fait quelque chose quand tu cliques dessus.
 - **Ensemble.** Elles font la fête, la course, se déguisent en héros, fuient le rocher de Salty, se volent la vedette et parfois un poisson.
 - **Pièces et saisons.** Les niveaux rapportent des pièces pour des tenues, des couleurs et des friandises, la poste escargot aussi, qui passe jusqu'à deux fois par jour pendant que tu travailles. Chaque saison a ses vêtements, gratuits dès qu'elle est là.

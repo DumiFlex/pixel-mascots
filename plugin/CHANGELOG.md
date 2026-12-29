@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The book of moments is here too.** It looks out from behind the top of the panel, as in the app for Windows and Linux. Now and then one of them, or a small blue bird, takes a picture of something special, and it goes into the book with a page for every day and a card for every secret. Nothing pops up over your chat: a red number on the book says how many pictures are new. Choose another background or other clothes for a picture, copy it, or save it as a photo, a postcard or a card, still or moving. **Keep this moment** under **Care** takes one of the last ten seconds. Under **Settings › Behaviour** you can turn the pictures off, or let them ask you about each one.
 - **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.

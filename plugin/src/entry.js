@@ -2,7 +2,10 @@
    stand on, the panel, and a settings card. The mascots themselves come from ../../player and ../../mascots. */
 import { createMascots, createShelf, css, packs } from '../../player/all.js';
 import own from './style.css';
+import bookCss from '../../desktop/src/book.css';
+import small from '../../desktop/fonts/nunito-bold.woff2';
 import font from './jersey-10.woff2';
+import { createBook } from './book.js';
 import { createSignals } from './signals.js';
 import { profile } from './profile.js';
 import { createUi } from './ui.js';
@@ -89,31 +92,34 @@ window.__ModuleLoader__.load({
           places: [box, { id: 'floor' }, foot, ...spots()],
           defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'panel', 'ceiling'], sound: true },
         });
+        const book = createBook({ React, store, url: 'pixel-mascots/book', t: say });
         const shelf = createShelf({ store, name: NAME, url: 'pixel-mascots/files' });
         if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console
         const start = layer => {
           const stop = store.mount(layer),
             w = store.world;
-          const away = shelf.start();
+          const away = shelf.start(),
+            shut = book.start();
           signals = createSignals(
             ctx,
             x => w.onState(x),
             (k, id) => w.onMoment(k, id && { id, name: signals?.nameOf(id) }),
           );
           return () => {
+            shut();
             away();
             signals.dispose();
             signals = null;
             stop();
           };
         };
-        const ui = createUi(React, store, marks, start),
+        const ui = createUi(React, store, marks, start, book.extra),
           put = (name, options, view) => ctx.slots.inject(name, () => ctx.slots.register({ name, ...options }, view));
         ctx.effect(() => {
           const s = document.createElement('style');
           s.dataset.plugin = NAME;
           /* headings in the same letters as on the website, without asking anybody else for them */
-          s.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}${css}${own}`;
+          s.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${own}${bookCss}`;
           document.head.append(s);
           return () => s.remove();
         }, `${NAME}: style`);
@@ -175,7 +181,10 @@ window.__ModuleLoader__.load({
         /* other plugins: ctx.inject(['pixelMascots'], ...) */
         ctx.effect(() => ctx.reflect.provide('pixelMascots', createService(store)), `${NAME}: for other plugins`);
         put('shell.overlay', { id: ROW, order: 5 }, ui.Layer);
+        put('shell.overlay', { id: `${ROW}-shot`, order: 6 }, book.Places.shot);
+        put('shell.overlay', { id: `${ROW}-peek`, order: 59 }, book.Places.peek);
         put('shell.overlay', { id: `${ROW}-panel`, order: 60 }, ui.Panel);
+        put('shell.overlay', { id: `${ROW}-book`, order: 61 }, book.Places.book);
         put('conversation.input.dock', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'box' }));
         put('sidebar.footer.action', { id: ROW, order: 100 }, () => h(ui.Mark, { id: 'sidebar' }));
         put('plugins.bundle.config', { key: NAME }, ui.Card);

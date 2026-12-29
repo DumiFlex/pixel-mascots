@@ -18,8 +18,11 @@ import { gif } from '../desktop/src/pictures/gif.js';
 import { share } from '../desktop/src/pictures/share.js';
 import { shortcutOf } from '../desktop/src/settings.js';
 import { cardsOf, daysOf, fill } from '../desktop/src/shelves.js';
-import { WORDS } from '../desktop/src/words.js';
+import { WORDS as OWN } from '../desktop/src/words.js';
+import { WORDS as SHARED } from '../plugin/src/words.js';
 import { packs } from '../dist/pixel-mascots.mjs';
+
+const WORDS = { ...SHARED, ...OWN };
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=',
   AT = +new Date(2026, 11, 26, 21, 5),

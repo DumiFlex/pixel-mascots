@@ -17,6 +17,7 @@ Comece com um, acabe com todos de uma vez.
 
 - **Situação.** Eles pensam, escrevem e usam ferramentas junto com a resposta. Os subagentes aparecem como pequenos ajudantes. Quando um chat precisa de você, um mascote avisa, e clicar nele abre esse chat.
 - **Cuidados.** Respostas prontas rendem petiscos. Alimentar e brincar dá experiência. Ninguém passa fome e nada nunca se perde.
+- **O livro dos momentos.** De vez em quando um deles tira uma foto de algo especial, e cada segredo ganha a sua na primeira vez. Elas vão para um livro com uma página para cada dia e uma carta para cada segredo, e esperam ali uma semana, a não ser que você as guarde. Copie uma foto ou salve como foto, postal ou carta, parada ou animada. Só os mascotes aparecem, nunca a sua tela. As fotos ficam em `pixel-mascots/book`, na sua pasta do DSH, e não vão para nenhum outro lugar.
 - **Brincar.** Arremesse, faça cócegas, passe a bola. O que eles trazem faz alguma coisa quando você clica.
 - **Juntos.** Eles fazem festas, apostam corrida, se vestem de heróis, fogem da pedra do Salty, roubam a cena uns dos outros e às vezes um peixe.
 - **Moedas e estações.** Os níveis trazem moedas para roupas, cores e petiscos, e o correio caracol também, que passa até duas vezes por dia enquanto você trabalha. Cada estação tem suas próprias roupas, grátis quando ela chega.
