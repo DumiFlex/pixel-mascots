@@ -8,6 +8,7 @@ Comment avoir les mascottes, un guide pour chaque endroit où elles peuvent vivr
 - [Claude](claude.md), un plugin pour l'onglet Code de l'app de bureau
 - [ChatGPT](chatgpt.md), un pet flottant pour l'app de bureau
 - [OpenCode](opencode.md), un plugin pour l'app de bureau et le terminal
+- [Pi](pi.md), une extension pour le terminal
 - [Windows](windows.md), une app pour le bureau lui-même
 - [Linux](linux.md), une app pour le bureau lui-même
 

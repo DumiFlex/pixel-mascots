@@ -11,6 +11,7 @@
 <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="30" alt="Claude"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="30" alt="ChatGPT"></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="30" alt="OpenCode"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="guides/pi.md" title="Pi"><img src="../icons/pi.svg" height="30" alt="Pi"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="30" alt="Windows"></a>&nbsp;&nbsp;&nbsp;
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
@@ -25,6 +26,7 @@
 | <a href="guides/claude.md" title="Claude"><img src="../icons/claude.svg" height="22" alt="Claude"></a>                                                                                                                   | **Claude**           | デスクトップアプリの Code タブで、メッセージ入力欄の上。Claude のしていることに反応します | 使えます（コマンド1つで追加）  | [ガイド](guides/claude.md)           |
 | <a href="guides/chatgpt.md" title="ChatGPT"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/openai-dark.svg"><img src="../icons/openai-light.svg" height="22" alt="ChatGPT"></picture></a>        | **ChatGPT**          | 好きな服を着せた1体がウィンドウの上に浮かび、チャットに反応します                         | 使えます（ウェブサイトで作成） | [ガイド](guides/chatgpt.md)          |
 | <a href="guides/opencode.md" title="OpenCode"><picture><source media="(prefers-color-scheme: dark)" srcset="../icons/opencode-dark.svg"><img src="../icons/opencode-light.svg" height="22" alt="OpenCode"></picture></a> | **OpenCode**         | メッセージ入力欄の上。デスクトップアプリとターミナルで                                    | 公開中（npm）                  | [ガイド](guides/opencode.md)         |
+| <a href="guides/pi.md" title="Pi"><img src="../icons/pi.svg" height="22" alt="Pi"></a>                                                                                                                                   | **Pi**               | メッセージ入力欄の上。どのターミナルでも、チャットを見守ります                            | 公開中（npm）                  | [ガイド](guides/pi.md)               |
 | <a href="guides/windows.md" title="Windows"><img src="../icons/windows.svg" height="22" alt="Windows"></a>                                                                                                               | **Windows**          | タスクバーとウィンドウの縁の上。どのプログラムでも                                        | テスト版（ダウンロード）       | [ガイド](guides/windows.md)          |
 | <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="22" alt="Linux"></a>                                                                                                                       | **Linux**            | 画面の下と、デスクトップが許すならウィンドウの縁の上                                      | テスト版（ダウンロード）       | [ガイド](guides/linux.md)            |
 
@@ -142,6 +144,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 | [`plugin/`](../../plugin)     | DeepSeek Harness のプラグイン                                                                                                                     |
 | [`claude/`](../../claude)     | Claude のプラグイン。デスクトップアプリの Code タブ用                                                                                             |
 | [`opencode/`](../../opencode) | OpenCode のプラグイン。デスクトップアプリとターミナル用                                                                                           |
+| [`pi/`](../../pi)             | Pi の拡張機能。ターミナル用                                                                                                                       |
 | [`desktop/`](../../desktop)   | Windows デスクトップ用のアプリ                                                                                                                    |
 | [`docs/`](..)                 | 暮らす場所ごとの [ガイド](guides/README.md)、[マスコットの基準](../MASCOTS.md)（英語）、リリースのしくみ                                          |
 | [`starter/`](../../starter)   | 自分のマスコットを始めるための、画像でできたマスコットと、形式のすべての項目                                                                      |
