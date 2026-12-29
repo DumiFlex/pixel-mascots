@@ -502,6 +502,10 @@ test('everybody tidies the cloth away when the snail has left', async t => {
 test('the snail can be picked up on its way home, and its bundle stays where it is', async t => {
   const g = await ground(t, { wide: 1100 });
   await here(g);
+  /* he stays where he is, and not in front of it */
+  const [bruno] = g.world.pets;
+  bruno.x = 80;
+  bruno.go(() => bruno.wait(60000), 'secret');
   await g.until(() => g.post.off?.snail);
   const { off, bundle } = g.post,
     { snail } = off,
@@ -548,6 +552,7 @@ test('switched off, it goes away and nothing is counted', async t => {
 test('with less motion it is there and open without any of it', async t => {
   const g = await ground(t, { still: () => true });
   await here(g);
+  await g.until(() => !g.world.pets[0].bubble); // "The snail post!" may lie over it
   g.click();
   await g.until(() => !g.post.bundle, 5000);
   assert.equal(g.save.snail.n, 1);
