@@ -594,7 +594,7 @@ export function createMascots({
     open(who) {
       const { save, settings } = s,
         out = pick(
-          s.world.pets.map(p => p.pack),
+          s.world.family.map(p => p.pack),
           save,
           settings,
         ),
@@ -677,7 +677,7 @@ export function createMascots({
     /* where the snail post comes, the coin of the day is in its first parcel */
     if (s.save.purse.day === date || !w.pets.length || s.snail) return;
     Object.assign(s.save.purse, { day: date, lucky: 0 });
-    w.coin(w.pets[Math.floor(Math.random() * w.pets.length)], t('coinToday'));
+    w.coin(w.family[Math.floor(Math.random() * w.family.length)], t('coinToday'));
   };
   /* your settings as they can be right now: only those who live here can be out */
   let wish = cleanSettings(read('settings'), rules);

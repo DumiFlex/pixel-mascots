@@ -178,8 +178,8 @@ export function spotFor(p, scene) {
     u = w.unit,
     ends = room(scene, w.pets),
     [x0, x1] = p.range(),
-    gap = (GAPS[p.id] ?? 30) * u,
-    own = p.id === 'nimbo';
+    gap = (GAPS[p.pack.id] ?? 30) * u,
+    own = p.pack.id === 'nimbo';
   if (!Number.isFinite(ends[0])) return null;
   return (
     [-1, 1]
@@ -188,7 +188,7 @@ export function spotFor(p, scene) {
           at = edge + side * (own ? OWN : 17) * u;
         return { x: at + side * gap, d: -side, at };
       })
-      .filter(q => q.x >= x0 && q.x <= x1 && (!SIDES[p.id] || SIDES[p.id] === q.d))
+      .filter(q => q.x >= x0 && q.x <= x1 && (!SIDES[p.pack.id] || SIDES[p.pack.id] === q.d))
       .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0] || null
   );
 }

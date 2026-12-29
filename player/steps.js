@@ -20,7 +20,7 @@ export function runner({ pics, mixed, has }) {
     if (!is) return true;
     if (is.level && pet.level < is.level) return false;
     if (is.wears && !wears(pet.wears, [is.wears])) return false;
-    if (is.here && !w.pets.some(p => p.id === is.here && p !== pet && !p.gone)) return false;
+    if (is.here && !w.pets.some(p => p.pack.id === is.here && p !== pet && !p.gone)) return false;
     if (is.mood) {
       const tie = q ? w.together.tie(pet.id, q.id) || 'neither' : '';
       if (tie !== is.mood) return false;

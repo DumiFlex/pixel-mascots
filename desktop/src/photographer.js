@@ -18,7 +18,10 @@ export const REST = 10 * 60e3, // ms between two pictures nobody asked for, twic
 
 const TAKES = ['photo', 'selfie'], // they take one themselves
   /* what all of them do together, or what there is only now and then: the first time counts as it does for an easter egg */
-  BIG = 'party heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal'.split(' ');
+  BIG =
+    'party heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal standoff bathhouse pile tilt vee heist wall shimmer street tempest fountains taller'.split(
+      ' ',
+    );
 
 /* who could walk up with a camera: nobody who is in it, asleep, busy or somewhere else */
 export const free = (w, on) =>

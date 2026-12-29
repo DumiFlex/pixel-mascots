@@ -154,6 +154,7 @@
       yawn: { 5: 'yawn' },
       sneeze: { 6: 'yawn', 19: 'pop', 32: 'blind', 58: 'hm' },
       blinds: { 5: 'blind', 27: 'blindup', 47: 'blind', 61: 'blindup', 76: 'happy' },
+      evening: { 40: 'hm' },
       switch: { 10: 'click', 24: 'click', 34: 'click', 62: 'click', 70: 'happy', 90: 'click' },
       mouse: { 14: 'squeak', 54: 'rummage', 70: 'squeak', 84: 'squeak', 108: 'hm' },
       water: { 6: 'rummage', 27: 'thump', 40: 'drip', 52: 'twinkle', 92: 'creak' },

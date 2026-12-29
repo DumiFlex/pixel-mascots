@@ -401,6 +401,16 @@ export const BOND = 12,
   FRIENDS = 5,
   RIVALS = -5;
 export const pair = (a, b) => [a, b].sort().join('|');
+/* The record of a mascot that is only visiting: like everybody else's, but never saved. What it wears was paid for at home */
+export function visiting(pack, { name, xp, wear, colour, place, at } = {}) {
+  const own = cleanSave({ pets: { [pack.id]: { name, xp, wear, colour, place, at } } }, [pack]).pets[pack.id];
+  for (const [kind, l] of [
+    ['wear', pieces(own.wear)],
+    ['colours', [own.colour]],
+  ])
+    for (const id of l) if (pack[kind].some(x => x.id === id)) own.bought[keyOf(kind, id)] = 0;
+  return own;
+}
 /* those who already had something to settle before they met you */
 export const BORN = { 'brick|nimbo': -6, 'brick|nook': 4, 'nimbo|nook': 2 };
 export const bondOf = (save, k) => save.bonds[k] ?? BORN[k] ?? 0;

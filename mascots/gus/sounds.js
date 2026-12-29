@@ -347,6 +347,7 @@
       dine: { 8: 'snap', 18: 'munch', 26: 'munch', 34: 'munch' },
       joust: { 14: 'rustle', 40: 'step', 55: 'gallop', 70: 'clang', 80: 'boing', 92: 'twinkle', 134: 'rustle' },
       enguard: { 8: 'rustle', 30: 'clink' },
+      sheathe: { 12: 'clink', 34: 'rustle' },
       charge: { 1: 'gallop', 13: 'gallop', 25: 'gallop', 37: 'gallop' },
       robbed: { 4: 'yelp', 22: 'mutter' },
       picks: { 11: 'clink' },

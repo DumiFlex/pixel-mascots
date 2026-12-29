@@ -295,7 +295,7 @@ export class SnailPost {
     this.count(t);
     /* somebody took it by the collar in the middle of it: what was in it is theirs all the same */
     if (this.opens && (this.opens.pet.dead || this.opens.pet.run !== this.opens.run)) return this.hurry();
-    if (this.acts || !w.pets.length || t - w.born < FIRST) return;
+    if (this.acts || !w.family.length || t - w.born < FIRST) return;
     const due = this.box.due();
     if (!this.here.length) {
       if (due?.ready && !this.off) this.enter();
@@ -315,7 +315,7 @@ export class SnailPost {
         this.asked = false;
         return this.open(true);
       }
-      if (this.wish && (t > this.wish || w.pets.some(p => p.pack.hands && w.free(p, true)))) return this.open(true);
+      if (this.wish && (t > this.wish || w.family.some(p => p.pack.hands && w.free(p, true)))) return this.open(true);
       if (!due?.ready)
         this.run(() => this.home()); // it was opened in another window
       else if (!w.calm() && !this.box.hush() && this.waited > PARCELS.alone) this.open();
@@ -600,7 +600,7 @@ export class SnailPost {
     if (!this.asked) await this.pose({ eyes: 'glad' }, 700);
     this.stays = now() + STAYS;
     q.look = { ...q.look, eyes: 'open', look: 1 };
-    const p = w.pets.filter(r => w.free(r) && r.key === q.surface).sort((a, c) => Math.abs(a.x - x) - Math.abs(c.x - x))[0];
+    const p = w.family.filter(r => w.free(r) && r.key === q.surface).sort((a, c) => Math.abs(a.x - x) - Math.abs(c.x - x))[0];
     if (p && !p.busy && !this.asked) p.say(w.t('snailHere'), null, 2600);
   }
   /* Its work is done, and it goes home. The bundle stays */
@@ -642,7 +642,7 @@ export class SnailPost {
   /* whoever stands where it is going to land makes room, and looks at it from there */
   async room(x, way) {
     const w = this.world,
-      l = w.pets.filter(p => p.key === this.snail.surface && w.free(p, true) && Math.abs(p.x - x) < p.half + 34 * w.unit);
+      l = w.family.filter(p => p.key === this.snail.surface && w.free(p, true) && Math.abs(p.x - x) < p.half + 34 * w.unit);
     if (!l.length || w.still) return;
     const gone = l.map(
       (p, i) =>
@@ -705,7 +705,7 @@ export class SnailPost {
       { x0 = b.x, x1 = b.x } = b.ground || {},
       room = (this.way < 0 ? b.x - x0 : x1 - b.x) - STRING_END * w.unit,
       /* With no hands he can only look on, and with no room to pull he would stand in the middle of it */
-      able = w.pets.filter(
+      able = w.family.filter(
         p =>
           p.pack.hands &&
           p.pack.states.take &&
@@ -726,7 +726,7 @@ export class SnailPost {
     let p = null;
     const loot = this.box.open(pack => {
       p = l.find(q => q.pack === pack) || l.find(q => q.key === b.surface) || l[0];
-      return p || w.pets.find(q => q.pack === pack) || w.pets[0];
+      return p || w.family.find(q => q.pack === pack) || w.family[0];
     });
     this.opener = p;
     this.opens = { loot, pet: loot.pet, run: 0, given: false };
@@ -1104,7 +1104,7 @@ export class SnailPost {
     const w = this.world,
       { u } = s,
       { x } = this.bundle,
-      q = w.pets.find(p => p.pack === find.pack) || s.pet,
+      q = w.family.find(p => p.pack === find.pack) || s.pet,
       look = !q.gone && !q.roof && this.box.look(find),
       on = () => {
         this.opens.given = true;
@@ -1161,7 +1161,7 @@ export class SnailPost {
       { find } = loot;
     this.opens = null;
     if (find && !given) {
-      const q = w.pets.find(p => p.pack === find.pack),
+      const q = w.family.find(p => p.pack === find.pack),
         look = q && !q.gone && this.box.look(find);
       if (look) this.tries(q, find, look);
     }
@@ -1334,7 +1334,7 @@ export class SnailPost {
   tidy(t) {
     const w = this.world,
       b = this.bundle,
-      l = w.pets.filter(p => w.free(p) && (!p.busy || p.busy === 'act') && w.reach(p).some(s => s.key === b.surface)),
+      l = w.family.filter(p => w.free(p) && (!p.busy || p.busy === 'act') && w.reach(p).some(s => s.key === b.surface)),
       near = l.sort((a, c) => (a.key !== b.surface) - (c.key !== b.surface) || Math.abs(a.x - b.x) - Math.abs(c.x - b.x))[0];
     b.el.style.pointerEvents = 'none';
     if (w.still) return this.empty();

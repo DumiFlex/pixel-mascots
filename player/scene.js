@@ -419,7 +419,7 @@ export class Scene {
     const w = this.world,
       pack = [...w.packs, ...w.cast].find(p => p.id === id),
       me = this.pet;
-    if (!pack || w.pets.some(p => p.id === id)) return null;
+    if (!pack || w.pets.some(p => p.pack.id === id)) return null;
     const bodies = 2 * me.half + pack.body.w * this.u,
       s = w.together.stage(me, bodies + free * 3 * this.u);
     free = clamp((s.x1 - s.x0 - bodies) / 3 / this.u, 4, free); // as much beside them as between them, for their arms

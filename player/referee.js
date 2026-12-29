@@ -81,7 +81,7 @@ export class Referee {
     this.el.style.width = W * this.cell + 'px';
     s.parts.add(this.el);
     /* the one on Bruno is this one: while it works, he has nobody on his back */
-    this.home = s.world.pets.find(p => p.id === 'bruno' && p.on === s.pet.key) || null;
+    this.home = s.world.pets.find(p => p.pack.id === 'bruno' && p.on === s.pet.key) || null;
     if (this.home) this.lone(true);
     s.risks.push(() => this.home && this.lone(false));
     let last = '';
@@ -161,7 +161,7 @@ export class Referee {
     if (p.pack.sounds?.make?.protest) setTimeout(() => s.open && s.world.sounds.cue(p, 'protest'), red ? 1100 : 550);
     if (red) setTimeout(() => s.open && s.world.sounds.effect('boo', { loud: 0.5, scene: s }), 700);
     /* it lives on Bruno, so he gets his card with a kiss */
-    const kind = p.id === 'bruno';
+    const kind = p.pack.id === 'bruno';
     if (kind) s.burst(p.x, p.y - p.high, ['#ff7d9c', '#ffb3c4'], 10, 40 * s.u, 2 * s.u);
     const upset = tell(p, x => x.act(kind ? 'tap' : 'failed', { rate: 1.4 }), 4000);
     await s.wait(1500);

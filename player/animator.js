@@ -236,7 +236,7 @@ export class Animator {
     return Math.round((p.total(id) - p.intro(id) - p.outro(id)) * 0.55);
   }
   draw(f, look) {
-    const o = { ...this.dress, ...this.opts, ...look, cycles: this.cycles };
+    const o = { ...this.dress, ...this.opts, ...this.bare, ...look, cycles: this.cycles };
     if (this.open) o.talk = this.open;
     if (this.mix < 1) {
       this.mix = Math.min(1, this.mix + 1 / STEPS);

@@ -599,7 +599,7 @@ export const TWISTS = {
         u = s.u,
         [d, to] = beside(p, q, near(p, q, can(q, 'spout') ? 1.7 : 1.3));
       /* it burns, or he is liquid, until something happens; then the rest of the drawing */
-      const [stay, rest] = p.id === 'cobble' ? [[46, 64], 65] : [[63, 87], 112],
+      const [stay, rest] = p.pack.id === 'cobble' ? [[46, 64], 65] : [[63, 87], 112],
         show = s.play(id, { stay });
       await s.wait(2600);
       if (can(q, 'spout')) {
