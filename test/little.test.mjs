@@ -125,6 +125,7 @@ test('the referee looks at the game from its post, wherever it came from', async
     s = {
       u: 1,
       w: 1200,
+      sky: () => ({ x0: 0, x1: 1200 }),
       pet: { key: 'box' },
       world: { layer, pets: [], packs: [bird], together: { book: new Map() }, sounds: { effect() {} } },
       parts: new Set(),
@@ -145,7 +146,7 @@ test('the referee looks at the game from its post, wherever it came from', async
   }
   ball = 20;
   assert.equal(look(), -1, 'it follows the ball');
-  const rude = { id: 'gus', x: 600, y: 90, half: 20, high: 40, pack: {} };
+  const rude = { id: 'gus', x: 600, y: 90, half: 20, high: 40, pack: {}, view: { x0: 0, x1: 1200 } };
   let shown;
   await r.foul(rude, async () => (shown ??= look()));
   assert.equal(look(), -1, 'and again after a card');

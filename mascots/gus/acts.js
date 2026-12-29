@@ -1,9 +1,9 @@
 /* What you can ask Gus for: { id, name, play }. */
 PIXEL_MASCOTS.gus.acts = [
   { id: 'lap', name: 'Fly a round', play: async s => {
-    const p = s.pet, on = s.ground, x = p.x, high = Math.max(p.crest, on.y - 150 * s.u);
+    const p = s.pet, on = s.ground, x = p.x, high = Math.max(s.screen.y0 + p.crest, on.y - 150 * s.u);
     if (!p.flies) { await s.play('flap'); return; }
-    p.dir = x > s.w / 2 ? 1 : -1; await s.fly(p.dir > 0 ? s.w + 70 * s.u : -70 * s.u, high); const from = p.dir > 0 ? -70 * s.u : s.w + 70 * s.u; s.show(from, high); await s.fly(x, on.y); s.land(on, x); await s.play('land');
+    const v = s.sky(high), ends = [v.x0 - 70 * s.u, v.x1 + 70 * s.u]; p.dir = s.wall; const [from, to] = p.dir > 0 ? ends : ends.reverse(); await s.fly(to, high); s.show(from, high); await s.fly(x, on.y); s.land(on, x); await s.play('land');
   } },
   /* a very clean window */
   { id: 'pane', name: 'Fly into the window', play: async s => { if (s.pet.flies) await s.pane(); else await s.play('flap'); } },

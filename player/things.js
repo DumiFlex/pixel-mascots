@@ -225,7 +225,7 @@ export class Things {
       was = t.on,
       open = w.surfaces().filter(s => !s.hang && s.key !== t.surface && w.settings.places.includes(s.place)),
       twin = was && open.filter(s => s.place === was.place),
-      same = twin?.length === 1 && !twin[0].high && twin[0],
+      same = twin?.length === 1 && !twin[0].high && !twin[0].apart && twin[0],
       to = same || (was && open.filter(s => s.y >= was.y - 2 && t.x > s.x0 && t.x < s.x1).sort((a, b) => a.y - b.y)[0]);
     if (!to) return this.lift(t, true);
     if (same) t.x = along(t.x, was, to, (t.w * w.unit) / 2);

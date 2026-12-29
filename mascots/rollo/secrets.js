@@ -9,26 +9,26 @@ const littles = (s, list) => list.map(o => s.little(o));
 const SCENES = {
   /* swings in, lets go and lands like a hero */
   spider: s => away(s, async on => {
-    const p = s.pet, u = s.u, dir = rnd(1) < .5 ? -1 : 1, L = Math.min(s.w * .42, 330, s.h * .6), ax = p.x - dir * 40, ay = Math.max(-60, on.y - L - 90 * u), lx = s.inside(ax + dir * L, 60); let end = [ax, ay], tip = [ax, ay];
+    const p = s.pet, u = s.u, dir = rnd(1) < .5 ? -1 : 1, S = s.screen, L = Math.min((S.x1 - S.x0) * .42, 330, (S.y1 - S.y0) * .6), ax = p.x - dir * 40, ay = Math.max(S.y0 - 60, on.y - L - 90 * u), lx = s.inside(ax + dir * L, 60); let end = [ax, ay], tip = [ax, ay];
     s.line('#f3f6ff', u, () => (tip ? [ax, ay, ...tip] : null));
     await s.actor('egg-spider', 1900, t => { const a = -1.5 + 2.45 * (.5 - .5 * Math.cos(Math.PI * Math.min(1, t * 1.02))), x = ax + dir * L * 1.2 * Math.sin(a), y = ay + L * Math.cos(a), q = Math.atan2(x - ax, y - ay); tip = [x, y]; end = [x + 26 * u * Math.sin(q), y + 26 * u * Math.cos(q)]; return { x: end[0], y: end[1], turn: -q, flip: dir < 0 }; }); tip = null;
     await s.actor('egg-spin', 560, t => ({ x: lerp(end[0], lx, t), y: lerp(end[1], on.y - DOWN * u, t) - 45 * arch(t), flip: dir > 0 })); s.show(); s.land(on, lx); p.dir = dir; await s.play('egg-land');
   }).then(() => s.everybody('heroes')),
   /* off by rocket, back by parachute */
   rocket: s => away(s, async on => {
-    const p = s.pet, u = s.u; let n = 0;
-    await s.actor('egg-rocket', 1700, t => { const x = s.w + 90 - (s.w + 220) * t, y = s.h * .6 - s.h * .38 * t * t + 8 * Math.sin(t * 18); if (t * 34 > n) { n++; s.bit(x + 26 * u, y + 17 * u, { color: n % 3 ? '#6d679c' : '#ffb14a', size: n % 2 ? 8 : 6, to: [[0, -14, 0]], ms: 900 }); } return { x, y }; }); await s.wait(600);
-    const x = s.inside(on.x0 + rnd(on.x1 - on.x0), 60), fall = Math.max(300, on.y + 20); s.show(x, -10); p.dir = -1; s.set('egg-chute'); await s.carry(fall / (2.6 * u * 12) * 1000, t => { p.y = -10 + (on.y + 10) * t; p.x = x + 16 * Math.sin(t * fall / 60) * Math.min(1, (1 - t) * 6); });
-    const cx = p.x, cy = p.y - DOWN * u; s.land(on, cx); s.actor('egg-canopy', 2600, t => ({ x: cx + 90 * t * t + 10 * Math.sin(t * 12), y: cy - (cy + 90) * t * t })); await s.play('stuck-dizzy', { rate: 1.4 });
+    const p = s.pet, u = s.u, top = s.screen.y0, v = s.sky(s.down(.4)); let n = 0;
+    await s.actor('egg-rocket', 1700, t => { const x = lerp(v.x1 + 90, v.x0 - 130, t), y = s.down(.6 - .38 * t * t) + 8 * Math.sin(t * 18); if (t * 34 > n) { n++; s.bit(x + 26 * u, y + 17 * u, { color: n % 3 ? '#6d679c' : '#ffb14a', size: n % 2 ? 8 : 6, to: [[0, -14, 0]], ms: 900 }); } return { x, y }; }); await s.wait(600);
+    const x = s.inside(on.x0 + rnd(on.x1 - on.x0), 60), fall = Math.max(300, on.y - top + 20); s.show(x, top - 10); p.dir = -1; s.set('egg-chute'); await s.carry(fall / (2.6 * u * 12) * 1000, t => { p.y = lerp(top - 10, on.y, t); p.x = x + 16 * Math.sin(t * fall / 60) * Math.min(1, (1 - t) * 6); });
+    const cx = p.x, cy = p.y - DOWN * u; s.land(on, cx); s.actor('egg-canopy', 2600, t => ({ x: cx + 90 * t * t + 10 * Math.sin(t * 12), y: cy - (cy - top + 90) * t * t })); await s.play('stuck-dizzy', { rate: 1.4 });
   }),
   /* two visitors borrow him for a moment */
   ufo: async s => {
-    const p = s.pet, u = s.u, on = s.ground, x = p.x, y = Math.max(60, on.y - 95 * u), hover = t => ({ x: x + 4 * Math.sin(t * 11), y: y + 4 * Math.sin(t * 8) }); s.set('look');
-    await s.actor('egg-saucer', 1300, t => { const e = 1 - (1 - t) ** 3; return { x: lerp(-90, x, e), y: lerp(40, y, e) }; });
+    const p = s.pet, u = s.u, on = s.ground, x = p.x, top = s.screen.y0, y = Math.max(top + 60, on.y - 95 * u), v = s.sky(y), hover = t => ({ x: x + 4 * Math.sin(t * 11), y: y + 4 * Math.sin(t * 8) }); s.set('look');
+    await s.actor('egg-saucer', 1300, t => { const e = 1 - (1 - t) ** 3; return { x: lerp(v.x0 - 90, x, e), y: lerp(top + 40, y, e) }; });
     const high = on.y - y - 20 * u, beam = s.box(x - 26 * u, y + 20 * u, 52 * u, high, `clip-path:polygon(34% 0,66% 0,100% 100%,0 100%);background:repeating-linear-gradient(#d8ff8a66 0 ${4 * u}px,#d8ff8a30 ${4 * u}px ${8 * u}px)`), stay = s.actor('egg-saucer', 2100, hover);
     await s.wait(350); s.show(x, on.y); s.set('drag-paddle'); await s.carry(1300, t => { p.y = lerp(on.y, y + 34 * u, smooth(t)); }); s.hide(); beam.away(150); await stay;
-    await s.actor('egg-ufo', 1900, t => ({ x: x + (s.w - x + 120) * t * t, y: y - 70 * t * t + 5 * Math.sin(t * 16) })); await s.wait(900); await s.actor('egg-ufo', 1500, t => { const e = 1 - (1 - t) ** 3; return { x: lerp(s.w + 90, x, e), y: lerp(30, y, e) }; });
-    s.show(x, y + 36 * u); s.actor('egg-saucer', 1500, t => ({ x: x - (x + 120) * t * t, y: y - 60 * t * t })); await s._(p.fall()); await s.play('stuck-dizzy');
+    await s.actor('egg-ufo', 1900, t => ({ x: x + (v.x1 - x + 120) * t * t, y: y - 70 * t * t + 5 * Math.sin(t * 16) })); await s.wait(900); await s.actor('egg-ufo', 1500, t => { const e = 1 - (1 - t) ** 3; return { x: lerp(v.x1 + 90, x, e), y: lerp(top + 30, y, e) }; });
+    s.show(x, y + 36 * u); s.actor('egg-saucer', 1500, t => ({ x: x - (x - v.x0 + 120) * t * t, y: y - 60 * t * t })); await s._(p.fall()); await s.play('stuck-dizzy');
   },
   /* five little ones on an outing; the last one is always late */
   little: async s => {
@@ -88,13 +88,13 @@ const SCENES = {
   },
   /* lights out, mirror ball down */
   disco: async s => {
-    const p = s.pet, u = s.u, on = s.ground; await s.walk((on.x0 + on.x1) / 2); s.shade(.42); const x = p.x, y = Math.max(0, on.y - 105 * u), T = 9000, ball = s.actor('egg-disco', T, t => ({ x, y: y - 50 * u + 60 * u * Math.min(1, t * 9, (1 - t) * 9), fade: Math.min(1, t * 20, (1 - t) * 20) }));
+    const p = s.pet, u = s.u, on = s.ground; await s.walk((on.x0 + on.x1) / 2); s.shade(.42); const x = p.x, y = Math.max(s.screen.y0, on.y - 105 * u), T = 9000, ball = s.actor('egg-disco', T, t => ({ x, y: y - 50 * u + 60 * u * Math.min(1, t * 9, (1 - t) * 9), fade: Math.min(1, t * 20, (1 - t) * 20) }));
     s.every(90, () => { const a = rnd(FROM); s.bit(x, y + 12 * u, { color: one(KINDS), size: 7, to: [[Math.cos(a) * 420, Math.sin(a) * 420, .1]], ms: 2200 }); }); [-120, -76, 76, 120].forEach((d, i) => { const l = s.little({ look: i, x: p.x + d, watch: () => p.x }); if (l.x < on.x0 + 16 || l.x > on.x1 - 16) { l.remove(); return; } l.rise().then(() => l.set('groove')); });
     await loopFor(s, 'groove', 2); await s.play('done-flip'); await ball;
   },
   /* two of them take a paper plane */
   plane: async s => {
-    s.set(s.pet.roof ? 'hang' : 'look'); const z = s.u / 2, T = 4200, at = t => ({ x: s.w + 110 - (s.w + 260) * t, y: s.h * .34 + Math.sin(t * 8.5) * 70 }), ride = (i, dx) => s.actor('jump', T, t => { const q = at(t); return { x: q.x + dx * z, y: q.y - 6 * s.u }; }, { tint: TINTS[i] }, .5); await s.all([ride(0, 2), ride(2, 34), s.actor('egg-plane', T, at)]);
+    s.set(s.pet.roof ? 'hang' : 'look'); const z = s.u / 2, T = 4200, high = s.down(.36), v = s.sky(high), at = t => ({ x: lerp(v.x1 + 110, v.x0 - 150, t), y: high + Math.sin(t * 8.5) * 70 }), ride = (i, dx) => s.actor('jump', T, t => { const q = at(t); return { x: q.x + dx * z, y: q.y - 6 * s.u }; }, { tint: TINTS[i] }, .5); await s.all([ride(0, 2), ride(2, 34), s.actor('egg-plane', T, at)]);
   },
   /* a soap bubble carries him up, and pops */
   bubble: async s => {
@@ -103,23 +103,23 @@ const SCENES = {
   },
   /* the little ones pull the sleigh */
   sleigh: s => away(s, async on => {
-    const u = s.u, z = u / 2, gap = 62 * z, T = 5200, y0 = Math.max(110, on.y * .3), line = (t, i) => { const x = s.w + 60 - (s.w + 420) * t + i * gap; return { x, y: y0 + 22 * Math.sin(x / 90) }; }, at = t => { const p = line(t, 3.55); return { x: p.x, y: p.y - 6 }; }; let n = 0, now_ = 0;
+    const u = s.u, z = u / 2, gap = 62 * z, T = 5200, y0 = Math.max(s.screen.y0 + 110, s.down(.3)), v = s.sky(y0), line = (t, i) => { const x = lerp(v.x1 + 60, v.x0 - 360, t) + i * gap; return { x, y: y0 + 22 * Math.sin(x / 90) }; }, at = t => { const p = line(t, 3.55); return { x: p.x, y: p.y - 6 }; }; let n = 0, now_ = 0;
     s.line('#c98a3a', u, () => { const p = at(now_), q = line(now_, 0); return now_ > .99 ? null : [q.x, q.y + 4 * z, p.x - 22 * u, p.y + 12 * u]; });
     await s.all([...[1, 0, 2].map((c, i) => s.actor('egg-rein', T, t => line(t, i), { tint: TINTS[c], nose: i === 0 }, .5)), s.actor('egg-sleigh', T, t => { now_ = t; const p = at(t); if (t * 46 > n) { n++; s.bit(p.x + 26 * u + rnd(20), p.y + 18 * u + rnd(12), { color: n % 3 ? '#ffc94d' : '#fff', size: 4, to: [[rnd(30), 50 + rnd(60), 0]], ms: 1300 }); } return p; })]);
   }),
   /* he turns invisible, and only his eyes turn up somewhere else */
   eyes: s => away(s, async on => {
-    s.shade(.3); for (let i = 0; i < 3; i++) { const x = s.inside(on.x0 + rnd(on.x1 - on.x0), 50), y = i < 2 ? Math.max(60, on.y - 60 - rnd(Math.min(260, on.y * .5))) : on.y - DOWN * s.u; await s.actor('egg-eyes', 2400, () => { const q = s.world.look; return { x, y, o: q ? { lx: clamp((q.x - x) / 120, -1.4, 1.4), ly: clamp((q.y - y) / 120, -1, 1) } : {} }; }); await s.wait(500); } s.shade(0);
+    s.shade(.3); const top = s.screen.y0; for (let i = 0; i < 3; i++) { const x = s.inside(on.x0 + rnd(on.x1 - on.x0), 50), y = i < 2 ? Math.max(top + 60, on.y - 60 - rnd(Math.min(260, (on.y - top) * .5))) : on.y - DOWN * s.u; await s.actor('egg-eyes', 2400, () => { const q = s.world.look; return { x, y, o: q ? { lx: clamp((q.x - x) / 120, -1.4, 1.4), ly: clamp((q.y - y) / 120, -1, 1) } : {} }; }); await s.wait(500); } s.shade(0);
   }),
   /* for a while he is worth more */
   gold: async s => { const p = s.pet, u = s.u; s.play('done-cheer'); await s.wait(500); s.burst(p.x, p.y - 20 * u, ['#ffc94d', '#fff3c4'], 24, 90); p.player.dress = { ...p.player.dress, suit: '', colour: 'gold' }; s.every(260, () => s.bit(p.x + (rnd(36) - 18) * u, p.y - rnd(30) * u, { color: '#fff3c4', size: 5, to: [[0, -16, 0]], ms: 600 })); await s.play('idle-front', { cycles: 2 }); p.colour = null; p.dressUp(); await s.play('look'); },
   dodge: async s => {
     const p = s.pet, u = s.u, on = s.ground; await s.walk(lerp(on.x0, on.x1, .6)); p.dir = -1; const n = p.pack.intro('egg-dodge'), t0 = performance.now(), frame = () => (performance.now() - t0) / 1000 * 12 - n;
-    [[19, 4, 4.9], [44, 18, 4.9], [35.5, 30, 2.4, 34.5]].forEach(async ([row, at, v, end = 1e9]) => { await s.wait(Math.max(0, (n + at - 60 / v) / 12 * 1000)); s.actor('egg-bullet', (s.w / u / v + 60) / 12 * 1000, () => { const f = frame(); return { x: p.x + ((f - at) * v - 36) * u, y: on.y + (row - 49) * u, cut: [on.x0, on.x1], fade: f > end ? 0 : 1 }; }); }); await s.play('egg-dodge', { solo: 1 });
+    [[19, 4, 4.9], [44, 18, 4.9], [35.5, 30, 2.4, 34.5]].forEach(async ([row, at, v, end = 1e9]) => { await s.wait(Math.max(0, (n + at - 60 / v) / 12 * 1000)); s.actor('egg-bullet', ((on.x1 - on.x0) / u / v + 60) / 12 * 1000, () => { const f = frame(); return { x: p.x + ((f - at) * v - 36) * u, y: on.y + (row - 49) * u, cut: [on.x0, on.x1], fade: f > end ? 0 : 1 }; }); }); await s.play('egg-dodge', { solo: 1 });
   },
   /* something enormous walks past. It is only a shadow, and you will not believe whose */
   giant: async s => {
-    const p = s.pet, u = s.u, on = s.ground, k = 6, half = 34 * u * k; await s.walk((on.x0 + on.x1) / 2); p.dir = 1; let near = 0; s.every(1000, () => near < 0 || s.shake(2 + 4 * near)); s.set('look'); await s.wait(1000); s.shade(.4); s.set('egg-freeze'); const T = 5000, g = s.actor('walk', T, t => { near = 1 - Math.abs(2 * t - 1); return { x: s.w + half - (s.w + half * 2) * t, y: on.y - DOWN * u * k, fade: Math.min(.8, t * 6, (1 - t) * 6) }; }, { tint: '#0d0a1c' }, k);
+    const p = s.pet, u = s.u, on = s.ground, k = 6, half = 34 * u * k, v = s.screen; await s.walk((on.x0 + on.x1) / 2); p.dir = 1; let near = 0; s.every(1000, () => near < 0 || s.shake(2 + 4 * near)); s.set('look'); await s.wait(1000); s.shade(.4); s.set('egg-freeze'); const T = 5000, g = s.actor('walk', T, t => { near = 1 - Math.abs(2 * t - 1); return { x: lerp(v.x1 + half, v.x0 - half, t), y: on.y - DOWN * u * k, fade: Math.min(.8, t * 6, (1 - t) * 6), cut: [v.x0, v.x1] }; }, { tint: '#0d0a1c' }, k);
     await s.wait(T / 2); p.dir = -1; await g; near = -1; s.shade(0); await s.wait(500); p.dir = 1; const l = s.little({ x: on.x1 - 40 }); await s._(l.rise()); await s._(l.walk(p.x + 66)); await s._(l.play('tap-hearts')); await s.play('tap-nuzzle');
   },
   /* down one pipe, up another, and not quite the same size */
@@ -152,11 +152,11 @@ const SCENES = {
     await s.walk(x - dir * 13 * u); p.dir = dir; await s.play('art'); await s.walk(spot); p.dir = dir; s.stand(); await s.wait(450);
     pot.away(0); await s.play('take', { item: 'paint' }); s.set('hold', { item: 'paint', skip: true }); await s.wait(300); await s.play('done-cheer'); },
   dice: async s => { await s.play('dice', { skip: true, item: 'dice' }); s.say('A five!', 1800); await s.wait(900); },
-  balloon: async s => { const p = s.pet, u = s.u, roof = s.over(), y = p.y; if (!roof || y - roof.y < 80 * u) { /* nothing to hold on to up there: it slips away from him */ const b = s.prop(p.pack.thing('balloon'), p.x, y), x = p.x + p.dir * p.reach * .75, from = y - 12 * u; s.used(); s.set('wait-wave'); await s.carry(2600, t => b.at(x + Math.sin(t * 9) * 5 * u, from - (from + 40 * u) * t * t)); b.away(0); return; } const top = roof.y + 48 * u; s.used(); s.show(p.x, y); s.set('float'); await s.carry((y - top) / (3 * u * 12) * 1000, t => { p.y = lerp(y, top, t); }); s.burst(p.x, roof.y + 10, ['#f472b6'], 10, 40); s.land(roof, p.x); await s.play('hang-front'); await s.wait(1200); },
+  balloon: async s => { const p = s.pet, u = s.u, roof = s.over(), y = p.y; if (!roof || y - roof.y < 80 * u) { /* nothing to hold on to up there: it slips away from him */ const b = s.prop(p.pack.thing('balloon'), p.x, y), x = p.x + p.dir * p.reach * .75, from = y - 12 * u, up = from - s.screen.y0 + 40 * u; s.used(); s.set('wait-wave'); await s.carry(2600, t => b.at(x + Math.sin(t * 9) * 5 * u, from - up * t * t)); b.away(0); return; } const top = roof.y + 48 * u; s.used(); s.show(p.x, y); s.set('float'); await s.carry((y - top) / (3 * u * 12) * 1000, t => { p.y = lerp(y, top, t); }); s.burst(p.x, roof.y + 10, ['#f472b6'], 10, 40); s.land(roof, p.x); await s.play('hang-front'); await s.wait(1200); },
   shroom: async s => { await s.play('eat', { item: 'shroom', skip: true }); s.used(); s.play('wake-jump'); await s.sizes([1.5, 1, 1.5, 2], 180); await s.play('idle-front', { cycles: 2 }); await s.sizes([1.5, 2, 1.25, 1.5, 1], 130); },
   leaf: async s => { await s.play('eat', { item: 'leaf', skip: true }); s.used(); await s.play('sneeze'); },
-  globe: async s => { for (let i = 0; i < 60; i++) s.bit(rnd(s.w), -10, { color: '#f3f6ff', size: i % 3 ? 4 : 6, to: [[rnd(80) - 40, s.h + 20]], ms: 5000 + rnd(3500), delay: rnd(5000) }); await s.play('hold', { item: 'globe', skip: true, cycles: 1 }); await s.play('snowman'); },
-  star: async s => { /* up it goes, and there it bursts into a shower of them */ const p = s.pet, u = s.u, q = s.prop(p.pack.thing('star'), p.x, p.y), x = p.x + p.dir * p.reach * .75, from = p.y - 12 * u, top = Math.max(30 * u, p.y - 150 * u); s.used(); s.set('wait-hop'); await s.carry(900, t => { q.at(x, lerp(from, top, 1 - (1 - t) ** 2)); q.el.style.transform += ` rotate(${Math.round(t * 12) / 12 * Math.PI * 2}rad)`; }); q.away(0); s.burst(x, top - 5 * u, ['#ffc94d', '#fff1a8', '#fff'], 24, 60 * u, 3 * u); for (let i = 0; i < 30; i++) s.bit(rnd(s.w), -10, { color: i % 2 ? '#ffc94d' : '#fff', size: 5, to: [[-60, 200 + rnd(400), 0]], ms: 1200 + rnd(1200), delay: rnd(1400) }); await s.play('done-party'); },
+  globe: async s => { for (let i = 0; i < 60; i++) { const q = s.above(); s.bit(q.x, q.y - 10, { color: '#f3f6ff', size: i % 3 ? 4 : 6, to: [[rnd(80) - 40, s.h + 20]], ms: 5000 + rnd(3500), delay: rnd(5000) }); } await s.play('hold', { item: 'globe', skip: true, cycles: 1 }); await s.play('snowman'); },
+  star: async s => { /* up it goes, and there it bursts into a shower of them */ const p = s.pet, u = s.u, q = s.prop(p.pack.thing('star'), p.x, p.y), x = p.x + p.dir * p.reach * .75, from = p.y - 12 * u, top = Math.max(s.screen.y0 + 30 * u, p.y - 150 * u); s.used(); s.set('wait-hop'); await s.carry(900, t => { q.at(x, lerp(from, top, 1 - (1 - t) ** 2)); q.el.style.transform += ` rotate(${Math.round(t * 12) / 12 * Math.PI * 2}rad)`; }); q.away(0); s.burst(x, top - 5 * u, ['#ffc94d', '#fff1a8', '#fff'], 24, 60 * u, 3 * u); for (let i = 0; i < 30; i++) { const q = s.above(); s.bit(q.x, q.y - 10, { color: i % 2 ? '#ffc94d' : '#fff', size: 5, to: [[-60, 200 + rnd(400), 0]], ms: 1200 + rnd(1200), delay: rnd(1400) }); } await s.play('done-party'); },
   card: async s => { const l = ['a fox in a red raincoat, foggy harbour at dawn', 'a librarian robot, warm lamp light, snow outside', 'a tiny dragon asleep in a teacup']; s.set('hold', { item: 'card', skip: true }); for (let i = 0; i < 3; i++) { s.say(l[i], i < 2 ? 900 : 3600); await s.wait(i < 2 ? 900 : 2600); } await s.play('done-cheer'); },
   fishing: async s => { await s.play('fishing', { cycles: 2, on: true }); const k = rnd(1); await s.play(k < .4 ? 'fish-catch' : k < .68 ? 'fish-boot' : 'fish-huff'); if (k < .4) await s.play('done-cheer'); },
 };

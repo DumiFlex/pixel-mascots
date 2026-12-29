@@ -171,7 +171,7 @@ export const TWISTS = {
         q = g.pet,
         u = s.u,
         W = Math.max(p.half, q.half) * 3,
-        H = Math.min(s.ground.y, Math.max(p.high, q.high) * 2.6),
+        H = Math.min(s.ground.y - s.screen.y0, Math.max(p.high, q.high) * 2.6),
         y = s.ground.y;
       s.shade(0.4);
       const cone = s.box(

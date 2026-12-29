@@ -7,7 +7,8 @@ import { clean, isCode } from '../src/words.js';
 
 const secret = () => randomBytes(32).toString('base64url');
 function world() {
-  const rooms = createRooms({ random: () => 7 });
+  let n = 7; // another one each time, as real luck is
+  const rooms = createRooms({ random: () => n++ });
   return {
     rooms,
     come(friends = [], pack = 'bruno', s = secret()) {
