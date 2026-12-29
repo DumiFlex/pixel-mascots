@@ -132,8 +132,14 @@ try {
   });
   const was = await ask();
   await tell('front two');
-  await tell(`mouse ${Math.round(px.x * px.dpr)} ${Math.round(px.y * px.dpr)}`);
-  await wait(500);
+  /* clicks go through the app until it has heard that the pointer is on somebody, and a slow Mac takes its time over that */
+  const point = async (x, y) => {
+    const t = await page.run(() => performance.now());
+    await tell(`mouse ${x} ${y}`);
+    await until(() => page.run(t => pixelMascots.store.world.moved > t, t), 3000);
+    await wait(500);
+  };
+  await point(Math.round(px.x * px.dpr), Math.round(px.y * px.dpr));
   const front = (await ask()).front;
   if (can.mac) console.log('in front:', (await ask()).who);
   await tell('down');
@@ -144,8 +150,7 @@ try {
   check('a click on him tickles him', taps === px.taps + 1, [px, taps]);
   if (can.mac) console.log('and then:', now.who, now.key);
   check('and doesn’t take the keyboard away from your window', now.front === front && front !== 0, [front, now.front]);
-  await tell(`mouse ${one.x + 120} ${one.y + 90 + 200}`);
-  await wait(500);
+  await point(one.x + 120, one.y + 90 + 200);
   await tell('down');
   await tell('up');
   await wait(400);
@@ -247,8 +252,7 @@ try {
         return { x: p.x, y: p.y - p.high * 0.4 };
       }),
     );
-    await tell(`mouse ${Math.round(px.x * px.dpr)} ${Math.round(px.y * px.dpr)}`);
-    await wait(500);
+    await point(Math.round(px.x * px.dpr), Math.round(px.y * px.dpr));
     await tell('down');
     for (let i = 1; i <= 12; i++)
       await tell(
@@ -459,8 +463,7 @@ try {
       [x, y] = pixelMascots.desk.now.at;
     return { x: (r.left + x + r.width / 2) * devicePixelRatio, y: (r.top + y + r.height / 2) * devicePixelRatio };
   });
-  await tell(`mouse ${Math.round(field.x)} ${Math.round(field.y)}`);
-  await wait(500);
+  await point(Math.round(field.x), Math.round(field.y));
   await tell('down');
   await tell('up');
   await wait(500);
