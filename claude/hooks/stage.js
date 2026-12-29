@@ -4173,32 +4173,32 @@ WALL),open=1+near3*.55;stone2&&[3,9,17].includes(y-WALL)&&p.rect(0,y,W4,1,a);for
 put(x,y,a),p.put(x+1,y,c)}}for(let i=0;i<W4/5.7;i++)p.rect(hash(i+3)*W4,WALL+3+hash(i+50)*20,2+hash(i+9)*5,1,i%2?mix5(b,a,.45):mix5(b,c,.5));p.rect(0,WALL-5,W4,5,tones(skirt)[1]),p.
 rect(0,WALL-5,W4,1,tones(skirt)[2]),p.rect(0,WALL-1,W4,1,tones(skirt)[0]),p.rect(0,WALL,W4,1,INK12)}var dim=(p,strong=.5)=>wide2(p,()=>p.shade((x,y)=>strong*Math.max(1-x/26,1-(W4-1-
 x)/26,y<T+16?1-(y-T)/16:0)**1.4)),beam=(p,c)=>{wide2(p,()=>p.wood(-2,T-2,W4+4,7,c))},under2=(p,x,y,w)=>{p.rect(x,y,w,1,"#17131c80"),p.rect(x+1,y+1,w-2,1,"#17131c50")};function frame(p,x,y,w,h,c,view2){
-p.block(x,y,w,h,c);let t=new Picture(w-4,h-4);view2(t),p.part(q=>q.rect(x+2,y+2,w-4,h-4,"#000000"),tones(c)[0]);for(let j=0;j<t.h;j++)for(let i=0;i<t.w;i++)p.data.set(t.data.subarray(
-(j*t.w+i)*4,(j*t.w+i)*4+4),((y+2+j+p.oy)*p.w+x+2+i+p.ox)*4)}function pane(p,x,y,w,h,c,view2){frame(p,x,y,w,h,c,view2);let[,b,d]=tones(c),mx=x+(w>>1),my=y+Math.round(h*.45);p.rect(mx-
-1,y+2,2,h-4,b),p.rect(x+2,my,w-4,2,b),p.rect(mx-1,y+2,1,h-4,d),p.rect(x+2,my,w-4,1,d),p.block(x-2,y+h,w+4,3,c)}var lamp=(p,x,y,c,light2="#ffd98a")=>{p.rect(x,T+5,1,y-T-5,INK12),p.part(
-t=>{let[a,b,d]=tones(c);for(let j=0;j<7;j++){let half=2+j;t.rect(x-half,y+j,half*2+1,1,b),t.rect(x-half,y+j,2,1,d),t.rect(x+half-1,y+j,2,1,a)}}),p.rect(x-4,y+8,9,1,"#fff6d8"),p.rect(
-x-2,y+9,5,1,"#fff6d8"),p.glow(x,y+12,46,52,light2,.42)},plant=(p,x,y,pot2,leaf2,tall=16,seed=1)=>{under2(p,x-7,y,14);let[a,b,c,d]=tones(leaf2);for(let i=0;i<7;i++){let lean2=(i-3)*
-3.4+(hash(i+seed)-.5)*2,high2=tall*(.75+hash(i+seed*7)*.35)-Math.abs(i-3)*1.6;p.part(t=>{for(let j=0;j<=high2;j++){let u=j/high2,fat=Math.sin(Math.min(1,u*1.1)*Math.PI)*2.6;for(let q=-fat;q<=
-fat;q++)t.put(x+lean2*u*u*1.5+q,y-9-j,q<-1?c:q>1?a:b);t.put(x+lean2*u*u*1.5,y-9-j,i%2?c:d)}})}p.part(t=>{let[e,f,g]=tones(pot2);for(let j=0;j<9;j++){let half=6-(j>2?Math.floor((j-1)/
-3):0);t.rect(x-half,y-9+j,half*2,1,j===3?e:f),t.rect(x-half,y-9+j,2,1,g),t.rect(x+half-2,y-9+j,2,1,e)}})},BOOKS=["#b8402f","#d79a35","#3d6fa3","#4f8a56","#7b4f92","#c96a3a","#d8c9a\
-0","#2f7f86"],books=(p,x,y,w,seed)=>{for(let i=0;i<w;){let c=BOOKS[Math.floor(hash(seed+i)*BOOKS.length)],wide4=2+Math.round(hash(seed+i+4)*1.4),high2=7+Math.round(hash(seed+i+9)*3);
-if(i+wide4>w)break;if(hash(seed+i+77)>.1){let[a,b,d,e]=tones(c);p.rect(x+i,y-high2,wide4,high2,b),p.rect(x+i,y-high2,1,high2,d),p.rect(x+i+wide4-1,y-high2,1,high2,a),p.rect(x+i,y-high2+
-2,wide4,1,e)}i+=wide4}},shelves=(p,x,y,w,h,c,rows2)=>{under2(p,x-1,y+h+1,w+2),p.wood(x,y,w,h,c);let[a]=tones(c),step3=(h-3)/rows2.length;rows2.forEach((fill,i)=>{let top=Math.round(
-y+3+i*step3),low=Math.round(y+3+(i+1)*step3)-3;p.rect(x+3,top,w-6,low-top,mix5(a,INK12,.45)),p.rect(x+3,top,w-6,2,INK12),fill(x+3,low,w-6)})},board=(p,x,y,w,c)=>{p.rect(x+3,y+3,1,4,
-INK12),p.rect(x+w-4,y+3,1,4,INK12),p.wood(x,y,w,3,c)},rug=(p,cx,w,c,trim3)=>{let[a,b,d]=tones(c);for(let y=0;y<13;y++){let half=w/2+y*.8,edge4=y<1||y>11;if(p.rect(cx-half,88+y,half*
-2,1,edge4?a:b),!edge4)if(p.rect(cx-half+2,88+y,2,1,trim3),p.rect(cx+half-4,88+y,2,1,trim3),y===2||y===10)p.rect(cx-half+2,88+y,half*2-4,1,trim3);else for(let i=0;i<half*2-14;i+=8)p.
-rect(cx-half+8+i+y%2*1,88+y,y===6?4:2,1,y===6?trim3:d);y%2&&(p.put(cx-half-1,88+y,trim3),p.put(cx+half,88+y,trim3))}},view=(t,l)=>l.forEach((c,i)=>t.rect(0,Math.floor(i*t.h/l.length),
-t.w,t.h,c)),night2=(p,cx,cy)=>{p.part(t=>t.ell(cx,cy,13,13,"#8a6a4c")),p.ell(cx,cy,11,11,INK12);for(let y=-10;y<=10;y++)for(let x=-10;x<=10;x++)x*x+y*y<=102&&p.put(cx+x,cy+y,y<-3?"\
-#1d2350":y<4?"#2d3270":"#4a4690");p.ell(cx+4,cy-4,4,4,"#fff0c4"),p.ell(cx+2,cy-5,3.4,3.4,"#1d2350");for(let[x,y]of[[-7,-5],[-4,4],[7,4],[-1,-8],[-7,2]])p.put(cx+x,cy+y,"#fff6d8");p.
-rect(cx-1,cy-11,1,22,"#8a6a4c"),p.rect(cx-11,cy,22,1,"#8a6a4c")},rack=(p,x,seed)=>{p.block(x,26,16,56,"#3a4058");for(let r=0;r<8;r++){let y=29+r*6.4;p.rect(x+2,y,12,5,"#1c2032"),p.
-rect(x+2,y,12,1,"#59617e");for(let i=0;i<3;i++)p.rect(x+3+i*2,y+2,1,2,"#3c445f");for(let i=0;i<2;i++){let c=["#5df08a","#5df08a","#5bc8ff","#ffc04d","#ff6a7a"][Math.floor(hash(seed+
-r*3+i)*5)];p.rect(x+10+i*2,y+2,1,1,c)}}p.glow(x+11,54,18,34,"#5de0c0",.22)},lantern2=(p,x,y)=>{p.rect(x,T+5,1,y-T,INK12),p.part(t=>{t.ell(x,y+9,8,9,"#e8583c"),t.ell(x-2,y+7,5,6,"#f\
-f8a5c");for(let j=0;j<5;j++)t.rect(x-8,y+2+j*3.6,17,1,"#b83a2c");t.rect(x-3,y-1,7,2,"#33242a"),t.rect(x-3,y+18,7,2,"#33242a")}),p.glow(x,y+10,32,32,"#ff9a5a",.55)},barrel=(p,x,y,w,h,c)=>{
-under2(p,x-w/2,y,w),p.part(t=>{let[a,b,d]=tones(c);for(let j=0;j<h;j++){let half=w/2-2+Math.sin((j+.5)/h*Math.PI)*2,ring=j===3||j===h-4;for(let i=-half;i<half;i++)t.put(x+i,y-h+j,ring?
-i<-half*.4?"#b8bcc8":"#7a7e90":mod2(Math.round(i),5)===0?a:i<-half*.4?d:i>half*.6?a:b)}t.ell(x-.5,y-h,w/2-2.5,1.6,tones(c)[2])})},hole=(p,cx,cy,r)=>{p.part(t=>(t.ell(cx,cy,r,r,"#b8\
-8a3c"),t.ell(cx-.6,cy-.6,r-1,r-1,"#e0b65c"))),p.ell(cx,cy,r-3,r-3,INK12);for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)x*x+y*y<(r-4)**2&&p.put(cx+x,cy+y,y<-r/3?"#4fb0d0":y<r/4?"#3892\
-bc":"#2873a0");for(let i=0;i<8;i++){let a=i/8*Math.PI*2;p.put(cx+Math.cos(a)*(r-1.5),cy+Math.sin(a)*(r-1.5),"#6b4a18")}p.line([[cx-r/2,cy-r/3],[cx-r/5,cy-r/1.7]],"#d8f6ff"),p.rect(
-cx+r/3,cy-3,1,1,"#d8f6ff"),p.rect(cx+r/3-1,cy+2,1,1,"#d8f6ff"),p.glow(cx,cy,r*2.6,r*2.6,"#6fd8ff",.3)};var MIDDLE2=67,FIRST5=153,NEXT2=108,moved=(p,x,draw3)=>{p.ox+=x,draw3(),p.ox-=x},further=(p,id)=>{let spots2=[];for(let k=0;;k++){let far=FIRST5+k*NEXT2,left=MIDDLE2-far+56>-p.ox,right=MIDDLE2+
+p.block(x,y,w,h,c);let t=new Picture(w-4,h-4);view2(t),p.part(q=>q.rect(x+2,y+2,w-4,h-4,"#000000"),tones(c)[0]),p.paste(t,x+2+p.ox,y+2+p.oy)}function pane(p,x,y,w,h,c,view2){frame(
+p,x,y,w,h,c,view2);let[,b,d]=tones(c),mx=x+(w>>1),my=y+Math.round(h*.45);p.rect(mx-1,y+2,2,h-4,b),p.rect(x+2,my,w-4,2,b),p.rect(mx-1,y+2,1,h-4,d),p.rect(x+2,my,w-4,1,d),p.block(x-2,
+y+h,w+4,3,c)}var lamp=(p,x,y,c,light2="#ffd98a")=>{p.rect(x,T+5,1,y-T-5,INK12),p.part(t=>{let[a,b,d]=tones(c);for(let j=0;j<7;j++){let half=2+j;t.rect(x-half,y+j,half*2+1,1,b),t.rect(
+x-half,y+j,2,1,d),t.rect(x+half-1,y+j,2,1,a)}}),p.rect(x-4,y+8,9,1,"#fff6d8"),p.rect(x-2,y+9,5,1,"#fff6d8"),p.glow(x,y+12,46,52,light2,.42)},plant=(p,x,y,pot2,leaf2,tall=16,seed=1)=>{
+under2(p,x-7,y,14);let[a,b,c,d]=tones(leaf2);for(let i=0;i<7;i++){let lean2=(i-3)*3.4+(hash(i+seed)-.5)*2,high2=tall*(.75+hash(i+seed*7)*.35)-Math.abs(i-3)*1.6;p.part(t=>{for(let j=0;j<=
+high2;j++){let u=j/high2,fat=Math.sin(Math.min(1,u*1.1)*Math.PI)*2.6;for(let q=-fat;q<=fat;q++)t.put(x+lean2*u*u*1.5+q,y-9-j,q<-1?c:q>1?a:b);t.put(x+lean2*u*u*1.5,y-9-j,i%2?c:d)}})}
+p.part(t=>{let[e,f,g]=tones(pot2);for(let j=0;j<9;j++){let half=6-(j>2?Math.floor((j-1)/3):0);t.rect(x-half,y-9+j,half*2,1,j===3?e:f),t.rect(x-half,y-9+j,2,1,g),t.rect(x+half-2,y-9+
+j,2,1,e)}})},BOOKS=["#b8402f","#d79a35","#3d6fa3","#4f8a56","#7b4f92","#c96a3a","#d8c9a0","#2f7f86"],books=(p,x,y,w,seed)=>{for(let i=0;i<w;){let c=BOOKS[Math.floor(hash(seed+i)*BOOKS.
+length)],wide4=2+Math.round(hash(seed+i+4)*1.4),high2=7+Math.round(hash(seed+i+9)*3);if(i+wide4>w)break;if(hash(seed+i+77)>.1){let[a,b,d,e]=tones(c);p.rect(x+i,y-high2,wide4,high2,
+b),p.rect(x+i,y-high2,1,high2,d),p.rect(x+i+wide4-1,y-high2,1,high2,a),p.rect(x+i,y-high2+2,wide4,1,e)}i+=wide4}},shelves=(p,x,y,w,h,c,rows2)=>{under2(p,x-1,y+h+1,w+2),p.wood(x,y,w,
+h,c);let[a]=tones(c),step3=(h-3)/rows2.length;rows2.forEach((fill,i)=>{let top=Math.round(y+3+i*step3),low=Math.round(y+3+(i+1)*step3)-3;p.rect(x+3,top,w-6,low-top,mix5(a,INK12,.45)),
+p.rect(x+3,top,w-6,2,INK12),fill(x+3,low,w-6)})},board=(p,x,y,w,c)=>{p.rect(x+3,y+3,1,4,INK12),p.rect(x+w-4,y+3,1,4,INK12),p.wood(x,y,w,3,c)},rug=(p,cx,w,c,trim3)=>{let[a,b,d]=tones(
+c);for(let y=0;y<13;y++){let half=w/2+y*.8,edge4=y<1||y>11;if(p.rect(cx-half,88+y,half*2,1,edge4?a:b),!edge4)if(p.rect(cx-half+2,88+y,2,1,trim3),p.rect(cx+half-4,88+y,2,1,trim3),y===
+2||y===10)p.rect(cx-half+2,88+y,half*2-4,1,trim3);else for(let i=0;i<half*2-14;i+=8)p.rect(cx-half+8+i+y%2*1,88+y,y===6?4:2,1,y===6?trim3:d);y%2&&(p.put(cx-half-1,88+y,trim3),p.put(
+cx+half,88+y,trim3))}},view=(t,l)=>l.forEach((c,i)=>t.rect(0,Math.floor(i*t.h/l.length),t.w,t.h,c)),night2=(p,cx,cy)=>{p.part(t=>t.ell(cx,cy,13,13,"#8a6a4c")),p.ell(cx,cy,11,11,INK12);
+for(let y=-10;y<=10;y++)for(let x=-10;x<=10;x++)x*x+y*y<=102&&p.put(cx+x,cy+y,y<-3?"#1d2350":y<4?"#2d3270":"#4a4690");p.ell(cx+4,cy-4,4,4,"#fff0c4"),p.ell(cx+2,cy-5,3.4,3.4,"#1d235\
+0");for(let[x,y]of[[-7,-5],[-4,4],[7,4],[-1,-8],[-7,2]])p.put(cx+x,cy+y,"#fff6d8");p.rect(cx-1,cy-11,1,22,"#8a6a4c"),p.rect(cx-11,cy,22,1,"#8a6a4c")},rack=(p,x,seed)=>{p.block(x,26,
+16,56,"#3a4058");for(let r=0;r<8;r++){let y=29+r*6.4;p.rect(x+2,y,12,5,"#1c2032"),p.rect(x+2,y,12,1,"#59617e");for(let i=0;i<3;i++)p.rect(x+3+i*2,y+2,1,2,"#3c445f");for(let i=0;i<2;i++){
+let c=["#5df08a","#5df08a","#5bc8ff","#ffc04d","#ff6a7a"][Math.floor(hash(seed+r*3+i)*5)];p.rect(x+10+i*2,y+2,1,1,c)}}p.glow(x+11,54,18,34,"#5de0c0",.22)},lantern2=(p,x,y)=>{p.rect(
+x,T+5,1,y-T,INK12),p.part(t=>{t.ell(x,y+9,8,9,"#e8583c"),t.ell(x-2,y+7,5,6,"#ff8a5c");for(let j=0;j<5;j++)t.rect(x-8,y+2+j*3.6,17,1,"#b83a2c");t.rect(x-3,y-1,7,2,"#33242a"),t.rect(
+x-3,y+18,7,2,"#33242a")}),p.glow(x,y+10,32,32,"#ff9a5a",.55)},barrel=(p,x,y,w,h,c)=>{under2(p,x-w/2,y,w),p.part(t=>{let[a,b,d]=tones(c);for(let j=0;j<h;j++){let half=w/2-2+Math.sin(
+(j+.5)/h*Math.PI)*2,ring=j===3||j===h-4;for(let i=-half;i<half;i++)t.put(x+i,y-h+j,ring?i<-half*.4?"#b8bcc8":"#7a7e90":mod2(Math.round(i),5)===0?a:i<-half*.4?d:i>half*.6?a:b)}t.ell(
+x-.5,y-h,w/2-2.5,1.6,tones(c)[2])})},hole=(p,cx,cy,r)=>{p.part(t=>(t.ell(cx,cy,r,r,"#b88a3c"),t.ell(cx-.6,cy-.6,r-1,r-1,"#e0b65c"))),p.ell(cx,cy,r-3,r-3,INK12);for(let y=-r;y<=r;y++)
+for(let x=-r;x<=r;x++)x*x+y*y<(r-4)**2&&p.put(cx+x,cy+y,y<-r/3?"#4fb0d0":y<r/4?"#3892bc":"#2873a0");for(let i=0;i<8;i++){let a=i/8*Math.PI*2;p.put(cx+Math.cos(a)*(r-1.5),cy+Math.sin(
+a)*(r-1.5),"#6b4a18")}p.line([[cx-r/2,cy-r/3],[cx-r/5,cy-r/1.7]],"#d8f6ff"),p.rect(cx+r/3,cy-3,1,1,"#d8f6ff"),p.rect(cx+r/3-1,cy+2,1,1,"#d8f6ff"),p.glow(cx,cy,r*2.6,r*2.6,"#6fd8ff",
+.3)};var MIDDLE2=67,FIRST5=153,NEXT2=108,moved=(p,x,draw3)=>{p.ox+=x,draw3(),p.ox-=x},further=(p,id)=>{let spots2=[];for(let k=0;;k++){let far=FIRST5+k*NEXT2,left=MIDDLE2-far+56>-p.ox,right=MIDDLE2+
 far-56<p.w-p.ox;if(!left&&!right)break;left&&spots2.push([MIDDLE2-far,k%2]),right&&spots2.push([MIDDLE2+far,1-k%2])}let tall=T<-34;tall&&moved(p,MIDDLE2,()=>UP[id](p,!0));for(let[x,
 which]of spots2)moved(p,x,()=>{BAYS[id][which](p),tall&&UP[id](p,!1)})},cord=(p,x,y,c=INK12)=>p.rect(x,T+5,1,y-T-5,c),candle2=(p,x,y,h=6)=>{p.part(t=>(t.rect(x,y-h,3,h,"#f4e8cc"),t.
 rect(x+2,y-h,1,h,"#cdb890"))),p.rect(x+1,y-h-3,1,2,"#ffd45e"),p.glow(x+1,y-h-3,12,12,"#ffb84a",.6)},banner2=(p,x,y,c,mark)=>{p.wood(x-9,y-2,19,2,"#6b4228"),p.part(t=>{let[a,b,d]=tones(
@@ -4248,7 +4248,7 @@ a6a",4],[x+14,y,"#a85a6a",3],[x+23,y,"#6a7ab0",4]]),(x,y,w)=>books(p,x+1,y,w-8,8
 rect(-19,84,31,2,"#b8542a")})}],bruno:[p=>{frame(p,-26,16,60,64,"#7d4c30",t=>{t.rect(0,0,56,60,"#fdf0d6");for(let i=7;i<56;i+=7)t.rect(i,0,1,44,"#b98a60");for(let j=8;j<44;j+=9)t.rect(
 0,j,56,1,"#b98a60");t.rect(0,44,56,16,"#a8713f"),t.rect(0,44,56,1,"#7d4c30"),t.rect(27,0,3,60,"#7d4c30"),t.rect(23,28,2,6,"#5a3424"),t.rect(32,28,2,6,"#5a3424")}),p.glow(4,36,44,38,
 "#ffd9a0",.3),plant(p,44,88,"#5a6f86","#5a9a4c",22,5),plant(p,-40,87,"#8a5736","#6fae58",30,2)},p=>{lantern2(p,40,12),under2(p,-42,86,44),p.part(t=>{let[a,b,d]=tones("#c08a50");for(let j=0;j<
-26;j++)for(let i=0;i<42;i++)t.put(-41+i,60+j,i%7===0?a:i<7?d:i>35?a:b);t.rect(-41,66,42,2,"#e0b45e"),t.rect(-41,79,42,2,"#e0b45e"),t.rect(-39,60,38,2,"#8fd8e0")}),p.part(t=>t.art(-24,
+26;j++)for(let i=0;i<42;i++)t.put(-41+i,60+j,i%7===0?a:i<7?d:i>35?a:b);t.rect(-41,66,42,2,"#e0b45e"),t.rect(-41,79,42,2,"#e0b45e"),t.rect(-39,60,38,2,"#8fd8e0")}),p.part(t=>t.art(-8,
 52,["..yyy..","..yky..","o.yyy..",".yyyyyy",".yyyyy."],{y:"#ffd84a",k:"#33242a",o:"#f08a3c"})),p.wood(-30,14,20,2,"#5a3424"),p.part(t=>t.rect(-28,16,16,34,"#f8efd8")),p.wood(-30,50,
 20,2,"#5a3424"),p.ell(-20,24,4,4,"#e0604a"),p.poly([[-27,44],[-21,33],[-14,44]],"#7a86a8"),shelves(p,12,48,24,33,"#8a5736",[(x,y,w)=>p.part(t=>(t.rect(x+2,y-4,w-5,4,"#f4ead8"),t.rect(
 x+2,y-8,w-5,4,"#7fb4d0"))),(x,y,w)=>p.part(t=>(t.rect(x+2,y-4,w-5,4,"#e08a7a"),t.rect(x+2,y-8,w-5,4,"#f4ead8")))])}],gus:[p=>{pane(p,-12,14,34,32,"#f6eeda",hills),curtains(p,-17,12,
@@ -4265,9 +4265,9 @@ rect(31,46,5,36,c),t.rect(24,51,19,4,c);for(let i=-15;i<=15;i++)t.rect(33+i,82-i
 6.3;a+=.05)t.put(-30+Math.cos(a)*(6-k),34+Math.sin(a)*(10-k),k%2?"#a88248":"#e0c080")}),p.block(-32,21,4,4,"#c99b3e")},p=>{hole(p,-6,36,14),p.part(t=>{for(let x=12;x<56;x++){let u=(x-
 12)/43,y=48+Math.sin(u*Math.PI)*17;t.rect(x,y,1,4+Math.sin(u*Math.PI)*6,x%6<3?"#e8d8b4":"#d8655a"),x>20&&x<48&&t.rect(x,y-1,1,2,"#fff4dc")}});for(let x of[11,55])p.block(x-1,45,4,4,
 "#c99b3e");under2(p,-43,86,30),p.wood(-42,71,28,15,"#a8713f",5),p.part(t=>{for(let i=0;i<4;i++)t.art(-40+i*6,65+i%2,[".bbb.b","bwwwbb",".www.b"],{b:"#7aa8cc",w:"#dcecf4"})}),barrel(
-p,0,87,18,16,"#8a5a38")}],brick:[p=>{arch2(p,-12,14,28,36),pile(p,20,86,6,4),under2(p,-34,87,44),p.part(t=>{for(let j=0;j<14;j++)t.rect(-22+j*.7,64+j,28-j*1.3,1,j<2?"#7fd0a4":"#4f9\
+p,0,87,18,16,"#8a5a38")}],brick:[p=>{arch2(p,-12,11,28,36),pile(p,20,86,6,4),under2(p,-34,87,44),p.part(t=>{for(let j=0;j<14;j++)t.rect(-22+j*.7,64+j,28-j*1.3,1,j<2?"#7fd0a4":"#4f9\
 f78");t.rect(-42,72,24,2,"#a8713f"),t.rect(-20,77,2,9,"#5a6472"),t.ell(4,82,5,5,"#3a3f4a"),t.ell(4,82,2,2,"#c8ccd8")}),p.part(t=>(t.ell(-8,63,11,4,"#d8ccb4"),t.ell(-10,61,6,2,"#f4e\
-cd8")))},p=>{pile(p,-48,87,4,3),arch2(p,-14,14,28,36),board(p,22,34,28,"#8a5a3a"),jars(p,[[27,34,"#7f9a90",4],[36,34,"#c4643c",3],[45,34,"#e0a45a",4]]),table3(p,-14,62,58,24,"#a871\
+cd8")))},p=>{pile(p,-48,87,4,3),arch2(p,-14,11,28,36),board(p,22,34,28,"#8a5a3a"),jars(p,[[27,34,"#7f9a90",4],[36,34,"#c4643c",3],[45,34,"#e0a45a",4]]),table3(p,-14,62,58,24,"#a871\
 3f"),p.block(-6,54,14,5,"#6a7486"),p.block(-2,59,6,3,"#4a5262"),p.part(t=>{t.rect(20,58,18,3,"#d0d8e0"),t.rect(36,55,6,6,"#d0603c");for(let i=20;i<36;i+=2)t.put(i,61,"#98a4b0")}),p.
 part(t=>(t.rect(8,76,20,9,"#e8b84a"),t.rect(8,76,20,2,"#ffe08a"),t.rect(15,73,6,3,"#4a5262")))}],nimbo:[p=>{under2(p,12,82,36),rack(p,14,12),rack(p,31,25),pane(p,-32,15,38,33,"#d8d\
 4f0",evening),p.glow(-13,34,44,40,"#ffb088",.3),under2(p,-36,86,40),p.block(-34,68,22,17,"#c89a68"),p.rect(-25,69,4,15,"#e8c898"),p.block(-12,73,16,12,"#b88858"),p.rect(-6,74,3,10,
@@ -4311,9 +4311,9 @@ W4;x+=12){q.rect(x,0,11,WALL,mix5("#bd8756","#cc9a68",hash(x))),q.rect(x,0,1,WAL
 17,1,"#b83a2c");t.rect(18,11,7,2,"#33242a"),t.rect(18,30,7,2,"#33242a")}),p.rect(21,33,1,4,"#ffd45e"),p.glow(21,22,32,32,"#ff9a5a",.55),p.wood(6,46,30,2,"#6b3f28");for(let[x,c]of[[
 8,"#5f9fc4"],[18,"#f4ead8"],[27,"#e08a7a"]])p.part(t=>{let[a,b,d]=tones(c);t.rect(x,46,7,17,b),t.rect(x,46,2,17,d),t.rect(x+6,46,1,17,a),t.rect(x,58,7,2,d)});under2(p,8,83,28),p.wood(
 9,69,26,14,"#a8713f",5);for(let i=0;i<5;i++)p.part(t=>(t.ell(12+i*5,67-i%2*2,3,3,"#f2b632"),t.put(11+i*5,65-i%2*2,"#fff0a8")));p.part(t=>t.rect(19,72,6,6,"#f7e6c4")),p.ell(21.5,74.5,
-2,2,"#f2b632");for(let i=0;i<4;i++){let x=107+i*6,top=14+hash(i)*14;p.part(t=>{t.rect(x,top,3,68-top,"#6fae58"),t.rect(x,top,1,68-top,"#a4d67a");for(let y=top+6;y<66;y+=10)t.rect(x,
+2,2,"#f2b632");for(let i=0;i<4;i++){let x=109+i*6,top=14+hash(i)*14;p.part(t=>{t.rect(x,top,3,68-top,"#6fae58"),t.rect(x,top,1,68-top,"#a4d67a");for(let y=top+6;y<66;y+=10)t.rect(x,
 y,3,1,"#3f7a42")});for(let j=0;j<4;j++){let y=top+4+j*9,s=j%2?1:-1;p.part(t=>t.poly([[x+1+s*2,y],[x+1+s*7,y+2],[x+1+s*8,y+5],[x+1+s*3,y+2]],j%2?"#8cc868":"#5a9a4c"),"#2a5230")}}under2(
-p,104,83,27),p.block(105,68,25,15,"#5a6f86"),p.rect(105,72,25,1,"#8fa8bd"),p.ell(117,77,3,3,"#8fa8bd"),dim(p,.4)}function gus(p){shell(p,"gus",{tile:14,wall:["#7fa9b8",q=>{for(let x=0;x<
+p,106,83,27),p.block(107,68,25,15,"#5a6f86"),p.rect(107,72,25,1,"#8fa8bd"),p.ell(119,77,3,3,"#8fa8bd"),dim(p,.4)}function gus(p){shell(p,"gus",{tile:14,wall:["#7fa9b8",q=>{for(let x=0;x<
 W4;x+=14)q.rect(x,0,7,WALL,"#8db7c4"),q.rect(x,0,1,WALL,"#a6cbd4");for(let r=0;r<6;r++)for(let i=0;i<W4/14;i++)q.art(i*14+2,r*14+i%2*7+4,[".w.","www",".y."],{w:"#dceef0",y:"#e8a24a"})}],
 skirt:"#f0e6d2",floor:"#8d6a4c"}),beam(p,"#e9dcc2"),pane(p,50,14,34,32,"#f6eeda",t=>{view(t,["#a8dcee","#c6ecf2","#e2f6ee"]),t.ell(8,26,10,8,"#7fbf6a"),t.ell(24,27,11,8,"#68ab5c");
 for(let i=0;i<6;i++)t.rect(2+i*5,20,2,9,"#e8dcc0"),t.rect(0,23,30,1,"#e8dcc0")});for(let[x,s]of[[46,1],[78,-1]])p.part(t=>{for(let j=0;j<38;j++){let w=10-Math.round(3*Math.sin(j/38*
