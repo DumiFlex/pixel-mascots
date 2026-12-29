@@ -123,6 +123,8 @@ try {
      have moved meanwhile, with the window or by himself: then the pointer goes after him, as yours would */
   const point = async (x, y) => {
     const t = await page.run(() => performance.now());
+    /* by way of the pixel beside it: a pointer that is there already sends nothing, and the app would have nothing to hear */
+    await tell(`mouse ${x + 2} ${y}`);
     await tell(`mouse ${x} ${y}`);
     await until(() => page.run(t => pixelMascots.store.world.moved > t, t), 3000);
     await wait(500);

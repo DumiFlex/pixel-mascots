@@ -107,6 +107,8 @@ try {
     onHim = async () => {
       const q = await aim();
       if (!q) return null;
+      /* by way of the pixel beside it: a pointer that is there already sends nothing, and the app would have nothing to hear */
+      await tell(`mouse ${Math.round(q.x) + 2} ${Math.round(q.y + top)}`);
       await tell(`mouse ${Math.round(q.x)} ${Math.round(q.y + top)}`);
       const heard = await until(() => page.run(t => pixelMascots.store.world.moved > t, q.at), 3000);
       await wait(500);
