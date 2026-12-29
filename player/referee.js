@@ -125,7 +125,8 @@ export class Referee {
   /* to the place it watches from: from his back, or from the nearer side */
   async come(x, y) {
     const { s, home } = this;
-    this.x = home ? home.x : s.wall < 0 ? s.sky(y).x0 - 40 : s.sky(y).x1 + 40;
+    const { x0, x1 } = s.sky(y);
+    this.x = home ? home.x : x < (x0 + x1) / 2 ? x0 - 40 : x1 + 40;
     this.y = home ? home.y - home.high * 0.8 : y - 60;
     this.post = [x, y];
     await this.fly(x, y);
