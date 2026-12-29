@@ -26,12 +26,20 @@ import { staged } from ${JSON.stringify(file('player/staged.js'))};
 const PIXEL_MASCOTS = {}, HOME = { PIXEL_MASCOTS };
 ${ids.map(id => `(function (globalThis, module) {\n${mascot(id)}\n})(HOME);`).join('\n')}
 export const packs = ${JSON.stringify(ids)}.map(id => { const p = PIXEL_MASCOTS[id]; p.colours ||= []; p.achievements = achievementsFor(p); p.badge = (a, got) => badge(id, a, got); return staged(p); });`;
+/* One of them alone, for the website, which gets each when it needs it. player/parts.js finishes what this gives */
+export const alone = id => `const PIXEL_MASCOTS = {}, HOME = { PIXEL_MASCOTS };
+(function (globalThis, module) {\n${mascot(id)}\n})(HOME);
+export default PIXEL_MASCOTS[${JSON.stringify(id)}];`;
 export const plugins = [
   {
     name: 'mascots',
     setup(b) {
       b.onResolve({ filter: /^mascots$/ }, () => ({ path: 'mascots', namespace: 'mascots' }));
       b.onLoad({ filter: /.*/, namespace: 'mascots' }, () => ({ contents: packs, resolveDir: file('player/') }));
+      b.onResolve({ filter: /^mascot:/ }, ({ path }) => ({ path: path.slice(7), namespace: 'mascot' }));
+      b.onLoad({ filter: /.*/, namespace: 'mascot' }, ({ path }) => ({ contents: alone(path) }));
+      b.onResolve({ filter: /^mascot-ids$/ }, ({ path }) => ({ path, namespace: 'mascot-ids' }));
+      b.onLoad({ filter: /.*/, namespace: 'mascot-ids' }, () => ({ contents: `export const ids = ${JSON.stringify(ids)};` }));
     },
   },
 ];

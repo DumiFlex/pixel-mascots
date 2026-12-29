@@ -1,6 +1,6 @@
 /* Where the mascots are on their own pages: at home between the neighbours, in a place of their own, or on a trip. It is drawn
    before the player is there, because that is a big file. */
-import { FEET, HIGH, NAMES, OWN, SPEED, TRIPS, cut } from '../player/backgrounds/index.js?v=135';
+import { FEET, HIGH, NAMES, OWN, SPEED, TRIPS, cut } from '../dist/parts/backgrounds.mjs';
 import { scene as columns } from './columns.js?v=135';
 import { branch, landing, outside } from './outside.js?v=135';
 
@@ -82,6 +82,7 @@ next.forEach((a, i) => {
   a.lastChild.textContent = i ? `${name} →` : `← ${name}`;
   a.ariaLabel = `Next door: ${name}`;
 });
+export const doorsTo = next.map(a => a.dataset.id);
 let cast = null;
 function doors() {
   for (const a of next) {
@@ -98,7 +99,7 @@ function doors() {
     c.getContext('2d').drawImage(a.pet, Math.round(w / 2 - pack.feet.x), h - FLOOR - pack.feet.y);
   }
 }
-/* the neighbours are at home as soon as the player is there */
+/* the neighbours are at home as soon as the player is there, and they are */
 export const neighbours = (packs, paint) => {
   cast = { packs, paint };
   doors();

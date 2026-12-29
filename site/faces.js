@@ -1,6 +1,7 @@
 /* The page with the emojis and GIFs of all twelve. The emojis are small pictures and there at once. The GIFs together weigh
    more than 150 MB, so they are drawn here by the player, which only comes when somebody wants to see them. */
 import { MASCOTS, NAMES, emojisOf } from './emojis.js?v=135';
+import { picture, roomOf } from './films.js?v=135';
 
 const $ = id => document.getElementById(id),
   still = matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -66,7 +67,7 @@ let player = null,
   coming = null,
   gifs = [];
 const load = () =>
-  (coming ||= Promise.all([import('../dist/pixel-mascots.mjs'), import('./kinds.mjs?v=135')]).then(([p, { byKind }]) => {
+  (coming ||= Promise.all([import('../dist/parts/all.mjs'), import('./kinds.mjs?v=135')]).then(([p, { byKind }]) => {
     player = p;
     gifs = MASCOTS.flatMap(id => {
       const pack = p.packs.find(x => x.id === id);
@@ -80,36 +81,18 @@ const seen = new Set(),
       for (const { target: c, isIntersecting } of l) {
         if (!isIntersecting) seen.delete(c);
         else {
-          if (!c.box) measure(c);
           seen.add(c);
-          put(c, still ? Math.min(20, c.total - 1) : 0);
+          put(c, still ? Math.min(20, c.of.pack.total(c.of.k) - 1) : 0);
         }
       }
     },
-    { rootMargin: '60px' },
+    { rootMargin: '200px' },
   );
-const frame = document.createElement('canvas');
-const draw = (c, f) => {
-  const { pack, k } = c.of;
-  player.paint(frame, pack.W, pack.H, pack.draw(k, f, pack.dress(pack.wear[0].id)));
-};
-function measure(c) {
-  const { pack, k } = c.of,
-    n = (c.total = pack.total(k)),
-    step = Math.max(1, Math.floor(n / 12));
-  let [x0, y0, x1, y1] = [pack.W, pack.H, 0, 0];
-  for (let f = 0; f < n; f += step) {
-    draw(c, f);
-    const { data } = frame.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, pack.W, pack.H);
-    for (let y = 0; y < pack.H; y++)
-      for (let x = 0; x < pack.W; x++)
-        if (data[(y * pack.W + x) * 4 + 3]) {
-          x0 = Math.min(x0, x);
-          x1 = Math.max(x1, x);
-          y0 = Math.min(y0, y);
-          y1 = Math.max(y1, y);
-        }
-  }
+async function measure(c) {
+  const { id, pack, k } = c.of,
+    room = await roomOf({ id, k, wear: pack.wear[0].id });
+  if (!room) return;
+  const [x0, y0, x1, y1] = room;
   /* always two pixels of the page for a drawn one. What is too large for its place is seen from close by, as the emoji is */
   const w = Math.min(x1 - x0 + 1, Math.floor(c.parentElement.clientWidth / 2)),
     h = Math.min(y1 - y0 + 1, Math.floor(c.parentElement.clientHeight / 2)),
@@ -120,18 +103,24 @@ function measure(c) {
   c.style.width = `${w * 2}px`;
   c.style.height = `${h * 2}px`;
 }
-function put(c, f) {
-  if (c.f === f) return;
+/* one at a time for each of them: while a picture is being drawn, the last one stays */
+async function put(c, f) {
+  if (c.busy || c.f === f) return;
+  c.busy = true;
+  const { id, pack, k } = c.of;
+  if (!c.box) await measure(c);
+  const p = c.box && (await picture({ id, k, f, wear: pack.wear[0].id }));
+  c.busy = false;
+  if (!p) return;
   c.f = f;
-  draw(c, f);
   const [x, y, w, h] = c.box,
     g = c.getContext('2d');
   g.clearRect(0, 0, w, h);
-  g.drawImage(frame, x, y, w, h, 0, 0, w, h);
+  if (p.canvas) g.drawImage(p.canvas, p.x - x, p.y - y);
 }
 const tick = t => {
   requestAnimationFrame(tick);
-  for (const c of seen) put(c, Math.floor((t / 1000) * c.of.pack.fps(c.of.k)) % c.total);
+  for (const c of seen) put(c, Math.floor((t / 1000) * c.of.pack.fps(c.of.k)) % c.of.pack.total(c.of.k));
 };
 const film = of => {
   const { id, k, name } = of,

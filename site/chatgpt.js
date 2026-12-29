@@ -1,6 +1,6 @@
 /* The tab that turns the mascot on the stage, as it is dressed, into a floating pet for the ChatGPT app: how it looks there, what
    it plays when, and the file. What a pet is, is in pet.mjs; the file is made in pet-worker.mjs. */
-import { paint } from '../dist/pixel-mascots.mjs';
+import { paint } from '../dist/parts/player.mjs';
 import { PLAYS, ROUNDS, ROWS, TRICKS, checked, installer, named, offers, petOf, rowOf } from './pet.mjs?v=135';
 
 const make = (tag, props = {}, ...kids) => {

@@ -1,5 +1,5 @@
 /* The page where all of them are at once: the scenes they play with each other, on a button each. */
-import { createMascots, css, packs, paint, putOn } from '../dist/pixel-mascots.mjs';
+import { createMascots, css, packs, paint, putOn } from '../dist/parts/all.mjs';
 import { portrait } from './wardrobe.js?v=135';
 import { tabs } from './tabs.js?v=135';
 import { sameLevel, sounds } from './sounds.js?v=135';

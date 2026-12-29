@@ -2,7 +2,7 @@
 
    forms({ make, press, show, state, picture }) gives form(schema, value, change) → an element.
    `value` is changed in place, change() is called after every change. picture(name, done) opens the editor for a small one. */
-import { STATES, schema } from '../dist/pixel-mascots.mjs';
+import { STATES, schema } from '../dist/parts/player.mjs';
 import { titleOf } from './workshop-draw.js?v=135';
 
 export const SCHEMA = schema();

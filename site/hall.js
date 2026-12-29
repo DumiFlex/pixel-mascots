@@ -124,7 +124,7 @@ draw();
 new ResizeObserver(() => Math.ceil(hall.clientWidth / u) !== wide && draw()).observe(hall);
 
 /* ---- who is in the pictures, and who looks at them ---- */
-const player = await import('../dist/pixel-mascots.mjs');
+const player = await import('../dist/parts/all.mjs');
 packs = player.packs;
 import('./wish.js?v=135').then(m => m.wish(packs, player.backgrounds.NAMES, u));
 await draw();

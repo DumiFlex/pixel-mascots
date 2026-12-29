@@ -3,7 +3,7 @@
 
    A picture is { w, h, data }, as everywhere in the workshop, and always as large as FRAME says: the spot that sits on the
    mascot is at the same place in all of them. */
-import { HEADS, SIZES } from '../dist/pixel-mascots.mjs';
+import { HEADS, SIZES } from '../dist/parts/player.mjs';
 import { blank, bounds, cut, hex, lay } from './workshop-sheet.mjs?v=135';
 
 /* the room there is, and the spot in it: on top of the head, or at the throat */

@@ -1,5 +1,5 @@
 /* Outfits as buttons with a picture, in the groups that go together: one of each group can be on at a time. */
-import { RARITY, byRarity, paint, rarityOf, still } from '../dist/pixel-mascots.mjs';
+import { RARITY, byRarity, paint, rarityOf, still } from '../dist/parts/player.mjs';
 
 const NAMES = { head: 'Head', neck: 'Neck', hand: 'Hand', full: 'Costumes' },
   one = l => l[Math.floor(Math.random() * l.length)];
@@ -51,7 +51,19 @@ export function wardrobe(box, pack, { button, isOn, putOn, colour, paintIt }) {
           .filter(([, l]) => l.length)
       : [['Outfit', pack.wear, 'full']],
     all = [],
-    kinds = [];
+    kinds = [],
+    /* Drawing all of them takes a while, so each kind gets its pictures when it is first seen */
+    blank = new Map(),
+    seen = new IntersectionObserver(
+      l => {
+        for (const { target, isIntersecting } of l) {
+          if (!isIntersecting) continue;
+          seen.unobserve(target);
+          for (const b of target.children) b.prepend(blank.get(b)());
+        }
+      },
+      { rootMargin: '300px' },
+    );
   const mark = () => all.forEach(([b, on]) => (b.ariaPressed = String(on())));
   const add = (name, things) => {
     const grid = make('div', 'outfits', ...things),
@@ -60,6 +72,7 @@ export function wardrobe(box, pack, { button, isOn, putOn, colour, paintIt }) {
     grid.ariaLabel = name;
     b.append(Object.assign(document.createElement('small'), { textContent: things.length }));
     kinds.push({ name, grid, b });
+    seen.observe(grid);
   };
   const open = name => {
     for (const k of kinds) {
@@ -74,7 +87,7 @@ export function wardrobe(box, pack, { button, isOn, putOn, colour, paintIt }) {
           mark();
         }),
         rare = rarityOf(w);
-      b.prepend(picture(w.id));
+      blank.set(b, () => picture(w.id));
       b.style.setProperty('--rare', RARITY[rare].colour);
       b.title = `${w.name}, ${rare}`;
       all.push([b, () => on(w.id)]);

@@ -1,5 +1,6 @@
 /* Builds the files other projects load. Every folder in mascots/ with an art.js and a pack.js goes in.
      dist/pixel-mascots.mjs   the player and all mascots, for any page: import { createMascots, packs, css } from '...'
+     dist/parts/              the same in parts, for the website: the player, and each mascot when a page needs it (player/parts.js)
      plugin/client.js         the DeepSeek Harness plugin, and plugin/journal.js what its server keeps the book with
      opencode/                the OpenCode plugin: opencode/build.mjs says which files
      pi/index.mjs             the extension for Pi: pi/build.mjs
@@ -21,34 +22,50 @@ import { STARTER } from './starter.mjs';
 const root = new URL('..', import.meta.url),
   at = p => new URL(p, root),
   read = p => readFileSync(at(p), 'utf8').replace(/\r\n/g, '\n');
-const make = async (entry, format, banner) =>
-  (
-    await build({
-      entryPoints: [fileURLToPath(at(entry))],
-      bundle: true,
-      write: false,
-      format,
-      target: 'es2022',
-      charset: 'utf8',
-      legalComments: 'none',
-      minifySyntax: true,
-      minifyWhitespace: true,
-      lineLimit: 180,
-      loader: { '.css': 'text', '.woff2': 'dataurl' },
-      external: ['react'],
-      banner: { js: banner },
-      plugins,
-      logLevel: 'warning',
-    })
-  ).outputFiles[0].text;
+const BUILT = '/* Built by tools/build.mjs from player/ and mascots/. Change those, not this file. */',
+  HOW = {
+    bundle: true,
+    write: false,
+    target: 'es2022',
+    charset: 'utf8',
+    legalComments: 'none',
+    minifySyntax: true,
+    minifyWhitespace: true,
+    lineLimit: 180,
+    loader: { '.css': 'text', '.woff2': 'dataurl' },
+    external: ['react'],
+    plugins,
+    logLevel: 'warning',
+  },
+  make = async (entry, format, banner) =>
+    (await build({ ...HOW, entryPoints: [fileURLToPath(at(entry))], format, banner: { js: banner } })).outputFiles[0].text;
 
 const out = {
-  'dist/pixel-mascots.mjs': await make(
-    'player/all.js',
-    'esm',
-    '/* Built by tools/build.mjs from player/ and mascots/. Change those, not this file. */',
-  ),
+  'dist/pixel-mascots.mjs': await make('player/all.js', 'esm', BUILT),
 };
+const part = async (name, entry, ...more) => {
+  const { outputFiles } = await build({
+    ...HOW,
+    entryPoints: [entry],
+    format: 'esm',
+    banner: { js: BUILT },
+    plugins: [...more, ...plugins],
+  });
+  out[`dist/parts/${name}.mjs`] = outputFiles[0].text;
+};
+/* The pages show a place before the player is there, so the backgrounds are a part of their own, and the player takes that one */
+const apart = {
+  name: 'backgrounds',
+  setup: b => b.onResolve({ filter: /\/backgrounds\/index\.js$/ }, () => ({ path: './backgrounds.mjs', external: true })),
+};
+await part('backgrounds', fileURLToPath(at('player/backgrounds/index.js')));
+await part('player', fileURLToPath(at('player/parts.js')), apart);
+for (const id of ids) await part(id, `mascot:${id}`);
+out['dist/parts/all.mjs'] = `/* Built by tools/build.mjs. The player with every mascot, for the pages where all of them are */
+import { everybody } from './player.mjs';
+export * from './player.mjs';
+export const packs = await everybody();
+`;
 if (existsSync(at('plugin/src/entry.js')))
   out['plugin/client.js'] = await make(
     'plugin/src/entry.js',

@@ -1,10 +1,11 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
-import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { neighbours, place, redraw as scene } from './place.js?v=135';
+import { achievementsOf, createMascots, css, icon as badge, ids, packOf, paint, secretsOf } from '../dist/parts/player.mjs';
+import { doorsTo, neighbours, place, redraw as scene } from './place.js?v=135';
 import { FRIENDS } from './friends.js?v=135';
 import { chatgpt } from './chatgpt.js?v=135';
 import { emojis } from './emojis.js?v=135';
+import { picture } from './films.js?v=135';
 import { gallery } from './gallery.js?v=135';
 import { byKind, pieces } from './kinds.mjs?v=135';
 import { sameLevel, sounds } from './sounds.js?v=135';
@@ -13,7 +14,9 @@ import { wardrobe } from './wardrobe.js?v=135';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;
-const pack = packs.find(p => p.id === id);
+const pack = await packOf(id);
+/* the others, who drop by in some of the scenes and live next door. They come once everything here stands */
+const others = [];
 const about = FRIENDS[id];
 const stage = $('stage'), layer = $('layer');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,7 +27,7 @@ document.head.append(make('style', { textContent: css }));
 
 /* ---- the mascot ---- */
 const mascots = createMascots({
-  packs: [pack], cast: packs, key: sameLevel(`pixel-mascots-page-${id}`),
+  packs: [pack], cast: others, key: sameLevel(`pixel-mascots-page-${id}`),
   defaults: { pets: [id], places: about.branch ? ['box', 'ceiling'] : ['box'], size: 'medium', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
   places: [{ id: 'box', elements: () => [$('floor')] }, ...(about.branch ? [{ id: 'ceiling', hang: true, elements: () => [$('branch')] }] : [])],
   t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, nestIn: `Click: ${v.name} gets in`, nestOut: `Click: ${v.name} gets out`, nestBack: `Click: ${v.name} takes it back`, nestPack: `Right-click: ${v.name} packs it away`, nestDrag: 'Drag: put it somewhere else', needsYou: 'Say something?', open: v.name })[key] || '',
@@ -79,14 +82,14 @@ const refresh = () => { marks.forEach(f => f()); const key = JSON.stringify([own
 mascots.subscribe(refresh); refresh();
 
 /* ---- every animation, in a grid ---- */
-const kinds = byKind(pack), cache = new Map(), seen = new Set();
-const io = new IntersectionObserver(l => l.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))), { rootMargin: '80px' });
-const picture = (k, f) => { const key = `${k} ${f} ${me().wears} ${me().colour}`; let c = cache.get(key); if (!c) { c = make('canvas'); paint(c, pack.W, pack.H, pack.draw(k, f, pack.dress(me().wears, me().colour))); if (cache.size > 6000) cache.clear(); cache.set(key, c); } return c; };
+const kinds = byKind(pack), seen = new Set();
+const io = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return void seen.delete(e.target); seen.add(e.target); if (e.target.f === undefined) put(e.target, Math.min(20, pack.total(e.target.k) - 1)); }), { rootMargin: '200px' });
 const gif = (k, textContent, folder = '') => make('a', { href: `mascots/${id}/gifs/${folder}${k}.gif`, download: `${id}_${k.replaceAll('-', '_')}.gif`, textContent });
-const put = (c, f) => { const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); x.drawImage(picture(c.k, f), 0, 0); };
+/* one at a time for each of them: while a picture is being drawn, the last one stays */
+const put = async (c, f) => { if (c.busy || c.f === f) return; c.busy = true; const p = await picture({ id, k: c.k, f, wear: me().wears, colour: me().colour }); c.busy = false; if (!p) return; c.f = f; const x = c.getContext('2d'); x.clearRect(0, 0, pack.W, pack.H); if (p.canvas) x.drawImage(p.canvas, p.x, p.y); };
 document.body.style.setProperty('--shape', `${pack.W}/${pack.H}`);
 $('count').textContent = kinds.reduce((n, x) => n + x.ids.length, 0);
-const tile = k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); put(c, Math.min(20, pack.total(k) - 1)); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), gif(k, 'Emoji', 'emoji/'))); };
+const tile = k => { const c = make('canvas', { width: pack.W, height: pack.H }); c.k = k; io.observe(c); return make('div', {}, button(pack.anims[k].name, b => { show(); perform(k); wayBack(b); }, c), make('p', {}, gif(k, 'GIF'), gif(k, 'Emoji', 'emoji/'))); };
 gallery($('rows'), kinds.map(x => ({ name: x.name, about: x.about, tiles: x.ids.map(tile) })), [...pieces(pack)].map(tile));
 /* after a click down there you are up at the stage: this leads back to where you were */
 let back = null;
@@ -130,7 +133,7 @@ function perform(k) {
     if (about.after?.[k]) await p.play(about.after[k]);
   });
 }
-if (!still) { const tick = t => { requestAnimationFrame(tick); for (const c of seen) { const f = Math.floor((t / 1000) * pack.fps(c.k)) % pack.total(c.k); if (f !== c.f) put(c, (c.f = f)); } }; requestAnimationFrame(tick); }
+if (!still) { const tick = t => { requestAnimationFrame(tick); for (const c of seen) put(c, Math.floor((t / 1000) * pack.fps(c.k)) % pack.total(c.k)); }; requestAnimationFrame(tick); }
 
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press Ctrl+C'; } setTimeout(() => { $('copy').textContent = 'Copy'; }, 1800); };
 const page = { place, stage, mascots, me, scene, say, secret, paint: (c, pic) => paint(c, pic.w, pic.h, pic.px) };
@@ -138,4 +141,6 @@ about.setup?.(page);
 say('it', about.hello);
 window.friend = { mascots, me };
 stage.classList.remove('waiting');
-neighbours(packs, paint);
+/* everybody else, one after the other: those next door first, they are to be seen */
+Promise.all(doorsTo.map(packOf)).then(l => neighbours(l, paint), () => {});
+for (const x of new Set([...doorsTo, ...ids])) if (x !== id) await packOf(x).then(p => others.push(p), () => {});

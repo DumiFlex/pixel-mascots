@@ -1,7 +1,7 @@
 /* A mascot while somebody works on it: its text (`raw`, the mascot.json) and its drawings, as one sheet that can be changed
    picture by picture. Whatever came in, inside it is a plain sheet: one drawn pixel is one pixel, a row for each animation.
    Every change goes through change(), so all of them can be undone. */
-import { pixels, sizeOf, tagsOf, unzip, written, zip } from '../dist/pixel-mascots.mjs';
+import { pixels, sizeOf, tagsOf, unzip, written, zip } from '../dist/parts/player.mjs';
 
 const KEEP = 80, // how many changes can be undone
   PER = ['times', 'head', 'neck', 'hand']; // lists with an entry for each picture

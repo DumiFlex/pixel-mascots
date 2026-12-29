@@ -42,11 +42,15 @@ const NAMES = ['Salty', 'Rollo', 'Bruno', 'Gus', 'Moby', 'Brick', 'Nimbo', 'Nook
 
 const letter = document.getElementById('letter');
 letter.innerHTML = `<h2>Dear you,</h2><p>we live here for free, and that stays so. DumiFlex draws us, builds our toys and cleans up after Gus. If you like having us around, a tip makes all of us very proud.</p><ul aria-label="Signed by">${NAMES.map(n => `<li><canvas></canvas>${n}</li>`).join('')}</ul><div class="stamps">${TIPS.map(([name, url, s]) => `<a href="${url}">${stamp(s)}${name}</a>`).join('')}</div>`;
-/* each of them as he stands there, cut to what is drawn. The words don't wait for them */
-const { packs, paint, still } = await import('../dist/pixel-mascots.mjs'),
+/* each of them as he stands there, cut to what is drawn. The words don't wait for them, and they don't come before you are near */
+await new Promise(near =>
+  new IntersectionObserver((l, o) => l.at(-1).isIntersecting && (o.disconnect(), near()), { rootMargin: '600px' }).observe(letter),
+);
+const { ids, packOf, paint, still } = await import('../dist/parts/player.mjs'),
   places = letter.querySelectorAll('ul canvas');
-for (const p of packs) {
-  const px = still(p, p.wear[0].id, p.colours[0]?.id),
+for (const id of ids) {
+  const p = await packOf(id),
+    px = still(p, p.wear[0].id, p.colours[0]?.id),
     on = px.reduce((l, c, i) => (c && l.push([i % p.W, Math.floor(i / p.W)]), l), []),
     [x0, y0, x1, y1] = [0, 1]
       .flatMap(k => Math.min(...on.map(q => q[k])))

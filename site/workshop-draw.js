@@ -2,7 +2,7 @@
 import { INKS, TOOLS, pad } from './workshop-pad.js?v=135';
 import { FIRST, first } from './workshop-moves.mjs?v=135';
 import { MOST, blank, bounds, copy, lay } from './workshop-sheet.mjs?v=135';
-import { GROUPS, STATES } from '../dist/pixel-mascots.mjs';
+import { GROUPS, STATES } from '../dist/parts/player.mjs';
 
 /* what is worth drawing first */
 const ORDER = ['idle', 'walk', 'happy', 'sleep', 'work', 'sad', 'wave', 'run', 'eat', 'read', 'fall', 'jump'],

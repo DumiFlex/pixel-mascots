@@ -1,7 +1,7 @@
 /* The pinboard: a photo of every mascot and all clothes people sent in, and a page for each. board.html#name is a mascot, it
    lives there and does everything it can. board.html#clothes/name are clothes, and ours wear them. What is on it comes from board-list.mjs. */
-import { createMascots, css, open, packs, wornAs } from '../dist/pixel-mascots.mjs';
-import { FEET, HIGH, SPEED, cut } from '../player/backgrounds/index.js?v=135';
+import { createMascots, css, open, packs, wornAs } from '../dist/parts/all.mjs';
+import { FEET, HIGH, SPEED, cut } from '../dist/parts/backgrounds.mjs';
 import { KINDS, REPO, both, bytes } from './board-list.mjs?v=135';
 import { INK, Picture, hash, mix } from './pixels.mjs?v=135';
 import { sameLevel, sounds } from './sounds.js?v=135';

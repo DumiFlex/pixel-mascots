@@ -4,7 +4,7 @@ import { WALKS, first, walk } from './workshop-moves.mjs?v=135';
 import { COLOURS, FIRST, PARTS, chance, look, parts } from './workshop-parts.mjs?v=135';
 import { titleOf } from './workshop-draw.js?v=135';
 import { MOST, Work, bounds, cut, isEmpty, smaller } from './workshop-sheet.mjs?v=135';
-import { GROUPS } from '../dist/pixel-mascots.mjs';
+import { GROUPS } from '../dist/parts/player.mjs';
 
 export function begin({ make, press, show, moving, start, files, shelf, state }) {
   const el = make('div', { className: 'begin' }),

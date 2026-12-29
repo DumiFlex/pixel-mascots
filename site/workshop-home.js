@@ -1,6 +1,6 @@
 /* Take it home: its name, what is still missing, the file, and where it can live */
 import { named } from './pet.mjs?v=135';
-import { packs } from '../dist/pixel-mascots.mjs';
+import { packs } from '../dist/parts/all.mjs';
 import { REPO } from './board-list.mjs?v=135';
 import { petFile } from './pet-file.mjs?v=135';
 

@@ -1,6 +1,6 @@
 /* The workshop on make.html: a mascot lies on the bench, and everything here changes it. site/workshop-*.js have a step each;
    this file holds the mascot, keeps it, undoes, and shows it alive on the stage beside the bench. */
-import { PICS, createMascots, css, open, packs, tables } from '../dist/pixel-mascots.mjs';
+import { PICS, createMascots, css, open, packs, tables } from '../dist/parts/all.mjs';
 import { outside } from './outside.js?v=135';
 import { sameLevel, sounds } from './sounds.js?v=135';
 import { soundLab } from './sound-lab.js?v=135';

@@ -1,6 +1,6 @@
 /* The sound switch in the corner of the stage and the level beside it. Off until you press one of them. Sound and level are
    the same on every page here, and still there the next time. */
-import { MAX_VOLUME, speaker } from '../dist/pixel-mascots.mjs';
+import { MAX_VOLUME, speaker } from '../dist/parts/player.mjs';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches,
   KEY = 'pixel-mascots-page.sound';

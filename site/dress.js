@@ -1,6 +1,6 @@
 /* dress.html: a hat, something for the neck or colours for the mascots that are there already. You draw it on one of them, the
    others get theirs from that (dress-work.mjs), and every size can be touched up. All of it is worn at once on the stage. */
-import { createMascots, css, lined, lookAtClothes, open, packs, pixels, wornAs, written as pretty, zip } from '../dist/pixel-mascots.mjs';
+import { createMascots, css, lined, lookAtClothes, open, packs, pixels, wornAs, written as pretty, zip } from '../dist/parts/all.mjs';
 import { REPO, bytes as fetched, clothes as hanging } from './board-list.mjs?v=135';
 import { FOR, IDEAS } from './dress-ideas.mjs?v=135';
 import { FRAME, closest, drawn, empty, picture, read, troubles, written } from './dress-work.mjs?v=135';

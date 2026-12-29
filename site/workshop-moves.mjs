@@ -1,5 +1,5 @@
 /* Animations made from one drawing, for whoever has only that: a beginning to draw over. The drawing itself is only moved. */
-import { MOVES, mover } from '../dist/pixel-mascots.mjs';
+import { MOVES, mover } from '../dist/parts/player.mjs';
 import { blank, bounds, copy } from './workshop-sheet.mjs?v=135';
 
 const TAU = Math.PI * 2,

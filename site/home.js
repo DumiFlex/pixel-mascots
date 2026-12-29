@@ -94,12 +94,14 @@ const FIRST = {
     noodle: 'yawn',
   },
   pets = () => [...worlds.values()].map(w => w.world?.pets[0]).filter(Boolean);
-function moveIn(e, { createMascots, packs }) {
+/* who has moved in so far. In some scenes one of the others drops by */
+const cast = [];
+function moveIn(e, { createMascots }, pack) {
   const id = e.dataset.id,
     floor = e.querySelector('.floor');
   const mascots = createMascots({
-    packs: packs.filter(p => p.id === id),
-    cast: packs,
+    packs: [pack],
+    cast,
     key: `pixel-mascots-house-${id}`,
     defaults: {
       pets: [id],
@@ -122,31 +124,48 @@ function moveIn(e, { createMascots, packs }) {
   mascots.subscribe(() => mascots.world && (mascots.world.unit = u));
   return mascots;
 }
+/* The player and each of them are files of their own. A room is dark until its file is there, and those further down come
+   when you get there */
+const near = new Set();
+async function enter(e) {
+  const id = e.dataset.id;
+  let pack;
+  try {
+    pack = await player.packOf(id);
+  } catch {
+    e.classList.add('lit');
+    return;
+  }
+  if (!cast.includes(pack)) cast.push(pack);
+  let w = worlds.get(id);
+  if (!near.has(e) || w?.stop) return;
+  const fresh = !w;
+  if (fresh) worlds.set(id, (w = moveIn(e, player, pack)));
+  w.stop = w.mount(e.querySelector('.layer'));
+  w.world.unit = u;
+  e.classList.add('lit');
+  const p = w.world.pets[0];
+  if (fresh && rung && !answered()) answer(e, 300 + hash(worlds.size) * 500);
+  else if (fresh && p.pack.anims[FIRST[id]]) p.go(() => p.play(FIRST[id]));
+}
 const doors = new IntersectionObserver(
   l => {
     for (const { target: e, isIntersecting } of l) {
-      const id = e.dataset.id;
-      let w = worlds.get(id);
-      if (isIntersecting && !w?.stop) {
-        const fresh = !w;
-        if (fresh) worlds.set(id, (w = moveIn(e, player)));
-        w.stop = w.mount(e.querySelector('.layer'));
-        w.world.unit = u;
-        e.classList.add('lit');
-        const p = w.world.pets[0];
-        if (fresh && rung && !answered()) answer(e, 300 + hash(worlds.size) * 500);
-        else if (fresh && p.pack.anims[FIRST[id]]) p.go(() => p.play(FIRST[id]));
-      } else if (!isIntersecting && w?.stop) {
-        w.stop();
-        w.stop = null;
+      const w = worlds.get(e.dataset.id);
+      if (isIntersecting) {
+        near.add(e);
+        enter(e);
+      } else {
+        near.delete(e);
+        w?.stop?.();
+        if (w) w.stop = null;
       }
     }
   },
   { rootMargin: '60px' },
 );
-/* they are a big file, and the house doesn't wait for it: a room is dark until somebody is home */
 let player;
-import('../dist/pixel-mascots.mjs').then(
+import('../dist/parts/player.mjs').then(
   everybody => {
     player = everybody;
     document.head.append(Object.assign(document.createElement('style'), { textContent: player.css }));
