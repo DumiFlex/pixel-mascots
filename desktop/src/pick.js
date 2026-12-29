@@ -4,7 +4,7 @@ import { isKept } from '../../player/kept.js';
 
 /* The best picture of an easter egg, where the measure further down doesn't find it: the animation and
    the number of the picture in it. Found by looking through every easter egg. No animation: it isn't there itself, but hangs on a
-   wire or sits in something */
+   wire or sits in something. Only a number: so much of it is over by then */
 const BEST = {
   gus: {
     wall: ['dizzy', 20],
@@ -23,8 +23,9 @@ const BEST = {
     lick: ['egg-lick', 17],
     snowballs: ['egg-snowed', 5],
     plane: ['look', 8],
-    giant: ['egg-freeze', 27],
     wire: [],
+    chomp: 0.6,
+    giant: ['egg-freeze', 32],
     yarn: ['egg-run', 45],
     shark: ['fright', 8],
     dodge: ['egg-dodge', 40],
@@ -70,6 +71,7 @@ const BEST = {
     caught: ['caught', 21],
   },
   brick: {
+    rival: ['dance', 15],
     wall: ['knock', 14],
     kiln: ['kiln', 63],
     igloo: ['igloo', 122],
@@ -94,6 +96,7 @@ const BEST = {
     shapes: ['shapes', 94],
     goblins: ['goblins', 164],
     angel: ['angel', 120],
+    rival: ['dance', 15],
     hal: ['hal', 113],
   },
   nook: {
@@ -117,14 +120,14 @@ const BEST = {
 export const bestOf = (id, egg) => BEST[id]?.[egg];
 const isBest = (m, c) => {
   const b = BEST[m.on?.by]?.[m.on?.id];
-  return b && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < 3 : !c?.anim);
+  return Array.isArray(b) && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < 3 : !c?.anim);
 };
 
 /* the easter eggs that say themselves what their picture is, see shot() in player/scene.js */
 export const SAYS = {};
 /* has the best of this easter egg been there? With most of them nobody knows, and any moment will do */
 export const seenBest = (list, on) =>
-  !(bestOf(on.by, on.id) || SAYS[on.by]?.includes(on.id)) ||
+  !(Array.isArray(bestOf(on.by, on.id)) || SAYS[on.by]?.includes(on.id)) ||
   list.some(
     m =>
       m.on?.run === on.run &&
@@ -362,8 +365,10 @@ export function pick(list, only) {
   } else from = list.findIndex(m => last.t - m.t < 1500);
   let at = to,
     best = -1;
+  const share = on && bestOf(on.by, on.id),
+    then = share > 0 ? list[from].t + share * (list[to].t - list[from].t) : NaN;
   for (let i = from; i <= to; i++) {
-    const v = worth(nearer(list[i]), only ?? on?.by);
+    const v = (Math.abs(list[i].t - then) < 400 ? 99 : 1) * worth(nearer(list[i]), only ?? on?.by);
     if (v > best || (!on && v === best)) [at, best] = [i, v]; // nothing going on: as it was when you pressed
   }
   return { at, from, to, on };

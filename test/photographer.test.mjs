@@ -309,3 +309,75 @@ test('a hat that lies upside down doesn’t stop the camera', () => {
   );
   assert.equal(inPixels('translate(50%, 10%)', 30, 20), 'translate(15px,2px)');
 });
+
+test('whoever comes too late still has the picture, and whoever is called away is made up for', async () => {
+  const s = stage({ dice: 0 }),
+    [gus, rollo] = s.pets;
+  let press = null;
+  s.p.fly = (w, on, r) => (s.flown = [on.id, !!r]);
+  s.p.send = (w, on, r) => {
+    rollo.scene = { open: true, unseen: true };
+    Object.assign(r, { taken: true, who: rollo });
+    press = () => {
+      r.pressed = true;
+      return s.p.show(rollo.id, on, { r });
+    };
+    return true;
+  };
+  await brief(s, 'crane', 20);
+  assert.ok(press);
+  s.list = []; // he had a long way to go
+  press();
+  await steps(s, 2);
+  assert.deepEqual([s.got.length, s.got[0].shots.length > 5], [1, true]);
+  rollo.scene = null;
+  /* and the next one never gets there */
+  s.t += REST * 2;
+  s.got = [];
+  s.p.send = (w, on, r) => (Object.assign(r, { taken: true, who: rollo }), (s.sent = (s.sent || 0) + 1), true);
+  await brief(s, 'disco', 24, gus);
+  assert.ok(s.sent > 1, 'somebody else comes');
+  await steps(s, 260);
+  assert.deepEqual([s.got.length, s.got[0].on.id, s.got[0].quiet], [1, 'disco', true]);
+});
+test('the question comes up although whoever took the picture went away, and after the panel is closed', async () => {
+  const cards = [],
+    pets = [
+      { id: 'bruno', x: 50, y: 900, high: 60, half: 30, gone: true },
+      { id: 'brick', x: 700, y: 900, high: 60, half: 30 },
+    ],
+    screen = { x0: 0, y0: 0, x1: 1920, y1: 1080, work: { x0: 0, y0: 0, x1: 1920, y1: 1040 } },
+    card = () => ({
+      offsetWidth: 300,
+      offsetHeight: 200,
+      style: { setProperty() {} },
+      classList: { add() {} },
+      matches: () => false,
+      remove: () => cards.pop(),
+    }),
+    frames = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = () => 0;
+  let open = true;
+  const asked = createAsked({
+    root: { append: c => cards.push(c) },
+    desk: { screenAt: () => screen, screens: () => [screen] },
+    store: { world: { pets, unit: 2 } },
+    album: { shoot: async () => ({ id: 'a', who: ['brick'] }), card: async () => card() },
+    closed: () => !open,
+  });
+  const done = asked.show({ by: 'bruno' });
+  await new Promise(r => setTimeout(r, 60));
+  assert.deepEqual([cards.length, asked.busy], [0, true]);
+  open = false;
+  await done;
+  assert.equal(cards.length, 1);
+  assert.match(cards[0].style.transform, /^translate\(550px,/, 'over the one it is about');
+  globalThis.requestAnimationFrame = frames;
+});
+test('a hat that lies upside down doesn’t stop the camera', () => {
+  assert.equal(
+    inPixels('translate(4px,8px) scale(1,1) translateY(-100%) scaleY(-1)', 30, 20),
+    'translate(4px,8px) scale(1,1) translateY(-20px) scaleY(-1)',
+  );
+  assert.equal(inPixels('translate(50%, 10%)', 30, 20), 'translate(15px,2px)');
+});
