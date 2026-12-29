@@ -101,7 +101,7 @@ export class Manners {
   }
   /* Two crowns. A king doesn't bow first, and the other one doesn't either */
   rival(p, q) {
-    const to = p.way.x,
+    const on = p.onward(),
       each = async (x, y, wait, line) => {
         turn(x, y);
         still(x);
@@ -120,12 +120,13 @@ export class Manners {
     q.go(() => each(q, p, 1700, 'No, you first.'));
     p.go(async () => {
       await each(p, q, 0, 'You first.');
-      await p.walk(to);
+      await on();
     });
   }
   /* He goes on tiptoe. When the castle looks his way he stands as still as a flower pot, and it is none the wiser */
   ninja(guard, p) {
     const to = p.way.x,
+      on = p.errand && p.onward(),
       u = this.world.unit,
       d = Math.sign(guard.x - p.x) || 1,
       tiptoe = { ...p.pack.moves.sneak, rate: 1.7 },
@@ -158,11 +159,12 @@ export class Manners {
       still(p);
       await p.wait(500);
       await p.play('tickle-giggle', { rate: 1.1 });
+      await on?.();
     });
   }
   /* The same hat! Most are pleased about it. Only one of them can be the real one with the red hat */
   same(p, q, look) {
-    const to = p.way.x,
+    const on = p.onward(),
       santa = look === 'santa',
       [a, b] = santa ? ['I am the real one!', 'No, I am!'] : ['You have good taste.', 'So do you.'],
       each = async (x, y, wait, line) => {
@@ -181,7 +183,7 @@ export class Manners {
     q.go(() => each(q, p, 1300, b));
     p.go(async () => {
       await each(p, q, 0, a);
-      await p.walk(to);
+      await on();
     });
   }
   bow(q, king) {
@@ -196,7 +198,7 @@ export class Manners {
   }
   /* the gate is shut until the castle knows who it is. It always knows who it is */
   halt(guard, p) {
-    const to = p.way.x;
+    const on = p.onward();
     guard.go(async () => {
       turn(guard, p);
       guard.say('Halt! Who goes there?', null, 1700);
@@ -216,7 +218,7 @@ export class Manners {
       await p.act('hello');
       still(p);
       await p.wait(900);
-      await p.walk(to);
+      await on();
     });
   }
   /* right behind him, step for step. When he turns round there is nothing to see */

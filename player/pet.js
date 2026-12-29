@@ -283,7 +283,7 @@ export class Pet {
     const r = ++this.run,
       dozing = this.asleep;
     this.moves = [];
-    this.way = null;
+    this.way = this.errand = null;
     this.letGo();
     this.world.nest.dropped(this, busy === 'held' || busy === 'thrown');
     this.scene?.close(true);
@@ -1299,13 +1299,25 @@ export class Pet {
       if (this.key === g.key) return to;
     }
   }
+  /* Whoever stops them on the way asks for this first, and calls it afterwards: they go on to where they wanted to */
+  onward() {
+    const to = this.way?.x ?? this.x,
+      e = this.errand;
+    return () => {
+      const s = e && this.world.surface(e.key);
+      return s ? this.jump(s, e.x) : this.walk(to);
+    };
+  }
   /* from one place to another in one jump; up to the ceiling it goes curled up */
   /* seat: how far above the ground it comes to sit, in the nest, or `on` somebody; 0 for a hop out of there */
   async jump(s, x, { anim, high, seat, on } = {}) {
     if (!s) return;
     const end = x;
     if (!anim && seat === undefined && high === undefined && !this.flies && !this.world.still && this.on && s.key !== this.key) {
+      const first = !this.errand; // on the way there they may have to jump somewhere else first
+      if (first) this.errand = { key: s.key, x: end ?? this.x };
       x = await this.near(s, x ?? this.x);
+      if (first) this.errand = null;
       s = this.world.surface(s.key);
       if (x === null || !s) return;
     }

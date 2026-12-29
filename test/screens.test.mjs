@@ -250,6 +250,28 @@ test('from a window to the other screen they go over the floor, and up onto a wi
   assert.equal(p.x, 2300);
   assert.ok(longest(did) <= 160, JSON.stringify(did));
 });
+test('who is stopped on the way for a chat goes on to the other screen afterwards, not only to the edge', async () => {
+  const w = two(),
+    here = w.surface('floor', 2300),
+    there = w.surface('floor', 200),
+    { p } = walker(w, 2300, here.key),
+    walk = p.walk;
+  let on;
+  /* the first walk never ends: somebody it meets has it do something else, as go() does */
+  p.walk = to => {
+    p.way = { key: here.key, x: to };
+    p.x = 1500;
+    on = p.onward();
+    p.way = p.errand = null;
+    p.walk = walk;
+    return new Promise(() => {});
+  };
+  p.jump(there, 200);
+  await on();
+  assert.equal(p.on, there.key);
+  assert.equal(p.x, 200);
+  assert.equal(p.errand, null);
+});
 test('over three screens they cross the one in the middle on foot', async () => {
   const l = [
       [0, 1000, 900],
