@@ -1115,20 +1115,20 @@ n",season:"autumn"},{id:"candle",name:"Dripping candle",rarity:"uncommon",season
 name:"Love letter",rarity:"epic",season:"valentine"},{id:"flowerbox",name:"Window box",rarity:"epic",season:"spring"},{id:"eggs",name:"Box of eggs",rarity:"epic",season:"easter"},{
 id:"castle",name:"Sandcastle",rarity:"epic",season:"summer"},{id:"crate",name:"Harvest crate",rarity:"epic",season:"autumn"},{id:"telly",name:"Haunted television",rarity:"epic",season:"\
 halloween"},{id:"chimney",name:"Chimney with a visitor",rarity:"legendary",season:"christmas"},{id:"toast",name:"Slice of toast",rarity:"epic"},{id:"blazer",name:"Shopkeeper",rarity:"\
-epic"},{id:"robot",name:"Giant robot",rarity:"epic"},{id:"hero",name:"Shield captain",rarity:"legendary"},{id:"postie",name:"Star postie",rarity:"legendary",reward:"shared"},{id:"c\
-ourt",name:"Castle",rarity:"legendary",reward:"tip"}],colours:[{id:"clay",name:"Clay"},{id:"sand",name:"Sandstone",rarity:"common"},{id:"slate",name:"Slate",rarity:"common"},{id:"m\
-oss",name:"Moss",rarity:"uncommon"},{id:"berry",name:"Berry",rarity:"uncommon"},{id:"china",name:"Blue china",rarity:"rare"},{id:"coal",name:"Glowing coal",rarity:"epic"}].map(c=>({
-swatch:SKINS[c.id].skin[1],...c})),costume:"hero",hands:{items:kit.ITEMS,rect:kit.rect,at:[0,-1],hook:[0,2],up:!0,whole:kit.whole,cell:kit.cell},mouth:[5,11],swim:{id:"walk",sinks:!0,
-after:"melt",say:"I do not float."},watches:{notice:["tall","!"],warn:["wave","$!"],ouch:["dent"],blame:["click","Again?"],gotcha:["stomp","Aha!"],laugh:["ruffle"]},onlooker:{wakes:.9,
-nosy:.3,shy:.1,own:["measure","bits","pebble","click"]},crowd:{claw:"scared",anvil:"scared",jenga:"laugh",shuffle:"dance",rave:"dance",golem:"scared",rubik:"laugh",dominos:"laugh",
-right:"laugh",tungsten:"scared",bridge:"laugh"},shake:{bits:o=>kit.clayOf(o),after:"stare"},slots:LOOKS,slotNames:{neck:"Face and front"},dress:(outfit,colour)=>({outfit,colour}),secrets:[
-{id:"pyramid",name:"Wonder number eight",hint:"One stone was still missing at the top",play:SCENES.pyramid},{id:"jenga",name:"The steady hand",hint:"He only takes one. It is always\
- the wrong one"},{id:"copper",name:"One star, bad copper",hint:"The oldest complaint in the world has reached him"},{id:"army",name:"Guarded for two thousand years",hint:"He has a \
-lot of cousins under a field",play:SCENES.army},{id:"claw",name:"The claw has chosen",hint:"He looks up, and is full of hope",play:SCENES.claw},{id:"rave",name:"The crabs are gone",
-hint:"Somebody has to keep the beach dancing",play:SCENES.rave},{id:"wilson",name:"His best friend floats away",hint:"He has been on the island for too long"},{id:"oz",name:"Four r\
-ed shoes",hint:"Follow the road. He has the shoes for it"},{id:"another",name:"Just another one",hint:"He did not need any education"},{id:"qblock",name:"Good for one coin",hint:"H\
-e hangs around until somebody jumps"},{id:"golem",name:"The word on his forehead",hint:"An old story from Prague"},{id:"thinker",name:"Thinking since 1904",hint:"He sits down and t\
-urns into art"},{id:"shuffle",name:"You cannot touch this",hint:"The trousers came first"},{id:"rubik",name:"Forty-three quintillion ways",hint:"And only one of them is right"},{id:"\
+epic"},{id:"robot",name:"Giant robot",rarity:"epic"},{id:"hero",name:"I can brick this all day",rarity:"legendary"},{id:"postie",name:"Star postie",rarity:"legendary",reward:"share\
+d"},{id:"court",name:"Castle",rarity:"legendary",reward:"tip"}],colours:[{id:"clay",name:"Clay"},{id:"sand",name:"Sandstone",rarity:"common"},{id:"slate",name:"Slate",rarity:"commo\
+n"},{id:"moss",name:"Moss",rarity:"uncommon"},{id:"berry",name:"Berry",rarity:"uncommon"},{id:"china",name:"Blue china",rarity:"rare"},{id:"coal",name:"Glowing coal",rarity:"epic"}].
+map(c=>({swatch:SKINS[c.id].skin[1],...c})),costume:"hero",hands:{items:kit.ITEMS,rect:kit.rect,at:[0,-1],hook:[0,2],up:!0,whole:kit.whole,cell:kit.cell},mouth:[5,11],swim:{id:"wal\
+k",sinks:!0,after:"melt",say:"I do not float."},watches:{notice:["tall","!"],warn:["wave","$!"],ouch:["dent"],blame:["click","Again?"],gotcha:["stomp","Aha!"],laugh:["ruffle"]},onlooker:{
+wakes:.9,nosy:.3,shy:.1,own:["measure","bits","pebble","click"]},crowd:{claw:"scared",anvil:"scared",jenga:"laugh",shuffle:"dance",rave:"dance",golem:"scared",rubik:"laugh",dominos:"\
+laugh",right:"laugh",tungsten:"scared",bridge:"laugh"},shake:{bits:o=>kit.clayOf(o),after:"stare"},slots:LOOKS,slotNames:{neck:"Face and front"},dress:(outfit,colour)=>({outfit,colour}),
+secrets:[{id:"pyramid",name:"Wonder number eight",hint:"One stone was still missing at the top",play:SCENES.pyramid},{id:"jenga",name:"The steady hand",hint:"He only takes one. It \
+is always the wrong one"},{id:"copper",name:"One star, bad copper",hint:"The oldest complaint in the world has reached him"},{id:"army",name:"Guarded for two thousand years",hint:"\
+He has a lot of cousins under a field",play:SCENES.army},{id:"claw",name:"The claw has chosen",hint:"He looks up, and is full of hope",play:SCENES.claw},{id:"rave",name:"The crabs \
+are gone",hint:"Somebody has to keep the beach dancing",play:SCENES.rave},{id:"wilson",name:"His best friend floats away",hint:"He has been on the island for too long"},{id:"oz",name:"\
+Four red shoes",hint:"Follow the road. He has the shoes for it"},{id:"another",name:"Just another one",hint:"He did not need any education"},{id:"qblock",name:"Good for one coin",hint:"\
+He hangs around until somebody jumps"},{id:"golem",name:"The word on his forehead",hint:"An old story from Prague"},{id:"thinker",name:"Thinking since 1904",hint:"He sits down and \
+turns into art"},{id:"shuffle",name:"You cannot touch this",hint:"The trousers came first"},{id:"rubik",name:"Forty-three quintillion ways",hint:"And only one of them is right"},{id:"\
 portal",name:"The cube is his friend",hint:"Speedy thing goes in, speedy thing comes out"},{id:"dig",name:"Two thousand years later",hint:"Dig carefully, he is asleep"},{id:"domino\
 s",name:"Who pushed the first one?",hint:"It started a long way from here",play:SCENES.dominos},{id:"anvil",name:"Harder than it looks",hint:"In cartoons it always hits somebody"},
 {id:"kiln",name:"A thousand degrees",hint:"He goes in dull and comes out shiny"},{id:"rival",name:"The one with the screen",hint:"There is somebody he does not like to talk about",

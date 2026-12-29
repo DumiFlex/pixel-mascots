@@ -32,7 +32,7 @@ test('the server hands out pages and nothing from outside', async () => {
     ask = path => fetch(`http://127.0.0.1:${server.address().port}${path}`);
   try {
     assert.match((await ask('/')).headers.get('content-type'), /text\/html/);
-    assert.equal((await ask('/site/style.css?v=1')).status, 200);
+    assert.equal((await ask('/site/top.css?v=1')).status, 200);
     for (const path of ['/nobody.html', '/%2e%2e%2f%2e%2e%2fetc/passwd.txt', '/.git/config', '/site', '/%'])
       assert.equal((await ask(path)).status, 404, path);
   } finally {

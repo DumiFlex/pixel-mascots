@@ -1,7 +1,7 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, packs, paint, secretsOf } from '../dist/pixel-mascots.mjs';
-import { redraw as scene } from './scene.js?v=133';
+import { neighbours, place, redraw as scene } from './place.js?v=133';
 import { FRIENDS } from './friends.js?v=133';
 import { chatgpt } from './chatgpt.js?v=133';
 import { emojis } from './emojis.js?v=133';
@@ -26,7 +26,7 @@ document.head.append(make('style', { textContent: css }));
 const mascots = createMascots({
   packs: [pack], cast: packs, key: sameLevel(`pixel-mascots-page-${id}`),
   defaults: { pets: [id], places: about.branch ? ['box', 'ceiling'] : ['box'], size: 'medium', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
-  places: [{ id: 'box', elements: () => [$('box')] }, ...(about.branch ? [{ id: 'ceiling', hang: true, elements: () => [$('branch')] }] : [])],
+  places: [{ id: 'box', elements: () => [$('floor')] }, ...(about.branch ? [{ id: 'ceiling', hang: true, elements: () => [$('branch')] }] : [])],
   t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, nestIn: `Click: ${v.name} gets in`, nestOut: `Click: ${v.name} gets out`, nestBack: `Click: ${v.name} takes it back`, nestPack: `Right-click: ${v.name} packs it away`, nestDrag: 'Drag: put it somewhere else', needsYou: 'Say something?', open: v.name })[key] || '',
 });
 mascots.edit(v => { const own = v.pets[id]; for (const f of pack.foods) own.snacks[f.id] = 99; });
@@ -133,8 +133,9 @@ function perform(k) {
 if (!still) { const tick = t => { requestAnimationFrame(tick); for (const c of seen) { const f = Math.floor((t / 1000) * pack.fps(c.k)) % pack.total(c.k); if (f !== c.f) put(c, (c.f = f)); } }; requestAnimationFrame(tick); }
 
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press Ctrl+C'; } setTimeout(() => { $('copy').textContent = 'Copy'; }, 1800); };
-const page = { stage, mascots, me, scene, say, secret, paint: (c, pic) => paint(c, pic.w, pic.h, pic.px) };
+const page = { place, stage, mascots, me, scene, say, secret, paint: (c, pic) => paint(c, pic.w, pic.h, pic.px) };
 about.setup?.(page);
 say('it', about.hello);
 window.friend = { mascots, me };
 stage.classList.remove('waiting');
+neighbours(packs, paint);

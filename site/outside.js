@@ -67,6 +67,47 @@ export function walls(cols) {
   return p;
 }
 
+/* ---- something to hang from, all along the ceiling ---- */
+export function branch(w) {
+  const p = new Picture(w, 14);
+  p.wood(-2, -3, w + 4, 8, '#7a5439');
+  for (let i = 0; i < w / 22; i++) {
+    const a = 8 + i * 22 + hash(i + 9) * 12,
+      long = 4 + Math.floor(hash(i + 12) * 4),
+      [dark, leaf, light] = tones(i % 3 ? '#3f8a48' : '#63b552');
+    for (let j = 0; j < long; j++) {
+      const half = Math.round(Math.sin(((j + 0.8) / (long + 0.6)) * Math.PI) * 2);
+      p.rect(a - half - 1, 5 + j, half * 2 + 3, 1, dark);
+      p.rect(a - half, 5 + j, half * 2 + 1, 1, leaf);
+      p.rect(a - half, 5 + j, half, 1, light);
+    }
+  }
+  return p;
+}
+
+/* ---- a landing of that house, where somebody lives next door on both sides: the page of a mascot.
+   holes: [x, y, w, h] of every opening; ledges: [y, h] of the stone between the floors ---- */
+export function landing(w, h, holes, ledges) {
+  const p = new Picture(w, h);
+  bricks(p, 0, 0, w, h);
+  for (const [y, high] of ledges) {
+    const [a, b, c, d] = tones('#cdb894');
+    p.rect(0, y, w, high, b);
+    p.rect(0, y, w, 1, INK);
+    p.rect(0, y + 1, w, 1, d);
+    p.rect(0, y + 2, w, 1, c);
+    p.rect(0, y + high - 3, w, 2, a);
+    p.rect(0, y + high - 1, w, 1, INK);
+    for (let i = 0; i < (w * high) / 54; i++)
+      p.rect(hash(i + y) * w, y + 4 + hash(i + 9 + y) * (high - 9), 2 + (i % 3), 1, i % 2 ? mix(b, a, 0.35) : c);
+  }
+  p.rect(0, 0, 1, h, INK);
+  p.rect(w - 1, 0, 1, h, INK);
+  p.rect(1, 0, 1, h, '#e09a78');
+  for (const [x, y, a, b] of holes) p.rect(x - 1, y - 1, a + 2, b + 2, INK);
+  return p;
+}
+
 /* ---- the roof, wider than the house by OVER on each side ---- */
 export const OVER = 9;
 export function roof(cols) {
@@ -437,7 +478,13 @@ const GOODS = {
     p.glow(x + 24, y + 16, 34, 30, '#ffe9a0', 0.4);
     p.wood(x + 2, y + 17, 25, 3, '#8a6a3c');
     p.part(t => (t.rect(x + 5, y + 8, 3, 9, '#d9604a'), t.rect(x + 6, y + 3, 1, 5, '#c8ccd4')));
-    p.part(t => (t.rect(x + 11, y + 7, 3, 10, '#8a93a4'), t.rect(x + 10, y + 3, 2, 4, '#c8ccd4'), t.rect(x + 13, y + 3, 2, 4, '#c8ccd4')));
+    p.part(
+      t => (
+        t.rect(x + 11, y + 7, 3, 10, '#8a93a4'),
+        t.rect(x + 10, y + 3, 2, 4, '#c8ccd4'),
+        t.rect(x + 13, y + 3, 2, 4, '#c8ccd4')
+      ),
+    );
     p.part(t => (t.rect(x + 18, y + 10, 7, 7, '#4f8fc0'), t.rect(x + 18, y + 10, 7, 2, '#8ac4e8')));
     p.block(x + 3, y + 23, 22, 11, '#3a3444');
     p.rect(x + 5, y + 25, 18, 7, '#141a18');
