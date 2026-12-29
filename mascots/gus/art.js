@@ -442,8 +442,8 @@ const slung = (d, P, low, q) => { const [hx, hy] = hips(P, 25, 43), x = hx - P.v
   choker(d, P, [b, a, mix(a, WHITE, .4)], .46);
   hung(d, x, y, q, P.face < 0); };
 /* the vampire's collar stands up round his neck: the back of it first, the front over his neck */
-const collar = (d, P, front) => { const p = neck(P), [x, y] = along(p, .34), [u, v] = along(p, .8), s = -clamp(P.face, -1, 1), k = s < 0 ? -1 : 1, X = i => x + i * k, Y = Math.min(v + 2, y - 5), c = (u - x) * .8;
-  if (!front) { part(d, l => poly(l, [[X(7), y + 3], [X(12) + c, Y - 1], [X(4) + c, y - 5], [X(-4) + c, y - 5], [X(-10) + c, Y + 1], [X(-7), y + 3]]), VAMP); poly(d, [[X(6), y + 2], [X(10) + c, Y + 2], [X(4) + c, y - 3], [X(-4) + c, y - 3], [X(-8) + c, Y + 4], [X(-6), y + 2]], REDS[1]); return; }
+const collar = (d, P, front) => { const p = neck(P), [x, y] = along(p, .34), [u, v] = along(p, .8), s = -clamp(P.face, -1, 1), k = s < 0 ? -1 : 1, X = i => x + i * k, Y = Math.min(v + 2, y - 5), c = (u - x) * .8, w = 9.6 + 2.4 * Math.abs(s);      // from the front both points are as wide
+  if (!front) { part(d, l => poly(l, [[X(7), y + 3], [X(w) + c, Y - Math.abs(s)], [X(4) + c, y - 5], [X(-4) + c, y - 5], [X(-10) + c, Y + Math.abs(s)], [X(-7), y + 3]]), VAMP); poly(d, [[X(6), y + 2], [X(w - 2) + c, Y + 2], [X(4) + c, y - 3], [X(-4) + c, y - 3], [X(-8) + c, Y + 4], [X(-6), y + 2]], REDS[1]); return; }
   part(d, l => blob(l, [[X(-8), y - 1], [X(-1), y + 1.4], [X(7), y - 1.4], [X(7.4), y + 2], [X(0), y + 5], [X(-7.4), y + 2.6]]), VAMP, { n: 1 }); part(d, l => ell(l, X(-1), y + 3, 2.2, 2.2), REDS, { tidy: false }); put(d, X(-1.6), y + 2.4, WHITE); };
 /* his cape hangs down to his feet, red on the inside */
 const mantle = (d, P, up) => { const v = clamp(P.vx * -1.4, -2, 6), u = clamp(P.vy * -.8, -1, 1), y = P.by, w = Math.max(0, P.wing) * 5, k = fold(P), L = (a, b) => [a + v * clamp((b - 34) / 16) - 9 * k * clamp((a - 34) / 20), b + y + u - w - up * clamp((b - 38) / 8)];

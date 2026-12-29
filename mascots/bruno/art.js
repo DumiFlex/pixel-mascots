@@ -362,6 +362,7 @@ const leaves = (d, P, q) => {
 let FLAT = 1; const crown = l => l.map(([x, y]) => [x, y > 18 ? y : 18 - (18 - y) * FLAT]);
 const HAY = ['#c08f3a', '#f0c869', '#ffe9a8'];
 const scarf = (d, P, q) => {
+  q += 4 * clamp(-P.face);      // looking back, his head slopes down over it
   const c = ['#2f7f8c', '#4fb3bf', '#a4e4e6'], low = v => (P.rot || P.dy ? v : Math.min(v, 54.8 - P.by)), v = P.vx, only = (s, fn) => { const m = layer(); fn(m); m.forEach((k, i) => { if (k && s[i] && s[i] !== INK) d[i] = k; }); };
   const end = part(d, l => blob(l, [[36.6, 42], [43.6, 41], [46.6 - v, low(47)], [46 - v, low(52.4)], [38.4 - v, low(52.4)], [37.6, 47]]), c, { n: 2 }); only(end, l => rect(l, 34 - v, low(48), 16, 2, WHITE)); for (const i of [0, 2, 4, 6]) line(d, 39 - v + i, low(53), 39 - v + i, low(54.6), i % 4 ? c[1] : WHITE);
   const wrap = part(d, l => blob(l, [[31, 22 + q], [39, 21.6 + q], [45, 27 + q], [47, 35], [44.4, 43], [38, 48.6], [30, 51], [23, 48.6], [24, 44], [31, 38]]), c, { n: 2 });
@@ -446,7 +447,7 @@ function head(d, P, o, [B, N, MZ], [F] = [B]) {
     if (iron) { mask(d, T, R, e, b, P); o.held?.(d); } else { eye(d, 24, 30, e, lx, ly, s, skin, 6, X); R(25, 36, 4, 1, '#e8907a'); } if (P.shades) shades(d, P.shades, X(s > 0 ? 18 : 36), X(s > 0 ? 36 : 18), 29);
   }
   const suit = suitOf(o); if (wears(o).includes('frog')) hood(d, X, front, e, ear); if (suit?.hood) hood(d, X, front, e, ear, suit.c[0]); if (e === 'wide' && (suit?.hood || wears(o).includes('frog'))) { if (front) for (const x of [17, 31]) eye(d, x, 28, e, lx * s, ly, 1, skin, 4); else eye(d, 24, 30, e, lx, ly, s, skin, 6, X); } /* wide eyes lie over the edge of a hood */
-  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); if (!suit?.tag) o.near?.(d); if (hat) hat(d, X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, X); } if (suit?.tag) o.near?.(d); P.wig?.(d, X, front); o.onHead?.(d, X);
+  FLAT = Math.max(.35, 1 - .65 * Math.max(clamp(-M[0]), P.wig ? 1 : 0)); if (!suit?.tag) o.near?.(d); if (hat) hat(d, X, front); if (!P.nohat) { suit?.top?.(d, X, front, P); suit?.tag?.(d, front ? x => x : X); } if (suit?.tag) o.near?.(d); P.wig?.(d, X, front); o.onHead?.(d, X);
 }
 /* the helmet from the side: one gold plate from the brow to the chin, a slit of light for an eye, a bolt where it hinges */
 /* a hood round his face, with the frog's own eyes on top */

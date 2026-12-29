@@ -325,8 +325,10 @@ const arrow = (d, P, f) => {
   part(d, l => blob(l, [[-7, -9], [-14, -8.6], [-17, -12], [-14.6, -15.4], [-12, -14.8], [-12.4, -18], [-8.6, -19.8], [-5.6, -16.6]].map(([u, v]) => q(u, v))), ['#c2375a', '#ff5d7d', '#ffc0cf'], { tidy: false });
   const [u, v] = at(...q(-3, -14)).map(Math.round); still(() => { for (const t of [0, 1]) { const k = ((f + t * 24) % 48) / 48; if (k > .06 && k < .9) art(d, u + t * 5 + Math.round(Math.sin(f / 6 + t * 3)), v - Math.round(k * 12), k < .7 ? ['h.h', 'hhh', '.h.'] : ['...', 'h.h', '.h.'], { h: '#ff8fa8' }); } });
 };
+/* how far he looks back over his shoulder: what is on his back makes room for the eye that comes round to it */
+const BACK = P => clamp(-P.face / .42);
 const wing = (d, P, f, far) => {
-  const [x, y] = B(P, far ? 43 : 47, far ? 31 : 37), a = (far ? 14 : 0) * DEG + P.lean * DEG + Math.sin(f / 5) * 11 * DEG, c = Math.cos(a), n = Math.sin(a), q = (u, v) => [x + u * c - v * n, y + u * n + v * c], R = far ? ['#a9b3d8', '#d5dcf2', '#e9edfb'] : ['#c3cbe8', '#ffffff', '#ffffff'];
+  const t = clamp((.3 - P.face) / .72), [x, y] = B(P, far ? 43 : 47 + 8 * t, far ? 31 : 37 - 1.6 * t), a = (far ? 14 : 0) * DEG + P.lean * DEG + Math.sin(f / 5) * 11 * DEG, c = Math.cos(a), n = Math.sin(a), q = (u, v) => [x + u * c - v * n, y + u * n + v * c], R = far ? ['#a9b3d8', '#d5dcf2', '#e9edfb'] : ['#c3cbe8', '#ffffff', '#ffffff'];
   part(d, l => blob(l, [q(-2.6, 2), q(-3.4, -6), q(-.6, -13), q(5, -17), q(12, -17.4), q(10.6, -13), q(12, -11), q(9, -8.4), q(9.6, -5.6), q(6, -3.6), q(5.4, 0), q(2, 2.6)]), R, { tidy: false });
   if (!far) for (const [u, v, U, V] of [[2, -9, 8.6, -12], [2, -5.4, 7, -7.6], [1.6, -2, 4.4, -3]]) line(d, ...q(u, v), ...q(U, V), '#c3cbe8', 1);
 };
@@ -398,24 +400,24 @@ function figure(d, P, o = {}) {
       const band = (y0, y1, a, c) => recolour(top(() => y1, a, 7), c, l => { top(() => y0, a, 7)(l); tail2(l); }), tail2 = l => poly(l, [swing(P, 58, 58), swing(P, 80, 58), swing(P, 80, 16), swing(P, 58, 16)]);
       band(6, 31, 0, ['#7a55b8', '#b48cf0', '#dcc6ff']); band(31, 32.2, 0, [WHITE, WHITE, WHITE]); band(33, 35, 2.4, ['#c98a1b', '#ffd45e', '#fff0ae']);
       band(45.6, 49.4, 0, ['#3a9f98', '#7fe0cf', '#c9f7ea']); band(51.6, 60, 1.6, ['#7a55b8', '#b48cf0', '#dcc6ff']);
-      for (const x of [47, 53]) { const [u, v] = B(P, x, x > 50 ? 42 : 40); only(d, s, l => ell(l, u, v, 1.6, 1.6, WHITE)); }
+      for (const x of [47, 53 + 4 * BACK(P)]) if (x > 50 || !BACK(P)) { const [u, v] = B(P, x, x > 50 ? 42 : 40); only(d, s, l => ell(l, u, v, 1.6, 1.6, WHITE)); }
       for (const x of [26, 32, 38, 44, 50]) { const [u, v] = B(P, x, 29.4); only(d, s, l => rect(l, u, v, 2, 2, '#ffe0ea')); }
     }
-    if (on.includes('firework')) for (const [x, y, c, n, t] of [[49, 38, '#ff6b8a', 5, 0], [27, 31.4, '#ffd34d', 3.6, 3], [40.6, 33.6, '#6ff0d8', 4, 6], [61, 48, '#ffd34d', 3.6, 5], [53, 48, '#c79bff', 3.4, 9]]) burst(d, s, ...(x > 57 ? swing(P, x, y) : B(P, x, y)), c, n, f + t);
+    if (on.includes('firework')) for (const [x, y, c, n, t] of [[50.4, 38 - 4.4 * BACK(P), '#ff6b8a', 5 - 2 * BACK(P), 0], [27, 31.4, '#ffd34d', 3.6, 3], [40.6, 33.6, '#6ff0d8', 4, 6], [61, 48, '#ffd34d', 3.6, 5], [53, 48, '#c79bff', 3.4, 9]]) burst(d, s, ...(x > 57 ? swing(P, x, y) : B(P, x, y)), c, n, f + t);
     if (on.includes('ginger')) {                        // icing, thick as snow on his back
       const off = l => poly(l, [[57.4, -30], [95, -30], [95, 70], [57.4, 70]].map(([x, y]) => B(P, x, y))), ice = ['#cfd6ea', WHITE, WHITE];
-      recolour(top(x => 32.6 + (x > 44 ? (x - 44) * .8 : 0), 3, 8), ice, l => { off(l); fl(l); });
+      recolour(top(x => 32.6 + (x > 44 ? (x - 44) * (.8 - .5 * BACK(P)) : 0), 3, 8), ice, l => { off(l); fl(l); });
       const icing = (n, fn) => only(d, s, l => { for (let i = 0; i < n; i++) line(l, ...fn(i), ...fn(i + 1), WHITE, 1); });
       icing(12, i => swing(P, 60.6 + i * .95, 45 + (i % 2 ? 2.4 : 0))); icing(12, i => swing(P, 60.6 + i * .95, 40.4 + (i % 2 ? 2.4 : 0)));
       icing(6, i => fq(-1.6 - i * 1.1, -1 - i * 1.5)); icing(6, i => fq(1.4 + i * 1.6, -.6 - i * .8));
       for (let a = 66; a <= 102; a += 12) { const [x, y, z] = turned(P, a, 44.4 - 1.4 * Math.cos(a * DEG), 19); if (z > .1 && P.mouth < .5) only(d, s, l => rect(l, x, y, 2, 1, WHITE)); }
-      for (const [x, y, c] of [[50, 43, '#e8465a'], [54.4, 47.4, '#46b06a']]) { const [u, v] = B(P, x, y); only(d, s, l => { ell(l, u, v, 1.7, 1.7, c); rect(l, u - 1, v - 1, 1, 1, WHITE); }); }
+      for (const [x, y, c] of [[50 + 6 * BACK(P), 43, '#e8465a'], [54.4, 47.4, '#46b06a']]) { const [u, v] = B(P, x, y); only(d, s, l => { ell(l, u, v, 1.7, 1.7, c); rect(l, u - 1, v - 1, 1, 1, WHITE); }); }
     }
     /* the royal court (the thank-you for a tip): its admiral. The coat is open at his face and goes round him when he turns */
     if (on.includes('court')) admiral(d, P, s, only, l => { fl(l); poly(l, [...HEM.map(([x, y]) => swing(P, x, y)), swing(P, 84, 62), swing(P, 84, 12)]); }, c => SKIN[Math.max(0, SKIN.indexOf(c) - 1)] || c);
     if (on.includes('bones')) skeleton(d, P, s, fq);
-    if (on.includes('meadow')) recolour(l => { top(x => 32 + (x > 44 ? (x - 44) * .75 : 0), 2.6, 4)(l); }, ['#23804a', '#4cc46b', '#a5ee9a'], l => poly(l, [[57.4, -30], [95, -30], [95, 70], [57.4, 70]].map(([x, y]) => B(P, x, y))), onTail);
-    if (hat === 'island') for (const [k, c] of [[33.4, ['#c99a4a', '#f6d88c', '#fff0bd']], [34.8, ['#7fd0f0', '#d4f6ff', WHITE]]]) recolour(top(x => k + (x > 43 ? (x - 43) * .56 : 0), 1.5, 9), c, l => poly(l, [[57.4, -30], [90, -30], [90, 60], [57.4, 60]].map(([x, y]) => B(P, x, y))), onTail);
+    if (on.includes('meadow')) recolour(l => { top(x => 32 + (x > 44 ? (x - 44) * (.75 - .5 * BACK(P)) : 0), 2.6, 4)(l); }, ['#23804a', '#4cc46b', '#a5ee9a'], l => poly(l, [[57.4, -30], [95, -30], [95, 70], [57.4, 70]].map(([x, y]) => B(P, x, y))), onTail);
+    if (hat === 'island') for (const [k, c] of [[33.4, ['#c99a4a', '#f6d88c', '#fff0bd']], [34.8, ['#7fd0f0', '#d4f6ff', WHITE]]]) recolour(top(x => k + (x > 43 ? (x - 43) * (.56 - .4 * BACK(P)) : 0), 1.5, 9), c, l => poly(l, [[57.4, -30], [90, -30], [90, 60], [57.4, 60]].map(([x, y]) => B(P, x, y))), onTail);
     /* the mouth */
     const mouth = layer();
     {
@@ -458,7 +460,7 @@ function figure(d, P, o = {}) {
       inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { part(d, l => blob(l, [[-9, -.6], [-7.6, -2.8], [-4, -2.2], [0, -1.4], [4, -2.2], [7.4, -2.8], [8.8, -.6], [7.6, 2.2], [3.6, 4.4], [-3.6, 4.4], [-7.8, 2.2]]), W3, { tidy: false }); for (const x of [-6.4, -2.4, 7]) line(d, x, -1.4 + (Math.abs(x) < 4 ? 1 : 0), x + (x < 0 ? .8 : -.8), 1.4 + (Math.abs(x) < 4 ? 1.8 : 0), '#fff3d6', 1.6); part(d, l => ell(l, 2.6, 2.4, 2.8, 2.7), W3, { tidy: false }); }); }
     if (on.includes('postie')) mailbag(d, P, s);
     if (on.includes('monocle')) {                     // a gentleman: the eyeglass on its chain, and a moustache he is proud of
-      for (const a of [-1, 1]) { const m = turned(P, 0, eyeY(P) + 7.4, 17.2), [x, y, z] = turned(P, a * 17, eyeY(P) + 7.4, 17.2); if (z > .2) { const w = Math.abs(x - m[0]) + 1.4, up = wave(f, .8, a * .1); part(d, l => blob(l, [[m[0], m[1] - .8], [m[0] + a * w * .4, m[1] - 1.6], [m[0] + a * w * .8, m[1] - .8], [m[0] + a * (w + .4), m[1] - 4 + up], [m[0] + a * (w + 2.8), m[1] - 4.2 + up], [m[0] + a * (w + 2.6), m[1] - .4], [m[0] + a * w * .8, m[1] + 2], [m[0] + a * w * .4, m[1] + 2.4], [m[0], m[1] + 1]]), ['#3a2434', '#6b4a5c', '#a07d8e'], { tidy: false }); } } for (let i = 0; i < inMouth.length; i += 2) d[inMouth[i]] = inMouth[i + 1];   // what he has in his mouth is in front of his moustache
+      for (const a of [-1, 1]) { const m = turned(P, 0, eyeY(P) + 7.4, 17.2), [x, y, z] = turned(P, a * lerp(12, 17, clamp(Math.abs(P.face) * 2 - .8)), eyeY(P) + 7.4, 17.2); if (z > .2) { const w = Math.abs(x - m[0]) + 1.4, up = wave(f, .8, a * .1); part(d, l => blob(l, [[m[0], m[1] - .8], [m[0] + a * w * .4, m[1] - 1.6], [m[0] + a * w * .8, m[1] - .8], [m[0] + a * (w + .4), m[1] - 2.6 + up], [m[0] + a * (w + 2.8), m[1] - 2.8 + up], [m[0] + a * (w + 2.6), m[1] - .4], [m[0] + a * w * .8, m[1] + 2], [m[0] + a * w * .4, m[1] + 2.4], [m[0], m[1] + 1]]), ['#3a2434', '#6b4a5c', '#a07d8e'], { tidy: false }); } } for (let i = 0; i < inMouth.length; i += 2) d[inMouth[i]] = inMouth[i + 1];   // what he has in his mouth is in front of his moustache
       const [x, y, z] = turned(P, eyeAt(P)[0], eyeY(P)); if (z > .12) { const R = e === 'wide' ? 5.4 : 4.8, [u, v] = B(P, 47, 46), w = Math.max(.7, z), mx = lerp(x, u, .5) + 2, my = Math.max(y, v) + 3; line(d, x + 3, y + 3.6, mx, my, GOLD[1], 1); line(d, mx, my, u, v, GOLD[1], 1); for (const [r, c] of [[R + .9, INK], [R, 0]]) for (let i = 0; i < 48; i++) { const a = i * TAU / 48; rect(d, Math.round(x) + Math.cos(a) * r * w, Math.round(y) + .4 + Math.sin(a) * r, 1, 1, c || (a > 3 && a < 5 ? GOLD[2] : GOLD[1])); } }
     }
     if (on.includes('ring')) {                          // a fat swimming ring, pulled over his tail as far as it goes: he is thick there, so it stands up like a tyre
@@ -480,7 +482,7 @@ function figure(d, P, o = {}) {
       }));
       still(() => { for (const k of [-1, 1]) { part(d, l => poly(l, [[u, v + 1], [u + k * 3, v + 2], [u + k * 5, v + 7], [u + k * 2, v + 6]]), [REDS[0], REDS[0], REDS[1]], { tidy: false }); part(d, l => blob(l, [[u, v], [u + k * 3, v - 3.2], [u + k * 6.4, v - 3], [u + k * 6, v + 2], [u + k * 3, v + 2]]), REDS, { tidy: false }); } part(d, l => ell(l, u, v, 1.6, 1.8), REDS, { tidy: false }); });
     }
-    if (on.includes('bow')) { const a = rest(swing(P, 63, 42.6), 10, 6); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { for (const k of [-1, 1]) part(d, l => blob(l, [[k, .6], [k * 5, 4], [k * 7.6, 8], [k * 3, 7.4], [k * .4, 3]]), [REDS[0], REDS[0], REDS[1]], { tidy: false }); for (const k of [-1, 1]) { part(d, l => blob(l, [[0, 0], [k * 5, -5.6], [k * 9.6, -6], [k * 10.6, -.4], [k * 9.4, 4.4], [k * 5, 4]]), REDS, { tidy: false }); for (const [x, y] of [[5, -2.4], [8, 1], [8, -4]]) rect(d, k * x - .5, y, 1, 1, WHITE); } part(d, l => ell(l, 0, -.4, 2.6, 2.8), REDS, { tidy: false }); }); }
+    if (on.includes('bow')) { const a = rest(swing(P, 63 + 2 * BACK(P), 42.6), 10, 6); inFrame(a[0], a[1], P.tail * DEG, 0, 0, () => { for (const k of [-1, 1]) part(d, l => blob(l, [[k, .6], [k * 5, 4], [k * 7.6, 8], [k * 3, 7.4], [k * .4, 3]]), [REDS[0], REDS[0], REDS[1]], { tidy: false }); for (const k of [-1, 1]) { part(d, l => blob(l, [[0, 0], [k * 5, -5.6], [k * 9.6, -6], [k * 10.6, -.4], [k * 9.4, 4.4], [k * 5, 4]]), REDS, { tidy: false }); for (const [x, y] of [[5, -2.4], [8, 1], [8, -4]]) rect(d, k * x - .5, y, 1, 1, WHITE); } part(d, l => ell(l, 0, -.4, 2.6, 2.8), REDS, { tidy: false }); }); }
     for (const k of on) if (LENT[k]?.back) carried(d, P, LENT[k]); else if (LENT[k]) { const p = LENT[k]; hung(d, ...rest(swing(P, 63, 42.6), p.w / 2, p.h - p.y), p); }
     if (down) under.forEach((c, i) => { d[(FLOOR + OY + 1) * W + i] = c; });   // nothing on his tail goes through the floor
     o.onHim?.(d, P);
