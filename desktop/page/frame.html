@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:"
+    />
+    <title>Frame</title>
+    <link rel="stylesheet" href="frame.css" />
+  </head>
+  <body>
+    <div id="inner">
+      <p id="hint"></p>
+      <div id="lines"></div>
+      <i id="ghost" hidden></i>
+    </div>
+    <div id="bar">
+      <b id="name"></b>
+      <span id="size"></span>
+      <span id="drag"></span>
+      <button id="draw" type="button" hidden></button>
+      <button id="done" type="button" hidden></button>
+      <button id="close" type="button">×</button>
+    </div>
+    <script src="frame.js"></script>
+  </body>
+</html>

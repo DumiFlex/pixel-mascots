@@ -2,3 +2,5 @@ node_modules/
 dist/
 icons/
 page/page.js
+page/stream.js
+page/frame.js

@@ -1,4 +1,4 @@
-/* Puts the page of the desktop app together: page/page.js from src, the player, the plugin's panel and all mascots, the
+/* Puts the page of the desktop app together: page/page.js, stream.js and frame.js from src, the player, the plugin's panel and all mascots, the
    style, and the icons. What comes out isn't kept in the repository. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +8,8 @@ import { ids, plugins } from '../tools/mascots.mjs';
 
 const at = p => fileURLToPath(new URL(p, import.meta.url));
 await build({
-  entryPoints: [at('src/page.js')],
-  outfile: at('page/page.js'),
+  entryPoints: ['page', 'stream', 'frame'].map(n => at(`src/${n}.js`)),
+  outdir: at('page'),
   bundle: true,
   format: 'iife',
   target: 'chrome140',

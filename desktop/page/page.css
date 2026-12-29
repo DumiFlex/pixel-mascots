@@ -778,3 +778,28 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
     animation: none;
   }
 }
+/* ---- the stream window in the settings ---- */
+.pxm-stream {
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 3px solid var(--pxm-accent);
+}
+.pxm-stream > .pxm-views,
+.pxm-swatches {
+  margin: 4px 0 8px;
+}
+.pxm-swatches {
+  display: flex;
+  gap: 8px;
+}
+.pxm-ui .pxm-swatches button {
+  width: 44px;
+  height: 32px;
+  padding: 0;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--pxm-line);
+}
+.pxm-ui .pxm-swatches button[aria-pressed='true'] {
+  outline: 3px solid var(--pxm-accent);
+  outline-offset: 2px;
+}

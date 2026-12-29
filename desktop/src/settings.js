@@ -1,5 +1,6 @@
 /* The app's own part of the settings: programs, screens and what they notice */
 import { TOOLS } from './news.js';
+import { streamSettings } from './stream-settings.js';
 
 /* what was pressed, as main/files.js wants it, or '' while it isn't one yet: Ctrl or Alt, and a letter, a number or F1 to F12 */
 export function shortcutOf(e) {
@@ -10,7 +11,8 @@ export function shortcutOf(e) {
 export const extra =
   ({ own, life, desktop, acted, page, openBook, snap }) =>
   kit => {
-    const { React, h, t, useStore, Field, Switch, Portrait } = kit;
+    const { React, h, t, useStore, Field, Switch, Portrait } = kit,
+      Stream = streamSettings(kit, { own, desktop });
     function Programs({ off }) {
       const [l, set] = React.useState([]),
         asked = React.useRef(0);
@@ -295,6 +297,7 @@ export const extra =
         own().startup !== null && tick(off, 'startup'),
         (own().still || own().move) && tick(off, 'move', 'moveHelp'),
         tick(off, 'frame', 'frameHelp'),
+        h(Stream, { off }),
         own().can.private && tick(off, 'private', 'privateHelp'),
         own().can.keys && h(Shortcut, { which: 'away' }),
         own().can.keys && h(Shortcut, { which: 'keep' }),

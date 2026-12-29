@@ -1,0 +1,32 @@
+/* The stream window: see-through, unless something was chosen to be behind them */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+canvas#back,
+canvas#front {
+  position: absolute;
+  bottom: 0;
+  image-rendering: pixelated;
+}
+[hidden] {
+  display: none;
+}
+#floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+}
+#lines i {
+  position: absolute;
+  height: 0;
+}
+/* only while you draw, so that you see in OBS where they are */
+#lines.drawn i {
+  box-shadow: 0 0 0 2px #ffd34d;
+}

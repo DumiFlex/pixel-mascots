@@ -34,6 +34,7 @@ Linux desktops differ in how much an app may know, and the settings only offer w
 - **Settings › Places** has the screens they may use and, where they can stand on windows, a choice for each program. **Settings › App** has whether they start when you log in.
 - When something fills the screen, a game or a film, they leave it and come back afterwards. On GNOME under Wayland they only notice some programs: for the others, switch them off meanwhile with **Settings › Mascots › Show mascots**.
 - **Time** in the panel has a focus timer with breaks, and reminders.
+- Do you stream? **Settings › App › Stream window** opens a window with only the mascots you pick in it: a see-through strip, a small picture with one of their places behind them, or as large as the whole stream, where they stand on lines you draw on your webcam or the chat. In OBS add a **Window Capture** and choose **Pixel Mascots for your stream**. It can lie behind your game. Whoever is in it leaves your desktop meanwhile. If it isn’t see-through in OBS on your desktop, choose a colour under **Behind them** and take it out there with a colour key.
 - Do you work with Claude Code, Codex or OpenCode? **Settings › Behaviour › News from coding tools** gives each of them a mascot. It works while the tool works, calls you when the tool asks you something, and tells you when it is done. Every tool is off until you switch it on, and you see first what is written into its settings. In Codex, type `/hooks` afterwards and allow the lines. Everything stays on your PC.
 
 ## Update and remove

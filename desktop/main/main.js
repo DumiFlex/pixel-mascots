@@ -35,6 +35,7 @@ import { fileName, kindOf } from './pictures.js';
 import { around, name, survey } from './places.js';
 import { shaker } from './shaker.js';
 import { thief } from './thief.js';
+import { createStream } from './stream.js';
 import * as clocks from './timer.js';
 import { TOOLS, createTools } from './tools.js';
 
@@ -70,6 +71,8 @@ const X11 = '--ozone-platform=x11',
 
 app.setAppUserModelId?.('io.github.dumiflex.pixel-mascots'); // Windows shows no notes of a program without a name
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+/* or Chromium stops drawing the stream window as soon as a game covers it, and it stands still in the stream */
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 if (process.env.PIXEL_MASCOTS_DATA) app.setPath('userData', process.env.PIXEL_MASCOTS_DATA); // for tests
 const data = path.join(app.getPath('userData'), 'mascots'),
   store = files(data);
@@ -140,6 +143,22 @@ async function start() {
     if (ready && overlay && !overlay.isDestroyed()) overlay.webContents.send(kind, value);
     else if (['panel', 'out'].includes(kind)) waiting.set(kind, value);
   };
+
+  /* ---- the window for streams, see stream.js ---- */
+  const ids = new WeakMap(),
+    idOf = w => ids.get(w) || (ids.set(w, win.handleOf(w)), ids.get(w)),
+    onAir = createStream({
+      own: () => own,
+      keep: change => set({ stream: { ...own.stream, ...change } }),
+      tell: (kind, value) => {
+        if (kind === 'panel') sleep(false);
+        send(kind, value);
+      },
+      kept: () => ({ settings: store.read('settings'), save: store.read('save') }),
+      icon: icon(linux ? 'app.png' : 'app.ico'),
+      hush: !!process.env.PIXEL_MASCOTS_NO_KEYS,
+    }),
+    ours = () => [hwnd, ...onAir.windows.map(idOf)];
 
   /* ---- the window ---- */
   /* everything is counted from the top left corner of all screens together, at the scale of the main one */
@@ -246,7 +265,7 @@ async function start() {
   function look(fresh) {
     if (!ready) return false;
     if (fresh) {
-      cached = win.windows([hwnd]).map(shakes.still);
+      cached = win.windows(ours()).map(shakes.still);
       playing = win.playing();
       if (shown) win.above(hwnd);
     } else {
@@ -354,7 +373,7 @@ async function start() {
      is in it. null is our own */
   function inFront() {
     const id = win.front(),
-      r = id && id !== hwnd && win.rectOf(id);
+      r = id && !ours().includes(id) && win.rectOf(id);
     if (!r) return null;
     const s = scale(),
       o = all(),
@@ -543,9 +562,11 @@ async function start() {
     mine((kind, value) => {
       if (done || !['settings', 'save'].includes(kind) || !value || typeof value !== 'object') return;
       store.write(kind, value);
+      onAir.hear({ [kind]: value });
       if (kind !== 'settings' || out === (value.on !== false)) return;
       out = !out;
       if (out) sleep(false);
+      onAir.turn(out);
       menu();
     }),
   );
@@ -622,7 +643,8 @@ async function start() {
       app.quit();
       return;
     }
-    overlay.setContentProtection(own.private);
+    overlay?.setContentProtection(own.private);
+    onAir.turn(out);
     listen();
     shortcuts();
     said = '';
@@ -641,6 +663,14 @@ async function start() {
   ipcMain.on(
     'time',
     mine((what, value) => asked(what, value)),
+  );
+  ipcMain.on(
+    'stream',
+    mine((what, value) => {
+      if (what === 'set') set({ stream: { ...own.stream, ...value } });
+      else if (what === 'find') onAir.find(value === 'lines');
+      else if (['save', 'looks', 'does'].includes(what)) onAir.hear({ [what]: value });
+    }),
   );
   ipcMain.on(
     'tools',
@@ -923,11 +953,13 @@ async function start() {
     app.quitting = true;
     globalShortcut.unregisterAll();
     shakes.stop();
+    onAir.stop();
     win.end?.();
   });
   app.on('window-all-closed', () => rest || app.quit());
   shortcuts();
   open();
+  onAir.turn(out);
   listen();
   turn();
 }

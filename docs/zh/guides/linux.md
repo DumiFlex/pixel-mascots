@@ -34,6 +34,7 @@
 - **Settings › Places** 里有它们可以使用的屏幕；能站在窗口上的桌面还可以逐个程序选择。**Settings › App** 里可以设置是否在登录时启动。
 - 当游戏或电影等占满屏幕时，它们会离开，之后再回来。在 Wayland 下的 GNOME 上，它们只能察觉一部分程序；遇到其他程序时，请在这段时间关掉 **Settings › Mascots › Show mascots**。
 - 面板里的 **Time** 有带休息的专注计时器和提醒。
+- 你会直播吗？**Settings › App › Stream window** 会打开一个窗口，里面只有你挑选的吉祥物：可以是透明的长条、以它们的某个场景为背景的小画面，或者和整个直播画面一样大，让它们站在你画在摄像头或聊天框上的线上。在 OBS 里添加**窗口采集**，然后选择 **Pixel Mascots for your stream**。这个窗口可以放在游戏后面。在里面的吉祥物这段时间会离开你的桌面。如果在你的桌面上 OBS 里不是透明的，就在 **Behind them** 里选一种颜色，再在 OBS 里用色值抠图去掉它。
 - 你在用 Claude Code、Codex 或 OpenCode 吗？**Settings › Behaviour › News from coding tools** 会给它们各配一只吉祥物。工具工作时它也工作，工具向你提问时它来叫你，做完了它会告诉你。每个工具默认都是关闭的，打开之前你会先看到要写进它设置里的内容。在 Codex 里，之后请输入 `/hooks` 并允许这些行。一切都留在你的电脑上。
 
 ## 更新和移除

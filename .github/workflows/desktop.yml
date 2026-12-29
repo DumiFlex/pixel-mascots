@@ -44,6 +44,7 @@ jobs:
       - run: node desktop/try/parcel.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/parcel
       - run: node desktop/try/nest.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/nest
       - run: node desktop/try/frame.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
+      - run: node desktop/try/stream.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/quick.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try --keys
       - run: node desktop/try/drag.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/tools.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try

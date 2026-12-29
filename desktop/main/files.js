@@ -1,6 +1,7 @@
 /* What is kept: settings, progress and the app's own choices, one JSON file each in the user's app data folder */
 import fs from 'node:fs';
 import path from 'node:path';
+import { cleanStream } from './streams.js';
 import { TOOLS } from './tools.js';
 
 export function files(dir) {
@@ -53,6 +54,7 @@ export const cleanOwn = raw => {
     asked: yes('asked', false), // whether they may
     pointer: yes('pointer', false), // Gus may fly off with it
     tools: Object.fromEntries(TOOLS.map(x => [x, name(s.tools?.[x])])), // who works for which coding tool, '' for the usual one
+    stream: cleanStream(s.stream), // the window for streams, see stream.js
     keys: { away: key(s.keys?.away), keep: key(s.keys?.keep) }, // shortcuts, none from the start
   };
 };
