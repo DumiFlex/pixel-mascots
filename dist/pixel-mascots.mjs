@@ -6160,16 +6160,16 @@ places:places2,open:null,tab:"care",offered:null,newest:!1,world:null,writable:!
 for(let fn2 of[...ears])fn2()},get met(){return starter&&!s.settings.unlocked?packs2.filter(p=>p.custom||s.save.met.includes(p.id)).map(p=>p.id):rules.ids},get room(){return moved3()<
 Math.min(home().length,roomFor(s.save))},get roomPrice(){return moved3()>=home().length?null:s.room?0:MASCOT_PRICE},get coins(){return coinsOf(s.save)},get snail(){if(!snail2||!s.settings.
 snail)return null;let way=wayTo(s.save.snail,dayOf(new Date));return{...way?{...way,done:!1}:{k:0,ready:!1,left:0,done:!0},had:s.save.snail.all,next:nextAt(packs2,s.save)}},get story(){
-return stories?s.save.story||cleanStory():null},readStory(){let{story}=s.save;if(!(!story||!s.writable||maps(story).every(m=>m.seen===far(m)))){for(let m of maps(story))m.seen=far(
-m);s.keep(),s.push()}},priceOf:x=>priceOf(x,!!snail2),owns(id4,kind2,what2){let x=s.pack(id4)[kind2].find(y=>y.id===what2);return!!x&&bought(kind2,x,s.save.pets[id4],s.settings)},buy(id4,kind2,what2){
-let x=KINDS.includes(kind2)&&s.pack(id4)?.[kind2].find(y=>y.id===what2);return!x||x.reward||!s.writable||s.owns(id4,kind2,what2)||s.priceOf(x)>s.coins?!1:(s.edit(v=>{v.pets[id4].bought[keyOf(
-kind2,what2)]=s.priceOf(x)}),s.push(),!0)},emojis(id4){let own4=s.save.pets[id4];return emojis&&own4?emojisOf(id4).map(x=>({...x,open:hasEmoji(x,own4,s.settings)})):[]},buyEmoji(id4,what2){
-let x=s.emojis(id4).find(y=>y.id===what2);return!x||x.open||!x.price||!s.writable||x.price>s.coins?!1:(s.edit(v=>{v.pets[id4].bought[keyOf("emojis",what2)]=x.price}),s.push(),!0)},
-backs(id4){let{unlocked}=s.settings,paid2=s.save.purse.trips;return backsOf(s.pack(id4)).map(x=>({...x,open:x.reward?s.save.awards.includes(x.reward):x.kind!=="trip"||unlocked||x.id in
-paid2||!s.priceOf(x)}))},scene(id4){let l=s.backs(id4);return l.find(x=>x.id===s.save.pets[id4].back&&x.open)||l[0]},back(id4,back7){return!s.writable||!s.backs(id4).some(x=>x.id===
-back7&&x.open)?!1:(s.edit(v=>{v.pets[id4].back=back7}),!0)},travel(id4){let x=TRIPS.find(y=>y.id===id4);return!x||!s.writable||s.settings.unlocked||id4 in s.save.purse.trips||s.priceOf(
-x)>s.coins?!1:(s.edit(v=>{v.purse.trips[id4]=s.priceOf(x)}),s.push(),!0)},award(id4){if(!isAward(id4)||s.save.awards.includes(id4))return!1;let got=new Map;s.edit(v=>{v.awards.push(
-id4);for(let p2 of packs2)got.set(p2.id,rewards(p2,v.pets[p2.id],v.awards))}),s.push();let p=s.world?.pets.find(q=>got.get(q.id)?.length);return p&&s.world.news(p,t("rewardNew",{what:got.
+return stories?s.save.story||cleanStory():null},readStory(i){let{story}=s.save,m=story&&s.writable&&maps(story)[i];!m||m.seen===far(m)||(m.seen=far(m),s.keep(),s.push())},priceOf:x=>priceOf(
+x,!!snail2),owns(id4,kind2,what2){let x=s.pack(id4)[kind2].find(y=>y.id===what2);return!!x&&bought(kind2,x,s.save.pets[id4],s.settings)},buy(id4,kind2,what2){let x=KINDS.includes(kind2)&&
+s.pack(id4)?.[kind2].find(y=>y.id===what2);return!x||x.reward||!s.writable||s.owns(id4,kind2,what2)||s.priceOf(x)>s.coins?!1:(s.edit(v=>{v.pets[id4].bought[keyOf(kind2,what2)]=s.priceOf(
+x)}),s.push(),!0)},emojis(id4){let own4=s.save.pets[id4];return emojis&&own4?emojisOf(id4).map(x=>({...x,open:hasEmoji(x,own4,s.settings)})):[]},buyEmoji(id4,what2){let x=s.emojis(
+id4).find(y=>y.id===what2);return!x||x.open||!x.price||!s.writable||x.price>s.coins?!1:(s.edit(v=>{v.pets[id4].bought[keyOf("emojis",what2)]=x.price}),s.push(),!0)},backs(id4){let{
+unlocked}=s.settings,paid2=s.save.purse.trips;return backsOf(s.pack(id4)).map(x=>({...x,open:x.reward?s.save.awards.includes(x.reward):x.kind!=="trip"||unlocked||x.id in paid2||!s.
+priceOf(x)}))},scene(id4){let l=s.backs(id4);return l.find(x=>x.id===s.save.pets[id4].back&&x.open)||l[0]},back(id4,back7){return!s.writable||!s.backs(id4).some(x=>x.id===back7&&x.
+open)?!1:(s.edit(v=>{v.pets[id4].back=back7}),!0)},travel(id4){let x=TRIPS.find(y=>y.id===id4);return!x||!s.writable||s.settings.unlocked||id4 in s.save.purse.trips||s.priceOf(x)>s.
+coins?!1:(s.edit(v=>{v.purse.trips[id4]=s.priceOf(x)}),s.push(),!0)},award(id4){if(!isAward(id4)||s.save.awards.includes(id4))return!1;let got=new Map;s.edit(v=>{v.awards.push(id4);
+for(let p2 of packs2)got.set(p2.id,rewards(p2,v.pets[p2.id],v.awards))}),s.push();let p=s.world?.pets.find(q=>got.get(q.id)?.length);return p&&s.world.news(p,t("rewardNew",{what:got.
 get(p.id).map(x=>x.name).join(", ")}),"looks"),[...got.values()].some(l=>l.length)},get tipped(){return s.save.awards.includes("tip")},thank(){if(s.tipped)return!1;s.award("tip");for(let p of packs2){
 let best=p.wear.find(x=>x.reward==="tip");best&&s.met.includes(p.id)&&s.wear(p.id,best.id)}for(let p of s.world?.pets||[])!p.gone&&!p.held&&p.go(async()=>{await p.down(),await p.act(
 "party")});return!0},get next(){return moved3()<home().length?{n:levelsOf(s.save),of:roomAt(Math.max(1,moved3()))}:null},choose(id4){let price2=s.roomPrice;price2===null||price2>s.

@@ -70,11 +70,11 @@ export function cardsOf(moments, id, eggs) {
 /* Where something lies that you haven't seen yet. A card lies with everybody who is on it, but only whoever it is of leads there: the
    others only have it as well (guest).
    days: every two pages, where a picture is new (diary) or waits for your answer   kept: the moments   crew: [who, its easter eggs]
-   story: { sides: on which page each part that has been told lies, seen: how many of them you have looked at }
+   stories: one map after another, { sides: on which page each part that has been told lies, seen: how many of them you have looked at }
    Gives back { tab, who, i, side, id }: which two pages, and which of both */
-export function newsOf({ days, kept, crew, story }) {
-  const l = (story?.sides || []).flatMap((side, n) =>
-    n < story.seen ? [] : [{ tab: 'stories', i: 0, side, id: `story ${n + 1}` }],
+export function newsOf({ days, kept, crew, stories = [] }) {
+  const l = stories.flatMap(({ sides, seen }, i) =>
+    sides.flatMap((side, n) => (n < seen ? [] : [{ tab: 'stories', i, side, id: `story ${i} ${n + 1}` }])),
   );
   days.forEach(({ moments, day, fresh }, i) => {
     if (fresh) l.push({ tab: 'days', i, side: 0, id: day, paper: day });

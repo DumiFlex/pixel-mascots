@@ -167,12 +167,20 @@ test('the bird leaves it alone, and it goes into the book when it was told', () 
 });
 
 test('in the book it is new until you have looked, on the page it lies on', () => {
-  const l = newsOf({ days: [], kept: [], crew: [], story: { sides: [0, 0, 1], seen: 1 } });
+  const l = newsOf({
+    days: [],
+    kept: [],
+    crew: [],
+    stories: [
+      { sides: [0, 0], seen: 2 },
+      { sides: [0, 0, 1], seen: 1 },
+    ],
+  });
   assert.deepEqual(
     l.map(x => [x.tab, x.side, x.id]),
     [
-      ['stories', 0, 'story 2'],
-      ['stories', 1, 'story 3'],
+      ['stories', 0, 'story 1 2'],
+      ['stories', 1, 'story 1 3'],
     ],
   );
   const m = { id: 'a'.repeat(12), at: 1e12, kind: 'together', by: 'gus', who: ['gus'], box: [0, 0, 9, 9] };

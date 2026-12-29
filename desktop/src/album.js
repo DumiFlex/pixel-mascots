@@ -24,7 +24,7 @@ import {
   shelves,
   wardrobe,
 } from './pictures/book.js';
-import { SIDES as STORY_SIDES } from './pictures/story.js';
+import { sidesOf } from './pictures/story.js';
 import { ONE, onePage } from './pictures/one.js';
 import { spreadsOf, thanksPages } from './pictures/thanks.js';
 import { breaks } from './flat/breaks.js';
@@ -35,7 +35,7 @@ import { begins } from './tape.js';
 import { longDate, monthYear } from './dates.js';
 import { dayKey, spelled } from './diary.js';
 import { issueOf } from './issue.js';
-import { PARTS } from '../../player/story.js';
+import { PARTS, latest, maps } from '../../player/story.js';
 import { BIRD } from './reporter.js';
 import { LINKS, signed } from '../../plugin/src/tips.js';
 import { cardsOf, daysOf, newsOf, wideAsPhoto } from './shelves.js';
@@ -253,43 +253,50 @@ export function createAlbum({
     return l.length ? l : [{ day: dayKey(Date.now()), moments: [] }];
   };
   /* ---- the story ---- */
-  /* what has been told of it, one after another, the end as well */
-  const told = () => {
-    const { story: s } = store;
-    return s ? [...s.parts, ...(s.end ? [s.end] : [])] : [];
-  };
+  /* what has been told of it: one map after another, and of each the parts, the end as well */
+  const told = () =>
+    (store.story ? maps(store.story) : [])
+      .map(({ id, parts, end, seen = 0 }) => ({ id, seen, parts: [...parts, ...(end ? [end] : [])] }))
+      .filter(m => m.parts.length);
   /* Its picture. One that was told anew has others */
   const partOf = (n, day) => kept().findLast(m => m.story === n && dayKey(m.at) === day);
+  const titleOf = (id, n) => t(id !== 'map' && (n === 1 || n > PARTS) ? `story_${id}_${n}` : `story_${n}`);
   function drawStories(v) {
-    const l = told();
-    if (!l.length) return null;
-    const n = l.length,
+    const all = told();
+    if (!all.length) return null;
+    /* it opens where something new is, or at the map they are at */
+    const at = v.i ?? all.findIndex(m => m.seen < m.parts.length),
+      i = at < 0 || at >= all.length ? all.length - 1 : at,
+      { id, parts: l } = all[i],
+      n = l.length,
       { by } = l[n - 1],
-      shown = seenOn(v, 'stories'),
-      news = newIn({ tab: 'stories', i: 0 }),
+      shown = seenOn(v, `stories ${i}`),
+      news = newIn({ tab: 'stories', i }),
       /* what somebody finds for the first time has words of its own */
-      own = n < PARTS && l.findIndex(p => p.by === by) === n - 1 && FINDERS.includes(by);
-    v.i = 0;
+      own = !i && n < PARTS && l.findIndex(p => p.by === by) === n - 1 && FINDERS.includes(by);
+    v.i = i;
     return drawnBy(
       pictures.storyPages(
         {
-          parts: l.map((p, i) => {
-            const pack = i < PARTS && (store.pack(p.by) || store.pack(store.met[0])),
-              m = partOf(i + 1, p.day),
-              id = `story ${i + 1}`;
+          id,
+          turns: [i > 0, i < all.length - 1],
+          parts: l.map((p, k) => {
+            const pack = k < PARTS && (store.pack(p.by) || store.pack(store.met[0])),
+              m = partOf(k + 1, p.day),
+              name = `story ${i} ${k + 1}`;
             return {
               day: short(p.day),
               ...(pack && { pack, wear: store.wears(pack) }),
               take: m?.id,
               name: m?.name,
-              fresh: news.here.some(x => x.id === id) || shown.has(id),
+              fresh: news.here.some(x => x.id === name) || shown.has(name),
             };
           }),
           pieces: PARTS,
           words: {
-            map: t('story_map'),
-            title: t(`story_${n}`),
-            lines: t(`story_text_${own ? by : n}`, { name: store.nameOf(by) }).split('|'),
+            map: t(`story_${id}`),
+            title: titleOf(id, n),
+            lines: t(`story_text_${own ? by : i ? `${id}_${n}` : n}`, { name: store.nameOf(by) }).split('|'),
             count: t('story_count', { n, all: PARTS }),
             scribble: t('story_scribble'),
           },
@@ -309,7 +316,7 @@ export function createAlbum({
         .map(id => store.pack(id))
         .filter(Boolean)
         .map(p => [p.id, p.secrets]),
-      story: { sides: told().map((_, i) => STORY_SIDES[i]), seen: store.story?.seen || 0 },
+      stories: told().map(({ id, parts, seen }) => ({ sides: sidesOf(id).slice(0, parts.length), seen })),
     });
     const here = x => at && x.tab === at.tab && x.i === at.i && (x.tab !== 'cards' || x.who === at.who),
       far = l.filter(x => !here(x) && !x.guest),
@@ -339,7 +346,7 @@ export function createAlbum({
       here.splice(here.indexOf(x), 1);
       if (x.tab === 'stories') {
         v.shown.add(x.id);
-        store.readStory();
+        store.readStory(x.i);
         any = true;
         continue;
       }
@@ -1579,7 +1586,7 @@ export function createAlbum({
           id: newId(),
           as: 'photo',
           ...(story
-            ? { story, name: t(`story_${story}`) }
+            ? { story, name: titleOf(latest(store.story).id, story) }
             : { fresh: true, diary: true, ...(first && { first }), ...(!yours && { waits: true, taker: by }) }),
         },
         ok = await desktop.store({ ...plain, ms, still, poses, dark, sound, cuts: cuts.map(c => c.toDataURL()) });

@@ -205,11 +205,12 @@ export function createMascots({
     get story() {
       return stories ? s.save.story || cleanStory() : null;
     },
-    /* you have looked at all of it that has been told */
-    readStory() {
+    /* you have looked at all that has been told of this map, one of story.js `maps` */
+    readStory(i) {
       const { story } = s.save;
-      if (!story || !s.writable || maps(story).every(m => m.seen === far(m))) return;
-      for (const m of maps(story)) m.seen = far(m);
+      const m = story && s.writable && maps(story)[i];
+      if (!m || m.seen === far(m)) return;
+      m.seen = far(m);
       s.keep();
       s.push();
     },
