@@ -112,9 +112,7 @@ try {
     await wait(300);
     await until(() => page.run(() => document.querySelector('.pxm-said').textContent !== 'One moment …'), 30000);
     const said = await page.run(() => document.querySelector('.pxm-said').textContent);
-    /* GitHub's Windows may have none after all: then the app has to say so */
-    console.log(`     it ${said ? 'did not open' : 'opened, and Windows has the picture'}`);
-    check('it opens, or the app says that it does not', said === '' || said.includes('share window'), said);
+    check('it opens, and Windows has the picture', said === '', said);
     await wait(4000);
     await tell(`shot ${path.join(out, 'share.png')}`);
     await tell('keys {ESC}');

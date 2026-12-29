@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
+- **More to eat.** Every mascot has seven things on the menu now. New are a geode, coal and a block of salt for Salty, grapes, a banana and a lollipop for Rollo, a lettuce, a pumpkin and dango for Bruno, somebody's sandwich, a doughnut and chips for Gus, and bubble tea for Moby. Everything is eaten in its own way.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **The camera flashes.** Whenever one of them takes a picture, there is a small burst of light right on the camera, never over the screen.
@@ -13,6 +14,8 @@
 - **37 outfits drawn again,** because they looked plain or messy beside the others. Among them Gus's bee and bat, Rollo's straw hat and skeleton, Salty's beard, moon staff and disco ball, Moby's swim ring and moustache, Bruno's mummy, Brick's clock, candle and nest, Nimbo's owl and brain, and Nook's crown, aerial and witch. What you own stays yours.
 - Fixed: Salty's hats keep their shape when he tilts, and his woolly hat keeps both ear flaps. The print on Nimbo's box stays on the box when he moves.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
+- **Nothing comes out of thin air any more.** Everybody's movements were gone through picture by picture. Gus pulls his megaphone and his laptop out from under the wing again instead of just having them, and puts his sunglasses on with his beak. Rollo's hats, helmet and headphones come from behind his back, Nimbo's things slide out from behind him, Salty's golden glove and diamond come from behind the hat. Bruno's chick fetches what it carries, Brick's bricks and pigeon come from above, and snow, ice and flowers go one by one.
+- **Better drawn easter eggs.** 18 of them got new drawings. Salty's monster is a grumpy lump with big teeth, who hangs on to the edge before it slips. Gus shoots at pigs with balloons, Moby is lifted in a cloth by four proper birds, Brick turns to bronze all over and lives in a round igloo, and Nook's wolf looks like a wolf.
 - Fixed: in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
 - Fixed: Brick and Nook no longer start a campfire. They have no fire, so everybody sat down around nothing.
 
