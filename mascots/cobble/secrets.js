@@ -14,9 +14,9 @@ const SCENES = {
   boulder: async s => { const [far, near] = ends(s); await s.walk(near, 'run'); await s.wait(300); const off = s.danger(() => s.pet.x, 14 * s.u); await s.walk(far, 'boulder'); off(); await s.play('giggle'); },
   /* a big moon comes up, and he goes past it with somebody on the front */
   moon: async s => {
-    const p = s.pet, u = s.u, half = 60 * u, dir = p.x < s.w / 2 ? 1 : -1, y = Math.max(60 * u, s.h * .4), home = p.x, on = s.ground, moon = s.prop(MOON, s.w / 2, y + 45 * u, 'pxm-back');
-    moon.el.animate([{ opacity: 0 }, { opacity: 1 }], 900); await s.duck(); await s.wait(500); const a = dir > 0 ? -half : s.w + half, b = dir > 0 ? s.w + half : -half; s.show(a, y); p.dir = dir; s.set('moonride');
-    await s.carry(Math.abs(b - a) / (4 * u * 16) * 1000, t => { p.x = lerp(a, b, t); p.y = y + 27 * u - Math.sin(t * 14) * 4 * u; p.player.opts.dark = Math.abs(p.x - s.w / 2) < 34 * u; });
+    const p = s.pet, u = s.u, half = 60 * u, dir = -s.wall, S = s.screen, y = Math.max(S.y0 + 60 * u, lerp(S.y0, S.y1, .4)), v = s.sky(y), mid = (S.x0 + S.x1) / 2, home = p.x, on = s.ground, moon = s.prop(MOON, mid, y + 45 * u, 'pxm-back');
+    moon.el.animate([{ opacity: 0 }, { opacity: 1 }], 900); await s.duck(); await s.wait(500); const [a, b] = dir > 0 ? [v.x0 - half, v.x1 + half] : [v.x1 + half, v.x0 - half]; s.show(a, y); p.dir = dir; s.set('moonride');
+    await s.carry(Math.abs(b - a) / (4 * u * 16) * 1000, t => { p.x = lerp(a, b, t); p.y = y + 27 * u - Math.sin(t * 14) * 4 * u; p.player.opts.dark = Math.abs(p.x - mid) < 34 * u; });
     moon.away(700); s.hide(); s.land(on, home); p.sink = 1; await s.rise();
   },
   /* one of the pebbles takes his star, and he wants it back */
@@ -29,14 +29,14 @@ const SCENES = {
     await s.wait(700); await s.play('giggle'); l.forEach((k, i) => setTimeout(() => k.alive && k.hop(), i * 60)); await s.play('dance');
   },
   party: async s => {
-    await s.walk(s.inside(s.pet.x, 150 * s.u)); const crew = [-3, -2, -1, 1, 2, 3].map(i => s.little({ x: s.inside(s.pet.x + i * 26 * s.u + Math.sign(i) * 14 * s.u) })); crew.forEach(k => k.rise()); s.every(520, () => { const x = s.w * Math.random(), y = s.ground.y - (.2 + Math.random() * .5) * Math.min(300, s.ground.y); s.burst(x, y, PARTY, 18, 70); const k = one(crew); if (!k.moves.length) k.hop(); });
+    await s.walk(s.inside(s.pet.x, 150 * s.u)); const crew = [-3, -2, -1, 1, 2, 3].map(i => s.little({ x: s.inside(s.pet.x + i * 26 * s.u + Math.sign(i) * 14 * s.u) })); crew.forEach(k => k.rise()); s.every(520, () => { const S = s.screen, x = lerp(S.x0, S.x1, Math.random()), y = s.ground.y - (.2 + Math.random() * .5) * Math.min(300, s.ground.y - S.y0); s.burst(x, y, PARTY, 18, 70); const k = one(crew); if (!k.moves.length) k.hop(); });
     await s.play('fireworks'); await s.play('dance'); await s.play('dance');
   },
   giant: async s => { await s.play('grumpy'); s.set('charge'); await s.sizes([1.2, 1.05, 1.4, 1.25, 1.7, 1.5, 2, 1.85, 2.2]); s.shake(9); s.say('WHO is small?'); await s.play('slam'); s.shake(12); await s.play('giggle'); await s.sizes([1.9, 1.6, 1.4, 1.2, 1], 60); await s.play('land'); },
   joke: async s => { await s.play('think'); s.say(one(JOKES), 7000); await s.wait(3200); await s.play('giggle'); },
   /* a falling star: catch it and you may wish for something */
   wish: async s => {
-    const dir = s.pet.x < s.w / 2 ? 1 : -1, x = s.pet.x + dir * 40, y = s.ground.y; let got = false; s.set('stars'); const from = [x - dir * Math.min(s.w * .5, 420), Math.max(20, y - 380)], to = [x + dir * Math.min(s.w * .4, 320), Math.max(60, y - 160)];
+    const S = s.screen, wide = S.x1 - S.x0, dir = -s.wall, x = s.pet.x + dir * 40, y = s.ground.y; let got = false; s.set('stars'); const from = [x - dir * Math.min(wide * .5, 420), Math.max(S.y0 + 20, y - 380)], to = [x + dir * Math.min(wide * .4, 320), Math.max(S.y0 + 60, y - 160)];
     s.actor('star-alone', 6000, t => ({ x: lerp(from[0], to[0], t), y: lerp(from[1], to[1], t), fade: t > .92 ? (1 - t) * 12 : 1 }), { onclick: q => { got = true; s.burst(q.x, q.y, ['#fff', L2, L1], 30, 80); return true; } });
     for (let i = 0; i < 60 && !got; i++) await s.wait(100); if (!got) return; s.found(); s.world.things.drop(s.pet, THINGS.find(t => t.id === 'star'), { falls: true }); await s.play('hearts'); s.say(one(['Wish received. I put it at the top of the queue.', 'Granted. Allow three to five eons for delivery.']));
   },

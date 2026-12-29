@@ -1631,8 +1631,9 @@ export const PLAYS = {
       const mid = (Math.min(...all.map(q => q.x)) + Math.max(...all.map(q => q.x))) / 2;
       s.shade(0.45);
       s.every(110, () => {
-        const y = s.ground.y;
-        s.bit(rnd(0, s.w), 0, {
+        const { x, y: top } = s.above(),
+          y = Math.max(s.ground.y, s.world.screen(x, s.ground.y - 1).y1) - top; // it lies down on what is there
+        s.bit(x, top, {
           color: one(['#ffffff', '#dbe8f4', '#f3f6ff']),
           size: one([1, 2, 2, 3]) * u,
           ms: rnd(4200, 6800),
@@ -1843,8 +1844,10 @@ export const PLAYS = {
       /* it comes out of the camera, and everybody wants to see it */
       const W = shot.w * shot.k,
         H = shot.h * shot.k,
-        cx = clamp((Math.min(...all.map(q => q.x)) + Math.max(...all.map(q => q.x))) / 2, W / 2 + 8, s.w - W / 2 - 8),
-        cy = Math.max(H / 2 + W * 0.026 + 16, s.ground.y - Math.max(...all.map(q => q.high)) - H / 2 - 26 * u);
+        v = s.screen,
+        mid = (Math.min(...all.map(q => q.x)) + Math.max(...all.map(q => q.x))) / 2,
+        cx = clamp(mid, v.x0 + W / 2 + 8, Math.max(v.x0 + W / 2 + 8, v.x1 - W / 2 - 8)),
+        cy = Math.max(v.y0 + H / 2 + W * 0.026 + 16, s.ground.y - Math.max(...all.map(q => q.high)) - H / 2 - 26 * u);
       const at = (px, py, z, turn) => {
         shot.el.style.transform = `translate(${crisp(px - W / 2)}px,${crisp(py - H / 2)}px) rotate(${turn}deg) scale(${z})`;
       };
@@ -2114,12 +2117,13 @@ function picture(s, all) {
     x0 = Math.min(...all.map(p => p.x - p.half)) - 10 * u,
     x1 = Math.max(...all.map(p => p.x + p.half)) + 10 * u,
     y1 = s.ground.y,
+    v = s.screen,
     w = Math.round((x1 - x0) / u),
     tall = Math.round(Math.max(...all.map(p => p.high)) / u) + 16,
     W = w + edge * 2,
     H = tall + 8 + edge + 12,
     c = document.createElement('canvas'),
-    k = Math.max(1, Math.min(u * 0.8, (s.w * 0.6) / W, (y1 * 0.55) / H));
+    k = Math.max(1, Math.min(u * 0.8, ((v.x1 - v.x0) * 0.6) / W, ((y1 - v.y0) * 0.55) / H));
   c.className = 'pxm-extra pxm-front';
   c.width = W;
   c.height = H;

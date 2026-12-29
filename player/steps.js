@@ -191,7 +191,7 @@ export function runner({ pics, mixed, has }) {
                   ? from(q, 'middle')
                   : x.at === 'up'
                     ? [p.x, p.y - p.high - far]
-                    : [clamp(p.x + p.dir * far * 1.6, 8, s.w - 8), p.y];
+                    : [clamp(p.x + p.dir * far * 1.6, p.view.x0 + 8, p.view.x1 - 8), p.y];
               tell(a, z => z.play(z.pick('kick'), { rate: 1.6 }));
               await s.wait(200);
               const it = s.prop(pic, x0, y0);

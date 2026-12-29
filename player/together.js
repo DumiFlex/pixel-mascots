@@ -151,7 +151,8 @@ export const GROUP = {
          front than the one before */
       all = [p0, ...l.map(g => g.pet)].sort((a, b) => b.high - a.high),
       n = all.length,
-      step = clamp(Math.min(s.ground.y * 0.26, s.ground.y - all[0].high * 1.3) / n, 0, 8 * u),
+      tall = s.ground.y - s.screen.y0,
+      step = clamp(Math.min(tall * 0.26, tall - all[0].high * 1.3) / n, 0, 8 * u),
       runs = q => q.pack.moves.run || q.pack.moves.walk,
       /* its nose while it runs, that is what counts at both lines */
       nose = new Map(all.map(q => [q, ((q.dir = d), q.front(runs(q).id, 0))])),

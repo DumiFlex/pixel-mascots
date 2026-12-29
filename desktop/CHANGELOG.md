@@ -25,6 +25,7 @@
 - **Nobody stands behind somebody else.** With all of them out there isn't room for everybody side by side. Whoever fits is in the picture with their whole face, and the text names the others too. A tower of them fits from top to bottom.
 - Fixed: in some pictures everybody stood below the ground or hung in the air above it, when they were on a window or in the middle of a jump.
 - Fixed: Brick and Nook no longer start a campfire. They have no fire, so everybody sat down around nothing.
+- **Easter eggs fit two screens of different height.** What marches, flies, falls or floats through them keeps to the floor, the edges and the top of the screen it is on. In Brick's "One of them moved" the bricks on the lower side of two screens used to stand below the edge, where nobody could see them. The same is fixed in about 25 other easter eggs and scenes, and water stands on the floor of each screen now.
 
 ## 0.3.0
 
