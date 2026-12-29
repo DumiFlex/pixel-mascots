@@ -169,6 +169,20 @@ test('one more while he eats waits on the ground until he gets to it', async () 
     ['eats cookie', 'eats pie'],
   );
 });
+test('knocked away in the middle of a snack: early on it gets that back, later it has had it', () => {
+  for (const [f, log, left] of [
+    [2, [], 1],
+    [12, ['feed', 'feed:cookie', 'fed'], 0],
+  ]) {
+    const { p, log: got, own } = hungry({ cookie: 0 }),
+      food = p.pack.foods.find(x => x.id === 'cookie');
+    p.player.length = 20;
+    p.player.f = f;
+    p.holding = { meal: food, eats: true };
+    p.letGo();
+    assert.deepEqual([got, own.snacks.cookie, p.holding], [log, left, null]);
+  }
+});
 test('a snack comes down on their own side of whoever stands beside them', () => {
   const { p, things } = hungry({ cookie: 1 });
   p.world.pets = [p, { key: 'box', x: 250, half: 20 }];

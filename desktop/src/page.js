@@ -115,6 +115,7 @@ async function begin() {
     ours: [...packs],
     say,
     desktop,
+    called: () => own.called,
     focus: {
       get on() {
         return !!focus?.on;
@@ -454,7 +455,8 @@ async function begin() {
   setInterval(() => ask(open), 500);
   desktop.on('freed', () => life?.freed());
   desktop.on('tug', p => life?.tugged(p));
-  let front = null; // where the window in front is
+  let front = null, // where the window in front is
+    fronted; // and the last one that wasn't ours, as text
   let playing = false; // it may have started before anybody was here
   const start = () => {
     store.mount(layer);
@@ -489,11 +491,14 @@ async function begin() {
   });
   desktop.on('front', r => {
     front = r ?? undefined;
+    const was = fronted;
+    if (r) fronted = JSON.stringify(r);
     /* you went to another window: that is a click somewhere else, only that nobody tells us of those */
     const { on } = store.world?.games || {},
-      at = r && JSON.stringify(r);
+      at = r && fronted;
     if (!on || !at) return;
-    on.front ??= at;
+    /* the one you were in before it began: the first we hear of may be the one you have just gone to */
+    on.front ??= was ?? at;
     if (on.front !== at) store.world.games.stop('another window');
   });
   desktop.on('idle', s => {

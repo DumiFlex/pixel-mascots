@@ -73,7 +73,7 @@ const places = s => (s.match(/\{\w+\}|#/g) || []).sort().join();
 for (const id of IDS)
   test(`${id}: every text is there, with its places, and nothing is left over`, () => {
     const { words, texts: mine } = LANGS[id];
-    assert.deepEqual(Object.keys(words), Object.keys(WORDS));
+    assert.deepEqual(Object.keys(words).sort(), Object.keys(WORDS).sort());
     assert.deepEqual(
       [...texts].filter(s => !mine[s]),
       [],

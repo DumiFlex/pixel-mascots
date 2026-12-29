@@ -128,7 +128,7 @@ export const DROWSY = {
         g.do(async x => (await x.act(has(x, 'thinking') ? 'thinking' : 'done', { rate: 1.7 }), x.loop(x.idle())), 3000);
         await s.wait(620);
       }
-      if (Math.random() < 0.6) {
+      if (s.luck('works') < 0.6) {
         /* there it is */
         s.sound('tada');
         s.says(p, 'Four hundred and seven tries. This is the one.', 2600);

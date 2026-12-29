@@ -7,3 +7,22 @@ export function codeIn(text) {
   const c = s.length === 12 ? s.match(/.{4}/g).join('-') : '';
   return isCode(c) ? c : '';
 }
+
+/* A name, yours or a friend's: one short line, with nothing in it that can't be seen, turns the line round or piles up. The relay
+   has the same (relay/src/words.js) */
+const NAME = 24;
+export const nameIn = s =>
+  typeof s === 'string'
+    ? [
+        ...s
+          .slice(0, 400)
+          .normalize('NFC')
+          .replace(/\s+/g, ' ')
+          .replace(/[\p{C}\u2028\u2029]/gu, '')
+          .replace(/(\p{M}{2})\p{M}+/gu, '$1')
+          .trim(),
+      ]
+        .slice(0, NAME)
+        .join('')
+        .trim()
+    : '';

@@ -175,7 +175,7 @@ export const BLIND = {
       s.says(p, with$(s, '$! There you are.', q.name), 2300);
       await s.wait(2500);
       s.react('laugh');
-      await s._(g.do(x => x.act(Math.random() < 0.5 ? 'done' : 'failed')));
+      await s._(g.do(x => x.act(s.luck('takes it') < 0.5 ? 'done' : 'failed')));
       await s.wait(600);
       s.world.count(p, 'mistaken');
     },

@@ -158,6 +158,8 @@ test('friends see what you see on it, and the relay lets all of it through', () 
   assert.deepEqual([there.wear, there.colour], [hat, colour], 'also where nobody has bought it');
   assert.ok(!JSON.stringify(cardOf({ pack: p, own: { ...own, name: 'Secret' } }, packs, calm)).includes('Secret'));
   assert.deepEqual(cardOf({ pack: { id: 'my-own' }, own }, packs, calm), { pack: 'bruno' }, 'one of your own making stays home');
+  assert.deepEqual(cardOf({ pack: { id: 'my-own' }, own }, packs, calm, 'Mia'), { pack: 'bruno', name: 'Mia' });
+  assert.deepEqual(relayed({ ...now, name: 'Mia' }), cardOf({ pack: p, own }, packs, calm, 'Mia'));
 });
 
 test('whoever is in the room comes in, and goes again', t => {

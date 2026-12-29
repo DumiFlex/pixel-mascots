@@ -1,7 +1,8 @@
 /* Tries visits with three of the built app and a relay of our own between them. All of them lie on the same screen, but each has only
    its own page to look at:
      (cd relay && npm ci) && node desktop/try/friends.mjs "…/Pixel Mascots.exe" pictures
-   It never touches the pointer. */
+   TRY_RELAY=wss://… takes a running one instead, TRY_THIRD=noodle somebody else for the third visitor. It never
+   touches the pointer. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRelay } from '../../relay/src/server.js';
@@ -9,8 +10,12 @@ import { begin, check, failed, until, wait } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
-const relay = createRelay(),
-  env = { PIXEL_MASCOTS_RELAY: `ws://127.0.0.1:${await relay.listen(0, '127.0.0.1')}/v1`, PIXEL_MASCOTS_NO_KEYS: '1' },
+const real = process.env.TRY_RELAY,
+  third = process.env.TRY_THIRD || 'gus',
+  Third = third[0].toUpperCase() + third.slice(1),
+  relay = !real && createRelay(),
+  at = real || `ws://127.0.0.1:${await relay.listen(0, '127.0.0.1')}/v1`,
+  env = { PIXEL_MASCOTS_RELAY: at, PIXEL_MASCOTS_NO_KEYS: '1' },
   own = { music: false, move: true, photos: false },
   one = port => {
     const x = begin({ exe, port, own, env, more: ['-Quiet'] });
@@ -68,7 +73,7 @@ try {
   for (const [p, pets] of [
     [a, ['bruno', 'cobble']],
     [b, ['bruno']],
-    [c, ['gus']],
+    [c, [third]],
   ]) {
     await until(() => p.run(() => !!window.pixelMascots?.store.world), 30000);
     await p.run(pets => {
@@ -86,7 +91,7 @@ try {
   await a.run(() => pixelMascots.store.show('bruno', 'friends'));
   await wait(800);
   await shot(a, '1-off', '.pxm-panel');
-  check('nobody is connected before it is switched on', relay.rooms.count.people === 0);
+  if (relay) check('nobody is connected before it is switched on', relay.rooms.count.people === 0);
   await say(a, 'on', true);
   await say(b, 'on', true);
   check('both have a code', !!(await until(async () => (await state(a)).code && (await state(b)).code, 15000)));
@@ -100,6 +105,16 @@ try {
   check('both are friends', !!(await until(async () => (await state(b)).list[0].here && (await state(a)).list[0].yes, 5000)));
   await wait(300);
   await shot(a, '3-list', '.pxm-panel');
+  /* somebody else goes along, who has to come out for it. Then Bruno again */
+  await a.run(() => pixelMascots.store.show('bruno', 'friends'));
+  const mine = () => a.run(() => [pixelMascots.friends.mine().id, pixelMascots.store.settings.pets.length].join());
+  await press(a, '.pxm-who', 'Mop');
+  check('Mop comes out to go along', !!(await until(async () => (await mine()) === 'mop,3', 5000)), await mine());
+  check('and the others see it', !!(await until(async () => (await state(b)).list[0].me?.pack === 'mop', 5000)));
+  await shot(a, '3-mop', '.pxm-panel');
+  await a.run(() => pixelMascots.store.set({ pets: ['bruno', 'cobble'] }));
+  await press(a, '.pxm-who', 'Bruno');
+  check('and Bruno again', !!(await until(async () => (await state(b)).list[0].me?.pack === 'bruno', 5000)), await mine());
   await a.run(() => pixelMascots.store.show(null));
   await wait(500);
   await say(b, 'visit', ca);
@@ -181,6 +196,18 @@ try {
   check('new clothes are seen there too', !!(await until(async () => (await worn(b, true)) === (await worn(a, false)), 4000)));
   /* a third one, who knows only the host */
   await say(c, 'on', true);
+  await c.run(() => pixelMascots.store.show(null) || pixelMascots.store.show(pixelMascots.store.settings.pets[0], 'friends'));
+  await wait(500);
+  await c.run(() => {
+    const e = document.querySelector('.pxm-called-me input');
+    e.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'Tom');
+    e.dispatchEvent(new Event('input', { bubbles: true }));
+    e.dispatchEvent(new Event('focusout', { bubbles: true })); // it isn't the window in front, so blur() does nothing
+  });
+  await wait(600);
+  await shot(c, 't0-name', '.pxm-panel');
+  await c.run(() => pixelMascots.store.show(null));
   await until(async () => (await state(c)).code, 15000);
   const cc = (await state(c)).code;
   await say(c, 'add', { code: ca, name: 'Alex' });
@@ -189,12 +216,15 @@ try {
   await say(c, 'visit', ca);
   const three = async () => (await Promise.all([a, b, c].map(guest))).map(l => l.sort());
   await until(async () => (await three()).every(l => l.length === 2), 20000);
+  /* a relay from before names lets none of them through */
+  const told = !real || (await state(b)).room.who.some(p => p.me.name === 'Tom');
+  if (!told) console.log('     this relay knows no names yet');
   check(
-    'three of them, and who doesn’t know somebody sees no name',
+    'three of them, under the names they gave themselves, or none',
     JSON.stringify(await three()) ===
       JSON.stringify([
-        ['Mia’s Bruno', 'Tom’s Gus'],
-        ['Alex’s Bruno', 'Somebody’s Gus'],
+        ['Mia’s Bruno', `Tom’s ${Third}`],
+        ['Alex’s Bruno', `${told ? 'Tom' : 'Somebody'}’s ${Third}`],
         ['Alex’s Bruno', 'Somebody’s Bruno'],
       ]),
     await three(),
@@ -286,7 +316,7 @@ for (const x of all) {
   await x.tell('quit').catch(() => {});
   x.ps.kill();
 }
-await relay.stop();
+if (relay) await relay.stop();
 if (!code && failed.length) code = 1;
 console.log(code ? `${failed.length} failed` : 'all good');
 process.exit(code);

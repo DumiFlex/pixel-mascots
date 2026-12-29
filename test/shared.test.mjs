@@ -176,6 +176,28 @@ for (const luck of [1, 2, 77, 4242])
     assert.ok(birds[0] < 2);
   });
 
+test('a scene for two is with the same one of three on every screen', async t => {
+  const a = await screen(t, ['bruno'], [['g', 'gus'], ['n', 'noodle']], 1700, true), // prettier-ignore
+    b = await screen(t, ['noodle'], [['g', 'gus'], ['a', 'bruno']], 1200); // prettier-ignore
+  await go(9000, [a, b]);
+  a.cast = ['bruno', 'gus@g', 'noodle@n'];
+  b.cast = ['bruno@a', 'gus@g', 'noodle'];
+  const all = pets(a, b),
+    with_ = [];
+  for (let luck = 1; luck < 9; luck++) {
+    ask('huff', [a, b], luck);
+    const seen = [new Set(), new Set()];
+    await go(60000, [a, b], () => {
+      all.forEach((l, i) => l.forEach((p, n) => n && p.cast === l[0] && seen[i].add(n)));
+      return seen.every(x => x.size) && all.every(l => !l[0].scene);
+    });
+    assert.deepEqual([...seen[0]], [...seen[1]], `luck ${luck}`);
+    with_.push(...seen[0]);
+    await go(20000, [a, b], () => idle([a, b]));
+  }
+  assert.equal(new Set(with_).size, 2, 'and not always the same one');
+});
+
 test('nobody in the room begins anything here alone, and only the host by itself', async t => {
   const a = await screen(t, ['bruno', 'brick'], [['g', 'gus']], 1500, true),
     T = a.w.together;

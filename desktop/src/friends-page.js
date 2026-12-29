@@ -1,6 +1,6 @@
 /* The page Friends in the panel: your code, who is there, and what you can do together. The list itself is kept by
    main/friends.js. */
-import { codeIn } from '../main/codes.js';
+import { codeIn, nameIn } from '../main/codes.js';
 import { CROSS } from '../../plugin/src/pieces.js';
 
 /* friends: see friends.js   time(): see main/timer.js   ours: the mascots everybody has   mail(how): see page.js   own(): the app's settings */
@@ -49,16 +49,17 @@ export const friendsPage =
         h('p', null, t('friendCodeHelp')),
       );
     }
-    /* a name you can change by typing over it. Nobody but you ever sees it */
+    /* What you call somebody, and nobody but you ever sees that. Empty, it is what they call themselves */
     function Name({ f }) {
-      const [text, set] = React.useState(f.name);
-      React.useEffect(() => set(f.name), [f.name]);
-      const done = () => (text.trim() ? text.trim() !== f.name && ask('name', { code: f.code, name: text }) : set(f.name));
+      const [text, set] = React.useState(f.given);
+      React.useEffect(() => set(f.given), [f.given]);
+      const done = () => text.trim() !== f.given && ask('name', { code: f.code, name: text });
       return h('input', {
         type: 'text',
         className: 'pxm-called',
         value: text,
         maxLength: 24,
+        placeholder: f.called || f.name,
         'aria-label': t('friendName'),
         title: t('friendNameTip'),
         onChange: e => set(e.target.value),
@@ -67,7 +68,8 @@ export const friendsPage =
       });
     }
     function Asks({ x }) {
-      const [name, set] = React.useState('');
+      const [name, set] = React.useState(''),
+        called = nameIn(x.me?.name) || t('friendWho');
       return h(
         'form',
         {
@@ -85,7 +87,7 @@ export const friendsPage =
             type: 'text',
             value: name,
             maxLength: 24,
-            placeholder: t('friendWho'),
+            placeholder: called,
             'aria-label': t('friendWho'),
             onChange: e => set(e.target.value),
           }),
@@ -188,19 +190,46 @@ export const friendsPage =
         h('p', null, t('friendRoomHelp')),
       );
     }
+    /* the name you go by. Whoever has given you one of their own sees that instead */
+    function Called() {
+      const { called } = own(),
+        [name, set] = React.useState(called),
+        now = React.useRef(),
+        save = () => nameIn(now.current) !== own().called && desktop.say('own', { called: nameIn(now.current) });
+      now.current = name;
+      React.useEffect(() => set(called), [called]);
+      React.useEffect(() => () => void save(), []); // the panel closes while you are still in there
+      return h(
+        'label',
+        { className: 'pxm-field pxm-called-me' },
+        h('span', null, t('myName'), h('small', null, t('myNameHelp'))),
+        h('input', {
+          type: 'text',
+          value: name,
+          maxLength: 24,
+          spellCheck: false,
+          placeholder: t('myNameNone'),
+          onChange: e => set(e.target.value),
+          onBlur: save,
+          onKeyDown: e => e.key === 'Enter' && save(),
+        }),
+      );
+    }
+    /* Everybody who lives with you can go. One that isn't out right now comes out for it, since you see all of it too */
     function Goes({ s }) {
       const st = useStore(),
+        { pets } = st.settings,
         who = friends.mine()?.id;
-      return (
-        st.settings.pets.length > 1 &&
+      return h(
+        React.Fragment,
+        null,
+        h('p', null, t('friendGoes')),
         h(
-          'section',
-          null,
-          h('h3', null, t('friendGoes')),
-          h(
-            'div',
-            { className: 'pxm-who', role: 'group', 'aria-label': t('friendGoes') },
-            st.settings.pets.map(st.pack, st).map(p =>
+          'div',
+          { className: 'pxm-who pxm-goers', role: 'group', 'aria-label': t('friendGoes') },
+          st.packs
+            .filter(p => st.met.includes(p.id))
+            .map(p =>
               h(
                 'button',
                 {
@@ -210,20 +239,21 @@ export const friendsPage =
                   title: st.nameOf(p.id),
                   'aria-label': st.nameOf(p.id),
                   'aria-pressed': who === p.id,
-                  onClick: () => ask('pack', p.id),
+                  onClick() {
+                    if (!pets.includes(p.id)) st.set({ pets: [...pets, p.id] });
+                    ask('pack', p.id);
+                  },
                 },
                 h(Portrait, { pack: p, colour: st.save.pets[p.id]?.colour, size: 38, pad: 4, k: 0.75 }),
               ),
             ),
-          ),
-          h('p', null, t('friendGoesHelp')),
-        )
+        ),
+        h('p', null, t(s.room ? 'friendGoesLater' : 'friendGoesHelp')),
       );
     }
     /* cards by airmail need no server, so this is here whether you meet friends or not */
     function Mail() {
       const [is, set] = React.useState(''),
-        [name, setName] = React.useState(own().called),
         take = how => async () => set((await mail(how)) || '');
       return h(
         'section',
@@ -238,20 +268,6 @@ export const friendsPage =
         ),
         is && is !== 'here' && h('p', { role: 'status' }, t(`mail_${is}`)),
         h('p', null, t('mailHow')),
-        h(
-          'label',
-          { className: 'pxm-field pxm-from' },
-          h('span', null, t('mailFrom'), h('small', null, t('mailFromHelp'))),
-          h('input', {
-            type: 'text',
-            value: name,
-            maxLength: 12,
-            placeholder: t('mailFromNone'),
-            onChange: e => setName(e.target.value),
-            onBlur: () => name.trim() !== own().called && desktop.say('own', { called: name.trim() }),
-            onKeyDown: e => e.key === 'Enter' && e.currentTarget.blur(),
-          }),
-        ),
       );
     }
     return function Friends() {
@@ -265,23 +281,30 @@ export const friendsPage =
           React.Fragment,
           null,
           h('section', null, h('h3', null, t('friends')), h('p', null, t('friendsAbout')), on),
+          h('section', null, h('h3', null, t('friendYou')), h(Called)),
           h(Mail),
         );
       return h(
         React.Fragment,
         null,
+        s.asks.length > 0 &&
+          h(
+            'section',
+            null,
+            h('h3', null, t('friendAsked')),
+            s.asks.map(x => h(Asks, { key: x.code, x })),
+          ),
         s.room && h(Together, { s }),
+        h('section', null, h('h3', null, t('friendYou')), h(Called), h(Goes, { s })),
         h(
           'section',
           null,
           h('h3', null, t('friends')),
-          s.asks.map(x => h(Asks, { key: x.code, x })),
           [...s.list].sort((a, b) => b.here - a.here || a.name.localeCompare(b.name)).map(f => h(Friend, { key: f.code, f, s })),
           h(Add, { s }),
           h('p', null, t('friendsHelp')),
         ),
         h('section', null, h('h3', null, t('friendMine')), h(Code, s)),
-        h(Goes, { s }),
         h(Mail),
         h(
           'section',

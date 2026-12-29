@@ -527,7 +527,7 @@ export const MISCHIEF = {
   spell: {
     lead: p => !!p.pack.pranks?.spell && !!p.pack.spell,
     mood: 1,
-    play: async (s, q, kind = one(Object.keys(SPELLS))) => {
+    play: async (s, q, kind = s.pickOne('spell', Object.keys(SPELLS))) => {
       const p = s.pet,
         u = s.u,
         S = p.pack.spell,

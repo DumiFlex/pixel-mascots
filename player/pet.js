@@ -346,6 +346,7 @@ export class Pet {
     if (!h || w.gone || this.dead) return;
     if (h.meal) {
       if (!h.eats || this.player.f < this.player.length / 4) this.giveBack(h.meal);
+      else this.hadSnack(h.meal); // most of it was gone: knocked away in the middle of a snack, it had that snack all the same
       return;
     }
     if (h.carried ? this.side || this.sink : h.using && this.player.f > this.player.length * 0.7) return;
@@ -2246,10 +2247,14 @@ export class Pet {
     this.holding.eats = true;
     await this._(this.player.play(f.eat, { item: f.id, dir: side, skip: got || f.skip }));
     this.holding = null;
+    this.hadSnack(f);
+    if (f.after) await this.play(f.after);
+  }
+  hadSnack(f) {
+    const w = this.world;
     w.count(this, 'feed');
     w.count(this, 'feed:' + f.id);
     w.earn(this, 'fed');
-    if (f.after) await this.play(f.after);
   }
   growUp(level, coins) {
     this.go(async () => {

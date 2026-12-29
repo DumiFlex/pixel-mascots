@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { codeOf, createRooms, ROOM } from '../src/rooms.js';
-import { clean, isCode } from '../src/words.js';
+import { clean, cleanName, isCode } from '../src/words.js';
+import { nameIn } from '../../desktop/main/codes.js';
 
 const secret = () => randomBytes(32).toString('base64url');
 function world() {
@@ -184,7 +185,23 @@ test('the same app a second time takes the place of the first', () => {
   assert.equal(again.code, b.code);
 });
 
-test('no texts get through', () => {
+test('a name is one short line, and nothing else', () => {
+  for (const [s, is] of [
+    ['  Mia\n\t B  ', 'Mia B'],
+    ['\u202Eevil\u200B\u0007', 'evil'],
+    ['x'.repeat(99), 'x'.repeat(24)],
+    ['😀'.repeat(30), '😀'.repeat(24)],
+    ['a' + '\u0301\u0302\u0303\u0304'.repeat(20), 'á\u0302\u0303'],
+    ['Мария', 'Мария'],
+    [' \u200B ', ''],
+    [{ a: 1 }, ''],
+  ])
+    assert.deepEqual([cleanName(s), nameIn(s)], [is, is], JSON.stringify(s));
+  assert.deepEqual(clean({ pack: 'gus', name: ' Mia ' }), { pack: 'gus', name: 'Mia' });
+  assert.deepEqual(clean({ pack: 'gus', name: '\n' }), { pack: 'gus' });
+});
+
+test('no other texts get through', () => {
   const w = world(),
     [a, b] = friends(w, 2);
   visit(b, a);
@@ -192,7 +209,7 @@ test('no texts get through', () => {
   for (const what of ['hello there', 'emoji:<b>', 'emoji:', 5, null, 'x'.repeat(99)]) b.say('do', { what });
   for (const is of ['constructor', '__proto__', 'nothing', undefined]) b.say(is, {});
   assert.deepEqual(a.take(), []);
-  assert.deepEqual(clean({ pack: 'gus', name: 'call me', colour: 'a b', wear: 'scarf+demo:hat', xp: 12.7, of: 'Mila' }), {
+  assert.deepEqual(clean({ pack: 'gus', name: 7, colour: 'a b', wear: 'scarf+demo:hat', xp: 12.7, of: 'Mila' }), {
     pack: 'gus',
     wear: 'scarf+demo:hat',
     xp: 12,

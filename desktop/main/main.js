@@ -417,7 +417,7 @@ async function start() {
   setInterval(async () => {
     if (!shown) return;
     const s = (await win.idle?.()) ?? powerMonitor.getSystemIdleTime();
-    if (s < 1) {
+    if (s < 2) {
       follow(); // or a pointer that has only just moved looks like a key
       send('front', inFront());
     }

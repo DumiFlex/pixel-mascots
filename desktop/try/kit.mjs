@@ -15,6 +15,18 @@ export const until = async (fn, ms = 15000) => {
   }
   return null;
 };
+/* Until nobody listens there any more: an app that was stopped may still hold its port for a while, and the next one would start
+   without. In a process of its own, so whoever starts the app needn't wait for it by itself */
+const freed = (port, ms = 15000) =>
+  execFileSync(process.execPath, [
+    '-e',
+    `const end = Date.now() + ${ms}, look = () => {
+      const s = require('node:net').createServer();
+      s.once('error', () => Date.now() < end && setTimeout(look, 200));
+      s.listen(${port}, '127.0.0.1', () => s.close());
+    };
+    look();`,
+  ]);
 export const failed = [];
 export const check = (what, ok, more = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : `  ${JSON.stringify(more)}`}`);
@@ -71,18 +83,25 @@ export function begin({ exe, port, own, more = [], env = {} }) {
     if (x.startsWith('failed')) throw new Error(`${line}: ${x}`);
     return x;
   };
-  const launch = () =>
-    spawn(exe, [...(linux && !process.getuid() ? ['--no-sandbox'] : []), `--remote-debugging-port=${port}`, '--mute-audio'], {
-      env: {
-        ...process.env,
-        ...env,
-        PIXEL_MASCOTS_DATA: data,
-        PIXEL_MASCOTS_LOG: '1',
-        PIXEL_MASCOTS_NO_MOUSE: '1',
-        ELECTRON_ENABLE_LOGGING: '1',
+  /* second: beside the one that runs, which it finds there */
+  const launch = ({ second } = {}) => {
+    if (!second) freed(port);
+    return spawn(
+      exe,
+      [...(linux && !process.getuid() ? ['--no-sandbox'] : []), `--remote-debugging-port=${port}`, '--mute-audio'],
+      {
+        env: {
+          ...process.env,
+          ...env,
+          PIXEL_MASCOTS_DATA: data,
+          PIXEL_MASCOTS_LOG: '1',
+          PIXEL_MASCOTS_NO_MOUSE: '1',
+          ELECTRON_ENABLE_LOGGING: '1',
+        },
+        stdio: 'inherit',
       },
-      stdio: 'inherit',
-    });
+    );
+  };
   /* Taken hold of too early, before the app has loaded its page, the line can stay silent for good. A new one answers */
   /* which: 'index' is the page over the desktop, 'stream' and 'frame' are the window for streams */
   async function connect(which = 'index') {

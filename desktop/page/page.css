@@ -338,6 +338,9 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   gap: 4px;
   margin-bottom: 12px;
 }
+.pxm-who.pxm-goers {
+  grid-template-columns: repeat(6, 1fr);
+}
 .pxm-ui .pxm-who button {
   display: grid;
   place-items: center;
@@ -575,7 +578,7 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
+  width: 54px;
   height: 44px;
   border-radius: 8px;
   background: var(--pxm-fill);
@@ -631,9 +634,15 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   width: 100%;
   transform-origin: 50% 100%;
 }
-.pxm-from input {
+.pxm-called-me input {
   box-sizing: border-box;
-  width: 130px;
+  width: 170px;
+  padding: 5px 9px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }
 /* a name over everybody while friends are here */
 .pxm-whose {

@@ -1,17 +1,17 @@
 /* Friends' mascots: who your friends are, and the line to the relay (../../relay) through which they come and go. It is only
-   there while you have switched it on. What leaves this computer is which mascot you bring, what it wears, that you are away or
-   focusing, and what it does with the others. Never a name, a window, a program or anything you type.
+   there while you have switched it on. What leaves this computer is which mascot you bring, what it wears, the name you go by if you
+   gave one, that you are away or focusing, and what it does with the others. Never what you call your friends, a window, a program
+   or anything else you type.
 
    The secret your friend code is made from stays in here; the page never sees it. */
 import { randomBytes } from 'node:crypto';
-import { codeIn, isCode } from './codes.js';
+import { codeIn, isCode, nameIn } from './codes.js';
 
 export const RELAY = process.env.PIXEL_MASCOTS_RELAY || 'wss://mascots.dumiflex.dev/v1',
   MOST = 60; // on the list
 const AGAIN = 300_000, // ms until somebody who hasn't said yes yet is asked once more
   BEAT = 45_000, // ms between two looks whether the line is still there
   LATE = 20_000; // and so long an answer may take
-const nameIn = x => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 24) : '');
 
 export function clean(raw) {
   const s = raw && typeof raw === 'object' ? raw : {},
@@ -23,7 +23,8 @@ export function clean(raw) {
     list: (Array.isArray(s.list) ? s.list : [])
       .filter(f => isCode(f?.code) && !seen.has(f.code) && seen.add(f.code))
       .slice(0, MOST)
-      .map(f => ({ code: f.code, name: nameIn(f.name) || f.code.slice(0, 4), yes: f.yes === true })),
+      /* given: what you call them, '' when you didn't say.   called: what they called themselves last */
+      .map(f => ({ code: f.code, given: nameIn(f.given ?? f.name), called: nameIn(f.called), yes: f.yes === true })),
     no: (Array.isArray(s.no) ? s.no : []).filter(isCode).slice(-200), // who isn't heard anymore
   };
 }
@@ -53,7 +54,13 @@ export function createFriends({ read, write, tell, hear, dial = url => new WebSo
     pack: kept.pack,
     door,
     room,
-    list: kept.list.map(f => ({ ...f, ...(here.get(f.code) || {}), here: here.has(f.code) })),
+    /* what you call them comes first, and then what they call themselves */
+    list: kept.list.map(f => ({
+      ...f,
+      ...(here.get(f.code) || {}),
+      name: f.given || f.called || f.code.slice(0, 4),
+      here: here.has(f.code),
+    })),
     asks: [...asks].map(([c, x]) => ({ code: c, me: x.me })),
   });
   const say = () => tell(state()),
@@ -147,8 +154,11 @@ export function createFriends({ read, write, tell, hear, dial = url => new WebSo
       if (m.is === 'hello') look();
     };
   }
-  const yes = c => {
-    if (kept.list.some(f => f.code === c && !f.yes)) keep({ list: kept.list.map(f => (f.code === c ? { ...f, yes: true } : f)) });
+  /* a friend is there, and says what they are called. That is remembered for when they are gone */
+  const yes = (c, me) => {
+    const called = nameIn(me?.name);
+    if (kept.list.some(f => f.code === c && (!f.yes || f.called !== called)))
+      keep({ list: kept.list.map(f => (f.code === c ? { ...f, called, yes: true } : f)) });
   };
   function got(m) {
     const from = isCode(m.from) ? m.from : '';
@@ -158,13 +168,13 @@ export function createFriends({ read, write, tell, hear, dial = url => new WebSo
       fails = 0;
       for (const p of m.here) {
         here.set(p.code, { me: p.me, busy: p.busy });
-        yes(p.code);
+        yes(p.code, p.me);
       }
       ask();
     } else if (m.is === 'here') {
       if (codes().includes(m.code)) {
         here.set(m.code, { me: m.me, busy: m.busy });
-        yes(m.code);
+        yes(m.code, m.me);
       }
       const x = room?.who.find(p => p.code === m.code);
       if (x) Object.assign(x, { me: m.me, busy: m.busy });
@@ -218,14 +228,16 @@ export function createFriends({ read, write, tell, hear, dial = url => new WebSo
     add(x) {
       const c = codeIn(x?.code);
       if (!c || c === code || codes().includes(c) || kept.list.length >= MOST) return;
+      const called = asks.get(c)?.me?.name;
       asks.delete(c);
-      keep({ list: [...kept.list, { code: c, name: x.name, yes: false }], no: kept.no.filter(n => n !== c) });
+      keep({ list: [...kept.list, { code: c, given: x.name, called, yes: false }], no: kept.no.filter(n => n !== c) });
       send('friends', { friends: codes() });
       ask();
       say();
     },
+    /* what you call them. Empty: whatever they call themselves */
     name(x) {
-      keep({ list: kept.list.map(f => (f.code === x?.code ? { ...f, name: nameIn(x.name) || f.name } : f)) });
+      keep({ list: kept.list.map(f => (f.code === x?.code ? { ...f, given: x.name } : f)) });
       say();
     },
     /* off the list, and not heard anymore: also for somebody who only asked */

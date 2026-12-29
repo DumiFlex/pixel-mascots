@@ -1,11 +1,14 @@
 /* The bottom of the sea: corals, kelp, a city that sank, a wreck, chimneys that smoke, and somebody with eight arms */
-import { box, dice, grain } from './grid.js';
+import { box, dice, dots, grain } from './grid.js';
 import { clam } from './treasure.js';
-import { CROSS, S, round, stand } from './land.js';
+import { CROSS, S, drift, footing, hill, noise, round, shadow, stand } from './land.js';
 
 const W = 640,
   H = 344,
   L = '#1c2b4a';
+const SHADE = '#1c4a5e4c',
+  SILT = ['#fff0c4', '#dfd3a0'],
+  STONES = { grass: null, stone: ['#fff0c4', '#7f9484'] };
 /* a branch, and at its end two thinner ones */
 const branch = (put, x, y, way, len, thick, c, r) => {
   if (len < 2) return;
@@ -17,13 +20,26 @@ const branch = (put, x, y, way, len, thick, c, r) => {
   }
   for (const s of [-1, 1]) branch(put, a, b, way + s * (0.35 + r() * 0.35), len * 0.68, Math.max(1, thick - 1), c, r);
 };
-const coral = (x, a, b, c, h = 24, seed = a) =>
-  stand(x, [h * 2, h + 4], put => branch(put, h, h + 4, 0, h * 0.36, 3, c, dice(seed)), a, b, L);
+const coral = (x, a, b, c, h = 24, seed = a) => {
+  shadow(x, a + 7, b, h * 0.62, 2.8, SHADE);
+  stand(x, [h * 2, h + 4], put => branch(put, h, h + 4, 0, h * 0.36, 3, c, dice(seed)), a, b - 2, L);
+  /* it grows on a stone */
+  stand(
+    x,
+    [15, 6],
+    put => round(put, 7, 6, 7, 6, (u, v) => (v > 0 ? null : u < -0.2 ? '#a9b8a4' : u < 0.45 ? '#7f9484' : '#5a7070')),
+    a,
+    b,
+    L,
+  );
+  drift(x, a, b, 9, SILT, { tall: 2 });
+};
 const PINK = ['#ffb3c4', '#ec5f86'],
   ORANGE = ['#ffd08a', '#ff8a3c'],
   VIOLET = ['#dcb8ff', '#9a62d8'];
 /* a round one with furrows */
-const brain = (x, a, b, w = 13, c = ['#ffe08a', '#e5a63c', '#b9742f']) =>
+const brain = (x, a, b, w = 13, c = ['#ffe08a', '#e5a63c', '#b9742f']) => {
+  shadow(x, a + 6, b, w + 3, 3, SHADE);
   stand(
     x,
     [w * 2 + 1, w + 1],
@@ -35,7 +51,10 @@ const brain = (x, a, b, w = 13, c = ['#ffe08a', '#e5a63c', '#b9742f']) =>
     b,
     L,
   );
-const kelp = (x, a, b, h, k = 0) =>
+  drift(x, a, b, w, SILT, { tall: 3 });
+};
+const kelp = (x, a, b, h, k = 0) => {
+  shadow(x, a + 6, b, 8, 2, SHADE);
   stand(
     x,
     [13, h],
@@ -51,10 +70,11 @@ const kelp = (x, a, b, h, k = 0) =>
     b,
     L,
   );
+  drift(x, a, b, 6, SILT, { tall: 3 });
+};
 /* a black smoker */
 const chimney = (x, a, b, h) => {
-  const r = dice(a);
-  for (let n = 0; n < 16; n++) {
+  for (let n = 15; n >= 0; n--) {
     const y = b - h - 2 - n * 2.2,
       R = 2 + n * 0.32;
     round(
@@ -63,27 +83,43 @@ const chimney = (x, a, b, h) => {
       y,
       R,
       R,
-      (u, v) => (u + v < -0.5 ? '#8892ad' : '#59638a'),
+      (u, v) => (u * u + v * v > 0.78 ? '#434d74' : u + v < -0.3 ? '#8f9ab5' : '#626d95'),
     );
   }
-  stand(
-    x,
-    [h, h],
-    put => {
-      for (let j = 0; j < h; j++) {
-        const w = 3 + j * 0.34 + (j % 5 < 2 ? 1 : 0);
-        for (let i = Math.round(-w); i <= w; i++)
-          put(
-            !j ? '#ff9a3c' : r() > 0.93 ? '#ff7a35' : i < -w * 0.3 ? '#8b7a94' : i < w * 0.4 ? '#64557a' : '#473c60',
-            (h >> 1) + i,
-            j,
-          );
-      }
-    },
-    a,
-    b,
-    L,
-  );
+  const n = noise(a),
+    bulge = 5,
+    W = 3 + h * 0.42;
+  shadow(x, a + 7, b + 2, W + 9, bulge + 2, SHADE);
+  for (let j = 0; j < h + bulge; j++) {
+    const w = Math.round(3 + Math.min(j, h) * 0.3 + (j / h) ** 3 * h * 0.12 + n(j / 2.5, 1) * 2.4 - 1);
+    for (let i = -w; i <= w; i++) {
+      const u = i / W,
+        end = h + bulge * (1 - u * u) - 1 - j;
+      if (end < 0 || (end < 3 && (end + 1) / 4 < grain(a + i, b + j))) continue;
+      /* pipes beside each other, with a crack of fire between them now and then */
+      const v = u * 1.4 + 0.5 * Math.sin(i * 1.5 + n(j / 8, 3) * 5),
+        hot = n(i / 1.6, j / 5) > 0.83 && end > 4;
+      box(
+        x,
+        Math.abs(i) === w && end > 3
+          ? L
+          : j < 2
+            ? '#ffb84a'
+            : hot
+              ? '#ff7a35'
+              : v < -0.5
+                ? '#a08fa8'
+                : v < 0.25
+                  ? '#75658a'
+                  : v < 0.8
+                    ? '#574a70'
+                    : '#3f3556',
+        a + i,
+        b - h + j,
+      );
+    }
+  }
+  footing(x, a, b, W, bulge, a, { grass: null, stone: ['#a08fa8', '#3f3556'], n: 7 });
 };
 const MARBLE = ['#f4f6ea', '#cfdcd8', '#8fb0b8'];
 const column = (put, i, top, low) => {
@@ -92,7 +128,8 @@ const column = (put, i, top, low) => {
     for (let q = 0; q < 5; q++) put(MARBLE[q === 1 ? 0 : q === 4 ? 2 : q === 2 ? 2 : 1], i + q, j);
   put(MARBLE[1], i - 1, low - 2, 7, 2);
 };
-const temple = (x, a, b) =>
+const temple = (x, a, b) => {
+  shadow(x, a + 16, b, 38, 5, SHADE);
   stand(
     x,
     [58, 40],
@@ -119,7 +156,24 @@ const temple = (x, a, b) =>
     b,
     L,
   );
-const statue = (x, a, b) =>
+  /* one column fell over long ago */
+  stand(
+    x,
+    [22, 6],
+    put => {
+      for (let i = 0; i < 22; i++)
+        if (i % 8 !== 7) for (let j = 0; j < 5; j++) put(MARBLE[j < 1 ? 0 : j < 3 ? 1 : 2], i, j + (i > 15 ? 1 : 0));
+    },
+    a + 30,
+    b + 7,
+    L,
+  );
+  drift(x, a + 30, b + 7, 12, SILT, { tall: 3 });
+  drift(x, a - 2, b, 30, SILT, { tall: 7, low: 4 });
+  footing(x, a, b + 1, 30, 3, 8, STONES);
+};
+const statue = (x, a, b) => {
+  shadow(x, a + 9, b, 13, 3, SHADE);
   stand(
     x,
     [16, 26],
@@ -138,6 +192,8 @@ const statue = (x, a, b) =>
     b,
     L,
   );
+  drift(x, a, b, 10, SILT, { tall: 6 });
+};
 const WRECK = [
   '......................kk........',
   '.........k............kwk.......',
@@ -157,7 +213,8 @@ const WRECK = [
   '...kkkkkkkkkkkkkkkkkkkkkkk......',
 ];
 const OCTO = ['#ff9a7a', '#e8604f', '#b33f48'];
-export const octopus = (x, a, b) =>
+export const octopus = (x, a, b) => {
+  shadow(x, a + 5, b, 25, 4, SHADE);
   stand(
     x,
     [44, 37],
@@ -184,6 +241,8 @@ export const octopus = (x, a, b) =>
     b,
     L,
   );
+  drift(x, a, b, 24, SILT, { tall: 4 });
+};
 const JELLY = (x, a, b, c = ['#ffe1f4', '#f0a6dc', '#c06ab8']) => {
   round(
     (k, i, j) => k && box(x, k, i, j),
@@ -249,6 +308,8 @@ export const deep = {
   seeds: [61, 24, 40],
   ground: ['#f3e3b0', '#dfd6a6', '#b7cba4', '#8fbba0'],
   beach: '#fff3c8',
+  crumbs: [1400, 260],
+  cliff: { rock: ['#d3c79a', '#9aa88e', '#66888c', '#2b5a78'], tall: 8, foam: '#1b4473' },
   shore: '#3a7f96',
   sea: ['#6cc3cc', '#3f9ab8', '#2c759f', '#225a8a', '#1b4473'],
   foam: '#a2e2e0',
@@ -265,7 +326,7 @@ export const deep = {
   ],
   seats: [[208, 160], [196, 270], [296, 178], [566, 138], [448, 262], [574, 262]], // prettier-ignore
   treasure: clam,
-  way: [0, [0.14, 0.42], 1, [0.4, 0.4], 2, [0.62, 0.62], 3, [0.82, 0.36], 4],
+  way: [[0.17, 0.72], [0.235, 0.52], [0.265, 0.38], [0.33, 0.35], [0.4, 0.4], 2, [0.62, 0.62], 3, [0.82, 0.36], 4],
   is(a, b, n) {
     const X = a / W,
       Y = b / H,
@@ -297,8 +358,18 @@ export const deep = {
       for (let y = 0; y < 190; y++)
         for (let i = 0; i < w; i++)
           if (0.42 - y / 460 > grain(a + i, y)) box(x, 'rgba(226,255,246,.34)', a + i - Math.round(y * 0.35), y);
-    /* ripples in the sand */
     const r = dice(5);
+    /* shells, stars and stones */
+    for (let k = 0; k < 150; k++) {
+      const [a, b] = [Math.floor(8 + r() * (W - 20)), Math.floor(8 + r() * (H - 20))];
+      if (!M[b * W + a] || !M[(b + 7) * W + a + 5] || !M[(b - 6) * W + a - 4]) continue;
+      const w = r();
+      if (w < 0.4) dots(x, ['.ll.', 'lsss'], { l: '#fff0c4', s: '#8a9a86' }, a, b);
+      else if (w < 0.62) dots(x, ['..o..', 'ooooo', '.ooo.', '.o.o.'], { o: '#f0825e' }, a, b);
+      else if (w < 0.8) dots(x, ['.p.p.', 'ppppp', '.ppp.'], { p: '#fbe6ee' }, a, b);
+      else dots(x, ['g..g', '.gg.'], { g: '#4f9468' }, a, b);
+    }
+    /* ripples in the sand */
     for (let k = 0; k < 90; k++) {
       const [a, b] = [Math.floor(r() * W), Math.floor(r() * H)];
       for (let i = 0; i < 12; i++) {
@@ -331,9 +402,27 @@ export const deep = {
       put(b2 + j, () => coral(x, a2 + i, b2 + j, c, h));
     put(b2 - 10, () => brain(x, a2 - 16, b2 - 8, 11));
     put(b2 + 22, () => brain(x, a2 + 22, b2 + 24, 9, ['#c8f0b8', '#7cc07a', '#4b8d6c']));
-    put(b3, () => S(x, WRECK, { k: L, b: '#b9804e', B: '#7f5234', d: '#22304e', w: '#e0c69a', s: '#fff3da' }, a3 + 4, b3 - 2));
+    put(b3, () => {
+      shadow(x, a3 + 14, b3 + 1, 24, 5, SHADE);
+      S(x, WRECK, { k: L, b: '#b9804e', B: '#7f5234', d: '#22304e', w: '#e0c69a', s: '#fff3da' }, a3 + 4, b3 + 1);
+      drift(x, a3 + 2, b3 + 1, 17, SILT, { tall: 4, low: 4 });
+      footing(x, a3, b3 + 1, 20, 3, 6, STONES);
+    });
+    for (const [i, j, w] of [
+      [214, 176, 18],
+      [330, 142, 20],
+      [452, 170, 18],
+      [96, 268, 16],
+      [540, 206, 15],
+      [300, 262, 15],
+    ])
+      put(j, () => hill(x, i, j, w, ['#fff0c4', '#dcd2a2', '#a5b692'], '#7f9484'));
     put(b4 + 7, () => S(x, CROSS, { r: '#e8402f', R: '#ff9d88' }, a4, b4 + 7));
-    put(b3 + 26, () => S(x, ANCHOR, { k: L, a: '#9fb2c8' }, a3 + 44, b3 + 26));
+    put(b3 + 26, () => {
+      shadow(x, a3 + 48, b3 + 26, 9, 2.4, SHADE);
+      S(x, ANCHOR, { k: L, a: '#9fb2c8' }, a3 + 44, b3 + 28);
+      drift(x, a3 + 44, b3 + 27, 9, SILT, { tall: 3 });
+    });
     for (const [a, b, h, k] of [
       [0.36, 0.42, 40, 1],
       [0.38, 0.45, 32, 3],

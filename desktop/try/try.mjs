@@ -495,7 +495,7 @@ try {
   let nothing = await cost(6);
   if (nothing.processor >= 3) nothing = await cost(6);
   check('and nothing runs meanwhile', nothing.processor < 3, nothing);
-  launch();
+  launch({ second: true });
   page = await connect();
   check('the panel still opens', !!(await until(() => page.run(() => !!document.querySelector('.pxm-panel')), 8000)));
   await wait(1200);

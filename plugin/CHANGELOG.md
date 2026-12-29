@@ -16,6 +16,7 @@
 - **Mop has a coat stand on a rug.** Both have been in his wool all along, and so has its coat. He tells it everything and waits politely for the answer. Gus puts its hat on crooked, and Mop straightens it without ever knowing.
 - **Little wishes.** Now and then one of them would like something: a picture with a friend, a dance, a snack, its hat on, or just five quiet minutes. A small cloud over its head shows what, and the pointer on it tells you in words. Click it, and it happens and brings a coin. Doing it yourself counts too. It is one wish a day for all of them together, only for what they have already, and when you do nothing it goes away by itself. The switch is **Wish for something now and then**, under **Settings**.
 - Fixed: the story by the fire stopped at once when neither Bruno nor Brick was listening.
+- Fixed: whoever is knocked away in the middle of a snack has eaten it. It used to be gone without counting.
 - **The website has moved** to [mascots.dumiflex.dev](https://mascots.dumiflex.dev/). Old links bring you there, and what your mascots learnt there and what you made in the workshop can come along with one click.
 - **A gallery for everybody who left a tip.** On the website hangs a picture for each of them, in the order they came, and the very first has a large one with the whole royal court. You choose the mascot, its colour, what it wears and where it is. The mascots from the pictures walk about in every room, look at them and take photos of each other. Only who wants to be seen is in it. **Who left a tip** under About takes you there.
 - **Small games with you.** There are three under **Care** in the panel. Rock, paper, scissors: best of three, and everybody has a habit you can find out. Gus cheats. Catch the snack: it runs to your pointer and eats what it catches, only not the chilli. Get it back: it has your key, so sneak up while it looks away and hold still while it looks. Each takes less than a minute and only the mouse. A win brings experience, the first one of the day a snack. A click anywhere else ends it.
@@ -50,6 +51,7 @@
 - Fixed: Nook's smoke no longer shows in small pictures of him, also when it touches a hat.
 - Fixed: the green face in the sidebar has even pixels at every zoom. One eye used to be wider than the other.
 - Fixed: whoever you took first is still the first one after a reload. They used to be sorted anew every time.
+- Fixed: the example under **Use it** on every mascot's page on the website stopped with an error. Mascots on a page of your own now speak English until you give them words of your own.
 
 ## 1.5.0 — 2026-12-29
 

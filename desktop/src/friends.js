@@ -1,6 +1,7 @@
 /* Friends' mascots on your desktop. main/friends.js has the list and the line; this one lets visitors in and out, puts a name
    over everybody while they are here, and hands on what they do together. Everybody in a room sees all of it on their own
    screen: each computer plays it by itself, only which scene and how it ends comes from outside. */
+import { nameIn } from '../main/codes.js';
 import { LENGTHS } from '../main/timer.js';
 import { emojisOf } from '../../player/emojis.js';
 import { clamp, coloured, wearing } from '../../player/rules.js';
@@ -19,13 +20,14 @@ export const whose = (name, what) => `${name}’${/s$/i.test(name) ? '' : 's'} $
 /* what of yours goes along: the one you chose, while it is out, or else the first of them */
 export const goes = (family, pack) => family.find(p => p.id === pack) || family[0] || null;
 /* what the others may know of it. A mascot of your own making stays at home, somebody else comes in its place */
-export const cardOf = (p, ours, settings) => {
-  if (!ours.some(q => q.id === p.pack.id)) return { pack: STAND_IN };
+export const cardOf = (p, ours, settings, name = '') => {
+  const by = name && { name };
+  if (!ours.some(q => q.id === p.pack.id)) return { pack: STAND_IN, ...by };
   /* what is seen on it, which isn't always what was picked: a season dresses it too */
   const wear = wearing(p.pack, p.own, settings),
     colour = coloured(p.pack, p.own, settings),
     { xp } = p.own,
-    o = { pack: p.pack.id };
+    o = { pack: p.pack.id, ...by };
   if (colour) o.colour = colour;
   if (wear) o.wear = wear;
   if (xp >= 1) o.xp = Math.floor(xp);
@@ -33,8 +35,8 @@ export const cardOf = (p, ours, settings) => {
 };
 
 /* full(): something has the screen to itself   locked(): nobody is at the computer   ours: the mascots everybody has
-   mailed(): the ids of those who came with a card (cards.js), who get a name too */
-export function createFriendly({ store, ours, say, desktop, focus, full, locked, mailed = () => [] }) {
+   called(): the name you go by, '' when you gave none   mailed(): the ids of those who came with a card (cards.js), who get a name too */
+export function createFriendly({ store, ours, say, desktop, focus, full, locked, called = () => '', mailed = () => [] }) {
   const world = () => store.world,
     ask = (what, value) => desktop.say('friends', what, value),
     guests = new Map(), // code: { id, card } of those who are here
@@ -47,7 +49,8 @@ export function createFriendly({ store, ours, say, desktop, focus, full, locked,
 
   const mine = () => goes(world()?.family || [], state?.pack),
     friend = code => state?.list.find(f => f.code === code),
-    nameOf = code => friend(code)?.name || say('friendOther'),
+    /* what you call them, or else what they call themselves: a friend of your friend, too */
+    nameOf = code => friend(code)?.name || nameIn(state?.room?.who.find(x => x.code === code)?.me?.name) || say('friendOther'),
     petOf = code => (code === state?.code ? mine() : world()?.pets.find(p => p.id === guests.get(code)?.id)) || null,
     codeOf = p => (p.friend ? [...guests].find(([, g]) => g.id === p.id)?.[0] : p === mine() && state?.code) || '';
   const tell = (text, act, ms = 6000) => {
@@ -62,7 +65,7 @@ export function createFriendly({ store, ours, say, desktop, focus, full, locked,
     /* the timer hears of it a moment later than this does */
     if (joint && (!state?.room || (!focus.running && performance.now() - joint > 3000))) joint = 0;
     ask('me', {
-      me: p && cardOf(p, ours, store.settings),
+      me: p && cardOf(p, ours, store.settings, called()),
       busy: focus.on ? 'focus' : locked() || away >= FAR ? 'away' : '',
       closed: !!joint,
       shut: !p || (focus.on && !joint) || locked() || full() || w.still || w.mode() !== 'off',
@@ -221,7 +224,12 @@ export function createFriendly({ store, ours, say, desktop, focus, full, locked,
   function heard(m) {
     const w = world();
     if (!w) return;
-    if (m.is === 'asked') tell(say('friendAsks'), [[say('friendLook'), () => store.show(mine()?.id, 'friends')]], 20000);
+    if (m.is === 'asked')
+      tell(
+        nameIn(m.me?.name) ? say('friendAsksBy', { name: nameIn(m.me.name) }) : say('friendAsks'),
+        [[say('friendLook'), () => store.show(mine()?.id, 'friends')]],
+        20000,
+      );
     else if (m.is === 'friend') tell(say('friendNew', { name: nameOf(m.code) }));
     else if (m.is === 'no') tell(say(`friendNo_${m.why}`, { name: nameOf(m.to) }));
     else if (m.is === 'home') {

@@ -143,7 +143,7 @@ const TAKES = {
   },
   /* runs, and gets pecked */
   run: async (s, p, g) => {
-    await flight(s, p, g, 2 + Math.round(Math.random()));
+    await flight(s, p, g, 2 + Math.round(s.luck('flights')));
     if (!g.here) return;
     face(p, g.pet);
     g.do(x => x.act('scared', { rate: 1.3 }));
@@ -192,9 +192,9 @@ async function flight(s, p, g, legs) {
   }
   if (g.here) await s._(after(p, q, m));
 }
-export const take = q => {
+export const take = (q, s) => {
   const l = ['unmoved', 'hide', 'stomp'].filter(k => has(q, k));
-  return l.length && (l[0] === 'unmoved' || Math.random() < 0.6) ? one(l) : 'run';
+  return l.length && (l[0] === 'unmoved' || s.luck('takes it') < 0.6) ? s.pickOne('how', l) : 'run';
 };
 
 export const PRANKS = {
@@ -214,7 +214,7 @@ export const PRANKS = {
         face(x, p);
       });
       await s._(shout(p));
-      await s._(TAKES[take(q)](s, p, g));
+      await s._(TAKES[take(q, s)](s, p, g));
       s.world.count(p, 'chased');
     },
   },
@@ -256,7 +256,7 @@ export const PRANKS = {
       await s.wait(secs(p, id) * 350);
       const [g] = q.asleep ? s.invite(true, q) : [];
       if (!g) return;
-      const own = take(q);
+      const own = take(q, s);
       const up = g.do(async x => {
         if (own === 'unmoved') {
           face(x, p);

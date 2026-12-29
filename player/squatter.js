@@ -149,7 +149,7 @@ export const NESTS = {
       g ||= s.invite(true, q)[0];
       if (!g || n.sitter !== q) return;
       await s._(shout(p));
-      const kind = take(q),
+      const kind = take(q, s),
         tools = Object.keys(d.tools).filter(k => k !== n.last),
         tool = one(tools);
       n.last = tool;

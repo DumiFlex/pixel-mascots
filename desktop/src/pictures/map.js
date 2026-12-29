@@ -7,6 +7,34 @@ import { INK, compass, noise, steps } from './land.js';
 export const W = 640,
   H = 344;
 const HEX = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+/* no puddles on the land, and no crumbs of it in the sea: what is smaller than least belongs to what is around it */
+function tidied(M, least) {
+  const seen = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    if (seen[i]) continue;
+    const l = [i];
+    seen[i] = 1;
+    for (const q of l)
+      for (const k of [q % W && q - 1, (q + 1) % W && q + 1, q - W, q + W])
+        if (k > 0 && k < W * H && !seen[k] && M[k] === M[i]) l.push(k) && (seen[k] = 1);
+    if (l.length < least[M[i]]) for (const q of l) M[q] = 1 - M[q];
+  }
+}
+/* the edge of the land towards you is a cliff that goes down to the water */
+function cliffs(x, M, n, { rock, tall = 5, foam }) {
+  for (let a = 1; a < W - 1; a++)
+    for (let y = 1; y < H - 12; y++) {
+      if (!M[y * W + a] || M[(y + 1) * W + a]) continue;
+      let h = 0;
+      while (h < 9 && y - h > 0 && M[(y - h) * W + a]) h++;
+      h = Math.round(Math.min(h * 0.7, tall + (n(a / 13, y / 13) - 0.5) * 5));
+      for (let j = 1; j <= h + 2; j++) {
+        if (M[(y + j) * W + a]) break;
+        const v = n(a / 2.6, 40) + (j / h) * 0.25;
+        box(x, j > h + 1 ? foam : j > h ? rock[3] : v < 0.42 ? rock[0] : v < 0.72 ? rock[1] : rock[2], a, y + j);
+      }
+    }
+}
 /* ---- all of it ---- */
 function island(name, def) {
   const { ink: L = INK, spots, old = '#b98a4c' } = def;
@@ -19,6 +47,7 @@ function island(name, def) {
   const M = new Uint8Array(W * H),
     D = new Int16Array(W * H).fill(999);
   for (let i = 0; i < W * H; i++) M[i] = land(i % W, Math.floor(i / W)) ? 1 : 0;
+  if (def.crumbs) tidied(M, def.crumbs);
   const l = [];
   for (let y = 0; y < H; y++)
     for (let a = 0; a < W; a++) {
@@ -82,6 +111,7 @@ function island(name, def) {
       for (const q of [0, 6]) dots(x, ['.ww...', 'w..w..'], { w: def.wave }, a + q, y);
     }
   }
+  if (def.cliff) cliffs(x, M, n1, { foam: def.foam, ...def.cliff });
   def.under?.({ x, M, D, r });
   const at = i => [Math.round(spots[i][0] * W), Math.round(spots[i][1] * H)];
   /* the way there */
@@ -101,7 +131,9 @@ function island(name, def) {
   const T = [],
     put = (y, f) => T.push([y, f]),
     q = (a, b) => [Math.round(a * W), Math.round(b * H)];
-  def.lay({ x, put, at, q });
+  /* is there land at a, b, and d further to every side */
+  const dry = (a, b, d = 4) => M[Math.round(b) * W + Math.round(a)] && D[Math.round(b) * W + Math.round(a)] >= d;
+  def.lay({ x, put, at, q, dry });
   T.sort((a, b) => a[0] - b[0]).forEach(t => t[1]());
   def.loose({ x });
   compass(x, Math.round(0.925 * W), Math.round(0.17 * H) + 6, 23, def.north);

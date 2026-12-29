@@ -1,6 +1,7 @@
 /* What is kept: settings, progress and the app's own choices, one JSON file each in the user's app data folder */
 import fs from 'node:fs';
 import path from 'node:path';
+import { nameIn } from './codes.js';
 import { cleanStream } from './streams.js';
 import { TOOLS } from './tools.js';
 
@@ -47,7 +48,7 @@ export const cleanOwn = raw => {
     private: yes('private', false),
     move: yes('move', false), // even when Windows has its animations turned off
     photos: yes('photos', true), // one of them may take a picture
-    called: typeof s.called === 'string' ? s.called.trim().slice(0, 24) : '', // your name, on a card by airmail
+    called: nameIn(s.called), // the name you go by: with friends, and on a card by airmail
     askMe: yes('askMe', true), // and ask about it at once; otherwise it waits in the book
     frame: yes('frame', false), // a picture frame on the desktop
     frameAt:

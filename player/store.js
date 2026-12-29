@@ -78,6 +78,7 @@ import { nextAt, treasures } from './treasures.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
 import { DAY } from './util.js';
+import { plain } from './words.js';
 
 const SLOW = 45000,
   same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -86,7 +87,7 @@ export function createMascots({
   places,
   key = 'pixel-mascots',
   defaults = {},
-  t,
+  t = plain,
   line,
   homeSide,
   onOpen,

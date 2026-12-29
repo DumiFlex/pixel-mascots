@@ -102,7 +102,7 @@ test('one adds the code, the other one says yes once, and from then on they just
     b = await w.app('gus');
   a.say('add', { code: b.s.code.toLowerCase(), name: '  Mia  ' });
   await flush();
-  assert.deepEqual(a.s.list, [{ code: b.s.code, name: 'Mia', yes: false, here: false }]);
+  assert.deepEqual(a.s.list, [{ code: b.s.code, name: 'Mia', given: 'Mia', called: '', yes: false, here: false }]);
   assert.deepEqual(b.s.asks, [{ code: a.s.code, me: { pack: 'bruno' } }]);
   assert.equal(b.heard.length, 1);
   b.say('add', { code: a.s.code, name: 'Tom' });
@@ -128,7 +128,7 @@ test('one adds the code, the other one says yes once, and from then on they just
   assert.deepEqual(a.heard.at(-1), { is: 'home', why: 'sent' });
 });
 
-test('no names and nothing else of yours ever leaves', async () => {
+test('what you call your friends, and anything else of yours, never leaves', async () => {
   const w = world(),
     a = await w.app(),
     b = await w.app('gus');
@@ -247,13 +247,51 @@ test('what is kept is looked through', () => {
   const x = clean({
     on: 1,
     secret: 'x',
-    list: [{ code: 'ABCD-EFGH-JKMN', name: ' a\nb '.repeat(9) }, { code: 'no' }, null],
+    list: [{ code: 'ABCD-EFGH-JKMN', given: ' a\nb '.repeat(9) }, { code: 'no' }, null],
     no: [5],
   });
   assert.equal(x.on, false);
   assert.equal(x.secret, '');
   assert.equal(x.list.length, 1);
-  assert.ok(x.list[0].name.length <= 24 && !x.list[0].name.includes('\n'));
+  assert.ok(x.list[0].given.length <= 24 && !x.list[0].given.includes('\n'));
   assert.deepEqual(x.no, []);
   assert.deepEqual(clean(null), { on: false, secret: '', pack: '', list: [], no: [] });
+});
+
+test('what they call themselves shows until you call them something, also when they are gone', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('noodle');
+  b.say('me', { me: { pack: 'noodle', name: 'Mia' } });
+  a.say('add', { code: b.s.code });
+  await flush();
+  assert.equal(a.s.list[0].name, b.s.code.slice(0, 4), 'nothing is known of somebody who hasn’t said yes');
+  b.say('add', { code: a.s.code, name: 'Alex' });
+  await flush();
+  assert.equal(a.s.list[0].name, 'Mia');
+  assert.equal(b.s.list[0].name, 'Alex');
+  b.say('me', { me: { pack: 'noodle', name: 'Mia Lou' } });
+  await flush();
+  assert.equal(a.s.list[0].name, 'Mia Lou');
+  a.say('name', { code: b.s.code, name: 'Sis' });
+  assert.equal(a.s.list[0].name, 'Sis');
+  b.f.stop();
+  await flush();
+  a.say('name', { code: a.s.list[0].code, name: ' ' });
+  assert.deepEqual([a.s.list[0].here, a.s.list[0].name], [false, 'Mia Lou']);
+  assert.equal(clean(a.kept).list[0].called, 'Mia Lou');
+});
+
+test('whoever asks says their name, and it stays when you say yes without typing one', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app();
+  b.say('me', { me: { pack: 'bruno', name: 'Tom' } });
+  await flush();
+  b.say('add', { code: a.s.code });
+  await flush();
+  assert.equal(a.s.asks[0].me.name, 'Tom');
+  a.say('add', { code: b.s.code, name: '' });
+  await flush();
+  assert.equal(a.s.list[0].name, 'Tom');
 });

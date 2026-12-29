@@ -532,7 +532,7 @@ export const TIES = {
       if (!g) return;
       const due = t.owes(p, q),
         d = await pairUp(s, g, 60, { room: 6 }),
-        n = due || (show++ % TRY.length) + 1;
+        n = due || (s.shared ? s.pickOne('try', [1, 2, 3]) : (show++ % TRY.length) + 1);
       g.do(async x => {
         await x.wait(500);
         x.dir = d; // not a look

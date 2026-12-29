@@ -86,15 +86,16 @@ try {
       4000,
     )),
   );
-  const xp = await page.run(() => pixelMascots.store.save.pets.rollo.xp);
-  await page.run(() => {
-    const { store } = pixelMascots;
-    store.hand('rollo').feed(store.pack('rollo').foods[0].id);
-  });
-  check(
-    'a snack from the panel is eaten there and counts here',
-    !!(await until(() => page.run(xp => pixelMascots.store.save.pets.rollo.xp > xp, xp), 25000)),
-  );
+  const xp = await page.run(() => pixelMascots.store.save.pets.rollo.xp),
+    snack = async () => {
+      await page.run(() => {
+        const { store } = pixelMascots;
+        store.hand('rollo').feed(store.pack('rollo').foods[0].id);
+      });
+      return until(() => page.run(xp => pixelMascots.store.save.pets.rollo.xp > xp, xp), 25000);
+    };
+  /* Salty may thump his staff beside him: knocked away before the first bite, he gets the snack back and is given it again */
+  check('a snack from the panel is eaten there and counts here', !!((await snack()) || (await snack())));
   check(
     'and the outfit is still the one you chose',
     await page.run(() => pixelMascots.store.save.pets.rollo.wear === pixelMascots.store.pack('rollo').wear[3].id),

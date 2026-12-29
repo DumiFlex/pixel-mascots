@@ -1,14 +1,41 @@
 /* Above the clouds in the evening: a castle, a mill, an island that floats, a rainbow between two clouds, and a ship that flies */
 import { box, dice, dots, grain } from './grid.js';
 import { aloft } from './treasure.js';
-import { CROSS, S, round, stand, tree } from './land.js';
+import { CROSS, S, round, shadow, stand, tree } from './land.js';
 
 const W = 640,
   H = 344,
   L = '#4a3a6e';
 const STONE = ['#fff4e6', '#e6d3dc', '#b59fc2'],
   ROOF = ['#ff8f7a', '#dc5240', '#a83a48'];
-const castle = (x, a, b) =>
+const SHADE = '#6a4a9a44';
+/* clouds heap up around whatever stands on them: some behind it, the others before its foot. l: [x, y, how large] */
+const heap = (x, a, b, l) => {
+  for (const [i, j, r] of l)
+    round(
+      (k, u, v) => k && box(x, k, u, v),
+      a + i,
+      b + j,
+      r,
+      r * 0.8,
+      (u, v) => {
+        const d = u * u + v * v,
+          t = v * 1.1 + u * 0.35;
+        return d > 0.82 && v < 0.15
+          ? '#c4aedb'
+          : t < -0.35
+            ? '#ffffff'
+            : t < 0.25
+              ? '#fdf3f8'
+              : v > 0.55 && (1 - v) * 2.2 < grain(Math.round(a + i + u * r), Math.round(b + j + v * r * 0.8))
+                ? null
+                : '#eadcf0';
+      },
+    );
+};
+const castle = (x, a, b) => {
+  heap(x, a, b, [[-34, -9, 13], [-22, -15, 12], [30, -13, 14], [42, -6, 11]]); // prettier-ignore
+  shadow(x, a + 14, b + 1, 42, 7, SHADE);
   stand(
     x,
     [64, 56],
@@ -39,7 +66,14 @@ const castle = (x, a, b) =>
     b,
     L,
   );
+  /* the gate stays free, with steps down from it */
+  for (let j = 0; j < 6; j++) box(x, j % 2 ? STONE[1] : STONE[0], a - 5 - j, b + j, 10 + j * 2, 1);
+  box(x, L, a - 11, b + 6, 22, 1);
+  heap(x, a, b, [[-30, 1, 11], [-19, 5, 9], [-38, 6, 9], [18, 5, 9], [30, 2, 12], [41, 6, 9]]); // prettier-ignore
+};
 const mill = (x, a, b) => {
+  heap(x, a, b, [[-11, -4, 8], [11, -5, 9]]); // prettier-ignore
+  shadow(x, a + 7, b, 15, 3.4, SHADE);
   stand(
     x,
     [18, 26],
@@ -64,9 +98,11 @@ const mill = (x, a, b) => {
       if (n > 4)
         for (let q = 1; q < 5; q++) box(x, q === 4 || n === 15 ? L : '#fff4e6', i - Math.sin(t) * q, j + Math.cos(t) * q);
     }
+  heap(x, a, b, [[-9, 2, 7], [9, 2, 8], [0, 5, 6]]); // prettier-ignore
 };
 /* earth with grass on it, trees and a fall that never lands */
 const floating = (x, a, b, w = 46) => {
+  shadow(x, a + 6, b + 52, w * 0.8, 6, SHADE);
   const r = dice(4);
   stand(
     x,
@@ -204,9 +240,15 @@ export const sky = {
   ],
   seats: [[150, 182], [156, 288], [336, 154], [474, 150], [470, 262], [580, 246]], // prettier-ignore
   treasure: aloft,
-  way: [0, [0.14, 0.58], 1, [0.4, 0.62], 2, [0.52, 0.52], 3, [0.78, 0.4], 4],
+  way: [[0.175, 0.47], [0.14, 0.58], [0.2, 0.74], [0.3, 0.76], [0.4, 0.66], [0.46, 0.46], [0.54, 0.33], [0.585, 0.42], [0.56, 0.6], [0.6, 0.77], [0.7, 0.8], [0.79, 0.77], 4], // prettier-ignore
   is: (a, b) => PUFFS.some(([p, q, r]) => Math.hypot(a - p, (b - q) * 1.15) < r * (b > q + r * 0.5 ? 0.92 : 1)),
   under({ x, M }) {
+    /* underneath they are in their own shade */
+    for (let a = 0; a < W; a++)
+      for (let y = 1; y < H - 1; y++)
+        if (M[y * W + a] && !M[(y + 1) * W + a])
+          for (let j = 0; j < 20 && M[(y - j) * W + a]; j++)
+            if ((1 - j / 20) * 1.1 > grain(a, y - j)) box(x, j < 5 ? '#b79fd4' : '#cdb9e2', a, y - j);
     /* every heap has light on it from the left, and lies on the one behind it */
     for (const [p, q, r] of [...PUFFS].sort((a, b) => a[1] - b[1]))
       for (let t = Math.PI * 1.02; t < Math.PI * 1.9; t += 0.5 / r) {

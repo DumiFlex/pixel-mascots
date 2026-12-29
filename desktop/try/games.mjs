@@ -216,11 +216,10 @@ try {
     await wait(2500);
     check('one begins', (await play('bruno', 'Rock')) === 'rps');
     await until(() => spot('.pxm-hand'), 8000);
-    await put(at[0] + 3, at[1]);
     await wait(1500);
     await put(at[0] - 3, at[1]);
     await front('two', 850);
-    check('a click on another window ends it', !!(await until(async () => !(await on()), 6000)));
+    check('a click on another window ends it', !!(await until(async () => !(await on()), 6000)), await why());
     check('and nothing is left of it', !!(await until(async () => !(await spot('.pxm-hand, .pxm-score')), 3000)));
     await wait(3000);
   }

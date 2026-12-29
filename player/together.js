@@ -61,6 +61,7 @@ export function planRace(l, shared) {
   });
   return out;
 }
+const LINED_UP = 7000; // ms from hearing of a race with friends until everybody is at the line on every screen
 const WHOLE = ['party', 'heroes', 'race'];
 const BUSY = ['held', 'drop', 'thrown', 'secret', 'moment', 'group', 'danger', 'play'];
 
@@ -212,6 +213,8 @@ export const GROUP = {
         }),
       ),
     );
+    /* Some of them have further to go to the line than others elsewhere. They wait there, so that it begins everywhere at once */
+    if (s.shared?.at) await s.wait(clamp(s.shared.at + LINED_UP - now(), 0, LINED_UP));
     /* ice that lies about here isn't there on friends' screens */
     if (s.shared) for (const q of all) q.clumsy = false;
     let out = null; // with a red card
@@ -471,8 +474,8 @@ const LONGEST = 75000, // no scene goes on for longer, whatever happens in it
   NEAR = 380, // how far away somebody still notices, at normal size
   TRY = 0.4; // how often an easter egg takes another turn, where there is one for it
 /* one of a list, the ones with more weight more often */
-const pickBy = (l, weight) => {
-  let n = Math.random() * l.reduce((sum, x) => sum + weight(x), 0);
+const pickBy = (l, weight, luck = Math.random()) => {
+  let n = luck * l.reduce((sum, x) => sum + weight(x), 0);
   return l.find(x => (n -= weight(x)) < 0) ?? l[0];
 };
 
@@ -535,13 +538,14 @@ export class Together {
   /* Everybody has been told: cast begins this, the first of them leads. Somebody may be in the air or in your hand here, so it
      waits for them, ten seconds at most. True when it has begun; a newer one takes its place */
   async perform(id, cast, luck) {
-    const mine = (this.next = {});
+    const mine = (this.next = {}),
+      at = now(); // everybody hears of it at nearly the same moment
     for (let i = 0; i < 50 && this.next === mine; i++) {
       const l = cast.map(id => this.world.pets.find(p => p.id === id)),
         [lead] = l;
       if (l.includes(undefined) || this.world.still || !(GROUP[id] || this.scene(id))) return false;
       if (!lead.held && !lead.air && !lead.silent) {
-        lead.shared = { cast, luck, until: now() + 15000 };
+        lead.shared = { cast, luck, at, until: now() + 15000 };
         if (this.others(lead, true).length === l.length - 1 && this.ready(id, lead, true)) {
           this.play(id, lead, true);
           return true;
@@ -813,7 +817,7 @@ export class Together {
         ? s.invite(asked)
         : l.includes(wanted)
           ? wanted
-          : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
+          : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)), s.luck('partner'));
     await s._(Promise.race([make.play(s, who), s.wait(make.longest ?? LONGEST)]));
     this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q, s.pet)) : [who]);
   }
