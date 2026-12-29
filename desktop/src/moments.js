@@ -1,10 +1,11 @@
 /* The last few seconds, so that a moment can still be kept when it is over. What is remembered is who played which picture where,
    never the screen: a picture is only drawn once you ask for one. */
 import { onCanvas } from '../../player/index.js';
+import { looks } from './boxes.js';
 
 export const EVERY = 100, // ms between two of them
   BACK = 10000, // ms: so far back you can go
-  LONG = 45000; // and so far when a scene or an easter egg took longer than that
+  LONG = 120000; // and so far when a scene or an easter egg took longer than that
 
 /* what goes in front of what, as in player/style.css */
 const DEEP = [
@@ -50,13 +51,15 @@ function shows(clip, w, h, k) {
 }
 
 /* What they are in the middle of: easter eggs first, then what several do together. On two screens it can be more than one */
-const keyOf = s => (s.key ? { key: s.key.who.map(p => p.id) } : {});
+const keyOf = s => (s.key ? { key: s.key.who.map(p => p.id), ...(s.key.best && { best: true }) } : {});
 export function goings(w) {
-  const open = w.pets.filter(p => p.scene?.open);
+  const open = w.pets.filter(p => p.scene?.open),
+    /* whoever walked into an easter egg belongs to it, but not whoever only watches */
+    joins = s => (s.guests || []).filter(g => g.here && !s.crowd?.has(g.pet)).map(g => g.pet.id);
   return [
     ...open
       .filter(p => p.scene.secret)
-      .map(p => ({ kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene, ...keyOf(p.scene) })),
+      .map(p => ({ kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene, ...keyOf(p.scene), with: joins(p.scene) })),
     ...open
       .filter(p => !p.scene.secret && p.scene.name)
       .map(p => ({
@@ -85,6 +88,36 @@ export function middle(pack, id, f, cycles = 1) {
   return f >= a && f < b;
 }
 
+/* The ground under somebody. In the air it belongs to no place, so what counts is what it would come down on: the window the
+   others stand on, and not the taskbar far below it */
+export function under(w, pet) {
+  const s = pet.on && w.surface(pet.on);
+  if (s) return s.y;
+  const l = w.surfaces().filter(q => !q.hang && pet.x >= q.x0 && pet.x <= q.x1 && q.y >= pet.y - 2);
+  return l.length ? Math.min(...l.map(q => q.y)) : pet.y;
+}
+
+/* Something the page draws by itself, and whatever lies in it: lights, ice, a race track. to: where the thing it lies in is */
+function boxed(e, g, to, u, more, within) {
+  const wide = parseFloat(g.width),
+    tall = parseFloat(g.height),
+    fade = Number(g.opacity) * more.fade;
+  if (!(wide > 0) || !(tall > 0) || fade < 0.02) return [];
+  const own = new DOMMatrix(place(g, wide, tall, u, u)),
+    at = to ? to.multiply(new DOMMatrix([1, 0, 0, 1, e.offsetLeft / u, e.offsetTop / u])).multiply(own) : own,
+    m = [at.a, at.b, at.c, at.d, at.e, at.f],
+    look = looks(g, u),
+    size = { wide: wide / u, tall: tall / u },
+    /* what it hides of the things in it */
+    room = g.overflow === 'hidden' ? [m[4], m[5], m[4] + size.wide, m[5] + size.tall] : within,
+    text = !e.children.length && e.textContent;
+  return [
+    ...(look ? [{ ...more, look, ...size, m, fade, ...(within && { within }) }] : []),
+    ...(text ? [{ z: more.z, text, mid: true, colour: g.color, size: parseFloat(g.fontSize) / u, ...size, m, fade }] : []),
+    ...[...e.children].flatMap(c => boxed(c, getComputedStyle(c), at, u, { ...more, fade }, room)),
+  ];
+}
+
 /* everything on the layer as it is now */
 export function look(w, now) {
   const u = w.unit,
@@ -96,7 +129,8 @@ export function look(w, now) {
     keys = new Map(goings(w).flatMap(o => (o.run.key?.things || []).map(e => [e, o.run]))),
     /* whoever takes a picture brings things that don't belong in it, see player/snap.js */
     out = new Set(w.pets.flatMap(p => (p.scene?.unseen ? [...p.scene.parts] : [])));
-  let said = '';
+  let said = '',
+    dark = 0; // how dark it is behind them
   for (const e of w.layer.children) {
     const pet = pets.get(e);
     if (pet) {
@@ -122,7 +156,7 @@ export function look(w, now) {
         id: pet.id,
         x: pet.x / u,
         y: pet.y / u,
-        floor: (w.surface(pet.key)?.y ?? pet.y) / u,
+        floor: under(w, pet) / u,
         half: pet.half / u,
         high: pet.high / u,
         anim: id,
@@ -135,7 +169,10 @@ export function look(w, now) {
       continue;
     }
     if (e.classList.contains('pxm-say')) continue;
-    if (e.classList.contains('pxm-shade')) continue;
+    if (e.classList.contains('pxm-shade')) {
+      dark = Math.max(dark, Math.round(Number(getComputedStyle(e).opacity) * 100) / 100);
+      continue;
+    }
     if (on && e.classList.contains('pxm-parcel')) continue; // the snail only passes by
     if (out.has(e) || e.classList.contains('pxm-snap')) continue;
     const c = e.tagName === 'CANVAS' ? e : e.querySelector('canvas'),
@@ -163,36 +200,35 @@ export function look(w, now) {
       wide = parseFloat(g.width),
       tall = parseFloat(g.height),
       text = e.classList.contains('pxm-shout') && e.textContent;
-    if (!(wide > 0) || !(tall > 0) || Number(g.opacity) < 0.15) continue;
-    const m = place(g, wide, tall, u, u);
+    if (!(wide > 0) || !(tall > 0) || Number(g.opacity) < 0.02) continue;
     if (text)
       parts.push({
         z: 4,
         text,
         colour: g.color,
         size: parseFloat(g.fontSize) / u,
-        m,
+        m: place(g, wide, tall, u, u),
         wide: wide / u,
         tall: tall / u,
         fade: Number(g.opacity),
       });
-    else if (/^rgb/.test(g.backgroundColor) && g.backgroundColor !== 'rgba(0, 0, 0, 0)' && wide < 600)
-      parts.push({
-        z: deep(e),
-        colour: g.backgroundColor,
-        wide: Math.max(1, Math.round(wide / u)),
-        tall: Math.max(1, Math.round(tall / u)),
-        m,
-        fade: Number(g.opacity),
-        ...(keys.has(e) && { key: keys.get(e) }),
-      });
+    else {
+      const l = boxed(e, g, null, u, { z: deep(e), fade: 1, ...(keys.has(e) && { key: keys.get(e) }) });
+      /* most of them are only a spot of one colour */
+      for (const { look, ...p } of l)
+        parts.push(
+          look && Object.keys(look).join() === 'colour'
+            ? { ...p, colour: look.colour, wide: Math.max(1, Math.round(p.wide)), tall: Math.max(1, Math.round(p.tall)) }
+            : { ...p, ...(look && { look }) },
+        );
+    }
   }
   /* what is said in it. Never what somebody only passes on to you: that may be private */
   const says = p => (p?.bubble && !p.bubble.own && !p.asking && p.bubble.tagName === 'DIV' ? p.bubble.textContent : '');
   if (on) for (const p of [on.run.pet, ...(also.length ? [] : w.pets)]) said ||= says(p);
   for (const o of also) o.said = says(o.run.pet);
   parts.sort((a, b) => a.z - b.z);
-  return { t: now, on, ...(also.length && { also }), parts, crew, said };
+  return { t: now, on, ...(also.length && { also }), parts, crew, said, ...(dark && { dark }) };
 }
 
 /* The last seconds. While something special goes on, all of it stays, from its beginning */

@@ -896,6 +896,13 @@ export class Together {
       wide = Math.min(p.half + by.half * 2 + 34 * this.world.unit, (b - a - others.reduce((n, q) => n + q.half * 2, 0)) / 2);
     if (wide > p.half) aside(stage, p.x - wide, p.x + wide);
     if (id === 'own') stage.enter(by);
+    /* the two of them at it is what the picture is of */
+    const own = [egg.like || egg.play || egg.id, egg.id];
+    stage.shotWhile(
+      () =>
+        !by.gone && Math.abs(by.x - p.x) < (p.half + by.half) * 1.3 && (own.includes(p.player.id) || own.includes(by.player.id)),
+      [p, by],
+    );
     await stage._(Promise.race([how.play(stage, g, egg.like || egg.play || egg.id), stage.wait(LONGEST)]));
     this.world.count(by, 'stage');
     if (!how.nice) {

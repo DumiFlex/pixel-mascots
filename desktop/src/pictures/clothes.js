@@ -107,6 +107,7 @@ export function dressed(film, clothes, things, packOf) {
       get() {
         const [c, x] = make(SHEET.w, SHEET.h);
         print(x, parts(film, i, clothes, things, packOf), 0, 0);
+        if (film.dark?.[i]) c.dark = film.dark[i];
         Object.defineProperty(cuts, i, { value: c, enumerable: true });
         return c;
       },

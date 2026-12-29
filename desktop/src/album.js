@@ -76,7 +76,12 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
   /* ---- what is in the book ---- */
   async function drawn(id) {
     if (!films.has(id)) {
-      const f = desktop.film(id).then(async x => x && { ...x, cuts: await Promise.all(x.cuts.map(image)) });
+      const f = desktop.film(id).then(async x => {
+        if (!x) return x;
+        const cuts = await Promise.all(x.cuts.map(image));
+        x.dark?.forEach((k, i) => k && (cuts[i].dark = k));
+        return { ...x, cuts };
+      });
       f.catch(() => films.delete(id));
       films.set(id, f);
       if (films.size > CACHED) films.delete(films.keys().next().value);
@@ -642,7 +647,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
           m = { ...rest, id: newId(), as: v.as, fresh: true, diary: true },
           ok = await desktop.store({ ...m, cuts: cuts.map(c => c.toDataURL()) });
         if (ok) {
-          const { ms, still, poses, ...plain } = m;
+          const { ms, still, poses, dark, ...plain } = m;
           book = { ...book, moments: [...book.moments, plain] };
           changed();
         }
@@ -1107,7 +1112,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       if (!k) return null;
       const r = pictures.take({ list: shots, i: last ? shots.length - 1 : k.at, only: on?.by, store, now: new Date() });
       if (!r) return null;
-      const { cuts, ms, still, poses, ...plain } = {
+      const { cuts, ms, still, poses, dark, ...plain } = {
           ...r,
           id: newId(),
           as: 'photo',
@@ -1117,10 +1122,10 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
           ...(first && { first }),
           taker: by,
         },
-        ok = await desktop.store({ ...plain, ms, still, poses, cuts: cuts.map(c => c.toDataURL()) });
+        ok = await desktop.store({ ...plain, ms, still, poses, dark, cuts: cuts.map(c => c.toDataURL()) });
       if (!ok) return null;
       book = { ...book, moments: [...book.moments, plain] };
-      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses }));
+      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses, dark }));
       const waits = book.moments.filter(m => m.waits && !m.first);
       if (waits.length > WAITING) settle(waits[0].id, false);
       changed();

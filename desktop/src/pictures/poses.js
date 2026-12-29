@@ -32,12 +32,14 @@ export function posesOf(l, at, only) {
           where = {
             m: short([a, b, c, d, e - at.left, f - at.up]),
             ...(p.clip && { clip: short(p.clip) }),
+            ...(p.within && { within: short(p.within.map((v, i) => v - (i % 2 ? at.up : at.left))) }),
             ...((p.fade ?? 1) < 1 && { fade: Math.round(p.fade * 100) / 100 }),
           };
         if (p.pack && p.pet && plain(p.shown)) return { pet: p.pet, shown: p.shown, wears: p.wears, ...where };
         if (p.pack) return { thing: thing(p, p.pack.W, p.pack.H), ...where };
         if (p.px) return { thing: thing(p, p.w, p.h), ...where };
-        if (p.text) return { text: p.text, colour: p.colour, size: p.size, ...where };
+        if (p.text) return { text: p.text, colour: p.colour, size: p.size, ...(p.mid && { mid: [p.wide, p.tall] }), ...where };
+        if (p.look) return { look: p.look, wide: p.wide, tall: p.tall, ...where };
         return { colour: p.colour, wide: p.wide, tall: p.tall, ...where };
       }),
   );
@@ -45,4 +47,12 @@ export function posesOf(l, at, only) {
 }
 /* and the parts of one of them again, as print() takes them. things: the pictures, loaded   packOf: a mascot by its id */
 export const partsOf = (parts, things, packOf) =>
-  parts.map(p => (p.pet ? { ...p, pack: packOf(p.pet) } : 'thing' in p ? { ...p, sheet: things[p.thing] } : p));
+  parts.map(p =>
+    p.pet
+      ? { ...p, pack: packOf(p.pet) }
+      : 'thing' in p
+        ? { ...p, sheet: things[p.thing] }
+        : p.mid
+          ? { ...p, wide: p.mid[0], tall: p.mid[1] }
+          : p,
+  );

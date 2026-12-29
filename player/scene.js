@@ -63,6 +63,11 @@ export class Scene {
   endShot() {
     this.key = null;
   }
+  /* The high point, when there is one: it doesn't come every time, so shot() is for when it doesn't */
+  best(who, ...things) {
+    this.shot(who, ...things);
+    this.key.best = true;
+  }
   /* the same for as long as ok() says so, whenever that is */
   shotWhile(ok, ...what) {
     let on = false;

@@ -10,9 +10,9 @@ export const REST = 10 * 60e3, // ms between two pictures nobody asked for, twic
   TIRED = 3, // times it gets longer
   OFTEN = { egg: 0.35, group: 0.3 }, // how often somebody takes one of what you have seen before
   SELFIE = 0.15, // and how often they take one of themselves after they did something together
-  MORE = 5000, // ms after the button was pressed that may still be the best of it
+  MORE = 60000, // ms after the button was pressed that still belong to it: a film goes on to the end
   LOOKS = [2000, 3600], // ms until somebody has noticed
-  STAYS = 40000, // ms the bird waits at most until an easter egg is over
+  STAYS = 60000, // ms the bird waits at most until an easter egg is over
   HEARS = 12000, // and until nobody is told anything anymore
   LATE = 60000, // ms a picture that is owed waits for the bird; then it goes into the book without a question
   LANDS = 6000; // ms until whoever found something in the air is down again and plays what belongs to it
@@ -194,8 +194,8 @@ export class Photographer {
   flown(w) {
     return !!w.packs?.some(q => q.id === 'bruno');
   }
-  /* What the picture shows is only settled when they are done, or after a few seconds: the best of it may come right after the
-     button was pressed */
+  /* What the picture shows is only settled when they are done: the best of it may come right after the button was pressed, and what
+     moves is there from its beginning to its end */
   async show(by, on, { not, last, shots: had, who, r = {}, quiet } = {}) {
     const at = this.clock();
     if (!quiet) this.last = at;

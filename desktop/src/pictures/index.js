@@ -36,6 +36,7 @@ export function take({ list: all, i, only, store, now, film = true }) {
     cuts: l.map(x => cutOut(x, at, lead)),
     ms: l.map((x, q) => Math.min(500, Math.round((l[q + 1]?.t ?? x.t + 100) - x.t))),
     still,
+    ...(l.some(x => x.dark) && { dark: l.map(x => x.dark || 0) }),
     ...(film && { poses: posesOf(l, at, lead) }),
   };
 }

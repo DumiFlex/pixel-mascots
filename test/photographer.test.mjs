@@ -234,8 +234,8 @@ test('for a selfie everybody moves up until all of them fit, and nobody changes 
     m.parts.map(p => p.m[4]),
     [...xs.map(x => x - 25), 7],
   );
-  const party = [shot('party')];
-  assert.equal(moveUp(party, 0), party, 'nothing else is moved');
+  const alone = [{ ...shot('party'), on: null }];
+  assert.equal(moveUp(alone, 0), alone, 'nothing else is moved');
 });
 
 test('whoever comes too late still has the picture, and whoever is called away is made up for', async () => {

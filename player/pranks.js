@@ -387,11 +387,18 @@ export const PRANKS = {
       await s._(p.walk(from, 'run'));
       await s.all(ready);
       await s.wait(300);
-      const lost = () => l.map(g => g.pet).find(q => ['slip', 'faint'].includes(q.player.id));
       s.shotWhile(() => p.player.id === m.id, [p]);
+      /* the more of them lie on their backs, the better */
+      const down = q => {
+        const [id, f] = q.player.shown || [];
+        return ['slip', 'faint', 'failed'].includes(id) && f > q.pack.total(id) * 0.2 && f < q.pack.total(id) * 0.7;
+      };
+      let fell = false;
       s.tick(() => {
-        const q = lost();
-        if (q) s.shot([q, p]);
+        const q = all.filter(down);
+        if (q.length) s.best([...q, p]);
+        else if (fell) s.endShot();
+        fell = q.length > 0;
         return true;
       });
       await s._(p.stride(to, m));
@@ -556,7 +563,7 @@ export const PRANKS = {
   },
   /* somebody has a fire, and everybody sits down with him */
   campfire: {
-    lead: p => !!p.pack.pranks?.campfire,
+    lead: p => !!p.pack.pranks?.campfire && !!p.pack.anims.campfire,
     several: true,
     play: async (s, l) => {
       const p = s.pet,

@@ -286,13 +286,14 @@ export function worth(m, only) {
   }
   const sum = seen.size * 16,
     group = m.on?.kind === 'group',
+    many = group || m.on?.with?.length > 0,
     /* 1 for somebody who does something, less for one who only stands there, nothing for one who sleeps */
     does = c => (ASLEEP.test(c.anim) && m.on.id !== 'lullaby' ? 0 : DULL.test(c.anim) ? 0.35 : 1),
     /* whoever it is about counts as much as all of them, so it isn't the moment they wave at each other before it begins */
     lead = x.who.find(c => c.id === m.on?.by),
     busy = group ? (x.who.reduce((n, c) => n + does(c), 0) / x.who.length + (lead ? does(lead) : 0)) / 2 : 1,
     good = x.who.length ? x.who.filter(p => p.good).length / x.who.length : 1,
-    fits = m.on?.key ? 1 : Math.min(1, (group ? WIDE : SMALL) / (c - a), HIGH / (d - b));
+    fits = m.on?.key ? 1 : Math.min(1, (many ? WIDE : SMALL) / (c - a), HIGH / (d - b));
   return (
     (0.1 + good) *
     (0.3 + busy) *
@@ -304,7 +305,8 @@ export function worth(m, only) {
     (group && m.on.id === 'tower' ? ((d - b) / 40) ** 3 : 1) * // the higher the better
     (group && m.on.id === 'carol' && !m.said ? 0.2 : 1) * // while they sing, not how they cheer afterwards
     (isBest(m, x.who[0]) ? 99 : 1) *
-    (m.on?.key ? 999 : 1)
+    (m.on?.key ? 999 : 1) *
+    (m.on?.best ? 99 * m.on.key.length : 1)
   );
 }
 const RANK = { egg: 2, group: 1 };
@@ -399,28 +401,44 @@ export function apart(list, i) {
   });
 }
 
-/* The one who kicks may be a long way from the goal. What has to be in the picture comes as close together as it takes for all of it
-   to be in it: only the empty ground between gets shorter. Gives how far each place moves, or null when it fits */
+/* The one who kicks may be a long way from the goal. Everybody who takes part and everything that has to be in the picture comes as
+   close together as it takes for all of it to be in it, and when they are too many, whoever is furthest away stays out: only the empty ground between gets shorter. Gives how far each place moves, or null when it fits */
 const AIR = 4,
   NARROW = WIDE - 10; // so that nothing is cut off at the edge
 function closer(m) {
-  const key = keyBox(m);
-  if (!key || key[2] - key[0] <= NARROW) return null;
-  const l = [
-    ...m.crew.filter(c => m.on.key.includes(c.id)).map(c => boxAround(m, c)),
-    ...m.parts.filter(p => p.key === m.on.run).map(spot),
-  ]
-    .filter(Boolean)
-    .sort((a, b) => a[0] - b[0])
-    .reduce((all, [a, , b]) => {
-      const last = all.at(-1);
-      if (last && a <= last[1] + AIR) last[1] = Math.max(last[1], b);
-      else all.push([a, b]);
-      return all;
-    }, []);
+  if (!m.on) return null;
+  const key = keyBox(m),
+    has = c => (m.on.key || [m.on.by]).includes(c.id),
+    who = cast(m).filter(c => m.parts.some(p => p.pet === c.id)),
+    blocks = boxes =>
+      boxes
+        .toSorted((a, b) => a[0] - b[0])
+        .reduce((all, [a, , b]) => {
+          const last = all.at(-1);
+          if (last && a <= last[1] + AIR) last[1] = Math.max(last[1], b);
+          else all.push([a, b]);
+          return all;
+        }, []),
+    fits = boxes => {
+      const all = blocks(boxes);
+      return all.reduce((n, [a, b]) => n + b - a + AIR, -AIR) <= NARROW;
+    };
+  let boxes = [
+    ...who.filter(has).map(c => boxAround(m, c)),
+    ...(key ? m.parts.filter(p => p.key === m.on.run && p.fade !== 0).map(spot) : []),
+  ].filter(Boolean);
+  if (!boxes.length) return null;
+  const mid = (Math.min(...boxes.map(b => b[0])) + Math.max(...boxes.map(b => b[2]))) / 2;
+  for (const c of who.filter(c => !has(c)).sort((p, q) => Math.abs(p.x - mid) - Math.abs(q.x - mid))) {
+    const more = [...boxes, boxAround(m, c)];
+    if (fits(more)) boxes = more;
+  }
+  const l = blocks(boxes),
+    wide = l.at(-1)[1] - l[0][0];
+  if (wide <= NARROW) return null;
   const gaps = l.slice(1).map(([a], i) => a - l[i][1] - AIR),
     free = gaps.reduce((a, b) => a + b, 0),
-    k = free && Math.min(1, (key[2] - key[0] - NARROW + 2) / free);
+    k = free && Math.min(1, (wide - NARROW + 2) / free);
   if (!k) return null;
   const goes = [0];
   for (const g of gaps) goes.push(goes.at(-1) - g * k);
@@ -453,6 +471,12 @@ const moved = (m, to) => {
     crew: m.crew.map(c => ({ ...c, x: c.x + by.get(c.id) })),
     parts: m.parts.map(p => {
       if (p.key && p.wide > 8 && p.m[1]) return bent(p, to); // a tongue, from one to the other
+      /* ice, or anything else flat on the ground, gets as long as the way between them */
+      if (!p.pet && !p.px && !p.key && p.wide > 30 && p.tall < 12 && !p.m[1]) {
+        const x0 = p.m[4] + to(p.m[4]),
+          x1 = p.m[4] + p.wide + to(p.m[4] + p.wide);
+        return x1 > x0 ? { ...p, wide: x1 - x0, m: [...p.m.slice(0, 4), x0, p.m[5]] } : p;
+      }
       const s = !p.pet && spot(p),
         /* what somebody holds goes along with him */
         has = s && m.crew.find(c => Math.abs((s[0] + s[2]) / 2 - c.x) < c.half),
@@ -469,7 +493,7 @@ const nearer = m => {
 /* For a selfie everybody moves up, as you do: where they stand too far apart for one picture, in all pictures of it they stand closer.
    Whoever is somewhere in front of somebody else already stays in front */
 export function moveUp(list, i) {
-  if (list[i].on?.key) {
+  if (list[i].on && list[i].on.id !== 'selfie') {
     const to = closer(list[i]);
     return to ? list.map(m => moved(m, to)) : list;
   }
