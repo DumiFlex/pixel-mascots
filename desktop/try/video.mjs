@@ -48,9 +48,12 @@ const film = async scene => {
   const { list, movie, pictures, tape } = moments,
     { at, on } = moments.pick(list);
   await pictures.ready();
-  const r = pictures.take({ list, i: at, only: on.by, store, now: new Date() }),
-    sound = await tape.play(...r.span),
-    heard = await movie.packSound(sound, movie.lead(r.ms, movie.begins([sound.getChannelData(0)]))),
+  const o = { list, i: at, only: on.by, store, now: new Date() },
+    [first, end] = pictures.spanOf(list, at),
+    sound = await tape.play(first, end),
+    starts = movie.begins([sound.getChannelData(0)]),
+    r = pictures.take({ ...o, from: starts > 6 ? first + (starts - 3) * 1000 : 0 }),
+    heard = await movie.packSound(sound, movie.lead(r.ms, starts)),
     begun = performance.now(),
     file = await pictures.talking({ ...r, sound: movie.keepSound(heard) }, 'photo', { t: x => x });
   return {

@@ -223,5 +223,5 @@ export function level(l) {
     most = each[Math.floor(each.length * 0.7)] || each.at(-1) || 0,
     k = top ? Math.min(1.6 / top, LOUD / Math.max(most, 1e-4)) : 1,
     soft = Math.min(N / 2, RATE * 0.05);
-  for (const x of l) for (let i = 0; i < N; i++) x[i] = lean(x[i] * k) * Math.min(1, (i + 1) / soft, (N - i) / soft);
+  for (const x of l) for (let i = 0; i < N; i++) x[i] = 0.9 * lean(x[i] * k) * Math.min(1, (i + 1) / soft, (N - i) / soft);
 }

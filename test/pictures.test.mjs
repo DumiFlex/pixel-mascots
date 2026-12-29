@@ -113,6 +113,12 @@ test('a film has all of a scene, from its beginning to its end, and never too ma
   assert.equal(long.l[long.still].t, 39900);
   assert.ok(long.l[0].t === 0 && long.l.at(-1).t > 89000);
   const plain = Array.from({ length: 100 }, (_, i) => at(i * 100, { gus: 1 }, null));
+  const late = round(film(900), 400, film(900)[600].t).l,
+    before = late.filter(m => m.t < film(900)[600].t).length;
+  assert.ok(
+    late.length <= 240 && before <= 40 && late.length - before > 190,
+    'most pictures are of what comes after the music began',
+  );
   assert.equal(round(plain, 50).l.length, 51, 'a few seconds when nothing special goes on');
 });
 

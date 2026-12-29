@@ -346,13 +346,25 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
   /* A moment that lives from what you hear can go out as a video. One in the book has its sound with it, and of the last seconds
      it is still on the tape */
   const sounds = v => canFilm() && (v.shots ? moments.tape.music(v.shots[v.from].t, v.shots[v.to].t) : !!v.rec?.sound);
-  const heard = async r => {
+  /* a film of moment i, with what it sounded like. What comes before the music isn't in the video, so most of the pictures are of
+     what comes after */
+  const filmed = async o => {
+    let x = null,
+      at = 0;
     try {
-      const x = canFilm() && (await moments.tape.play(...r.span));
-      return x ? keepSound(await packSound(x, lead(r.ms, begins([x.getChannelData(0)])))) : null;
+      x = canFilm() && (await moments.tape.play(...pictures.spanOf(o.list, o.i)));
+      if (x) at = begins([x.getChannelData(0)]);
+    } catch (e) {
+      console.error(e); // then there is a picture all the same
+    }
+    const from = at > 6 ? pictures.spanOf(o.list, o.i)[0] + (at - 3) * 1000 : 0,
+      r = pictures.take({ ...o, from });
+    if (!r || !x) return r;
+    try {
+      return { ...r, sound: keepSound(await packSound(x, lead(r.ms, at))) };
     } catch (e) {
       console.error(e);
-      return null; // then there is a picture all the same
+      return r;
     }
   };
   /* your own speakers may be silent, and the video isn't: you should know before you send it */
@@ -581,16 +593,10 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     view = next;
     tell();
   };
-  const full = v => {
-    if (!v.shots) return v.rec;
-    const r = pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: true });
-    return r && { ...r, back: v.place || r.back };
-  };
-  const loud = async v => {
-    const r = full(v),
-      sound = v.shots ? await heard(r) : r.sound;
-    return { ...r, ...(sound && { sound }) };
-  };
+  const asked = v => ({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: true }),
+    placed = (v, r) => r && { ...r, back: v.place || r.back };
+  const full = v => (v.shots ? placed(v, pictures.take(asked(v))) : v.rec),
+    loud = async v => (v.shots ? placed(v, await filmed(asked(v))) : v.rec);
   const made = async (v, as) => {
     const r = v.moving === 'sound' ? await loud(v) : full(v),
       o = { t, face: as === 'postcard' ? stamped(r.by) : null };
@@ -1129,11 +1135,10 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       await Promise.all([loaded, pictures.ready()]);
       const k = pick(shots, on?.by);
       if (!k) return null;
-      const r = pictures.take({ list: shots, i: last ? shots.length - 1 : k.at, only: on?.by, store, now: new Date() });
+      const r = await filmed({ list: shots, i: last ? shots.length - 1 : k.at, only: on?.by, store, now: new Date() });
       if (!r) return null;
       const { span: _, ...rest } = r,
-        sound = await heard(r),
-        { cuts, ms, still, poses, dark, ...plain } = {
+        { cuts, ms, still, poses, dark, sound, ...plain } = {
           ...rest,
           id: newId(),
           as: 'photo',
