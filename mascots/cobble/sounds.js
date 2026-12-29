@@ -316,7 +316,7 @@
       scarves: { 8: 'magicshow', 10: 'rustle', 40: 'rustle', 80: 'pop', 87: 'laugh' },
       cake: { 13: 'fanfare', 38: 'munch', 52: 'munch', 64: 'laugh' },
       guess: { 26: 'magic', 53: 'bell', 78: 'laugh' },
-      pass: { 3: 'whoosh', 32: 'roar', 36: 'monster', 50: 'thud', 72: 'crumble', 90: 'steam', 104: 'whoosh', 115: 'hello' },
+      pass: { 3: 'whoosh', 32: 'roar', 36: 'monster', 50: 'thud', 57: 'crumble', 79: 'whoosh', 90: 'steam', 104: 'whoosh', 115: 'hello' },
       champ: {
         3: 'rustle',
         10: 'pop',

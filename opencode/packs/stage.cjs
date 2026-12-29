@@ -1768,7 +1768,7 @@ p.pick("quiet"),referee=(s,watch2)=>{let pack=s.world.packs.find(p=>p.id==="brun
 id3,1),[a,b]=[P.W,0];for(let n=0;n<looks2;n++){let px=P.draw(id3,P.total(id3,2)-P.outro(id3)+Math.round(round5*n/looks2),{...dress,cycles:3});for(let i=0;i<px.length;i++)px[i]&&(a=
 Math.min(a,i%P.W),b=Math.max(b,i%P.W+1))}let r=a<b?[P.feet.x-a,b-P.feet.x]:[P.body.w/2,P.body.w/2];return seen.set(dress,{...seen.get(dress),[id3]:r}),r}var BAR=.5*4e3,late=p=>p.mirrored?BAR/2:0,mod=(a,b)=>(a%b+b)%b,times2=(p,id3)=>{let P=p.pack,fps=P.fps(id3)/1e3,round5=(P.total(id3,2)-P.total(id3,1))/fps;return{into:P.intro(id3)/
 fps,out:P.outro(id3)/fps,round:round5,fits:round5>0&&mod(round5+1,BAR)<2}};function nod(p){let id3=p.pick(p.has("nod")?"nod":"quiet"),{round:round5,fits:fits2}=times2(p,id3);if(p.loop(
-id3),!fits2)return;let at4=mod(now()-late(p),round5);p.player.t0=now()-at4,p.player.f=Math.floor(at4/1e3*p.pack.fps(id3))-1}async function listen2(p,from,until3,on2=()=>!0){let id3=p.
+id3),!fits2)return;let t=now(),at4=mod(t-late(p),round5);p.player.t0=t-at4,p.player.f=Math.floor(at4/1e3*p.pack.fps(id3))-1}async function listen2(p,from,until3,on2=()=>!0){let id3=p.
 pick("listen"),{into,out,round:round5}=times2(p,id3),first=from+into-late(p),start=from+mod(-first,BAR);if(await p.wait(Math.max(0,start-now())),!on2())return;p.seen(id3);let over5=!1,
 cycles=Math.max(1,Math.round((until3-start-into-out)/round5)),done2=p.player.play(id3,{dir:p.dir,cycles}).then(()=>over5=!0);for(p.player.t0=Math.min(now(),start);!over5;)if(await Promise.
 race([done2,p.wait(200)]),!over5&&!on2())return p.away()}var others=(w,all2,key)=>[...w.pets.filter(q=>!all2.includes(q)&&!q.gone&&!q.air&&q.key===key),...(w.snailpost?.all||[]).filter(q=>q.surface===key&&q.at).map(q=>({bound:q.x,wide:q.
