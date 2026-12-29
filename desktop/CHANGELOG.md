@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **They don't get stuck on your music.** They join in for a moment when it starts, and then go back to their own life. After that one or two of them listen along every few minutes, and seldom all together. When something plays in a browser or a video player they stay calmer still: a glance at the start, then one of them every half hour or so. A pause or an advert no longer starts it all over again.
 - **A bird takes the picture when nobody else can.** With only one of them out, nobody was there to take a picture of its easter eggs. Now a small blue bird with a camera round its neck comes flying once an easter egg has begun, takes the picture from above, sits down beside them when it is over and asks whether you want it. The bird isn't in the picture.
 - **Dress them in the book.** Click somebody in a picture, or their face under **What they wear**, and pick from everything they own: they put it on in the picture itself, in every pose. **As it was** brings back what they really wore. It works for pictures taken from now on; older ones don’t remember how everybody stood.
 - **Drag a picture out.** Take the picture in the book or under **Keep this moment** and pull it into a chat, a mail or a folder. The window steps aside while you do. A moving one arrives as a GIF. Under GNOME's Wayland some programs don't take it: use **Copy** for those.
