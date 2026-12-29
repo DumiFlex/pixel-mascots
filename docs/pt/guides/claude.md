@@ -38,7 +38,7 @@ Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta nã
 - `/mascots` abre o painel deles: cuidados, roupas, achados e configurações.
 - Pegue um com o mouse e solte, ou jogue-o.
 - O som fica desligado até você ligar em **Settings › Sound**.
-- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela e um deles abre. **Settings › Progress** diz quanto falta para a próxima e o que pode vir nela. Algumas trouxinhas trazem algo que não se compra, como uma boina ou um boné de hélice, no tamanho certo para cada um.
+- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela, mesmo quando ainda está nas costas dele, e um deles abre. O caracol a deixa no chão e vai embora enquanto você continua trabalhando, e a trouxinha espera por você. Dá para pegar o caracol e colocar em outro lugar, como os mascotes. **Settings › Progress** diz quanto falta para a próxima e o que pode vir nela. Algumas trouxinhas trazem algo que não se compra, como uma boina ou um boné de hélice, no tamanho certo para cada um.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 ## Atualizar e remover
