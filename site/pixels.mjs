@@ -38,12 +38,21 @@ export class Picture {
     this.w = w = Math.ceil(w);
     this.h = h = Math.ceil(h);
     this.data = new Uint8ClampedArray(w * h * 4);
+    this.box = [w, h, -1, -1]; // what has been drawn on
+  }
+  reach(x, y) {
+    const e = this.box;
+    if (x < e[0]) e[0] = x;
+    if (y < e[1]) e[1] = y;
+    if (x > e[2]) e[2] = x;
+    if (y > e[3]) e[3] = y;
   }
   /* colours are #rrggbb, or #rrggbbaa to let through what is behind */
   put(x, y, c) {
     x = Math.round(x);
     y = Math.round(y);
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    this.reach(x, y);
     const [r, g, b, a] = parse(c),
       i = (y * this.w + x) * 4,
       d = this.data;
@@ -89,17 +98,21 @@ export class Picture {
   art(x, y, rows, pal) {
     rows.forEach((r, j) => [...r].forEach((k, i) => pal[k] && this.put(x + i, y + j, pal[k])));
   }
-  /* what fn draws gets a line of ink round it, like the mascots have */
+  /* What fn draws gets a line of ink round it, like the mascots have. Only where it drew is looked at: the street alone has
+     hundreds of these, and is as wide as the page */
   part(fn, ink = INK) {
     const t = new Picture(this.w, this.h),
       { w, h } = this;
     fn(t);
     const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && t.data[(y * w + x) * 4 + 3];
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
+    const [x0, y0, x1, y1] = t.box;
+    for (let y = Math.max(0, y0 - 1); y <= Math.min(h - 1, y1 + 1); y++)
+      for (let x = Math.max(0, x0 - 1); x <= Math.min(w - 1, x1 + 1); x++) {
         const i = (y * w + x) * 4;
-        if (t.data[i + 3]) this.data.set(t.data.subarray(i, i + 4), i);
-        else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) this.put(x, y, ink);
+        if (t.data[i + 3]) {
+          this.reach(x, y);
+          this.data.set(t.data.subarray(i, i + 4), i);
+        } else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) this.put(x, y, ink);
       }
   }
   /* a solid block, light from the upper left */
@@ -162,8 +175,10 @@ export class Picture {
     for (let j = 0; j < p.h; j++)
       for (let i = 0; i < p.w; i++) {
         const k = (j * p.w + i) * 4;
-        if (p.data[k + 3] && x + i >= 0 && x + i < this.w && y + j >= 0 && y + j < this.h)
+        if (p.data[k + 3] && x + i >= 0 && x + i < this.w && y + j >= 0 && y + j < this.h) {
+          this.reach(x + i, y + j);
           this.data.set(p.data.subarray(k, k + 4), ((y + j) * this.w + x + i) * 4);
+        }
       }
   }
   onto(canvas) {

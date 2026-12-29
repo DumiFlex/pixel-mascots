@@ -3,10 +3,11 @@
      npm start                      shows it on this computer (PORT picks the port)
      node tools/site.mjs FOLDER     puts it together in a new folder, as .github/workflows/website.yml does for its image */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 const root = fileURLToPath(new URL('..', import.meta.url)),
   PAGES = 'site/pages/',
@@ -35,12 +36,26 @@ export function fileOf(pathname) {
   return inside.startsWith('..') || /(^|[\\/])\.git([\\/]|$)/.test(inside) || !extname(file) || !existsSync(file) ? null : file;
 }
 
+/* What a page is made of, squeezed as small as it gets, beside the file itself. A server does this in a hurry for every
+   visitor, and the mascots come out half as big again. site/server/nginx.conf hands these out */
+const SQUEEZE = /^(site|dist|player|docs\/icons)\/(?!server\/).*\.(m?js|css|svg)$/;
+export const squeezed = file =>
+  brotliCompressSync(file, {
+    params: {
+      [constants.BROTLI_PARAM_QUALITY]: 11,
+      [constants.BROTLI_PARAM_LGWIN]: 24,
+      [constants.BROTLI_PARAM_SIZE_HINT]: file.length,
+    },
+  });
+
 export function assemble(folder) {
   if (existsSync(folder)) throw new Error(`${folder} is there already`);
   const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
   for (const f of files.split('\0').filter(Boolean)) {
     const to = f.startsWith(PAGES) ? f.slice(PAGES.length) : f;
-    if (!to.startsWith('.')) cpSync(join(root, f), join(folder, to));
+    if (to.startsWith('.')) continue;
+    cpSync(join(root, f), join(folder, to));
+    if (SQUEEZE.test(to)) writeFileSync(join(folder, `${to}.br`), squeezed(readFileSync(join(root, f))));
   }
 }
 
