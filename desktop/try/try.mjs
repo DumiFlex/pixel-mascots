@@ -119,27 +119,43 @@ try {
 
   /* the pointer */
   if (can.windows) await climb('cobble', one.id);
-  let stands = null;
-  await until(async () => {
-    const was = stands;
-    stands = (await where()).find(p => p.id === 'cobble').x;
-    return was === stands;
-  });
-  const px = await page.run(() => {
-    const p = pixelMascots.store.pet('cobble'),
-      [x, y] = pixelMascots.desk.now.at;
-    return { x: p.x, y: p.y - p.high * 0.4, at: [x, y], dpr: devicePixelRatio, taps: p.own.n.tap || 0 };
-  });
-  const was = await ask();
-  await tell('front two');
-  /* clicks go through the app until it has heard that the pointer is on somebody, and a slow Mac takes its time over that */
+  /* Clicks go through the app until it has heard that the pointer is on somebody, and a slow Mac takes its time over that. He may
+     have moved meanwhile, with the window or by himself: then the pointer goes after him, as yours would */
   const point = async (x, y) => {
     const t = await page.run(() => performance.now());
     await tell(`mouse ${x} ${y}`);
     await until(() => page.run(t => pixelMascots.store.world.moved > t, t), 3000);
     await wait(500);
   };
-  await point(Math.round(px.x * px.dpr), Math.round(px.y * px.dpr));
+  const aim = () =>
+      page.run(() => {
+        const p = pixelMascots.store.pet('cobble'),
+          { at } = pixelMascots.desk.now,
+          [x, y] = [p.x, p.y - p.high * 0.4];
+        return {
+          x,
+          y,
+          at,
+          dpr: devicePixelRatio,
+          taps: p.own.n.tap || 0,
+          busy: p.busy,
+          air: p.air,
+          on: pixelMascots.desk.under(p),
+          there: String(document.elementFromPoint(x, y)?.className),
+        };
+      }),
+    onHim = async () => {
+      const q = await aim();
+      if (q.air || q.busy) return null;
+      await point(Math.round(q.x * q.dpr), Math.round(q.y * q.dpr));
+      const r = await aim(),
+        still = !r.air && Math.abs(r.x - q.x) < 8 && Math.abs(r.y - q.y) < 8;
+      if (!still) console.log('he has moved:', JSON.stringify([q, r]));
+      return still && r;
+    };
+  const was = await ask();
+  await tell('front two');
+  const px = (await until(onHim, 30000)) || (await aim());
   const front = (await ask()).front;
   if (can.mac) console.log('in front:', (await ask()).who);
   await tell('down');
