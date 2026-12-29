@@ -13,6 +13,7 @@
 - **More to eat.** Every mascot has seven things on the menu now. New are a geode, coal and a block of salt for Salty, grapes, a banana and a lollipop for Rollo, a lettuce, a pumpkin and dango for Bruno, somebody's sandwich, a doughnut and chips for Gus, and bubble tea for Moby. Everything is eaten in its own way.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - **Salty is as big rolled up as he is standing.** The boulder used to be only half as tall as he is with his hat. With a hat on top the ball is as wide as he is, and it no longer slides while it rolls.
+- Fixed: Salty holds his staff in front of him when he hurries. It lay behind him, with only its tip showing.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **The camera flashes.** Whenever one of them takes a picture, there is a small burst of light right on the camera, never over the screen.
 - **Gus is an angel now, honest.** A white robe with a golden hem and real wings with golden tips, which lie folded on his back and open when he flies. The halo is a bit crooked, because it rests on two little horns. Legendary, around Halloween.

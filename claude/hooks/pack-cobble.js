@@ -519,7 +519,7 @@ f,6),eye:"wide",mouth:"open",ax:47+wave(f,8),ay:22+2*wave(f,8,.2),l1x:-1,l1y:-1+
 if(dust(d,f/1.6,26),f<12)for(let i=0;i<6;i++){const s=i%2?1:-1,v=1.4+hash(i)*1.6,y=46-f*(2.6-i*.25)+f*f*.3;y<47&&rect(d,26+s*(14+v*f),y,2,2,i%3?ROCK[3]:L1)}}}),add("walk","Getting \
 around","Strolls",{speed:1.5,pose:(f,o)=>gait(f,o.dir||1,1.5,12,4),bg:(d,f,P,o)=>stomp(d,f,12,1.5,o.dir||1)}),add("run","Getting around","Hurries",{speed:3,pose:(f,o)=>{const s=o.dir||
 1,u=f%4/4,g=gait(f,s,3,8,5),air=u>.3,hop=air?-4*arc((u-.1)/.9):0,y=37-(air?1:0)+(u<.2?1:0);return{...g,dy:hop,br:u<.2?3:u<.4?1:-1,hy:u<.2?-3:u<.4?-2:0,tilt:-s*1.4+(air?.6:-.6),hx:-s,
-tipx:-5*s,tipy:u<.4?-3:2,ax:s>0?45:42,ay:24+(u<.2?1:-1),...s>0?{s0x:49,s0y:y-6,s1x:21,s1y:y+2,grip:.95}:{s0x:-13,s0y:y-5,s1x:14,s1y:y+2,grip:.6},mouth:"open",eye:"open"}},bg:(d,f,P,o)=>{
+tipx:-5*s,tipy:u<.4?-3:2,ax:s>0?45:42,ay:24+(u<.2?1:-1),front:2,...s>0?{s0x:47,s0y:y+3,s1x:19,s1y:y+6,grip:.75}:{s0x:-10,s0y:y-3,s1x:17,s1y:y+4,grip:.6},mouth:"open",eye:"open"}},bg:(d,f,P,o)=>{
 const s=o.dir||1;stomp(d,f,8,3,s);for(let i=0;i<5;i++){const k=(f+i*2.4)%12,z=k/12;k<9&&rect(d,26-s*(12+k*3),46-arc(z)*(5+i%3*3),i%2?2:1,i%2?2:1,i%3?"#8a8494":L1)}}}),add("fly","Ge\
 tting around","Rides the staff",{pose:(f,o)=>{const s=o.dir||1;return{air:1,hold:0,dy:-8+1.6*wave(f,2),s0x:26+21*s,s0y:43,s1x:26-19*s,s1y:45,l1x:-s,l1y:2+(f%16<8?0:1),l2x:-s,l2y:2+
 (f%16<8?1:0),toe:s,tx:3*s,lx:1.4*s,bx:s>0?14:10,bz:42,ax:s>0?42:38,ay:42,tipx:-4*s,tipy:wave(f,4),tilt:-s,gem:1.7,mouth:"grin"}},bg:(d,f,P,o)=>{const s=o.dir||1;for(let i=0;i<9;i++){
@@ -812,13 +812,13 @@ tipy:f>28&&f<36?-2:0,eye:f>31&&f<42?"wide":f>41&&f<70?"cross":f>69?"half":"open"
 f>60&&f<64&&star(d,x,y,1)}}),add("dropped","Getting around","Sits on it all the way down",{pose:(f,o)=>({...RIDING(f,o),gem:0,hy:-7+wave(f,8),tipy:-5,tilt:.7*wave(f,6),tx:o.dir||1,
 lx:0,eye:"half",mouth:"flat"}),fx:A.fall.fx}),add("relit","Getting around","And now it works again",{once:1,len:92,pose:(f,o)=>{const s=o.dir||1,up=lift(f,72,88),P=RIDING(f,o,0,1-up),
 on=f>28,look=bump(f,34,40,50,56),a=lerp(s>0?0:-Math.PI,-Math.PI/2-.07,up),n=lerp(20,14.1,up),mx=lerp(26+s,7,up),my=lerp(45,31,up)-3*arc(up),pole={s0x:mx+Math.cos(a)*n,s0y:my+Math.sin(
-a)*n,s1x:mx-Math.cos(a)*n,s1y:my-Math.sin(a)*n};return{...P,...pole,dy:up>0?-3*arc(up):0,l1y:0,l2y:0,by:f<4?3:f<7?1:0,br:f<4?3:f<6?1:f<10?-1:0,hy:f<2?-9:f<5?-4:f<8?2:0,tipy:f<3?-4:
-f<9?3:0,gem:on?f<34?f%3?1.9:.5:1.7-.7*up:0,glow:1.8-.8*ramp(f,0,14),tx:3*s*look,lx:1.6*s*look,ly:look>.5?1.5:0,tilt:0,eye:f<6?"shut":f>28&&f<34?"wide":f<72?"half":"open",mouth:"fla\
-t",air:0}},fx:(d,f,P,o)=>{if(A.land.fx(d,f),f>28&&f<38){const[x,y]=gemAt(P);star(d,x,y,f<32?3:f<35?2:1)}}}),add("broom",EGG,"The apprentice and the brooms",{once:1,len:144,pose:f=>{
-const c=f>16&&f<78,oh=f>78&&f<108,fix=bump(f,106,111,114,117);return flips(f,9,134,{...worn(f,9,134,{hat:"blue"}),...staff(-1,(c?-3+3*wave(f,4):0)-8*fix),ax:47,ay:c?29+5*wave(f,4,.5):
-oh?28+(f%4<2?0:2):39,tilt:c?wave(f,2):0,hx:c?wave(f,2):0,br:c&&f%12<6?1:f>114&&f<119?3:0,lx:oh?f%12<6?-1.5:1.5:c?1.4*wave(f,2):0,eye:c?f%48<26?"shut":"happy":oh?"wide":f>120?"half":
-"open",mouth:c?"smile":oh?"o":f>118&&f<134?"wavy":"smile",gem:c||fix>.1?1.8:1})},bg:(d,f)=>{const gone=1-ease(ramp(f,114,122));broom(d,62,f,snap(ramp(f,16,28))*gone),f>40&&broom(d,
--13,f+6,snap(ramp(f,40,50))*gone),f>58&&broom(d,50,f+3,snap(ramp(f,58,68))*gone),f>58&&broom(d,-3,f+9,snap(ramp(f,62,72))*gone)},fx:(d,f,P,o)=>{o.puff&&(puff(d,f,9),puff(d,f,134));
+a)*n,s1x:mx-Math.cos(a)*n,s1y:my-Math.sin(a)*n};return{...P,...pole,front:up>0?2:0,dy:up>0?-3*arc(up):0,l1y:0,l2y:0,by:f<4?3:f<7?1:0,br:f<4?3:f<6?1:f<10?-1:0,hy:f<2?-9:f<5?-4:f<8?2:
+0,tipy:f<3?-4:f<9?3:0,gem:on?f<34?f%3?1.9:.5:1.7-.7*up:0,glow:1.8-.8*ramp(f,0,14),tx:3*s*look,lx:1.6*s*look,ly:look>.5?1.5:0,tilt:0,eye:f<6?"shut":f>28&&f<34?"wide":f<72?"half":"op\
+en",mouth:"flat",air:0}},fx:(d,f,P,o)=>{if(A.land.fx(d,f),f>28&&f<38){const[x,y]=gemAt(P);star(d,x,y,f<32?3:f<35?2:1)}}}),add("broom",EGG,"The apprentice and the brooms",{once:1,len:144,
+pose:f=>{const c=f>16&&f<78,oh=f>78&&f<108,fix=bump(f,106,111,114,117);return flips(f,9,134,{...worn(f,9,134,{hat:"blue"}),...staff(-1,(c?-3+3*wave(f,4):0)-8*fix),ax:47,ay:c?29+5*wave(
+f,4,.5):oh?28+(f%4<2?0:2):39,tilt:c?wave(f,2):0,hx:c?wave(f,2):0,br:c&&f%12<6?1:f>114&&f<119?3:0,lx:oh?f%12<6?-1.5:1.5:c?1.4*wave(f,2):0,eye:c?f%48<26?"shut":"happy":oh?"wide":f>120?
+"half":"open",mouth:c?"smile":oh?"o":f>118&&f<134?"wavy":"smile",gem:c||fix>.1?1.8:1})},bg:(d,f)=>{const gone=1-ease(ramp(f,114,122));broom(d,62,f,snap(ramp(f,16,28))*gone),f>40&&broom(
+d,-13,f+6,snap(ramp(f,40,50))*gone),f>58&&broom(d,50,f+3,snap(ramp(f,58,68))*gone),f>58&&broom(d,-3,f+9,snap(ramp(f,62,72))*gone)},fx:(d,f,P,o)=>{o.puff&&(puff(d,f,9),puff(d,f,134));
 const h=9*ease(ramp(f,66,100))*(1-ease(ramp(f,115,126)));if(h>.3)for(let x=-25;x<75;x++){if(Math.abs(x-25)>50*Math.min(1,h/3))continue;const y=48-h+Math.sin(x/5+f/3)*1.2;for(let j=Math.
 round(y);j<50;j++)(j===Math.round(y)||(x+j)%2)&&put(d,x,j,j===Math.round(y)?"#b9ecfb":"#2f7fb8")}if(f>18&&f<76)for(let i=0;i<5;i++){const k=(f+i*5)%24;star(d,6+i*11+wave(k,2)*3,0-arc(
 k/24)*10,k%6<3?1:0,i%2?"#8fd4ee":L2)}f>114&&f<122&&star(d,8,44,5)}});const PILE=["slate","moss","spark","geode"],onHat=(f,i)=>{const on=12+i*11,off=124-i*5,a=ramp(f,on,on+9),b=ramp(

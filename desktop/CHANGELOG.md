@@ -29,6 +29,7 @@
 - **The book shows where something new is.** A small red number on the book behind the panel, on its tabs and on the corner of the page leads to every picture and card you haven't seen yet. It goes away once you have looked at that page.
 - **Room for more mascots in the book.** When their tabs no longer fit beside each other they overlap. Every face still shows, and a tab comes up in front when you point at it.
 - **The camera flashes.** Whenever one of them or the bird takes a picture, there is a small burst of light right on the camera. It is never over the screen and never in the picture, and it is only faint when your system asks for less movement.
+- Fixed: Salty holds his staff in front of him when he hurries. It lay behind him, with only its tip showing.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 - **Better drawn easter eggs.** 18 of them got new drawings. Salty's monster is a grumpy lump with big teeth, who hangs on to the edge before it slips. Gus shoots at pigs with balloons, Moby is lifted in a cloth by four proper birds, Brick turns to bronze all over and lives in a round igloo, and Nook's wolf looks like a wolf.
