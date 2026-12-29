@@ -20,7 +20,7 @@ Object.assign(own, {
   glide: [44, 60],
   pace: { id: 'pace', speed: ANIM.pace.speed },
   moves: Object.fromEntries([['walk'], ['run'], ['flee', { hidden: true }], ['chase', { hidden: true }], ['carry'], ['sneak'], ['fly', { level: 2 }], ['glide', { hidden: true }], ['mine', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
-  foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', rarity: 'common' }].map(f => ({ ...f, skip: true })),
+  foods: [{ id: 'bread', name: 'Bread', eat: 'eat' }, { id: 'corn', name: 'Corn cob', eat: 'eat-corn' }, { id: 'grass', name: 'Grass', eat: 'eat-grass' }, { id: 'sandwich', name: 'Somebody\'s sandwich', eat: 'eat-sandwich' }, { id: 'donut', name: 'Doughnut', eat: 'eat-donut' }, { id: 'fish', name: 'Fish', eat: 'eat-fish', rarity: 'common' }, { id: 'chips', name: 'Chips', eat: 'eat-chips', rarity: 'uncommon' }].map(f => ({ ...f, skip: true })),
   things: [
     { id: 'shoe', name: 'Somebody\'s shoe', use: 'boots', quick: true }, { id: 'note', name: 'A note', use: 'letter', quick: true, says: true }, { id: 'feather', name: 'Feather', use: 'plume', quick: true }, { id: 'egg', name: 'An egg', gives: 'friend' }, { id: 'gift', name: 'Present', use: 'party', gives: 'snack' },
     { id: 'book', name: 'Book', use: 'story', quick: true }, { id: 'puddle', name: 'Bucket of water', use: 'bucket', quick: true }, { id: 'key', name: 'Your key', use: 'bury', quick: true }, { id: 'ball', name: 'Ball', use: 'ball', quick: true },
