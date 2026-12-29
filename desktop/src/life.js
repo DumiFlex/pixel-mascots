@@ -493,8 +493,11 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
       visited = now();
       if (Math.random() < 0.6) setTimeout(() => ready() && visit(l => l?.win === edges[0].win), 1200);
     },
-    /* one of our own things, by its key in desk.js */
-    look: key => ready() && store.settings.wander !== 'none' && visit(l => l?.key === key),
+    /* one of our own things, by its key in desk.js. Whoever is busy just then comes a little later: it is tried once a second */
+    look(key, tries = 30) {
+      if (!ready() || store.settings.wander === 'none' || world().pets.some(p => desk.under(p)?.key === key)) return;
+      if (!visit(l => l?.key === key) && tries > 1) setTimeout(() => this.look(key, tries - 1), 1000);
+    },
     music(on) {
       if (!on && tunes.kind) silent = now();
       tunes.set(on, now());
