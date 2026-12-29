@@ -19,6 +19,9 @@ function stage(t, ids = ['a', 'b', 'c']) {
     said = [],
     w = {
       pets: [],
+      get family() {
+        return this.pets;
+      },
       unit: 2,
       still: false,
       gone: false,

@@ -18,7 +18,10 @@ const crew = (s, most = 9) => {
   s.guests.push(...guests);
   for (const g of guests) g.pet.part = s;
   return {
-    all: [me, ...guests.map(g => g.pet)].sort((a, b) => a.x - b.x),
+    /* on friends' screens they stand somewhere else, and who does what may not hang on that */
+    all: s.shared
+      ? s.shared.cast.map(id => [me, ...guests.map(g => g.pet)].find(p => p.id === id)).filter(Boolean)
+      : [me, ...guests.map(g => g.pet)].sort((a, b) => a.x - b.x),
     tell: (p, fn, ms = 60000) => (p === me ? s._(fn(p)) : guests.find(g => g.pet === p).do(fn, ms)),
   };
 };
@@ -615,7 +618,7 @@ export const DOUBLES = {
       s.says(rows.at(-1)[0][0], 'Solid.', 1300);
       await s.wait(1900);
       /* oh no */
-      const nose = one(base);
+      const nose = s.pickOne('sneezes', base);
       const ah = tell(nose, x => x.play('sneeze', { rate: 0.8 }));
       await s.wait(900);
       down = true;
@@ -733,7 +736,7 @@ export const DOUBLES = {
         await s.wait(480);
       }
       await s.wait(700);
-      const last = one(all);
+      const last = s.pickOne('last', all);
       s.says(all[0], 'Evening.', 1200, { as: 'hm' });
       await s.wait(1300);
       s.says(all.at(-1), 'Evening.', 1200, { as: 'hm' });

@@ -315,7 +315,12 @@ export class World {
   welcome(id, pack, { of = '', ...how } = {}) {
     const p = this.packs.find(q => q.id === pack);
     if (!p || this.empty || this.packs.some(q => q.id === id)) return null;
-    if (!this.friends.has(id)) {
+    const f = this.friends.get(id);
+    if (f?.pack === p) {
+      /* it is here already, and has changed at home */
+      Object.assign(f, { of, own: visiting(p, how) });
+      for (const q of this.pets) if (q.friend === f) q.dressUp();
+    } else if (!f) {
       this.friends.set(id, { id, pack: p, of, own: visiting(p, how) });
       this.apply(this.settings);
     }

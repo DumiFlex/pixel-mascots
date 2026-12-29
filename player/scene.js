@@ -9,6 +9,8 @@ import { Visitor } from './visitor.js';
 import { GROUP } from './together.js';
 import { Water } from './water.js';
 import { aside } from './pranks.js';
+import { RARE } from './odds.js';
+import { luckOf } from './rules.js';
 
 /* how anybody at all takes it: what it does (a state), and a word */
 export const WATCHES = {
@@ -37,6 +39,28 @@ export class Scene {
     this.risks = [];
     this.steps = new Set();
     this.timers = new Set();
+    this.shared = this.world.together.sharing(pet); // played on friends' screens as well
+    this.drawn = {}; // how often luck was asked for what
+  }
+  /* 0 to 1, for what decides how a scene goes: who wins, falls, or is picked. What only sparkles takes Math.random(). On every
+     screen that plays this scene the same comes out, so say what it is for, and for whom where they all ask at once */
+  luck(what, p = null) {
+    if (!this.shared) return Math.random();
+    const k = `${what}:${p ? this.shared.cast.indexOf((p.pet || p).id) : ''}`;
+    this.drawn[k] = (this.drawn[k] || 0) + 1;
+    return luckOf(this.shared.luck, `${k}:${this.drawn[k]}`);
+  }
+  between(a, b, what, p) {
+    return a + this.luck(what, p) * (b - a);
+  }
+  /* one of these mascots or guests, whatever order they happen to stand in here */
+  pickOne(what, list) {
+    const at = x => this.shared.cast.indexOf((x.pet || x).id),
+      l = this.shared ? [...list].sort((a, b) => at(a) - at(b)) : list;
+    return l[Math.floor(this.luck(what) * l.length)];
+  }
+  rare(id) {
+    return this.shared ? this.luck(id) < RARE[id].chance : this.world.odds.rare(id, this.asked);
   }
   get still() {
     return this.world.still;

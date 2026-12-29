@@ -66,7 +66,7 @@ export function createFocus({ store, time, say, desktop }) {
   };
   const awake = p => world().free(p, true) && !p.scene && ['', 'work', 'sleep'].includes(p.busy);
   /* whoever has the least to do, and can hold something */
-  const somebody = (l = world().pets.filter(awake)) => {
+  const somebody = (l = world().family.filter(awake)) => {
     const best = f => l.some(f) && (l = l.filter(f));
     best(p => p.pack.hands);
     best(p => p !== worker);
@@ -75,7 +75,7 @@ export function createFocus({ store, time, say, desktop }) {
   };
 
   /* ---- the two things ---- */
-  const open = () => world() && store.show(store.open || (worker || world().pets[0])?.id, 'time');
+  const open = () => world() && store.show(store.open || (worker || world().family[0])?.id, 'time');
   const sand = {
     turned: '', // the part it was turned over for
     drawn: '',
@@ -101,9 +101,9 @@ export function createFocus({ store, time, say, desktop }) {
         tip: () => say('letterTip'),
         open(t) {
           const p = world()
-            .pets.filter(q => awake(q) && q.key === t.surface)
+            .family.filter(q => awake(q) && q.key === t.surface)
             .sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
-          if (p && !world().still && !world().pets.some(q => q.asking === mark(r.id))) point(p, t, r.id);
+          if (p && !world().still && !world().family.some(q => q.asking === mark(r.id))) point(p, t, r.id);
           else open();
         },
         toss: () => ask('done', r.id),
@@ -257,14 +257,14 @@ export function createFocus({ store, time, say, desktop }) {
     const w = world(),
       l = due();
     for (const [id] of letters) if (!l.some(r => r.id === id)) letters.delete(id);
-    for (const p of w.pets) if (String(p.asking).startsWith('reminder') && !l.some(r => mark(r.id) === p.asking)) p.hush();
+    for (const p of w.family) if (String(p.asking).startsWith('reminder') && !l.some(r => mark(r.id) === p.asking)) p.hush();
     /* answered: somebody takes it away */
     for (const it of w.things.kept) {
       const { keeper } = it.thing;
       if (!seen() || keeper === sand || l.some(r => r.id === keeper.of) || busy(keeper)) continue;
       keeper.over ??= t;
       const far = q => Math.abs(q.x - it.x) + (q === worker && focused() ? 1e4 : 0),
-        p = w.pets.filter(q => awake(q) && q.key === it.surface).sort((a, b) => far(a) - far(b))[0];
+        p = w.family.filter(q => awake(q) && q.key === it.surface).sort((a, b) => far(a) - far(b))[0];
       if (p) clear(p, it);
       else if (t - keeper.over > 8000) w.things.lift(it, true);
     }
@@ -281,7 +281,7 @@ export function createFocus({ store, time, say, desktop }) {
       if (lies && (w.still || t - w.touched > THERE)) continue;
       /* first somebody sits down to work, then there is room for a letter */
       if (!lies && run() && (busy(sand) || !kept(k => k === sand)) && t - s.since < 30000) continue;
-      const here = w.pets.filter(p => awake(p) && !p.asking && (!lies || p.key === lies.surface)),
+      const here = w.family.filter(p => awake(p) && !p.asking && (!lies || p.key === lies.surface)),
         near = lies && here.find(p => Math.abs(p.x - lies.x) < p.half * 3),
         p = near || somebody(here.length > 1 ? here.filter(q => q !== s.by) : here);
       if (!p) continue;
@@ -314,7 +314,7 @@ export function createFocus({ store, time, say, desktop }) {
       !!w &&
       !w.gone &&
       !globalThis.document?.hidden &&
-      w.pets.some(p => p.on && w.surface(p.on)) &&
+      w.family.some(p => p.on && w.surface(p.on)) &&
       ['off', 'still'].includes(w.mode())
     );
   };
@@ -365,7 +365,7 @@ export function createFocus({ store, time, say, desktop }) {
   function focus(t, r, lies) {
     const w = world();
     /* nobody starts anything of their own now, and whoever has nothing to do goes to sleep */
-    for (const p of w.pets) {
+    for (const p of w.family) {
       if (p.busy || p.held || p.air || p.asking || p.status !== 'idle' || [...w.things.meals].some(t => t.pet === p)) {
         if (!p.asleep) beds.delete(p);
         continue;
@@ -427,12 +427,12 @@ export function createFocus({ store, time, say, desktop }) {
       fresh = was !== null && !!r;
       was = part;
       tries = task = 0;
-      if (r?.part !== 'focus') for (const p of w.pets) p.react('idle');
+      if (r?.part !== 'focus') for (const p of w.family) p.react('idle');
       if (r?.part === 'rest' && fresh && seen() && !w.still && !w.calm(true))
         /* a letter that is on its way comes first */
-        w.pets.filter(p => p !== worker && awake(p) && !p.asking && !fetching(p)).forEach(rest);
+        w.family.filter(p => p !== worker && awake(p) && !p.asking && !fetching(p)).forEach(rest);
     }
-    if (!w.pets.includes(worker)) {
+    if (!w.family.includes(worker)) {
       worker?.react('idle');
       worker = null;
     }
@@ -496,11 +496,11 @@ export function createFocus({ store, time, say, desktop }) {
       const w = world();
       if (!w || !['rest', 'over'].includes(kind)) return;
       /* what you did together is worth something for everybody */
-      for (const p of w.pets) {
+      for (const p of w.family) {
         w.count(p, 'done');
         w.earn(p, 'done');
       }
-      const p = worker && w.pets.includes(worker) ? worker : w.pets[0];
+      const p = worker && w.family.includes(worker) ? worker : w.family[0];
       if (kind !== 'over' || !p) return;
       if (awake(p) && seen()) with_(sand, p, () => (p.say(say('focusOver'), null, 5000), p.act('done')));
       if (store.settings.snacks) w.news(p, w.snack(p));
@@ -508,6 +508,10 @@ export function createFocus({ store, time, say, desktop }) {
     /* nobody plays or dances meanwhile */
     get on() {
       return focused();
+    },
+    /* also in the break, or while it is paused */
+    get running() {
+      return !!run();
     },
     /* who sits at the hourglass, also in the break */
     get who() {

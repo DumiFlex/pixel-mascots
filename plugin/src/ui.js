@@ -19,7 +19,7 @@ const SUN =
 const THROUGH = 'M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2h1v2H5v-2H4v-2H3v1H2v1H1v1H0z';
 /* more(kit): what another host adds to the settings, { extra }: a component for each group that gets one, by its name in
    settings.js.
-   `page` is a page of its own, { id, View }, with a tab after the first one. `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
+   `pages` are pages of its own, [{ id, View }], with their tabs after the first one. `alone` is for a host without a sidebar, chats or a text box: what is about those isn't there. acted(id) hears that you
    asked a mascot for something, or all of them: the host may want to get the panel out of the way */
 export function createUi(React, store, marks, start, more) {
   const h = React.createElement,
@@ -106,7 +106,9 @@ export function createUi(React, store, marks, start, more) {
   const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
-  const TABS = ['care', ...(kit.page ? [kit.page.id] : []), 'looks', 'finds', 'settings', 'about'];
+  const pages = kit.pages || [],
+    brought = Object.fromEntries(pages.map(p => [p.id, p.View]));
+  const TABS = ['care', ...pages.map(p => p.id), 'looks', 'finds', 'settings', 'about'];
   const { Portrait, Coins, Bar, From, Offer, Buy, News } = kit,
     Stage = createStage(kit);
 
@@ -341,8 +343,7 @@ export function createUi(React, store, marks, start, more) {
       off = !s.settings.on,
       View = off
         ? Settings
-        : { care: Care, finds: Finds, looks: Looks, settings: Settings, about: About, [kit.page?.id]: kit.page?.View }[tab] ||
-          Care;
+        : { care: Care, finds: Finds, looks: Looks, settings: Settings, about: About, ...brought }[tab] || Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -423,7 +424,7 @@ export function createUi(React, store, marks, start, more) {
       h(
         'div',
         {
-          key: tab + (['settings', 'about', kit.page?.id].includes(tab) ? '' : id),
+          key: tab + (['settings', 'about', ...pages.map(p => p.id)].includes(tab) ? '' : id),
           className: 'pxm-body',
           role: 'tabpanel',
           'aria-label': t(tab),

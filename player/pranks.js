@@ -384,11 +384,11 @@ export const PRANKS = {
       await s._(p.stride(to, m));
       face(p, l[0].pet);
       p.loop(p.pick('party'));
-      const falls = Math.floor(Math.random() * l.length);
+      const falls = Math.floor(s.luck('falls') * l.length);
       await s.all(
         l.map(async (g, i) => {
           await s.wait(300 + i * 900);
-          g.pet.clumsy = i === falls || Math.random() < 0.5; // somebody always does
+          g.pet.clumsy = i === falls || s.luck('clumsy', g) < 0.5; // somebody always does
           await g.do(async x => {
             await x.stride(clamp(ends.get(x), ...x.range()), x.pack.moves.run || x.pack.moves.walk);
             x.clumsy = false;

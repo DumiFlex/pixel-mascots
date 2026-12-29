@@ -227,7 +227,7 @@ export const TWISTS = {
         face(p, q);
       }
       const e = Math.sign(q.x - p.x) || 1;
-      if (s.world.together.mood(p, q) > -3 && Math.random() < 0.6) {
+      if (s.world.together.mood(p, q) > -3 && s.luck('room for two') < 0.6) {
         /* there is room for two */
         await s.walk(clamp(q.x - e * near(p, q, 0.9), ...p.range()), 'run');
         on = () => (p.x + q.x) / 2;
@@ -757,7 +757,7 @@ export const TWISTS = {
       const x0 = p.x,
         x1 = q.x,
         meet = Math.max(0, Math.abs(mouth(q)[0] - mouth(p)[0]) / 2 - 1.5 * u);
-      const fond = s.world.together.mood(p, q) > -3 && Math.random() < 0.65;
+      const fond = s.world.together.mood(p, q) > -3 && s.luck('fond') < 0.65;
       if (fond) {
         for (let i = 1; i <= 4; i++) {
           s.sound('slurp', { x: mid, pitch: 1 + i * 0.12 });

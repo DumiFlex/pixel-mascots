@@ -27,6 +27,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as backups from './backup.js';
 import { choose, cleanOwn, files, staysOff } from './files.js';
+import { createFriends } from './friends.js';
 import { cleanEar, createEar } from './ear.js';
 import { createHooks } from './hooks.js';
 import { journal } from './journal.js';
@@ -367,6 +368,14 @@ async function start() {
     if (s < 1) send('front', inFront());
     send('idle', s);
   }, 1000);
+  /* friends' mascots: only while somebody is out, and only when you have switched it on */
+  const friends = createFriends({
+      read: () => store.read('friends'),
+      write: x => store.write('friends', x),
+      tell: x => send('friends', x),
+      hear: x => send('friend', x),
+    }),
+    there = () => friends.out(out && !rest && ready);
   const lock = on => () => {
     locked = on;
     send('locked', on);
@@ -376,6 +385,7 @@ async function start() {
   powerMonitor.on('unlock-screen', lock(false));
   powerMonitor.on('suspend', lock(true));
   powerMonitor.on('resume', lock(false));
+  powerMonitor.on('resume', friends.woke);
   let plays = false;
   win.music?.(on => {
     plays = on;
@@ -530,6 +540,8 @@ async function start() {
       said = '';
       send('music', music);
       send('time', time);
+      send('friends', friends.state());
+      there();
       spread(true);
       look(true); // where everything is comes first
       for (const [kind, value] of waiting) send(kind, value);
@@ -544,6 +556,7 @@ async function start() {
       if (kind !== 'settings' || out === (value.on !== false)) return;
       out = !out;
       if (out) sleep(false);
+      there();
       menu();
     }),
   );
@@ -553,6 +566,7 @@ async function start() {
     rest = on;
     said = '';
     listen();
+    there();
     if (rest) return shut();
     lastAll = lastScreens = 0;
     open();
@@ -636,6 +650,13 @@ async function start() {
   ipcMain.on(
     'time',
     mine((what, value) => asked(what, value)),
+  );
+  ipcMain.on(
+    'friends',
+    mine((what, value) => {
+      if (what === 'copy') clipboard.writeText(friends.state().code);
+      else friends.say(what, value);
+    }),
   );
   ipcMain.on(
     'tools',
@@ -916,6 +937,7 @@ async function start() {
     app.quitting = true;
     globalShortcut.unregisterAll();
     shakes.stop();
+    friends.stop();
     win.end?.();
   });
   app.on('window-all-closed', () => rest || app.quit());

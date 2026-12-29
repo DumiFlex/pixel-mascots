@@ -1,6 +1,7 @@
 /* The rules that need no page: settings, levels, and what is saved. */
 import { cleanMedals, mergeMedals } from './book.js';
 import { cleanPace, mergePace } from './odds.js';
+import { isEmojiKey } from './emojis.js';
 import { cleanSnail, mergeSnail } from './parcels.js';
 
 export const MAX_THINGS = 8,
@@ -79,6 +80,14 @@ const SWITCHES = [
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 /* which way to look to see what is at x: 1 is right. What is right in front of you (near) turns nobody round */
 export const towards = (x, from, was, near = 0) => (Math.abs(x - from) > near ? Math.sign(x - from) : was);
+/* a number from 0 to 1 that is the same everywhere for the same seed and word */
+export function luckOf(seed, word) {
+  let n = (seed ^ 0x9e3779b9) >>> 0;
+  for (const c of `${word}`) n = Math.imul(n ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  n = Math.imul(n ^ (n >>> 15), 0x85ebca6b);
+  n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
+}
 export const one = list => list[Math.floor(Math.random() * list.length)];
 const isTime = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const text = (v, n) =>
@@ -491,7 +500,7 @@ export function cleanSave(raw, packs) {
     const own = out.pets[p.id],
       all = Object.fromEntries(KINDS.flatMap(k => p[k].map(x => [keyOf(k, x.id), x])));
     own.bought = q.bought
-      ? paid(q.bought, k => k in all || isForeign(k.slice(k.indexOf(':') + 1)))
+      ? paid(q.bought, k => k in all || isEmojiKey(k) || isForeign(k.slice(k.indexOf(':') + 1)))
       : Object.fromEntries(
           Object.entries(all)
             .filter(([, x]) => priceOf(x) && levelOf(own.xp) >= (x.level || RARITY[rarityOf(x)].from))

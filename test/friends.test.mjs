@@ -1,0 +1,259 @@
+/* The app's side of friends' mascots, with the relay's own rooms at the other end of the line. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { codeIn } from '../desktop/main/codes.js';
+import { clean, createFriends } from '../desktop/main/friends.js';
+import { createRooms } from '../relay/src/rooms.js';
+
+const flush = () => new Promise(ok => setTimeout(ok, 5));
+function world() {
+  let rooms = createRooms({ random: () => 7 }),
+    up = true;
+  const lines = new Set(),
+    dials = [];
+  const dial = () => {
+    dials.push(1);
+    const ws = { readyState: 0, close: () => end() };
+    let line = null;
+    const end = () => {
+      if (ws.readyState === 3) return;
+      ws.readyState = 3;
+      lines.delete(ws);
+      line?.leave();
+      queueMicrotask(() => ws.onclose?.());
+    };
+    ws.end = end;
+    ws.send = s => {
+      const m = JSON.parse(s);
+      ws.sent.push(m);
+      if (line) line.hear(m);
+      else line = rooms.join(m, x => queueMicrotask(() => ws.onmessage?.({ data: JSON.stringify(x) })), end);
+    };
+    ws.sent = [];
+    queueMicrotask(() => {
+      if (!up) return end();
+      ws.readyState = 1;
+      lines.add(ws);
+      ws.onopen?.();
+    });
+    return ws;
+  };
+  return {
+    dials,
+    lines,
+    down() {
+      up = false;
+      for (const ws of [...lines]) ws.end();
+      rooms = createRooms();
+    },
+    back: () => (up = true),
+    async app(pack = 'bruno', kept = {}, more = {}) {
+      const a = { kept: { on: true, ...kept }, heard: [], waits: [] };
+      a.f = createFriends({
+        read: () => a.kept,
+        write: x => (a.kept = x),
+        tell: s => (a.s = s),
+        hear: m => a.heard.push(m),
+        dial,
+        later: (fn, ms) => (a.waits.push({ fn, ms }), a.waits.length),
+        ...more,
+      });
+      a.say = a.f.say;
+      a.say('me', { me: { pack } });
+      a.f.out(true);
+      await flush();
+      return a;
+    },
+  };
+}
+async function befriend(a, b, [mia, tom] = ['Mia', 'Tom']) {
+  a.say('add', { code: b.s.code, name: mia });
+  await flush();
+  b.say('add', { code: a.s.code, name: tom });
+  await flush();
+}
+
+test('a code can be typed the way people do', () => {
+  assert.equal(codeIn(' abcd-efgh jkmn '), 'ABCD-EFGH-JKMN');
+  assert.equal(codeIn('oooo-iiii-llll'), '0000-1111-1111');
+  for (const x of ['', 'abcd', 'ABCD-EFGH-JKMU', 'ABCD-EFGH-JKMN-P', null]) assert.equal(codeIn(x), '', x);
+});
+
+test('nothing goes out before you switch it on, nor while nobody is out', async () => {
+  const w = world(),
+    a = await w.app('bruno', { on: false });
+  assert.equal(w.dials.length, 0);
+  assert.equal(a.s.line, 'off');
+  assert.equal(a.kept.secret, undefined, 'not even a secret is made');
+  a.say('on', true);
+  await flush();
+  assert.equal(a.s.line, 'on');
+  assert.match(a.s.code, /^\w{4}-\w{4}-\w{4}$/);
+  assert.ok(!JSON.stringify(a.s).includes(a.kept.secret), 'the page never sees the secret');
+  a.f.out(false);
+  await flush();
+  assert.equal(a.s.line, 'off');
+  assert.equal(w.lines.size, 0);
+});
+
+test('one adds the code, the other one says yes once, and from then on they just come in', async () => {
+  const w = world(),
+    a = await w.app('bruno'),
+    b = await w.app('gus');
+  a.say('add', { code: b.s.code.toLowerCase(), name: '  Mia  ' });
+  await flush();
+  assert.deepEqual(a.s.list, [{ code: b.s.code, name: 'Mia', yes: false, here: false }]);
+  assert.deepEqual(b.s.asks, [{ code: a.s.code, me: { pack: 'bruno' } }]);
+  assert.equal(b.heard.length, 1);
+  b.say('add', { code: a.s.code, name: 'Tom' });
+  await flush();
+  assert.deepEqual(b.s.asks, []);
+  assert.ok(a.s.list[0].here && a.s.list[0].yes && b.s.list[0].here);
+  a.say('visit', b.s.code);
+  await flush();
+  assert.equal(b.s.room.host, b.s.code);
+  assert.deepEqual(
+    a.s.room.who.map(x => x.me.pack),
+    ['gus', 'bruno'],
+  );
+  b.say('scene', { id: 'pile', cast: [a.s.code, b.s.code] });
+  a.say('do', 'dance');
+  await flush();
+  assert.equal(a.heard.at(-1).luck, 7);
+  assert.equal(b.heard.at(-1).what, 'dance');
+  b.say('send', a.s.code);
+  await flush();
+  assert.equal(a.s.room, null);
+  assert.equal(b.s.room, null);
+  assert.deepEqual(a.heard.at(-1), { is: 'home', why: 'sent' });
+});
+
+test('no names and nothing else of yours ever leaves', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await befriend(a, b, ['Secret Mia', 'Secret Tom']);
+  const all = JSON.stringify([...w.lines].map(l => l.sent));
+  assert.ok(!all.includes('Secret'));
+});
+
+test('in quiet hours nobody comes in, and whoever is visiting goes home', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await befriend(a, b);
+  b.say('me', { me: { pack: 'gus' }, shut: true });
+  a.say('visit', b.s.code);
+  await flush();
+  assert.deepEqual(a.heard.at(-1), { is: 'no', to: b.s.code, why: 'busy' });
+  assert.equal(a.s.door, '');
+  b.say('me', { me: { pack: 'gus' } });
+  a.say('visit', b.s.code);
+  await flush();
+  assert.ok(a.s.room);
+  a.say('me', { me: { pack: 'bruno' }, shut: true });
+  await flush();
+  assert.equal(a.s.room, null);
+  assert.equal(b.s.room, null);
+});
+
+test('off the list means off the line: no more asking either', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await befriend(a, b);
+  a.say('visit', b.s.code);
+  await flush();
+  b.say('drop', a.s.code);
+  await flush();
+  assert.equal(a.s.room, null);
+  assert.equal(a.s.list[0].here, false);
+  a.say('drop', b.s.code);
+  a.say('add', { code: b.s.code, name: 'Mia' });
+  await flush();
+  assert.deepEqual(b.s.asks, []);
+  b.say('add', { code: a.s.code, name: 'Tom' });
+  await flush();
+  assert.ok(b.s.list[0].here, 'until you add them yourself');
+});
+
+test('the relay goes away: everybody goes home, and it tries again later and later', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await befriend(a, b);
+  a.say('visit', b.s.code);
+  await flush();
+  w.down();
+  await flush();
+  for (const x of [a, b]) {
+    assert.equal(x.s.room, null);
+    assert.equal(x.s.line, 'trying');
+    assert.equal(x.heard.at(-1).is, 'home');
+  }
+  const first = a.waits.at(-1);
+  first.fn();
+  await flush();
+  const second = a.waits.at(-1);
+  assert.ok(second.ms > first.ms / 2 && second !== first);
+  w.back();
+  second.fn();
+  b.waits.at(-1).fn();
+  await flush();
+  assert.equal(a.s.line, 'on');
+  assert.ok(a.s.list[0].here);
+});
+
+test('a line that no longer answers is given up', async () => {
+  const w = world(),
+    a = await w.app(),
+    [line] = w.lines,
+    { send } = line;
+  const beat = a.waits.at(-1);
+  beat.fn();
+  await flush();
+  assert.equal(a.waits.at(-1).ms, beat.ms, 'it answered, so the next look comes');
+  line.send = () => {};
+  a.waits.at(-1).fn();
+  a.waits.at(-1).fn();
+  await flush();
+  assert.equal(a.s.line, 'trying');
+  line.send = send;
+});
+
+test('a new code: the old one finds nobody', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus'),
+    old = b.s.code;
+  await befriend(a, b);
+  b.say('fresh');
+  await flush();
+  assert.notEqual(b.s.code, old);
+  assert.equal(a.s.list[0].here, false);
+  assert.equal(b.s.list[0].yes, false);
+});
+
+test('the same friend code on two computers doesn’t fight over the line', async () => {
+  const w = world(),
+    a = await w.app(),
+    n = w.dials.length;
+  await w.app('bruno', { ...a.kept });
+  assert.equal(a.s.line, 'twice');
+  assert.equal(w.dials.length, n + 1);
+});
+
+test('what is kept is looked through', () => {
+  const x = clean({
+    on: 1,
+    secret: 'x',
+    list: [{ code: 'ABCD-EFGH-JKMN', name: ' a\nb '.repeat(9) }, { code: 'no' }, null],
+    no: [5],
+  });
+  assert.equal(x.on, false);
+  assert.equal(x.secret, '');
+  assert.equal(x.list.length, 1);
+  assert.ok(x.list[0].name.length <= 24 && !x.list[0].name.includes('\n'));
+  assert.deepEqual(x.no, []);
+  assert.deepEqual(clean(null), { on: false, secret: '', pack: '', list: [], no: [] });
+});

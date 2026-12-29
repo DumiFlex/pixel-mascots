@@ -10,6 +10,7 @@
      backs(pet)  the backgrounds it can stand in front of: { id, kind, scene, open }, and for a trip name and rarity. scene(pet) is
                the one it has, back(pet, id) picks another, travel(id) pays for a trip, for all of them
      award(id)  gives every mascot what its pack has with `reward: id`, for good; true when that was new
+     emojis    whether the host has the pictures of their emojis: then emojis(pet) are what one can hold up, and buyEmoji(pet, id)
      starter   you begin with one mascot of your choice, and the others move in later: met, choose(id), room, next
      cast      more mascots who can't be had here, but may drop by in a scene of somebody else
      line(text)  another language for what is said in bubbles and is written down here or in a pack, in English
@@ -57,6 +58,7 @@ import {
 } from './rules.js';
 import { TRIPS, backsOf } from './backgrounds/list.js';
 import { createAddons } from './addons.js';
+import { emojisOf, hasEmoji } from './emojis.js';
 import { cleanSnail, gather, owned, pick, topUp, used, wayTo } from './parcels.js';
 import { nextAt, treasures } from './treasures.js';
 import { Sounds } from './sound.js';
@@ -84,6 +86,7 @@ export function createMascots({
   naps,
   glides,
   snail = null,
+  emojis = false,
   starter = false,
   cast = [],
 }) {
@@ -182,6 +185,20 @@ export function createMascots({
       if (!x || x.reward || !s.writable || s.owns(id, kind, what) || s.priceOf(x) > s.coins) return false;
       s.edit(v => {
         v.pets[id].bought[keyOf(kind, what)] = s.priceOf(x);
+      });
+      s.push();
+      return true;
+    },
+    /* what it can hold up: { id, name, price, level, eggs, open }. None where the host has no pictures of them */
+    emojis(id) {
+      const own = s.save.pets[id];
+      return emojis && own ? emojisOf(id).map(x => ({ ...x, open: hasEmoji(x, own, s.settings) })) : [];
+    },
+    buyEmoji(id, what) {
+      const x = s.emojis(id).find(y => y.id === what);
+      if (!x || x.open || !x.price || !s.writable || x.price > s.coins) return false;
+      s.edit(v => {
+        v.pets[id].bought[keyOf('emojis', what)] = x.price;
       });
       s.push();
       return true;
@@ -597,6 +614,8 @@ export function createMascots({
           s.world.family.map(p => p.pack),
           save,
           settings,
+          Math.random,
+          emojis,
         ),
         date = dayOf(new Date()),
         day = save.snail.since || date,

@@ -8,7 +8,7 @@ export function shortcutOf(e) {
   return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join('+');
 }
 export const extra =
-  ({ own, life, desktop, acted, page, openBook, snap }) =>
+  ({ own, life, desktop, acted, pages, openBook, snap }) =>
   kit => {
     const { React, h, t, useStore, Field, Switch, Portrait } = kit;
     function Programs({ off }) {
@@ -303,7 +303,7 @@ export const extra =
     return {
       extra: { care: p => h(React.Fragment, null, h(Kept, p), h(ShowMe, p)), where: Where, does: Does, app: Desk },
       acted,
-      page: { id: 'time', View: page(kit) },
+      pages: Object.entries(pages).map(([id, page]) => ({ id, View: page(kit) })),
       alone: true,
       shakes: own().can.shake,
       types: own().can.types,

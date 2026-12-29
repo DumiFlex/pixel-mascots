@@ -17,8 +17,26 @@ const HEARD = [
     'news',
     'snap',
     'tools',
+    'friends',
+    'friend',
   ],
-  SAID = ['ready', 'keep', 'solid', 'riding', 'panel', 'type', 'own', 'carry', 'drop', 'shake', 'rest', 'time', 'book', 'tools'];
+  SAID = [
+    'ready',
+    'keep',
+    'solid',
+    'riding',
+    'panel',
+    'type',
+    'own',
+    'carry',
+    'drop',
+    'shake',
+    'rest',
+    'time',
+    'book',
+    'tools',
+    'friends',
+  ];
 contextBridge.exposeInMainWorld('desktop', {
   begin: () => ipcRenderer.invoke('begin'),
   programs: () => ipcRenderer.invoke('programs'),

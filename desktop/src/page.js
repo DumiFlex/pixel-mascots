@@ -14,6 +14,8 @@ import { createAsked } from './asked.js';
 import { createDesk } from './desk.js';
 import { createDiary } from './diary.js';
 import { createFocus } from './focus.js';
+import { friendsPage } from './friends-page.js';
+import { createFriendly } from './friends.js';
 import { createHung } from './hung.js';
 import { createLife } from './life.js';
 import { Moments, going } from './moments.js';
@@ -65,6 +67,7 @@ async function begin() {
     time = null, // the focus timer and the reminders, see main/timer.js
     tools = [], // what the coding tools are at, see main/tools.js
     locked = false,
+    focus = null, // see focus.js
     quick = null; // what the three dots open
   const style = document.createElement('style');
   style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${look}`;
@@ -78,6 +81,7 @@ async function begin() {
     starter: true,
     places: desk.places.filter(p => can.windows || p.id !== 'windows'),
     screens: desk.screens,
+    emojis: true,
     snail: { runsOn: 30, hush: () => focus.on },
     naps: () => !open && LEAST, // every edge they stand on comes with a message, see 'desk'
     /* nothing to be heard over a film, or while you are away */
@@ -96,6 +100,23 @@ async function begin() {
   if (kept.save) store.receive('save', kept.save);
   store.link({ write: (kind, value) => desktop.say('keep', kind, JSON.parse(JSON.stringify(value))) });
   const shelf = createShelf({ store, name: 'pixel-mascots-desktop' });
+
+  const friends = createFriendly({
+    store,
+    ours: [...packs],
+    say,
+    desktop,
+    focus: {
+      get on() {
+        return !!focus?.on;
+      },
+      get running() {
+        return !!focus?.running;
+      },
+    },
+    full: () => !desk.now?.at || desk.now.full,
+    locked: () => locked,
+  });
 
   /* ---- the panel ---- */
   /* You asked for something: when whoever does it is behind the panel, the panel goes, so you can see it */
@@ -156,7 +177,10 @@ async function begin() {
       acted,
       openBook,
       snap,
-      page: timePage({ time: () => time, say: (...x) => desktop.say('time', ...x) }),
+      pages: {
+        time: timePage({ time: () => time, say: (...x) => desktop.say('time', ...x) }),
+        friends: friendsPage({ friends, acted, ours: packs, time: () => time }),
+      },
     }),
   );
   createRoot($('panel')).render(React.createElement(ui.Panel));
@@ -411,7 +435,12 @@ async function begin() {
     if (open) frame();
   });
   desktop.on('front', r => (front = r ?? undefined));
-  desktop.on('idle', s => life?.idle(s));
+  desktop.on('idle', s => {
+    life?.idle(s);
+    friends.idle(s);
+  });
+  desktop.on('friends', friends.set);
+  desktop.on('friend', friends.heard);
   desktop.on('music', on => {
     playing = on;
     life?.music(on);
@@ -425,7 +454,7 @@ async function begin() {
     time = x;
     store.tell();
   });
-  const focus = createFocus({ store, time: () => time, say, desktop });
+  focus = createFocus({ store, time: () => time, say, desktop });
   desktop.on('tools', l => (tools = l));
   const news = createNews({ store, list: () => tools, by: x => own.tools[x], focus, say, desktop });
   desktop.on('panel', show);
@@ -441,6 +470,7 @@ async function begin() {
   moments.start();
   const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe, t: say });
   quick = createQuick({
+    friends,
     root: $('quick'),
     desk,
     store,
@@ -492,6 +522,7 @@ async function begin() {
     desk,
     focus,
     news,
+    friends,
     album,
     photographer,
     asked,

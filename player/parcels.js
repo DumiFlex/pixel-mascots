@@ -1,6 +1,7 @@
 /* The snail post in numbers. While you work a snail is on its way with a bundle, and how far it has come is how long you have
    been active. Every number is in here, and test/parcels.test.mjs plays through what comes out of them. */
 import { KINDS, bought, keyOf, priceOf, rarityOf } from './rules.js';
+import { emojisOf, hasEmoji } from './emojis.js';
 import { due as treasure } from './treasures.js';
 
 const MINUTE = 60;
@@ -23,26 +24,31 @@ export const PARCELS = {
 const TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 
 /* What there is to find: all that costs coins and isn't theirs yet, for the mascots that are out. Nothing of a season, which
-   comes by itself, no rewards, and nothing another plugin brings. { common: [{ pack, kind, thing }], ... } */
-export function finds(packs, save, settings) {
+   comes by itself, no rewards, and nothing another plugin brings. emojis: whether there are any here. { common: [{ pack, kind, thing }], ... } */
+export function finds(packs, save, settings, emojis = false) {
   const out = Object.fromEntries(TIERS.map(r => [r, []]));
-  for (const pack of packs)
+  for (const pack of packs) {
+    if (emojis)
+      for (const thing of emojisOf(pack.id))
+        if (thing.price && !hasEmoji(thing, save.pets[pack.id], settings))
+          out[thing.rarity].push({ pack, kind: 'emojis', thing });
     for (const kind of KINDS)
       for (const thing of pack[kind])
         if (priceOf(thing) && !thing.season && !thing.from && !bought(kind, thing, save.pets[pack.id], settings))
           out[rarityOf(thing)].push({ pack, kind, thing });
+  }
   return out;
 }
 /* What is in the next one: { snacks: how many, coins, find: { pack, kind, thing } or null, award }. award: the find
    is a treasure (treasures.js), which takes the place of what else would have been in it. dry: how many in a row had nothing to
    keep. Never a second one of anything: when there is nothing left of a rarity it is a coin instead */
-export function pick(packs, save, settings, rnd = Math.random) {
+export function pick(packs, save, settings, rnd = Math.random, emojis = false) {
   const [a, b] = PARCELS.snacks,
     out = { snacks: a + Math.floor(rnd() * (b - a + 1)), coins: 0, find: null },
     special = treasure(packs, save, save.snail.all + 1);
   if (special) return { ...out, award: special.award, find: special.all[Math.floor(rnd() * special.all.length)] };
   if (settings.unlocked) return out; // there is nothing left to give
-  const all = finds(packs, save, settings),
+  const all = finds(packs, save, settings, emojis),
     { odds } = PARCELS,
     draw = (names, r) => names.find(k => (r -= odds[k]) < 0),
     due = save.snail.dry + 1 >= PARCELS.sure,

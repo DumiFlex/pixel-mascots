@@ -33,10 +33,10 @@ export function createNews({ store, list, by, focus, say, desktop }) {
     };
   /* nobody is told anything while you can't see them, or don't want to */
   const shown = w =>
-    !w.gone && !globalThis.document?.hidden && w.pets.some(p => p.on && w.surface(p.on)) && ['off', 'still'].includes(w.mode());
+    !w.gone && !globalThis.document?.hidden && w.family.some(p => p.on && w.surface(p.on)) && ['off', 'still'].includes(w.mode());
 
   function who(tool) {
-    const { pets } = world(),
+    const { family: pets } = world(),
       its = pets.find(p => p.id === (by(tool) || TOOLS[tool].by));
     if (its) return (stands.delete(tool), its);
     if (!pets.includes(stands.get(tool))) {
@@ -79,7 +79,7 @@ export function createNews({ store, list, by, focus, say, desktop }) {
       await p.back();
     });
     if (failed || w.still) return;
-    for (const q of w.pets)
+    for (const q of w.family)
       if (q !== p && w.free(q) && !q.busy && q.key === p.key && Math.abs(q.x - p.x) < p.half * 2 * NEAR && q.pack.states.party)
         q.go(() => q.act('party'));
   }
@@ -104,9 +104,9 @@ export function createNews({ store, list, by, focus, say, desktop }) {
     for (const p of works.keys())
       if (!jobs.has(p)) {
         works.delete(p);
-        if (w.pets.includes(p)) p.react('idle');
+        if (w.family.includes(p)) p.react('idle');
       }
-    for (const p of w.pets) if (asks(p) && !jobs.has(p)) p.hush();
+    for (const p of w.family) if (asks(p) && !jobs.has(p)) p.hush();
     for (const [p, its] of jobs) {
       const [tool, open] = its.map(([x, l]) => [x, l.filter(s => s.state === 'asks')]).find(([, l]) => l.length) || [];
       if (tool) {

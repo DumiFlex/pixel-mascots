@@ -103,6 +103,11 @@ export function step(state, t) {
 const ASKS = {
   focus: (s, x) => ({ ...s, focus: { ...s.focus, ...x } }),
   start: (s, _, t) => ({ ...s, run: part(s.focus, 'focus', 1, t) }),
+  /* once, for as long as a friend said. late: ms since they began. What you usually do stays as it is */
+  along: (s, x, t) => {
+    const run = part({ minutes: x?.minutes, rest: s.focus.rest, rounds: 1 }, 'focus', 1, t);
+    return { ...s, run: { ...run, ends: run.ends - Math.min(MINUTE, Math.max(0, Number(x?.late) || 0)) } };
+  },
   stop: s => ({ ...s, run: null }),
   pause: (s, _, t) => (s.run?.ends > t ? { ...s, run: { ...s.run, ends: undefined, left: s.run.ends - t } } : s),
   go: (s, _, t) => (s.run?.left ? { ...s, run: { ...s.run, left: undefined, ends: t + s.run.left } } : s),

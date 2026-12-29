@@ -22,6 +22,7 @@ function stage(t, ids = ['brick', 'nimbo', 'rollo']) {
     surface: () => ({}),
     free: p => p.status !== 'waiting' && !p.asking && !p.held,
   };
+  Object.defineProperty(w, 'family', { get: () => w.pets });
   w.pets = ids.map((id, i) => {
     const p = {
       id,

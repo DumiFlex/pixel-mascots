@@ -1,6 +1,6 @@
 /* Puts the page of the desktop app together: page/page.js from src, the player, the plugin's panel and all mascots, the
    style, and the icons. What comes out isn't kept in the repository. */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import { build } from 'esbuild';
@@ -21,6 +21,12 @@ await build({
   plugins,
   logLevel: 'warning',
 });
+/* what they hold up over their heads: the emojis everybody can have for a chat (mascots/<id>/emojis) */
+rmSync(at('page/emojis'), { recursive: true, force: true });
+mkdirSync(at('page/emojis'), { recursive: true });
+for (const id of ids)
+  for (const f of readdirSync(at(`../mascots/${id}/emojis`)))
+    if (f.endsWith('.png')) copyFileSync(at(`../mascots/${id}/emojis/${f}`), at(`page/emojis/${f}`));
 /* an .ico is a list of pictures, and Windows takes them as PNG */
 const svg = readFileSync(at('../plugin/icon.svg')),
   png = n => Buffer.from(new Resvg(svg, { fitTo: { mode: 'width', value: n } }).render().asPng());

@@ -147,6 +147,27 @@ function apart(pack, thing) {
 }
 const known = new Map();
 /* how: 'worn' (with at), 'costume', 'colours' or 'foods' */
+/* an emoji is a card with a face on it, whoever it is of */
+const face = back =>
+  drawing(
+    [
+      '.kkkkkkkkkkkkk.',
+      'kwwwwwwwwwwwwwk',
+      'kwwwwkkkkkwwwwk',
+      'kwwwkyyyyykwwwk',
+      'kwwkyyyyyyykwwk',
+      'kwkyykyyykyykwk',
+      'kwkyykyyykyykwk',
+      'kwkyyyyyyyyykwk',
+      'kwkyykyyykyykwk',
+      'kwwkyykkkyykwwk',
+      'kwwwkyyyyykwwwk',
+      'kwwwwkkkkkwwwwk',
+      'kRRRRRRRRRRRRRk',
+      '.kkkkkkkkkkkkk.',
+    ],
+    { k: LINE, w: '#fffdf7', y: '#ffc93f', R: back },
+  );
 export function findOf(pack, kind, thing) {
   const key = `${pack.id} ${kind} ${thing.id}`;
   if (!known.has(key))
@@ -154,11 +175,13 @@ export function findOf(pack, kind, thing) {
       key,
       kind === 'foods'
         ? { ...pack.thing(thing.id), how: kind }
-        : kind === 'colours'
-          ? { ...pot(thing.swatch), how: kind }
-          : pack.slots?.full?.includes(thing.id)
-            ? { ...costume(pack, thing.id, RARITY[rarityOf(thing)].colour), how: 'costume' }
-            : { ...(apart(pack, thing) || worn(pack, thing.id)), how: 'worn' },
+        : kind === 'emojis'
+          ? { ...face(RARITY[rarityOf(thing)].colour), how: kind }
+          : kind === 'colours'
+            ? { ...pot(thing.swatch), how: kind }
+            : pack.slots?.full?.includes(thing.id)
+              ? { ...costume(pack, thing.id, RARITY[rarityOf(thing)].colour), how: 'costume' }
+              : { ...(apart(pack, thing) || worn(pack, thing.id)), how: 'worn' },
     );
   return known.get(key);
 }
