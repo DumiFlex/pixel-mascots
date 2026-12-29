@@ -156,8 +156,9 @@ test('a little one turns on the spot, not beside it', () => {
     const p = packs.find(q => q.id === id).little;
     let a = p.w,
       b = 0;
-    for (let f = 0; f < 48; f += 4) {
-      const q = p.draw(0, 'resting', f, { dir: -1 });
+    /* all five of them, they aren't all the same shape */
+    for (let n = 0; n < 60; n++) {
+      const q = p.draw(n % 5, 'resting', Math.floor(n / 5) * 4, { dir: -1 });
       q.px.forEach((c, i) => {
         if (!c || i < (q.w * q.h) / 2) return;
         a = Math.min(a, i % q.w);
