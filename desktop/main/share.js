@@ -44,6 +44,7 @@ const factory = (name, id) =>
     return to[0];
   });
 
+const COMES = 5000; // ms Windows has for its window
 let now = null, // what is being shared: { item, title }
   made = null;
 /* what Windows calls: for what is shared, and to go through the list of files, which has one in it */
@@ -167,8 +168,12 @@ export async function share(file, title, x, y) {
     gone();
     throw e;
   }
-  /* for the try-out: Windows has fetched the picture */
-  return () => !!now?.asked;
+  /* Windows says nothing when no window comes. But the first thing its window does is fetch the picture */
+  const mine = now;
+  for (let i = 0; i < COMES / 50 && !mine.asked; i++) await new Promise(r => setTimeout(r, 50));
+  if (mine.asked) return;
+  if (now === mine) gone();
+  throw new Error('Windows opened no share window');
 }
 export const unshare = gone;
 /* Is there such a window here? */
