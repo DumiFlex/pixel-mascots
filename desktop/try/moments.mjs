@@ -175,8 +175,13 @@ try {
     !!(await until(() => page.run(() => /Mira/.test(document.querySelector('.pxm-book ol')?.textContent)), 10000)),
   );
   await shot('5-thanks');
-  await press('Turn the page');
-  check('and the last frame is free', !!(await until(() => has('You? Leave a tip, and your picture hangs here.'), 10000)));
+  /* on a small screen the book shows one page at a time, so it takes one more */
+  const free = () => has('You? Leave a tip, and your picture hangs here.');
+  for (let i = 0; i < 3 && !(await free()); i++) {
+    await press('Turn the page');
+    await until(free, 2000);
+  }
+  check('and the last frame is free', await free());
   await press('Cards');
   await until(() => has('The crane kick'), 10000);
 
