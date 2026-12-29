@@ -1043,120 +1043,120 @@ ground,y=on.y,W=on.x1-on.x0,side=s.side(60*u);s.shade(.55);let lit=!0;const H=Ma
 1.15,`background:linear-gradient(${c}aa,${c}00);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;mix-blend-mode:screen;opacity:0;transition:opacity .4s`);return b.
 el.classList.add("pxm-back"),b}),t0=performance.now();s.tick(t=>(beams.forEach((b,i)=>{b.el.style.opacity=lit&&Math.floor((t-t0)/480+i)%4!==3?1:0,b.el.style.transform=`translate(${on.
 x0+(i+.5)/4*W-23*u}px,${y-H}px) rotate(${.5*Math.sin((t-t0)/700+i*1.7)}rad)`}),!0));const guests=s.invite(),n=Math.max(2,Math.min(7,Math.floor(W/(46*u)))),small=[];for(let i=0;i<n;i++){
-const x=on.x0+(i+.5)/n*W;Math.abs(x-p.x)>38*u&&!guests.some(g=>Math.abs(g.pet.x-x)<g.pet.half+12*u)&&small.push(s.little({x,look:i}))}s.each(guests,x=>x.loop(x.pick("party"))),s.all(
-small.map(async(l,i)=>{await s.wait(i*160),await s._(l.rise()),l.set("happy")})),await s.play("rave"),lit=!1,s.shade(.3),s.each(guests,x=>x.loop(x.idle()));const last=small.sort((a,b)=>Math.
-abs(a.x-p.x)-Math.abs(b.x-p.x))[0];for(const l of small)l!==last&&l.set("resting");if(!last)return s.play("sulk");s.set("stare"),p.dir=last.x<p.x?-1:1;const spot=s.box(last.x-24*u,
-y-70*u,48*u,70*u,"background:linear-gradient(#fff6c800,#fff6c866);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)");await s.wait(1300);for(const l of small)l!==last&&(l.duck(),await s.
-wait(140));s.say("The music has stopped.",2300),await s.wait(2500),s.say("He has not noticed.",2e3),await s.wait(1900),s.say("Fine. One more.",2e3),s.shade(0),spot.away(400),await s.
-play("dance")},dominos:async s=>{const p=s.pet,u=s.u,on=s.ground,y=on.y,from=p.x>(on.x0+on.x1)/2?-1:1,start=from<0?on.x0:on.x1,gap=17*u,pic=thing("domino"),row=[],d=-from;p.dir=-d,
-s.set("stare");const near=p.x+from*(p.half+5*u),n=Math.min(26,Math.max(3,Math.floor((Math.abs(near-start)-8*u)/gap))),first=near+from*(n-1)*gap,after=Math.min(22,Math.max(0,Math.floor(
-(Math.abs((from<0?on.x1:on.x0)-p.x)-p.high*1.05)/gap))),guests=s.invite().filter(g=>g.pet.key===p.key),taken=x=>guests.some(g=>Math.abs(g.pet.x-x)<g.pet.half+7*u),put=x=>{if(taken(
-x))return null;const it=s.prop(pic,x,y,"pxm-back");it.x=x,row.push(it),it.el.style.transformOrigin=(d>0?100:0)+"% 100%";const pose=a=>{it.el.style.transform=`translate(${it.x-pic.w*
-u/2}px,${y-pic.h*u}px) rotate(${d*a}rad)`};return it.pose=pose,pose(0),it},before=[],behind=[];for(let i=0;i<n;i++)before.push(put(first-from*i*gap)),(!(n+after>12)||i%2)&&await s.
-wait(70);for(let i=0;i<after;i++)behind.push(put(p.x+d*(p.high*1.02+i*gap))),i%2&&await s.wait(60);s.say("Do not touch anything.",2200),await s.wait(1700);const small=s.little({x:s.
-inside(first+from*16*u,10*u),look:1});await s._(small.rise()),small.dir=d,await s.wait(400),small.set("happy"),await s.wait(500);const LEAN=1.13,down=new Set,tip=(it,x,end)=>{for(const g of guests)
-!down.has(g)&&(x-g.pet.x)*d>-g.pet.half&&(down.add(g),Math.abs(g.pet.x-x)<60*u&&g.do(z=>z.act("faint")));if(!it)return;const t0=performance.now();s.tick(t=>{const k=Math.min(1,(t-t0)/
-330);return it.pose(end*k*k),k<1})};for(let i=0;i<n;i++)tip(before[i],first-from*i*gap,i===n-1?.5:LEAN),i%3===0&&s.world.sounds.effect("knock",{x:p.x}),await s.wait(i>n-4?150:95);const falls=s.
-play("dominos");await s.wait(1150),s.shake(5);for(let i=0;i<after;i++)tip(behind[i],p.x+d*(p.high*1.02+i*gap),i===after-1?1.57:LEAN),i%3===0&&s.world.sounds.effect("knock",{x:p.x}),
-await s.wait(85);await falls,p.dir=from,s.set("stare"),await s.wait(500),s.say("Who was that?",1800),await s.wait(1200),small.set("resting"),await s.wait(700),small.duck(),await s.
-wait(900),s.say("It was never anybody.",2600),await s.play("sulk")},army:async s=>{const p=s.pet,u=s.u,on=s.ground,back=p.x,T=6400;s.shade(.35),s.set("stare"),await s.wait(300);const n=Math.
-max(3,Math.min(7,Math.floor(s.w/(64*u)))),odd=1+Math.floor(rnd(n-2));for(const[row,z]of[[1,.8],[0,1]])for(let i=0;i<n;i++){const x=(i+.5+(row?.5:0))/(n+.5)*s.w;if(Math.abs(x-p.x)<(row?
-38:52)*u)continue;const mine=!row&&i===odd;s.actor(mine?"peek":"off",T,t=>({x,y:on.y-(HIGH+row*16)*u*z+60*u*(1-smooth(Math.min(1,t*9)))+60*u*smooth(Math.max(0,t*9-8)),fade:(row?.75:
-1)*Math.min(1,t*12,(1-t)*12)}),{colour:"sand",outfit:"plain"},z)}await s.wait(1500),s.set("sneak"),await s.walk(s.inside(back+s.side()*9*u),"sneak"),s.set("stare"),await s.wait(700),
-s.say("One of them moved.",2600),await s.play("scared"),await s.wait(600),s.shade(0),await s.walk(back)},stack:async s=>{const p=s.pet,u=s.u,on=s.ground,side=s.side(130*u);let hits=0,
-mid=s.inside(p.x+side*78*u,40*u);p.dir=side,s.set("stare"),s.say("Click, and it falls. Stack them straight.",3200),await s.wait(500);const TALL=13,n=5,ends=[];let foot=mid;for(let i=0;i<
-n;i++){let at=null,done;const got=new Promise(ok=>{done=ok}),y=on.y-(74+i*8)*u,home=mid,swing=t=>home+46*u*Math.sin(t*28+i);s.actor("slab"+i%3,8e3,t=>at={x:swing(t),y},{onclick:q=>(done(
-q.x),!0)}).then(()=>done(null));const x=await s._(got);if(x===null)break;const good=Math.abs(x-home)<19*u,floor=on.y-(TALL*hits+6.5)*u,low=good?floor:on.y-6.5*u;await s.actor("slab"+
-i%3,420,t=>({x,y:lerp(y,low,t*t),turn:good?0:.6*t}),{}),good?(hits||(foot=x),hits++,mid=x,ends.push(s.actor("slab"+i%3,8e3*(n-i)+2600,t=>({x,y:floor,fade:Math.min(1,(1-t)*16)}),{})),
-s.shake(3)):s.burst(x,on.y-6*u,DUST,14,60,2*u)}if(hits<4){s.say(hits?`${hits} of ${n}. I would not live in it.`:"That is not a tower. That is gravel.",3500),await s.play("sulk");return}
-s.found(),s.burst(mid,on.y-TALL*hits*u,["#ffd45e","#ffffff","#f2a283"],24,80,2*u),s.say(hits<n?"Good enough to live in.":Math.abs(mid-foot)<14*u?"Straight. I am moving in.":"It lea\
-ns. People will come and take pictures.",4e3),await s.play("proud")},rival:async s=>{const p=s.pet,u=s.u,here=other(s,"nimbo"),g=here||await s.visit("nimbo");if(!g){s.set("stare"),
-await s.wait(900),s.say("He is not even here. That is so like him.",3500),await s.play("sulk");return}const q=g.pet;here&&await s.gather([g],20),p.dir=q.x<p.x?-1:1;const both=(a,b)=>s.
-all([s.play(a),g.do(x=>x.play(b))]);s.set("stare"),g.do(x=>x.loop("stare")),await s.wait(1200),s.say("I was here first.",1700),await s.wait(1100),g.do(async x=>{x.say("I was here f\
-irst.",null,1700)}),await s.wait(1500),await both("stomp","thunder"),await both("tall","storm"),s.say("Same time?",1500),await s.wait(1100),s.burst((p.x+q.x)/2,p.y-30*u,["#d97757",
-"#8196f3","#ffffff"],18,60,2*u),await both("dance","dance"),s.say("This changes nothing.",3e3)},wall:async s=>{s.pet.dir=s.pet.x<s.w/2?-1:1,s.burst(s.pet.x,s.pet.y-20*s.u,DUST,16,60,
-2*s.u),await s.play("stare"),s.say("Hello, wall. You look well.",3500),await s.play("knock")},space:async s=>{s.say("From up there you can see one thing that people built. It was m\
-e.",4500),await s.play("dizzy"),await s.play("proud")}},MISHAP=async s=>{await s.play("takeoff"),await s.soar("fly",{up:90}),await s.play("pops"),s.quake(Math.min(1,.3+await s.descend(
-"plummet")/200)),await s.play("thunk")},own=PIXEL_MASCOTS.brick,{kit,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND,FPS:RATE,A:ANIM}=own,{lerp}=kit,SNOWY=["beanie","sant\
-a","scarf"],LOOKS=own.SLOTS,SOLO=Object.fromEntries([["#b4553a","#d97757","#f2a283"],["#b98f55","#e3bd80","#f6dcaa"],["#8a2f28","#c4553f","#e58a70"]].map((c,i)=>["slab"+i,()=>{const l=kit.
-layer(),u=PIC_W/2-LEFT,v=PIC_H/2-TOP;return kit.whole(u,v,()=>{kit.part(l,q=>kit.rect(q,u-16,v-5,32,10),c,{tidy:!1});for(const x of[-10,0,10])kit.rect(l,u+x-2,v-2,3,3,c[0])}),l}])),
-MIDX=PIC_W/2-LEFT,MIDY=PIC_H/2-TOP,alone=fn=>(f=0)=>{const l=kit.layer();return kit.whole(MIDX,MIDY,()=>fn(l,MIDX,MIDY,f)),l},LIMESTONE=["#b98f55","#e3bd80","#f6dcaa"],LINEN=["#b3a\
-98c","#e6dfc6","#fbf7e8"],STEEL=["#6d748c","#a9b0c6","#e2e6f2"],stone=(l,u,v)=>{kit.part(l,q=>kit.rect(q,u-9,v-5,18,10),LIMESTONE,{tidy:!1});for(const[x,y]of[[-5,-1],[3,2],[1,-3]])
-kit.rect(l,u+x,v+y,2,1,LIMESTONE[0])},mummy=(l,u,v,f,sits)=>{const h=!sits&&f%8<4?1:0,y=v-h;if(!sits)for(const[x,on]of[[-4,h],[2,!h]])kit.part(l,q=>kit.rect(q,u+x,v+5-(on?1:0),3,4),
-LINEN,{tidy:!1});kit.part(l,q=>kit.rect(q,u-7,y-8+(sits?3:0),14,14),LINEN,{tidy:!1});const t=y-8+(sits?3:0);kit.rect(l,u-6,t+4,12,4,"#2a2230");for(const x of[-4,2])kit.rect(l,u+x,t+
-5,2,f%40<3?1:2,"#ffd84d");for(const[x,b]of[[-6,2],[1,9],[-6,11]])kit.rect(l,u+x,t+b,6,1,LINEN[0]);kit.part(l,q=>kit.rect(q,u-13,t+7+(sits?2:h),7,3),LINEN,{tidy:!1}),kit.rect(l,u+7,
-t+10,2,1,LINEN[1]),kit.rect(l,u+9,t+11+h,3,1,LINEN[1])},claw=(l,u,v,o)=>{for(const s of[-1,1])for(const[k,c]of[[3,kit.INK],[1,STEEL[2]]]){const a=[[u+s*3,v-9],[u+s*(8+5*o),v-6],[u+
-s*(9+6*o),v+3],[u+s*(3+7*o),v+9]];for(let i=1;i<a.length;i++)kit.line(l,...a[i-1],...a[i],c,k)}kit.part(l,q=>kit.rect(q,u-5,v-13,10,6),STEEL,{tidy:!1}),kit.rect(l,u-2,v-11,4,2,"#e0\
-393f")};Object.assign(SOLO,{stone:alone(stone),haul:alone((l,u,v,f)=>{kit.baby(l,u+15,v+6,f,{kind:2,walk:!0}),stone(l,u,v)}),mate:alone((l,u,v,f)=>kit.baby(l,u,v+6,f,{kind:2,walk:!0})),
-mummy:alone((l,u,v,f)=>mummy(l,u,v,f)),throne:alone((l,u,v,f)=>mummy(l,u,v,f,!0)),domino:alone((l,u,v)=>{kit.part(l,q=>kit.rect(q,u-4,v-13,8,26),["#b9bccb","#f4f1ea","#ffffff"],{tidy:!1}),
-kit.rect(l,u-3,v,6,1,"#8d90a5");for(const[x,y]of[[-2,-10],[1,-5],[-2,-5],[1,-10],[0,6]])kit.rect(l,u+x,v+y,2,2,"#2a2230")}),clawopen:alone((l,u,v)=>claw(l,u,v,1)),clawshut:alone((l,u,v)=>claw(
-l,u,v,0))});const hats=LOOKS.head.filter(c=>!["rocket","hearts","nest","chocbunny","dropped","squirrel","candle"].includes(c));Object.assign(own,{about:"Our take on Claude: a small\
- block of clay, solid in every sense",basedOn:{what:"Claude, and on Clawd, the mascot of Claude Code",owner:"Anthropic"},feet:{x:36+LEFT,y:GROUND+1+TOP},body:{seat:7,back:23,w:34,h:28,
-over:8,reach:24},turn:"flip",faces:-1,anims:kit.infoOf(),draw:(id,f,o)=>SOLO[id]?SOLO[id](f):kit.frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,hold:id=>ANIM[id]?.up,undo:!0,stands:id=>ANIM[id]?.
-at&&(36-ANIM[id].at[0])*kit.SIZE,fps:id=>ANIM[id]?.fps||RATE,gaze:{speed:5,patience:14},peeks:0,states:{idle:["idle","idle","sway","roof","stare"],quiet:["quiet","roof"],bedtime:["\
-off"],peek:["peek"],over:["over"],moment:["jump","click","bits","dent","tall","measure","groove","pebble","yawn","sneeze","ball","yoyo"],thinking:["think","ponder","pace"],writing:[
-"work","rush","scribe"],tool:["hammer","drill","read"],subagents:["hammer","measure","work"],calling:["clang"],thanks:["party"],compacting:["press","load"],waiting:["wave","clang",
-"ask","knock"],done:["party","dance","proud"],failed:["tantrum","dizzy","faint","crack","sulk"],asleep:["sleep","snore"],waking:["wake","stretch"],tap:["hearts","nuzzle","poked"],tickle:[
-"ruffle","pinch"],hungry:["hungry","tummy","beg","melt"],full:["full"],kick:["stomp"],growing:["grow"],hello:["wave"],coin:["coin"],meet:["wave","click","nuzzle","dance"],give:["gi\
-ve"],take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:["drums"],listen:["tunes"],nod:["nod"],mind:["mind"],types:["types"],well:["well"],
-ready:["drums-wait"],scared:["scared"],slip:["slip"],unmoved:["stare"],faint:["down"],revive:["getup"],shout:["clang"],stomp:["stomp"],party:["dance"],leap:["diving"],hero:["heropo\
-se"],takeoff:["takeoff"],touchdown:["touchdown"],block:["block"],sing:["sing"],dine:["dine"],homage:["homage"],snip:["snip"],wet:["melt"]},glide:[26,38],pace:{id:"walk",speed:ANIM.
-walk.speed},mishap:{odds:.05,level:3,play:MISHAP},moves:Object.fromEntries([["walk",{rate:1.7}],["run",{rate:1.7}],["carry",{rate:1.7}],["sneak"],["roll",{level:2}],["fly",{rate:1.7,
-level:3}],["flee",{hidden:!0}],["skate",{wear:SNOWY,ice:!0}]].map(([k,more])=>[k,{id:k,speed:ANIM[k].speed,...more}])),cuts:{play:"steal-wire",bites:[30,46,62],at:[50,29],word:"SNI\
-P",tell:"click"},heavy:.7,insulated:!0,pranks:{unplug:5,block:4,tower:3,campfire:2},foods:[{id:"bread",name:"Loaf of bread",eat:"eat"},{id:"water",name:"Glass of water",eat:"drink"},
-{id:"cheese",name:"Cheese",eat:"eat-cheese"},{id:"waffle",name:"Waffle",eat:"eat-waffle"},{id:"soup",name:"Hot soup",eat:"eat-soup"},{id:"cake",name:"Slice of cake",eat:"eat-cake",
-rarity:"common"},{id:"lump",name:"Lump of clay",eat:"eat-lump",rarity:"uncommon"}],things:[{id:"bricks",name:"Small bricks",use:"bricks",quick:!0},{id:"weight",name:"Dumbbell",use:"\
-lift",quick:!0},{id:"paint",name:"Pot of paint",use:"paint",quick:!0},{id:"level",name:"Spirit level",use:"measure",quick:!0},{id:"cup",name:"Cup of tea",use:"tea",quick:!0},{id:"y\
-oyo",name:"Yo-yo",use:"yoyo",quick:!0},{id:"cactus",name:"Cactus",use:"hug",quick:!0},{id:"ball",name:"Ball",use:"ball",quick:!0},{id:"jar",name:"Jar of notes",use:"memo",quick:!0,
-says:!0},{id:"bowl",name:"Crooked bowl",use:"potter",gives:"friend"},{id:"gift",name:"Present",use:"party",gives:"snack"},{id:"book",name:"Book",use:"story",quick:!0}],thing:id=>kit.
-crop(l=>kit.ITEMS[id](l,30,50)),wear:[{id:"plain",name:"Just clay"},{id:"hardhat",name:"Hard hat",rarity:"common"},{id:"cone",name:"Traffic cone",rarity:"common"},{id:"party",name:"\
-Party hat",rarity:"common"},{id:"tophat",name:"Top hat",rarity:"common"},{id:"duck",name:"Rubber duck",rarity:"uncommon"},{id:"chef",name:"Chef hat",rarity:"uncommon"},{id:"crown",
-name:"Crown",rarity:"rare"},{id:"tungsten",name:"Tungsten cube",rarity:"rare"},{id:"bowtie",name:"Bow tie",rarity:"common"},{id:"shades",name:"Sunglasses",rarity:"uncommon"},{id:"m\
-oustache",name:"Moustache",rarity:"rare"},{id:"medal",name:"Medal",rarity:"rare"},{id:"beanie",name:"Woolly hat",rarity:"common",season:"winter"},{id:"scarf",name:"Scarf",rarity:"c\
-ommon",season:"winter"},{id:"santa",name:"Santa hat",rarity:"uncommon",season:"christmas",auto:!1},{id:"lights",name:"String of lights",rarity:"uncommon",season:"christmas"},{id:"r\
-ocket",name:"New Year rocket",rarity:"uncommon",season:"newyear"},{id:"hearts",name:"Two bouncing hearts",rarity:"uncommon",season:"valentine"},{id:"nest",name:"Nest with a robin",
-rarity:"common",season:"spring"},{id:"chocbunny",name:"Bitten chocolate bunny",rarity:"uncommon",season:"easter"},{id:"dropped",name:"Dropped ice cream",rarity:"uncommon",season:"s\
-ummer"},{id:"squirrel",name:"Squirrel with an acorn",rarity:"common",season:"autumn"},{id:"candle",name:"Dripping candle",rarity:"uncommon",season:"halloween"},{id:"clock",name:"Tw\
-o minutes to midnight",rarity:"epic",season:"newyear"},{id:"letter",name:"Love letter",rarity:"epic",season:"valentine"},{id:"flowerbox",name:"Window box",rarity:"epic",season:"spr\
-ing"},{id:"eggs",name:"Box of eggs",rarity:"epic",season:"easter"},{id:"castle",name:"Sandcastle",rarity:"epic",season:"summer"},{id:"crate",name:"Harvest crate",rarity:"epic",season:"\
-autumn"},{id:"telly",name:"Haunted television",rarity:"epic",season:"halloween"},{id:"chimney",name:"Chimney with a visitor",rarity:"legendary",season:"christmas"},{id:"toast",name:"\
-Slice of toast",rarity:"epic"},{id:"blazer",name:"Shopkeeper",rarity:"epic"},{id:"robot",name:"Giant robot",rarity:"epic"},{id:"hero",name:"Shield captain",rarity:"legendary"},{id:"\
-postie",name:"Star postie",rarity:"legendary",reward:"shared"},{id:"court",name:"Castle",rarity:"legendary",reward:"tip"}],colours:[{id:"clay",name:"Clay"},{id:"sand",name:"Sandsto\
-ne",rarity:"common"},{id:"slate",name:"Slate",rarity:"common"},{id:"moss",name:"Moss",rarity:"uncommon"},{id:"berry",name:"Berry",rarity:"uncommon"},{id:"china",name:"Blue china",rarity:"\
-rare"},{id:"coal",name:"Glowing coal",rarity:"epic"}].map(c=>({swatch:SKINS[c.id].skin[1],...c})),costume:"hero",hands:{items:kit.ITEMS,rect:kit.rect,at:[0,-1],hook:[0,2],up:!0,whole:kit.
-whole,cell:kit.cell},mouth:[5,11],swim:{id:"walk",sinks:!0,after:"melt",say:"I do not float."},watches:{notice:["tall","!"],warn:["wave","$!"],ouch:["dent"],blame:["click","Again?"],
-gotcha:["stomp","Aha!"],laugh:["ruffle"]},onlooker:{wakes:.9,nosy:.3,shy:.1,own:["measure","bits","pebble","click"]},crowd:{claw:"scared",anvil:"scared",jenga:"laugh",shuffle:"danc\
-e",rave:"dance",golem:"scared",rubik:"laugh",dominos:"laugh",right:"laugh",tungsten:"scared",bridge:"laugh"},shake:{bits:o=>kit.clayOf(o),after:"stare"},slots:LOOKS,slotNames:{neck:"\
-Face and front"},dress:(outfit,colour)=>({outfit,colour}),secrets:[{id:"pyramid",name:"Wonder number eight",hint:"One stone was still missing at the top",play:SCENES.pyramid},{id:"\
-jenga",name:"The steady hand",hint:"He only takes one. It is always the wrong one"},{id:"copper",name:"One star, bad copper",hint:"The oldest complaint in the world has reached him"},
-{id:"army",name:"Guarded for two thousand years",hint:"He has a lot of cousins under a field",play:SCENES.army},{id:"claw",name:"The claw has chosen",hint:"He looks up, and is full\
- of hope",play:SCENES.claw},{id:"rave",name:"The crabs are gone",hint:"Somebody has to keep the beach dancing",play:SCENES.rave},{id:"wilson",name:"His best friend floats away",hint:"\
-He has been on the island for too long"},{id:"oz",name:"Four red shoes",hint:"Follow the road. He has the shoes for it"},{id:"another",name:"Just another one",hint:"He did not need\
- any education"},{id:"qblock",name:"Good for one coin",hint:"He hangs around until somebody jumps"},{id:"golem",name:"The word on his forehead",hint:"An old story from Prague"},{id:"\
-thinker",name:"Thinking since 1904",hint:"He sits down and turns into art"},{id:"shuffle",name:"You cannot touch this",hint:"The trousers came first"},{id:"rubik",name:"Forty-three\
- quintillion ways",hint:"And only one of them is right"},{id:"portal",name:"The cube is his friend",hint:"Speedy thing goes in, speedy thing comes out"},{id:"dig",name:"Two thousan\
-d years later",hint:"Dig carefully, he is asleep"},{id:"dominos",name:"Who pushed the first one?",hint:"It started a long way from here",play:SCENES.dominos},{id:"anvil",name:"Hard\
-er than it looks",hint:"In cartoons it always hits somebody"},{id:"kiln",name:"A thousand degrees",hint:"He goes in dull and comes out shiny"},{id:"rival",name:"The one with the sc\
-reen",hint:"There is somebody he does not like to talk about",play:SCENES.rival},{id:"stack",name:"A straight tower",hint:"Help him, with a steady finger",play:SCENES.stack,byHand:!0},
-{id:"wall",name:"Among friends",hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",name:"Seen from very far away",hint:"Throw him straight up,\
- out of sight",on:"space",play:SCENES.space},{id:"igloo",name:"Bricks of snow",hint:"He needs something warm to wear",wear:SNOWY},{id:"snowcube",name:"A snowman with corners",hint:"\
-Dress him for a whole day in the snow",wear:SNOWY},{id:"right",name:"He never says no",hint:"Tell him that two and two is five"},{id:"tungsten",name:"Management of a very small sho\
-p",hint:"He sells one thing, and it is heavy"},{id:"bridge",name:"For one day he was a bridge",hint:"It is long, it is orange, and it is often in the fog"},{id:"salute",name:"One s\
-hot for the king",hint:"A castle has its own way to say good day",wear:["court"],reward:"tip"}],copies:{"cobble:sword":"steal-sword","moby:blocks":"steal-blocks","bruno:slab":"stea\
-l-slab","cobble:boulder":"steal-boulder"},achievements:[{id:"click-25",name:"Click, click",how:"See him snap his pincers 25 times",when:{count:"anim:click",of:25}},{id:"lump-5",name:"\
-You are what you eat",how:"Give him 5 lumps of clay",when:{count:"feed:lump",of:5}},{id:"bricks-10",name:"Building permit",how:"Give him small bricks 10 times",when:{count:"item:br\
-icks",of:10}},{id:"cactus-5",name:"Free hugs",how:"Give him the cactus 5 times",when:{count:"item:cactus",of:5}},{id:"hats",name:"A flat place for a hat",how:"Try on every hat",when:{
-each:hats.map(c=>"wear:"+c)}},{id:"thrown",name:"Flies like a brick",how:"Throw him into the wall and into space",when:{secretsOf:["wall","space"]}},{id:"museum",name:"Museum piece",
-how:"Find the pyramid, the army, the thinker and the dig",when:{secretsOf:["pyramid","army","thinker","dig"]}},{id:"glazes",name:"Every glaze",how:"Try on all of his colours",when:{
-each:own.OUTFITS&&Object.keys(SKINS).map(c=>"colour:"+c)}}],post:["A parcel for you. Very good corners."],sayings:["It says: this side up.","I kept this one. It is flat.","Measure \
-twice. Then ask somebody.","A list of walls I like. It is long.","Good corners. That is all it says.","Dear Brick, please get off my foot."],little:{names:["clay","blue","yellow","\
-green","violet"],w:34,h:24,feet:{x:17,y:23},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,()=>kit.picture(
-34,24,l=>{const air=state==="jumping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state==="walking"||air,up:state==="happy"?Math.round(3*Math.abs(Math.sin(
-f/3))):0,happy:glad,arms:glad&&f%12<7}),state==="working"&&kit.task(l,i,-10,0,f)})),flip:dir>0})}}),PIXEL_MASCOTS.brick.acts=[{id:"drop",name:"Drop like a brick",play:async s=>{const p=s.
-pet,on=s.ground,y=p.y,x=p.x,high=Math.min(100*s.u,y-p.high-8);s.show(x,y),s.set("fall"),await s.carry(480,t=>{p.y=y-high*(1-(1-t)**2)}),await s.carry(220,t=>{p.y=y-high*(1-t*t)}),s.
-land(on,x),s.quake(1.2),s.burst(x,y-3*s.u,DUST,20,80,s.u*2),await s.play("land")}},{id:"dance",name:"Dance sideways",play:"dance"},{id:"kiln",name:"Go and get glazed",play:"kiln"},
-{id:"argue",name:"Argue with Nimbo",play:SCENES.rival}];{const again=(l,what)=>Object.fromEntries(l.map(f=>[f,what])),say=(k,at,d,f,o={})=>k.chip(at,d,f,{duty:.5,env:k.FADE,...o}),
-tock=(k,at,f=300,g=1)=>[k.chip(at,.07,[[0,f],[1,f*.55]],{w:k.TRI,env:k.DOWN,g:1.4*g}),k.chip(at,.015,6e3,{w:"metal",g:.5*g})],meal={30:"crunch",46:"crunch",62:"crunch"};PIXEL_MASCOTS.
+const x=on.x0+(i+.5)/n*W;Math.abs(x-p.x)>38*u&&!guests.some(g=>Math.abs(g.pet.x-x)<g.pet.half+12*u)&&small.push(s.little({x,look:i,watch:()=>p.x}))}s.each(guests,x=>x.loop(x.pick("\
+party"))),s.all(small.map(async(l,i)=>{await s.wait(i*160),await s._(l.rise()),l.set("happy")})),await s.play("rave"),lit=!1,s.shade(.3),s.each(guests,x=>x.loop(x.idle()));const last=small.
+sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];for(const l of small)l!==last&&l.set("resting");if(!last)return s.play("sulk");s.set("stare"),p.dir=last.x<p.x?-1:1;const spot=s.
+box(last.x-24*u,y-70*u,48*u,70*u,"background:linear-gradient(#fff6c800,#fff6c866);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)");await s.wait(1300);for(const l of small)l!==last&&
+(l.duck(),await s.wait(140));s.say("The music has stopped.",2300),await s.wait(2500),s.say("He has not noticed.",2e3),await s.wait(1900),s.say("Fine. One more.",2e3),s.shade(0),spot.
+away(400),await s.play("dance")},dominos:async s=>{const p=s.pet,u=s.u,on=s.ground,y=on.y,from=p.x>(on.x0+on.x1)/2?-1:1,start=from<0?on.x0:on.x1,gap=17*u,pic=thing("domino"),row=[],
+d=-from;p.dir=-d,s.set("stare");const near=p.x+from*(p.half+5*u),n=Math.min(26,Math.max(3,Math.floor((Math.abs(near-start)-8*u)/gap))),first=near+from*(n-1)*gap,after=Math.min(22,Math.
+max(0,Math.floor((Math.abs((from<0?on.x1:on.x0)-p.x)-p.high*1.05)/gap))),guests=s.invite().filter(g=>g.pet.key===p.key),taken=x=>guests.some(g=>Math.abs(g.pet.x-x)<g.pet.half+7*u),
+put=x=>{if(taken(x))return null;const it=s.prop(pic,x,y,"pxm-back");it.x=x,row.push(it),it.el.style.transformOrigin=(d>0?100:0)+"% 100%";const pose=a=>{it.el.style.transform=`trans\
+late(${it.x-pic.w*u/2}px,${y-pic.h*u}px) rotate(${d*a}rad)`};return it.pose=pose,pose(0),it},before=[],behind=[];for(let i=0;i<n;i++)before.push(put(first-from*i*gap)),(!(n+after>12)||
+i%2)&&await s.wait(70);for(let i=0;i<after;i++)behind.push(put(p.x+d*(p.high*1.02+i*gap))),i%2&&await s.wait(60);s.say("Do not touch anything.",2200),await s.wait(1700);const small=s.
+little({x:s.inside(first+from*16*u,10*u),look:1});await s._(small.rise()),small.dir=d,await s.wait(400),small.set("happy"),await s.wait(500);const LEAN=1.13,down=new Set,tip=(it,x,end)=>{
+for(const g of guests)!down.has(g)&&(x-g.pet.x)*d>-g.pet.half&&(down.add(g),Math.abs(g.pet.x-x)<60*u&&g.do(z=>z.act("faint")));if(!it)return;const t0=performance.now();s.tick(t=>{const k=Math.
+min(1,(t-t0)/330);return it.pose(end*k*k),k<1})};for(let i=0;i<n;i++)tip(before[i],first-from*i*gap,i===n-1?.5:LEAN),i%3===0&&s.world.sounds.effect("knock",{x:p.x}),await s.wait(i>
+n-4?150:95);const falls=s.play("dominos");await s.wait(1150),s.shake(5);for(let i=0;i<after;i++)tip(behind[i],p.x+d*(p.high*1.02+i*gap),i===after-1?1.57:LEAN),i%3===0&&s.world.sounds.
+effect("knock",{x:p.x}),await s.wait(85);await falls,p.dir=from,s.set("stare"),await s.wait(500),s.say("Who was that?",1800),await s.wait(1200),small.set("resting"),await s.wait(700),
+small.duck(),await s.wait(900),s.say("It was never anybody.",2600),await s.play("sulk")},army:async s=>{const p=s.pet,u=s.u,on=s.ground,back=p.x,T=6400;s.shade(.35),s.set("stare"),
+await s.wait(300);const n=Math.max(3,Math.min(7,Math.floor(s.w/(64*u)))),odd=1+Math.floor(rnd(n-2));for(const[row,z]of[[1,.8],[0,1]])for(let i=0;i<n;i++){const x=(i+.5+(row?.5:0))/
+(n+.5)*s.w;if(Math.abs(x-p.x)<(row?38:52)*u)continue;const mine=!row&&i===odd;s.actor(mine?"peek":"off",T,t=>({x,y:on.y-(HIGH+row*16)*u*z+60*u*(1-smooth(Math.min(1,t*9)))+60*u*smooth(
+Math.max(0,t*9-8)),fade:(row?.75:1)*Math.min(1,t*12,(1-t)*12)}),{colour:"sand",outfit:"plain"},z)}await s.wait(1500),s.set("sneak"),await s.walk(s.inside(back+s.side()*9*u),"sneak"),
+s.set("stare"),await s.wait(700),s.say("One of them moved.",2600),await s.play("scared"),await s.wait(600),s.shade(0),await s.walk(back)},stack:async s=>{const p=s.pet,u=s.u,on=s.ground,
+side=s.side(130*u);let hits=0,mid=s.inside(p.x+side*78*u,40*u);p.dir=side,s.set("stare"),s.say("Click, and it falls. Stack them straight.",3200),await s.wait(500);const TALL=13,n=5,
+ends=[];let foot=mid;for(let i=0;i<n;i++){let at=null,done;const got=new Promise(ok=>{done=ok}),y=on.y-(74+i*8)*u,home=mid,swing=t=>home+46*u*Math.sin(t*28+i);s.actor("slab"+i%3,8e3,
+t=>at={x:swing(t),y},{onclick:q=>(done(q.x),!0)}).then(()=>done(null));const x=await s._(got);if(x===null)break;const good=Math.abs(x-home)<19*u,floor=on.y-(TALL*hits+6.5)*u,low=good?
+floor:on.y-6.5*u;await s.actor("slab"+i%3,420,t=>({x,y:lerp(y,low,t*t),turn:good?0:.6*t}),{}),good?(hits||(foot=x),hits++,mid=x,ends.push(s.actor("slab"+i%3,8e3*(n-i)+2600,t=>({x,y:floor,
+fade:Math.min(1,(1-t)*16)}),{})),s.shake(3)):s.burst(x,on.y-6*u,DUST,14,60,2*u)}if(hits<4){s.say(hits?`${hits} of ${n}. I would not live in it.`:"That is not a tower. That is grave\
+l.",3500),await s.play("sulk");return}s.found(),s.burst(mid,on.y-TALL*hits*u,["#ffd45e","#ffffff","#f2a283"],24,80,2*u),s.say(hits<n?"Good enough to live in.":Math.abs(mid-foot)<14*
+u?"Straight. I am moving in.":"It leans. People will come and take pictures.",4e3),await s.play("proud")},rival:async s=>{const p=s.pet,u=s.u,here=other(s,"nimbo"),g=here||await s.
+visit("nimbo");if(!g){s.set("stare"),await s.wait(900),s.say("He is not even here. That is so like him.",3500),await s.play("sulk");return}const q=g.pet;here&&await s.gather([g],20),
+p.dir=q.x<p.x?-1:1;const both=(a,b)=>s.all([s.play(a),g.do(x=>x.play(b))]);s.set("stare"),g.do(x=>x.loop("stare")),await s.wait(1200),s.say("I was here first.",1700),await s.wait(1100),
+g.do(async x=>{x.say("I was here first.",null,1700)}),await s.wait(1500),await both("stomp","thunder"),await both("tall","storm"),s.say("Same time?",1500),await s.wait(1100),s.burst(
+(p.x+q.x)/2,p.y-30*u,["#d97757","#8196f3","#ffffff"],18,60,2*u),await both("dance","dance"),s.say("This changes nothing.",3e3)},wall:async s=>{s.pet.dir=s.pet.x<s.w/2?-1:1,s.burst(
+s.pet.x,s.pet.y-20*s.u,DUST,16,60,2*s.u),await s.play("stare"),s.say("Hello, wall. You look well.",3500),await s.play("knock")},space:async s=>{s.say("From up there you can see one\
+ thing that people built. It was me.",4500),await s.play("dizzy"),await s.play("proud")}},MISHAP=async s=>{await s.play("takeoff"),await s.soar("fly",{up:90}),await s.play("pops"),
+s.quake(Math.min(1,.3+await s.descend("plummet")/200)),await s.play("thunk")},own=PIXEL_MASCOTS.brick,{kit,COLOURS:SKINS,W:PIC_W,H:PIC_H,OX:LEFT,OY:TOP,FLOOR:GROUND,FPS:RATE,A:ANIM}=own,
+{lerp}=kit,SNOWY=["beanie","santa","scarf"],LOOKS=own.SLOTS,SOLO=Object.fromEntries([["#b4553a","#d97757","#f2a283"],["#b98f55","#e3bd80","#f6dcaa"],["#8a2f28","#c4553f","#e58a70"]].
+map((c,i)=>["slab"+i,()=>{const l=kit.layer(),u=PIC_W/2-LEFT,v=PIC_H/2-TOP;return kit.whole(u,v,()=>{kit.part(l,q=>kit.rect(q,u-16,v-5,32,10),c,{tidy:!1});for(const x of[-10,0,10])
+kit.rect(l,u+x-2,v-2,3,3,c[0])}),l}])),MIDX=PIC_W/2-LEFT,MIDY=PIC_H/2-TOP,alone=fn=>(f=0)=>{const l=kit.layer();return kit.whole(MIDX,MIDY,()=>fn(l,MIDX,MIDY,f)),l},LIMESTONE=["#b9\
+8f55","#e3bd80","#f6dcaa"],LINEN=["#b3a98c","#e6dfc6","#fbf7e8"],STEEL=["#6d748c","#a9b0c6","#e2e6f2"],stone=(l,u,v)=>{kit.part(l,q=>kit.rect(q,u-9,v-5,18,10),LIMESTONE,{tidy:!1});
+for(const[x,y]of[[-5,-1],[3,2],[1,-3]])kit.rect(l,u+x,v+y,2,1,LIMESTONE[0])},mummy=(l,u,v,f,sits)=>{const h=!sits&&f%8<4?1:0,y=v-h;if(!sits)for(const[x,on]of[[-4,h],[2,!h]])kit.part(
+l,q=>kit.rect(q,u+x,v+5-(on?1:0),3,4),LINEN,{tidy:!1});kit.part(l,q=>kit.rect(q,u-7,y-8+(sits?3:0),14,14),LINEN,{tidy:!1});const t=y-8+(sits?3:0);kit.rect(l,u-6,t+4,12,4,"#2a2230");
+for(const x of[-4,2])kit.rect(l,u+x,t+5,2,f%40<3?1:2,"#ffd84d");for(const[x,b]of[[-6,2],[1,9],[-6,11]])kit.rect(l,u+x,t+b,6,1,LINEN[0]);kit.part(l,q=>kit.rect(q,u-13,t+7+(sits?2:h),
+7,3),LINEN,{tidy:!1}),kit.rect(l,u+7,t+10,2,1,LINEN[1]),kit.rect(l,u+9,t+11+h,3,1,LINEN[1])},claw=(l,u,v,o)=>{for(const s of[-1,1])for(const[k,c]of[[3,kit.INK],[1,STEEL[2]]]){const a=[
+[u+s*3,v-9],[u+s*(8+5*o),v-6],[u+s*(9+6*o),v+3],[u+s*(3+7*o),v+9]];for(let i=1;i<a.length;i++)kit.line(l,...a[i-1],...a[i],c,k)}kit.part(l,q=>kit.rect(q,u-5,v-13,10,6),STEEL,{tidy:!1}),
+kit.rect(l,u-2,v-11,4,2,"#e0393f")};Object.assign(SOLO,{stone:alone(stone),haul:alone((l,u,v,f)=>{kit.baby(l,u+15,v+6,f,{kind:2,walk:!0}),stone(l,u,v)}),mate:alone((l,u,v,f)=>kit.baby(
+l,u,v+6,f,{kind:2,walk:!0})),mummy:alone((l,u,v,f)=>mummy(l,u,v,f)),throne:alone((l,u,v,f)=>mummy(l,u,v,f,!0)),domino:alone((l,u,v)=>{kit.part(l,q=>kit.rect(q,u-4,v-13,8,26),["#b9b\
+ccb","#f4f1ea","#ffffff"],{tidy:!1}),kit.rect(l,u-3,v,6,1,"#8d90a5");for(const[x,y]of[[-2,-10],[1,-5],[-2,-5],[1,-10],[0,6]])kit.rect(l,u+x,v+y,2,2,"#2a2230")}),clawopen:alone((l,u,v)=>claw(
+l,u,v,1)),clawshut:alone((l,u,v)=>claw(l,u,v,0))});const hats=LOOKS.head.filter(c=>!["rocket","hearts","nest","chocbunny","dropped","squirrel","candle"].includes(c));Object.assign(
+own,{about:"Our take on Claude: a small block of clay, solid in every sense",basedOn:{what:"Claude, and on Clawd, the mascot of Claude Code",owner:"Anthropic"},feet:{x:36+LEFT,y:GROUND+
+1+TOP},body:{seat:7,back:23,w:34,h:28,over:8,reach:24},turn:"flip",faces:-1,anims:kit.infoOf(),draw:(id,f,o)=>SOLO[id]?SOLO[id](f):kit.frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,
+hold:id=>ANIM[id]?.up,undo:!0,stands:id=>ANIM[id]?.at&&(36-ANIM[id].at[0])*kit.SIZE,fps:id=>ANIM[id]?.fps||RATE,gaze:{speed:5,patience:14},peeks:0,states:{idle:["idle","idle","sway",
+"roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],over:["over"],moment:["jump","click","bits","dent","tall","measure","groove","pebble","yawn","sneeze","ball","y\
+oyo"],thinking:["think","ponder","pace"],writing:["work","rush","scribe"],tool:["hammer","drill","read"],subagents:["hammer","measure","work"],calling:["clang"],thanks:["party"],compacting:[
+"press","load"],waiting:["wave","clang","ask","knock"],done:["party","dance","proud"],failed:["tantrum","dizzy","faint","crack","sulk"],asleep:["sleep","snore"],waking:["wake","str\
+etch"],tap:["hearts","nuzzle","poked"],tickle:["ruffle","pinch"],hungry:["hungry","tummy","beg","melt"],full:["full"],kick:["stomp"],growing:["grow"],hello:["wave"],coin:["coin"],meet:[
+"wave","click","nuzzle","dance"],give:["give"],take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:["drums"],listen:["tunes"],nod:["nod"],
+mind:["mind"],types:["types"],well:["well"],ready:["drums-wait"],scared:["scared"],slip:["slip"],unmoved:["stare"],faint:["down"],revive:["getup"],shout:["clang"],stomp:["stomp"],party:[
+"dance"],leap:["diving"],hero:["heropose"],takeoff:["takeoff"],touchdown:["touchdown"],block:["block"],sing:["sing"],dine:["dine"],homage:["homage"],snip:["snip"],wet:["melt"]},glide:[
+26,38],pace:{id:"walk",speed:ANIM.walk.speed},mishap:{odds:.05,level:3,play:MISHAP},moves:Object.fromEntries([["walk",{rate:1.7}],["run",{rate:1.7}],["carry",{rate:1.7}],["sneak"],
+["roll",{level:2}],["fly",{rate:1.7,level:3}],["flee",{hidden:!0}],["skate",{wear:SNOWY,ice:!0}]].map(([k,more])=>[k,{id:k,speed:ANIM[k].speed,...more}])),cuts:{play:"steal-wire",bites:[
+30,46,62],at:[50,29],word:"SNIP",tell:"click"},heavy:.7,insulated:!0,pranks:{unplug:5,block:4,tower:3,campfire:2},foods:[{id:"bread",name:"Loaf of bread",eat:"eat"},{id:"water",name:"\
+Glass of water",eat:"drink"},{id:"cheese",name:"Cheese",eat:"eat-cheese"},{id:"waffle",name:"Waffle",eat:"eat-waffle"},{id:"soup",name:"Hot soup",eat:"eat-soup"},{id:"cake",name:"S\
+lice of cake",eat:"eat-cake",rarity:"common"},{id:"lump",name:"Lump of clay",eat:"eat-lump",rarity:"uncommon"}],things:[{id:"bricks",name:"Small bricks",use:"bricks",quick:!0},{id:"\
+weight",name:"Dumbbell",use:"lift",quick:!0},{id:"paint",name:"Pot of paint",use:"paint",quick:!0},{id:"level",name:"Spirit level",use:"measure",quick:!0},{id:"cup",name:"Cup of te\
+a",use:"tea",quick:!0},{id:"yoyo",name:"Yo-yo",use:"yoyo",quick:!0},{id:"cactus",name:"Cactus",use:"hug",quick:!0},{id:"ball",name:"Ball",use:"ball",quick:!0},{id:"jar",name:"Jar o\
+f notes",use:"memo",quick:!0,says:!0},{id:"bowl",name:"Crooked bowl",use:"potter",gives:"friend"},{id:"gift",name:"Present",use:"party",gives:"snack"},{id:"book",name:"Book",use:"s\
+tory",quick:!0}],thing:id=>kit.crop(l=>kit.ITEMS[id](l,30,50)),wear:[{id:"plain",name:"Just clay"},{id:"hardhat",name:"Hard hat",rarity:"common"},{id:"cone",name:"Traffic cone",rarity:"\
+common"},{id:"party",name:"Party hat",rarity:"common"},{id:"tophat",name:"Top hat",rarity:"common"},{id:"duck",name:"Rubber duck",rarity:"uncommon"},{id:"chef",name:"Chef hat",rarity:"\
+uncommon"},{id:"crown",name:"Crown",rarity:"rare"},{id:"tungsten",name:"Tungsten cube",rarity:"rare"},{id:"bowtie",name:"Bow tie",rarity:"common"},{id:"shades",name:"Sunglasses",rarity:"\
+uncommon"},{id:"moustache",name:"Moustache",rarity:"rare"},{id:"medal",name:"Medal",rarity:"rare"},{id:"beanie",name:"Woolly hat",rarity:"common",season:"winter"},{id:"scarf",name:"\
+Scarf",rarity:"common",season:"winter"},{id:"santa",name:"Santa hat",rarity:"uncommon",season:"christmas",auto:!1},{id:"lights",name:"String of lights",rarity:"uncommon",season:"ch\
+ristmas"},{id:"rocket",name:"New Year rocket",rarity:"uncommon",season:"newyear"},{id:"hearts",name:"Two bouncing hearts",rarity:"uncommon",season:"valentine"},{id:"nest",name:"Nes\
+t with a robin",rarity:"common",season:"spring"},{id:"chocbunny",name:"Bitten chocolate bunny",rarity:"uncommon",season:"easter"},{id:"dropped",name:"Dropped ice cream",rarity:"unc\
+ommon",season:"summer"},{id:"squirrel",name:"Squirrel with an acorn",rarity:"common",season:"autumn"},{id:"candle",name:"Dripping candle",rarity:"uncommon",season:"halloween"},{id:"\
+clock",name:"Two minutes to midnight",rarity:"epic",season:"newyear"},{id:"letter",name:"Love letter",rarity:"epic",season:"valentine"},{id:"flowerbox",name:"Window box",rarity:"ep\
+ic",season:"spring"},{id:"eggs",name:"Box of eggs",rarity:"epic",season:"easter"},{id:"castle",name:"Sandcastle",rarity:"epic",season:"summer"},{id:"crate",name:"Harvest crate",rarity:"\
+epic",season:"autumn"},{id:"telly",name:"Haunted television",rarity:"epic",season:"halloween"},{id:"chimney",name:"Chimney with a visitor",rarity:"legendary",season:"christmas"},{id:"\
+toast",name:"Slice of toast",rarity:"epic"},{id:"blazer",name:"Shopkeeper",rarity:"epic"},{id:"robot",name:"Giant robot",rarity:"epic"},{id:"hero",name:"Shield captain",rarity:"leg\
+endary"},{id:"postie",name:"Star postie",rarity:"legendary",reward:"shared"},{id:"court",name:"Castle",rarity:"legendary",reward:"tip"}],colours:[{id:"clay",name:"Clay"},{id:"sand",
+name:"Sandstone",rarity:"common"},{id:"slate",name:"Slate",rarity:"common"},{id:"moss",name:"Moss",rarity:"uncommon"},{id:"berry",name:"Berry",rarity:"uncommon"},{id:"china",name:"\
+Blue china",rarity:"rare"},{id:"coal",name:"Glowing coal",rarity:"epic"}].map(c=>({swatch:SKINS[c.id].skin[1],...c})),costume:"hero",hands:{items:kit.ITEMS,rect:kit.rect,at:[0,-1],
+hook:[0,2],up:!0,whole:kit.whole,cell:kit.cell},mouth:[5,11],swim:{id:"walk",sinks:!0,after:"melt",say:"I do not float."},watches:{notice:["tall","!"],warn:["wave","$!"],ouch:["den\
+t"],blame:["click","Again?"],gotcha:["stomp","Aha!"],laugh:["ruffle"]},onlooker:{wakes:.9,nosy:.3,shy:.1,own:["measure","bits","pebble","click"]},crowd:{claw:"scared",anvil:"scared",
+jenga:"laugh",shuffle:"dance",rave:"dance",golem:"scared",rubik:"laugh",dominos:"laugh",right:"laugh",tungsten:"scared",bridge:"laugh"},shake:{bits:o=>kit.clayOf(o),after:"stare"},
+slots:LOOKS,slotNames:{neck:"Face and front"},dress:(outfit,colour)=>({outfit,colour}),secrets:[{id:"pyramid",name:"Wonder number eight",hint:"One stone was still missing at the to\
+p",play:SCENES.pyramid},{id:"jenga",name:"The steady hand",hint:"He only takes one. It is always the wrong one"},{id:"copper",name:"One star, bad copper",hint:"The oldest complaint\
+ in the world has reached him"},{id:"army",name:"Guarded for two thousand years",hint:"He has a lot of cousins under a field",play:SCENES.army},{id:"claw",name:"The claw has chosen",
+hint:"He looks up, and is full of hope",play:SCENES.claw},{id:"rave",name:"The crabs are gone",hint:"Somebody has to keep the beach dancing",play:SCENES.rave},{id:"wilson",name:"Hi\
+s best friend floats away",hint:"He has been on the island for too long"},{id:"oz",name:"Four red shoes",hint:"Follow the road. He has the shoes for it"},{id:"another",name:"Just a\
+nother one",hint:"He did not need any education"},{id:"qblock",name:"Good for one coin",hint:"He hangs around until somebody jumps"},{id:"golem",name:"The word on his forehead",hint:"\
+An old story from Prague"},{id:"thinker",name:"Thinking since 1904",hint:"He sits down and turns into art"},{id:"shuffle",name:"You cannot touch this",hint:"The trousers came first"},
+{id:"rubik",name:"Forty-three quintillion ways",hint:"And only one of them is right"},{id:"portal",name:"The cube is his friend",hint:"Speedy thing goes in, speedy thing comes out"},
+{id:"dig",name:"Two thousand years later",hint:"Dig carefully, he is asleep"},{id:"dominos",name:"Who pushed the first one?",hint:"It started a long way from here",play:SCENES.dominos},
+{id:"anvil",name:"Harder than it looks",hint:"In cartoons it always hits somebody"},{id:"kiln",name:"A thousand degrees",hint:"He goes in dull and comes out shiny"},{id:"rival",name:"\
+The one with the screen",hint:"There is somebody he does not like to talk about",play:SCENES.rival},{id:"stack",name:"A straight tower",hint:"Help him, with a steady finger",play:SCENES.
+stack,byHand:!0},{id:"wall",name:"Among friends",hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",name:"Seen from very far away",hint:"Throw\
+ him straight up, out of sight",on:"space",play:SCENES.space},{id:"igloo",name:"Bricks of snow",hint:"He needs something warm to wear",wear:SNOWY},{id:"snowcube",name:"A snowman wi\
+th corners",hint:"Dress him for a whole day in the snow",wear:SNOWY},{id:"right",name:"He never says no",hint:"Tell him that two and two is five"},{id:"tungsten",name:"Management o\
+f a very small shop",hint:"He sells one thing, and it is heavy"},{id:"bridge",name:"For one day he was a bridge",hint:"It is long, it is orange, and it is often in the fog"},{id:"s\
+alute",name:"One shot for the king",hint:"A castle has its own way to say good day",wear:["court"],reward:"tip"}],copies:{"cobble:sword":"steal-sword","moby:blocks":"steal-blocks",
+"bruno:slab":"steal-slab","cobble:boulder":"steal-boulder"},achievements:[{id:"click-25",name:"Click, click",how:"See him snap his pincers 25 times",when:{count:"anim:click",of:25}},
+{id:"lump-5",name:"You are what you eat",how:"Give him 5 lumps of clay",when:{count:"feed:lump",of:5}},{id:"bricks-10",name:"Building permit",how:"Give him small bricks 10 times",when:{
+count:"item:bricks",of:10}},{id:"cactus-5",name:"Free hugs",how:"Give him the cactus 5 times",when:{count:"item:cactus",of:5}},{id:"hats",name:"A flat place for a hat",how:"Try on \
+every hat",when:{each:hats.map(c=>"wear:"+c)}},{id:"thrown",name:"Flies like a brick",how:"Throw him into the wall and into space",when:{secretsOf:["wall","space"]}},{id:"museum",name:"\
+Museum piece",how:"Find the pyramid, the army, the thinker and the dig",when:{secretsOf:["pyramid","army","thinker","dig"]}},{id:"glazes",name:"Every glaze",how:"Try on all of his \
+colours",when:{each:own.OUTFITS&&Object.keys(SKINS).map(c=>"colour:"+c)}}],post:["A parcel for you. Very good corners."],sayings:["It says: this side up.","I kept this one. It is f\
+lat.","Measure twice. Then ask somebody.","A list of walls I like. It is long.","Good corners. That is all it says.","Dear Brick, please get off my foot."],little:{names:["clay","b\
+lue","yellow","green","violet"],w:34,h:24,feet:{x:17,y:23},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state==="happy"?24:48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,
+()=>kit.picture(34,24,l=>{const air=state==="jumping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state==="walking"||air,up:state==="happy"?Math.round(3*Math.
+abs(Math.sin(f/3))):0,happy:glad,arms:glad&&f%12<7}),state==="working"&&kit.task(l,i,-10,0,f)})),flip:dir>0})}}),PIXEL_MASCOTS.brick.acts=[{id:"drop",name:"Drop like a brick",play:async s=>{
+const p=s.pet,on=s.ground,y=p.y,x=p.x,high=Math.min(100*s.u,y-p.high-8);s.show(x,y),s.set("fall"),await s.carry(480,t=>{p.y=y-high*(1-(1-t)**2)}),await s.carry(220,t=>{p.y=y-high*(1-
+t*t)}),s.land(on,x),s.quake(1.2),s.burst(x,y-3*s.u,DUST,20,80,s.u*2),await s.play("land")}},{id:"dance",name:"Dance sideways",play:"dance"},{id:"kiln",name:"Go and get glazed",play:"\
+kiln"},{id:"argue",name:"Argue with Nimbo",play:SCENES.rival}];{const again=(l,what)=>Object.fromEntries(l.map(f=>[f,what])),say=(k,at,d,f,o={})=>k.chip(at,d,f,{duty:.5,env:k.FADE,
+...o}),tock=(k,at,f=300,g=1)=>[k.chip(at,.07,[[0,f],[1,f*.55]],{w:k.TRI,env:k.DOWN,g:1.4*g}),k.chip(at,.015,6e3,{w:"metal",g:.5*g})],meal={30:"crunch",46:"crunch",62:"crunch"};PIXEL_MASCOTS.
 brick.sounds={hello:"click",little:"lump",tone:52,sing:(k,n,d)=>say(k,0,d,k.note(n),{env:k.sung(d*.85)}),make:{lump:k=>k.mix([say(k,0,.06,523),say(k,.09,.09,[[0,587],[1,698]])],{loud:.5}),
 click:k=>k.mix([tock(k,0,900),tock(k,.11,1100)].flat(),{loud:.55}),hm:k=>k.mix([say(k,0,.08,196),say(k,.1,.12,220)],{loud:.6}),happy:k=>k.mix([say(k,0,.07,262),say(k,.09,.07,330),say(
 k,.18,.16,392)],{loud:.75}),sad:k=>k.mix([say(k,0,.14,262),say(k,.17,.3,[[0,220],[1,185]])],{loud:.65}),yelp:k=>k.mix(say(k,0,.16,[[0,262],[.4,587],[1,392]]),{loud:.75}),yawn:k=>k.

@@ -123,6 +123,18 @@ test('the first time there is a picture, also when it was over at once, nobody c
   assert.deepEqual([s.got[1]?.on.id, s.got[1]?.quiet], ['long', true]);
   assert.equal(s.got.length, 2);
 });
+test('the first carol is taken although all of them sing, the next only now and then', async () => {
+  const s = stage({ dice: 0.9 }),
+    flown = [];
+  s.pictured = false;
+  s.p.send = () => false;
+  s.p.fly = (w, on) => flown.push(on.id);
+  s.play({ name: 'carol' }, s.pets.slice(1));
+  assert.deepEqual(flown, ['carol']);
+  s.pictured = true;
+  s.play({ name: 'carol' }, s.pets.slice(1));
+  assert.deepEqual(flown, ['carol']);
+});
 test('two at once on two screens are two pictures, each only of its own', async () => {
   const s = stage({ known: false }),
     [gus, rollo] = s.pets;

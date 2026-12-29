@@ -3,6 +3,9 @@
 ## Unreleased
 
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge, on the other screen too: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
+
+## 0.3.0
+
 - The snail post is there much sooner. The snail used to crawl for as long as you had to work for its bundle, 15 minutes and more. Now it only comes when the bundle is ready, moves more than twice as fast and is there within seconds, however wide the screen is.
 - The snail no longer stands about while you work. It keeps going while you type, focus or have it quiet, puts the bundle down and leaves. The bundle waits until you click it, and one of them folds the cloth up afterwards. When the edge it lies on goes, it falls onto the next one.
 - Click the snail while it still has the bundle on its back, and it puts it down right there for somebody to open.
@@ -10,11 +13,15 @@
 - **They don't get stuck on your music.** They join in for a moment when it starts, and then go back to their own life. After that one or two of them listen along every few minutes, and seldom all together. When something plays in a browser or a video player they stay calmer still: a glance at the start, then one of them every half hour or so. A pause or an advert no longer starts it all over again.
 - **A bird takes the picture when nobody else can.** With only one of them out, nobody was there to take a picture of its easter eggs. Now a small blue bird with a camera round its neck comes flying once an easter egg has begun, takes the picture from above, sits down beside them when it is over and asks whether you want it. The bird isn't in the picture.
 - **Dress them in the book.** Click somebody in a picture, or their face under **What they wear**, and pick from everything they own: they put it on in the picture itself, in every pose. **As it was** brings back what they really wore. It works for pictures taken from now on; older ones don’t remember how everybody stood.
+- **Drag a picture out.** Take the picture in the book or under **Keep this moment** and pull it into a chat, a mail or a folder. The window steps aside while you do. A moving one arrives as a GIF. Under GNOME's Wayland some programs don't take it: use **Copy** for those.
+- **Share.** On Windows there is a **Share** button that opens Windows’ own share window. You choose there where it goes, and the app itself sends nothing.
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then. And one button under **Everybody** had no proper name: it is **Visit the small house**.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
 - Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
+- Fixed: nobody took a picture of the carol, because all of them sing in it, and the same went for the party, the band and everything else they do together. The first time of each of them always gets its picture now, by the bird when nobody is left to take it.
 - Fixed: some easter eggs were written down in the book without a picture, although it was the first time. Goose meets wall and the other ones you get by throwing somebody were never taken, nor was a second one on the other screen at the same time, one that was over quickly, or one that happened while the panel was open or the timer ran. Each of them gets its picture now, and a first one stays in the book until you keep or discard it. Those you found without a picture get one the next time they happen.
 - Fixed: when you pull a window away in one short yank, whoever stands on it falls off every time. Now and then they held on.
+- Fixed: in football the referee and the little one looked away from the game. They keep their eyes on the ball now. In a race the referee looks at whoever is in front, and the little ones at a party, by the campfire and in a few easter eggs look at what is going on.
 
 ## 0.2.0
 

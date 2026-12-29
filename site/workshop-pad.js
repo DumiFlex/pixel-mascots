@@ -6,7 +6,7 @@
      picked(colour)          another colour is in the hand
      cut(picture)            something was taken into the clipboard
    gives { el, show(picture, { ghost, back }), colour(c), tool(name), undoable } */
-import { blank, bounds, copy, cut as part, hex, lay } from './workshop-sheet.mjs?v=132';
+import { blank, bounds, copy, cut as part, hex, lay } from './workshop-sheet.mjs?v=133';
 
 /* name, key, and a picture of it: k line, a and b colours */
 export const TOOLS = {

@@ -1,7 +1,7 @@
 /* What is behind the mascots on their own pages, drawn small and scaled up. A file of its own, because it is there long before
    the mascots are. */
-import { FRIENDS, TOGETHER } from './friends.js?v=132';
-import { ZOOM } from './pixels.mjs?v=132';
+import { FRIENDS, TOGETHER } from './friends.js?v=133';
+import { ZOOM } from './pixels.mjs?v=133';
 
 const stage = document.getElementById('stage'),
   canvas = document.getElementById('scene'),

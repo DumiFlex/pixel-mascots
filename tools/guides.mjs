@@ -93,9 +93,9 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
 <html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="${escape(about)}">
-<link rel="icon" href="site/logo.png?v=132"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(about)}"><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="${SITE}site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
-<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=132">
-<link rel="stylesheet" href="site/top.css?v=132"><link rel="stylesheet" href="site/guide.css?v=132"><link rel="modulepreload" href="site/guide.js?v=132"><link rel="modulepreload" href="site/outside.js?v=132"><link rel="modulepreload" href="site/rooms.js?v=132"><link rel="modulepreload" href="site/pixels.mjs?v=132"></head>
+<link rel="icon" href="site/logo.png?v=133"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(about)}"><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="${SITE}site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
+<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=133">
+<link rel="stylesheet" href="site/top.css?v=133"><link rel="stylesheet" href="site/guide.css?v=133"><link rel="modulepreload" href="site/guide.js?v=133"><link rel="modulepreload" href="site/outside.js?v=133"><link rel="modulepreload" href="site/rooms.js?v=133"><link rel="modulepreload" href="site/pixels.mjs?v=133"></head>
 <body>
 <nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b>${[
   ['./#house', 'Meet them'],
@@ -108,7 +108,7 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
   .join('')}</div></nav>
 ${body}
 <footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="${GITHUB}CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
-<script type="module" src="site/guide.js?v=132"></script>${script}</body></html>
+<script type="module" src="site/guide.js?v=133"></script>${script}</body></html>
 `;
 
 const button = ([name, href, kind], i) =>

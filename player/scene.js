@@ -528,6 +528,7 @@ export class Scene {
       el: c,
       at,
       h,
+      where: () => last[0], // how far to the right it is now
       away,
       show: px => paint(c, pic.w, pic.h, px), // another picture of the same size
       /* a thing that lies on the ground comes up from behind its edge, and goes down there again */

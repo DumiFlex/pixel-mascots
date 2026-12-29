@@ -60,7 +60,7 @@ const image = src =>
   });
 
 /* room(): { w, h } of the screen it is on   moments: the last seconds (moments.js) */
-export function createAlbum({ React, store, desktop, moments, t, room, changed = () => {} }) {
+export function createAlbum({ React, store, desktop, moments, shares, t, room, changed = () => {} }) {
   const h = React.createElement;
   const takerOf = (id, first) => (id === BIRD ? t(first ? 'shot_Bird' : 'shot_bird') : store.nameOf(id));
   let book = { moments: [], days: {} },
@@ -333,6 +333,12 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     if (!seen.has(key)) seen.set(key, make(store.pack(id), wear, colour, ...size));
     return seen.get(key);
   };
+  /* the ways out of here, on so much of the row. first: they are what the window is for */
+  const keep = shares ? 0.4 : 0.52;
+  const sends = (room, first) => {
+    const l = [...(shares ? ['share'] : []), 'copy', 'save'];
+    return l.map((k, i) => [t(k), { [k]: true }, room / l.length, !!first && !i]);
+  };
   /* somebody chooses what one of them wears in it */
   function drawWardrobe(v, m, f, people) {
     const [id, name, , wear, colour, all] = people.find(p => p[0] === v.dress),
@@ -434,16 +440,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
           : []),
       ],
       people,
-      keys: m.waits
-        ? [
-            [t('keepIn'), { yes: true }, 0.52, true],
-            [t('save'), { save: true }, 0.24],
-            [t('copy'), { copy: true }, 0.24],
-          ]
-        : [
-            [t('copy'), { copy: true }, 0.5, true],
-            [t('save'), { save: true }, 0.5],
-          ],
+      keys: m.waits ? [[t('keepIn'), { yes: true }, keep, true], ...sends(1 - keep)] : sends(1, true),
       more: says ? null : [t(v.sure ? 'book_sure' : 'book_toss'), { remove: true }],
       says: word ? wrap(word) : null,
       close: { close: true },
@@ -473,9 +470,8 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       under: `${r.names[0]}${r.names.length > 1 ? ` +${r.names.length - 1}` : ''}, ${whenOf(r)}`,
       rows: choices(v, r),
       keys: [
-        v.kept ? [t('book_open'), { open: true }, 0.52, true] : [t('keepIn'), { keep: true }, 0.52, true],
-        [t('save'), { save: true }, 0.24],
-        [t('copy'), { copy: true }, 0.24],
+        v.kept ? [t('book_open'), { open: true }, keep, true] : [t('keepIn'), { keep: true }, keep, true],
+        ...sends(1 - keep),
       ],
       more: v.kept || says ? null : [t('book_toss'), { close: true }],
       says: says || v.as === 'card' ? wrap(says || t(`keep_${r.kind}`)) : null,
@@ -513,6 +509,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     clearTimeout(later);
     later = setTimeout(() => change(id, { pic }), 300);
   };
+  const calledOf = v => `${v.rec.names[0]}, ${v.rec.name} ${dayKey(v.rec.at)}`;
   const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
   async function does(what) {
     const v = view;
@@ -582,8 +579,13 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         return word(t(ok ? 'keptIn' : 'keptNot'), { kept: ok && m.id });
       }
       const bytes = await made(v, v.as);
-      const called = `${v.rec.names[0]}, ${v.rec.name} ${dayKey(v.rec.at)}`;
+      const called = calledOf(v);
       if (what.copy) return word(t(!(await desktop.copy(bytes, called)) ? 'copiedNot' : v.moving ? 'copiedFile' : 'copied'));
+      if (what.share) {
+        const b = document.querySelector('.pxm-out')?.getBoundingClientRect(),
+          ok = b && (await desktop.share(bytes, called, b.left + b.width / 2, b.top + b.height / 2));
+        return word(ok ? '' : t('shareNot'));
+      }
       const name = await desktop.save(bytes, called);
       return word(name ? t('savedAs', { file: name }) : name === false ? t('savedNot') : '');
     } catch (e) {
@@ -591,6 +593,27 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
       return word(t('savedNot'));
     }
   }
+  /* The picture can be dragged out of the window. It is made when the pointer comes to it, as a moving one takes a moment */
+  let held = null,
+    pulled = false;
+  const hold = v => {
+    const m = v.rec,
+      key = JSON.stringify([v.take, m.at, v.at, v.as, v.moving, v.place, m.back, m.name, m.clothes]);
+    if (held?.key === key) return held;
+    const it = (held = { key, ready: false });
+    it.done = (async () => {
+      const bytes = await made(v, v.as);
+      if (held !== it) return false;
+      const [c] = pictures.show(v.laid, v.rec.cuts[v.shots ? 0 : v.at], 1),
+        small = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer());
+      return held === it && (it.ready = await desktop.hold(bytes, calledOf(v), small));
+    })().catch(e => {
+      console.error(e);
+      if (held === it) held = null;
+      return false;
+    });
+    return it;
+  };
   const close = () => go(null);
   /* yes: it stays in the book. no: it is gone */
   function settle(id, yes) {
@@ -810,6 +833,35 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         f = ((e.clientX - b.left) / b.width - each / 2) / (1 - each);
       move(v.from + f * (v.to - v.from));
     };
+    /* the picture itself, to drag out of here. Whoever can be dressed lies on top of it and takes it along */
+    const lie = v.laid && !v.dress && p.lies[0],
+      out = lie && { x: lie.x, y: lie.y, w: v.laid.print.w, h: v.laid.print.h };
+    const pulls = async e => {
+      e.preventDefault();
+      if (pulled || v.busy) return;
+      const it = hold(v);
+      pulled = true;
+      if (!it.ready) {
+        go({ ...v }, t('makes'));
+        let up = false;
+        const lets = () => (up = true);
+        addEventListener('pointerup', lets, { once: true });
+        const ok = await it.done;
+        removeEventListener('pointerup', lets);
+        pulled = false;
+        if (!view || held !== it) return;
+        go({ ...view }, ok ? (up ? t('dragNow') : '') : t('copiedNot'));
+        if (!ok || up) return;
+        pulled = true;
+      }
+      const box = root.current;
+      box?.classList.add('pxm-aside');
+      await new Promise(r => setTimeout(r, 30));
+      await desktop.drag();
+      pulled = false;
+      box?.classList.remove('pxm-aside');
+    };
+    const inside = s => out && s.does.dress && s.x >= out.x && s.x < out.x + out.w && s.y >= out.y && s.y < out.y + out.h;
     /* the buttons stay under the pointer when another kind of picture makes the window wider or taller */
     const { w: W, h: H } = room(),
       tall = p.h * k;
@@ -845,6 +897,15 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
         h('p', { className: 'pxm-said', role: 'status' }, says), // the page is a picture, so this is for who listens to it
         h('canvas', { ref: sheet, 'aria-hidden': true, style: { left: 0, top: 0, width: p.w * k, height: p.h * k } }),
         v.moving && done.v === v && v.laid && h(Moving, { v, k }),
+        out &&
+          h('div', {
+            className: 'pxm-out',
+            title: t('dragOut'),
+            draggable: true,
+            style: { left: out.x * k, top: out.y * k, width: out.w * k, height: out.h * k },
+            onPointerEnter: () => hold(v),
+            onDragStart: pulls,
+          }),
         h('canvas', {
           ref: over,
           className: 'pxm-over',
@@ -862,6 +923,7 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
             'aria-pressed': 'on' in s ? !!s.on : undefined,
             title: s.does.take || s.does.who || s.does.piece || s.does.dress ? s.label : undefined,
             style: at(s),
+            ...(inside(s) && { draggable: true, onPointerEnter: () => hold(v), onDragStart: pulls }),
             onClick: () => (s.does.turn ? step(s.does.turn) : does(s.does)),
           }),
         ),
@@ -930,8 +992,9 @@ export function createAlbum({ React, store, desktop, moments, t, room, changed =
     get kept() {
       return kept();
     },
-    /* is there one of this easter egg? */
-    pictured: (id, egg) => book.moments.some(m => m.kind === 'egg' && m.by === id && m.of === egg),
+    /* is there one of this easter egg, or of what they do together? */
+    pictured: ({ kind, by, id }) =>
+      book.moments.some(m => m.of === id && (kind === 'egg') === (m.kind === 'egg') && (kind !== 'egg' || m.by === by)),
     /* how many wait for your answer */
     get waiting() {
       return book.moments.length - kept().length;

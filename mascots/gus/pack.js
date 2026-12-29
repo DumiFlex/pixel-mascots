@@ -73,7 +73,7 @@ Object.assign(own, {
   sayings: ['Honk.', 'Your bread or your semicolons.', 'I moved one of your brackets. Good luck.', 'It was like that when I got here.', 'Peace was never an option in this meeting.', 'This desk is mine now.'],
   /* the goslings */
   little: {
-    names: KIDS, w: 28, h: 22, feet: { x: 14, y: 21 }, gap: 22, scale: 1, speed: 24, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
+    names: KIDS, w: 28, h: 22, feet: { x: 17, y: 21 }, gap: 22, scale: 1, speed: 24, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
     draw: (i, state, f, { dir } = {}) => ({ ...kit.picture(28, 22, l => { const air = state === 'jumping'; kit.gosling(l, 2, 0 - (state === 'happy' ? Math.round(2 * Math.abs(Math.sin(f / 3))) : 0), f, { kind: i % 5, walk: state === 'walking' || air, open: (state === 'happy' || state === 'done') && f % 12 < 7, up: state === 'happy' || state === 'done' ? 2 : 0 }); if (state === 'working') kit.task(l, i, -7, 0, f); }), flip: dir > 0 }),
   },
 });

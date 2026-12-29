@@ -16,7 +16,9 @@ export const REST = 10 * 60e3, // ms between two pictures nobody asked for, twic
   LATE = 60000, // ms a picture that is owed waits for the bird; then it goes into the book without a question
   LANDS = 6000; // ms until whoever found something in the air is down again and plays what belongs to it
 
-const TAKES = ['photo', 'selfie']; // they take one themselves
+const TAKES = ['photo', 'selfie'], // they take one themselves
+  /* what all of them do together, or what there is only now and then: the first time counts as it does for an easter egg */
+  BIG = 'party heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal'.split(' ');
 
 /* who could walk up with a camera: nobody who is in it, asleep, busy or somewhere else */
 export const free = (w, on) =>
@@ -34,11 +36,13 @@ export const free = (w, on) =>
     );
   });
 
-const keyOf = on => `${on.by}:${on.id}`;
+const keyOf = on => (on.kind === 'egg' ? `${on.by}:${on.id}` : `all:${on.id}`);
+/* everybody who is in it now */
+const castOf = (w, on) => w.pets.filter(p => p === on.run.pet || p.part === on.run);
 
 export class Photographer {
   /* world(): the one there is now   list(): the last seconds   on(): may they?   hush(): but without anybody coming or asking
-     known(id, egg): was that seen before   pictured(id, egg): is there a picture of it in the book
+     known(id, egg): was that seen before   pictured(on): is there a picture of it in the book
      taken({ by, shots, on, first, quiet }): there is a picture; gives what it became, or nothing when there was nothing to see */
   constructor({
     world,
@@ -87,12 +91,21 @@ export class Photographer {
   /* what is known at the beginning, for by the end it has been seen */
   plan(on, now, hush) {
     const key = keyOf(on),
-      egg = on.kind === 'egg',
-      first = egg && !this.shot.has(key) && (!this.known(on.by, on.id) || this.news.has(key)),
+      without = !this.shot.has(key) && !this.pictured(on),
+      first =
+        on.kind === 'egg'
+          ? !this.shot.has(key) && (!this.known(on.by, on.id) || this.news.has(key))
+          : without && BIG.includes(on.id),
       /* found before there were pictures, or when nobody could take one: the next time it is taken */
-      often = egg && !this.shot.has(key) && !this.pictured(on.by, on.id) ? 1 : OFTEN[on.kind],
+      often = without ? 1 : OFTEN[on.kind],
       goes = !TAKES.includes(on.id) && (first || (!hush && this.rested && this.dice() < often));
-    return { ...on, on, key, first, at: goes ? now + LOOKS[0] + this.dice() * (LOOKS[1] - LOOKS[0]) : 0 };
+    return {
+      ...on,
+      on,
+      key,
+      first: first && !TAKES.includes(on.id),
+      at: goes ? now + LOOKS[0] + this.dice() * (LOOKS[1] - LOOKS[0]) : 0,
+    };
   }
   step() {
     const w = this.world();
@@ -148,7 +161,7 @@ export class Photographer {
       return false;
     });
   }
-  /* Every easter egg gets a picture the first time, whatever came in between: it was over before anybody had noticed, whoever went
+  /* Every easter egg and everything big they do together gets a picture the first time, whatever came in between: it was over before anybody had noticed, whoever went
      there was called away, the bird was somewhere else, or you had the panel open. What it looked like is still known */
   pay(w, now, hush) {
     this.owed = this.owed.filter(o => {
@@ -178,7 +191,7 @@ export class Photographer {
     const shots = (had || (on ? shotsOf(this.list(), on.run) : this.list())).map(m =>
       m.on?.with?.includes(not) ? { ...m, on: { ...m.on, with: m.on.with.filter(q => q !== not) } } : m,
     );
-    const key = on?.kind === 'egg' && keyOf(on),
+    const key = on && !TAKES.includes(on.id) && keyOf(on),
       first = !!key && !this.shot.has(key) && (r.first || this.news.has(key));
     /* asked about at once: before the picture is there, somebody might take another one */
     if (key) this.shot.add(key);
@@ -217,10 +230,10 @@ export class Photographer {
     const { x0, x1 } = p.view || { x0: -Infinity, x1: Infinity };
     return !!p.gone || p.root?.style.visibility === 'hidden' || p.x < x0 || p.x > x1;
   }
-  /* Nobody could: they are alone, or there is no room for a camera. Then a bird comes, takes it from above, and asks when the
-     easter egg is over. had: the pictures of one that is over already */
+  /* Nobody could: they are alone, all of them are in it, or there is no room for a camera. Then a bird comes, takes it from above, and asks when the
+     it is over. had: the pictures of one that is over already */
   async fly(w, on, r = {}, had) {
-    if (!on || on.kind !== 'egg' || this.bird) return;
+    if (!on || this.bird) return;
     const p = on.run.pet;
     if (!this.flown(w)) return;
     r.flies = true;
@@ -233,14 +246,16 @@ export class Photographer {
       return !on.run.open || this.clock() - from > STAYS;
     };
     try {
-      await bird.come(p);
+      await bird.come(p, castOf(w, on));
       if (had) await bird.click();
       else if (on.run.open) {
         await bird.click();
         await bird.over(0, watch);
       }
       if (shots.length && this.on()) {
-        await bird.land(p.gone || p.air || p.roof || p.side ? p.ground.y : p.y);
+        /* on nobody's head: where it would come down on somebody it stays up */
+        const under = w.pets.some(q => !q.gone && Math.abs(q.x - bird.x) < q.half + 16 * w.unit);
+        if (!under) await bird.land(p.gone || p.air || p.roof || p.side ? p.ground.y : p.y);
         /* what they are just being told isn't covered up */
         const began = this.clock();
         let quiet = began;

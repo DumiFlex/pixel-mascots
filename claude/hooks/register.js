@@ -3,7 +3,7 @@
 import { TABS, panel } from './panel.js';
 
 const PANE = 'pixel-mascots',
-  VERSION = '1.1.0', // the build puts the one of claude/package.json here
+  VERSION = '1.2.0', // the build puts the one of claude/package.json here
   NEWEST = 'https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/claude/package.json',
   DAY = 86400000,
   /* how large a cell is, until the ruler has said it */
