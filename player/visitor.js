@@ -189,9 +189,9 @@ export class Visitor {
     });
     const b = this.bubble;
     if (b) {
-      const w = this.world.layer.clientWidth,
-        x = clamp(this.x - b.offsetWidth / 2, 6, Math.max(6, w - b.offsetWidth - 6)),
-        y = Math.max(6, s.y - this.lift - (p.body.h + 5) * k - b.offsetHeight);
+      const v = this.world.view(this.x, s.y - 1),
+        x = clamp(this.x - b.offsetWidth / 2, v.x0 + 6, Math.max(v.x0 + 6, v.x1 - b.offsetWidth - 6)),
+        y = Math.max(v.y0 + 6, s.y - this.lift - (p.body.h + 5) * k - b.offsetHeight);
       b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
     }
   }

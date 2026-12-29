@@ -1125,7 +1125,7 @@ export class Pet {
   /* how much air there is below its feet */
   above() {
     const l = this.world.standing(this).filter(s => !s.hang && this.x >= s.x0 && this.x <= s.x1 && s.y >= this.y);
-    return Math.min(this.world.layer.clientHeight, ...l.map(s => s.y)) - this.y;
+    return Math.min(this.world.bottom(this.x), ...l.map(s => s.y)) - this.y;
   }
   /* Oh, right: wings. It brakes with everything it has, and then flies on as if that had been the plan */
   async remember(vx, vy) {

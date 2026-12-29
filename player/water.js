@@ -15,73 +15,100 @@ const RISE = 150, // how fast they come up, in drawn pixels a second
 
 export class Water {
   constructor(world, star) {
-    Object.assign(this, { world, star, swims: new Map(), line: world.layer.clientHeight, open: true, t: 0, way: null });
-    this.parts = ['pxm-back', 'pxm-front'].map(c => el('canvas', `pxm-extra ${c}`, world.layer));
+    Object.assign(this, { world, star, swims: new Map(), up: 0, open: true, t: 0, way: null, parts: [] });
     this.bits = new Set();
     this.draw();
   }
-  get high() {
-    return this.world.layer.clientHeight;
+  /* What it stands in: all of the page, or the floor of each screen, which need not be as low as the next one's */
+  basins() {
+    const w = this.world,
+      { clientWidth: x1, clientHeight: y } = w.layer;
+    return (w.screens?.()?.length && w.surfaces().filter(s => s.place === 'floor')) || [{ x0: 0, x1, y }];
+  }
+  /* the one below this point, or the nearest */
+  basin(x, y) {
+    const off = b => Math.max(b.x0 - x, x - b.x1, 0) * 1e4 + (b.y < y - 4 ? 1e3 : 0) + Math.abs(b.y - y);
+    return this.pools.reduce((a, b) => (off(b) < off(a) ? b : a));
+  }
+  /* where its surface is there, from the top of the page */
+  line(x, y) {
+    return this.basin(x, y).y - this.up;
   }
   /* how high it comes: over the head of the biggest one, and never more than a good quarter of the page */
-  get top() {
-    const u = this.world.unit;
-    return this.high - clamp(this.high * 0.28, 24 * u, 74 * u);
+  get deep() {
+    const w = this.world,
+      u = w.unit,
+      high = Math.min(...(w.screens?.() || []).map(s => s.y1 - s.y0), w.layer.clientHeight);
+    return clamp(high * 0.28, 24 * u, 74 * u);
   }
   draw() {
     const u = this.world.unit,
-      w = Math.ceil(this.world.layer.clientWidth / u) + LONG * 2,
-      h = Math.ceil((this.high - this.top) / u) + 10;
-    this.size = [this.world.layer.clientWidth, this.high, u].join();
-    this.parts.forEach((c, back) => {
-      const front = back === 1;
-      c.width = w;
-      c.height = front ? h : 8;
-      c.style.width = w * u + 'px';
-      const g = c.getContext('2d'),
-        dot = (x, y, color, a = 1, b = 1) => {
-          g.fillStyle = color;
-          g.fillRect(x, y, a, b);
-        };
-      for (let x = 0; x < w; x++) {
-        const y = 5 - hump(front ? x : x + LONG / 2, front ? 4 : 5);
-        if (!front) {
-          dot(x, y, '#c9ecfb99');
-          dot(x, y + 1, '#6fb3e688', 1, 7 - y);
-          continue;
-        }
-        dot(x, y, '#e9f9ffee');
-        dot(x, y + 1, '#a5dcf6b0');
-        for (let q = y + 2; q < h; q++) {
-          const at = ((q - y) / (h - 8)) * DEPTHS.length,
-            fray = [0, 0.5, 0.75, 0.25][(x % 2) + 2 * (q % 2)];
-          dot(x, q, DEPTHS[clamp(Math.floor(at + (fray - 0.4) * 0.45), 0, DEPTHS.length - 1)]);
-        }
-        /* a glint here and there, always in the same places of a wave */
-        if ([9, 10, 11, 30, 31].includes(x % LONG)) dot(x, y + 5 + (x % LONG > 20 ? 4 : 0), '#d6f3ff66');
-      }
+      deep = this.deep;
+    this.pools = this.basins();
+    this.size = this.key();
+    for (const { box } of this.parts) box.remove();
+    this.parts = this.pools.flatMap(b => {
+      const high = deep + 12 * u, // with the waves on top of it
+        wide = b.x1 - b.x0;
+      return [0, 1].map(front => {
+        const box = el('div', `pxm-extra ${front ? 'pxm-front' : 'pxm-back'}`, this.world.layer);
+        box.style.cssText = `left:${b.x0}px;top:${b.y - high}px;width:${wide}px;height:${high}px;overflow:hidden`;
+        const c = el('canvas', '', box);
+        this.waves(c, front, Math.ceil(wide / u) + LONG * 2, Math.ceil(deep / u) + 10, u);
+        return { box, c, front, high };
+      });
     });
   }
-  /* to a height on the page, 0 at the top */
-  to(line, ms) {
+  key() {
+    return [this.world.unit, this.deep, ...this.basins().flatMap(b => [b.x0, b.x1, b.y])].map(Math.round).join();
+  }
+  waves(c, front, w, h, u) {
+    c.width = w;
+    c.height = front ? h : 8;
+    c.style.cssText = `position:absolute;left:0;top:0;width:${w * u}px`;
+    const g = c.getContext('2d'),
+      dot = (x, y, color, a = 1, b = 1) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, a, b);
+      };
+    for (let x = 0; x < w; x++) {
+      const y = 5 - hump(front ? x : x + LONG / 2, front ? 4 : 5);
+      if (!front) {
+        dot(x, y, '#c9ecfb99');
+        dot(x, y + 1, '#6fb3e688', 1, 7 - y);
+        continue;
+      }
+      dot(x, y, '#e9f9ffee');
+      dot(x, y + 1, '#a5dcf6b0');
+      for (let q = y + 2; q < h; q++) {
+        const at = ((q - y) / (h - 8)) * DEPTHS.length,
+          fray = [0, 0.5, 0.75, 0.25][(x % 2) + 2 * (q % 2)];
+        dot(x, q, DEPTHS[clamp(Math.floor(at + (fray - 0.4) * 0.45), 0, DEPTHS.length - 1)]);
+      }
+      /* a glint here and there, always in the same places of a wave */
+      if ([9, 10, 11, 30, 31].includes(x % LONG)) dot(x, y + 5 + (x % LONG > 20 ? 4 : 0), '#d6f3ff66');
+    }
+  }
+  /* so far up from the bottom, in pixels */
+  to(up, ms) {
     return new Promise(ok => {
       this.way?.ok();
-      this.way = { from: this.line, to: line, t0: now(), ms: this.world.still ? 1 : ms, ok };
+      this.way = { from: this.up, to: up, t0: now(), ms: this.world.still ? 1 : ms, ok };
     });
   }
   rise(ms = 2800) {
-    return this.to(this.top, ms);
+    return this.to(this.deep, ms);
   }
   async drain(ms = 2400) {
     this.ebbs = true;
-    await this.to(this.high + 8 * this.world.unit, ms);
+    await this.to(-8 * this.world.unit, ms);
     this.end();
   }
   end() {
     if (!this.open) return;
     this.open = false;
     this.way?.ok();
-    for (const e of [...this.parts, ...this.bits]) e.remove();
+    for (const e of [...this.parts.map(q => q.box), ...this.bits]) e.remove();
     if (this.world.water === this) this.world.water = null;
     for (const p of [...this.swims.keys()]) this.dry(p);
   }
@@ -97,7 +124,7 @@ export class Water {
   }
   floor(p, at) {
     const w = this.world;
-    return w.surface(at.key) || w.surface('floor');
+    return w.surface(at.key) || w.surface('floor', p.x);
   }
   /* it gets its feet wet */
   join(p) {
@@ -130,38 +157,39 @@ export class Water {
     const w = this.world,
       u = w.unit;
     this.t += dt;
-    if (this.size !== [w.layer.clientWidth, this.high, u].join()) {
+    if (this.size !== this.key()) {
       this.draw();
-      if (this.way && !this.ebbs) this.way.to = this.top;
-      else if (!this.way) this.line = this.top;
+      if (this.way && !this.ebbs) this.way.to = this.deep;
+      else if (!this.way) this.up = this.deep;
     }
     if (this.way) {
       const { from, to, t0, ms, ok } = this.way,
         k = Math.min(1, (now() - t0) / ms);
-      this.line = lerp(from, to, ease(k));
+      this.up = lerp(from, to, ease(k));
       if (k === 1) {
         this.way = null;
         ok();
       }
     }
     if (!this.open) return;
-    this.parts.forEach((c, front) => {
+    this.parts.forEach(({ c, front, high }) => {
       const run = ((this.t * (front ? 11 : -7)) % LONG) - LONG;
-      c.style.transform = `translate(${crisp((front ? run : run + LONG / 2 - LONG / 2) * u)}px,${crisp(this.line - (front ? 5 : 7) * u)}px)`;
+      c.style.transform = `translate(${crisp((front ? run : run + LONG / 2 - LONG / 2) * u)}px,${crisp(high - this.up - (front ? 5 : 7) * u)}px)`;
     });
     for (const p of [...w.pets]) this.carry(p, dt, u);
     for (const p of this.swims.keys()) if (!w.pets.includes(p)) this.swims.delete(p);
     /* what lies about floats too, and so do the little ones */
     for (const t of w.things.set) {
-      const s = !t.by && w.surface(t.surface);
-      if (s && s.y - this.line > 5 * u) {
-        t.alt = Math.max(t.alt > 0 && t.alt < 1 ? 1 : t.alt, Math.min(s.y - this.line - 5 * u, t.alt + RISE * u * dt));
+      const s = !t.by && w.surface(t.surface),
+        up = s ? s.y - this.line(t.x, s.y) - 5 * u : 0;
+      if (up > 0) {
+        t.alt = Math.max(t.alt > 0 && t.alt < 1 ? 1 : t.alt, Math.min(up, t.alt + RISE * u * dt));
         t.v = 0;
       }
     }
     for (const l of w.littles) {
       const s = w.surface(l.surface),
-        up = s ? s.y - this.line - 6 * u : 0;
+        up = s ? s.y - this.line(l.x, s.y) - 6 * u : 0;
       if (l.leaving || (up <= 0 && !l.wet)) continue;
       l.wet = up > 0;
       l.lift = Math.max(0, Math.min(up + Math.sin(this.t * 3 + l.x) * u, l.lift + RISE * u * dt));
@@ -169,11 +197,12 @@ export class Water {
     }
   }
   carry(p, dt, u) {
-    const at = this.swims.get(p);
+    const at = this.swims.get(p),
+      line = this.line(p.x, p.y);
     if (!at) {
       if (p.held || p.air || p.gone || p.silent || p.sink || p.side || p.roof || !p.on) return;
       const { sinks, deep } = this.how(p);
-      if (p.y - this.line > (sinks ? p.pack.body.h * 0.6 : deep) * p.cell) this.join(p);
+      if (p.y - line > (sinks ? p.pack.body.h * 0.6 : deep) * p.cell) this.join(p);
       return;
     }
     if (p.held || p.gone || p.side) {
@@ -182,16 +211,16 @@ export class Water {
     }
     const s = this.floor(p, at);
     if (at.how.sinks) {
-      if (p.y - this.line < p.pack.body.h * 0.5 * p.cell) return this.dry(p);
+      if (p.y - line < p.pack.body.h * 0.5 * p.cell) return this.dry(p);
       if (this.t > at.next) {
         at.next = this.t + 0.25 + Math.random() * 0.9;
         this.bubble(p.x + (Math.random() - 0.5) * p.half, p.y - p.pack.body.h * p.cell * 0.55, u);
       }
     } else {
       const bob = Math.sin(this.t * 2.6 + at.bob) * 1.4 * u,
-        want = this.line + at.how.deep * p.cell + bob;
+        want = line + at.how.deep * p.cell + bob;
       p.y = p.y > want ? Math.max(want, p.y - RISE * u * dt) : Math.min(want, s.y);
-      if (this.line + at.how.deep * p.cell >= s.y) return this.dry(p);
+      if (line + at.how.deep * p.cell >= s.y) return this.dry(p);
       if (p.busy === 'swim' && p.player.id === at.how.id) {
         const [a, b] = p.range(s);
         if (p.x <= a + 2 || p.x >= b - 2) at.way = p.x <= a + 2 ? 1 : -1;
@@ -208,7 +237,7 @@ export class Water {
   bubble(x, y, u) {
     const e = el('div', 'pxm-extra', this.world.layer),
       size = (Math.random() < 0.4 ? 3 : 2) * u,
-      far = Math.max(0, y - this.line - 3 * u);
+      far = Math.max(0, y - this.line(x, y) - 3 * u);
     e.style.cssText = `width:${size}px;height:${size}px;box-sizing:border-box;border:${u}px solid #e6f8ff;background:#9fd8f566`;
     this.bits.add(e);
     e.animate(

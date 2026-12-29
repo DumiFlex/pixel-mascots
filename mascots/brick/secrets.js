@@ -39,8 +39,8 @@ const SCENES = {
   claw: async s => {
     const p = s.pet, u = s.u, on = s.ground, y = on.y, side = s.side(110 * u); p.dir = side; if ((side > 0 ? on.x1 - p.x : p.x - on.x0) < 110 * u) await s.walk(s.inside((on.x0 + on.x1) / 2 - side * 50 * u, p.half));
     clear(s, Math.min(p.x - 24 * u, p.x + side * 92 * u), Math.max(p.x + 24 * u, p.x + side * 92 * u)); const small = [0, 1].map(i => s.little({ x: s.inside(p.x + side * (44 + i * 30) * u, 12 * u), look: i + 1 })); s.set('stare'); await s.all(small.map(l => l.rise())); for (const l of small) { l.dir = -side; l.set('happy'); }
-    const high = Math.max(y - 118 * u, 30 * u), mid = p.x + side * 40 * u, jaws = [thing('clawopen'), thing('clawshut')], at = { x: mid, y: high, lies: 0 }; let shut = 0, now2 = -1, tool, click = null, on2 = true;
-    s.line('#3a3f55', 1.5 * u, () => (on2 ? [at.x, -4, at.x, at.y - 24 * u] : null));
+    const top = s.screen.y0, high = Math.max(y - 118 * u, top + 30 * u), mid = p.x + side * 40 * u, jaws = [thing('clawopen'), thing('clawshut')], at = { x: mid, y: high, lies: 0 }; let shut = 0, now2 = -1, tool, click = null, on2 = true;
+    s.line('#3a3f55', 1.5 * u, () => (on2 ? [at.x, top - 4, at.x, at.y - 24 * u] : null));
     s.tick(() => { if (!on2) return false; if (now2 !== shut) { now2 = shut; tool?.away(0); tool = s.prop(jaws[shut], at.x, at.y, 'pxm-front'); tool.el.classList.add('pxm-press'); tool.el.onclick = () => click?.(); } tool.at(at.x, at.y); return true; });
     s.say('It is coming. Look happy.', 2400); let caught = [], goes = 0;
     const slide = async (ms, x1, y1) => { const a = at.x, b = at.y; await s.carry(ms, t => { at.x = lerp(a, x1, smooth(t)); at.y = lerp(b, y1, smooth(t)); }); };
@@ -49,7 +49,7 @@ const SCENES = {
       const swing = t => mid + 62 * u * Math.sin((t - t0) / 620 + goes); let going = true; s.tick(t => { if (!going) return false; at.x = swing(t); if (t - t0 > 3600 && Math.abs(at.x - aim.x) < 3 * u) click(); return !picked; });
       await s._(chosen); going = false; click = null; const x = at.x, hit = small.find(l => !caught.includes(l) && Math.abs(l.x - x) < 13 * u); if (hit) at.x = hit.x; await slide(560, hit ? hit.x : x, y - 3 * u); shut = 1; s.shake(2); await s.wait(260);
       if (!hit) { s.say(Math.abs(x - p.x) < 24 * u ? 'Careful. I am not a prize. Not yet.' : 'It has chosen the floor.', 2200); await slide(600, x, high); shut = 0; continue; }
-      caught.push(hit); hit.set('happy'); const a = at.y; await s.carry(900, t => { at.y = lerp(a, -30 * u, smooth(t)); hit.lift = Math.max(0, y - at.y - 3 * u); }); hit.canvas.style.visibility = 'hidden'; await s.wait(200); shut = 0; at.x = mid; await slide(500, mid, high); if (caught.length < 2) s.say('He goes to a better place.', 2200);
+      caught.push(hit); hit.set('happy'); const a = at.y; await s.carry(900, t => { at.y = lerp(a, top - 30 * u, smooth(t)); hit.lift = Math.max(0, y - at.y - 3 * u); }); hit.canvas.style.visibility = 'hidden'; await s.wait(200); shut = 0; at.x = mid; await slide(500, mid, high); if (caught.length < 2) s.say('He goes to a better place.', 2200);
     }
     /* and now him */
     s.set('proud'); s.say('My turn.', 1800); await s.wait(700); const t = y - 14 * u; await slide(700, p.x, high); await slide(620, p.x, t); s.shake(3); s.set('diving'); await s.wait(350);
@@ -60,7 +60,7 @@ const SCENES = {
   },
   /* everybody dances, until the music stops. Nearly everybody */
   rave: async s => {
-    const p = s.pet, u = s.u, on = s.ground, y = on.y, W = on.x1 - on.x0, side = s.side(60 * u); s.shade(.55); let lit = true; const H = Math.min(y, 230 * u), hues = ['#ff3d9a', '#4de3ff', '#ffe14d', '#7dff5b'];
+    const p = s.pet, u = s.u, on = s.ground, y = on.y, W = on.x1 - on.x0, side = s.side(60 * u); s.shade(.55); let lit = true; const H = Math.min(y - s.screen.y0, 230 * u), hues = ['#ff3d9a', '#4de3ff', '#ffe14d', '#7dff5b'];
     const beams = hues.map((c, i) => { const b = s.box(0, 0, 46 * u, H * 1.15, `background:linear-gradient(${c}aa,${c}00);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;mix-blend-mode:screen;opacity:0;transition:opacity .4s`); b.el.classList.add('pxm-back'); return b; }), t0 = performance.now();
     s.tick(t => { beams.forEach((b, i) => { b.el.style.opacity = lit && Math.floor((t - t0) / 480 + i) % 4 !== 3 ? 1 : 0; b.el.style.transform = `translate(${on.x0 + ((i + .5) / 4) * W - 23 * u}px,${y - H}px) rotate(${.5 * Math.sin((t - t0) / 700 + i * 1.7)}rad)`; }); return true; });
     const guests = s.invite(), n = Math.max(2, Math.min(7, Math.floor(W / (46 * u)))), small = []; for (let i = 0; i < n; i++) { const x = on.x0 + ((i + .5) / n) * W; if (Math.abs(x - p.x) > 38 * u && !guests.some(g => Math.abs(g.pet.x - x) < g.pet.half + 12 * u)) small.push(s.little({ x, look: i, watch: () => p.x })); }
@@ -84,11 +84,15 @@ const SCENES = {
   },
   /* two thousand years under a field, and not one of them has moved. Nearly */
   army: async s => {
-    const p = s.pet, u = s.u, on = s.ground, back = p.x, T = 6400; s.shade(.35); s.set('stare'); await s.wait(300);
-    const n = Math.max(3, Math.min(7, Math.floor(s.w / (64 * u)))), odd = 1 + Math.floor(rnd(n - 2));
-    for (const [row, z] of [[1, .8], [0, 1]]) for (let i = 0; i < n; i++) {
-      const x = ((i + .5 + (row ? .5 : 0)) / (n + .5)) * s.w; if (Math.abs(x - p.x) < (row ? 38 : 52) * u) continue; const mine = !row && i === odd;
-      s.actor(mine ? 'peek' : 'off', T, t => ({ x, y: on.y - (HIGH + row * 16) * u * z + 60 * u * (1 - smooth(Math.min(1, t * 9))) + 60 * u * smooth(Math.max(0, t * 9 - 8)), fade: (row ? .75 : 1) * Math.min(1, t * 12, (1 - t) * 12) }), { colour: 'sand', outfit: 'plain' }, z);
+    const p = s.pet, u = s.u, back = p.x, T = 6400; s.shade(.35); s.set('stare'); await s.wait(300);
+    /* every screen has its own rows, as low as its own floor. The one that moves is where he can see it */
+    const grounds = s.grounds, near = grounds.find(g => back >= g.x0 && back <= g.x1) || grounds[0];
+    for (const g of grounds) {
+      const w = g.x1 - g.x0, n = Math.max(3, Math.min(7, Math.floor(w / (64 * u)))), odd = g === near ? 1 + Math.floor(rnd(n - 2)) : -1;
+      for (const [row, z] of [[1, .8], [0, 1]]) for (let i = 0; i < n; i++) {
+        const x = g.x0 + ((i + .5 + (row ? .5 : 0)) / (n + .5)) * w; if (g === near && Math.abs(x - p.x) < (row ? 38 : 52) * u) continue; const mine = !row && i === odd;
+        s.actor(mine ? 'peek' : 'off', T, t => ({ x, y: g.y - (HIGH + row * 16) * u * z + 60 * u * (1 - smooth(Math.min(1, t * 9))) + 60 * u * smooth(Math.max(0, t * 9 - 8)), fade: (row ? .75 : 1) * Math.min(1, t * 12, (1 - t) * 12) }), { colour: 'sand', outfit: 'plain' }, z);
+      }
     }
     await s.wait(1500); s.set('sneak'); await s.walk(s.inside(back + s.side() * 9 * u), 'sneak'); s.set('stare'); await s.wait(700); s.say('One of them moved.', 2600); await s.play('scared'); await s.wait(600); s.shade(0); await s.walk(back);
   },
@@ -115,7 +119,7 @@ const SCENES = {
     s.set('stare'); g.do(x => x.loop('stare')); await s.wait(1200); s.say('I was here first.', 1700); await s.wait(1100); g.do(async x => { x.say('I was here first.', null, 1700); }); await s.wait(1500);
     await both('stomp', 'thunder'); await both('tall', 'storm'); s.say('Same time?', 1500); await s.wait(1100); s.burst((p.x + q.x) / 2, p.y - 30 * u, ['#d97757', '#8196f3', '#ffffff'], 18, 60, 2 * u); await both('dance', 'dance'); s.say('This changes nothing.', 3000);
   },
-  wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; s.burst(s.pet.x, s.pet.y - 20 * s.u, DUST, 16, 60, 2 * s.u); await s.play('stare'); s.say('Hello, wall. You look well.', 3500); await s.play('knock'); },
+  wall: async s => { s.pet.dir = s.wall; s.burst(s.pet.x, s.pet.y - 20 * s.u, DUST, 16, 60, 2 * s.u); await s.play('stare'); s.say('Hello, wall. You look well.', 3500); await s.play('knock'); },
   space: async s => { s.say('From up there you can see one thing that people built. It was me.', 4500); await s.play('dizzy'); await s.play('proud'); },
 };
 /* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
