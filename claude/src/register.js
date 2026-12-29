@@ -481,7 +481,7 @@ export function register(on, options = {}) {
                       asks,
                       typed,
                       news,
-                      mail: { got: came.seen, down: post.first },
+                      mail: { got: came.seen, down: post.first ?? null },
                       version: VERSION,
                       newer,
                       wants,

@@ -33,6 +33,7 @@ test('a long text arrives whole, in pieces that are short enough, also when some
   }
   assert.ok(lost > 2);
   assert.equal(got, text);
+  assert.equal(out.first ?? null, null);
   assert.deepEqual(unwrap(got)[0], { do: 'put', name: 'days' });
 });
 
