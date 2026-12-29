@@ -14,8 +14,15 @@ export class Tag {
   }
   /* what is there to be named; a thing in somebody's mouth or hands is still that thing */
   all() {
-    const { things, toy } = this.world;
-    return [...things.set, ...things.coins, ...things.kept, ...(things.mail ? [things.mail] : []), ...(toy ? [toy] : [])];
+    const { things, toy, nest } = this.world;
+    return [
+      ...things.set,
+      ...things.coins,
+      ...things.kept,
+      ...(things.mail ? [things.mail] : []),
+      ...(toy ? [toy] : []),
+      ...(nest?.on ? [nest] : []),
+    ];
   }
   /* what the host has no words for is left out */
   word(key, v) {
@@ -23,20 +30,22 @@ export class Tag {
     return s && s !== key ? s : '';
   }
   text(t) {
-    const w = this.world,
-      [name, more] =
-        t === w.toy
-          ? [this.word('ball'), this.word('ballTip')]
-          : w.things.coins.has(t)
-            ? [this.word('coin'), this.word('coinTip')]
-            : t.thing.keeper
-              ? [t.thing.name, t.thing.keeper.tip()]
-              : t === w.things.mail
-                ? [t.thing.name, this.word('parcelTip')]
-                : [t.thing.name, !w.things.meals.has(t) && this.word('thingTip', { name: t.pet.name })];
+    const w = this.world;
+    if (t === w.nest) return [w.line(t.def.name), ...t.tips((k, v) => this.word(k, v))].filter(Boolean).join('\n');
+    const [name, more] =
+      t === w.toy
+        ? [this.word('ball'), this.word('ballTip')]
+        : w.things.coins.has(t)
+          ? [this.word('coin'), this.word('coinTip')]
+          : t.thing.keeper
+            ? [t.thing.name, t.thing.keeper.tip()]
+            : t === w.things.mail
+              ? [t.thing.name, this.word('parcelTip')]
+              : [t.thing.name, !w.things.meals.has(t) && this.word('thingTip', { name: t.pet.name })];
     return [name, more].filter(Boolean).join('\n');
   }
   box(t) {
+    if (t === this.world.nest) return t.box();
     const r = t.el.getBoundingClientRect();
     return r.height ? r : t.c.getBoundingClientRect();
   }
@@ -72,7 +81,15 @@ export class Tag {
   step(t) {
     const q = this.on;
     if (!q) return;
-    if (q.live === false || q.held === true || !q.el.isConnected || q.el.style.visibility === 'hidden' || !this.under(q))
+    if (
+      q.live === false ||
+      q.held === true ||
+      q.falls ||
+      q.on === false ||
+      !q.el.isConnected ||
+      q.el.style.visibility === 'hidden' ||
+      !this.under(q)
+    )
       return this.hide();
     if (t < this.at) return;
     const w = this.world;
@@ -82,6 +99,10 @@ export class Tag {
       this.el = el('div', 'pxm-extra pxm-say pxm-tag', w.layer);
       this.el.setAttribute('role', 'tooltip');
       this.el.textContent = text;
+    } else if (q === w.nest) {
+      /* somebody sat down in it or got up while you read what a click does */
+      const text = this.text(q);
+      if (text !== this.el.textContent) this.el.textContent = text;
     }
     /* above it, or below when there is no room */
     const r = this.box(q),

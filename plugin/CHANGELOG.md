@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then.
 - Fixed: one button under **Everybody** had no proper name. It is **Visit the small house**, for a visit to Nook.
 

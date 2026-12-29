@@ -38,6 +38,11 @@
     "ball": "Pelota",
     "ballTip": "Arrástrala para lanzarla",
     "thingTip": "Lo ha traído {name}\nClic para usarlo, clic derecho para quitarlo",
+    "nestIn": "Clic: {name} se mete dentro",
+    "nestOut": "Clic: {name} sale",
+    "nestBack": "Clic: {name} lo recupera",
+    "nestPack": "Clic derecho: {name} lo recoge",
+    "nestDrag": "Arrastrar: ponerlo en otro sitio",
     "version": "Versión {v}",
     "parcelNew": "Una versión nueva",
     "parcelTip": "Clic para abrirlo, clic derecho para quitarlo",
@@ -1692,6 +1697,9 @@
     "My nest, my rules.": "Mi nido, mis normas.",
     "Fine. I have a cushion.": "Vale. Tengo un cojín.",
     "I can wait.": "Puedo esperar.",
+    "Careful. I live there.": "Cuidado. Vivo ahí.",
+    "Put it down gently.": "Déjalo con suavidad.",
+    "Moving day. Fine.": "Mudanza. Vale.",
     "I was just leaving.": "Ya me iba.",
     "Hm. Nobody.": "Mmm. Nadie."
   }

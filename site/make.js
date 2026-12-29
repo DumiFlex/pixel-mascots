@@ -61,6 +61,11 @@ const mascots = createMascots({
       badge: `Achievement: ${v.name}`,
       ball: 'A ball. Throw it',
       thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`,
+      nestIn: `Click: ${v.name} gets in`,
+      nestOut: `Click: ${v.name} gets out`,
+      nestBack: `Click: ${v.name} takes it back`,
+      nestPack: `Right-click: ${v.name} packs it away`,
+      nestDrag: `Drag: put it somewhere else`,
       open: v.name,
     })[key] || '',
 });

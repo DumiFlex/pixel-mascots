@@ -110,6 +110,14 @@
 .pxm-layer div.pxm-thing {
   pointer-events: none;
 }
+/* you can carry it about */
+.pxm-layer button.pxm-nest {
+  cursor: grab;
+  touch-action: none;
+}
+.pxm-layer button.pxm-nest:active {
+  cursor: grabbing;
+}
 /* the snail post */
 .pxm-layer .pxm-parcel {
   pointer-events: none;

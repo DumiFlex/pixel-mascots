@@ -885,6 +885,7 @@ export class World {
     if (this.pets.length && this.odds.step(Math.min(1, past))) this.store();
     const look = this.settings.eyes && t - this.touched < 4000 ? this.look : null;
     this.safely(() => this.slide());
+    this.safely(() => this.nest.ride());
     for (const p of [...this.pets, ...this.parting]) this.safely(() => p.step(t, dt, look), p);
     this.safely(() => order(this.pets));
     this.safely(() => this.nest.step(dt));

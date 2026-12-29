@@ -27,6 +27,8 @@ export function calm(w, t) {
     !w.toy &&
     !w.nest?.hop &&
     !(w.nest?.alt > 0) &&
+    !w.nest?.held &&
+    !w.nest?.falls &&
     !w.snailpost?.moving &&
     !w.water &&
     !w.tag.on &&

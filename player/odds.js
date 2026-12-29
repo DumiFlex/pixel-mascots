@@ -66,6 +66,7 @@ export const NEST = {
   empty: [1.5, 5],
   visits: [1, 3],
   notice: [6, 14], // seconds until he sees that somebody sits in his nest
+  looks: [3, 9], // seconds until he looks after it when you have put it somewhere else
   old: 20, // minutes, and then he takes it apart the next time he has nothing better to do
   packs: 0.2, // how often he does that when he gets up
   undoes: 0.15, // and how often instead of sitting down in it again

@@ -38,6 +38,11 @@
     "ball": "球",
     "ballTip": "拖动来扔",
     "thingTip": "{name}带来的\n点击使用，右键点击收走",
+    "nestIn": "点击：{name}坐进去",
+    "nestOut": "点击：{name}出来",
+    "nestBack": "点击：{name}把它抢回来",
+    "nestPack": "右键点击：{name}把它收起来",
+    "nestDrag": "拖动：放到别处",
     "version": "版本 {v}",
     "parcelNew": "新版本",
     "parcelTip": "点击拆开，右键点击收走",
@@ -1692,6 +1697,9 @@
     "My nest, my rules.": "我的窝，我说了算。",
     "Fine. I have a cushion.": "行吧。我有坐垫了。",
     "I can wait.": "我可以等。",
+    "Careful. I live there.": "小心。我住在里面。",
+    "Put it down gently.": "轻轻放下。",
+    "Moving day. Fine.": "搬家。行吧。",
     "I was just leaving.": "我正要走呢。",
     "Hm. Nobody.": "嗯。没人。"
   }

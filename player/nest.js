@@ -1,10 +1,11 @@
 /* The nest. Whoever can build one (`nest` in the pack) leaves it on the page when he gets up, and there it is for everybody: he
    comes back to it, somebody else sits down in it, or he takes it apart, from inside or from beside it. There is one at a time.
    It is two pictures, one behind whoever sits in it and one in front of him; while nobody does, everybody walks past in front
-   of it. Below: what happens when he finds somebody in there. */
+   of it. You can carry it somewhere else, with whoever sits in it. Below: what happens when he finds somebody in there. */
 import { NEST } from './odds.js';
 import { along, clamp, one } from './rules.js';
-import { crisp, el, now } from './util.js';
+import { NEVER, crisp, el, lerp, now } from './util.js';
+import { carry } from './carry.js';
 import { paint } from './animator.js';
 import { AMONG } from './order.js';
 import { aside, face, flung, shout, take, until } from './pranks.js';
@@ -23,7 +24,8 @@ export class Nest {
   clear() {
     this.far?.remove();
     this.near?.remove();
-    const p = this.sitter;
+    const p = this.sitter,
+      mid = this.held || this.falls;
     Object.assign(this, {
       on: false,
       owner: null,
@@ -35,8 +37,20 @@ export class Nest {
       alt: 0,
       v: 0,
       yields: false,
+      held: false, // you have it in your hand
+      falls: null, // and this is how it comes down when you let go of it
+      placed: false, // it is where you wanted it
+      wish: null, // what you asked for while he had something else to do
     });
     if (p) p.perch = 0;
+    if (p && mid) this.spill(p);
+  }
+  /* what its tag goes by */
+  get el() {
+    return this.near;
+  }
+  get c() {
+    return this.front;
   }
   get def() {
     return this.owner.pack.nest;
@@ -94,15 +108,22 @@ export class Nest {
     this.far = el('canvas', 'pxm-extra pxm-nest', w.layer);
     this.far.ariaHidden = 'true';
     near.ariaLabel = w.line(nest.name);
-    near.onclick = () => this.call(q => this.enter(q));
+    near.onclick = () => this.press();
     near.oncontextmenu = e => {
       e.preventDefault();
-      this.call(q => this.takeApart(q));
+      if (!this.held && !this.falls) this.call(q => this.takeApart(q), true);
     };
+    carry(near, {
+      from: () => !this.busy && { x: this.x, y: this.y - this.alt },
+      up: () => this.lifted(),
+      move: (x, y) => this.moved(x, y),
+      down: () => this.letGo(),
+    });
     this.old = w.odds.t + NEST.old * 60;
     this.back = w.odds.t + some(NEST.away) * 60;
     this.guest = w.odds.t + some(NEST.empty) * 60;
     this.shown = this.at = '';
+    this.firm = null;
     this.show();
     this.order();
   }
@@ -114,14 +135,192 @@ export class Nest {
     paint(this.front, near.w, near.h, near.px);
     this.world.stirred = now();
   }
-  /* you press it: whoever built it does something about it */
-  call(fn) {
+  /* A click: he sits down in it, gets up again, or wants it back from whoever is in there */
+  press() {
+    const p = this.sitter;
+    if (this.held || this.falls) return;
+    if (!p) this.call(q => this.enter(q));
+    else if (p === this.owner) this.call(q => this.out(q), true);
+    else this.call(null);
+  }
+  /* You want something of whoever built it. fn: what he does then, or null for what he does about a guest. At work he does it
+     only when it doesn't take long (`soon`). While he can't, he keeps it in mind for a moment */
+  call(fn, soon = false) {
     const p = this.owner,
       w = this.world;
     w.touched = now();
-    if (this.sitter || !w.free(p) || !this.reached(p)) return;
+    this.wish = null;
+    if (this.busy || !this.on) return;
+    if (!this.reached(p)) {
+      if (fn && soon) this.fade(); // he will never get there
+      return;
+    }
+    if (!w.free(p, soon)) {
+      this.wish = { fn, soon, till: w.last + 20000 };
+      return;
+    }
+    if (!fn) {
+      if (this.sitter && this.sitter !== p) w.together.prank('squatter', p);
+      return;
+    }
     p.go(() => fn(p), 'nest');
     p.asked = true;
+  }
+  /* somebody is just getting in or out, takes it apart, or plays a scene around it: then nobody touches it */
+  get busy() {
+    const { owner: o, sitter: p } = this;
+    return !!(
+      this.hop ||
+      this.keeps ||
+      this.falls ||
+      (o.busy && o.player.id === this.def.apart) ||
+      (p && (p.gone || p.side || p.leaving || ['secret', 'group'].includes(p.busy)))
+    );
+  }
+  /* what a click, the other button and your hand do with it, for its tag */
+  tips(word) {
+    const { name } = this.owner.pack,
+      p = this.sitter;
+    return [
+      word(!p ? 'nestIn' : p === this.owner ? 'nestOut' : 'nestBack', { name }),
+      word('nestPack', { name }),
+      word('nestDrag'),
+    ];
+  }
+  /* where it is to be seen, together with whoever sits in it */
+  box() {
+    const r = this.near.getBoundingClientRect(),
+      p = this.sitter;
+    return p ? { left: r.left, right: r.right, bottom: r.bottom, top: Math.min(r.top, r.bottom - p.perch - p.high) } : r;
+  }
+  /* ---- your hand ---- */
+  lifted() {
+    const w = this.world,
+      p = this.sitter,
+      o = this.owner;
+    w.touched = now();
+    this.y -= this.alt;
+    Object.assign(this, { held: true, key: '', alt: 0, v: 0, lost: 0, wish: null });
+    w.sounds.effect('rustle', { by: o, x: this.x, loud: 0.8 });
+    if (p) {
+      p.hush();
+      p.go(async () => {
+        Object.assign(p, { held: true, air: true, on: '', hopped: '' });
+        if (p === o) this.rest(p);
+        else p.loop(p.pick('scared'));
+        await NEVER;
+      }, 'held');
+    } else if (!o.busy && w.free(o) && !o.roof)
+      o.go(async () => {
+        face(o, this);
+        this.grumble(o);
+        await o.glance('notice');
+      }, 'moment');
+  }
+  grumble(p) {
+    if (this.def.moved) p.say(this.world.line(one(this.def.moved)), null, 1800);
+  }
+  moved(x, y) {
+    if (!this.held) return;
+    Object.assign(this, { x, y });
+    this.seat();
+    this.world.wake();
+  }
+  /* whoever sits in it goes where it goes */
+  seat() {
+    const p = this.sitter;
+    if (p) Object.assign(p, { x: this.x, y: this.y - p.perch });
+  }
+  /* what is under it, or whatever is nearest when that is nothing */
+  below() {
+    const l = this.world.standing(this.owner).filter(s => s && !s.hang),
+      wide = l.filter(s => s.x1 - s.x0 >= 54 * this.u),
+      off = s => Math.max(s.x0 - this.x, this.x - s.x1, 0);
+    return (
+      wide.filter(s => !off(s) && s.y >= this.y - 3).sort((a, b) => a.y - b.y)[0] ||
+      (wide.length ? wide : l).sort((a, b) => off(a) - off(b) || Math.abs(a.y - this.y) - Math.abs(b.y - this.y))[0]
+    );
+  }
+  letGo() {
+    if (!this.held && !this.falls) return;
+    const w = this.world,
+      s = this.below();
+    if (!s) return this.fade();
+    const high = Math.max(0, s.y - this.y);
+    Object.assign(this, {
+      held: false,
+      placed: true,
+      key: s.key,
+      ground: s,
+      place: s.place,
+      falls: { t0: w.last, ms: w.still ? 1 : Math.max(90, Math.sqrt((2 * high) / GRAVITY) * 1000), x: this.x, y: this.y, high },
+    });
+    this.makeRoom(s);
+  }
+  /* whoever stands where it comes down steps aside */
+  makeRoom(s) {
+    const w = this.world,
+      x = this.room(this.x, s);
+    if (w.still) return;
+    for (const q of w.pets) {
+      const far = this.half + q.half + 4 * this.u;
+      if (q === this.sitter || q.key !== s.key || Math.abs(q.x - x) > far * 0.8 || !w.free(q, true)) continue;
+      const [a, b] = q.range(s),
+        k = q.x < x ? -1 : 1,
+        to = [x + k * far, x - k * far].find(v => v >= a && v <= b);
+      if (to === undefined) continue;
+      q.go(async () => {
+        await q.walk(to);
+        face(q, this);
+      }, 'moment');
+    }
+  }
+  /* before anybody is drawn, so whoever sits in it doesn't come after it */
+  ride() {
+    if (this.falls) this.falling();
+    else if (this.held) this.seat();
+  }
+  /* on its way down, and when it is there */
+  falling() {
+    const w = this.world,
+      f = this.falls,
+      s = this.surface;
+    if (!s) return this.letGo(); // that went away meanwhile: onto the next one
+    const k = Math.min(1, (w.last - f.t0) / f.ms);
+    this.x = lerp(f.x, this.room(f.x, s), Math.min(1, k * 1.5));
+    this.y = lerp(f.y, s.y, f.high ? k * k : k);
+    this.seat();
+    if (k < 1) return;
+    this.falls = null;
+    this.ground = s;
+    w.sounds.effect('rustle', { by: this.owner, x: this.x, loud: f.high > 60 ? 1 : 0.6 });
+    const p = this.sitter,
+      { t } = w.odds;
+    if (!p) {
+      this.back = Math.min(this.back, t + some(NEST.looks)); // he wants to see whether everything is still there
+      return;
+    }
+    Object.assign(p, { held: false, air: false, on: s.key, stood: s.key, wasY: s.y });
+    this.until = Math.max(this.until, t + 30);
+    if (f.high > 60) p.wobble(Math.min(0.6, f.high / 700));
+    p.stay();
+    p.go(async () => {
+      if (p === this.owner) {
+        this.rest(p);
+        this.grumble(p);
+      } else p.loop(p.pick(f.high > 200 ? 'scared' : 'quiet'));
+      await p.wait(1200);
+    }, 'nest');
+  }
+  /* it is gone, and he was still up in the air in it */
+  spill(p) {
+    Object.assign(p, { held: false, air: false });
+    if (p.dead) return;
+    p.go(async () => {
+      await p.fall(0, 0, null, Infinity);
+      p.stay();
+      await p.back();
+    }, 'drop');
   }
   reached(p) {
     return p.key === this.key || this.world.reach(p).some(s => s.key === this.key);
@@ -129,6 +328,14 @@ export class Nest {
   /* What is in front of what. Whoever climbs in is in front of it until his feet are over the rim, and behind the near side of it
      from then on; when he climbs out it is the other way round */
   order() {
+    this.solid();
+    if (this.held || this.falls) {
+      /* moved about on the page it would slip out of your hand: only how far in front it is changes */
+      const z = this.sitter ? (this.sitter.tier ?? AMONG) : 5;
+      this.at = '';
+      this.far.style.zIndex = this.near.style.zIndex = z;
+      return;
+    }
     const h = this.hop,
       p = this.sitter || h?.p;
     if (h) {
@@ -143,13 +350,17 @@ export class Nest {
     if (how === this.at) return;
     this.at = how;
     this.far.style.zIndex = this.near.style.zIndex = z;
-    this.near.style.pointerEvents = p ? 'none' : '';
     if (!p) for (const e of [this.near, this.far]) this.world.layer.prepend(e);
     else {
       p.root.before(this.far);
       if (inside) p.root.after(this.near);
       else p.root.before(this.near);
     }
+  }
+  /* can you take hold of it? */
+  solid() {
+    const no = !this.held && this.busy;
+    if (no !== this.firm) this.near.style.pointerEvents = (this.firm = no) ? 'none' : '';
   }
   put() {
     const u = this.u,
@@ -179,6 +390,14 @@ export class Nest {
       s = this.surface,
       p = this.sitter;
     if (this.owner.dead && !w.pets.some(q => q.id === this.owner.id)) return this.fade();
+    if (this.held || this.falls) {
+      if (p && (p.dead || !p.held)) {
+        p.perch = 0;
+        this.sitter = null;
+      }
+      this.order();
+      return this.put();
+    }
     if (s && w.settings.places.includes(s.place)) {
       this.lost = 0;
       this.ground = s;
@@ -285,7 +504,7 @@ export class Nest {
     p.player.step(now());
   }
   async enter(p) {
-    if (!this.on || (this.sitter && this.sitter !== p)) return false;
+    if (!this.on || this.held || this.falls || (this.sitter && this.sitter !== p)) return false;
     if (this.sitter === p) return true;
     const s = this.surface,
       [a, b] = p.range(s),
@@ -294,7 +513,8 @@ export class Nest {
       from = [side, -side].map(k => this.x + k * far).find(x => x >= a && x <= b) ?? clamp(this.x + side * far, a, b);
     if (p.key !== this.key) await p.jump(s, from);
     else await p.walk(from);
-    if (!this.on || this.sitter) return false;
+    if (!this.on || this.sitter || this.held || this.falls) return false;
+    if (p.key !== this.key || Math.abs(this.x - p.x) > far * 1.5) return this.enter(p); // you moved it meanwhile
     this.hop = { p, into: true, inside: false, t0: now() };
     await p.jump(this.surface, this.x, { high: 16 * this.u, seat: this.lift(p) });
     return this.sitter === p;
@@ -404,8 +624,9 @@ export class Nest {
     const [a, b] = p.range(),
       side = [p.x < this.x ? -1 : 1, p.x < this.x ? 1 : -1].find(k => this.x + k * far >= a && this.x + k * far <= b);
     if (!side) return this.fade();
-    await p.walk(this.x + side * far);
-    if (!this.on) return false;
+    const { x } = this;
+    await p.walk(x + side * far);
+    if (!this.on || this.held || this.falls || this.key !== p.key || this.x !== x) return false; // it isn't there any more
     p.x = this.x + side * far;
     p.dir = -side;
     p.seen(d.apart);
@@ -442,11 +663,19 @@ export class Nest {
   }
   /* ---- by itself, asked a few times a second. True: he has something to do ---- */
   thinks(p, t) {
-    if (!this.on) return false;
+    if (!this.on || this.held || this.falls) return false;
     const w = this.world,
       { odds } = w,
       mine = p === this.owner,
       idle = !p.busy && p.status === 'idle';
+    if (mine && this.wish) {
+      const { fn, soon, till } = this.wish;
+      if (w.last > till) this.wish = null;
+      else if (w.free(p, soon) && !this.busy) {
+        this.call(fn, soon);
+        return true;
+      }
+    }
     if (this.sitter === p) {
       if (idle) {
         this.sit(p);
@@ -456,7 +685,7 @@ export class Nest {
       if (t - (this.checked || 0) > 1500) {
         this.checked = t;
         /* a button turned up behind it: that is no place for a nest */
-        this.hides = w.covers(p, this.x, p.ground) ? (this.hides || 0) + 1 : 0;
+        this.hides = !this.placed && w.covers(p, this.x, p.ground) ? (this.hides || 0) + 1 : 0;
         if (this.hides > 1) {
           this.hides = 0;
           p.go(() => (mine ? this.packUp(p) : this.out(p)), 'nest');
@@ -485,7 +714,8 @@ export class Nest {
         w.together.prank('squatter', p);
         return !!p.busy;
       }
-      const hides = t - (this.checked || 0) > 3000 && ((this.checked = t), !!w.control(this.x, this.y - 6 * this.u));
+      const hides =
+        !this.placed && t - (this.checked || 0) > 3000 && ((this.checked = t), !!w.control(this.x, this.y - 6 * this.u));
       if (odds.t < this.back && !hides) return false;
       p.go(async () => {
         if (hides || odds.t > this.old || Math.random() < NEST.undoes) await this.takeApart(p);
@@ -503,7 +733,14 @@ export class Nest {
   /* he comes down on top of it: then he sits in it */
   under(p) {
     return (
-      this.on && !this.sitter && !this.world.still && p.on === this.key && !p.roof && Math.abs(p.x - this.x) < this.half * 1.2
+      this.on &&
+      !this.held &&
+      !this.falls &&
+      !this.sitter &&
+      !this.world.still &&
+      p.on === this.key &&
+      !p.roof &&
+      Math.abs(p.x - this.x) < this.half * 1.2
     );
   }
   async caught(p) {

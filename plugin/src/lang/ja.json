@@ -38,6 +38,11 @@
     "ball": "ボール",
     "ballTip": "ドラッグして投げる",
     "thingTip": "{name}が持ってきたもの\nクリックで使う、右クリックで片づける",
+    "nestIn": "クリック：{name}が中に座る",
+    "nestOut": "クリック：{name}が外に出る",
+    "nestBack": "クリック：{name}が取り返す",
+    "nestPack": "右クリック：{name}が片づける",
+    "nestDrag": "ドラッグ：別の場所に置く",
     "version": "バージョン {v}",
     "parcelNew": "新しいバージョン",
     "parcelTip": "クリックで開ける、右クリックで片づける",
@@ -1692,6 +1697,9 @@
     "My nest, my rules.": "ぼくの巣、ぼくのルール。",
     "Fine. I have a cushion.": "まあいい。クッションができた。",
     "I can wait.": "待てるよ。",
+    "Careful. I live there.": "気をつけて。そこに住んでるんだ。",
+    "Put it down gently.": "そっと置いて。",
+    "Moving day. Fine.": "引っ越しか。まあいい。",
     "I was just leaving.": "ちょうど帰るところでした。",
     "Hm. Nobody.": "ふむ。だれもいない。"
   }

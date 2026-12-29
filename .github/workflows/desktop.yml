@@ -42,6 +42,7 @@ jobs:
       - run: node desktop/try/focus.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/moments.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try --keys
       - run: node desktop/try/parcel.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/parcel
+      - run: node desktop/try/nest.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/nest
       - run: node desktop/try/tools.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - if: always()
         uses: actions/upload-artifact@v7

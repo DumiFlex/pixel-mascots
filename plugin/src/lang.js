@@ -32,7 +32,7 @@ export function* readable(p) {
     p.post,
     p.recalls?.lines,
     p.pane?.lines,
-    ...['mine', 'back', 'spite', 'top'].map(k => p.nest?.[k]),
+    ...['mine', 'back', 'spite', 'top', 'moved'].map(k => p.nest?.[k]),
   ])
     if (l) for (const k of Object.keys(l)) yield [l, k];
 }

@@ -230,3 +230,152 @@ test('every tool he drives them out with is one of his own animations, and hits 
     for (const f of hits) assert.ok(f > 0 && f < gus.total(id), `${id}: ${f}`);
   }
 });
+
+/* ---- your hand ---- */
+/* what a mascot can do when it is carried about in it */
+const carried = p =>
+  Object.assign(p, {
+    pick: k => k,
+    loop: id => (p.looks = id),
+    hush() {},
+    stay: () => (p.stayed = p.on),
+    wobble() {},
+    walk: async x => (p.x = x),
+    say: s => (p.said = s),
+    glance: async () => {},
+    wait: async () => {},
+    high: 60,
+    async go(fn, busy) {
+      this.busy = busy;
+      await fn();
+    },
+  });
+const ride = (w, n, ms = 2000) => {
+  for (const end = w.last + ms; w.last < end;) {
+    w.last += 33;
+    n.ride();
+    n.step(0.033);
+  }
+};
+const handy = l => {
+  const w = world(l);
+  Object.assign(w, {
+    standing: () => l,
+    free: p => p.status === 'idle' && !p.held && p.busy !== 'group',
+    line: s => s,
+    wake() {},
+  });
+  return w;
+};
+test('you carry it to another edge, and whoever sits in it goes along', () => {
+  const w = handy([floor, card]),
+    g = carried(somebody(w, 'gus', 900)),
+    q = carried(somebody(w, 'bruno', 500)),
+    n = built(w, g);
+  n.sits(q);
+  n.lifted();
+  assert.ok(n.held && q.held && q.air);
+  assert.equal(q.busy, 'held');
+  n.moved(400, 40);
+  n.step(0.03);
+  assert.equal(n.sitter, q, 'it stays in there');
+  assert.deepEqual([q.x, q.y], [400, 40 - q.perch]);
+  n.letGo();
+  ride(w, n);
+  assert.deepEqual([n.key, n.x, n.y], ['card', 400, 100]);
+  assert.ok(!n.held && !n.falls && !q.held && !q.air);
+  assert.equal(q.on, 'card');
+  assert.equal(q.stayed, 'card', 'and that is remembered');
+  assert.equal(n.sitter, q);
+});
+test('let go of past the end of everything, or below it, it comes to lie on the nearest edge with all of it', () => {
+  const w = handy([floor, card]),
+    n = built(w, carried(somebody(w, 'gus', 900)));
+  for (const [x, y, key, to] of [
+    [-80, 200, 'floor', 54],
+    [500, 380, 'floor', 500],
+    [205, 50, 'card', 254],
+  ]) {
+    n.lifted();
+    n.moved(x, y);
+    n.letGo();
+    ride(w, n);
+    assert.deepEqual([n.key, n.x], [key, to]);
+  }
+});
+test('the edge goes away while it falls onto it: it falls on, to the next one', () => {
+  const l = [floor, card],
+    w = handy(l),
+    n = built(w, carried(somebody(w, 'gus', 900)));
+  n.lifted();
+  n.moved(400, 0);
+  n.letGo();
+  ride(w, n, 60);
+  l.pop();
+  ride(w, n);
+  assert.deepEqual([n.key, n.y], ['floor', 300]);
+});
+test('it goes while somebody is up in the air in it: he falls, and nobody is stuck in your hand', () => {
+  const w = handy([floor]),
+    g = carried(somebody(w, 'gus', 500)),
+    n = built(w, g);
+  n.sits(g);
+  let fell = false;
+  g.fall = async () => (fell = true);
+  g.back = async () => {};
+  n.lifted();
+  n.moved(500, 100);
+  n.clear();
+  assert.ok(fell && !g.held && !g.air);
+});
+test('nobody takes it out of a scene, or away from who is just getting in', () => {
+  const w = handy([floor]),
+    g = carried(somebody(w, 'gus', 800)),
+    q = carried(somebody(w, 'rollo', 500)),
+    n = built(w, g);
+  g.player = { id: 'idle' };
+  assert.ok(!n.busy);
+  n.hop = { p: q };
+  assert.ok(n.busy);
+  n.hop = null;
+  n.sits(q);
+  assert.ok(!n.busy);
+  n.keeps = q;
+  assert.ok(n.busy);
+  n.keeps = null;
+  g.busy = 'nest';
+  g.player.id = nest.apart;
+  assert.ok(n.busy, 'he is taking it apart');
+});
+test('what you ask of him while he is busy he does afterwards, and not much later', () => {
+  const w = handy([floor]),
+    g = carried(somebody(w, 'gus', 800)),
+    n = built(w, g),
+    did = [];
+  g.player = { id: 'idle' };
+  n.takeApart = async () => did.push('apart');
+  g.busy = 'group';
+  n.call(q => n.takeApart(q), true);
+  assert.equal(did.length, 0);
+  g.busy = '';
+  n.thinks(g, 1);
+  assert.deepEqual(did, ['apart']);
+  g.busy = 'group';
+  n.call(q => n.takeApart(q), true);
+  w.last += 60000;
+  g.busy = '';
+  n.thinks(g, 1);
+  assert.equal(did.length, 1, 'that was long ago');
+});
+test('its tag says what a click does right now', () => {
+  const w = handy([floor]),
+    g = carried(somebody(w, 'gus', 800)),
+    q = carried(somebody(w, 'rollo', 500)),
+    n = built(w, g),
+    first = () => n.tips(k => k)[0];
+  assert.equal(first(), 'nestIn');
+  n.sitter = q;
+  assert.equal(first(), 'nestBack');
+  n.sitter = g;
+  assert.equal(first(), 'nestOut');
+});
