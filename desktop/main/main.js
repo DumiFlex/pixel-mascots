@@ -736,7 +736,7 @@ async function start() {
   };
   answer('save', (bytes, name) => {
     const id = kindOf(bytes);
-    return id ? saveAs(bytes, fileName(name), { id, name: id === 'gif' ? 'GIF' : 'PNG' }, 'pictures') : false;
+    return id ? saveAs(bytes, fileName(name), { id, name: id.toUpperCase() }, 'pictures') : false;
   });
   /* A still picture is copied as a picture. A moving one would stand still like that, so it is copied as a file, the way a
      file manager does it. That file stays until the next one is copied, because it is only read when it is pasted */
@@ -753,7 +753,7 @@ async function start() {
     if (!id) return false;
     try {
       let what = { 'image/png': new Blob([bytes], { type: 'image/png' }) };
-      if (id === 'gif') {
+      if (id !== 'png') {
         what = { 'text/uri-list': pathToFileURL(alone(COPIED, bytes, name, id)).href };
       }
       await clipboard.write([new ClipboardItem(what)]);

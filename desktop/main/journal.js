@@ -74,7 +74,28 @@ export function cleanFilm(raw) {
     still: whole(raw.still, 0, cuts.length - 1),
     ...(Array.isArray(raw.dark) && { dark: cuts.map((_, i) => share(raw.dark[i])) }), // how dark it was behind them
     ...(poses && { poses }),
+    ...(isSound(raw.sound) && { sound: raw.sound }),
   };
+}
+/* and what it sounded like (src/movie.js), when they made music */
+function isSound(s) {
+  const text = (x, most) => typeof x === 'string' && x.length <= most && /^[A-Za-z0-9+/]*={0,2}$/.test(x);
+  return (
+    !!s &&
+    ['aac', 'opus'].includes(s.kind) &&
+    [s.from, s.rate, s.channels, s.step].every(Number.isInteger) &&
+    s.from >= 0 &&
+    s.channels > 0 &&
+    s.channels < 3 &&
+    text(s.about, 400) &&
+    text(s.data, 6e6) &&
+    Array.isArray(s.sizes) &&
+    s.sizes.length > 0 &&
+    s.sizes.length < 20000 &&
+    s.sizes.every(n => Number.isInteger(n) && n > 0) &&
+    s.sizes.reduce((a, b) => a + b, 0) <= (s.data.length * 3) / 4 &&
+    Object.keys(s).length === 8
+  );
 }
 /* and what they were drawn from (src/pictures/poses.js), or null: a picture does without it, but then nobody in it can change */
 const PARTS = 400, // in one picture

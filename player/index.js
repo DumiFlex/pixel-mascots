@@ -1,6 +1,6 @@
 export { createMascots } from './store.js';
 export { World } from './world.js';
-export { Sounds } from './sound.js';
+export { Sounds, lean } from './sound.js';
 export { speaker } from './speaker.js';
 export { onCanvas, paint, sharp } from './animator.js';
 export { waterOn } from './water.js';

@@ -679,15 +679,21 @@ export class Sounds {
       song = { ...none, pets: new Set(pets) },
       band = pets.map(p => p.pack.sounds?.plays || p.pack.id),
       lead = band.indexOf(leadOf(band)),
+      made = [],
       parts = new Map();
     const c = await this.clear(song, async c => {
       song.pets.clear();
       for (const [i, p] of pets.entries()) {
         const { sounds } = p.pack,
           first = i === lead,
-          x = mix(partOf(KIT, band[i], first, sounds?.sing || hum), { loud: 0.8 });
-        parts.set(p, { x: this.buffer(c, loop(x, RATE)), loud: loudOf(band[i], first, band.some(sings)) });
-        await pause();
+          k = `${keyOf(p.pack)} in the band ${first}`;
+        if (!this.ready.has(k)) {
+          const x = mix(partOf(KIT, band[i], first, sounds?.sing || hum), { loud: 0.8 });
+          this.ready.set(k, this.buffer(c, loop(x, RATE)));
+          await pause();
+        }
+        made.push(k);
+        parts.set(p, { x: this.ready.get(k), loud: loudOf(band[i], first, band.some(sings)) });
       }
     });
     if (!c) return none;
@@ -719,6 +725,7 @@ export class Sounds {
       this.song = null;
       end();
       for (const { play } of parts.values()) play.stop(c.currentTime + 0.6);
+      for (const k of made) this.ready.delete(k); // they are large
     };
     return song;
   }

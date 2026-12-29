@@ -2,6 +2,7 @@
    never the screen: a picture is only drawn once you ask for one. */
 import { onCanvas, waterOn } from '../../player/index.js';
 import { looks } from './boxes.js';
+import { Tape } from './tape.js';
 
 export const EVERY = 100, // ms between two of them
   BACK = 10000, // ms: so far back you can go
@@ -245,6 +246,7 @@ export class Moments {
   constructor(world) {
     this.world = world; // world() gives the one there is now
     this.list = [];
+    this.tape = new Tape(); // and what it sounded like
   }
   start() {
     this.timer ||= setInterval(() => this.step(), EVERY);
@@ -255,6 +257,7 @@ export class Moments {
       this.list = [];
       return;
     }
+    this.tape.attach(w, () => w.pets.some(p => p.scene?.open));
     const last = this.list.at(-1),
       busy = w.pets.some(p => p.scene || p.busy);
     /* while they only stand about, one now and then is enough */

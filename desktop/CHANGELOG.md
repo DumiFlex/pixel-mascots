@@ -25,6 +25,7 @@
 - **Nobody stands behind somebody else.** With all of them out there isn't room for everybody side by side. Whoever fits is in the picture with their whole face, and the text names the others too. A tower of them fits from top to bottom.
 - Fixed: in some pictures everybody stood below the ground or hung in the air above it, when they were on a window or in the middle of a jump.
 - Fixed: Brick and Nook no longer start a campfire. They have no fire, so everybody sat down around nothing.
+- **Share their singing.** Beside **Still** and **Moving** there is **With sound** now, for every moment in which they sang, played or made a noise. It makes a short video that plays right inside a chat such as Discord. Only the mascots' own sounds are in it, never what else plays on your computer. If you have switched their sounds off they are in the video all the same, and a line tells you so before you share it.
 
 ## 0.3.0
 

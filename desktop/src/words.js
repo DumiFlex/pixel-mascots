@@ -216,6 +216,8 @@ export const WORDS = {
   as_card: 'Card',
   still: 'Still',
   moving: 'Moving',
+  talking: 'With sound',
+  talkingHush: 'You hear them in the video, although their sounds are switched off here.',
   save: 'Save',
   copy: 'Copy',
   book_waits: 'Keep it?',

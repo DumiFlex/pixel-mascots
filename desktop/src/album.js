@@ -24,6 +24,8 @@ import {
 import { ONE, onePage } from './pictures/one.js';
 import { roomOf, swingOne, swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
+import { canFilm, keepSound, lead, packSound } from './movie.js';
+import { begins } from './tape.js';
 import { dayKey, spelled } from './diary.js';
 import { BIRD } from './reporter.js';
 import { cardsOf, daysOf, newsOf, wideAsPhoto } from './shelves.js';
@@ -341,14 +343,25 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       return [scene, placeOf(scene), small.get(key)];
     });
   };
+  /* A moment that lives from what you hear can go out as a video. One in the book has its sound with it, and of the last seconds
+     it is still on the tape */
+  const sounds = v => canFilm() && (v.shots ? moments.tape.music(v.shots[v.from].t, v.shots[v.to].t) : !!v.rec?.sound);
+  const heard = async r => {
+    try {
+      const x = canFilm() && (await moments.tape.play(...r.span));
+      return x ? keepSound(await packSound(x, lead(r.ms, begins([x.getChannelData(0)])))) : null;
+    } catch (e) {
+      console.error(e);
+      return null; // then there is a picture all the same
+    }
+  };
+  /* your own speakers may be silent, and the video isn't: you should know before you send it */
+  const hushed = v => (v.moving === 'sound' && !(store.settings.sound && store.settings.volume > 0) ? t('talkingHush') : '');
   const choices = (v, r) => [
     [t('book_as'), AS.map(a => [a, t(`as_${a}`)]), v.as, as => ({ as })],
     [
       t('book_picture'),
-      [
-        [false, t('still')],
-        [true, t('moving')],
-      ],
+      [[false, t('still')], [true, t('moving')], ...(sounds(v) ? [['sound', t('talking')]] : [])],
       v.moving,
       moving => ({ moving }),
     ],
@@ -364,7 +377,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
   };
   /* how many lines anything a press may have to say needs. They are kept free, so nothing below or beside them moves */
   const linesOf = (v, quiet) => {
-    const ext = v.moving ? '.gif' : '.png',
+    const ext = v.moving === 'sound' ? '.mp4' : v.moving ? '.gif' : '.png',
       all = [
         'makes',
         'copied',
@@ -374,6 +387,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         'savedNot',
         'dragNow',
         ...(v.shots ? ['keptIn', 'keptNot'] : []),
+        ...(sounds(v) ? ['talkingHush'] : []),
       ];
     return Math.max(...[quiet, t('savedAs', { file: calledOf(v) + ext }), ...all.map(k => t(k))].map(x => wrap(x || '').length));
   };
@@ -484,7 +498,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       v.thumbs = pictures.strip(m, f.cuts, THUMBS);
     }
     const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: takerOf(m.taker) }) : '',
-      quiet = [by, m.waits && t(m.first ? 'shot_first' : 'shot_waits')].filter(Boolean).join(' '),
+      quiet = hushed(v) || [by, m.waits && t(m.first ? 'shot_first' : 'shot_waits')].filter(Boolean).join(' '),
       word = says || quiet;
     return fits(alone, {
       laid: (v.laid = lay(m, v.as)),
@@ -534,7 +548,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       v.where = r.back;
       v.thumbs = pictures.thumbs({ list: v.shots, at: v.at, only: v.only, from: v.from, to: v.to, n: THUMBS, look: r });
     }
-    const quiet = v.as === 'card' ? t(`keep_${r.kind}`) : '',
+    const quiet = hushed(v) || (v.as === 'card' ? t(`keep_${r.kind}`) : ''),
       word = says || quiet;
     const ago = Math.round((v.shots.at(-1).t - v.shots[v.from].t) / 1000);
     return fits(alone, {
@@ -572,9 +586,15 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     const r = pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: true });
     return r && { ...r, back: v.place || r.back };
   };
-  const made = (v, as) => {
+  const loud = async v => {
     const r = full(v),
+      sound = v.shots ? await heard(r) : r.sound;
+    return { ...r, ...(sound && { sound }) };
+  };
+  const made = async (v, as) => {
+    const r = v.moving === 'sound' ? await loud(v) : full(v),
       o = { t, face: as === 'postcard' ? stamped(r.by) : null };
+    if (v.moving === 'sound') return pictures.talking(r, as, o);
     return v.moving ? pictures.moving(r, as, o) : pictures.png(r, as, o);
   };
   /* dragging goes over many of them: only where it stops is written down */
@@ -642,12 +662,11 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     await new Promise(r => setTimeout(r, 40));
     try {
       if (what.keep) {
-        const r = full(v),
-          { cuts, ...rest } = r,
+        const { cuts, span: _, ...rest } = await loud(v),
           m = { ...rest, id: newId(), as: v.as, fresh: true, diary: true },
           ok = await desktop.store({ ...m, cuts: cuts.map(c => c.toDataURL()) });
         if (ok) {
-          const { ms, still, poses, dark, ...plain } = m;
+          const { ms, still, poses, dark, sound, ...plain } = m;
           book = { ...book, moments: [...book.moments, plain] };
           changed();
         }
@@ -1112,8 +1131,10 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       if (!k) return null;
       const r = pictures.take({ list: shots, i: last ? shots.length - 1 : k.at, only: on?.by, store, now: new Date() });
       if (!r) return null;
-      const { cuts, ms, still, poses, dark, ...plain } = {
-          ...r,
+      const { span: _, ...rest } = r,
+        sound = await heard(r),
+        { cuts, ms, still, poses, dark, ...plain } = {
+          ...rest,
           id: newId(),
           as: 'photo',
           fresh: true,
@@ -1122,10 +1143,10 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
           ...(first && { first }),
           taker: by,
         },
-        ok = await desktop.store({ ...plain, ms, still, poses, dark, cuts: cuts.map(c => c.toDataURL()) });
+        ok = await desktop.store({ ...plain, ms, still, poses, dark, sound, cuts: cuts.map(c => c.toDataURL()) });
       if (!ok) return null;
       book = { ...book, moments: [...book.moments, plain] };
-      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses, dark }));
+      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses, dark, sound }));
       const waits = book.moments.filter(m => m.waits && !m.first);
       if (waits.length > WAITING) settle(waits[0].id, false);
       changed();

@@ -6,6 +6,7 @@ import { FORMATS, little as small } from './formats.js';
 import { apart, moveUp } from '../pick.js';
 import { partsOf, posesOf } from './poses.js';
 import { gif } from './gif.js';
+import { movie } from '../movie.js';
 import { SMALL, TITLE } from './grid.js';
 import { backdrop } from './backdrop.js';
 import { show } from './show.js';
@@ -36,6 +37,7 @@ export function take({ list: all, i, only, store, now, film = true }) {
     cuts: l.map(x => cutOut(x, at, lead)),
     ms: l.map((x, q) => Math.min(500, Math.round((l[q + 1]?.t ?? x.t + 100) - x.t))),
     still,
+    ...(film && { span: [l[0].t, l.at(-1).t + 100] }), // when it was, for what it sounded like
     ...(l.some(x => x.dark) && { dark: l.map(x => x.dark || 0) }),
     ...(film && { poses: posesOf(l, at, lead) }),
   };
@@ -66,6 +68,22 @@ export const moving = (r, as, o) => {
     return to[1].getImageData(0, 0, w, h).data;
   };
   return gif(w, h, next, r.ms, o.rest);
+};
+/* the same as a video, with what they sounded like */
+export const talking = (r, as, o) => {
+  const k = 4,
+    laid = layOut(r, as, o),
+    to = show(laid, r.cuts[0], k);
+  /* it may begin later than the film does, see lead() in movie.js */
+  let first = 0,
+    ms = 0;
+  while (r.sound && ms < r.sound.from && first < r.cuts.length - 1) ms += r.ms[first++];
+  const draw = i => {
+    show(laid, r.cuts[first + i], k, to, ms);
+    ms += r.ms[first + i];
+    return to[0];
+  };
+  return movie({ w: to[0].width, h: to[0].height, draw, ms: r.ms.slice(first), sound: r.sound });
 };
 /* the same for a moment that is in the book already: r with its sheets */
 export const strip = (r, cuts, n) => ({
