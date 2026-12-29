@@ -125,7 +125,7 @@ export class Referee {
   /* to the place it watches from: from his back, or from the nearer side */
   async come(x, y) {
     const { s, home } = this;
-    this.x = home ? home.x : x < s.w / 2 ? -40 : s.w + 40;
+    this.x = home ? home.x : s.wall < 0 ? s.sky(y).x0 - 40 : s.sky(y).x1 + 40;
     this.y = home ? home.y - home.high * 0.8 : y - 60;
     this.post = [x, y];
     await this.fly(x, y);
@@ -141,7 +141,7 @@ export class Referee {
       book = s.world.together.book,
       red = (book.get(p.id) || 0) > 0,
       card = red ? 'red' : 'yellow',
-      side = p.x > s.w / 2 ? -1 : 1,
+      side = p.x > (p.view.x0 + p.view.x1) / 2 ? -1 : 1,
       sound = (name, o) => s.world.sounds.effect(name, { x: p.x, scene: s, ...o });
     if (red) book.delete(p.id);
     else book.set(p.id, 1);
@@ -173,7 +173,10 @@ export class Referee {
   async leave() {
     const { s, home } = this;
     if (home) await this.fly(home.x, home.y - home.high * 0.75);
-    else await this.fly(this.x < s.w / 2 ? -60 : s.w + 60, this.y - 60, 900);
+    else {
+      const { x0, x1 } = s.sky(this.y);
+      await this.fly(this.x < (x0 + x1) / 2 ? x0 - 60 : x1 + 60, this.y - 60, 900);
+    }
     if (home) this.lone(false);
     this.home = null;
     this.gone = true;

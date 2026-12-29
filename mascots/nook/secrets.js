@@ -19,12 +19,12 @@ const SCENES = {
   },
   /* the lines on the ground stay where they are, so the house goes exactly as fast as they pass */
   train: async s => {
-    const p = s.pet, on = s.ground, far = 148 * 3 * .8 * p.cell, m = p.half + 60 * s.u, [a, b] = p.range(), round = on.x1 - on.x0 > s.w * .85, look = p.dir, left = look < 0 ? p.x - a : b - p.x, back = look < 0 ? b - p.x : p.x - a;
+    const p = s.pet, on = s.ground, far = 148 * 3 * .8 * p.cell, m = p.half + 60 * s.u, [a, b] = p.range(), sky = s.sky(on.y - 1), round = on.x1 - on.x0 > (sky.x1 - sky.x0) * .85, look = p.dir, left = look < 0 ? p.x - a : b - p.x, back = look < 0 ? b - p.x : p.x - a;
     if (!round && left < far && back > left) p.dir = -look; const d = p.dir, x0 = p.x, off = s.danger(() => p.x, p.half * 1.1), show = s.play('train'); await until(s, 40);
     if (round || Math.max(left, back) >= far) await s.carry(148 / 16 * 1000, t => { let x = x0 + d * far * t; if (round) { const w = on.x1 - on.x0 + 2 * m, z = on.x0 - m; x = z + ((((x - z) % w) + w) % w); } p.x = x; s.rides?.(); });
     off(); const [c, e] = p.range(); if (p.x < c || p.x > e) await show, await s.walk(Math.max(c, Math.min(e, p.x))); else await show;
   },
-  wall: async s => { const p = s.pet, u = s.u; p.dir = p.x < s.w / 2 ? -1 : 1; s.shake(6); s.burst(p.x + p.dir * p.half, p.y - 20 * u, ['#c98f56', '#8b8483', '#ffffff'], 18, 60, 2 * u); await s.play('dizzy'); s.say('Semi-detached. Very sought after.', 3500); await s.play('hammer'); },
+  wall: async s => { const p = s.pet, u = s.u; p.dir = s.wall; s.shake(6); s.burst(p.x + p.dir * p.half, p.y - 20 * u, ['#c98f56', '#8b8483', '#ffffff'], 18, 60, 2 * u); await s.play('dizzy'); s.say('Semi-detached. Very sought after.', 3500); await s.play('hammer'); },
   space: async s => { s.say('Lovely view up there. Terrible heating.', 4000); await s.play('sneeze'); s.say('And no neighbours at all.', 3000); await s.play('blinds'); },
 };
 /* When he takes to the air and it goes wrong, see `mishap` in ../README.md */

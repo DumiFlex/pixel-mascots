@@ -278,7 +278,8 @@ export class Manners {
         /* the pointer, or the air in front of him for a finger that is gone again */
         you = () => {
           const at = w.pointer && !w.pointer.touch && w.look ? w.look : { x: king.x - d * 26 * u, y: king.y - 34 * u };
-          return [clamp(at.x, 30 * u, s.w - 30 * u), clamp(at.y, 34 * u, s.h - 8 * u)];
+          const v = w.view(at.x, at.y);
+          return [clamp(at.x, v.x0 + 30 * u, v.x1 - 30 * u), clamp(at.y, v.y0 + 34 * u, v.y1 - 8 * u)];
         },
         near = d > 0 ? 17 : -5,
         away = d > 0 ? -5 : 17,

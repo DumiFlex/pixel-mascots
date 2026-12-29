@@ -12,7 +12,7 @@ const clear = (s, a, b) => s.aside(a, b);
 const SCENES = {
   /* the little game gets out of the screen, and it is still hungry */
   snake: async s => {
-    const p = s.pet, u = s.u, on = s.ground, G = 8 * u, y = on.y, half = Math.ceil((p.half + 6 * u) / G), top = Math.min(9, Math.floor(y / G) - 1); await s.walk(s.inside(p.x, Math.min((on.x1 - on.x0) / 2, 14 * G))); const wide = Math.min(16, Math.floor(Math.min(on.x1 - p.x, p.x - on.x0) / G) - 1); const x0 = p.x, d = p.dir, all = clear(s, x0 - (half + 6) * G, x0 + (half + 6) * G);
+    const p = s.pet, u = s.u, on = s.ground, G = 8 * u, y = on.y, half = Math.ceil((p.half + 6 * u) / G), top = Math.min(9, Math.floor((y - s.screen.y0) / G) - 1); await s.walk(s.inside(p.x, Math.min((on.x1 - on.x0) / 2, 14 * G))); const wide = Math.min(16, Math.floor(Math.min(on.x1 - p.x, p.x - on.x0) / G) - 1); const x0 = p.x, d = p.dir, all = clear(s, x0 - (half + 6) * G, x0 + (half + 6) * G);
     s.set('snake'); await s.wait(3600); s.set('scared'); s.say('It got out.', 2200); s.each(all, x => x.act('scared'));
     /* corners of its way, in squares from his feet. It starts at his screen and ends at his other side */
     const way = [[0, 3], [half + 1, 3], [half + 1, 0], [wide, 0], [wide, 4], [half + 2, 4], [half + 2, top], [-half - 2, top], [-half - 2, 5], [-wide, 5], [-wide, 0], [-half + 1, 0]], path = [way[0]]; for (const [a, b] of way.slice(1)) for (;;) { const [m, n] = path[path.length - 1]; if (m === a && n === b) break; path.push([m + Math.sign(a - m), n + Math.sign(b - n)]); }
@@ -57,18 +57,18 @@ const SCENES = {
   },
   /* close them all before he runs out of patience */
   popups: async s => {
-    const p = s.pet, u = s.u, on = s.ground, n = 7, all = [], places = [3, 0, 5, 1, 6, 2, 4]; let hits = 0; p.dir = p.x < s.w / 2 ? 1 : -1; await s.play('error'); s.say('I only clicked on one thing.', 3000); s.set('scared');
-    for (let i = 0; i < n; i++) { const x = 34 * u + ((places[i] + .3 + rnd(.4)) / n) * Math.max(1, s.w - 68 * u), y = Math.max(24 * u, on.y - (62 + (i % 3) * 38 + rnd(14)) * u); all.push(s.actor('popup' + i % 4, 6500, t => ({ x, y, size: Math.min(1, .3 + t * 12), fade: Math.min(1, (1 - t) * 10) }), { onclick: at => { hits++; s.burst(at.x, at.y, ['#ffffff', '#5bb8ff', '#ffd84d'], 8, 34, 4); return true; } })); await s.wait(380); }
+    const p = s.pet, u = s.u, on = s.ground, n = 7, all = [], places = [3, 0, 5, 1, 6, 2, 4]; let hits = 0; const S = s.screen; p.dir = -s.wall; await s.play('error'); s.say('I only clicked on one thing.', 3000); s.set('scared');
+    for (let i = 0; i < n; i++) { const x = S.x0 + 34 * u + ((places[i] + .3 + rnd(.4)) / n) * Math.max(1, S.x1 - S.x0 - 68 * u), y = Math.max(S.y0 + 24 * u, on.y - (62 + (i % 3) * 38 + rnd(14)) * u); all.push(s.actor('popup' + i % 4, 6500, t => ({ x, y, size: Math.min(1, .3 + t * 12), fade: Math.min(1, (1 - t) * 10) }), { onclick: at => { hits++; s.burst(at.x, at.y, ['#ffffff', '#5bb8ff', '#ffd84d'], 8, 34, 4); return true; } })); await s.wait(380); }
     await s.all(all); if (hits < n) { s.say(hits ? `${hits} of ${n}. I have a new toolbar now.` : 'I have won eleven telephones.', 3500); await s.play('sulk'); return; }
     s.found(); s.say('All closed. You are my firewall.', 4000); await s.play('proud');
   },
   /* everybody in the room is waiting for it */
   corner: async s => {
-    const p = s.pet, u = s.u, on = s.ground, C = p.pack.colours.map(c => c.id), T = 7600; await s.play('takeoff'); s.shade(.5);
-    const L = s.w - 2 * p.half, H = Math.max(1, on.y - p.high - 4), x0 = p.x - p.half, y0 = 0; let turns = -1; const look = n => { if (n === turns) return; turns = n; s.set('fly', n ? { colour: C[n % C.length] } : undefined); }; s.show(p.x, p.y); look(0); const left = x0 > L / 2;
+    const p = s.pet, u = s.u, on = s.ground, C = p.pack.colours.map(c => c.id), T = 7600, S = s.screen; await s.play('takeoff'); s.shade(.5);
+    const L = S.x1 - S.x0 - 2 * p.half, H = Math.max(1, on.y - S.y0 - p.high - 4), x0 = p.x - S.x0 - p.half, y0 = 0; let turns = -1; const look = n => { if (n === turns) return; turns = n; s.set('fly', n ? { colour: C[n % C.length] } : undefined); }; s.show(p.x, p.y); look(0); const left = x0 > L / 2;
     /* he ends exactly in the upper corner: twice across, three times up */
     const X = t => fold(left ? lerp(x0, 2 * L, t) : lerp(x0, -L * 2, t), L), Y = t => fold(lerp(y0, 3 * H, t), H); let last = X(0);
-    await s.carry(T, t => { const x = X(t); p.dir = x < last ? -1 : x > last ? 1 : p.dir; last = x; p.x = p.half + x; p.y = on.y - Y(t); look(Math.floor(lerp(0, 2.99, t)) + (t > .5 ? 1 : 0)); });
+    await s.carry(T, t => { const x = X(t); p.dir = x < last ? -1 : x > last ? 1 : p.dir; last = x; p.x = S.x0 + p.half + x; p.y = on.y - Y(t); look(Math.floor(lerp(0, 2.99, t)) + (t > .5 ? 1 : 0)); });
     s.shake(5); s.burst(p.x, p.y - p.high / 2, ['#ff5d73', '#ffd84d', '#5de08a', '#5bb8ff'], 40, 140, 3 * u); s.say('The corner!', 2600); await s.wait(700); s.shade(0); const y = p.y, a = p.x, b = s.inside(a, p.half + 6); await s.carry(1500, t => { p.y = lerp(y, on.y, smooth(t)); p.x = lerp(a, b, smooth(t)); }); s.land(on, b); await s.play('touchdown'); await s.play('proud');
   },
   rival: async s => {
@@ -78,7 +78,7 @@ const SCENES = {
     s.set('stare'); g.do(x => x.loop('stare')); await s.wait(1100); s.say('Nice corners.', 1700); await s.wait(1300); g.do(async x => { x.say('Nice weather.', null, 1700); }); await s.wait(1700);
     await both('rainon', 'stare'); g.do(async x => { x.say('That tickled.', null, 1700); }); await both('zap', 'click'); await s.wait(300); s.burst((p.x + q.x) / 2, p.y - 30 * u, ['#d97757', '#8196f3', '#ffffff'], 18, 60, 2 * u); await both('dance', 'dance'); s.say('We never speak of this.', 3000);
   },
-  wall: async s => { s.pet.dir = s.pet.x < s.w / 2 ? -1 : 1; s.burst(s.pet.x, s.pet.y - 26 * s.u, DROPS, 18, 60, 2 * s.u); await s.play('dizzy'); s.say('My screen is fine. Nobody asked, but it is fine.', 3500); await s.play('drizzle'); },
+  wall: async s => { s.pet.dir = s.wall; s.burst(s.pet.x, s.pet.y - 26 * s.u, DROPS, 18, 60, 2 * s.u); await s.play('dizzy'); s.say('My screen is fine. Nobody asked, but it is fine.', 3500); await s.play('drizzle'); },
   space: async s => { s.say('Up there I am just fog.', 4000); await s.play('signal'); await s.play('fluff'); },
 };
 /* When he takes to the air and it goes wrong, see `mishap` in ../README.md */
