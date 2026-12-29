@@ -557,7 +557,7 @@ export const PRANKS = {
           x.loop(x.pick('asleep'));
         }),
       );
-      const kid = s.little({ x: s.inside(p.x + 42 * s.u) });
+      const kid = s.little({ x: s.inside(p.x + 42 * s.u), watch: () => p.x });
       kid.rise();
       await s.play('marshmallow');
       p.loop('campfire');

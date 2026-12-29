@@ -8,6 +8,7 @@
 - You can pick the snail up like a mascot and put it down somewhere else. It hides in its shell and holds on to the bundle. When it has a long way home, it slides there in its shell.
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then.
 - Fixed: one button under **Everybody** had no proper name. It is **Visit the small house**, for a visit to Nook.
+- Fixed: in football the referee and the little one looked away from the game. They keep their eyes on the ball now. In a race the referee looks at whoever is in front, and the little ones at a party, by the campfire and in a few easter eggs look at what is going on.
 
 ## 1.4.0 — 2026-12-28
 

@@ -66,7 +66,7 @@ Object.assign(own, {
   sayings: ['It will compile when it compiles.', 'Have you tried sitting in warm water?', 'The bird says hi.', 'No rush.', 'Everyone is welcome here.', 'He is not asleep. He is reviewing.'],
   /* the little ones */
   little: {
-    names: ['brown', 'sand', 'slate', 'cocoa', 'rose'], w: 34, h: 22, feet: { x: 17, y: 21 }, gap: 26, scale: 1, speed: 22, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
+    names: ['brown', 'sand', 'slate', 'cocoa', 'rose'], w: 34, h: 22, feet: { x: 22, y: 21 }, gap: 26, scale: 1, speed: 22, fps: RATE, total: (i, state) => (state === 'happy' ? 24 : 48),
     draw: (i, state, f, { dir, like } = {}) => ({ ...kit.as(like, () => kit.picture(34, 22, l => { const up = state === 'happy' || state === 'done'; kit.pup(l, 4, up ? -Math.round(2 * Math.abs(Math.sin(f / 4))) : 0, f, { kind: i % 5, walk: state === 'walking' || state === 'jumping', shut: up || (state === 'resting' && f % 48 > 44), open: state === 'done' && f % 16 < 8 }); if (state === 'working') kit.task(l, i, -8, 0, f); })), flip: dir > 0 }),
   },
 });

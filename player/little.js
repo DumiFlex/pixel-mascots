@@ -1,16 +1,19 @@
 /* The little ones: helpers at work, friends that tag along, and extras in a secret. */
 import { crisp, cutAt, ease, el, hill, lerp, now, cellOf } from './util.js';
 import { paint } from './animator.js';
-import { clamp } from './rules.js';
+import { clamp, towards } from './rules.js';
 
 /* when their mouths are open in the drawings, and how many frames lie between two calls */
 const TALKS = /^(happy|done|tap-)/,
-  TALK = 24;
+  TALK = 24,
+  /* on its way somewhere it looks where it goes */
+  GOES = /^(walking|rolling|jumping)$/;
 
 export class Little {
   /* look: which of the pack's little ones. sink: 1 is out of sight, 0 stands there. lift: how far above the ground.
-     Little ones come and go by the nearer end of what they stand on. below: true makes one come up where it is, out of an egg or a basket. */
-  constructor(world, pet, { look = 0, x = pet.x, surface = pet.key, sink = 1, below = false } = {}) {
+     Little ones come and go by the nearer end of what they stand on. below: true makes one come up where it is, out of an egg or a basket.
+     watch: gives the x it keeps looking at while it stands there. */
+  constructor(world, pet, { look = 0, x = pet.x, surface = pet.key, sink = 1, below = false, watch = null } = {}) {
     Object.assign(this, {
       world,
       pet,
@@ -20,6 +23,7 @@ export class Little {
       surface,
       sink,
       below,
+      watch,
       side: 0,
       pace: 1,
       lift: 0,
@@ -253,11 +257,13 @@ export class Little {
       d?.();
       return;
     }
-    if (f !== this.seen || k !== this.wide) {
+    if (this.watch && !GOES.test(this.state)) this.dir = towards(this.watch(), this.x, this.dir, 6 * this.world.unit);
+    if (f !== this.seen || k !== this.wide || this.dir !== this.drawn) {
       const calls = Math.min(3, Math.floor(f / TALK) + 1);
       if (TALKS.test(this.state) && (this.seen < 0 || Math.floor(this.seen / TALK) + 1 < calls)) this.world.sounds.small(this);
       this.seen = f;
       this.wide = k;
+      this.drawn = this.dir;
       const pic = p.draw(this.look, this.state, f, { dir: this.dir, like: this.pet.player?.dress, ...this.opts });
       paint(this.canvas, pic.w, pic.h, pic.px);
       c.width = pic.w * k + 'px';

@@ -77,6 +77,8 @@ const SWITCHES = [
 ];
 
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+/* which way to look to see what is at x: 1 is right. What is right in front of you (near) turns nobody round */
+export const towards = (x, from, was, near = 0) => (Math.abs(x - from) > near ? Math.sign(x - from) : was);
 export const one = list => list[Math.floor(Math.random() * list.length)];
 const isTime = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const text = (v, n) =>
