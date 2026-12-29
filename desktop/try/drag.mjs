@@ -96,7 +96,20 @@ try {
   const shares = await page.run(async () => (await desktop.begin()).own.can.share);
   console.log(`     a share window: ${shares}`);
   if (shares) {
-    await name('Share');
+    /* with the real button: Windows only opens it for whoever was clicked last */
+    const [x, y] = await page.run(() => {
+      const b = [...document.querySelectorAll('.pxm-book button')].find(b => b.ariaLabel === 'Share').getBoundingClientRect(),
+        d = devicePixelRatio;
+      return [Math.round((b.left + b.width / 2) * d), Math.round((b.top + b.height / 2) * d)];
+    });
+    await tell(`mouse ${x - 5} ${y}`);
+    await wait(300);
+    await tell(`mouse ${x} ${y}`);
+    await wait(500);
+    await tell('down');
+    await wait(80);
+    await tell('up');
+    await wait(300);
     await until(() => page.run(() => document.querySelector('.pxm-said').textContent !== 'One moment …'), 30000);
     const said = await page.run(() => document.querySelector('.pxm-said').textContent);
     /* GitHub's Windows may have none after all: then the app has to say so */
