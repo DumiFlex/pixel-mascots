@@ -42,12 +42,12 @@ const start = async () => {
     const x = await page.send('Page.captureScreenshot', { format: 'png', clip });
     fs.writeFileSync(path.join(out, `moments-${n}.png`), x.result.data, 'base64');
   },
-  /* presses the button of that name in the book, as soon as it is there */
+  /* presses the button of that name in the book, as soon as it is there. A tab also says what is new behind it: "Cards. A new picture in it" */
   press = async name => {
     const ok = await until(
       () =>
         page.run(name => {
-          const b = [...document.querySelectorAll('.pxm-book button')].find(x => x.ariaLabel === name);
+          const b = [...document.querySelectorAll('.pxm-book button')].find(x => x.ariaLabel?.split('. ')[0] === name);
           b?.click();
           return !!b;
         }, name),
@@ -56,7 +56,8 @@ const start = async () => {
     if (!ok) throw new Error(`no button ${name}`);
     await wait(500);
   },
-  has = name => page.run(name => [...document.querySelectorAll('.pxm-book button')].some(x => x.ariaLabel === name), name),
+  has = name =>
+    page.run(name => [...document.querySelectorAll('.pxm-book button')].some(x => x.ariaLabel?.split('. ')[0] === name), name),
   saved = end => fs.readdirSync(into).filter(f => f.endsWith(end)),
   starts = (f, l) => fs.readFileSync(path.join(into, f)).subarray(0, l.length).equals(Buffer.from(l)),
   list = () => JSON.parse(fs.readFileSync(path.join(data, 'mascots/moments.json'), 'utf8'));
@@ -93,8 +94,17 @@ try {
   await press('Moving');
   await wait(1500);
   await shot('2-postcard');
+  /* what it says about it has a place of its own: nothing else moves */
+  const lies = () =>
+      page.run(() => {
+        const { x, y, width, height } = document.querySelector('.pxm-leaf').getBoundingClientRect();
+        return [x, y, width, height].map(Math.round).join();
+      }),
+    before = await lies();
   await press('Save');
   check('and one that moves', !!(await until(async () => saved('.gif').length === 1, 40000)), saved(''));
+  check('it says so', !!(await until(() => page.run(() => /gif/.test(document.querySelector('.pxm-said')?.textContent)), 10000)));
+  check('and the window stays as it was', (await lies()) === before, [before, await lies()]);
   if (process.argv.includes('--keys')) {
     const says = () => page.run(() => document.querySelector('.pxm-said')?.textContent || ''),
       /* what another program would get, asked from outside the app */

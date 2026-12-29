@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { backgrounds, cleanSave, createMascots, mergeSaves, packs } from '../dist/pixel-mascots.mjs';
 import { coinsOf, priceOf } from '../player/rules.js';
+import { Picture } from '../player/backgrounds/brushes.js';
+import { frame } from '../player/backgrounds/furniture.js';
 import { SCENES, nameOf } from '../player/backgrounds/index.js';
 import { WORDS } from '../plugin/src/words.js';
 
@@ -38,6 +40,17 @@ test('with one mascot or with eight of them: narrow, wide and tall pictures are 
       [420, 260],
     ])
       assert.equal(clear(cut(x, w, h, { f: 6 })), 0, `${x} at ${w} x ${h}`);
+});
+test('a window that is half outside a picture does not come in again on the other side', () => {
+  for (const [x, left] of [
+    [-12, true],
+    [48, false],
+  ]) {
+    const p = new Picture(60, 30);
+    frame(p, x, 4, 24, 20, '#7d4c30', t => t.rect(0, 0, t.w, t.h, '#ffffff'));
+    for (let i = 0; i < 60 * 30; i++)
+      if (p.data[i * 4 + 3]) assert.ok(left ? i % 60 < 14 : i % 60 > 45, `${x}: drawn at ${i % 60}`);
+  }
 });
 test('something moves in each, over what stands still and never instead of it', () => {
   for (const x of SCENES) {
