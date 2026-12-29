@@ -26,6 +26,7 @@ export const PLACES = [
     [['See it on npm', 'https://www.npmjs.com/package/opencode-pixel-mascots']],
     'opencode-dark',
   ],
+  ['pi', 'pi', '#a8553f', 'Pi', [['See it on npm', 'https://www.npmjs.com/package/pi-pixel-mascots']], 'pi'],
   ['chatgpt', 'chatgpt', '#2f7a66', 'ChatGPT', [['Pick a mascot', './#house']], 'openai-dark'],
   [
     'windows',
