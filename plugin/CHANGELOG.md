@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.7.0 — 2026-12-29
+
 - Fixed: the propeller cap on Rollo and Bruno, and Bruno's paper hat, no longer have a stray pixel sticking out of the top.
 
 ## 1.6.0 — 2026-12-29
