@@ -1017,7 +1017,7 @@ uncommon",season:"christmas",auto:!1},{id:"straw",name:"Straw hat",rarity:"uncom
 on"},{id:"party",name:"Party hat",rarity:"common"},{id:"crown",name:"Crown",rarity:"rare"},{id:"glitter",name:"Glitter top hat",rarity:"rare",season:"newyear"},{id:"post",name:"Lov\
 e letters",rarity:"uncommon",season:"valentine"},{id:"rain",name:"Rain hat and boots",rarity:"rare",season:"spring"},{id:"shell",name:"Egg shell",rarity:"uncommon",season:"easter"},
 {id:"cap",name:"Cap and sunglasses",rarity:"uncommon",season:"summer"},{id:"flatcap",name:"Flat cap and scarf",rarity:"uncommon",season:"autumn"},{id:"vampire",name:"Vampire cape",
-rarity:"rare",season:"halloween"},{id:"bee",name:"Bee suit",rarity:"epic"},{id:"bat",name:"Hero of the night",rarity:"legendary"},{id:"peacock",name:"Peacock",rarity:"legendary",season:"\
+rarity:"rare",season:"halloween"},{id:"bee",name:"Bee suit",rarity:"epic"},{id:"bat",name:"The Dark Honk",rarity:"legendary"},{id:"peacock",name:"Peacock",rarity:"legendary",season:"\
 newyear"},{id:"berry",name:"Dipped strawberry",rarity:"epic",season:"valentine"},{id:"daisy",name:"Daisy",rarity:"epic",season:"spring"},{id:"hen",name:"Mother hen",rarity:"epic",season:"\
 easter"},{id:"flamingo",name:"Flamingo",rarity:"epic",season:"summer"},{id:"fox",name:"Fox in disguise",rarity:"legendary",season:"autumn"},{id:"ghost",name:"Bed sheet ghost",rarity:"\
 epic",season:"halloween"},{id:"penguin",name:"Penguin",rarity:"epic",season:"winter"},{id:"tree",name:"Christmas tree",rarity:"legendary",season:"christmas"},{id:"postie",name:"Sta\

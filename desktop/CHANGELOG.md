@@ -6,6 +6,7 @@
 - **The book opens and turns like a book.** A page lifts towards you, with its edge first, swings over the middle and comes down on the other side. It used to look as if it folded inwards. Where the book shows one page at a time it opens with its cover too now, which it did not do at all, and its left side is the fold now, with the other half bent back, so it looks like half of an open book. A page goes over to the left and lies down there.
 - **The book shows where something new is.** A small red number on the book behind the panel, on its tabs and on the corner of the page leads to every picture and card you haven't seen yet. It goes away once you have looked at that page.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
+- **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 
 ## 0.3.0
 
