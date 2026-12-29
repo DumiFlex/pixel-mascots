@@ -15,7 +15,9 @@ Documentation = "https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides
 [tool.comfy]
 PublisherId = "dumiflex"
 DisplayName = "Pixel Mascots"
-Icon = "https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/plugin/icon.svg"
+# shown in ComfyUI's Manager and in the Registry, read from main: they change when main does. Icon 400x400, banner 21:9
+Icon = "https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/comfyui/art/icon.png"
+Banner = "https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/comfyui/art/banner.png"
 web = "web"
-# built by build.mjs and not kept in git
+# built by build.mjs and not kept in git. What stays out of the package is in .comfyignore
 includes = ["web"]

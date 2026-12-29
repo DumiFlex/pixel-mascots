@@ -1,0 +1,5 @@
+# What nobody needs who only uses it. All of it is in the repository, and web/ is built from it, in code that can be read
+.comfyignore
+art/
+build.mjs
+src/

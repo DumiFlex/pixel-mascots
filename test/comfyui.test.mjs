@@ -292,5 +292,9 @@ test('the Comfy Registry can read what it is given', () => {
   }
   const toml = read('comfyui/pyproject.toml');
   assert.match(toml, /^includes = \["web"\]$/m);
+  assert.match(toml, /^Icon = .*comfyui\/art\/icon\.png"$/m);
+  assert.match(toml, /^Banner = .*comfyui\/art\/banner\.png"$/m);
+  const out = read('comfyui/.comfyignore').split('\n');
+  for (const x of ['art/', 'build.mjs', 'src/']) assert.ok(out.includes(x), `${x} stays out of the package`);
   assert.match(read('comfyui/__init__.py'), /WEB_DIRECTORY = "\.\/web"/);
 });

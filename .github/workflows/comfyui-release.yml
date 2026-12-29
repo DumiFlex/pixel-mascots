@@ -65,5 +65,14 @@ jobs:
           TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
         run: |
           pip install comfy-cli
+          # what goes out is what is looked at here: the extension and nothing else of the repository
+          comfy --skip-prompt --no-enable-telemetry node pack
+          unzip -Z1 node.zip | grep -v '/$' | tee files.txt
+          if grep -vE '^(__init__\.py|pyproject\.toml|README\.md|NOTICE\.md|LICENSE|FONT-LICENSE\.txt|locales/.+\.json|web/pixel-mascots\.js|web/lib/mascots\.mjs)$' files.txt; then
+            echo "::error::These files don't belong in the package"
+            exit 1
+          fi
+          grep -qx web/lib/mascots.mjs files.txt
+          rm node.zip files.txt
           comfy --skip-prompt --no-enable-telemetry node publish --token "$TOKEN"
           echo "Published. The Registry looks at it before the Manager shows it." >> "$GITHUB_STEP_SUMMARY"
