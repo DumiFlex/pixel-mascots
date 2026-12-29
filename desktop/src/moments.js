@@ -1,6 +1,6 @@
 /* The last few seconds, so that a moment can still be kept when it is over. What is remembered is who played which picture where,
    never the screen: a picture is only drawn once you ask for one. */
-import { onCanvas } from '../../player/index.js';
+import { onCanvas, waterOn } from '../../player/index.js';
 import { looks } from './boxes.js';
 
 export const EVERY = 100, // ms between two of them
@@ -179,6 +179,15 @@ export function look(w, now) {
       s = e.style,
       fade = s.opacity === '' ? 1 : Number(s.opacity);
     if (c) {
+      const water = waterOn(c);
+      if (water) {
+        /* it goes from one end of the screen to the other, and looks the same everywhere: a piece of it around whoever it is about */
+        const about = w.pets.find(p => p.id === on?.by)?.x ?? 0,
+          m = place(s, 0, 0, u, u);
+        m[4] += Math.max(0, Math.round((about / u - m[4] - water.w / 2) / water.long)) * water.long;
+        parts.push({ z: deep(e), w: water.w, h: water.h, px: water.px, m, clip: null, fade: 1 });
+        continue;
+      }
       const d = onCanvas(c),
         k = d && parseFloat(c.style.width || s.width) / d.w;
       if (!d || !(k > 0) || !fade) continue;

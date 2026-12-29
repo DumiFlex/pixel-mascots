@@ -13,10 +13,12 @@
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 - Fixed: in the window of a picture everything jumped each time you pressed **Copy**, **Share** or **Save**, and **Discard this picture** was gone for a moment. What it says has a place of its own now, and nothing moves.
 - Fixed: somebody took a picture, stood there and waited, and no question came. It comes now also when they had a long way to the camera, when whoever took it has gone in somewhere, when you had the panel open, and while a hat lies upside down on the ground. When they are called away before they press the button, somebody else or the bird takes the picture.
-<<<<<<< HEAD
-=======
 - Fixed: on wide pictures and in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
->>>>>>> origin/dev
+- **Pictures show what happened.** Many of them were taken a moment too early or too late, so you saw somebody running and not how they fell. The best part of a scene decides now, whatever belongs to it is in the picture (the goal, the gate, the ice, the bridge), and what is far apart moves closer together.
+- **Light and effects are in.** When a scene makes it dark, puts somebody in a spotlight, floods the room or lets lights go round, the picture and the film have it too.
+- **Films show all of it,** from the first moment of a scene to its last.
+- **Whoever joins in belongs to it.** When Bruno walks over Brick's bridge, he is in the picture, in its text and in the list of who was there.
+- Fixed: in some pictures everybody stood below the ground or hung in the air above it, when they were on a window or in the middle of a jump.
 
 ## 0.3.0
 

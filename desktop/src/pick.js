@@ -25,7 +25,9 @@ const BEST = {
     plane: ['look', 8],
     wire: [],
     chomp: 0.6,
-    giant: ['egg-freeze', 32],
+    giant: ['egg-freeze', 24],
+    gold: ['idle-front', 20],
+    ghost: ['idle-calm', 27],
     yarn: ['egg-run', 45],
     shark: ['fright', 8],
     dodge: ['egg-dodge', 40],
@@ -117,17 +119,17 @@ const BEST = {
   },
 };
 /* the same for the shape in an empty pocket */
-export const bestOf = (id, egg) => BEST[id]?.[egg];
+export const bestOf = (id, egg) => (Array.isArray(BEST[id]?.[egg]) ? BEST[id][egg] : undefined);
 const isBest = (m, c) => {
-  const b = BEST[m.on?.by]?.[m.on?.id];
-  return Array.isArray(b) && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < 3 : !c?.anim);
+  const b = bestOf(m.on?.by, m.on?.id);
+  return b && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < 3 : !c?.anim);
 };
 
 /* the easter eggs that say themselves what their picture is, see shot() in player/scene.js */
 export const SAYS = {};
 /* has the best of this easter egg been there? With most of them nobody knows, and any moment will do */
 export const seenBest = (list, on) =>
-  !(Array.isArray(bestOf(on.by, on.id)) || SAYS[on.by]?.includes(on.id)) ||
+  !(bestOf(on.by, on.id) || SAYS[on.by]?.includes(on.id)) ||
   list.some(
     m =>
       m.on?.run === on.run &&
@@ -365,7 +367,7 @@ export function pick(list, only) {
   } else from = list.findIndex(m => last.t - m.t < 1500);
   let at = to,
     best = -1;
-  const share = on && bestOf(on.by, on.id),
+  const share = BEST[on?.by]?.[on?.id],
     then = share > 0 ? list[from].t + share * (list[to].t - list[from].t) : NaN;
   for (let i = from; i <= to; i++) {
     const v = (Math.abs(list[i].t - then) < 400 ? 99 : 1) * worth(nearer(list[i]), only ?? on?.by);

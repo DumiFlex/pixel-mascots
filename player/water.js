@@ -13,6 +13,21 @@ const RISE = 150, // how fast they come up, in drawn pixels a second
   /* from the top down; each colour frays into the next one */
   DEPTHS = ['#7cc4ee6e', '#5aa6e472', '#3f86d478', '#2f6bbe80', '#25549f88'];
 
+/* the water on one of its two canvases, a few waves of it, for whoever wants to draw it somewhere else: { w, h, px, long } */
+const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0')),
+  PIECE = LONG * 10,
+  seen = new WeakMap();
+export const waterOn = c => {
+  const is = seen.get(c);
+  if (is === null) {
+    const w = Math.min(PIECE, c.width),
+      d = c.getContext('2d').getImageData(0, 0, w, c.height).data,
+      px = Array.from({ length: w * c.height }, (_, i) => d[i * 4 + 3] && '#' + [0, 1, 2, 3].map(k => HEX[d[i * 4 + k]]).join(''));
+    seen.set(c, { w, h: c.height, px, long: LONG });
+  }
+  return seen.get(c);
+};
+
 export class Water {
   constructor(world, star) {
     Object.assign(this, { world, star, swims: new Map(), line: world.layer.clientHeight, open: true, t: 0, way: null });
@@ -37,6 +52,7 @@ export class Water {
       const front = back === 1;
       c.width = w;
       c.height = front ? h : 8;
+      seen.set(c, null); // nobody has asked for it yet
       c.style.width = w * u + 'px';
       const g = c.getContext('2d'),
         dot = (x, y, color, a = 1, b = 1) => {

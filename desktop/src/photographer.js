@@ -145,12 +145,8 @@ export class Photographer {
       }
       this.runs.delete(run);
       r.shots = shotsOf(this.list(), run); // whoever is still on the way there may take longer than they are kept
-<<<<<<< HEAD
       /* no goal, no picture: the next time */
       if ((r.first || lost) && !missedIt(r.on)) this.owed.push({ ...r, r, over: now, shots: r.shots });
-=======
-      if (r.first || lost) this.owed.push({ ...r, r, over: now, shots: r.shots });
->>>>>>> origin/dev
       if (hush) continue;
       /* they have just taken one of all of them, with the camera on its legs */
       if (r.id === 'photo') {
@@ -246,15 +242,9 @@ export class Photographer {
       s.unseen = true;
       const press = () => {
         r.pressed = true;
-<<<<<<< HEAD
         if (!missedIt(on)) this.show(p.id, on, { not: p.id, r });
       };
       await s._(snap(s, at, press, { scene: on.run, ready: () => this.ready(on) }));
-=======
-        this.show(p.id, on, { not: p.id, r });
-      };
-      await s._(snap(s, at, press));
->>>>>>> origin/dev
       s.close();
       await this.stay(p);
     }, 'play');
