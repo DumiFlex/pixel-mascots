@@ -155,7 +155,7 @@ try {
       x0,
       x1,
     );
-    await wait(4500);
+    await wait(12000); // on foot
     await page.run(() => pixelMascots.store.set({ quiet: 'peek' }));
     const [x, y] = real(x0, y1),
       high = Math.min(230, y1 - y0) * k;

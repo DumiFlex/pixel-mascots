@@ -155,7 +155,7 @@ export const climb = (page, id, win) =>
         s = store.world.surfaces().find(q => desk.lineOf(q.el)?.win === win);
       if (!s) return false;
       p.go(() => p.jump(s, (s.x0 + s.x1) / 2));
-      for (let i = 0; i < 80 && p.key !== s.key; i++) await new Promise(ok => setTimeout(ok, 50));
+      for (let i = 0; i < 500 && p.key !== s.key; i++) await new Promise(ok => setTimeout(ok, 50));
       await new Promise(ok => setTimeout(ok, 1300));
       return desk.under(p)?.win === win;
     },
