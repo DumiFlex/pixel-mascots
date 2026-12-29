@@ -7,6 +7,7 @@ import { goings, under } from '../desktop/src/moments.js';
 import { SHOTS } from '../desktop/src/photographer.js';
 import { cast, frame, moveUp, pick, worth } from '../desktop/src/pick.js';
 import { ground, round } from '../desktop/src/pictures/cut.js';
+import { recordOf } from '../desktop/src/pictures/facts.js';
 import { cleanFilm } from '../desktop/main/journal.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
@@ -61,6 +62,11 @@ test('whoever takes part comes along as long as there is room, and is left out w
     all = frame(moveUp([at(0, many, { key: ['gus'] })], 0)[0]);
   assert.ok(all.who.length >= 5 && all.who.length < 8 && all.who.some(c => c.id === 'gus'), `${all.who.length}`);
   assert.ok(all.box[2] - all.box[0] <= 254);
+  /* the words name all of them */
+  const pack = id => id in many && { wear: [{ id: 'none' }], secrets: [] },
+    store = { pack, nameOf: id => id, scene: () => ({ scene: 'pond' }), world: { together: { nameOf: () => '' } } },
+    r = recordOf({ m: at(0, many), at: { who: all.who.map(c => c.id) }, store });
+  assert.deepEqual([r.names.length, r.who.length, r.kind], [8, 8, 'together']);
 });
 
 test('what a scene says is its picture wins, and its high point wins over that', () => {

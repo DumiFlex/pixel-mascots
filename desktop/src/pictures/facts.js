@@ -104,21 +104,23 @@ export function recordOf({ m, at, store, now = new Date() }) {
     egg = on?.kind === 'egg' && pack?.secrets.find(s => s.id === on.id),
     wear = of?.wear || '',
     dressed = clothesOf(pack, wear),
-    kind = egg ? 'egg' : at.who.length > 1 ? 'together' : dressed.length ? 'season' : 'everyday';
+    /* everybody who took part, also those there was no room for in the picture */
+    who = [...new Set([...at.who, lead, ...(on?.with || [])])].filter(id => at.who.includes(id) || store.pack(id)),
+    kind = egg ? 'egg' : who.length > 1 ? 'together' : dressed.length ? 'season' : 'everyday';
   return {
     at: now.getTime(),
     kind,
     of: on?.id || of?.anim || '',
     by: lead,
-    who: at.who.length ? at.who : [lead],
+    who,
     name: egg
       ? egg.name
       : on?.kind === 'group'
         ? SCENES[on.id] || store.world.together.nameOf(on.id) || 'All together'
-        : at.who.length > 1
+        : who.length > 1
           ? 'Side by side'
           : ALONE.find(([r]) => r.test(of?.anim || ''))?.[1] || `Just ${store.nameOf(lead)}`,
-    names: (at.who.length ? at.who : [lead]).map(id => store.nameOf(id)),
+    names: who.map(id => store.nameOf(id)),
     wears: wornBy(pack, wear),
     said: m.said || '',
     back: store.scene(lead).scene,
