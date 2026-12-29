@@ -23,7 +23,7 @@ export function createPeek({ root, album, open, t }) {
   const say = () => {
     const n = album.news,
       word = n ? t(n > 1 ? 'book_new_n' : 'book_new_1', { n }) : '';
-    el.lastChild.textContent = n ? { dot: '\u00a0', label: 'new' }[globalThis.MARK] || n : '';
+    el.lastChild.textContent = n > 9 ? '9+' : n || '';
     el.setAttribute('aria-label', [t('book_open'), word].filter(Boolean).join('. '));
     el.title = word;
   };

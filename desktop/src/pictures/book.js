@@ -212,9 +212,9 @@ export function open(tab, t, news) {
         ? ['.w...w.', 'wwwwwww', 'w.....w', 'w.w.w.w', 'w.....w', 'w.w.w.w', 'wwwwwww']
         : ['..wwwww', '..w...w', 'wwwww.w', 'w...w.w', 'w...w.w', 'w...www', 'wwwww..'];
     dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
-    spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on, lit: [0, 1, 1, 1] });
+    spot(p, { tab: k }, BX + BW, y, w, 40, told(t, t(`book_${k}`), news?.[k]), { on, lit: [0, 1, 1, 1] });
     p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
-    mark(p, BX + BW + w - 7, y + 3, news?.[k], 'side');
+    mark(p, BX + BW + w - 7, y + 3, news?.[k]);
   });
   leather(x, BX, BY, BW, BH);
   for (const [a, b, i, j] of [
@@ -392,37 +392,17 @@ const ICONS = {
 };
 const INKS = { k: DARK, w: '#ffffff', y: '#ffd45e', r: '#e2495b' };
 
+/* the same for who listens to the page */
+const told = (t, word, n) => (n ? `${word}. ${t(n > 1 ? 'book_new_n' : 'book_new_1', { n })}` : word);
 /* it leads to something new: n of them. a, b: the corner it hangs over */
-export function mark(p, a, b, n, flag = 'up') {
+export function mark(p, a, b, n) {
   if (!n) return;
-  const { top: x } = p,
-    how = globalThis.MARK || 'dot',
-    RED = '#e2574c';
-  if (how === 'dot') {
-    soft(x, DARK, a - 6, b - 5, 11, 11, 3);
-    soft(x, RED, a - 5, b - 4, 9, 9, 2);
-    box(x, '#f7a79b', a - 3, b - 3, 2, 2);
-  } else if (how === 'count') {
-    soft(x, DARK, a - 8, b - 6, 15, 14, 3);
-    soft(x, RED, a - 7, b - 5, 13, 12, 2);
-    p.high = [
-      ...(p.high || []),
-      { text: String(n), x: a - 0.5, y: b + 4, colour: '#ffffff', align: 'center', size: 8.4, most: 12 },
-    ];
-  } else if (how === 'flag') {
-    /* a strip of paper that sticks out */
-    if (flag === 'up') {
-      box(x, DARK, a - 14, b - 9, 10, 16);
-      box(x, RED, a - 13, b - 8, 8, 14);
-      box(x, '#f7a79b', a - 13, b - 8, 1, 14);
-      box(x, '#b53d37', a - 13, b + 4, 8, 2);
-    } else {
-      box(x, DARK, a - 8, b - 5, 20, 10);
-      box(x, RED, a - 7, b - 4, 18, 8);
-      box(x, '#f7a79b', a - 7, b - 4, 18, 1);
-      box(x, '#b53d37', a - 7, b - 4, 2, 8);
-    }
-  } else label(p, 'new', a - 18, b - 6, 24);
+  soft(p.top, DARK, a - 8, b - 6, 15, 14, 3);
+  soft(p.top, '#e2574c', a - 7, b - 5, 13, 12, 2);
+  p.high = [
+    ...(p.high || []),
+    { text: n > 9 ? '9+' : String(n), x: a - 0.5, y: b + 4, colour: '#ffffff', align: 'center', size: 8.4, most: 12 },
+  ];
 }
 /* a small red label over what is new */
 function label(p, text, a, b, w) {
@@ -535,8 +515,10 @@ export function fold(p, side, a, t, news) {
       const c = i + q > n - 3 ? '#c5aa7c' : i + q > n - 6 ? '#fffaf0' : i + q > n - 12 ? '#f1e3c4' : '#e6d5b0';
       box(p.top, c, a - side * i, b - q);
     }
-  spot(p, { turn: side }, side < 0 ? a : a - 38, b - 38, 39, 39, t(`book_${side < 0 ? 'back' : 'on'}`), { fold: side });
-  mark(p, side < 0 ? a + 22 : a - 14, b - 14, news, 'up');
+  spot(p, { turn: side }, side < 0 ? a : a - 38, b - 38, 39, 39, told(t, t(`book_${side < 0 ? 'back' : 'on'}`), news), {
+    fold: side,
+  });
+  mark(p, side < 0 ? a + 22 : a - 14, b - 14, news);
 }
 
 /* ---- the cards ---- */

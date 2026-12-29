@@ -182,7 +182,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         .map(p => [p.id, p.secrets]),
     });
     const here = x => at && x.tab === at.tab && x.i === at.i && (x.tab === 'days' || x.who === at.who),
-      far = l.filter(x => !here(x)),
+      far = l.filter(x => !here(x) && !x.guest),
       mine = far.filter(x => at && x.tab === at.tab && (x.tab === 'days' || x.who === at.who));
     return {
       all: l,
@@ -198,6 +198,20 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
   const seenOn = (v, key) => {
     if (v.page0 !== key) Object.assign(v, { page0: key, shown: new Set() });
     return v.shown;
+  };
+  /* what lies on the page that is open has been seen now. side: only that one of both */
+  const see = (v, { here }, side) => {
+    const now = here.filter(x => side === undefined || x.side === side);
+    let any = false;
+    for (const x of now) {
+      here.splice(here.indexOf(x), 1);
+      const m = book.moments.find(q => q.id === x.id),
+        what = x.tab === 'days' ? 'diary' : 'fresh';
+      v.shown.add(x.id);
+      if (m?.[what]) change(x.id, { [what]: false });
+      any = true;
+    }
+    if (any) changed();
   };
   async function drawDays(v) {
     const all = spreads(),
@@ -572,7 +586,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     }
     if (what.take) {
       const m = book.moments.find(x => x.id === what.take);
-      if (m.fresh) change(m.id, { fresh: false });
+      if (m.fresh || m.diary) change(m.id, { fresh: false, diary: false });
       return go({ take: m.id, as: m.as, moving: !m.waits, back: v });
     }
     if (what.close) return v.back ? go(v.back) : leaves ? leaves() : close();
@@ -604,7 +618,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       if (what.keep) {
         const r = full(v),
           { cuts, ...rest } = r,
-          m = { ...rest, id: newId(), as: v.as, fresh: true },
+          m = { ...rest, id: newId(), as: v.as, fresh: true, diary: true },
           ok = await desktop.store({ ...m, cuts: cuts.map(c => c.toDataURL()) });
         if (ok) {
           const { ms, still, poses, ...plain } = m;
@@ -839,6 +853,9 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       return end;
     };
     React.useEffect(() => {
+      if (done?.both.news) see(done.v, done.both.news, done.half ? done.side : undefined);
+    }, [done]);
+    React.useEffect(() => {
       if (!done) was.current = null;
       if (done) root.current?.focus({ preventScroll: true });
     }, [!!done]);
@@ -1037,10 +1054,6 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     /* is there one of this easter egg, or of what they do together? */
     pictured: ({ kind, by, id }) =>
       book.moments.some(m => m.of === id && (kind === 'egg') === (m.kind === 'egg') && (kind !== 'egg' || m.by === by)),
-    /* how many wait for your answer */
-    get waiting() {
-      return book.moments.length - kept().length;
-    },
     /* how many lie in it that you haven't seen */
     get news() {
       return new Set(newIn().all.map(x => x.id)).size;
@@ -1060,6 +1073,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
           id: newId(),
           as: 'photo',
           fresh: true,
+          diary: true,
           waits: true,
           ...(first && { first }),
           taker: by,

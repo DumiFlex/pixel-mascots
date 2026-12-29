@@ -34,7 +34,7 @@ export function onePage(p, im, k, side, t) {
   x.save();
   x.scale(k, k);
   const { news } = p,
-    there = news && news[side ? 'back' : 'on'] + news.here.filter(n => n.side !== side).length; // new on the page it leads to
+    there = news && news[side ? 'back' : 'on'] + news.here.filter(n => n.side !== side && !n.guest).length; // new on the page it leads to
   if (side) fold(q, -1, PAGE.x, t, there);
   else fold(q, 1, PAGE.x + PAGE.w * 2 - 1 - (b - a), t, there);
   x.restore();
