@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Alle acht Maskottchen in einer Reihe, sie führen nichts Gutes im Schilde"></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="https://mascots.dumiflex.dev/site/banner.gif" width="100%" alt="Alle acht Maskottchen in einer Reihe, sie führen nichts Gutes im Schilde"></a>
 
 # Pixel-Maskottchen für DeepSeek Harness
 
@@ -23,20 +23,20 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # in der Desktop-App
 
 Du brauchst DSH 0.2.2 oder neuer. Gibt es eine neue Version, bringt dir ein Maskottchen ein Päckchen, und das Panel führt dich zur Seite **Plugins**. Es klemmt? In der [Anleitung](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/deepseek-harness.md) steht jeder Schritt.
 
-<img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby auf dem Nachrichtenfeld von DeepSeek Harness: Er plumpst darauf, wenn eine Frage abgeschickt wird, bläst eine Fontäne, während die Antwort geschrieben wird, und singt, wenn sie fertig ist">
+<img src="https://mascots.dumiflex.dev/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby auf dem Nachrichtenfeld von DeepSeek Harness: Er plumpst darauf, wenn eine Frage abgeschickt wird, bläst eine Fontäne, während die Antwort geschrieben wird, und singt, wenn sie fertig ist">
 
 ## Wer einzieht
 
-|                                                                                        |                                                                  |                                                                                                    |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/salty.html) | ein kleiner Felsbrocken mit einem großen Hut                                                       |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | ein Chamäleon, das auch an der Titelleiste hängt                                                   |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | ein Capybara und der Vogel, der die ganze Arbeit macht                                             |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | eine Gans, die Dinge nimmt, die ihr nicht gehören                                                  |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | unsere Version von DeepSeek: ein kleiner Wal, der das meiste verschluckt hat, was du verloren hast |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | unsere Version von Claude: ein kleiner Block aus Ton                                               |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | unsere Version von ChatGPT: eine Wolke mit einem Gesicht auf einem Bildschirm                      |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | unsere Version von OpenCode: ein kleines Haus, und es ist jemand zu Hause                          |
+|                                                                            |                                                      |                                                                                                    |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| <img src="https://mascots.dumiflex.dev/site/cobble.svg" width="40" alt=""> | [**Salty**](https://mascots.dumiflex.dev/salty.html) | ein kleiner Felsbrocken mit einem großen Hut                                                       |
+| <img src="https://mascots.dumiflex.dev/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://mascots.dumiflex.dev/rollo.html) | ein Chamäleon, das auch an der Titelleiste hängt                                                   |
+| <img src="https://mascots.dumiflex.dev/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://mascots.dumiflex.dev/bruno.html) | ein Capybara und der Vogel, der die ganze Arbeit macht                                             |
+| <img src="https://mascots.dumiflex.dev/site/gus.svg" width="40" alt="">    | [**Gus**](https://mascots.dumiflex.dev/gus.html)     | eine Gans, die Dinge nimmt, die ihr nicht gehören                                                  |
+| <img src="https://mascots.dumiflex.dev/site/moby.svg" width="40" alt="">   | [**Moby**](https://mascots.dumiflex.dev/moby.html)   | unsere Version von DeepSeek: ein kleiner Wal, der das meiste verschluckt hat, was du verloren hast |
+| <img src="https://mascots.dumiflex.dev/site/brick.svg" width="40" alt="">  | [**Brick**](https://mascots.dumiflex.dev/brick.html) | unsere Version von Claude: ein kleiner Block aus Ton                                               |
+| <img src="https://mascots.dumiflex.dev/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://mascots.dumiflex.dev/nimbo.html) | unsere Version von ChatGPT: eine Wolke mit einem Gesicht auf einem Bildschirm                      |
+| <img src="https://mascots.dumiflex.dev/site/nook.svg" width="40" alt="">   | [**Nook**](https://mascots.dumiflex.dev/nook.html)   | unsere Version von OpenCode: ein kleines Haus, und es ist jemand zu Hause                          |
 
 Das erste suchst du aus. Die anderen folgen, wenn es Level aufsteigt, oder mit einer Einstellung alle auf einmal.
 
@@ -46,7 +46,7 @@ Das erste suchst du aus. Die anderen folgen, wenn es Level aufsteigt, oder mit e
 - **Es macht Spaß, sie um sich zu haben.** Füttere sie, wirf sie, zieh sie an und sieh zu, was sie einander antun.
 - **Es gibt viel zu entdecken.** Jedes Maskottchen hat eigene Geheimnisse und Erfolge.
 - **Sie sind dir nicht im Weg.** Sie halten still, während du tippst, gehen Knöpfen aus dem Weg und haben einen Ruhemodus. Der Ton ist mit einem Klick aus.
-- **Du kannst eigene hinzufügen.** [Mach eines](https://dumiflex.github.io/pixel-mascots/make.html) aus ein paar Bildern, ganz ohne Programmieren.
+- **Du kannst eigene hinzufügen.** [Mach eines](https://mascots.dumiflex.dev/make.html) aus ein paar Bildern, ganz ohne Programmieren.
 
 ## So geht es
 
@@ -73,7 +73,7 @@ Es funktioniert allein und neben dem Plugin Claude Code Style.
 - **Saison.** Neujahr, Valentinstag, Frühling, Ostern, Sommer, Herbst, Halloween, Weihnachten und Winter bringen jedem etwas zum Anziehen. Es ist kostenlos, sobald die Saison da ist, und bleibt dann ihres, oder du kaufst es früher. Zu Festzeiten ziehen sie von selbst etwas Kleines an, jeden Tag etwas anderes, und am Tag selbst das ganze Kostüm.
 - **Einziehen.** Dein erstes Maskottchen suchst du aus. Die anderen folgen, wenn deine Level aufsteigen, oder früher für 5 Münzen. Eine Einstellung öffnet alles sofort.
 - **Funde.** Jedes Maskottchen hat eigene Geheimnisse und Erfolge. Ein gefundenes Geheimnis kannst du abschalten, dann läuft es nur, wenn du darauf klickst.
-- **Eigene.** In den Einstellungen nimmt _Maskottchen hinzufügen_ eine Maskottchendatei, ein Codex-Pet oder ein Sheet aus Aseprite. Du siehst, wie es sich bewegt, bevor es einzieht, und liest, was nicht stimmt, wenn etwas nicht stimmt. Zwei Animationen reichen für den Anfang, und eine Liste von Schritten gibt ihm Easter Eggs, besondere Tricks und Szenen mit den anderen. Es schaut auch deinem Zeiger nach und kann eine von zehn fertigen Stimmen, Geräusche zu seinen Bildern und ein Instrument für die Band haben. [Mach eines](https://dumiflex.github.io/pixel-mascots/make.html): ganz ohne Programmieren.
+- **Eigene.** In den Einstellungen nimmt _Maskottchen hinzufügen_ eine Maskottchendatei, ein Codex-Pet oder ein Sheet aus Aseprite. Du siehst, wie es sich bewegt, bevor es einzieht, und liest, was nicht stimmt, wenn etwas nicht stimmt. Zwei Animationen reichen für den Anfang, und eine Liste von Schritten gibt ihm Easter Eggs, besondere Tricks und Szenen mit den anderen. Es schaut auch deinem Zeiger nach und kann eine von zehn fertigen Stimmen, Geräusche zu seinen Bildern und ein Instrument für die Band haben. [Mach eines](https://mascots.dumiflex.dev/make.html): ganz ohne Programmieren.
 - **Aus anderen Plugins.** Hardware Monitor, Comfy Chat und Clean Paste bringen Hüte, Snacks, Tricks und Plätze zum Stehen mit, und die Maskottchen reagieren auf sie: Sie schwitzen, wenn deine Grafikkarte heiß wird. Ein Schild sagt, woher etwas kommt, und jedes Plugin hat einen Schalter. [Für dein eigenes Plugin](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md).
 - **Ton.** Von Anfang an eingeschaltet, mit halber Lautstärke: Gus honkt, Moby singt und Brunos Vogel zwitschert, wie auf einer alten Handkonsole. Wähle ein Maskottchen, und es sagt hallo. Der Lautsprecher oben im Panel schaltet ihn aus, der Regler darunter stellt die Lautstärke ein. Sie klingen auf beiden Ohren gleich. Willst du sie von der Seite hören, auf der sie sind, wähle in den Einstellungen Stereo. Jede Animation hat ihre Geräusche, Easter Eggs haben eigene Melodien, und zusammen singen sie ein Weihnachtslied, jeder mit eigener Stimme und eigenem Part. Während du tippst, im Ruhemodus oder wenn die Seite verdeckt ist, ist nichts zu hören.
 - **Ruhe.** Lass sie stillsitzen, nur über den Rand schauen oder sich verstecken, immer oder zwischen zwei Uhrzeiten. Von Haus aus halten sie still, während du tippst.
@@ -94,7 +94,7 @@ Maskottchen, die du selbst hinzufügst, sind Dateien in `pixel-mascots` in deine
 
 ## Mehr
 
-[Was ist neu](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (Englisch) · [Alle live sehen](https://dumiflex.github.io/pixel-mascots/together.html) · [Maskottchen in Claude, ChatGPT, OpenCode und unter Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/README.md) · [Ein Problem melden](https://github.com/DumiFlex/pixel-mascots/issues)
+[Was ist neu](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (Englisch) · [Alle live sehen](https://mascots.dumiflex.dev/together.html) · [Maskottchen in Claude, ChatGPT, OpenCode und unter Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/README.md) · [Ein Problem melden](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Um es aus dem Repository zu nutzen, klone es und füge den Ordner `plugin` hinzu: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 

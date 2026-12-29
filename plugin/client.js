@@ -16584,9 +16584,9 @@ clearTimeout(soon),quit(),statusOff?.(),listOff?.()}}}function profile(form,stor
 size;){let[k,v]=next2.entries().next().value;next2.delete(k);let ok=!1;try{ok=await form.set(k,v)!==!1}catch{}ok?tries=0:++tries<4?next2.has(k)||next2.set(k,v):tries=0}busy=!1,over4||
 read4()}},read4=()=>{let f=form.getSnapshot();if(!(f?.status!=="ready"||busy)){store.known=!0,store.writable=f.writable!==!1,store.link(store.writable?{write}:null);for(let k of["s\
 ettings","save"])f.value?.[k]&&store.receive(k,f.value[k]);store.tell()}},off2=form.subscribe(read4);return read4(),()=>{store.push(),over4=!0,store.link(null),off2?.()}}var TIPS=[{id:"github",name:"GitHub Sponsors",short:"Sponsors",url:"https://github.com/sponsors/DumiFlex"},{id:"kofi",name:"Ko-fi",short:"Ko-fi",url:"https://ko-fi.com/dumiflex"},{
-id:"paypal",name:"PayPal",short:"PayPal",url:"https://paypal.me/DumiFlex"}],LINKS=[["website","https://dumiflex.github.io/pixel-mascots/"],["problem","https://github.com/DumiFlex/p\
-ixel-mascots/issues"],["creditsAll","https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md"],["impressum","https://wp.dumiflex.dev/impressum"]],signed=packs2=>packs2.filter(
-p=>!p.custom&&!p.from),dressed=(p,tipped)=>(tipped&&p.wear.find(x=>x.reward==="tip")||p.wear[0]).id;var INKS={k:"#33202c",r:"#e8435a",p:"#ff9aa8",d:"#b02840",c:"#fff2dc",s:"#d9c3a4",b:"#6b3f24",g:"#f7c234",y:"#fff0a8",o:"#c98a1b",v:"#c9d3e6"},STAMPS={github:["..kkk..kkk..",".krrr\
+id:"paypal",name:"PayPal",short:"PayPal",url:"https://paypal.me/DumiFlex"}],LINKS=[["website","https://mascots.dumiflex.dev/"],["problem","https://github.com/DumiFlex/pixel-mascots\
+/issues"],["creditsAll","https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md"],["impressum","https://wp.dumiflex.dev/impressum"]],signed=packs2=>packs2.filter(p=>!p.custom&&
+!p.from),dressed=(p,tipped)=>(tipped&&p.wear.find(x=>x.reward==="tip")||p.wear[0]).id;var INKS={k:"#33202c",r:"#e8435a",p:"#ff9aa8",d:"#b02840",c:"#fff2dc",s:"#d9c3a4",b:"#6b3f24",g:"#f7c234",y:"#fff0a8",o:"#c98a1b",v:"#c9d3e6"},STAMPS={github:["..kkk..kkk..",".krrr\
 kkrrrk.","krpprrrrrrrk","krprrrrrrrrk","krrrrrrrrrdk",".krrrrrrrdk.","..krrrrrdk..","...krrrdk...","....krdk....",".....kk.....","............"],kofi:["...v..v.....","..v..v......",
 "...v..v.....","kkkkkkkkk...","kbbbbbbbkkk.","kccccccck.k.","kccrcrcck.k.","kccrrrcckkk.","kcccrcssk...",".kcccssk....","..kkkkk....."],paypal:["...kkkkkk...","..kyygggok..",".kyyg\
 gggook.","kyggggggggok","kygoggggogok","kygoggggogok","kyggggggggok","kygoooooogok",".kggggggook.","..kggggook..","...kkkkkk..."],seal:[".....ccccc.....","...cckkkkkcc...","..ckkrr\
@@ -16786,9 +16786,9 @@ help},h("input",{type:"range","aria-label":label,disabled:off2,min:0,max,value:n
 button",className:"pxm-go",onClick:()=>x.update()},t(x.word||"update"));function News(){let s=useStore(),x=s.newer;return!x||x.hid?null:h("div",{className:"pxm-news",role:"status"},
 h("span",null,h("b",null,newer(x))," ",h(Notes,{x})),h(Update,{x}),h("button",{type:"button",className:"pxm-x","aria-label":t("dismiss"),title:t("dismiss"),onClick:()=>s.dismiss()},
 h("svg",{viewBox:"0 0 7 7",width:10.5,height:10.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:CROSS2}))))}return{newer,Notes,Update,News,Pic,Portrait,
-Alive,Thing,View,Coins,Stamp,Bar,rarity,From,Offer,Buy,Kinds,Field,Switch,OneOf,Slide}}var GUIDE="https://dumiflex.github.io/pixel-mascots/make.html";function createOwn({React,h,t,useStore,Portrait,Alive}){let Problems=({list:list3})=>h(React.Fragment,null,h("ul",{className:"\
-pxm-problems"},list3.slice(0,8).map((p,i)=>h("li",{key:i},p.at&&h("code",null,p.at),p.at&&" ",p.text))),list3.length>8&&h("p",null,t("ownMore",{n:list3.length-8}))),SHOW2=["idle","\
-walk","writing","waiting","done","failed","asleep","party"];function Own({off:off2}){let s=useStore(),shelf=s.shelf,[found,setFound]=React.useState(null),[busy,setBusy]=React.useState(
+Alive,Thing,View,Coins,Stamp,Bar,rarity,From,Offer,Buy,Kinds,Field,Switch,OneOf,Slide}}var GUIDE="https://mascots.dumiflex.dev/make.html";function createOwn({React,h,t,useStore,Portrait,Alive}){let Problems=({list:list3})=>h(React.Fragment,null,h("ul",{className:"pxm\
+-problems"},list3.slice(0,8).map((p,i)=>h("li",{key:i},p.at&&h("code",null,p.at),p.at&&" ",p.text))),list3.length>8&&h("p",null,t("ownMore",{n:list3.length-8}))),SHOW2=["idle","wal\
+k","writing","waiting","done","failed","asleep","party"];function Own({off:off2}){let s=useStore(),shelf=s.shelf,[found,setFound]=React.useState(null),[busy,setBusy]=React.useState(
 !1),[why,setWhy]=React.useState(""),[anim,setAnim]=React.useState("idle"),[over4,setOver]=React.useState(!1),[ask,setAsk]=React.useState(null),input=React.useRef(null),add=React.useRef(
 null),alive=React.useRef(!0);if(React.useEffect(()=>(alive.current=!0,()=>{alive.current=!1}),[]),!shelf)return null;let doing=async fn2=>{setBusy(!0),setWhy("");try{let r2=await fn2();
 alive.current&&setFound(r2||null)}catch(e2){alive.current&&setWhy(t("ownFull",{why:e2.message}))}alive.current&&setBusy(!1)},look2=files=>{!files.length||busy||off2||(setAnim("idle"),

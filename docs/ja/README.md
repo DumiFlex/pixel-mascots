@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="8体のマスコットが一列に並んでいます。Rollo がクッキーを取りにワイヤーで降りてきて、Brick がワイヤーを切り、Gus が疑われてクッキーを食べます。大きな岩がほとんどのみんなの上を転がり、最後に集合写真を撮ります。"></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="../../site/banner.gif" width="100%" alt="8体のマスコットが一列に並んでいます。Rollo がクッキーを取りにワイヤーで降りてきて、Brick がワイヤーを切り、Gus が疑われてクッキーを食べます。大きな岩がほとんどのみんなの上を転がり、最後に集合写真を撮ります。"></a>
 
 # ピクセルマスコット
 
@@ -16,7 +16,7 @@
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-**[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**、**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** を実際に見るか、**[全員をまとめて](https://dumiflex.github.io/pixel-mascots/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
+**[Salty](https://mascots.dumiflex.dev/salty.html)**、**[Rollo](https://mascots.dumiflex.dev/rollo.html)**、**[Bruno](https://mascots.dumiflex.dev/bruno.html)**、**[Gus](https://mascots.dumiflex.dev/gus.html)**、**[Moby](https://mascots.dumiflex.dev/moby.html)**、**[Brick](https://mascots.dumiflex.dev/brick.html)**、**[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**、**[Nook](https://mascots.dumiflex.dev/nook.html)** を実際に見るか、**[全員をまとめて](https://mascots.dumiflex.dev/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
 
 ## どこで暮らすか
 
@@ -102,7 +102,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="スターターファイルのキノコ、Morel の上で跳ねる Gus"></p>
 
-アニメーションを2つ以上描き、できることを書けば、みんなといっしょに暮らします。**[自分で作る](https://dumiflex.github.io/pixel-mascots/make.html)**。プログラミングは不要です。スターターは [`starter/`](../../starter) に、[すべての項目](../../starter/FORMAT.md) の説明もあります。Codex のペットや Aseprite のシートも使えます。**[掲示板](https://dumiflex.github.io/pixel-mascots/board.html)** でみんなに見せたり、ほかの人が作ったマスコットを連れて帰ったりできます。
+アニメーションを2つ以上描き、できることを書けば、みんなといっしょに暮らします。**[自分で作る](https://mascots.dumiflex.dev/make.html)**。プログラミングは不要です。スターターは [`starter/`](../../starter) に、[すべての項目](../../starter/FORMAT.md) の説明もあります。Codex のペットや Aseprite のシートも使えます。**[掲示板](https://mascots.dumiflex.dev/board.html)** でみんなに見せたり、ほかの人が作ったマスコットを連れて帰ったりできます。
 
 ## 絵文字
 

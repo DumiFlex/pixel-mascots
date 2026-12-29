@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-globalThis.location = new URL('https://dumiflex.github.io/pixel-mascots/board.html?board=/mine/');
+globalThis.location = new URL('https://mascots.dumiflex.dev/board.html?board=/mine/');
 const { KINDS, list } = await import('../site/board-list.mjs');
 const answer = body => (globalThis.fetch = async () => Response.json(body));
 const pip = o => ({

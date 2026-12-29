@@ -1,0 +1,52 @@
+name: website
+
+# Builds the image of the website and tries it together with the relay, as the stack in relay/docker-compose.yml runs them.
+# A push to dev gives the image :dev, a push to main :latest.
+
+on:
+  push:
+    branches: [main, dev]
+    paths: [site/**, dist/**, mascots/**, player/**, plugin/**, docs/**, starter/**, relay/**, tools/site.mjs, .github/workflows/website.yml]
+  pull_request:
+    paths: [site/server/**, relay/**, tools/site.mjs, .github/workflows/website.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/dumiflex/pixel-mascots-website
+      RELAY: ghcr.io/dumiflex/pixel-mascots-relay
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node tools/site.mjs "$RUNNER_TEMP/website"
+      - run: docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$IMAGE:try" -f site/server/Dockerfile "$RUNNER_TEMP/website"
+      - run: docker build -t "$RELAY:try" relay
+      # both start the way the stack starts them, and answer at one port
+      - run: |
+          TAG=try docker compose -f relay/docker-compose.yml up -d --pull never
+          for i in $(seq 20); do curl -fs http://127.0.0.1:8787/health && break; sleep 1; done
+          node site/server/try.mjs http://127.0.0.1:8787 || { docker compose -f relay/docker-compose.yml logs; exit 1; }
+      - if: github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'dev')
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:try" "$IMAGE:$TAG"
+          docker push "$IMAGE:$TAG"

@@ -1,13 +1,24 @@
-# The stack for Portainer. Nothing is stored, so there is no volume and nothing to back up.
+# The stack for Portainer: the website, and the relay for friends' visits behind it. Both are at one port, so the proxy in
+# front needs one entry, with WebSockets allowed. Nothing is stored, so there is no volume and nothing to back up.
 services:
-  relay:
-    image: ghcr.io/dumiflex/pixel-mascots-relay:${TAG:-latest}
+  website:
+    image: ghcr.io/dumiflex/pixel-mascots-website:${TAG:-latest}
+    pull_policy: always
     restart: unless-stopped
     ports:
-      - '${PORT:-8787}:8787'
+      - '${PORT:-8787}:8080'
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 256m
+  relay:
+    image: ghcr.io/dumiflex/pixel-mascots-relay:${TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
     environment:
-      # how many proxies of your own stand in front of it
-      PROXIES: ${PROXIES:-1}
+      # how many proxies of your own stand in front of it: the website is one, yours is the other
+      PROXIES: ${PROXIES:-2}
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']

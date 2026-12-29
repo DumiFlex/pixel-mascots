@@ -7,7 +7,7 @@ export const TIPS = [
 ];
 /* [what it is called in words.js, address] */
 export const LINKS = [
-  ['website', 'https://dumiflex.github.io/pixel-mascots/'],
+  ['website', 'https://mascots.dumiflex.dev/'],
   ['problem', 'https://github.com/DumiFlex/pixel-mascots/issues'],
   ['creditsAll', 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md'],
   ['impressum', 'https://wp.dumiflex.dev/impressum'],

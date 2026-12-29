@@ -38,6 +38,7 @@ test('the Windows app opens every one of them in the browser, and nothing that o
     'https://paypal.me/somebody',
     'https://paypal.me/DumiFlex.example.com',
     'http://paypal.me/DumiFlex',
+    'https://mascots.dumiflex.dev.example.com/',
   ])
     assert.ok(!ours.test(url) && !tip.test(url), url);
 });

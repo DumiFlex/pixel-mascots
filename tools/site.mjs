@@ -1,7 +1,7 @@
 /* The website. Its pages are in site/pages/, but their addresses have no folder: /rollo.html, and / is index.html. Everything
    else keeps the address it has in the repository.
      npm start                      shows it on this computer (PORT picks the port)
-     node tools/site.mjs FOLDER     puts it together in a new folder, as .github/workflows/site.yml does for GitHub Pages */
+     node tools/site.mjs FOLDER     puts it together in a new folder, as .github/workflows/website.yml does for its image */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';

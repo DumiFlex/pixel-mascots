@@ -14,4 +14,4 @@ Comment avoir les mascottes, un guide pour chaque endroit où elles peuvent vivr
 
 Chaque endroit a ses propres mascottes. Niveaux, pièces et vêtements ne voyagent pas de l'un à l'autre.
 
-Une mascotte à toi marche dans DeepSeek Harness : [crée-en une](https://dumiflex.github.io/pixel-mascots/make.html).
+Une mascotte à toi marche dans DeepSeek Harness : [crée-en une](https://mascots.dumiflex.dev/make.html).

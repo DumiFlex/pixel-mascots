@@ -1,5 +1,5 @@
 /* The mascots on the pinboard. They are in a repository of their own, so a new one is online as soon as it has been looked at:
-   https://github.com/DumiFlex/pixel-mascots-board. Its website is beside this one, at the same host. */
+   https://github.com/DumiFlex/pixel-mascots-board. Its website is on GitHub Pages. */
 const HOME = 'https://dumiflex.github.io/pixel-mascots-board/';
 export const REPO = 'https://github.com/DumiFlex/pixel-mascots-board';
 /* what a mascot can be, as the form there asks it */

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Marked } from 'marked';
 
 const GITHUB = 'https://github.com/DumiFlex/pixel-mascots/blob/main/',
-  SITE = 'https://dumiflex.github.io/pixel-mascots/',
+  SITE = 'https://mascots.dumiflex.dev/',
   DESKTOP = 'https://github.com/DumiFlex/pixel-mascots/releases?q=desktop',
   read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 /* name of the file, what the shop is called in site/outside.js, its colour, its name, what the big buttons do, and its logo in docs/icons */

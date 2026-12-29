@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="site/banner.gif" width="100%" alt="All eight mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="site/banner.gif" width="100%" alt="All eight mascots in a row. Rollo comes down on a wire for a cookie, Brick cuts it, Gus gets the blame and eats the cookie. A boulder rolls over most of them, and at the end there is a group photo."></a>
 
 # Pixel mascots
 
@@ -16,7 +16,7 @@ Small living mascots, drawn in code. No images, no libraries. They live in the t
 <a href="docs/guides/linux.md" title="Linux"><img src="docs/icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-See **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** and **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** live, or **[everybody at once](https://dumiflex.github.io/pixel-mascots/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
+See **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)** and **[Nook](https://mascots.dumiflex.dev/nook.html)** live, or **[everybody at once](https://mascots.dumiflex.dev/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
 ## Where they live
 
@@ -102,7 +102,7 @@ There are 139 animations, each also a GIF in [`mascots/nook/gifs/`](mascots/nook
 
 <p><img src="starter/trampoline.gif" width="420" alt="Gus bouncing on Morel, a mushroom from the starter file"></p>
 
-Put one together from parts, turn a drawing into one, or draw it yourself, then dress it and teach it tricks: **[make your own](https://dumiflex.github.io/pixel-mascots/make.html)**. No programming. The starter is in [`starter/`](starter), with [every field](starter/FORMAT.md). Codex pets and sheets from Aseprite work too. Show it to everybody on **[the pinboard](https://dumiflex.github.io/pixel-mascots/board.html)**, or take home one that somebody else made.
+Put one together from parts, turn a drawing into one, or draw it yourself, then dress it and teach it tricks: **[make your own](https://mascots.dumiflex.dev/make.html)**. No programming. The starter is in [`starter/`](starter), with [every field](starter/FORMAT.md). Codex pets and sheets from Aseprite work too. Show it to everybody on **[the pinboard](https://mascots.dumiflex.dev/board.html)**, or take home one that somebody else made.
 
 ## Emojis
 

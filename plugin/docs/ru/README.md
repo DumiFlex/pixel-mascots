@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="Все восемь маскотов в ряд, явно что-то замышляют"></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="https://mascots.dumiflex.dev/site/banner.gif" width="100%" alt="Все восемь маскотов в ряд, явно что-то замышляют"></a>
 
 # Пиксельные маскоты для DeepSeek Harness
 
@@ -23,20 +23,20 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # в приложении д
 
 Нужен DSH 0.2.2 или новее. Когда выходит новая версия, маскот приносит посылку, а панель ведёт на страницу **Плагины**. Не получается? В [руководстве](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/deepseek-harness.md) есть каждый шаг.
 
-<img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby на поле сообщения в DeepSeek Harness: он плюхается на него, когда отправлен вопрос, пускает фонтан, пока пишется ответ, и поёт, когда ответ готов">
+<img src="https://mascots.dumiflex.dev/docs/guides/images/deepseek-harness.gif" width="800" alt="Moby на поле сообщения в DeepSeek Harness: он плюхается на него, когда отправлен вопрос, пускает фонтан, пока пишется ответ, и поёт, когда ответ готов">
 
 ## Кто вселяется
 
-|                                                                                        |                                                                  |                                                                             |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/salty.html) | маленький валун в большой шляпе                                             |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | хамелеон, который умеет висеть и на строке заголовка                        |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | капибара и птичка, которая делает всю работу                                |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | гусь, который берёт чужие вещи                                              |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | наша версия DeepSeek: маленький кит, проглотивший почти всё, что ты потерял |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | наша версия Claude: маленький глиняный кирпичик                             |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | наша версия ChatGPT: облако с лицом на экране                               |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | наша версия OpenCode: домик, и дома кто-то есть                             |
+|                                                                            |                                                      |                                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| <img src="https://mascots.dumiflex.dev/site/cobble.svg" width="40" alt=""> | [**Salty**](https://mascots.dumiflex.dev/salty.html) | маленький валун в большой шляпе                                             |
+| <img src="https://mascots.dumiflex.dev/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://mascots.dumiflex.dev/rollo.html) | хамелеон, который умеет висеть и на строке заголовка                        |
+| <img src="https://mascots.dumiflex.dev/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://mascots.dumiflex.dev/bruno.html) | капибара и птичка, которая делает всю работу                                |
+| <img src="https://mascots.dumiflex.dev/site/gus.svg" width="40" alt="">    | [**Gus**](https://mascots.dumiflex.dev/gus.html)     | гусь, который берёт чужие вещи                                              |
+| <img src="https://mascots.dumiflex.dev/site/moby.svg" width="40" alt="">   | [**Moby**](https://mascots.dumiflex.dev/moby.html)   | наша версия DeepSeek: маленький кит, проглотивший почти всё, что ты потерял |
+| <img src="https://mascots.dumiflex.dev/site/brick.svg" width="40" alt="">  | [**Brick**](https://mascots.dumiflex.dev/brick.html) | наша версия Claude: маленький глиняный кирпичик                             |
+| <img src="https://mascots.dumiflex.dev/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://mascots.dumiflex.dev/nimbo.html) | наша версия ChatGPT: облако с лицом на экране                               |
+| <img src="https://mascots.dumiflex.dev/site/nook.svg" width="40" alt="">   | [**Nook**](https://mascots.dumiflex.dev/nook.html)   | наша версия OpenCode: домик, и дома кто-то есть                             |
 
 Первого выбираешь ты. Остальные приходят, когда он набирает уровни, или все сразу, если включить настройку.
 
@@ -46,7 +46,7 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # в приложении д
 - **С ними весело.** Корми их, бросай, наряжай и смотри, что они вытворяют друг с другом.
 - **Есть что искать.** У каждого маскота свои секреты и достижения.
 - **Они не мешают.** Замирают, пока ты печатаешь, отходят от кнопок, и у них есть тихий режим. Звук выключается одним нажатием.
-- **Можно добавить своих.** [Сделай маскота](https://dumiflex.github.io/pixel-mascots/make.html) из нескольких картинок, без программирования.
+- **Можно добавить своих.** [Сделай маскота](https://mascots.dumiflex.dev/make.html) из нескольких картинок, без программирования.
 
 ## Как пользоваться
 
@@ -73,7 +73,7 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # в приложении д
 - **Сезоны.** Новый год, День святого Валентина, весна, Пасха, лето, осень, Хэллоуин, Рождество и зима приносят каждому что-нибудь из одежды. Когда сезон наступил, это бесплатно и остаётся навсегда, а раньше можно купить. В праздники они сами надевают что-нибудь небольшое, каждый день другое, а в сам день — весь костюм.
 - **Новоселье.** Первого маскота выбираешь ты. Остальные приходят, когда твои набирают уровни, или раньше за 5 монет. Одна настройка сразу открывает всё.
 - **Находки.** У каждого маскота свои секреты и достижения. Найденный секрет можно выключить, и тогда он играет только по нажатию.
-- **Свои.** В настройках _Добавить маскота_ принимает файл маскота, питомца Codex или лист из Aseprite. Ты видишь, как он двигается, ещё до вселения, и читаешь, что не так, если что-то не так. Для начала хватит двух анимаций, а список шагов даёт ему пасхалки, особые приёмы и сцены с другими. Он тоже смотрит на указатель, и у него может быть один из десяти готовых голосов, звуки к его картинкам и инструмент для оркестра. [Сделай маскота](https://dumiflex.github.io/pixel-mascots/make.html): без программирования.
+- **Свои.** В настройках _Добавить маскота_ принимает файл маскота, питомца Codex или лист из Aseprite. Ты видишь, как он двигается, ещё до вселения, и читаешь, что не так, если что-то не так. Для начала хватит двух анимаций, а список шагов даёт ему пасхалки, особые приёмы и сцены с другими. Он тоже смотрит на указатель, и у него может быть один из десяти готовых голосов, звуки к его картинкам и инструмент для оркестра. [Сделай маскота](https://mascots.dumiflex.dev/make.html): без программирования.
 - **Из других плагинов.** Hardware Monitor, Comfy Chat и Clean Paste приносят шляпы, угощения, трюки и места, где можно стоять, а маскоты на них откликаются: потеют, когда видеокарта греется. Значок говорит, откуда вещь, и у каждого плагина есть переключатель. [Для своего плагина](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md).
 - **Звук.** Включён с самого начала, на половине громкости: Gus гогочет, Moby поёт, а птичка Bruno чирикает, как на старой карманной приставке. Выбери маскота, и он поздоровается. Динамик вверху панели выключает звук, ползунок под ним меняет громкость. Они звучат одинаково в обоих ушах. Если хочешь слышать их с той стороны, где они находятся, выбери стерео в настройках. У каждой анимации свои звуки, у пасхалок свои мелодии, а вместе они поют рождественскую песню, каждый своим голосом и свою партию. Пока ты печатаешь, в тихом режиме или когда страница скрыта, ничего не слышно.
 - **Тишина.** Пусть сидят смирно, только выглядывают из-за края или прячутся, всегда или между двумя часами. По умолчанию они замирают, пока ты печатаешь.
@@ -94,7 +94,7 @@ Gus, Moby, Brick и Nimbo взлетают к сообщениям и к кар�
 
 ## Ещё
 
-[Что нового](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (на английском) · [Посмотреть всех вживую](https://dumiflex.github.io/pixel-mascots/together.html) · [Маскоты в Claude, ChatGPT, OpenCode и на Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/README.md) · [Сообщить о проблеме](https://github.com/DumiFlex/pixel-mascots/issues)
+[Что нового](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md) (на английском) · [Посмотреть всех вживую](https://mascots.dumiflex.dev/together.html) · [Маскоты в Claude, ChatGPT, OpenCode и на Windows](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/README.md) · [Сообщить о проблеме](https://github.com/DumiFlex/pixel-mascots/issues)
 
 Чтобы запустить его из репозитория, склонируй его и добавь папку `plugin`: `dsh plugin --profile web add path/to/pixel-mascots/plugin`.
 

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://dumiflex.github.io/pixel-mascots/site/mascot.schema.json",
+  "$schema": "https://mascots.dumiflex.dev/site/mascot.schema.json",
   "format": 1,
   "id": "morel",
   "name": "Morel",

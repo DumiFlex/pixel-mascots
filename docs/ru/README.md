@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Все восемь маскотов в ряд. Rollo спускается на тросе за печеньем, Brick перерезает трос, виноватым считают Gus, и он съедает печенье. Валун прокатывается почти по всем, а в конце общая фотография."></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="../../site/banner.gif" width="100%" alt="Все восемь маскотов в ряд. Rollo спускается на тросе за печеньем, Brick перерезает трос, виноватым считают Gus, и он съедает печенье. Валун прокатывается почти по всем, а в конце общая фотография."></a>
 
 # Пиксельные маскоты
 
@@ -16,7 +16,7 @@
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-Посмотри на **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** и **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** вживую или на **[всех сразу](https://dumiflex.github.io/pixel-mascots/together.html)**: нажимай, бросай, отправь сообщение, нажми на то, что тебе принесли, или оставь их в покое и наблюдай.
+Посмотри на **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)** и **[Nook](https://mascots.dumiflex.dev/nook.html)** вживую или на **[всех сразу](https://mascots.dumiflex.dev/together.html)**: нажимай, бросай, отправь сообщение, нажми на то, что тебе принесли, или оставь их в покое и наблюдай.
 
 ## Где они живут
 
@@ -102,7 +102,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus прыгает на Morel, грибе из файла-заготовки"></p>
 
-Нарисуй хотя бы две анимации, запиши, что он умеет, и он будет жить с остальными: **[сделай своего](https://dumiflex.github.io/pixel-mascots/make.html)**. Без программирования. Заготовка лежит в [`starter/`](../../starter), там же [все поля](../../starter/FORMAT.md). Подойдут и питомцы Codex, и листы из Aseprite. Покажи его всем на **[доске](https://dumiflex.github.io/pixel-mascots/board.html)** или забери себе того, кого сделал кто-то другой.
+Нарисуй хотя бы две анимации, запиши, что он умеет, и он будет жить с остальными: **[сделай своего](https://mascots.dumiflex.dev/make.html)**. Без программирования. Заготовка лежит в [`starter/`](../../starter), там же [все поля](../../starter/FORMAT.md). Подойдут и питомцы Codex, и листы из Aseprite. Покажи его всем на **[доске](https://mascots.dumiflex.dev/board.html)** или забери себе того, кого сделал кто-то другой.
 
 ## Эмодзи
 
