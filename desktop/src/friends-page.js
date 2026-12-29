@@ -3,9 +3,9 @@
 import { codeIn } from '../main/codes.js';
 import { CROSS } from '../../plugin/src/pieces.js';
 
-/* friends: see friends.js   time(): see main/timer.js   ours: the mascots everybody has */
+/* friends: see friends.js   time(): see main/timer.js   ours: the mascots everybody has   mail(how): see page.js   own(): the app's settings */
 export const friendsPage =
-  ({ friends, acted, ours, time }) =>
+  ({ friends, acted, ours, time, mail, own, desktop }) =>
   ({ React, h, t, useStore, Portrait, Switch }) => {
     const { ask } = friends,
       face = (me, size = 40) => {
@@ -220,13 +220,53 @@ export const friendsPage =
         )
       );
     }
+    /* cards by airmail need no server, so this is here whether you meet friends or not */
+    function Mail() {
+      const [is, set] = React.useState(''),
+        [name, setName] = React.useState(own().called),
+        take = how => async () => set((await mail(how)) || '');
+      return h(
+        'section',
+        null,
+        h('h3', null, t('mail')),
+        h('p', null, t('mailAbout')),
+        h(
+          'div',
+          { className: 'pxm-row' },
+          button('mailPaste', take('paste'), { className: 'pxm-go' }),
+          button('mailOpen', take('open')),
+        ),
+        is && is !== 'here' && h('p', { role: 'status' }, t(`mail_${is}`)),
+        h('p', null, t('mailHow')),
+        h(
+          'label',
+          { className: 'pxm-field pxm-from' },
+          h('span', null, t('mailFrom'), h('small', null, t('mailFromHelp'))),
+          h('input', {
+            type: 'text',
+            value: name,
+            maxLength: 12,
+            placeholder: t('mailFromNone'),
+            onChange: e => setName(e.target.value),
+            onBlur: () => name.trim() !== own().called && desktop.say('own', { called: name.trim() }),
+            onKeyDown: e => e.key === 'Enter' && e.currentTarget.blur(),
+          }),
+        ),
+      );
+    }
     return function Friends() {
       useStore();
       const s = friends.state,
         [sure, setSure] = React.useState(false);
       if (!s) return null;
       const on = h(Switch, { label: t('friendsOn'), help: t('friendsOnHelp'), on: s.on, set: x => ask('on', x) });
-      if (!s.on) return h('section', null, h('h3', null, t('friends')), h('p', null, t('friendsAbout')), on);
+      if (!s.on)
+        return h(
+          React.Fragment,
+          null,
+          h('section', null, h('h3', null, t('friends')), h('p', null, t('friendsAbout')), on),
+          h(Mail),
+        );
       return h(
         React.Fragment,
         null,
@@ -242,6 +282,7 @@ export const friendsPage =
         ),
         h('section', null, h('h3', null, t('friendMine')), h(Code, s)),
         h(Goes, { s }),
+        h(Mail),
         h(
           'section',
           null,

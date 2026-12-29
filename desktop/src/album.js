@@ -1,6 +1,7 @@
 /* The book on the screen, and the window that keeps a moment. Both are one picture each (pictures/book.js), with buttons over the
    places in it that can be pressed, so the keyboard and a screen reader find them too. */
 import { bestOf, boxOf, pick } from './pick.js';
+import { whose } from './friends.js';
 import * as pictures from './pictures/index.js';
 import {
   BOOK,
@@ -59,8 +60,10 @@ const image = src =>
     i.src = src;
   });
 
-/* room(): { w, h } of the screen it is on   moments: the last seconds (moments.js) */
-export function createAlbum({ React, store, desktop, moments, shares, t, room, changed = () => {} }) {
+const MAIL = ['postcard', 'airmail'];
+/* room(): { w, h } of the screen it is on   ours: the mascots everybody has   called(): your name, for airmail
+   moments: the last seconds (moments.js) */
+export function createAlbum({ React, store, desktop, moments, shares, t, room, ours, called, changed = () => {} }) {
   const h = React.createElement;
   const takerOf = (id, first) => (id === BIRD ? t(first ? 'shot_Bird' : 'shot_bird') : store.nameOf(id));
   let book = { moments: [], days: {} },
@@ -120,7 +123,34 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
   };
-  const lay = (r, as) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null });
+  /* Airmail takes whoever the picture is about along to a friend. Only the mascots everybody has can be sent */
+  const { hash } = pictures.airmail;
+  const visitOf = r => {
+    const pack = ours.find(p => p.id === r.by),
+      was = r.poses && pictures.clothes.worn(r).get(r.by);
+    return (
+      pack && {
+        pack: pack.id,
+        colour: was?.[1] || store.save.pets[pack.id]?.colour || '',
+        wear: r.clothes?.[pack.id] || was?.[0] || '',
+        scene: pictures.lookOf(r).scene,
+        of: called(),
+        nr: hash(String(r.at)),
+      }
+    );
+  };
+  const outfit = (r, as) => {
+    const visit = as === 'airmail' ? visitOf(r) : null;
+    return {
+      t,
+      face: MAIL.includes(as) ? stamped(r.by) : null,
+      visit,
+      title: visit ? t('mailTitle') : '', // the card that arrives can't know another one
+      from: visit?.of ? whose(visit.of, store.pack(visit.pack).name) : '',
+    };
+  };
+  const formOf = (r, as) => (as === 'airmail' && !visitOf(r) ? 'postcard' : as),
+    lay = (r, as) => pictures.layOut(r, formOf(r, as), outfit(r, as));
   const dateOf = at => {
     const d = new Date(at);
     return `${d.getDate()} ${t(`mon_${d.getMonth()}`)} ${d.getFullYear()}`;
@@ -322,7 +352,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       t,
     );
   }
-  const AS = ['postcard', 'photo', 'card'];
+  const AS = ['postcard', 'airmail', 'photo', 'card'];
   /* only what is yours. Where it can have been: at home with anybody who is in it, on the meadow, and wherever a trip was paid for */
   const small = new Map();
   const placesOf = r => {
@@ -337,13 +367,13 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     });
   };
   const choices = (v, r) => [
-    [t('book_as'), AS.map(a => [a, t(`as_${a}`)]), v.as, as => ({ as })],
+    [t('book_as'), AS.filter(a => a !== 'airmail' || visitOf(r)).map(a => [a, t(`as_${a}`)]), v.as, as => ({ as })],
     [
       t('book_picture'),
       [
         [false, t('still')],
         [true, t('moving')],
-      ],
+      ].slice(0, v.as === 'airmail' ? 1 : 2), // a moving one hasn't all the colours of the edge
       v.moving,
       moving => ({ moving }),
     ],
@@ -569,8 +599,8 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
   };
   const made = (v, as) => {
     const r = full(v),
-      o = { t, face: as === 'postcard' ? stamped(r.by) : null };
-    return v.moving ? pictures.moving(r, as, o) : pictures.png(r, as, o);
+      o = outfit(r, as);
+    return v.moving && as !== 'airmail' ? pictures.moving(r, as, o) : pictures.png(r, formOf(r, as), o);
   };
   /* dragging goes over many of them: only where it stops is written down */
   let later = 0;
@@ -603,12 +633,12 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     if ('turn' in what) return go({ ...v, i: v.i + what.turn });
     if ('as' in what || 'moving' in what || 'place' in what) {
       if (!('moving' in what) && (v.take || v.kept)) change(v.take || v.kept, what.place ? { back: what.place } : what);
-      return go({ ...v, ...what, sure: false });
+      return go({ ...v, ...what, ...(what.as === 'airmail' && { moving: false }), sure: false });
     }
     if (what.take) {
       const m = book.moments.find(x => x.id === what.take);
       if (m.fresh || m.diary) change(m.id, { fresh: false, diary: false });
-      return go({ take: m.id, as: m.as, moving: !m.waits, back: v });
+      return go({ take: m.id, as: m.as, moving: !m.waits && m.as !== 'airmail', back: v });
     }
     if (what.close) return v.back ? go(v.back) : leaves ? leaves() : close();
     if (what.open) return go({ tab: 'days' });
@@ -1200,7 +1230,16 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       go({ tab: tab || 'cover' });
     },
     /* false when nobody is there */
-    keep(only) {
+    /* a moment that is made already goes into the book */
+    async put(m) {
+      const all = { ...m, id: newId(), fresh: true, diary: true };
+      if (!(await desktop.store({ ...all, cuts: m.cuts.map(c => c.toDataURL()) }))) return false;
+      const { ms, still, cuts, ...plain } = all;
+      book = { ...book, moments: [...book.moments, plain] };
+      changed();
+      return true;
+    },
+    keep(only, as = 'card') {
       const shots = [...moments.list],
         k = pick(shots, only);
       if (!k) return false;
@@ -1212,7 +1251,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         to: k.to,
         recs: {},
         now: new Date(),
-        as: 'card',
+        as,
         moving: false,
       });
       return true;

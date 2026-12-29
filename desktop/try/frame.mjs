@@ -165,6 +165,20 @@ try {
   check(
     'it closes, and down it goes',
     !!(await until(async () => !(await there('panel')) && /^f/.test((await on('rollo')) || ''), 8000)),
+    await page.run(() => {
+      const { store, desk } = pixelMascots,
+        { x, y, on, air, busy, held } = store.pet('rollo');
+      return {
+        x,
+        y,
+        on,
+        air,
+        busy,
+        held: !!held,
+        panel: !!document.querySelector('.pxm-panel'),
+        all: desk.places.map(p => p.id),
+      };
+    }),
   );
   await shot('7-closed');
   page.close();

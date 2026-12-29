@@ -873,6 +873,27 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
 .pxm-invite input[aria-invalid='true'] {
   border-color: #c8563c;
 }
+/* a card by airmail that stands on the desktop */
+.pxm-mailed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pxm-mailed canvas {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 100%;
+}
+.pxm-from input {
+  box-sizing: border-box;
+  width: 130px;
+}
 /* a name over everybody while friends are here */
 .pxm-whose {
   position: absolute;

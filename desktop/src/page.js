@@ -10,6 +10,7 @@ import { createUi } from '../../plugin/src/ui.js';
 import { WORDS, say } from '../../plugin/src/words.js';
 import { createAlbum } from './album.js';
 import { createAsk } from './ask.js';
+import { createCards } from './cards.js';
 import { createAsked } from './asked.js';
 import { createDesk } from './desk.js';
 import { createDiary } from './diary.js';
@@ -101,6 +102,7 @@ async function begin() {
   store.link({ write: (kind, value) => desktop.say('keep', kind, JSON.parse(JSON.stringify(value))) });
   const shelf = createShelf({ store, name: 'pixel-mascots-desktop' });
 
+  let cards = null;
   const friends = createFriendly({
     store,
     ours: [...packs],
@@ -116,6 +118,7 @@ async function begin() {
     },
     full: () => !desk.now?.at || desk.now.full,
     locked: () => locked,
+    mailed: () => cards?.ids || [],
   });
 
   /* ---- the panel ---- */
@@ -144,6 +147,8 @@ async function begin() {
       store,
       desktop,
       moments,
+      ours: packs,
+      called: () => own.called,
       shares: !!can.share,
       t: say,
       changed: () => peek.say(),
@@ -165,6 +170,18 @@ async function begin() {
     };
   /* the book looks out from behind the panel, and comes up when you point at it */
   const peek = createPeek({ root: $('peek'), album, open: from => openBook('', from), t: say });
+  /* how: 'paste' or 'open', or a picture itself. What came of it, for the page */
+  const mail = async how => {
+    const bytes = typeof how === 'string' ? await desktop.mail(how) : how;
+    if (bytes === null) return '';
+    const is = await cards.take(bytes);
+    if (is === 'here') acted();
+    else if (typeof how !== 'string') {
+      const p = store.world.pets.find(q => !q.friend && !q.silent);
+      p?.say(say(`mail_${is}`), null, 6000);
+    }
+    return is;
+  };
   const ui = createUi(
     React,
     store,
@@ -179,7 +196,7 @@ async function begin() {
       snap,
       pages: {
         time: timePage({ time: () => time, say: (...x) => desktop.say('time', ...x) }),
-        friends: friendsPage({ friends, acted, ours: packs, time: () => time }),
+        friends: friendsPage({ friends, acted, ours: packs, time: () => time, mail: how => mail(how), own: () => own, desktop }),
       },
     }),
   );
@@ -466,11 +483,35 @@ async function begin() {
     /* the time you worked is over: the break begins, or that was all of it */
     if (['rest', 'over'].includes(kind)) diary.worked(time?.focus.minutes || 0);
   });
+  /* ---- cards by airmail ---- */
+  cards = createCards({
+    store,
+    ours: packs,
+    say,
+    keep: m => album.put(m),
+    back: p => album.keep(p.id, 'airmail'),
+    named: () => friends.named(),
+    busy: () => !!focus?.on || store.world.mode() !== 'off' || desk.now?.full,
+  });
+  /* A picture can be dropped on a mascot or on the panel */
+  const carries = e => !!e.dataTransfer?.types.includes('Files');
+  for (const kind of ['dragenter', 'dragover'])
+    addEventListener(kind, e => {
+      if (!carries(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+  addEventListener('drop', async e => {
+    e.preventDefault();
+    const file = [...(e.dataTransfer?.files || [])].find(f => f.size < 20e6);
+    if (file) mail(new Uint8Array(await file.arrayBuffer()));
+  });
   desktop.on('snap', () => album.open || snap());
   moments.start();
   const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe, t: say });
   quick = createQuick({
     friends,
+    cards,
     root: $('quick'),
     desk,
     store,
@@ -523,6 +564,7 @@ async function begin() {
     focus,
     news,
     friends,
+    cards,
     album,
     photographer,
     asked,

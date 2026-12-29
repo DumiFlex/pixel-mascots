@@ -39,7 +39,7 @@ function page(t, mine = ['bruno', 'gus']) {
         high: 20,
         view: { x0: 0, x1: 500, y0: 0 },
       },
-      ...{ meals: 0, sink: 0, busy: '', said: [], did: [], root: { classList: { contains: () => false } } },
+      ...{ meals: 0, sink: 0, busy: '', said: [], did: [], root: { style: {}, classList: { contains: () => false } } },
       say(text, act) {
         this.said.push({ text, act });
       },

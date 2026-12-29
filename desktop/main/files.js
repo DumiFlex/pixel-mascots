@@ -46,6 +46,7 @@ export const cleanOwn = raw => {
     private: yes('private', false),
     move: yes('move', false), // even when Windows has its animations turned off
     photos: yes('photos', true), // one of them may take a picture
+    called: typeof s.called === 'string' ? s.called.trim().slice(0, 24) : '', // your name, on a card by airmail
     askMe: yes('askMe', true), // and ask about it at once; otherwise it waits in the book
     frame: yes('frame', false), // a picture frame on the desktop
     frameAt:

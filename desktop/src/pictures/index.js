@@ -13,6 +13,7 @@ import { show } from './show.js';
 export * as book from './book.js';
 export * as little from './little.js';
 export * as clothes from './clothes.js';
+export * as airmail from './airmail.js';
 export { wornBy } from './facts.js';
 export { backdrop, lookOf };
 export { partsOf, show };
@@ -40,9 +41,16 @@ export function take({ list: all, i, only, store, now, film = true }) {
   };
 }
 const words = t => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });
-/* as: postcard, photo, card or little */
-export const layOut = (r, as, { t, face }) =>
-  (as === 'little' ? small : FORMATS[as])({ facts: factsOf(r, t), cut: r, look: lookOf(r), words: words(t), face });
+/* as: postcard, airmail, photo, card or little   visit: what airmail says   title, from: what stands on it instead */
+export const layOut = (r, as, { t, face, visit, title, from }) =>
+  (as === 'little' ? small : FORMATS[as])({
+    facts: { ...factsOf(r, t), ...(title && { name: title }), ...(from && { who: from }) },
+    cut: r,
+    look: lookOf(r),
+    words: words(t),
+    face,
+    visit,
+  });
 
 export const png = (r, as, o) =>
   new Promise((done, no) =>

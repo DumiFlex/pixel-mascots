@@ -23,6 +23,7 @@ import {
 } from 'electron';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as backups from './backup.js';
@@ -779,6 +780,41 @@ async function start() {
       }
       await clipboard.write([new ClipboardItem(what)]);
       return await clipboard.has(Object.keys(what)[0]);
+    } catch (e) {
+      console.error('pixel mascots:', e.message);
+      return false;
+    }
+  });
+  /* A card by airmail comes in: the picture you copied, or one you choose. Its bytes, null when you changed your mind, false when
+     there is none */
+  const CARD = 20e6; // bytes a picture of a card has at most
+  const opened = async file => {
+    const { size } = await stat(file);
+    return size < CARD && /\.(png|jpe?g|webp)$/i.test(file) && new Uint8Array(await readFile(file));
+  };
+  answer('mail', async how => {
+    try {
+      if (how === 'open') {
+        const { filePaths: [file] = [] } = await question(dialog.showOpenDialog, {
+          defaultPath: app.getPath('downloads'),
+          filters: [{ name: 'PNG, JPEG, WebP', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+          properties: ['openFile'],
+        });
+        return file ? await opened(file) : null;
+      }
+      for (const item of await clipboard.read()) {
+        const type = ['image/png', 'image/jpeg', 'image/webp'].find(x => item.types.includes(x));
+        if (type) {
+          const blob = await item.getType(type);
+          return blob.size < CARD && new Uint8Array(await blob.arrayBuffer());
+        }
+        if (item.types.includes('text/uri-list')) {
+          const l = await item.getType('text/uri-list'),
+            at = (typeof l === 'string' ? l : await l.text()).split(/\r?\n/).find(x => x.startsWith('file:'));
+          if (at) return await opened(fileURLToPath(at));
+        }
+      }
+      return false;
     } catch (e) {
       console.error('pixel mascots:', e.message);
       return false;

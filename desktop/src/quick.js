@@ -195,7 +195,17 @@ export function seatOf({ w, h }, { x, half, y0, y1 }, work) {
 
 /* does: { photo(p), book(), panel(id, tab) }   pointer(): where it is on the page, or null
    photo: can there be a picture */
-export function createQuick({ root, desk, store, does, friends = null, pointer, t, clock = () => performance.now() }) {
+export function createQuick({
+  root,
+  desk,
+  store,
+  does,
+  friends = null,
+  cards = null,
+  pointer,
+  t,
+  clock = () => performance.now(),
+}) {
   let now = null; // { p, card, seen, keys }
   const hide = back => {
     if (!now) return;
@@ -285,6 +295,12 @@ export function createQuick({ root, desk, store, does, friends = null, pointer, 
     tile('quick_photo', iconOf('photo', ink), () => does.photo(p));
     if (p.friend) {
       /* somebody's visitor: it has everything it needs at home */
+      if (cards?.has(p)) {
+        add(head, 'span', '', t('quick_guest'));
+        tile('quick_home', iconOf('home', ink), () => cards.home(p));
+        tile('quick_friends', iconOf('friends', ink), () => does.panel(friends.mine()?.id, 'friends'));
+        return e;
+      }
       const { code, host, theirs } = friends.guest(p);
       add(head, 'span', '', t(host ? 'quick_guest' : theirs ? 'quick_host' : 'quick_room'));
       tile('quick_wave', iconOf('wave', ink), () => friends.act('wave'));

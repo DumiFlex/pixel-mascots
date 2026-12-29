@@ -5,6 +5,7 @@
 import { DARK, Print, box, dots, grain, line, make, mix, wide } from './grid.js';
 import { backdrop } from './backdrop.js';
 import { SHEET } from './cut.js';
+import { BLUE, CREAM, RED, around, stripes } from './airmail.js';
 
 /* Behind them the background, with its ground under their feet. When they are high up, the picture goes up with them.
    paint: what else lies behind them   at(ms): the same picture, that much later */
@@ -118,6 +119,22 @@ export function postcard({ facts, cut, look, face }) {
   p.small(facts.who, 14, h + 64, { colour: '#6d6478', size: 8, most });
   p.small(`${facts.date}, ${facts.where}`, 14, h + 74, { colour: '#978b86', most });
   return { print: p, ...at };
+}
+
+/* The same with an edge that says who comes with it, see airmail.js. visit: what it says */
+export function airmail({ visit, ...o }) {
+  const card = postcard(o),
+    { print: q } = card,
+    a = around(q.w, q.h),
+    p = new Print(a.w, a.h),
+    ink = c => `rgb(${c.join()})`;
+  box(p.x, ink(BLUE), 0, 0, a.w, a.h);
+  box(p.x, ink(CREAM), 6, 6, a.w - 12, a.h - 12);
+  stripes(visit, a.cells).forEach((s, i) => box(p.x, ink([RED, CREAM, BLUE][s]), ...a.cells[i]));
+  p.x.drawImage(q.c, a.x, a.y);
+  p.hole = { ...q.hole, x: q.hole.x + a.x, y: q.hole.y + a.y };
+  p.words = q.words.map(w => ({ ...w, x: w.x + a.x, y: w.y + a.y }));
+  return { ...card, print: p };
 }
 
 /* ---- the collecting card ---- */
@@ -315,4 +332,4 @@ export function little({ facts, cut, look }) {
   p.small(facts.date, W / 2, 119, { align: 'center', colour: m.soft, size: 7 });
   return { print: p, ...at };
 }
-export const FORMATS = { postcard, photo, card };
+export const FORMATS = { postcard, airmail, photo, card };

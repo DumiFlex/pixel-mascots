@@ -32,8 +32,9 @@ export const cardOf = (p, ours, settings) => {
   return o;
 };
 
-/* full(): something has the screen to itself   locked(): nobody is at the computer   ours: the mascots everybody has */
-export function createFriendly({ store, ours, say, desktop, focus, full, locked }) {
+/* full(): something has the screen to itself   locked(): nobody is at the computer   ours: the mascots everybody has
+   mailed(): the ids of those who came with a card (cards.js), who get a name too */
+export function createFriendly({ store, ours, say, desktop, focus, full, locked, mailed = () => [] }) {
   const world = () => store.world,
     ask = (what, value) => desktop.say('friends', what, value),
     guests = new Map(), // code: { id, card } of those who are here
@@ -111,7 +112,8 @@ export function createFriendly({ store, ours, say, desktop, focus, full, locked 
   function label() {
     const w = world(),
       room = w?.together.room,
-      now = room ? w.pets.filter(p => room.ids.includes(p.id) && !p.dead) : [];
+      ids = [...(room?.ids || []), ...mailed()],
+      now = ids.length && w ? w.pets.filter(p => ids.includes(p.id) && !p.dead) : [];
     for (const [p, e] of tags)
       if (!now.includes(p)) {
         e.remove();
@@ -133,7 +135,14 @@ export function createFriendly({ store, ours, say, desktop, focus, full, locked 
         e.textContent = text;
         e.wide = e.offsetWidth;
       }
-      e.hidden = held.has(p) || !!p.bubble || p.silent || p.sink > 0.3 || p.root.classList.contains('pxm-near');
+      e.hidden =
+        held.has(p) ||
+        !!p.bubble ||
+        p.silent ||
+        p.sink > 0.3 ||
+        !!p.root.style.transform ||
+        p.root.style.visibility === 'hidden' ||
+        p.root.classList.contains('pxm-near');
       if (e.hidden) continue;
       const v = p.view,
         x = clamp(p.x - e.wide / 2, v.x0 + 4, Math.max(v.x0 + 4, v.x1 - e.wide - 4)),
@@ -282,6 +291,7 @@ export function createFriendly({ store, ours, say, desktop, focus, full, locked 
       return state;
     },
     mine,
+    named: () => !tick && label(),
     act,
     ask,
     /* Any of yours can hold one up. The others only see it from the one that is with them */
