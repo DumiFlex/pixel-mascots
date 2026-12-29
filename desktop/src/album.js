@@ -248,6 +248,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         at,
         under: `${dateOf(at)}, ${t(`in_${seasonAt(at)}`)}`,
         page: i * 2 + 1,
+        half: narrow(),
         season: seasonAt(at),
         feet: often,
         moments: stuck,

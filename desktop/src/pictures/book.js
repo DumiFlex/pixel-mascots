@@ -190,7 +190,8 @@ function layers(p) {
 const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
 
 /* ---- the open book, with nothing on it yet ---- */
-export function open(tab, t, news) {
+/* half: only one page is seen at a time, and each of them gets its own fold then (one.js) */
+export function open(tab, t, half, news) {
   const p = new Print(BOOK.w, BOOK.h),
     { x } = p;
   layers(p);
@@ -237,11 +238,12 @@ export function open(tab, t, news) {
   for (let y = 0; y < PH; y++)
     for (let i = 0; i < 30; i++) {
       const v = (1 - i / 30) ** 2;
-      for (const a of [MID - 1 - i, MID + i])
+      for (const a of half ? [] : [MID - 1 - i, MID + i])
         if (v > grain(a, y) * 1.15) box(x, i < 2 ? '#cbb185' : i < 6 ? '#e2cfa8' : '#f3e6c8', a, PY + y);
       if (i < 10)
         for (const a of [PX + i, PX + PW * 2 - 1 - i]) if ((1 - i / 10) * 0.55 > grain(a, y)) box(x, '#f3e5c5', a, PY + y);
     }
+  if (half) return p;
   for (let y = 0; y < PH; y += 1) box(x, '#a98a5c', MID, PY + y);
   for (let i = 0; i < 4; i++) {
     const y = PY + 40 + i * 92;
@@ -250,9 +252,9 @@ export function open(tab, t, news) {
   }
   return p;
 }
-function ribbon(p, colour = '#c8414b') {
+export function ribbon(p, colour = '#c8414b', a = MID - 14) {
+  p.ribbon = colour;
   const { top: x } = p,
-    a = MID - 14,
     end = BY + BH + 14;
   for (let y = PY - 1; y < end; y++) {
     const s = 0,
@@ -421,7 +423,7 @@ const SCATTER = {
 /* day: { at, under, page, season, feet, sits, lines, note, moments: [{ id, name, wide, laid, cut, card: { laid, cut } }] }
    first: no page of this day lies before this one, so what happened and what you wrote is here */
 export function dayPages(day, t) {
-  const p = open('days', t, day.news),
+  const p = open('days', t, day.half, day.news),
     { x } = p,
     d = new Date(day.at);
   /* the leaf of a calendar */
@@ -555,12 +557,12 @@ function front(p, a, b, w = 88) {
 export const TAB = { w: 46, h: 42 };
 /* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
 export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t) {
-  const p = open('cards', t, news);
+  const p = open('cards', t, half, news);
   const { x } = p;
   /* one tab for each of them, with its head. All of them above the left page where only that one is seen (half) */
   const y = BY - TAB.h - 2,
     wide = half ? TAB.w - 2 : TAB.w,
-    first = half ? BOOK.x + 2 : PX + 8,
+    first = half ? PX : PX + 8,
     step = Math.min(wide + 4, Math.floor(((half ? BOOK.w / 2 - 10 - first : PW * 2 - 16) - wide) / Math.max(1, crew.length - 1)));
   const tabs = make(BOOK.w, BOOK.h);
   crew.forEach((m, i) => {

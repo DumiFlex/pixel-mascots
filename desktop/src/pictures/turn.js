@@ -4,7 +4,7 @@
    than the book, so its canvas needs `roomOf` around it */
 import { BOOK } from './book.js';
 import { DARK } from './grid.js';
-import { ONE } from './one.js';
+import { BENT, ONE } from './one.js';
 
 const PAGE = { left: 26, y: 58, w: 329, h: 362 },
   MID = PAGE.left + PAGE.w,
@@ -113,16 +113,16 @@ export function turnPage(x, k, a, b, q, dir) {
   sheet();
 }
 
-/* the same where one page is seen at a time: it goes over to the left and round behind the book, or comes back from there */
+/* the same where one page is seen at a time: it goes over to the left and lies down on the half that is bent back, or comes from there */
 export function turnOne(x, k, a, b, q, dir) {
   const [over, below] = dir > 0 ? [a, b] : [b, a],
-    [near, far] = bent(q, dir, 2 * Math.PI),
+    [near, far] = bent(q, dir, BENT),
     [behind, before] = leaf(x, k, SINGLE, near, far, { im: over, ...SINGLE }, null, 0.34),
     f = (near + far) / 2;
-  behind();
   x.drawImage(b, 0, 0);
   only(x, k, SINGLE.x, SINGLE.y, SINGLE.w, SINGLE.h, () => x.drawImage(below, 0, 0));
   if (f < Math.PI) shade(x, k, SINGLE.x, 1, SINGLE, Math.max(0, Math.cos(f)), Math.sin(f));
+  behind();
   before();
 }
 
@@ -162,16 +162,17 @@ export function swingOpen(x, k, a, b, q) {
   cover();
 }
 
-/* the same for one page at a time: the cover swings over to the left and lies behind the book then */
+/* the same for one page at a time: the cover swings over to the left and is bent back there */
 export function swingOne(x, k, a, b, q) {
-  const wide = ONE - (BOOK.w - BOOK.wide),
+  const at = PAGE.left,
+    wide = ONE - (BOOK.w - BOOK.wide) + BOOK.x - at,
     /* the closed one stands in the middle of its picture, and so does the open one */
-    from = Math.round((ONE - (COVER.w * a.k) / k) / 2) - BOOK.x,
+    from = Math.round((ONE - (COVER.w * a.k) / k) / 2) - at,
     over = Math.round((1 - soft(within(q * 2.5))) * from),
-    f = q * 2 * Math.PI,
-    [behind, before] = leaf(x, k, between(q, BOOK.x + over, wide, a, a.k / k), f, f, { ...a, ...COVER }, null, 0.4, 8);
+    f = q * BENT,
+    [behind, before] = leaf(x, k, between(q, at + over, wide, a, a.k / k), f, f, { ...a, ...COVER }, null, 0.4, 8);
+  comeOut(x, k, b, q, over, at + over + wide);
+  only(x, k, at + over, BOOK.y - 1, wide, BOOK.tall + 20, () => x.drawImage(b, over * k, 0));
   behind();
-  comeOut(x, k, b, q, over, BOOK.x + over + wide);
-  only(x, k, BOOK.x + over, BOOK.y - 1, wide, BOOK.tall + 20, () => x.drawImage(b, over * k, 0));
   before();
 }
