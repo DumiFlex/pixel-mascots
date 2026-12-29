@@ -6,7 +6,7 @@ import { clamp, putOn } from './rules.js';
 import { Scene } from './scene.js';
 import { COINS, PARTS } from './story.js';
 import { EARTHS, FOLDED, HALF, SPADE, chart, heaps } from './story-art.js';
-import { FINDS } from './treasure.js';
+import { FINDS, REACH } from './treasure.js';
 import { ease, hill, lerp } from './util.js';
 
 const SAYS = ['What is this?', 'Another piece!', 'And one more!', 'Only one is missing!', 'The last one!'],
@@ -236,8 +236,11 @@ async function dig(s, map, tale, tell) {
     earth = EARTHS[map],
     grows = heaps(earth);
   s.says(p, 'Today we dig!', 1800);
-  await s.gather(guests, (grows[0].w + 6) * u);
-  const from = clamp(p.x, p.range()[0] + 30 * u, p.range()[1]); // there has to be room to step back
+  /* he digs a little further on, and steps back to here when there is something to see */
+  const back = Math.max(16 * u, REACH[map] * u + p.half * 0.85 - spade.far);
+  await s.gather(guests, (grows[0].w + 6) * u + back);
+  const [least, most] = p.range(),
+    from = clamp(p.x + back, least + back, most);
   await s._(spade.fetch(() => from));
   p.dir = 1;
   const x = p.x + spade.far,
@@ -298,7 +301,7 @@ async function dig(s, map, tale, tell) {
   await s.wait(1200);
   /* out of the way with the spade, so that he isn't behind it */
   await again(spade.lies);
-  await s._(p.walk(clamp(p.x - Math.max(16 * u, find.half * u + p.half * 0.85 - spade.far), ...p.range()), 'carry'));
+  await s._(p.walk(clamp(p.x - back, ...p.range()), 'carry'));
   p.dir = 1;
   if (find.break) await find.break();
   const stuck = await s._(spade.lay());

@@ -1,7 +1,6 @@
 /* What they dig up where the X is, one for each map (story.js). Each is made with { s: the scene, p: who digs, u, x and y: where it
    comes up, put(picture, dx, dy), strike(then): once more with the spade, spray(colours, high, n), others(fn): the guests } and gives
      knock, says   what the spade hears and what p says to that
-     half          how wide it is, from its middle to the left
      break()       something to do first, with the spade still in hand
      come()        there it is
      open(tell)    and it opens. tell() when you can see what is in it. Gives what has to be in the picture
@@ -22,7 +21,6 @@ const chest = ({ s, u, put, x, y }) => {
   let shut,
     open = [];
   return {
-    half: BOX.w / 2,
     high: BOX.h + 4,
     from: BOX.h,
     shut: () => (shut = put(SHUT)),
@@ -72,7 +70,6 @@ function ice(o) {
     ...box,
     knock: 'clink',
     says: SAYS.ice,
-    half: 24,
     async break() {
       const block = put(BLOCKS[0]);
       await rise(s, block, 1200);
@@ -123,7 +120,6 @@ function sand({ s, p, u, x, y, put, spray, others }) {
   return {
     knock: 'knock',
     says: SAYS.hard,
-    half: 28,
     high: 40,
     from: 22,
     async come() {
@@ -179,7 +175,6 @@ function deep({ s, p, u, x, y, put, others }) {
   return {
     knock: 'knock',
     says: SAYS.hard,
-    half: 30,
     high: 44,
     from: 22,
     async come() {
@@ -265,4 +260,6 @@ function sky(o) {
   };
 }
 
+/* how far it reaches to the left from its middle, for who has to stand beside it */
+export const REACH = { map: 17, ice: 24, sand: 28, deep: 30, sky: 17 };
 export const FINDS = { map, ice, sand, deep, sky };

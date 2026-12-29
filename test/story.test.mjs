@@ -26,7 +26,7 @@ import {
   waitsFor,
 } from '../player/story.js';
 import { EARTHS, chart, heaps } from '../player/story-art.js';
-import { FINDS } from '../player/treasure.js';
+import { FINDS, REACH } from '../player/treasure.js';
 import { GIFTS, treasures } from '../player/treasures.js';
 
 const day = n => `2026-12-${String(n).padStart(2, '0')}`,
@@ -211,8 +211,8 @@ test('every map has its pieces, its treasure and its words', () => {
     assert.equal(heaps(EARTHS[id]).length, 7, id);
     const find = FINDS[id]({ u: 1 });
     for (const k of ['come', 'open', 'close']) assert.equal(typeof find[k], 'function', `${id} ${k}`);
-    for (const k of ['half', 'high', 'from']) assert.ok(find[k] > 0, `${id} ${k}`);
-    assert.ok(find.says, id);
+    for (const k of ['high', 'from']) assert.ok(find[k] > 0, `${id} ${k}`);
+    assert.ok(REACH[id] > 0 && find.says, id);
     assert.ok(WORDS[`story_${id}`], id);
     if (id === 'map') continue;
     for (const n of [1, PARTS + 1]) assert.ok(WORDS[`story_${id}_${n}`], `${id} ${n}`);
