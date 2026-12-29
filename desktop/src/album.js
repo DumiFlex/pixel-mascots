@@ -26,7 +26,7 @@ import { roomOf, swingOne, swingOpen, turnOne, turnPage } from './pictures/turn.
 import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
 import { BIRD } from './reporter.js';
-import { cardsOf, daysOf, wideAsPhoto } from './shelves.js';
+import { cardsOf, daysOf, newsOf, wideAsPhoto } from './shelves.js';
 
 const CACHED = 40, // moments whose pictures are at hand
   WAITING = 20, // pictures without an answer; the oldest makes room
@@ -171,6 +171,34 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     const l = daysOf(book, dayKey);
     return l.length ? l : [{ day: dayKey(Date.now()), moments: [] }];
   };
+  /* What is new, apart from what is on the page you look at. at: that page */
+  const newIn = at => {
+    const l = newsOf({
+      days: spreads(),
+      kept: kept(),
+      crew: store.met
+        .map(id => store.pack(id))
+        .filter(Boolean)
+        .map(p => [p.id, p.secrets]),
+    });
+    const here = x => at && x.tab === at.tab && x.i === at.i && (x.tab === 'days' || x.who === at.who),
+      far = l.filter(x => !here(x)),
+      mine = far.filter(x => at && x.tab === at.tab && (x.tab === 'days' || x.who === at.who));
+    return {
+      all: l,
+      here: l.filter(here),
+      days: far.filter(x => x.tab === 'days').length,
+      cards: far.filter(x => x.tab === 'cards').length,
+      of: id => far.filter(x => x.who === id).length,
+      back: mine.filter(x => x.i < at.i).length,
+      on: mine.filter(x => x.i > at.i).length,
+    };
+  };
+  /* what was new when this page was opened still says so while you look at it */
+  const seenOn = (v, key) => {
+    if (v.page0 !== key) Object.assign(v, { page0: key, shown: new Set() });
+    return v.shown;
+  };
   async function drawDays(v) {
     const all = spreads(),
       i = Math.max(0, Math.min(all.length - 1, v.i ?? all.findIndex(x => x.day === all.at(-1).day))),
@@ -178,6 +206,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       at = new Date(`${day}T12:00`),
       kept = book.days[day],
       first = !all[i - 1] || all[i - 1].day !== day,
+      shown = seenOn(v, `days ${i}`),
       stuck = [];
     for (const [n, m] of l.entries()) {
       const f = await film(m.id);
@@ -187,6 +216,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         id: m.id,
         name: m.name,
         waits: m.waits,
+        fresh: m.diary || shown.has(m.id),
         wide: wideAsPhoto(m),
         laid: lay(m, 'photo'),
         cut,
@@ -213,6 +243,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         sits: pack && pose(pack, 'idle', 4, store.wears(pack)),
         first,
         turns: [i > 0, i < all.length - 1],
+        news: newIn({ tab: 'days', i }),
       },
       t,
     );
@@ -235,9 +266,12 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       { eggs, rest, got, more } = all[i];
     v.who = who.id;
     v.i = i;
+    const shown = seenOn(v, `cards ${who.id} ${i}`);
     const card = async m => {
       const f = await film(m.id);
-      return f && { id: m.id, name: m.name, fresh: m.fresh, laid: lay(m, 'little'), cut: f.cuts[stillOf(m, f)] };
+      return (
+        f && { id: m.id, name: m.name, fresh: m.fresh || shown.has(m.id), laid: lay(m, 'little'), cut: f.cuts[stillOf(m, f)] }
+      );
     };
     const shape = ({ egg, nr }) => {
       const [a, f] = bestOf(who.id, egg.id) || [],
@@ -268,6 +302,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         page: i * 2 + 1,
         turns: [i > 0, i < all.length - 1],
         half: narrow(),
+        news: newIn({ tab: 'cards', who: who.id, i }),
       },
       t,
     );
@@ -1005,6 +1040,10 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     /* how many wait for your answer */
     get waiting() {
       return book.moments.length - kept().length;
+    },
+    /* how many lie in it that you haven't seen */
+    get news() {
+      return new Set(newIn().all.map(x => x.id)).size;
     },
     writeDay,
     loaded,

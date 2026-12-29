@@ -14,7 +14,7 @@ const ID = /^[0-9a-f]{12}$/,
   KINDS = ['everyday', 'season', 'together', 'egg'],
   AS = ['card', 'photo', 'postcard'],
   PLACE = /^(room:)?[a-z]{2,20}$/,
-  CHANGES = ['as', 'back', 'fresh', 'waits', 'pic', 'name', 'clothes', 'box', 'wears', 'was'],
+  CHANGES = ['as', 'back', 'fresh', 'diary', 'waits', 'pic', 'name', 'clothes', 'box', 'wears', 'was'],
   WEAR = /^[\w:+-]{1,200}$/,
   ICONS = ['egg', 'heart', 'time', 'star'];
 const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
@@ -53,7 +53,8 @@ export function cleanMoment(raw) {
     ground: whole(raw.ground, 0, 400),
     as: AS.includes(raw.as) ? raw.as : 'card',
     ...(typeof raw.back === 'string' && PLACE.test(raw.back) && { back: raw.back }), // the background it has
-    fresh: raw.fresh === true,
+    fresh: raw.fresh === true, // its card hasn't been seen yet
+    ...(raw.diary === true && { diary: true }), // nor has it on the page of its day
     ...(raw.first === true && { first: true }), // of an easter egg nobody had seen before: that one waits as long as it takes
     ...(raw.waits === true && { waits: true }), // one of them took it, and you haven't said whether you want it
     ...(raw.taker && { taker: text(raw.taker, 60) }), // who that was

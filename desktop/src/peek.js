@@ -21,9 +21,9 @@ export function createPeek({ root, album, open, t }) {
     root.append(el);
   };
   const say = () => {
-    const n = album.waiting,
+    const n = album.news,
       word = n ? t(n > 1 ? 'book_new_n' : 'book_new_1', { n }) : '';
-    el.lastChild.textContent = n || '';
+    el.lastChild.textContent = n ? { dot: '\u00a0', label: 'new' }[globalThis.MARK] || n : '';
     el.setAttribute('aria-label', [t('book_open'), word].filter(Boolean).join('. '));
     el.title = word;
   };

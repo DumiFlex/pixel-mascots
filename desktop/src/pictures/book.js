@@ -190,10 +190,11 @@ function layers(p) {
 const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
 
 /* ---- the open book, with nothing on it yet ---- */
-export function open(tab, t) {
+export function open(tab, t, news) {
   const p = new Print(BOOK.w, BOOK.h),
     { x } = p;
   layers(p);
+  p.news = news;
   /* its shadow on whatever is behind it */
   for (let i = 5; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', BX - 2, BY + i + 3, BW + 4, BH + 1, 3);
   ['days', 'cards'].forEach((k, i) => {
@@ -213,6 +214,7 @@ export function open(tab, t) {
     dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
     spot(p, { tab: k }, BX + BW, y, w, 40, t(`book_${k}`), { on, lit: [0, 1, 1, 1] });
     p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
+    mark(p, BX + BW + w - 7, y + 3, news?.[k], 'side');
   });
   leather(x, BX, BY, BW, BH);
   for (const [a, b, i, j] of [
@@ -390,6 +392,38 @@ const ICONS = {
 };
 const INKS = { k: DARK, w: '#ffffff', y: '#ffd45e', r: '#e2495b' };
 
+/* it leads to something new: n of them. a, b: the corner it hangs over */
+export function mark(p, a, b, n, flag = 'up') {
+  if (!n) return;
+  const { top: x } = p,
+    how = globalThis.MARK || 'dot',
+    RED = '#e2574c';
+  if (how === 'dot') {
+    soft(x, DARK, a - 6, b - 5, 11, 11, 3);
+    soft(x, RED, a - 5, b - 4, 9, 9, 2);
+    box(x, '#f7a79b', a - 3, b - 3, 2, 2);
+  } else if (how === 'count') {
+    soft(x, DARK, a - 8, b - 6, 15, 14, 3);
+    soft(x, RED, a - 7, b - 5, 13, 12, 2);
+    p.high = [
+      ...(p.high || []),
+      { text: String(n), x: a - 0.5, y: b + 4, colour: '#ffffff', align: 'center', size: 8.4, most: 12 },
+    ];
+  } else if (how === 'flag') {
+    /* a strip of paper that sticks out */
+    if (flag === 'up') {
+      box(x, DARK, a - 14, b - 9, 10, 16);
+      box(x, RED, a - 13, b - 8, 8, 14);
+      box(x, '#f7a79b', a - 13, b - 8, 1, 14);
+      box(x, '#b53d37', a - 13, b + 4, 8, 2);
+    } else {
+      box(x, DARK, a - 8, b - 5, 20, 10);
+      box(x, RED, a - 7, b - 4, 18, 8);
+      box(x, '#f7a79b', a - 7, b - 4, 18, 1);
+      box(x, '#b53d37', a - 7, b - 4, 2, 8);
+    }
+  } else label(p, 'new', a - 18, b - 6, 24);
+}
 /* a small red label over what is new */
 function label(p, text, a, b, w) {
   soft(p.top, DARK, a, b, w, 13, 2);
@@ -407,7 +441,7 @@ const SCATTER = {
 /* day: { at, under, page, season, feet, sits, lines, note, moments: [{ id, name, wide, laid, cut, card: { laid, cut } }] }
    first: no page of this day lies before this one, so what happened and what you wrote is here */
 export function dayPages(day, t) {
-  const p = open('days', t),
+  const p = open('days', t, day.news),
     { x } = p,
     d = new Date(day.at);
   /* the leaf of a calendar */
@@ -429,6 +463,7 @@ export function dayPages(day, t) {
     put(p, as.laid, as.cut, a, b);
     spot(p, { take: m.id }, a, b, as.laid.print.w, as.laid.print.h, m.name);
     if (m.waits) label(p, t('book_waits'), a + as.laid.print.w - 34, b - 5, 40);
+    else if (m.fresh) label(p, t('book_new'), a + as.laid.print.w - 24, b - 7, 30);
   };
   const [big, ...rest] = day.moments;
   if (big) {
@@ -475,7 +510,7 @@ export function dayPages(day, t) {
   ])
     dots(x, ...SCATTER[day.season], LEFT + a, PY + b);
   numbers(p, day.page);
-  turn(p, day.turns, t);
+  turn(p, day.turns, t, day.news);
   ribbon(p);
   /* whoever was in it most sits on the book */
   if (day.sits) p.top.drawImage(day.sits, LEFT + 190, BY + 3 - day.sits.height);
@@ -486,12 +521,12 @@ const numbers = (p, n) => {
   p.small(String(n + 1), PX + PW * 2 - 18, PY + PH - 5, { colour: SOFT, size: 8, align: 'right' });
 };
 /* the corners you turn the pages with. [back, on]: whether there is one before and after it */
-function turn(p, [back, on] = [], t) {
-  if (back) fold(p, -1, PX, t);
-  if (on) fold(p, 1, PX + PW * 2 - 1, t);
+function turn(p, [back, on] = [], t, news) {
+  if (back) fold(p, -1, PX, t, news?.back);
+  if (on) fold(p, 1, PX + PW * 2 - 1, t, news?.on);
 }
 /* one of them. a: the edge of the page it is at */
-export function fold(p, side, a, t) {
+export function fold(p, side, a, t, news) {
   const b = PY + PH - 1,
     n = 17;
   for (let q = 0; q < n; q++)
@@ -501,6 +536,7 @@ export function fold(p, side, a, t) {
       box(p.top, c, a - side * i, b - q);
     }
   spot(p, { turn: side }, side < 0 ? a : a - 38, b - 38, 39, 39, t(`book_${side < 0 ? 'back' : 'on'}`), { fold: side });
+  mark(p, side < 0 ? a + 22 : a - 14, b - 14, news, 'up');
 }
 
 /* ---- the cards ---- */
@@ -536,8 +572,8 @@ function front(p, a, b, w = 88) {
 /* the tab of a mascot, as far as it looks out from behind the book */
 export const TAB = { w: 46, h: 42 };
 /* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
-export function cardPages({ who, crew, slots, kept, page, turns, half }, t) {
-  const p = open('cards', t);
+export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t) {
+  const p = open('cards', t, news);
   const { x } = p;
   /* one tab for each of them, with its head. All of them above the left page where only that one is seen (half) */
   const y = BY - TAB.h - 2,
@@ -616,7 +652,8 @@ export function cardPages({ who, crew, slots, kept, page, turns, half }, t) {
   p.small(who.rest, RIGHT + 4, PY + 45, { colour: SOFT, size: 9 });
   fill(1, kept);
   numbers(p, page);
-  turn(p, turns, t);
+  turn(p, turns, t, news);
+  crew.forEach((m, i) => mark(p, first + i * step + wide - 4, y + 2, m.id !== who.id && news?.of(m.id)));
   ribbon(p, '#4f83cc');
   return p;
 }
@@ -1012,11 +1049,13 @@ export function printBook(p, k) {
   }
   x.imageSmoothingEnabled = false;
   x.drawImage(p.over, 0, 0, p.w * k, p.h * k);
-  for (const l of [p.words, p.high || []])
-    if (l.length) {
-      const q = new Print(p.w, p.h);
-      q.words = l;
-      x.drawImage(show({ print: q }, null, k)[0], 0, 0);
-    }
+  for (const l of [p.words, p.high || []]) write(x, p, k, l);
   return c;
+}
+/* words over a picture that is k times the size of p */
+export function write(x, { w, h }, k, words) {
+  if (!words?.length) return;
+  const q = new Print(w, h);
+  q.words = words;
+  x.drawImage(show({ print: q }, null, k)[0], 0, 0);
 }

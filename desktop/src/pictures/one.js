@@ -1,6 +1,6 @@
 /* The open book with one page at a time, for a screen both don't fit on. It is put together from the picture of both: the page, and
    at its other side the edge of the book, so that it is a whole book and nothing is cut off. */
-import { BOOK, PAGE, fold } from './book.js';
+import { BOOK, PAGE, fold, write } from './book.js';
 import { make } from './grid.js';
 
 /* what is left out of each: [from, to]. In there is only the fold in the middle, the ribbon and the other page */
@@ -33,9 +33,12 @@ export function onePage(p, im, k, side, t) {
   const q = { top: x, spots };
   x.save();
   x.scale(k, k);
-  if (side) fold(q, -1, PAGE.x, t);
-  else fold(q, 1, PAGE.x + PAGE.w * 2 - 1 - (b - a), t);
+  const { news } = p,
+    there = news && news[side ? 'back' : 'on'] + news.here.filter(n => n.side !== side).length; // new on the page it leads to
+  if (side) fold(q, -1, PAGE.x, t, there);
+  else fold(q, 1, PAGE.x + PAGE.w * 2 - 1 - (b - a), t, there);
   x.restore();
+  write(x, { w: ONE, h: BOOK.h }, k, q.high);
   const { note } = p;
   return { picture: c, p: { ...p, w: ONE, spots, note: note && side ? { ...note, x: note.x - (b - a) } : undefined } };
 }
