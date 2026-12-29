@@ -163,8 +163,11 @@ try {
       await picture(`quiet-${String(i).padStart(2, '0')}`, x, y - high, (x1 - x0) * k, high);
       await wait(900);
     }
-    const down = await page.run(() => pixelMascots.store.world.pets.filter(p => p.busy === 'over').map(p => p.id)),
-      able = await page.run(() => pixelMascots.store.packs.filter(p => p.states.over).map(p => p.id));
+    /* whoever is in the middle of a trick finishes it first */
+    const able = await page.run(() => pixelMascots.store.packs.filter(p => p.states.over).map(p => p.id)),
+      peeks = () => page.run(() => pixelMascots.store.world.pets.filter(p => p.busy === 'over').map(p => p.id));
+    await until(async () => (await peeks()).length >= able.length, 30000);
+    const down = await peeks();
     check(
       'quiet hours: they look over the edge',
       able.every(id => down.includes(id)),

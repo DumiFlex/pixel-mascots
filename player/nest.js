@@ -548,6 +548,10 @@ export class Nest {
     this.empty();
     await p.jump(p.ground, this.x + k * far, { high: 16 * this.u, seat: 0 });
   }
+  /* he only sits in it: neither getting in or out, nor building it, nor in your hand */
+  rests(p) {
+    return this.sitter === p && p.busy === 'nest' && !this.busy && !this.held;
+  }
   /* what he does in there */
   rest(p) {
     const mine = p === this.owner && !this.world.still;

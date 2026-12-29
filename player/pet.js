@@ -1494,7 +1494,7 @@ export class Pet {
         return;
       }
     }
-    if (this.ducks && ['', 'work', 'sleep', 'mind'].includes(this.busy)) return this.duckDown();
+    if (this.ducks && (['', 'work', 'sleep', 'mind'].includes(this.busy) || w.nest.rests(this))) return this.duckDown();
     if (!this.asleep && t - (this.ate ??= t) >= 60000) {
       this.ate = t;
       if (this.own.empty < HUNGRY) {
