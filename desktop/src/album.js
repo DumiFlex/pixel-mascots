@@ -120,7 +120,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
   };
-  const lay = (r, as) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null });
+  const lay = (r, as, low) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null, low });
   const dateOf = at => {
     const d = new Date(at);
     return `${d.getDate()} ${t(`mon_${d.getMonth()}`)} ${d.getFullYear()}`;
@@ -232,7 +232,7 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         waits: m.waits,
         fresh: m.diary || shown.has(m.id),
         wide: wideAsPhoto(m),
-        laid: lay(m, 'photo'),
+        laid: lay(m, 'photo', true),
         cut,
         card: n === 2 && { laid: lay(m, 'card'), cut },
       });

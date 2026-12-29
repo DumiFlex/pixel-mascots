@@ -3,6 +3,7 @@
 import { Scene } from '../../player/scene.js';
 import { selfie, snap, spotFor } from '../../player/snap.js';
 import { going, goings, shotsOf } from './moments.js';
+import { seenBest } from './pick.js';
 import { BIRD, Reporter } from './reporter.js';
 
 export const REST = 10 * 60e3, // ms between two pictures nobody asked for, twice as long after each one you didn't answer
@@ -35,6 +36,14 @@ export const free = (w, on) =>
       !['held', 'drop', 'thrown', 'secret', 'moment', 'danger', 'play', 'leave', 'sleep'].includes(p.busy)
     );
   });
+
+/* those that say themselves what their picture is, see shot() in player/scene.js: nobody presses the button before that */
+export const SHOTS =
+  'race snow wake chase fish ice lullaby tower campfire fountain bath ride hat tongue revenge hide goal copy band listen carol story photo yawn share sit huff block unplug soak shock behind shove peck bird spell setfree morning hatjet housecall squatter court dragon'.split(
+    ' ',
+  );
+const waits = on => on?.kind === 'group' && SHOTS.includes(on.id);
+const missedIt = on => waits(on) && !on.run.shown;
 
 const keyOf = on => (on.kind === 'egg' ? `${on.by}:${on.id}` : `all:${on.id}`);
 /* everybody who is in it now */
@@ -136,7 +145,8 @@ export class Photographer {
       }
       this.runs.delete(run);
       r.shots = shotsOf(this.list(), run); // whoever is still on the way there may take longer than they are kept
-      if (r.first || lost) this.owed.push({ ...r, r, over: now, shots: r.shots });
+      /* no goal, no picture: the next time */
+      if ((r.first || lost) && !missedIt(r.on)) this.owed.push({ ...r, r, over: now, shots: r.shots });
       if (hush) continue;
       /* they have just taken one of all of them, with the camera on its legs */
       if (r.id === 'photo') {
@@ -209,6 +219,11 @@ export class Photographer {
     p.loop(p.pack.states.idle[0]); // also while you type: lying low would look as if that were all
     while (this.waits || this.asking()) await p.wait(250);
   }
+  /* is there anything to take yet? The button is pressed when there is, and at the latest when it is over */
+  ready(on) {
+    if (!on.run.open) return true;
+    return on.kind === 'egg' ? seenBest(this.list(), on) : !waits(on) || !!on.run.shown;
+  }
   /* somebody nearby comes with a camera */
   send(w, on, r = {}) {
     if (!on) return false;
@@ -227,9 +242,9 @@ export class Photographer {
       s.unseen = true;
       const press = () => {
         r.pressed = true;
-        this.show(p.id, on, { not: p.id, r });
+        if (!missedIt(on)) this.show(p.id, on, { not: p.id, r });
       };
-      await s._(snap(s, at, press));
+      await s._(snap(s, at, press, { scene: on.run, ready: () => this.ready(on) }));
       s.close();
       await this.stay(p);
     }, 'play');
@@ -250,15 +265,24 @@ export class Photographer {
       from = this.clock();
     let shots = had || [];
     const watch = () => {
+      if (missedIt(on)) return !on.run.open;
       const l = shotsOf(this.list(), on.run);
       if (l.length >= shots.length) shots = l;
       return !on.run.open || this.clock() - from > STAYS;
     };
     try {
-      await bird.come(p, castOf(w, on));
+      /* it looks at whoever it is about, wherever they run */
+      const look = () => {
+        const l = (on.run.open ? on.run.key?.who || castOf(w, on) : [p]).filter(q => !this.out(w, q));
+        return l.length ? l.reduce((x, q) => x + q.x, 0) / l.length : null;
+      };
+      await bird.come(p, castOf(w, on), look);
       if (had) await bird.click();
       else if (on.run.open) {
-        await bird.click();
+        await bird.click(
+          () => this.ready(on),
+          () => !missedIt(on),
+        );
         await bird.over(0, watch);
       }
       if (shots.length && this.on()) {

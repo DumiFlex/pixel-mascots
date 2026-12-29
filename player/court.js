@@ -486,10 +486,12 @@ const knighting = async (s, { king, knight, tell, still, d, seat, line }) => {
     await s.wait(420);
     await bird.fly(...over(x, y - 14 * u, -30), 240, { a: -30 });
   };
+  s.shot([king, knight]);
   await tap(near);
   /* over his head to the other side */
   await bird.fly(...over(rump[0], rump[1] - 14 * u, -30), 460, { a: -30, high: 14 });
   await tap(rump);
+  s.endShot();
   bird.fly(king.x - d * 4 * u, king.y - 62 * u, 700, { a: 50, high: 8 });
   s.sound('fanfare', { loud: 0.7 });
   const proud = tell(knight, async x => (await x.play('knighted'), still(x)));
@@ -580,6 +582,7 @@ const feast = async (s, { king, guard, crier, guests, minstrel, jester, knight, 
         },
         14000,
       );
+  if (!knight) s.shot([king, ...diners], board);
   const meal = diners.map(dine);
   /* the guard may not leave his post, but nobody looks */
   if (guard)
@@ -599,6 +602,7 @@ const feast = async (s, { king, guard, crier, guests, minstrel, jester, knight, 
     );
   await s.all([...meal, ...acts.filter(Boolean)]);
   tune.stop();
+  if (!knight) s.endShot();
   s.set(king.pick('quiet'));
   await put(s, [board], false);
   await s.all(diners.map(q => tell(q, async x => (await x.jump(s.ground, x.x), (x.dir = -d), still(x)))));

@@ -905,7 +905,11 @@ export const NESTS = {
       else if (Math.random() < NEST.spite) return spite(s, p, g, side);
       else {
         if (kind === 'stomp') await stomped(s, p, g, side);
-        if (g.here && n.sitter === q) await TOOLS[tool](s, p, g, side, d.tools[tool]);
+        if (g.here && n.sitter === q) {
+          s.shot([p, q], n.front);
+          await TOOLS[tool](s, p, g, side, d.tools[tool]);
+          s.endShot();
+        }
       }
       n.keeps = null;
       if (n.sitter === q && g.here) await s._(g.do(x => yields(x, -side)));
@@ -956,7 +960,9 @@ async function cushion(s, p, g, side) {
   p.loop(p.pick('quiet'));
   s.says(p, one(d.top), 2200);
   s.react('laugh');
+  s.shot([p, q], n.front);
   await s.wait(5200);
+  s.endShot();
   /* that is enough. It gets up, and he comes down where he wanted to be all along */
   s.says(q, '…', 900);
   await s.wait(900);
@@ -986,6 +992,8 @@ async function vanished(s, p, g, side) {
   await s._(p.walk(n.x + side * (n.half + p.half * 0.75)));
   await s._(p.jump(n.surface, n.x, { high: 40 * s.u, seat: n.lift(q) + q.pack.body.h * q.cell * 0.5, on: q }));
   s.sound('squeak', { by: q, x: q.x });
+  s.shot([p, q], n.front);
+  s.wait(900).then(() => s.endShot());
   s.react('laugh');
   g.do(x => x.act('tickle', { rate: 1.2 }));
   await s._(flung(p, side, 1));
@@ -1000,6 +1008,7 @@ async function spite(s, p, g, side) {
   g.do(x => (face(x, p), x.loop(x.pick('scared'))));
   await s.wait(700);
   await s._(p.walk(n.x + side * (p.pack.nest.gap + 4) * s.u));
+  s.shot([p, q], n.front);
   const apart = n.takeApart(p);
   /* the second pull, and there is nothing left to sit in */
   g.do(async x => {
@@ -1010,6 +1019,7 @@ async function spite(s, p, g, side) {
     x.loop(x.pick('scared'));
   });
   await s._(apart);
+  s.endShot();
   g.do(async x => {
     await x.act('failed', { rate: 1.3 });
     await x.walk(x.room(x.x - side * 60 * s.u));

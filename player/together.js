@@ -235,6 +235,7 @@ export const GROUP = {
     let first = null,
       last = null,
       behind = 0;
+    s.shotWhile(() => all.filter(q => q !== out && q.player.id === runs(q).id).length > all.length / 2);
     const falls = Math.random() < 0.35 ? one(all.filter(q => q !== out && q.has('slip'))) : null;
     await s.all(
       all
@@ -298,6 +299,8 @@ export const GROUP = {
       });
       await s.wait(460);
       s.burst(...b, ['#fff', '#dbe8f4'], 9, 36, 2 * s.u);
+      s.shot([p, q]);
+      s.wait(260).then(() => s.endShot());
       const x0 = q.x;
       tell(q, x => {
         x.dir = -d;

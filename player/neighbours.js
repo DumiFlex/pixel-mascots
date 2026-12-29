@@ -24,7 +24,9 @@ const enters = async (s, x, p) => {
   x.air = true;
   x.on = '';
   x.loop(x.pick('leap'));
+  s.wait(160).then(() => s.shot([p, x]));
   await x.over(620, t => {
+    if (t > 0.62) s.endShot();
     x.x = lerp(x0, a, t);
     x.y = lerp(y0, b + x.pack.body.h * 0.1 * p.cell, t) - 26 * s.u * hill(t);
     x.size = 1 - 0.85 * ease(Math.max(0, t * 1.6 - 0.6));

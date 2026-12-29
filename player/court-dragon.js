@@ -373,6 +373,7 @@ const dragon = {
     await s._(it.sit());
     await s._(it.to({ hy: 13, hx: -6 }, 420));
     s.sound('drumroll', { loud: 0.5 });
+    s.shot([gus], it.prop);
     const dubbed = gusTo('dubs');
     for (const ms of [1080, 1370]) {
       await s.wait(ms);
@@ -385,6 +386,7 @@ const dragon = {
         s.bit(x, y, { color: '#fff0a0', size: 2 * u, ms: 420, to: [[i * 13 * u, j * 13 * u, 0]] });
     }
     await s._(dubbed);
+    s.endShot();
     const put = gusTo('sheathes').then(() => s.set(gus.pick('quiet')));
     s.sound('fanfare', { loud: 0.7 });
     s.burst(it.x - d * 20 * u, s.ground.y - 80 * u, ['#f2b632', '#ffe48a', '#d62f3f', '#8563d6'], 18, 34 * u, 2 * u);

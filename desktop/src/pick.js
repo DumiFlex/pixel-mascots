@@ -86,6 +86,21 @@ const isBest = (m, c) => {
   return b && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < 3 : !c?.anim);
 };
 
+/* the easter eggs that say themselves what their picture is, see shot() in player/scene.js */
+export const SAYS = {};
+/* has the best of this easter egg been there? With most of them nobody knows, and any moment will do */
+export const seenBest = (list, on) =>
+  !(bestOf(on.by, on.id) || SAYS[on.by]?.includes(on.id)) ||
+  list.some(
+    m =>
+      m.on?.run === on.run &&
+      (m.on.key ||
+        isBest(
+          m,
+          m.crew.find(c => c.id === on.by),
+        )),
+  );
+
 /* the box around what is drawn, in pixels of the picture: [left, top, right, bottom], or null when there is nothing */
 const boxes = new WeakMap();
 export function boxOf(px, w, h) {
@@ -141,15 +156,29 @@ export const cast = (m, only) => {
 };
 const boxAround = (m, c) =>
   m.parts.reduce((b, p) => (p.pet === c.id ? around(b, spot(p)) : b), null) || [c.x - c.half, c.y - c.high, c.x + c.half, c.y];
+/* around what a scene says has to be in its picture, when it says so */
+const keyBox = m =>
+  m.on?.key &&
+  [
+    ...m.crew.filter(c => m.on.key.includes(c.id)).map(c => boxAround(m, c)),
+    ...m.parts.filter(p => p.key === m.on.run && p.fade !== 0).map(spot),
+  ].reduce(around, null);
 /* what belongs in the picture, and the box around all of it */
 export function frame(m, only) {
   let who = cast(m, only),
     box = null;
-  const first = who.find(c => c.id === m.on?.by) || who[0];
+  const key = keyBox(m),
+    must = key ? who.filter(c => m.on.key.includes(c.id)) : [],
+    first = key ? null : who.find(c => c.id === m.on?.by) || who[0],
+    mid = key ? (key[0] + key[2]) / 2 : first?.x;
   /* whoever is too far away stays out of it, so nobody is cut in half at the side */
-  if (first) {
-    const l = who.map(c => ({ c, b: boxAround(m, c) })).sort((p, q) => Math.abs(p.c.x - first.x) - Math.abs(q.c.x - first.x));
-    who = [];
+  if (first || key) {
+    const l = who
+      .filter(c => !must.includes(c))
+      .map(c => ({ c, b: boxAround(m, c) }))
+      .sort((p, q) => Math.abs(p.c.x - mid) - Math.abs(q.c.x - mid));
+    who = [...must];
+    box = key;
     for (const { c, b } of l) {
       const all = around(box, b);
       if (c !== first && (all[2] - all[0] > WIDE || all[3] - all[1] > HIGH)) continue;
@@ -183,6 +212,10 @@ export function frame(m, only) {
       continue;
     }
     const s = spot(p);
+    if (p.key && p.key === m.on?.run) {
+      all.push(p);
+      continue;
+    }
     if (!s || s[0] > near[2] || s[2] < near[0] || s[1] > near[3] || s[3] < near[1]) continue;
     all.push(p);
     const more = around(box, s);
@@ -259,7 +292,7 @@ export function worth(m, only) {
     lead = x.who.find(c => c.id === m.on?.by),
     busy = group ? (x.who.reduce((n, c) => n + does(c), 0) / x.who.length + (lead ? does(lead) : 0)) / 2 : 1,
     good = x.who.length ? x.who.filter(p => p.good).length / x.who.length : 1,
-    fits = Math.min(1, (group ? WIDE : SMALL) / (c - a), HIGH / (d - b));
+    fits = m.on?.key ? 1 : Math.min(1, (group ? WIDE : SMALL) / (c - a), HIGH / (d - b));
   return (
     (0.1 + good) *
     (0.3 + busy) *
@@ -270,7 +303,8 @@ export function worth(m, only) {
     (group ? 1.1 - Math.min(1, Math.max(0, ...Object.values(hidden(x.parts)).map(([a, b]) => Math.max(a, b)))) : 1) *
     (group && m.on.id === 'tower' ? ((d - b) / 40) ** 3 : 1) * // the higher the better
     (group && m.on.id === 'carol' && !m.said ? 0.2 : 1) * // while they sing, not how they cheer afterwards
-    (isBest(m, x.who[0]) ? 99 : 1)
+    (isBest(m, x.who[0]) ? 99 : 1) *
+    (m.on?.key ? 999 : 1)
   );
 }
 const RANK = { egg: 2, group: 1 };
@@ -293,7 +327,7 @@ export function pick(list, only) {
   let at = to,
     best = -1;
   for (let i = from; i <= to; i++) {
-    const v = worth(list[i], only ?? on?.by);
+    const v = worth(nearer(list[i]), only ?? on?.by);
     if (v > best || (!on && v === best)) [at, best] = [i, v]; // nothing going on: as it was when you pressed
   }
   return { at, from, to, on };
@@ -308,17 +342,21 @@ const CLEAR = [
   [1, 0.12], // and where all of them hardly fit, at least every face is seen
 ];
 const over = (parts, by, [some, face]) => Object.entries(hidden(parts, by)).filter(([, [a, b]]) => a > some || b > face);
+const BLOCK = '*';
 export function apart(list, i) {
   const m = list[i],
     x = m.on?.kind === 'group' && frame(m);
   if (!x || x.who.length < 2) return list;
-  const names = new Set(x.who.map(c => c.id)),
-    parts = x.parts.filter(p => p.pet && p.pack && names.has(p.pet));
+  /* where the scene says who has to be in it, they stand as they have to: somebody on somebody's back, all of them in a tub */
+  const as = id => (m.on.key?.includes(id) ? BLOCK : id),
+    names = new Set(x.who.map(c => c.id)),
+    parts = x.parts.filter(p => p.pet && p.pack && names.has(p.pet)).map(p => (as(p.pet) === p.pet ? p : { ...p, pet: BLOCK }));
   if (!over(parts, {}, CLEAR[0]).length) return list;
-  const l = x.who
-    .map(c => {
-      const [a, , b] = parts.filter(p => p.pet === c.id).reduce((q, p) => around(q, spot(p)), null) || [c.x, 0, c.x];
-      return { id: c.id, x: c.x, a, b };
+  const l = [...new Set(x.who.map(c => as(c.id)))]
+    .map(id => {
+      const c = x.who.find(c => as(c.id) === id),
+        [a, , b] = parts.filter(p => p.pet === id).reduce((q, p) => around(q, spot(p)), null) || [c.x, 0, c.x];
+      return { id, x: id === BLOCK ? (a + b) / 2 : c.x, a, b };
     })
     .sort((p, q) => p.x - q.x);
   let by = null;
@@ -339,6 +377,7 @@ export function apart(list, i) {
   if (!by) return list;
   const mid = Math.round((Math.min(...Object.values(by)) + Math.max(...Object.values(by))) / 2);
   for (const id in by) by[id] -= mid;
+  if (BLOCK in by) for (const id of m.on.key) by[id] = by[BLOCK];
   return list.map(q => {
     const at = q.crew.filter(c => c.id in by).sort((c, d) => c.x - d.x);
     const near = v => {
@@ -360,9 +399,80 @@ export function apart(list, i) {
   });
 }
 
+/* The one who kicks may be a long way from the goal. What has to be in the picture comes as close together as it takes for all of it
+   to be in it: only the empty ground between gets shorter. Gives how far each place moves, or null when it fits */
+const AIR = 4,
+  NARROW = WIDE - 10; // so that nothing is cut off at the edge
+function closer(m) {
+  const key = keyBox(m);
+  if (!key || key[2] - key[0] <= NARROW) return null;
+  const l = [
+    ...m.crew.filter(c => m.on.key.includes(c.id)).map(c => boxAround(m, c)),
+    ...m.parts.filter(p => p.key === m.on.run).map(spot),
+  ]
+    .filter(Boolean)
+    .sort((a, b) => a[0] - b[0])
+    .reduce((all, [a, , b]) => {
+      const last = all.at(-1);
+      if (last && a <= last[1] + AIR) last[1] = Math.max(last[1], b);
+      else all.push([a, b]);
+      return all;
+    }, []);
+  const gaps = l.slice(1).map(([a], i) => a - l[i][1] - AIR),
+    free = gaps.reduce((a, b) => a + b, 0),
+    k = free && Math.min(1, (key[2] - key[0] - NARROW + 2) / free);
+  if (!k) return null;
+  const goes = [0];
+  for (const g of gaps) goes.push(goes.at(-1) - g * k);
+  /* in between it goes over from one to the other, so whatever flies across still gets there */
+  return x => {
+    const i = l.findLastIndex(([a]) => x >= a);
+    if (i < 0) return 0;
+    if (x <= l[i][1] || i === l.length - 1) return Math.round(goes[i]);
+    return Math.round(goes[i] + ((goes[i + 1] - goes[i]) * (x - l[i][1])) / (l[i + 1][0] - l[i][1]));
+  };
+}
+/* a line whose two ends don't go equally far */
+const bent = (p, to) => {
+  const [a, b, c, d, e, f] = p.m,
+    h = p.tall / 2,
+    x0 = e + c * h,
+    y0 = f + d * h,
+    x1 = x0 + a * p.wide,
+    p0 = x0 + to(x0),
+    dx = x1 + to(x1) - p0,
+    dy = b * p.wide,
+    wide = Math.hypot(dx, dy),
+    [cos, sin] = [dx / wide, dy / wide];
+  return { ...p, wide, m: [cos, sin, -sin, cos, p0 + sin * h, y0 - cos * h] };
+};
+const moved = (m, to) => {
+  const by = new Map(m.crew.map(c => [c.id, to(c.x)]));
+  return {
+    ...m,
+    crew: m.crew.map(c => ({ ...c, x: c.x + by.get(c.id) })),
+    parts: m.parts.map(p => {
+      if (p.key && p.wide > 8 && p.m[1]) return bent(p, to); // a tongue, from one to the other
+      const s = !p.pet && spot(p),
+        /* what somebody holds goes along with him */
+        has = s && m.crew.find(c => Math.abs((s[0] + s[2]) / 2 - c.x) < c.half),
+        go = p.pet ? by.get(p.pet) || 0 : s ? (has && !p.key ? by.get(has.id) : to((s[0] + s[2]) / 2)) : 0;
+      return go ? { ...p, m: [...p.m.slice(0, 4), p.m[4] + go, p.m[5]] } : p;
+    }),
+  };
+};
+const nearer = m => {
+  const to = closer(m);
+  return to ? moved(m, to) : m;
+};
+
 /* For a selfie everybody moves up, as you do: where they stand too far apart for one picture, in all pictures of it they stand closer.
    Whoever is somewhere in front of somebody else already stays in front */
 export function moveUp(list, i) {
+  if (list[i].on?.key) {
+    const to = closer(list[i]);
+    return to ? list.map(m => moved(m, to)) : list;
+  }
   const m = list[i],
     who = m.on?.id === 'selfie' ? cast(m) : [];
   if (who.length < 2) return list;

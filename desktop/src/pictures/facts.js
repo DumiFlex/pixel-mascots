@@ -52,6 +52,11 @@ export const SCENES = {
   behind: 'It wasn’t me',
   shove: 'Move along',
   steal: 'Mine now',
+  listen: 'Good music',
+  housecall: 'Come on in',
+  squatter: 'That is my nest!',
+  court: 'At court',
+  dragon: 'The knight and the dragon',
 };
 /* and what one of them does alone, by the name of the animation */
 const ALONE = [

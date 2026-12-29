@@ -50,10 +50,13 @@ function shows(clip, w, h, k) {
 }
 
 /* What they are in the middle of: easter eggs first, then what several do together. On two screens it can be more than one */
+const keyOf = s => (s.key ? { key: s.key.who.map(p => p.id) } : {});
 export function goings(w) {
   const open = w.pets.filter(p => p.scene?.open);
   return [
-    ...open.filter(p => p.scene.secret).map(p => ({ kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene })),
+    ...open
+      .filter(p => p.scene.secret)
+      .map(p => ({ kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene, ...keyOf(p.scene) })),
     ...open
       .filter(p => !p.scene.secret && p.scene.name)
       .map(p => ({
@@ -61,6 +64,7 @@ export function goings(w) {
         id: p.scene.name,
         by: p.id,
         run: p.scene,
+        ...keyOf(p.scene),
         with: w.pets.filter(q => q !== p && q.part === p.scene).map(q => q.id),
       })),
   ];
@@ -88,6 +92,8 @@ export function look(w, now) {
     pets = new Map(w.pets.map(p => [p.root, p])),
     parts = [],
     crew = [],
+    /* what a scene says has to be in its picture */
+    keys = new Map(goings(w).flatMap(o => (o.run.key?.things || []).map(e => [e, o.run]))),
     /* whoever takes a picture brings things that don't belong in it, see player/snap.js */
     out = new Set(w.pets.flatMap(p => (p.scene?.unseen ? [...p.scene.parts] : [])));
   let said = '';
@@ -140,7 +146,16 @@ export function look(w, now) {
         k = d && parseFloat(c.style.width || s.width) / d.w;
       if (!d || !(k > 0) || !fade) continue;
       const m = place({ transform: s.transform, transformOrigin: s.transformOrigin }, d.w * k, d.h * k, u, k);
-      parts.push({ z: deep(e), w: d.w, h: d.h, px: d.px, m, clip: shows(s.clipPath, d.w, d.h, k), fade });
+      parts.push({
+        z: deep(e),
+        w: d.w,
+        h: d.h,
+        px: d.px,
+        m,
+        clip: shows(s.clipPath, d.w, d.h, k),
+        fade,
+        ...(keys.has(e) && { key: keys.get(e) }),
+      });
       continue;
     }
     /* sparks, confetti, ropes and words. What moves by itself isn't where its style says */
@@ -169,6 +184,7 @@ export function look(w, now) {
         tall: Math.max(1, Math.round(tall / u)),
         m,
         fade: Number(g.opacity),
+        ...(keys.has(e) && { key: keys.get(e) }),
       });
   }
   /* what is said in it. Never what somebody only passes on to you: that may be private */
@@ -203,6 +219,8 @@ export class Moments {
       here = runs(this.list.at(-1)),
       late = here.length ? here : runs(this.list.findLast(x => x.on && now - x.t < BACK) || {}),
       first = this.list.find(x => runs(x).some(r => late.includes(r)))?.t ?? Infinity;
-    this.list = this.list.filter(x => now - x.t < BACK || (x.t >= first && now - x.t < LONG));
+    this.list = this.list.filter(
+      x => now - x.t < BACK || (x.t >= first && (now - x.t < LONG || (x.on?.key && late.includes(x.on.run)))),
+    );
   }
 }

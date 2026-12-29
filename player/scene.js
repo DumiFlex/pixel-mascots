@@ -34,6 +34,7 @@ export class Scene {
     this.thief = null; // who steals the show
     this.eyes = () => pet.x; // where they look
     this.apart = null; // who is part of it, but from further off
+    this.key = null; // what makes the picture of it, see shot()
     this.risks = [];
     this.steps = new Set();
     this.timers = new Set();
@@ -52,6 +53,26 @@ export class Scene {
   }
   get ground() {
     return this.pet.ground;
+  }
+  /* This is it, the moment somebody who missed it has to see: whoever keeps a picture of the scene takes it from here until
+     endShot(). who, things: what has to be in it, or nobody would know what happened. Whoever else is there gets what room is left */
+  shot(who = [], ...things) {
+    this.key = { who: [who].flat().filter(Boolean), things: things.flat().filter(Boolean).map(x => x.el || x) }; // prettier-ignore
+    this.shown = true;
+  }
+  endShot() {
+    this.key = null;
+  }
+  /* the same for as long as ok() says so, whenever that is */
+  shotWhile(ok, ...what) {
+    let on = false;
+    this.tick(() => {
+      const is = !!ok();
+      if (is && !on) this.shot(...what);
+      if (!is && on) this.endShot();
+      on = is;
+      return true;
+    });
   }
   /* is there anything on the stage besides the mascot? */
   get busy() {
@@ -580,6 +601,7 @@ export class Scene {
       return true;
     };
     if (step()) this.steps.add(step);
+    return e;
   }
   /* ---- effects ---- */
   bit(x, y, { color = '#fff', size = 6, to = [[0, 40, 0]], ms = 700, delay = 0, text, easing = 'linear' } = {}) {
