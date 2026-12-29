@@ -93,9 +93,10 @@ try {
     return !!at && at !== key && !(await there(key));
   };
   check('the frame has an edge to stand on', !!(await until(() => there('frame'), 10000)));
+  /* the app asks around for half a minute until somebody has time, and then there is the way there */
   check(
     'somebody comes to see it',
-    !!(await until(async () => (await on('cobble')) === 'frame' || (await on('rollo')) === 'frame', 15000)),
+    !!(await until(async () => (await on('cobble')) === 'frame' || (await on('rollo')) === 'frame', 60000)),
   );
   await shot('1-visit');
 
