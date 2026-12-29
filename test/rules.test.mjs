@@ -344,10 +344,7 @@ test('you start with the one you choose, and the others wait for levels', () => 
   s.save.pets.gus.xp = levelXp(3);
   assert.equal(s.room, true);
   s.choose('rollo');
-  assert.deepEqual(
-    [s.settings.pets, s.room, s.next],
-    [['gus', 'rollo'], false, { n: 4, of: 7 }],
-  );
+  assert.deepEqual([s.settings.pets, s.room, s.next], [['gus', 'rollo'], false, { n: 4, of: 7 }]);
 });
 test('the panel stays when the last one goes out, and moves on to another one before that', () => {
   const s = store();
