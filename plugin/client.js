@@ -4013,14 +4013,14 @@ x1??-1)+34*u*(this.route.out?1:-1):q.x<(q.ground?.x0??1e9)-34*u*(this.route.out?
 this.route.out||await this._(q.over(700,k=>q.sink=k)),this.empty()}async wrap(){let w=this.world,b=this.bundle,u=w.unit;this.inside?.remove(),this.inside=null;for(let folds of[1,2])
 w.sounds.effect("page",{x:b.x,loud:.35,pitch:.9+folds*.15}),b.look={folds},await this.wait(150);let{string}=this;if(string){let from=string.x;await this._(string.over(240,k=>(string.
 x=lerp(from,b.x,k),string.lift=14*u*hill(k)+5*u*k))),string.remove(),this.string=null}b.look={folds:3},await this.wait(140)}tidy(t){let w=this.world,b=this.bundle,l=w.pets.filter(p2=>w.
-free(p2)&&!p2.busy&&w.reach(p2).some(s=>s.key===b.surface)),near3=l.sort((a2,c)=>(a2.key!==b.surface)-(c.key!==b.surface)||Math.abs(a2.x-b.x)-Math.abs(c.x-b.x))[0];if(b.el.style.pointerEvents=
-"none",w.still)return this.empty();if(this.lay||=t,this.opener&&!l.includes(this.opener)&&!this.opener.dead&&t-this.lay<6e3)return;let p=l.includes(this.opener)?this.opener:near3;!p||
-this.folds>t||(this.folds=t+12e3,p.go(async()=>{!await p.approach({surface:b.surface,x:b.x,live:!0},p.half+28*w.unit,Math.sign(p.x-b.x))||this.bundle!==b||(p.loop(p.pick("quiet")),
-this.run(()=>this.fold(p)),await p.wait(1300),this.folds=0)},"moment"))}async fold(p){let w=this.world,b=this.bundle,u=w.unit;await this.wrap();let{x,y}={x:b.x,y:b.ground?.y??p.y};
-w.sounds.effect("hop",{x,loud:.4}),await this._(b.over(480,k=>{let e2=ease(k);b.x=lerp(x,p.x,e2),b.lift=lerp(0,y-p.y+p.pack.body.h*p.cell*.3,e2)+26*u*hill(k),k>.62&&(b.el.style.zIndex=
-0)})),this.empty()}async slideOff(side){let q=this.snail,u=this.world.unit,{x}=q,end=()=>(side>0?q.ground?.x1??x:q.ground?.x0??x)+side*36*u*(this.route.out?1:-1);for(let[k,ms]of[[.35,
-70],[.65,80],[1,160]])await this.pose({q:k},ms);this.world.sounds.effect("whoosh",{x,loud:.4,pitch:.8}),await this._(q.over(clamp(Math.abs(end()-x)/u*5,900,2600),k=>{q.x=lerp(x,end(),
-k*k),this.edges()}))}};var WAIT=550,NEXT=90,WARM=500,Tag=class{constructor(world){this.world=world,this.on=this.done=this.el=null,this.warm=-1e9}all(){let{things:things2,toy}=this.world;return[...things2.
+free(p2)&&(!p2.busy||p2.busy==="act")&&w.reach(p2).some(s=>s.key===b.surface)),near3=l.sort((a2,c)=>(a2.key!==b.surface)-(c.key!==b.surface)||Math.abs(a2.x-b.x)-Math.abs(c.x-b.x))[0];
+if(b.el.style.pointerEvents="none",w.still)return this.empty();if(this.lay||=t,this.opener&&!l.includes(this.opener)&&!this.opener.dead&&t-this.lay<6e3)return;let p=l.includes(this.
+opener)?this.opener:near3;!p||this.folds>t||(this.folds=t+12e3,p.go(async()=>{!await p.approach({surface:b.surface,x:b.x,live:!0},p.half+28*w.unit,Math.sign(p.x-b.x))||this.bundle!==
+b||(p.loop(p.pick("quiet")),this.run(()=>this.fold(p)),await p.wait(1300),this.folds=0)},"moment"))}async fold(p){let w=this.world,b=this.bundle,u=w.unit;await this.wrap();let{x,y}={
+x:b.x,y:b.ground?.y??p.y};w.sounds.effect("hop",{x,loud:.4}),await this._(b.over(480,k=>{let e2=ease(k);b.x=lerp(x,p.x,e2),b.lift=lerp(0,y-p.y+p.pack.body.h*p.cell*.3,e2)+26*u*hill(
+k),k>.62&&(b.el.style.zIndex=0)})),this.empty()}async slideOff(side){let q=this.snail,u=this.world.unit,{x}=q,end=()=>(side>0?q.ground?.x1??x:q.ground?.x0??x)+side*36*u*(this.route.
+out?1:-1);for(let[k,ms]of[[.35,70],[.65,80],[1,160]])await this.pose({q:k},ms);this.world.sounds.effect("whoosh",{x,loud:.4,pitch:.8}),await this._(q.over(clamp(Math.abs(end()-x)/u*
+5,900,2600),k=>{q.x=lerp(x,end(),k*k),this.edges()}))}};var WAIT=550,NEXT=90,WARM=500,Tag=class{constructor(world){this.world=world,this.on=this.done=this.el=null,this.warm=-1e9}all(){let{things:things2,toy}=this.world;return[...things2.
 set,...things2.coins,...things2.kept,...things2.mail?[things2.mail]:[],...toy?[toy]:[]]}word(key,v){let s=this.world.t(key,v);return s&&s!==key?s:""}text(t){let w=this.world,[name,
 more]=t===w.toy?[this.word("ball"),this.word("ballTip")]:w.things.coins.has(t)?[this.word("coin"),this.word("coinTip")]:t.thing.keeper?[t.thing.name,t.thing.keeper.tip()]:t===w.things.
 mail?[t.thing.name,this.word("parcelTip")]:[t.thing.name,!w.things.meals.has(t)&&this.word("thingTip",{name:t.pet.name})];return[name,more].filter(Boolean).join(`

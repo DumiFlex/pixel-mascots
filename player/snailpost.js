@@ -1334,7 +1334,7 @@ export class SnailPost {
   tidy(t) {
     const w = this.world,
       b = this.bundle,
-      l = w.pets.filter(p => w.free(p) && !p.busy && w.reach(p).some(s => s.key === b.surface)),
+      l = w.pets.filter(p => w.free(p) && (!p.busy || p.busy === 'act') && w.reach(p).some(s => s.key === b.surface)),
       near = l.sort((a, c) => (a.key !== b.surface) - (c.key !== b.surface) || Math.abs(a.x - b.x) - Math.abs(c.x - b.x))[0];
     b.el.style.pointerEvents = 'none';
     if (w.still) return this.empty();

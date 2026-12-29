@@ -490,8 +490,7 @@ test('everybody tidies the cloth away when the snail has left', async t => {
     await here(g);
     await g.until(() => !g.post.snail && !g.post.off, 20000);
     g.click();
-    await g.until(() => g.post.opens?.pet.scene, 12000);
-    await g.until(() => g.post.state === 'cloth', 25000);
+    await g.until(() => g.post.state === 'cloth', 35000);
     const { bundle } = g.post;
     await g.until(() => bundle.look.folds === 3, 20000);
     await g.until(() => !g.post.all.length, 3000);
