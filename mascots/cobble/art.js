@@ -613,7 +613,7 @@ function figure(d, P, o) {
   if (P.hung) pole();                                    // his hat hangs on it
   // hat, on a layer of its own
   const under = d; d = layer();
-  const hatY = T + P.hy, over = P.flip ?? 1, q = ([x, y], tip = 0) => { if (over !== 1) y = 15 + (y - 15) * over; return [x + P.hx + P.tilt * (22 - y) / 9 + P.tipx * tip, y + hatY + P.tilt * (x - 26) / 14 + P.tipy * tip]; }, Q = (pts, w = []) => pts.map((p, i) => q(p, w[i]));
+  const hatY = T + P.hy, over = P.flip ?? 1, tipX = Math.max(P.tipx, -1.4), tipY = P.tipy + 1.1 * Math.min(0, P.tipx + 1.4), q = ([x, y], tip = 0) => { if (over !== 1) y = 15 + (y - 15) * over; return [x + r(P.hx) + P.tilt * (22 - y) / 9 + tipX * tip, y + r(hatY) + P.tilt * (x - 26) / 14 + tipY * tip]; }   /* flung back, the tip goes up: pushed into the cone it would be a lump */, Q = (pts, w = []) => pts.map((p, i) => q(p, w[i]));
   const hat_ = P.hat || o.outfit;
   if (hat_ === 'none') { /* bare rock */ } else if (skin && o.ball) { /* rolled up, there is no top */ } else if (NEW_HATS[hat_]) NEW_HATS[hat_](d, q, Q, P, o.f || 0); else if (hat_ === 'moss') { if (!o.ball) mossTop(d, T + Math.round(P.hy) - (o.melt ? 1 : 0)); } else if (hat_ === 'hood') { if (!o.ball) hood(d, P, T, by, o.melt); }
   else if (hat_ === 'santa') {
@@ -625,10 +625,10 @@ function figure(d, P, o) {
     const [px] = q([27, 3], 1), up = Math.max(-3, Math.min(3, P.tipy)), py = q([27, 3])[1] + up / 2; part(d, t => { ell(t, px, py, 4.6 + up / 8, 4.2 - up / 5, '#f3e3cf'); for (const [a, b] of [[-2, 1], [1, 2], [2, -1], [-1, -2], [3, 1]]) put(t, px + a, py + b, '#cfb798'); });
     for (const [x, s] of [[11, -1], [41, 1]]) { const [u, v] = q([x, 28]); part(d, t => { ell(t, u, v, 3, 4, WOOL[1]); line(t, [[u, v + 4], [u + s, v + 8]], '#f3e3cf'); }); }
     const dome = Q([[11, 22], [12, 14], [17, 8], [23, 6], [31, 6], [37, 8], [41, 14], [42, 22]]);
-    part(d, t => { poly(t, dome, WOOL[1]); for (const [y, c] of [[10, '#f3e3cf'], [11, '#f3e3cf'], [14, HAT[2]], [15, HAT[2]], [16, HAT[2]]]) for (let x = 10; x < 43; x++) put(t, ...q([x, y + (y === 14 ? x % 2 : 0)]), c); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (t[y * W + x] && x - ox - P.hx > 34 + (y - oy - hatY) * .12) t[y * W + x] = mix(t[y * W + x], '#0b2a30', .32); }, dome);
+    part(d, t => { poly(t, dome, WOOL[1]); for (const [y, h, c] of [[10, 2, '#f3e3cf'], [14, 3, HAT[2]]]) for (let x = 10; x < 43; x++) { const v = Math.round(q([10 + 4 * Math.floor((x - 10) / 4) + 2, y])[1]), u = Math.round(q([x, y])[0]); rect(t, u, v + (h > 2 ? x % 2 : 0), 2, h - (h > 2 ? x % 2 : 0), c); } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (t[y * W + x] && x - ox - P.hx > 34 + (y - oy - hatY) * .12) t[y * W + x] = mix(t[y * W + x], '#0b2a30', .32); }, dome);
     part(d, t => { poly(t, Q([[9, 20], [26, 19], [44, 20], [44, 26], [26, 25], [9, 26]]), WOOL[2]); for (let x = 10; x < 44; x += 3) { const [u, v] = q([x, 20]).map(Math.round); rect(t, u, v, 1, 6, WOOL[0]); } });
   } else {
-    const HAT_ = HATS[hat_] || HAT, BAND_ = HATS[hat_] ? HAT_[0] : BAND, cold = hat_ === 'frost', brim = Q([[6, 25], [14, 21], [38, 21], [46, 25], [45, 28], [36, 26], [16, 26], [8, 28]]);
+    const HAT_ = HATS[hat_] || HAT, BAND_ = HATS[hat_] ? HAT_[0] : BAND, cold = hat_ === 'frost', sag = [Math.max(0, P.tilt), Math.max(0, -P.tilt)].map(k => Math.min(1.6, k * .9)), brim = Q([[6, 25 + sag[0]], [11, 22.5], [14, 21], [38, 21], [42, 23], [46, 25 + sag[1]], [45, 28 + sag[1] / 2], [36, 26], [16, 26], [8, 28 + sag[0] / 2]]);   // the end that goes up hangs down a little
     if (cold) part(d, t => { for (const [x, h] of [[11, 4], [15, 2], [21, 3], [33, 2], [38, 4], [42, 3]]) line(t, [q([x, 27]), q([x, 27 + h])], h > 3 ? ICE[1] : ICE[2]); });
     TRIMS[hat_]?.back?.(d, q, Q);
     part(d, t => { poly(t, brim, HAT_[2]); poly(t, Q([[8, 27], [16, 25], [36, 25], [45, 27], [45, 28], [36, 27], [16, 27], [8, 28]]), HAT_[0]); line(t, Q([[8, 24], [14, 22]]), HAT_[3]); });
@@ -638,7 +638,7 @@ function figure(d, P, o) {
       line(t, Q([[15, 18], [18, 12], [23, 6], [28, 4]], [0, 0, .1, .3]), HAT_[3]); poly(t, Q([[13, 18], [39, 18], [40, 21], [12, 21]]), cold ? '#234a6b' : BAND_);
     }, cone);
     const base = cold ? '#234a6b' : BAND, lit = hat_ === 'grey' ? HAT_[1] : cold ? ICE[2] : RUNE, rune = P.glow < 1 ? mix(base, lit, Math.max(.25, P.glow)) : mix(lit, '#fff0c0', P.glow - 1);
-    [[16, 19], [17, 20], [20, 20], [21, 19], [24, 19], [25, 20], [28, 20], [29, 19], [32, 19], [33, 20]].forEach(p => TRIMS[hat_]?.plain || put(d, ...q(p), rune));
+    if (!TRIMS[hat_]?.plain) for (const [x, n] of [[16, 0], [20, 1], [24, 0], [28, 1], [32, 0]]) { const [u, v] = q([x + .5, 19.5]).map(z => Math.round(z - .5)); put(d, u, v + n, rune); put(d, u + 1, v + 1 - n, rune); }
     if (hat_ === 'blue') { for (const [x, y, n] of [[21, 13, 1], [32, 16, 1], [27, 8, 1], [18, 16, 0], [36, 12, 0]]) star(d, ...q([x, y]).map(Math.round), n, '#ffe08a'); }
     TRIMS[hat_]?.front?.(d, q, Q);
     if (cold) {                                          // snow lies on whatever faces up
