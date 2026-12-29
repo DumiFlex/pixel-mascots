@@ -1258,10 +1258,57 @@ export class Pet {
     this.x = clamp(x, a, b);
     this.y = s.y;
   }
+  /* On foot to where it is only a jump away from s, and x is where it comes down there. Nobody jumps across a whole screen:
+     from one screen to the next they cross where the two meet, and to a window further off they go until they are under it.
+     Null when it has gone in the meantime, or is where it stands already */
+  async near(s, x) {
+    const w = this.world,
+      seen = new Set(),
+      far = (m, n) => Math.abs(m - n) > Math.max(160, this.half * 2.6);
+    for (;;) {
+      const g = this.ground;
+      s = w.surface(s.key);
+      if (!s) return null;
+      if (s.key === g.key) {
+        await this.walk(x);
+        return null;
+      }
+      if (!far(clamp(x, ...this.range(s)), this.x)) return x;
+      if (this.roof) {
+        await this.down();
+        continue;
+      }
+      const at = clamp(x, ...this.range(g)),
+        to = clamp(at, ...this.range(s));
+      seen.add(g.key);
+      if (far(at, to)) {
+        /* not beside each other: down to the floor first, and over the ones in between */
+        const floors = w.surfaces().filter(q => q.place === 'floor' && !seen.has(q.key) && q.key !== s.key),
+          off = (q, n) => Math.max(q.x0 - n, n - q.x1, 0),
+          [m, n] = [Math.min(at, to), Math.max(at, to)],
+          via =
+            g.place === 'floor'
+              ? floors.filter(q => q.x1 > m && q.x0 < n).sort((p, q) => off(p, at) - off(q, at))[0]
+              : floors.sort((p, q) => off(p, this.x) - off(q, this.x))[0];
+        if (via) {
+          await this.jump(via, clamp(at, via.x0, via.x1));
+          continue;
+        }
+      }
+      await this.walk(at);
+      if (this.key === g.key) return to;
+    }
+  }
   /* from one place to another in one jump; up to the ceiling it goes curled up */
   /* seat: how far above the ground it comes to sit, in the nest, or `on` somebody; 0 for a hop out of there */
   async jump(s, x, { anim, high, seat, on } = {}) {
     if (!s) return;
+    const end = x;
+    if (!anim && seat === undefined && high === undefined && !this.flies && !this.world.still && this.on && s.key !== this.key) {
+      x = await this.near(s, x ?? this.x);
+      s = this.world.surface(s.key);
+      if (x === null || !s) return;
+    }
     const [a, b] = this.range(s),
       x0 = this.x,
       y0 = this.roof ? this.y + this.pack.body.h * this.cell : this.y,
@@ -1306,6 +1353,7 @@ export class Pet {
       if (this.pack.heavy) this.world.quake(this, this.pack.heavy * 0.5);
       await this.touch();
     }
+    if (end !== undefined && Math.abs(clamp(end, a, b) - x) > 4) await this.walk(end);
   }
   async down() {
     if (this.roof) await this.fall();

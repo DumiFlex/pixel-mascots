@@ -1,6 +1,7 @@
 /* A layer over several screens: what can be seen from where, which ends are a way out, and where a fall ends */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Pet } from '../player/pet.js';
 import { Scene } from '../player/scene.js';
 import { Water } from '../player/water.js';
 import { World } from '../player/world.js';
@@ -173,4 +174,96 @@ test('water stands on the floor of each screen', () => {
   const page = Object.assign(Object.create(Water.prototype), { world: world(), up: 100 });
   page.pools = page.basins();
   assert.deepEqual(page.pools, [{ x0: 0, x1: 3000, y: 900 }]);
+});
+
+/* somebody who can't fly, and what it does on the way: ['walk', x], ['air', from, to] */
+const walker = (w, x, key) => {
+  const did = [],
+    p = Object.create(Pet.prototype);
+  for (const k of ['half', 'flies', 'pack', 'ground', 'roof', 'key'])
+    Object.defineProperty(p, k, { writable: true, configurable: true, value: undefined });
+  Object.defineProperty(p, 'ground', { get: () => w.surface(p.on) });
+  Object.defineProperty(p, 'key', { get: () => p.on });
+  Object.defineProperty(p, 'roof', { get: () => !!w.surface(p.on)?.hang });
+  Object.assign(p, {
+    world: Object.assign(w, { holds: () => false, sounds: { cue() {} } }),
+    half: 40,
+    flies: false,
+    pack: { body: { h: 40 } },
+    x,
+    on: key,
+    walk: async to => {
+      const [a, b] = p.range();
+      p.x = Math.max(a, Math.min(b, to));
+      did.push(['walk', Math.round(p.x)]);
+    },
+    away: async () => {},
+    pick: () => 'air',
+    loop() {},
+    touch: async () => {},
+    over: async (ms, fn) => {
+      const from = p.x;
+      fn(1);
+      did.push(['air', Math.round(from), Math.round(p.x)]);
+    },
+    land: (s, at) => Object.assign(p, { on: s.key, x: at, y: s.y }),
+  });
+  p.y = w.surface(key).y;
+  return { p, did };
+};
+const longest = did => Math.max(...did.filter(d => d[0] === 'air').map(([, a, b]) => Math.abs(a - b)));
+
+test('onto the other screen they walk to where the two meet, and cross there', async () => {
+  const w = two(),
+    here = w.surface('floor', 2300),
+    there = w.surface('floor', 200),
+    { p, did } = walker(w, 2300, here.key);
+  await p.jump(there, 200);
+  assert.deepEqual(did, [
+    ['walk', 808],
+    ['air', 808, 728],
+    ['walk', 200],
+  ]);
+  assert.equal(p.on, there.key);
+  did.length = 0;
+  await p.jump(here, 830);
+  assert.deepEqual(did, [
+    ['walk', 728],
+    ['air', 728, 808],
+    ['walk', 830],
+  ]);
+});
+test('from a window to the other screen they go over the floor, and up onto a window from under it', async () => {
+  const w = two(),
+    up = thing(2000, 2500, 700);
+  w.places.push({ id: 'windows', elements: () => [up], apart: true });
+  w.last = 0;
+  const top = w.surfaces().find(s => s.place === 'windows'),
+    there = w.surface('floor', 200),
+    { p, did } = walker(w, 2300, top.key);
+  await p.jump(there, 700);
+  assert.equal(p.on, there.key);
+  assert.ok(longest(did) <= 160, JSON.stringify(did));
+  did.length = 0;
+  await p.jump(top, 2300);
+  assert.equal(p.on, top.key);
+  assert.equal(p.x, 2300);
+  assert.ok(longest(did) <= 160, JSON.stringify(did));
+});
+test('over three screens they cross the one in the middle on foot', async () => {
+  const l = [
+      [0, 1000, 900],
+      [1000, 2000, 800],
+      [2000, 3000, 900],
+    ],
+    w = world(
+      l.map(([x0, x1, y1]) => ({ x0, y0: 0, x1, y1 })),
+      { last: 1, shown: () => true, places: [{ id: 'floor', elements: () => floors, apart: true }] },
+    ),
+    floors = l.map(a => thing(...a)),
+    { p, did } = walker(w, 200, w.surface('floor', 200).key);
+  await p.jump(w.surface('floor', 2800), 2800);
+  assert.equal(p.x, 2800);
+  assert.equal(did.filter(d => d[0] === 'air').length, 2);
+  assert.ok(longest(did) <= 160, JSON.stringify(did));
 });
