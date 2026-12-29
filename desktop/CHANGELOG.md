@@ -9,6 +9,7 @@
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then. And one button under **Everybody** had no proper name: it is **Visit the small house**.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
 - Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
+- Fixed: nobody took a picture of the carol, because all of them sing in it, and the same went for the party, the band and everything else they do together. The first time of each of them always gets its picture now, by the bird when nobody is left to take it.
 - Fixed: some easter eggs were written down in the book without a picture, although it was the first time. Goose meets wall and the other ones you get by throwing somebody were never taken, nor was a second one on the other screen at the same time, one that was over quickly, or one that happened while the panel was open or the timer ran. Each of them gets its picture now, and a first one stays in the book until you keep or discard it. Those you found without a picture get one the next time they happen.
 - Fixed: when you pull a window away in one short yank, whoever stands on it falls off every time. Now and then they held on.
 

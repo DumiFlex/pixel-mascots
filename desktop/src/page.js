@@ -415,7 +415,7 @@ async function begin() {
     on: () => own.photos,
     hush: () => focus.on || open,
     known: (id, egg) => !!store.save.pets?.[id]?.secrets?.includes(egg),
-    pictured: (id, egg) => album.pictured(id, egg),
+    pictured: on => album.pictured(on),
     taken: x => asked.show(x),
     asking: () => asked.busy,
     missed: () => asked.missed,

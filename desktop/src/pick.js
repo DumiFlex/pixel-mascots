@@ -269,6 +269,7 @@ export function worth(m, only) {
     fits ** 2 *
     (group ? 1.1 - Math.min(1, Math.max(0, ...Object.values(hidden(x.parts)).map(([a, b]) => Math.max(a, b)))) : 1) *
     (group && m.on.id === 'tower' ? ((d - b) / 40) ** 3 : 1) * // the higher the better
+    (group && m.on.id === 'carol' && !m.said ? 0.2 : 1) * // while they sing, not how they cheer afterwards
     (isBest(m, x.who[0]) ? 99 : 1)
   );
 }

@@ -992,8 +992,9 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     get kept() {
       return kept();
     },
-    /* is there one of this easter egg? */
-    pictured: (id, egg) => book.moments.some(m => m.kind === 'egg' && m.by === id && m.of === egg),
+    /* is there one of this easter egg, or of what they do together? */
+    pictured: ({ kind, by, id }) =>
+      book.moments.some(m => m.of === id && (kind === 'egg') === (m.kind === 'egg') && (kind !== 'egg' || m.by === by)),
     /* how many wait for your answer */
     get waiting() {
       return book.moments.length - kept().length;
