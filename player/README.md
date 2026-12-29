@@ -18,6 +18,7 @@ const mascots = createMascots({
     { id: 'ceiling', hang: true },
   ],
   onOpen: id => {}, // somebody pressed "needs you"
+  onMenu: (id, keys) => false, // a quick menu of your own for the three dots, a right-click and Enter; otherwise they open the panel
   onPanel: (id, tab) => false, // show its panel your own way and return true; otherwise the store's `open` is set
   quakes: () => document.body, // what shakes when something heavy lands (setting `shake`)
 });

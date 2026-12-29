@@ -2402,14 +2402,14 @@ export class Pet {
     h.onkeydown = e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        w.onPanel(this.id);
+        w.menu(this, true);
       }
     };
     h.oncontextmenu = e => {
       e.preventDefault();
-      w.onPanel(this.id);
+      w.menu(this);
     };
-    this.more.onclick = () => w.onPanel(this.id);
+    this.more.onclick = () => w.menu(this);
   }
   tap() {
     const w = this.world;
