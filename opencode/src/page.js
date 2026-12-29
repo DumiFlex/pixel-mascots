@@ -348,6 +348,10 @@ export class Element {
       this.put(e, this.kids.length);
     }
   }
+  appendChild(e) {
+    this.append(e);
+    return e;
+  }
   prepend(e) {
     this.put(e, 0);
   }

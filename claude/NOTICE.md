@@ -9,4 +9,4 @@ The [MIT license](LICENSE) covers the code and all the drawings.
 - Nook is a fan-made mascot based on the OpenCode logo. Not affiliated with the OpenCode project. The drawing is our own and you may use it under the MIT license, but that gives you no rights to the name or the logo of OpenCode.
 - Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md).
 
-The pixel letters on the panel's stage are those of Jersey 10, copyright 2023 The Soft Type Project Authors, under the SIL Open Font License 1.1: see [FONT-LICENSE.txt](FONT-LICENSE.txt).
+The pixel letters on the panel's stage are those of Jersey 10, copyright 2023 The Soft Type Project Authors, and the small ones in the book of moments those of Nunito, copyright 2014 The Nunito Project Authors, both under the SIL Open Font License 1.1: see [FONT-LICENSE.txt](FONT-LICENSE.txt).

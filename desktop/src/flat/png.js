@@ -65,7 +65,12 @@ export async function png({ width: w, height: h, px }) {
   const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', new Uint8Array(head.buffer))];
   if (few) {
     parts.push(chunk('PLTE', Uint8Array.from(few.colours.flatMap(c => [c & 255, (c >>> 8) & 255, (c >>> 16) & 255]))));
-    parts.push(chunk('tRNS', Uint8Array.from(few.colours, c => c >>> 24)));
+    parts.push(
+      chunk(
+        'tRNS',
+        Uint8Array.from(few.colours, c => c >>> 24),
+      ),
+    );
   }
   parts.push(chunk('IDAT', await pressed(raw)), chunk('IEND', new Uint8Array()));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));

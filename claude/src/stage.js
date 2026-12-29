@@ -1,8 +1,8 @@
 /* The mascots inside a mod's drawing. The host calls this function to draw; everything else happens on its clock.
-   props   { surface, cell, state, moments: [[n, kind]], asks: [[n, what, ...]], typed: when you last wrote something, wants: [picture], focus: who the panel shows, kept: { save, settings } }
+   props   { surface, cell, state, moments: [[n, kind]], asks: [[n, what, ...]], typed: when you last wrote something, wants: [picture], focus: who the panel shows, kept: { save, settings }, mail: { got, down } for the book }
            { sheet } for the drawings over the first one, { ruler } for the one that finds out how large a cell is,
            { actor } for the mascot in the panel (actor.js)
-   posts   { kept: { save?, settings? }, panel: [id, tab], menu, pictures: { name: [w, h, svg] }, facts }, at most one a frame
+   posts   { kept: { save?, settings? }, panel: [id, tab], menu, pictures: { name: [w, h, svg] }, facts, mail: { piece, got } }, at most one a frame
 
    Claude's rules this keeps to (it stops a drawing for good that breaks one):
    - a drawing may set its state only after it heard something itself: a tick of its own, the pointer, new props. Each of
@@ -14,6 +14,7 @@ import { createMascots, speak } from './player.js';
 import { menuOf } from './menu.js';
 import { actor } from './actor.js';
 import { picture, scenery } from './pictures.js';
+import { createBook } from './album.js';
 import { packs } from 'mascots';
 import { Animator } from '../../player/animator.js';
 import { nap } from '../../player/nap.js';
@@ -29,8 +30,11 @@ let store = null,
   stale = true, // the panel shows something old
   menuAt = 0,
   focus = '', // who the panel is open on
-  box = null; // what is to be told to the hooks with the next frame
+  box = null, // what is to be told to the hooks with the next frame
+  postedAt = 0,
+  book = null; // the book of moments
 const tell = x => {
+  napUntil = 0;
   box = { ...box, ...x, kept: x.kept || box?.kept ? { ...box?.kept, ...x.kept } : undefined };
 };
 /* what is new in all of them, also of the other places */
@@ -209,6 +213,7 @@ function start(surface) {
   store.version = props.version;
   store.asks = 'GitHub';
   store.subscribe(() => (stale = true));
+  book = createBook({ store, t: speak, changed: () => (stale = true), wake: () => (napUntil = 0) });
 }
 
 /* ---- what the hooks say ---- */
@@ -232,6 +237,7 @@ const ASKS = {
   reset: () => store.reset(),
   dismiss: () => store.dismiss(),
   thank: () => store.thank(),
+  book: (...a) => book.ask(...a),
 };
 /* Another session has the same mascots. Now and then the hooks look whether something was changed there */
 const AGAIN = 3000;
@@ -245,6 +251,7 @@ function others(t) {
       store.receive('settings', settings.on && !store.settings.on ? { ...settings, pets: oneByOne(settings.pets) } : settings);
     if (save) {
       store.receive('save', save);
+      book.refresh();
       const now = JSON.parse(JSON.stringify(store.save));
       if (plain(now) !== plain(save)) tell({ kept: { save: now } });
     }
@@ -411,6 +418,7 @@ function beat(surface) {
       p.x = Math.max(p.half * 1.4 + 15, Math.min(columns * cell.w - (p.half * 1.4 + 15), p.x));
     }
   hear();
+  book.hear(props.mail || {}, t0);
   others(t0);
   thrift.owed = false;
   run();
@@ -426,7 +434,7 @@ function beat(surface) {
   if (stale && t0 - menuAt > 500) {
     stale = false;
     menuAt = t0;
-    tell({ menu: menuOf(store, focus) });
+    tell({ menu: { ...menuOf(store, focus), book: book.menu } });
   }
   const t1 = performance.now(),
     list = scene(t1),
@@ -504,8 +512,12 @@ function beat(surface) {
     Object.assign(meter, { n: 0, drawn: 0, step: 0, draw: 0, worst: 0, size: 0, t0 });
   }
   draws(t0);
-  if (box) {
-    surface.post(JSON.parse(JSON.stringify(box)));
+  /* of two posts in one frame only the last one arrives */
+  if (t0 - postedAt < 30) return;
+  const mail = !box && book.next(t0);
+  if (box || mail) {
+    postedAt = t0;
+    surface.post(JSON.parse(JSON.stringify(box || { mail })));
     box = null;
   }
 }

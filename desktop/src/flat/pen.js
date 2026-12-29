@@ -1,7 +1,6 @@
 /* A canvas for places that have none: Claude's drawings, OpenCode and the terminals. It can do what the book of moments and the
    player ask for and no more: rectangles, pictures, words in two fonts (letters.js), one box to stay inside of, and see-through.
    A picture is { width, height, px }, a number for each pixel as in ImageData. The pages of those places (page.js) have it */
-import { JERSEY, NUNITO } from './letters.js';
 
 export const ONE = [1, 0, 0, 1, 0, 0];
 export const times = (p, q) => [
@@ -50,6 +49,9 @@ export const over = (a, b) => {
 const faint = (v, k) => (k >= 1 ? v : ((Math.round((v >>> 24) * k) << 24) | (v & 0xffffff)) >>> 0);
 
 /* ---- letters ---- */
+/* they are large and only the book needs them, so it brings them along (book.js). Before that a word is empty room */
+const NONE = { em: 1, letters: { '?': [0.6, ''] } };
+export const fonts = { pixel: NONE, small: NONE };
 const outlines = new Map();
 /* the lines round a letter, in EM units: [[x0, y0, x1, y1]] */
 function outline(font, ch) {
@@ -250,8 +252,7 @@ export class Pen {
     if (op !== 'source-over') {
       /* these two leave nothing of what was there, also where nothing new comes */
       const [p, q, s, t] = this.seen([0, 0, c.width, c.height]);
-      for (let y = q; y < t; y++)
-        for (let x = p; x < s; x++) if (x < a || y < b || x >= r || y >= d) c.px[y * c.width + x] = 0;
+      for (let y = q; y < t; y++) for (let x = p; x < s; x++) if (x < a || y < b || x >= r || y >= d) c.px[y * c.width + x] = 0;
     }
     for (let y = b; y < d; y++)
       for (let x = a, i = y * c.width + a; x < r; x++, i++) {
@@ -350,7 +351,7 @@ export class Pen {
   /* ---- words ---- */
   get type() {
     const size = +/([\d.]+)px/.exec(this.font)?.[1] || 10,
-      font = /'Pixel Mascots'/.test(this.font) ? JERSEY : NUNITO;
+      font = /'Pixel Mascots'/.test(this.font) ? fonts.pixel : fonts.small;
     return { size, font };
   }
   measureText(text) {

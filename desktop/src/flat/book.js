@@ -8,6 +8,10 @@
      name     also { text }: the name of the moment, to change with rename(text)
      note     also { text, day }: what you wrote about the day, to change with write(text) */
 import { measure } from '../pictures/grid.js';
+import { JERSEY, NUNITO } from './letters.js';
+import { fonts } from './pen.js';
+
+Object.assign(fonts, { pixel: JERSEY, small: NUNITO });
 
 /* what you wrote about the day, on its lines. In a page that is a field of its own */
 function writes({ picture, fine }, { x, y, w, h, step, size }, text, empty) {

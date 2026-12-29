@@ -1,6 +1,6 @@
 /* The panel in the desktop app: a stage with the mascot on it, and under it care, outfits, finds, settings and about. It is the
    "Stage" look of the DSH plugin (plugin/src), out of what Claude lets a mod draw. */
-import { GROUND, bar, coinPicture, ink, landscape, line, plate, purse, title } from './land.js';
+import { GROUND, bar, bookKey, coinPicture, ink, landscape, line, plate, purse, title } from './land.js';
 
 const BLUE = '#6ea0ff',
   SOFT = '#8888881c',
@@ -387,30 +387,46 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
   /* they stand further down in a picture than on the landscape */
   const ground = Image ? 18 : GROUND;
   const alive = out && to.actor({ pet: p.id, wear, colour, cue: see.cue, cell: code, height: STAGE, ground });
+  /* the book of moments is made of whole pictures, so it needs what shows them */
+  const album = Image && menu.book,
+    shelf = () => {
+      const n = album.news,
+        word = [menu.words.book_open, n > 0 && `${n} new`].filter(Boolean).join(', ');
+      return Button({
+        key: 'book',
+        label: word,
+        plain: true,
+        onPress: () => to.book('open'),
+        children: [Box({ key: 'book-key', padding: 0, hover: { backgroundColor: OVER }, children: [image(bookKey(n), word)] })],
+      });
+    };
   /* in a narrow panel the middle is where the name ends */
   const tight = width < 360, // here it is too narrow for a name, a mascot and a purse side by side
     aside = tight ? 132 : width < 520 ? 76 : 0;
-  const onStage = () => [
-    over(
-      [
-        alive ||
-          Box({
-            width: '100%',
-            height: '100%',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            paddingBottom: (ground - 6) / code.h,
-            children: [pic(`wear ${p.id} ${wear} ${colour}`, 180, 0, 120)],
-          }),
-      ],
-      { mono: true, left: aside / code.w, top: 0, width: (width - aside) / code.w, height: '100%' },
-    ),
-    over([image(label, `${p.name}, level ${p.level}`)], { left: 16 / cell.w, top: 12 / cell.h }),
-    over(
-      [image(coins, `${menu.coins} coins`)],
-      tight ? { left: 10 / cell.w, bottom: 2 / cell.h } : { right: 12 / cell.w, top: 12 / cell.h },
-    ),
-  ];
+  const onStage = () =>
+    [
+      over(
+        [
+          alive ||
+            Box({
+              width: '100%',
+              height: '100%',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+              paddingBottom: (ground - 6) / code.h,
+              children: [pic(`wear ${p.id} ${wear} ${colour}`, 180, 0, 120)],
+            }),
+        ],
+        { mono: true, left: aside / code.w, top: 0, width: (width - aside) / code.w, height: '100%' },
+      ),
+      over([image(label, `${p.name}, level ${p.level}`)], { left: 16 / cell.w, top: 12 / cell.h }),
+      over(
+        [image(coins, `${menu.coins} coins`)],
+        tight ? { left: 10 / cell.w, bottom: 2 / cell.h } : { right: 12 / cell.w, top: 12 / cell.h },
+      ),
+      /* the red number sticks out of it, so it begins a little further to the left and higher up */
+      album && over([shelf()], { right: 12 / cell.w, top: (tight ? 4 : 48) / cell.h }),
+    ].filter(Boolean);
   const stage = Box({
     height: STAGE / cell.h,
     width: width / cell.w,
@@ -574,6 +590,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
       ...p.acts.map(([id, name, play]) => [`act-${id}`, name, () => (to.ask('act', p.id, id), act(play))]),
       /* its words change, so it stands where it pushes nobody away */
       ['ball', menu.ball ? 'Put the ball away' : 'Play ball', () => (to.ask('ball', p.id), menu.ball || act('kick'))],
+      ...(album ? [['keep', menu.words.keepNow, () => to.book('keep')]] : []),
     ];
     const some = k => menu.scenes.filter(s => s[2] === k);
     const snacks = tab =>
@@ -1015,6 +1032,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image }, { menu, see, to, 
         tick('bubbles', w.bubbles),
         tick('eyes', w.eyes),
         tick('company', w.company),
+        ...(album ? [tick('photos', w.photos, w.photosHelp)] : []),
         choice('helpers', w.helpers),
       ],
       sound: () => [...(menu.audio ? [volume, choice('ears', w.ears, w.earsHelp)] : []), choice('quiet', w.quiet)],

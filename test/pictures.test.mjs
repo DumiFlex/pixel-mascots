@@ -8,7 +8,7 @@ import { SHOTS } from '../desktop/src/photographer.js';
 import { cast, frame, moveUp, pick, worth } from '../desktop/src/pick.js';
 import { ground, round } from '../desktop/src/pictures/cut.js';
 import { recordOf } from '../desktop/src/pictures/facts.js';
-import { cleanFilm } from '../desktop/main/journal.js';
+import { cleanFilm } from '../desktop/main/moment.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const RUN = {};

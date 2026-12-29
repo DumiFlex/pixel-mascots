@@ -1,24 +1,13 @@
 /* The book of moments in a folder that is somewhere else: ComfyUI's one for user files, or that of Claude, which only the other half of
    the plugin can reach. moments.json is the list, days.json what is written about each day, and <id>.json one moment with its
    pictures. It gives the book what the desktop app's own window gives it there, see plugin/src/book.js. */
-import {
-  DAY,
-  ID,
-  MOST,
-  changed,
-  cleanDays,
-  cleanFilm,
-  cleanList,
-  cleanMoment,
-  over,
-  withDay,
-} from './moment.js';
+import { DAY, ID, MOST, changed, cleanDays, cleanFilm, cleanList, cleanMoment, over, withDay } from './moment.js';
 
 const TRIES = 6;
 /* files: get(name) gives an answer or null when there is none, put(name, text), del(name), names() of the book's folder. An error with
    `stale` says that somebody else wrote it since it was read: then all of it is done once more
-   film: what makes sure that the pictures of a moment are pictures */
-export function createAlbumKeep(files, { now = Date.now, film = cleanFilm } = {}) {
+   film: what makes sure that the pictures of a moment are pictures   locks: what keeps other windows of ours waiting, or false */
+export function createAlbumKeep(files, { now = Date.now, film = cleanFilm, locks = globalThis.navigator?.locks } = {}) {
   const at = name => `book/${name}.json`;
   /* nothing when there is no such file, and `broken` when it isn't whole */
   const read = async (name, broken) => {
@@ -37,8 +26,7 @@ export function createAlbumKeep(files, { now = Date.now, film = cleanFilm } = {}
   /* One after the other, and never at the same time as another window of ours: each reads the list once more before it writes */
   let last = Promise.resolve();
   const turn = fn => {
-    const locks = globalThis.navigator?.locks,
-      again = async (n = 1) => {
+    const again = async (n = 1) => {
         try {
           return await fn();
         } catch (e) {

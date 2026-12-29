@@ -27,13 +27,14 @@ If you only have the desktop app, add it by hand. Open Claude Code's settings fi
 
 Then start a new session in the Code tab, on your own computer. A session that is already open doesn't get them. If you added them by hand, the first new session only fetches them, so start another one.
 
-While installing, Claude Code may warn that a hook could approve or rewrite tool calls. That is how the mascots see that Claude is working: they count the running tools and pass every call on unchanged ([register.js](src/register.js)). Nothing about you or your work is sent anywhere. Once a day they read one number from GitHub, the newest version ([package.json](package.json)); **Settings › App › Tell me about new versions** turns that off.
+While installing, Claude Code may warn that a hook could approve or rewrite tool calls. That is how the mascots see that Claude is working: they count the running tools and pass every call on unchanged ([register.js](src/register.js)). The book of moments is written to `~/.claude/pixel-mascots`, and a picture you save to `Downloads`; they write nowhere else and read none of your files ([shelf.js](src/shelf.js)). Nothing about you or your work is sent anywhere. Once a day they read one number from GitHub, the newest version ([package.json](package.json)); **Settings › App › Tell me about new versions** turns that off.
 
 ## First steps
 
 - `/mascots` opens their panel: care, outfits, finds and settings.
 - Pick one up with the mouse and let go, or throw him.
 - Behind each of them in the panel is a place of its own. **Outfits › Backgrounds** has their rooms, a meadow and trips too; a trip costs coins once, and then all of them can go.
+- They keep a book of moments: the button with the open book, over the picture in the panel. Now and then one of them takes a picture of something special, and a red number says how many are new. **Save** puts one into your `Downloads` folder, and **Keep this moment** under **Care** takes one of the last ten seconds. The book needs Claude Code 2.1.337 or newer.
 - Sound is off until you turn it on under **Settings › Sound**.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
@@ -83,7 +84,10 @@ How it draws, and what to keep to when changing it:
 - The room above the message box is Claude's: 14 rows, whatever the size of the window.
   They stand on the message box and on messages inside that strip. The sidebar and other panels are out of reach.
 - A Client runs in a hidden frame of the app, shared by all of them: never assign to its globals. `src/page.js` stands in for the page.
-- `register.js`, `panel.js`, `land.js` and `letters.js` are the hooks side and are copied as they are.
+- `register.js`, `panel.js`, `open.js`, `shelf.js`, `mail.js`, `land.js` and `letters.js` are the hooks side and are copied as they are.
+- The book of moments is `src/album.js`, a file of its own because no file of a mod may be over 1 MB. There is no page to put it on, so
+  `desktop/src/flat` draws each page as one picture, and `src/open.js` lays buttons over it. Pictures and files go between the stage and
+  the hooks in pieces (`src/mail.js`), and only the hooks can write (`src/shelf.js`).
 - Show mascots off (`settings.on`): they walk out, then the player's clock and sound stop and the stage only looks four times a second
   whether they are wanted again. It can't go away itself, because the panel gets everything from it.
 - Other plugins can't reach this one in Claude, so `src/no-addons.js` stands in for `player/addons.js`.

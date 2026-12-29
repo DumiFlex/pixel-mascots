@@ -37,6 +37,7 @@ Depois comece uma sessão nova na aba Code. Uma sessão que já está aberta nã
 
 - `/mascots` abre o painel deles: cuidados, roupas, achados e configurações.
 - Pegue um com o mouse e solte, ou jogue-o.
+- Eles têm um livro de momentos. O botão com o livro aberto, no alto da imagem do painel, abre o livro. De vez em quando um deles tira uma foto de algo especial e guarda ali, e um número vermelho diz quantas são novas. Folheie os dias e as cartas, escolha outro fundo ou outras roupas para uma foto e escreva algo sobre o dia. **Save** põe uma foto, parada ou em movimento, na sua pasta `Downloads`. **Keep this moment**, em **Care**, faz uma dos últimos dez segundos. O livro precisa do Claude Code 2.1.337 ou mais novo e fica em `~/.claude/pixel-mascots`.
 - O som fica desligado até você ligar em **Settings › Sound**.
 - Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela, mesmo quando ainda está nas costas dele, e um deles abre. O caracol a deixa no chão e vai embora enquanto você continua trabalhando, e a trouxinha espera por você. Dá para pegar o caracol e colocar em outro lugar, como os mascotes. **Settings › Progress** diz quanto falta para a próxima e o que pode vir nela. Algumas trouxinhas trazem algo que não se compra, como uma boina ou um boné de hélice, no tamanho certo para cada um.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.

@@ -170,6 +170,22 @@ export function purse(n) {
     height: h,
   };
 }
+/* the book of moments, with how many in it are new */
+export function bookKey(n) {
+  const text = n > 9 ? '9+' : String(n),
+    wide = Math.ceil(wideOf(text) * 2) + 8;
+  return {
+    source: svg(
+      52,
+      40,
+      52,
+      40,
+      `<rect x='8' y='8' width='44' height='32' rx='6' fill='#14122b' fill-opacity='.55'/><path transform='translate(17 14) scale(2)' fill='#ffffff' fill-rule='evenodd' d='M0 0h5v1h1v9H5V9H0zM13 0H8v1H7v9h1V9h5zM1 2h3v1H1zM1 4h3v1H1zM1 6h3v1H1zM9 2h3v1H9zM9 4h3v1H9zM9 6h3v1H9z'/>${n > 0 ? `<rect width='${wide}' height='20' rx='3' fill='#e2574c'/>${written(text, 5, 17, 2, '#ffffff', false)}` : ''}`,
+    ),
+    width: 52,
+    height: 40,
+  };
+}
 export const title = (text, k = 3) => {
   const w = Math.ceil(wideOf(text) * k) + k,
     h = 13 * k;

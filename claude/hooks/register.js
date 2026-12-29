@@ -1,6 +1,9 @@
 /* Built by claude/build.mjs. Change claude/src, player/ or mascots/, not this file. */
 /* The half that knows Claude: what it is doing, what is kept, the command and the panel. The mascots are in stage.js. */
+import { inbox, outbox, unwrap, wrap } from './mail.js';
+import { openBook, roomFor } from './open.js';
 import { TABS, panel } from './panel.js';
+import { shelf } from './shelf.js';
 
 const PANE = 'pixel-mascots',
   VERSION = '1.2.0', // the build puts the one of claude/package.json here
@@ -106,6 +109,110 @@ async function keep($, k, value) {
   kept = { ...kept, [k]: value };
   if (!same(value, there)) await $.store.set(k, value);
 }
+/* ---- the book of moments: what the stage asks for, and the page of it that is open ---- */
+const post = outbox(45000); // characters of the props, which have more in them
+let came = inbox(),
+  stageIs = '', // which stage it was that asked: one that begins anew has to ask anew
+  book = null, // { page, png, pressed, typed, nobody } while it is open
+  asRoom = '', // the room the stage knows of
+  shelving = Promise.resolve();
+function bookMail($, { piece, got }) {
+  if (piece) {
+    const from = piece[1].split('-')[0];
+    if (from !== stageIs) {
+      stageIs = from;
+      came = inbox();
+      post.clear();
+    }
+    const text = came.take(piece);
+    if (text !== null) {
+      const [head, body] = unwrap(text);
+      bookSays($, head, body);
+    }
+  }
+  if (got) post.got(got);
+  stageAgain($);
+}
+function bookSays($, head, body) {
+  const { run, re } = head;
+  if (re) {
+    /* one after the other, as they were asked */
+    shelving = shelving.then(async () => {
+      let answer;
+      try {
+        answer = await shelf($, head.do, head.name, body, head.version);
+      } catch (e) {
+        answer = [{ error: String(e?.message || e) }, ''];
+        faults = [...faults, `book ${head.do}: ${answer[0].error}`].slice(-8);
+      }
+      if (run !== stageIs) return;
+      post.send(wrap({ ...answer[0], run, re }, answer[1]));
+      await stageAgain($);
+    });
+    return;
+  }
+  if (!book) return;
+  if (!head.page && !head.nobody) {
+    if (book.page) book = null; // closed from in there
+  } else book = { ...book, page: head.page, png: head.same ? book.png : body, nobody: head.nobody, pressed: null };
+  panelAgain($);
+}
+const roomNow = () => roomFor(pane?.bodyColumns || 60, pane?.bodyRows || 40, page || PAGE);
+function showBook($, what) {
+  book = {};
+  const room = roomNow();
+  asRoom = JSON.stringify(room);
+  if (what === 'keep') {
+    ask($, 'book', 'room', room);
+    ask($, 'book', 'keep');
+  } else ask($, 'book', 'open', room);
+  panelAgain($);
+}
+/* what was typed and not yet sent with Enter is kept as well */
+function noteDown($, draw) {
+  if (!book?.typed || (book.typed[2] && !draw)) return;
+  const [day, text] = book.typed;
+  book.typed = [day, text, true];
+  ask($, 'book', 'write', day, text, draw);
+}
+function leaveBook($) {
+  if (!book) return;
+  noteDown($);
+  book = null;
+  ask($, 'book', 'close');
+  panelAgain($);
+}
+const inBook = $ => ({
+  press(n) {
+    noteDown($);
+    book = { ...book, pressed: n };
+    ask($, 'book', 'press', n);
+    panelAgain($);
+    /* where it was that page already, no other one comes */
+    const mine = book;
+    $.clock.after(3000, () => {
+      if (book !== mine) return;
+      book = { ...book, pressed: null };
+      panelAgain($);
+    });
+  },
+  step(by) {
+    noteDown($);
+    ask($, 'book', 'step', by);
+  },
+  close: () => leaveBook($),
+  typing(day, text) {
+    const mine = (book.typed = [day, text]);
+    $.clock.after(1500, () => {
+      if (book?.typed === mine) noteDown($);
+    });
+  },
+  wrote(day, text) {
+    book.typed = [day, text];
+    noteDown($, true);
+  },
+  rename: text => ask($, 'book', 'rename', text),
+});
 /* the pictures of the panel, and which of them it still waits for */
 const pictures = new Map();
 let wants = [];
@@ -247,6 +354,7 @@ export function register(on, options = {}) {
     if (word === 'facts')
       return { text: JSON.stringify({ given, shift, typed, facts, cell, page, pane, faults, round, state: stateOf(doing) }) };
     if (TABS.some(([id]) => id === word)) see.tab = word;
+    if (word === 'book' && menu?.book && !book) showBook($, 'open');
     await open($, { focus: true });
     return {};
   });
@@ -374,6 +482,7 @@ export function register(on, options = {}) {
                       asks,
                       typed,
                       news,
+                      mail: { got: came.seen, down: post.first },
                       version: VERSION,
                       newer,
                       wants,
@@ -405,6 +514,7 @@ export function register(on, options = {}) {
       if (rulers <= 0) redraw($);
     }
     if (!/^stage-0(-\d+)?$/.test(e.element)) return next(e);
+    if (d.mail) bookMail($, d.mail);
     if (d.pictures) {
       for (const [k, p] of Object.entries(d.pictures)) pictures.set(k, p);
       wants = wants.filter(k => !pictures.has(k));
@@ -436,6 +546,11 @@ export function register(on, options = {}) {
       await open($);
       redraw($); // the stage hears who the panel is about
     }
+    return next(e);
+  });
+  /* the panel is gone, and so is what lay open in it */
+  on('ui.close', { id: PANE }, async ($, e, next) => {
+    leaveBook($);
     return next(e);
   });
   on('ui.fault', async ($, e, next) => {
@@ -473,6 +588,14 @@ export function register(on, options = {}) {
          be no pictures, and alone, so that the panel doesn't change its size and nothing lies over its buttons */
     if (rulers > 0)
       return Box({ flexDirection: 'column', children: [ruler(els, 'ruler', { mono: true }), ruler(els, 'ruler-page', {})] });
+    if (book && els.Image) {
+      const room = JSON.stringify(roomNow());
+      if (room !== asRoom) {
+        asRoom = room;
+        $.clock.after(1, () => ask($, 'book', 'room', JSON.parse(room)));
+      }
+      return openBook(els, { book, to: inBook($), columns: bodyColumns || 60, cell: page || PAGE, w: menu.words });
+    }
     const missing = [];
     const tree = panel(els, {
       menu,
@@ -483,6 +606,7 @@ export function register(on, options = {}) {
       code: cell || CELL,
       to: {
         ask: (kind, who, what) => ask($, kind, who, what),
+        book: what => showBook($, what),
         look: change => {
           const { pet } = see;
           Object.assign(see, change);

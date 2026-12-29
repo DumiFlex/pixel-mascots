@@ -54,20 +54,37 @@ for (const p of packs) { p.colours ||= []; p.achievements = achievementsFor(p); 
       }));
     },
   };
-  out['claude/hooks/stage.js'] = await text({
+  /* The book of moments is a file of its own, and what it shares with the stage a third one */
+  const files = await build({
+    ...small,
+    banner: { js: banner },
     bundle: true,
-    entryPoints: [at('claude/src/stage.js').pathname],
+    splitting: true,
+    outdir: at('claude/hooks').pathname,
+    chunkNames: 'shared',
+    entryPoints: ['stage', 'album'].map(f => at(`claude/src/${f}.js`).pathname),
     /* the player's page is ours, never the window this runs in */
     inject: [at('claude/src/page.js').pathname],
     define: {
       'globalThis.devicePixelRatio': 'devicePixelRatio',
+      'window.devicePixelRatio': 'devicePixelRatio',
       'globalThis.requestIdleCallback': 'undefined',
     },
-    plugins: [mascots],
+    plugins: [
+      mascots,
+      {
+        name: 'book',
+        setup: b =>
+          b.onResolve({ filter: /^\.\/album\.js$/ }, a =>
+            /claude.src.stage\.js$/.test(a.importer) ? { path: './album.js', external: true } : undefined,
+          ),
+      },
+    ],
   });
+  for (const f of files.outputFiles) out[`claude/hooks/${f.path.split(/[\\/]/).at(-1)}`] = f.text;
   /* Claude Code reads this one to see what the mod does, so these stay as they were written, except for the version */
   const { version } = JSON.parse(read('claude/package.json'));
-  for (const f of ['register', 'panel', 'land', 'letters'])
+  for (const f of ['register', 'panel', 'land', 'letters', 'mail', 'open', 'shelf'])
     out[`claude/hooks/${f}.js`] = `${banner}\n${read(`claude/src/${f}.js`).replace("'0.0.0'", `'${version}'`)}`;
   return out;
 }
