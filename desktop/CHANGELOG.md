@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the small menu at the three dots closes as soon as you press anywhere outside it, also on another window or the desktop.
+
 ## 0.5.1
 
 - Fixed: a race with friends has the same winner on every screen, also when one of the computers is busy.

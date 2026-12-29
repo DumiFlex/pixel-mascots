@@ -48,6 +48,7 @@ const EnumWindows = user.func('int32_t __stdcall EnumWindows(WindowProc *fn, int
   GetWindowThreadProcessId = user.func('uint32_t __stdcall GetWindowThreadProcessId(intptr_t hwnd, _Out_ uint32_t *pid)'),
   GetCursorPos = user.func('int32_t __stdcall GetCursorPos(_Out_ POINT *point)'),
   SetCursorPos = user.func('int32_t __stdcall SetCursorPos(int32_t x, int32_t y)'),
+  GetAsyncKeyState = user.func('int16_t __stdcall GetAsyncKeyState(int32_t key)'),
   GetClipCursor = user.func('int32_t __stdcall GetClipCursor(_Out_ RECT *rect)'),
   GetSystemMetrics = user.func('int32_t __stdcall GetSystemMetrics(int32_t index)'),
   GetCursorInfo = user.func('int32_t __stdcall GetCursorInfo(_Inout_ CURSORINFO *info)'),
@@ -215,6 +216,8 @@ export function cursor() {
   const p = {};
   return GetCursorPos(p) ? p : null;
 }
+/* Is one of the mouse's three buttons down, or was it since this was asked last? See press.js */
+export const pressed = () => [1, 2, 4].map(b => GetAsyncKeyState(b)).some(v => v !== 0);
 /* A program keeps the pointer to a part of the desktop, as games do so it can't slip over to the next screen */
 function fenced() {
   const r = {};

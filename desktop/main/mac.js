@@ -41,6 +41,7 @@ const listWindows = graphics.func('intptr_t CGWindowListCopyWindowInfo(uint32_t 
   warp = graphics.func('int32_t CGWarpMouseCursorPosition(CGPoint to)'),
   associate = graphics.func('int32_t CGAssociateMouseAndMouseCursorPosition(uint32_t on)'),
   pressed = graphics.func('bool CGEventSourceButtonState(int32_t source, uint32_t button)'),
+  presses = graphics.func('uint32_t CGEventSourceCounterForEventType(int32_t source, uint32_t type)'),
   uuidOf = colour.func('intptr_t CGDisplayCreateUUIDFromDisplayID(uint32_t display)'),
   uuidText = things.func('intptr_t CFUUIDCreateString(intptr_t none, intptr_t uuid)'),
   count = things.func('long CFArrayGetCount(intptr_t list)'),
@@ -214,6 +215,15 @@ export const point = (x, y) => {
 };
 export const pointerBusy = () => (pressed(0, 0) || pressed(0, 1) ? 'held' : seen.menu ? 'menu' : '');
 export const down = () => pressed(0, 0);
+/* Was a button of the mouse pressed since this was asked last (left, right, any other)? See press.js */
+let counted = 0;
+const pressedSince = () => {
+  const n = presses(0, 1) + presses(0, 3) + presses(0, 25),
+    yes = n !== counted;
+  counted = n;
+  return yes;
+};
+export { pressedSince as pressed };
 
 /* Games say what they are in the list of facts every app carries, that is how a Mac knows them too. Steam's often don't */
 const isGame = once(file => {

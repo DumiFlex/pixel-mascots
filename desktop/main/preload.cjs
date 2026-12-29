@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const HEARD = [
     'desk',
     'pointer',
+    'pressed',
     'idle',
     'front',
     'locked',
@@ -25,6 +26,7 @@ const HEARD = [
     'ready',
     'keep',
     'solid',
+    'presses',
     'riding',
     'panel',
     'type',
