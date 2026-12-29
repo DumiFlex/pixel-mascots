@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { filling, name, survey } from '../desktop/main/places.js';
 import { shaker } from '../desktop/main/shaker.js';
 import { thief } from '../desktop/main/thief.js';
+import { plays } from '../desktop/main/plays.js';
+import { createTunes } from '../desktop/src/tunes.js';
 import { choose, cleanOwn, staysOff } from '../desktop/main/files.js';
 
 const screen = (id, x0, y0, x1, y1, bar = 48) => ({ id, x0, y0, x1, y1, work: { x0, y0, x1, y1: y1 - bar } }),
@@ -274,4 +276,83 @@ test('a window you move or hold is left to you', () => {
   quit.go(60);
   quit.box.stop();
   assert.deepEqual(quit.p, { x: 80, y: 330 });
+});
+
+test('music and videos are told apart by the program they come out of', () => {
+  const kind = id => {
+    let is;
+    plays(x => (is = x)).set(id, true);
+    return is;
+  };
+  for (const id of [
+    'Chrome',
+    'MSEdge',
+    '308046B0AF4A39CB',
+    'firefox.instance_1_23',
+    'chromium.instance42',
+    'Brave',
+    'zen.exe',
+    'vlc.exe',
+    'Microsoft.ZuneVideo_8wekyb3d8bbwe!Microsoft.ZuneVideo',
+  ])
+    assert.equal(kind(id), 'video', id);
+  for (const id of [
+    'SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify',
+    'Spotify.exe',
+    'spotify',
+    'foobar2000.exe',
+    'AppleInc.AppleMusicWin_nzyj5cx40ttqa!App',
+    'TIDAL',
+    'zenith.player',
+  ])
+    assert.equal(kind(id), 'music', id);
+  const heard = [],
+    now = plays(x => heard.push(x));
+  now.say();
+  now.set('Chrome', true);
+  now.set('Spotify.exe', true);
+  now.set('Chrome', false);
+  now.gone('Spotify.exe');
+  now.set('game.exe', true, { video: true });
+  assert.deepEqual(heard, [false, 'video', 'music', false, 'video']);
+});
+
+test('they join in when something starts, and are not stuck on it', () => {
+  const MINUTE = 60000;
+  /* four of them, somebody is watching or listening from minute 0 on: when they listen, and how many seconds each of them in all */
+  const evening = (kind, minutes, pause = () => false) => {
+    const tunes = createTunes(),
+      times = [];
+    let busy = 0;
+    for (let t = 1000; t < minutes * MINUTE; t += 1000) {
+      tunes.set(!pause(t) && kind, t);
+      if (!tunes.due(t)) continue;
+      const { count, ms } = tunes.take(t, 4);
+      times.push([t, count]);
+      busy += (count * ms) / 4;
+    }
+    return { times, share: busy / (minutes * MINUTE) };
+  };
+  for (let i = 0; i < 40; i++) {
+    const song = evening('music', 180),
+      film = evening('video', 180);
+    assert.ok(song.times[0][0] < 10000 && song.times[0][1] === 4, 'all of them hear it start');
+    assert.ok(
+      song.times.some(([, n]) => n < 4),
+      'and later only some',
+    );
+    assert.ok(song.share < 0.03, `music takes ${song.share} of their time`);
+    assert.ok(film.times[0][0] < 10000 && film.times.every(([, n]) => n < 3));
+    assert.ok(film.times.length < 9 && film.share < 0.005, `a video takes ${film.share} of it`);
+    /* an advert every five minutes, and a pause */
+    const cut = evening('video', 180, t => t % (5 * MINUTE) < 20000);
+    assert.ok(cut.times.length < 9, 'a pause is no new beginning');
+  }
+  const tunes = createTunes(() => 0.5);
+  tunes.set('music', 0);
+  tunes.take(5000, 2);
+  tunes.set(false, 10000);
+  assert.equal(tunes.due(20 * MINUTE), false, 'nothing plays');
+  tunes.set('music', 20 * MINUTE);
+  assert.equal(tunes.due(20 * MINUTE + 6000), true, 'after a long time without any it is something new');
 });

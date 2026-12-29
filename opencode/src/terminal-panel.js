@@ -8,7 +8,6 @@ import { painter } from './paint.js';
 import { createButtons } from './terminal-button.js';
 import { LINKS, TIPS } from '../../plugin/src/tips.js';
 import { say as t } from '../../plugin/src/words.js';
-const LOOKS = 'OpenCode looks once a day by itself. This is only about whether they tell you.';
 const AWAY = 'Nobody is out, and nothing runs. /mascots brings you back here.';
 
 const PAGES = [
@@ -27,12 +26,6 @@ const PAGES = [
   ],
   /* the same groups in the same order as everywhere (docs/panel.md) */
   GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
-  PLACES = [
-    ['box', 'Message box'],
-    ['sidebar', 'Sidebar'],
-    ['chat', 'Your messages'],
-    ['ceiling', 'Under the tabs'],
-  ],
   BLOCKS = [
     ['auto', 'Automatic'],
     ['fine', 'Fine blocks'],
@@ -46,9 +39,23 @@ const PAGES = [
   INK = 0xff2b1317,
   GOLD = 0xff4dc0ff;
 
+/* what is different from terminal to terminal: this is OpenCode's, and pi/src/pi.js has its own */
+const HOST = {
+  places: [
+    ['box', 'Message box'],
+    ['sidebar', 'Sidebar'],
+    ['chat', 'Your messages'],
+    ['ceiling', 'Under the tabs'],
+  ],
+  placesHelp: 'Those who fly go to your messages, and those who can hang go under the tabs. The others stay where you put them.',
+  updates: 'OpenCode looks once a day by itself. This is only about whether they tell you.',
+  newest: 'There is no newer one that OpenCode knows of.',
+  cross: false, // the window it is in has one
+  quick: 'Snacks in the sidebar', // the setting for that, or nothing
+};
 const PUTS = { wear: 'put', colours: 'colour', backs: 'back' }; // what is asked for once it is theirs
 const STOPS = { foods: 'Not now', backs: t('backStop') };
-export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn, update, notes, open: visit }) {
+export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, setOwn, update, notes, open: visit, host = HOST }) {
   const { renderer } = ctx,
     sheet = createSheet(player),
     actor = player.createActor(player.packs.map(player.reuse)),
@@ -492,16 +499,14 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           line(
             t('places'),
             col(
-              PLACES.map(([id, name]) =>
+              host.places.map(([id, name]) =>
                 box(`at-${id}`, v.places.includes(id), name, () => {
                   const l = v.places.includes(id) ? v.places.filter(x => x !== id) : [...v.places, id];
                   if (l.length) set('places', l); // they need one
                 }),
               ),
             ),
-            note(
-              'Those who fly go to your messages, and those who can hang go under the tabs. The others stay where you put them.',
-            ),
+            note(host.placesHelp),
           ),
           pick('wander', t('wander')),
           pick('side', t('side'), undefined, t('sideHelp')),
@@ -550,7 +555,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           ),
         ],
         app: () => [
-          menu.looks && section(tick('updates', t('updates')), say(LOOKS, { dim: true })),
+          menu.looks && section(tick('updates', t('updates')), say(host.updates, { dim: true })),
           line(
             'Drawn as',
             answers('blocks', BLOCKS, own().blocks, k => setOwn({ blocks: k })),
@@ -563,7 +568,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
               { dim: true },
             ),
           ),
-          section(box('quick', own().quick, 'Snacks in the sidebar', () => setOwn({ quick: !own().quick }), first)),
+          host.quick && section(box('quick', own().quick, host.quick, () => setOwn({ quick: !own().quick }), first)),
           line(t('reset'), row([press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
         ],
       };
@@ -591,9 +596,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
         menu.version &&
           line(
             t('version', { v: menu.version }),
-            menu.newer
-              ? row([say(t('newerNew')), again('app-update')])
-              : !panel.told && say('There is no newer one that OpenCode knows of.', { dim: true }),
+            menu.newer ? row([say(t('newerNew')), again('app-update')]) : !panel.told && say(host.newest, { dim: true }),
             panel.told && say(panel.told, { dim: true }),
           ),
         line(
@@ -725,7 +728,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
                 : {}),
             });
           })
-          .concat(crowd && renderer.width >= 90 ? [col([], { flexGrow: 1 }), press('close', '×', close)] : []),
+          .concat(crowd && renderer.width >= 90 && !host.cross ? [col([], { flexGrow: 1 }), press('close', '×', close)] : []),
         rich
           ? { marginBottom: 1, columnGap: crowd ? 1 : 2, marginTop: crowd ? 0 : 1, flexWrap: 'no-wrap' }
           : { marginTop: 1, marginBottom: 1 },

@@ -231,8 +231,8 @@ export function street(w, h) {
   return p;
 }
 
-/* ---- the shops: 104 by 118, each with something of its own in the window ---- */
-export const SHOP = { w: 104, h: 118 };
+/* ---- the shops: 90 by 118, six of them in a row, each with something of its own in the window ---- */
+export const SHOP = { w: 90, h: 118 };
 const GOODS = {
   dsh(p, x, y) {
     /* a tank, and a cuddly whale nobody bought yet */
@@ -337,6 +337,44 @@ const GOODS = {
       ),
     );
   },
+  pi(p, x, y) {
+    /* a bakery, for the pies */
+    p.glow(x + 24, y + 18, 34, 30, '#ffc46a', 0.4);
+    p.wood(x + 2, y + 16, 26, 3, '#8a5a34');
+    for (const [cx, c] of [
+      [8, '#c0405a'],
+      [21, '#e8a83e'],
+    ])
+      p.part(t => {
+        t.rect(x + cx - 5, y + 11, 11, 3, '#d99a50');
+        t.rect(x + cx - 4, y + 14, 9, 2, '#b8bcc8');
+        t.rect(x + cx - 4, y + 9, 9, 2, c);
+        for (let i = -3; i < 5; i += 3) t.rect(x + cx + i, y + 9, 1, 2, '#f0c078');
+      });
+    /* the big one, with what it is called cut into it */
+    p.part(t => {
+      t.ell(x + 24, y + 28, 15, 6, '#e0a458');
+      t.rect(x + 11, y + 29, 27, 5, '#b8bcc8');
+      t.rect(x + 11, y + 32, 27, 2, '#8a90a0');
+      t.ell(x + 24, y + 27, 12, 4.5, '#f2c47c');
+    });
+    p.rect(x + 19, y + 24, 10, 1, '#7a3b28');
+    p.rect(x + 21, y + 25, 1, 5, '#7a3b28');
+    p.rect(x + 26, y + 25, 1, 5, '#7a3b28');
+    for (const [a, b] of [
+      [36, 17],
+      [37, 14],
+      [36, 11],
+      [40, 19],
+      [41, 16],
+    ])
+      p.put(x + a, y + b, '#fff3dc');
+    p.part(t => {
+      t.rect(x + 42, y + 21, 8, 13, '#c89058');
+      t.rect(x + 42, y + 21, 8, 2, '#a06a3c');
+      for (let i = 0; i < 3; i++) t.rect(x + 43 + i * 2, y + 14 + i, 2, 8, ['#e8b468', '#d99a50', '#f0c078'][i]);
+    });
+  },
   chatgpt(p, x, y) {
     /* small clouds in jars */
     p.glow(x + 24, y + 16, 34, 30, '#b8c8ff', 0.4);
@@ -429,57 +467,56 @@ export function shop(id, colour) {
     [a, b, c] = tones(colour),
     low = SHOP.h - 8;
   /* the front, in wood */
-  p.block(2, 4, 100, low - 4, colour);
-  for (const x of [5, 96]) (p.rect(x, 8, 3, low - 12, a), p.rect(x, 8, 1, low - 12, c));
+  p.block(1, 4, 88, low - 4, colour);
   /* the board for the name, words are put on it by the page */
-  p.block(0, 2, 104, 5, mix(colour, '#fff0cf', 0.15));
-  p.block(3, 8, 98, 24, mix(colour, INK, 0.62));
-  p.rect(5, 10, 94, 1, mix(colour, '#ffe6b0', 0.5));
-  p.rect(5, 29, 94, 1, mix(colour, '#ffe6b0', 0.5));
+  p.block(0, 2, 90, 5, mix(colour, '#fff0cf', 0.15));
+  p.block(3, 8, 84, 24, mix(colour, INK, 0.62));
+  p.rect(5, 10, 80, 1, mix(colour, '#ffe6b0', 0.5));
+  p.rect(5, 29, 80, 1, mix(colour, '#ffe6b0', 0.5));
   p.rect(5, 10, 1, 20, mix(colour, '#ffe6b0', 0.5));
-  p.rect(98, 10, 1, 20, mix(colour, '#ffe6b0', 0.5));
+  p.rect(84, 10, 1, 20, mix(colour, '#ffe6b0', 0.5));
   /* the window */
-  p.block(8, 46, 56, 44, a);
-  p.rect(10, 48, 52, 38, mix(colour, '#1c1428', 0.72));
+  p.block(4, 46, 56, 44, a);
+  p.rect(6, 48, 52, 38, mix(colour, '#1c1428', 0.72));
   for (let j = 0; j < 38; j += 1)
-    p.rect(10, 48 + j, 52, 1, mix(mix(colour, '#ffe0a0', 0.35), '#2a1c30', Math.min(1, 0.35 + j / 70)));
-  GOODS[id](p, 10, 51);
-  p.rect(10, 85, 52, 1, INK);
+    p.rect(6, 48 + j, 52, 1, mix(mix(colour, '#ffe0a0', 0.35), '#2a1c30', Math.min(1, 0.35 + j / 70)));
+  GOODS[id](p, 6, 51);
+  p.rect(6, 85, 52, 1, INK);
   for (let i = 0; i < 9; i++)
-    (p.put(22 - i, 48 + i * 2, '#ffffff70'),
-      p.put(22 - i, 49 + i * 2, '#ffffff70'),
-      p.put(27 - i, 48 + i * 2, '#ffffff40'),
-      p.put(27 - i, 49 + i * 2, '#ffffff40'));
-  p.rect(35, 48, 1, 38, a);
-  p.block(6, 88, 60, 4, mix(colour, '#fff0cf', 0.2));
-  for (const x of [11, 38]) (p.rect(x, 96, 23, 10, a), p.rect(x + 1, 97, 22, 9, mix(b, a, 0.35)), p.rect(x, 106, 24, 1, c));
+    (p.put(18 - i, 48 + i * 2, '#ffffff70'),
+      p.put(18 - i, 49 + i * 2, '#ffffff70'),
+      p.put(23 - i, 48 + i * 2, '#ffffff40'),
+      p.put(23 - i, 49 + i * 2, '#ffffff40'));
+  p.rect(31, 48, 1, 38, a);
+  p.block(2, 88, 60, 4, mix(colour, '#fff0cf', 0.2));
+  for (const x of [7, 34]) (p.rect(x, 96, 23, 10, a), p.rect(x + 1, 97, 22, 9, mix(b, a, 0.35)), p.rect(x, 106, 24, 1, c));
   /* the door */
-  p.block(69, 44, 25, low - 44, mix(colour, INK, 0.3));
-  p.block(72, 48, 19, 27, a);
-  for (let j = 0; j < 23; j++) p.rect(74, 50 + j, 15, 1, mix('#ffe9a8', '#e8a050', j / 26));
-  p.rect(81, 50, 1, 23, a);
-  p.rect(74, 61, 15, 1, a);
-  p.part(t => (t.rect(76, 55, 11, 6, '#fff6dc'), t.put(81, 53, '#8a5236')), '#5a3a2c');
-  p.rect(78, 57, 7, 1, '#c0563a');
-  p.rect(78, 59, 5, 1, '#8a7a6a');
-  p.rect(74, 80, 15, 22, mix(colour, INK, 0.42));
-  p.rect(74, 102, 15, 1, c);
-  p.block(90, 77, 2, 4, '#ffd45e');
+  p.block(63, 44, 25, low - 44, mix(colour, INK, 0.3));
+  p.block(66, 48, 19, 27, a);
+  for (let j = 0; j < 23; j++) p.rect(68, 50 + j, 15, 1, mix('#ffe9a8', '#e8a050', j / 26));
+  p.rect(75, 50, 1, 23, a);
+  p.rect(68, 61, 15, 1, a);
+  p.part(t => (t.rect(70, 55, 11, 6, '#fff6dc'), t.put(75, 53, '#8a5236')), '#5a3a2c');
+  p.rect(72, 57, 7, 1, '#c0563a');
+  p.rect(72, 59, 5, 1, '#8a7a6a');
+  p.rect(68, 80, 15, 22, mix(colour, INK, 0.42));
+  p.rect(68, 102, 15, 1, c);
+  p.block(84, 77, 2, 4, '#ffd45e');
   /* the awning, over both */
   p.part(t => {
     for (let y = 0; y < 14; y++)
-      for (let x = 2 - y * 0.15; x < 102 + y * 0.15; x++) {
+      for (let x = 2 - y * 0.15; x < 88 + y * 0.15; x++) {
         const k = Math.floor(x / 10) % 2,
           col = k ? '#fbf0da' : mix(colour, '#ffffff', 0.12),
           hang = y > 9 && Math.abs((x % 10) - 4.5) > 5.6 - (y - 9) * 1.05;
         if (!hang) t.put(x, 33 + y, y < 2 ? mix(col, '#ffffff', 0.4) : y > 8 ? mix(col, INK, 0.2) : col);
       }
   });
-  for (let y = 47; y < 51; y++) for (let x = 8; x < 94; x++) if (y < 49 || (x + y) % 2) p.put(x, y, '#17131c60');
+  for (let y = 47; y < 51; y++) for (let x = 4; x < 87; x++) if (y < 49 || (x + y) % 2) p.put(x, y, '#17131c60');
   /* two steps, and a lamp */
-  p.block(66, low - 2, 31, 4, '#b8aca4');
-  p.block(62, low + 3, 39, 4, '#a4978f');
-  p.block(4, low, 58, 3, '#9c8f88');
+  p.block(60, low - 2, 30, 4, '#b8aca4');
+  p.block(56, low + 3, 34, 4, '#a4978f');
+  p.block(1, low, 57, 3, '#9c8f88');
   return p;
 }
 

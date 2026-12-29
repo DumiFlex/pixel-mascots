@@ -315,7 +315,7 @@ const mascots = createMascots({
   defaults: { pets: [], places: ['floor'], side: 'middle', wander: 'little', surprises: 'never', snacks: false, season: false, unlocked: true, things: 3 }, // prettier-ignore
   places: [{ id: 'floor', elements: () => [floor] }],
   quakes: () => stage,
-  t: (key, v = {}) => ({ found: `Secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, open: v.name })[key] || '', // prettier-ignore
+  t: (key, v = {}) => ({ found: `Secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, nestIn: `Click: ${v.name} gets in`, nestOut: `Click: ${v.name} gets out`, nestBack: `Click: ${v.name} takes it back`, nestPack: `Right-click: ${v.name} packs it away`, nestDrag: 'Drag: put it somewhere else', open: v.name })[key] || '', // prettier-ignore
 });
 mascots.subscribe(() => mascots.world && (mascots.world.unit = u));
 mascots.mount($('layer'));

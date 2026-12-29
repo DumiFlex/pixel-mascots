@@ -27,7 +27,7 @@ const mascots = createMascots({
   packs: [pack], cast: packs, key: sameLevel(`pixel-mascots-page-${id}`),
   defaults: { pets: [id], places: about.branch ? ['box', 'ceiling'] : ['box'], size: 'medium', side: 'middle', wander: 'lots', surprises: 'sometimes', season: false, snacks: false, unlocked: true },
   places: [{ id: 'box', elements: () => [$('box')] }, ...(about.branch ? [{ id: 'ceiling', hang: true, elements: () => [$('branch')] }] : [])],
-  t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, needsYou: 'Say something?', open: v.name })[key] || '',
+  t: (key, v = {}) => ({ found: `You found a secret: ${v.name}`, badge: `Achievement: ${v.name}`, ball: 'A ball. Throw it', thingTip: `Brought by ${v.name}\nClick to use, right-click to remove`, nestIn: `Click: ${v.name} gets in`, nestOut: `Click: ${v.name} gets out`, nestBack: `Click: ${v.name} takes it back`, nestPack: `Right-click: ${v.name} packs it away`, nestDrag: 'Drag: put it somewhere else', needsYou: 'Say something?', open: v.name })[key] || '',
 });
 mascots.edit(v => { const own = v.pets[id]; for (const f of pack.foods) own.snacks[f.id] = 99; });
 if (mascots.settings.size !== 'medium') mascots.set({ size: 'medium' });
