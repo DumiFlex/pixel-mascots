@@ -3,7 +3,7 @@
 import { isKept } from '../../player/kept.js';
 
 /* The best picture of an easter egg, where the measure further down doesn't find it: the animation and
-   the number of the picture in it. Found by looking through every easter egg. No animation: it isn't there itself, but hangs on a
+   the number of the picture in it, and how far from it is still fine. Found by looking through every easter egg. No animation: it isn't there itself, but hangs on a
    wire or sits in something. Only a number: so much of it is over by then */
 const BEST = {
   gus: {
@@ -22,13 +22,13 @@ const BEST = {
     disco: ['groove', 24],
     lick: ['egg-lick', 17],
     snowballs: ['egg-snowed', 5],
-    plane: ['look', 8],
+    plane: ['look', 7, 5],
     wire: [],
     chomp: 0.6,
     giant: ['egg-freeze', 24],
     gold: ['idle-front', 20],
     ghost: ['idle-calm', 27],
-    yarn: ['egg-run', 45],
+    yarn: ['egg-run', 48, 9],
     shark: ['fright', 8],
     dodge: ['egg-dodge', 40],
     firefly: ['egg-firefly', 15],
@@ -54,11 +54,12 @@ const BEST = {
     pebbles: ['tapcall', 40],
     space: ['stars', 4],
     wish: ['stars', 54],
-    boulder: ['boulder', 41],
+    boulder: ['boulder', 41, 15],
   },
   moby: {
     wall: ['dizzy', 28],
-    lonely: ['sink', 63],
+    lonely: ['sink', 63, 5],
+    sky: ['fly', 20, 18],
     birds: ['birds', 66],
     balloon: ['balloon', 76],
     petunia: ['petunia', 26],
@@ -77,6 +78,7 @@ const BEST = {
     wall: ['knock', 14],
     kiln: ['kiln', 63],
     igloo: ['igloo', 122],
+    snowcube: ['snowcube', 117, 6],
     oz: ['oz', 124],
     army: ['scared', 8],
     tungsten: ['tungsten', 166],
@@ -89,7 +91,7 @@ const BEST = {
   },
   nimbo: {
     wall: ['dizzy', 20],
-    thumbs: ['thumbs', 89],
+    thumbs: ['thumbs', 91, 9],
     hamster: ['hamster', 41],
     snake: ['scared', 62],
     clip: ['clip', 34],
@@ -122,7 +124,7 @@ const BEST = {
 export const bestOf = (id, egg) => (Array.isArray(BEST[id]?.[egg]) ? BEST[id][egg] : undefined);
 const isBest = (m, c) => {
   const b = bestOf(m.on?.by, m.on?.id);
-  return b && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < 3 : !c?.anim);
+  return b && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < (b[2] || 3) : !c?.anim);
 };
 
 /* the easter eggs that say themselves what their picture is, see shot() in player/scene.js */
