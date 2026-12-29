@@ -65,7 +65,7 @@ test('whoever takes part comes along as long as there is room, and is left out w
   /* the words name all of them */
   const pack = id => id in many && { wear: [{ id: 'none' }], secrets: [] },
     store = { pack, nameOf: id => id, scene: () => ({ scene: 'pond' }), world: { together: { nameOf: () => '' } } },
-    r = recordOf({ m: at(0, many), at: { who: all.who.map(c => c.id) }, store });
+    r = recordOf({ m: at(0, many, {}), at: { who: all.who.map(c => c.id) }, store });
   assert.deepEqual([r.names.length, r.who.length, r.kind], [8, 8, 'together']);
 });
 
