@@ -102,7 +102,7 @@ Hay 139 animaciones, cada una también como GIF en [`mascots/nook/gifs/`](../../
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus rebota sobre Morel, una seta del archivo inicial"></p>
 
-Dibuja al menos dos animaciones, escribe lo que sabe hacer, y vivirá con las demás: **[haz la tuya](https://dumiflex.github.io/pixel-mascots/make.html)**. Sin programar. El punto de partida está en [`starter/`](../../starter), con [todos los campos](../../starter/FORMAT.md). También sirven los pets de Codex y las hojas de Aseprite.
+Dibuja al menos dos animaciones, escribe lo que sabe hacer, y vivirá con las demás: **[haz la tuya](https://dumiflex.github.io/pixel-mascots/make.html)**. Sin programar. El punto de partida está en [`starter/`](../../starter), con [todos los campos](../../starter/FORMAT.md). También sirven los pets de Codex y las hojas de Aseprite. Enséñala a todos en **[el tablón](https://dumiflex.github.io/pixel-mascots/board.html)**, o llévate una que haya hecho otra persona.
 
 ## Emojis
 
@@ -146,6 +146,7 @@ Solo necesitas [`mascots/cobble/art.js`](../../mascots/cobble/art.js).
 | [`opencode/`](../../opencode) | El plugin para OpenCode, para la app de escritorio y el terminal                                                                                                  |
 | [`pi/`](../../pi)             | La extensión para Pi, para el terminal                                                                                                                            |
 | [`desktop/`](../../desktop)   | La app para el escritorio de Windows                                                                                                                              |
+| [`relay/`](../../relay)       | El pequeño servidor por el que las mascotas de los amigos se visitan                                                                                              |
 | [`docs/`](..)                 | [Guías](guides/README.md) para cada lugar donde viven, [la norma de nuestras mascotas](../MASCOTS.md) (en inglés), y cómo funcionan las versiones                 |
 | [`starter/`](../../starter)   | Una mascota hecha de imágenes para empezar la tuya, y todos los campos del formato                                                                                |
 | [`dist/`](../../dist)         | El reproductor y todas las mascotas en un solo archivo, creado con `npm run build`                                                                                |

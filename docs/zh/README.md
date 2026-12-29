@@ -102,7 +102,7 @@
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus 在 Morel（入门文件里的蘑菇）上弹跳"></p>
 
-画至少两个动画，写下它会什么，它就能和大家一起生活：**[做一只自己的](https://dumiflex.github.io/pixel-mascots/make.html)**。不用编程。入门文件在 [`starter/`](../../starter)，那里也有 [所有字段](../../starter/FORMAT.md)。Codex 宠物和 Aseprite 的图表也能用。
+画至少两个动画，写下它会什么，它就能和大家一起生活：**[做一只自己的](https://dumiflex.github.io/pixel-mascots/make.html)**。不用编程。入门文件在 [`starter/`](../../starter)，那里也有 [所有字段](../../starter/FORMAT.md)。Codex 宠物和 Aseprite 的图表也能用。可以把它挂到 **[公告板](https://dumiflex.github.io/pixel-mascots/board.html)** 上给大家看，也可以把别人做的带回家。
 
 ## 表情
 
@@ -146,6 +146,7 @@
 | [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
 | [`pi/`](../../pi)             | Pi 扩展，用于终端                                                                                                                      |
 | [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
+| [`relay/`](../../relay)       | 一个小型服务器，朋友们的吉祥物通过它互相串门                                                                                           |
 | [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |
 | [`starter/`](../../starter)   | 一只由图片做成的吉祥物，可以从它开始做自己的，还有格式的所有字段                                                                       |
 | [`dist/`](../../dist)         | 播放器和所有吉祥物合成的一个文件，由 `npm run build` 生成                                                                              |

@@ -102,7 +102,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="スターターファイルのキノコ、Morel の上で跳ねる Gus"></p>
 
-アニメーションを2つ以上描き、できることを書けば、みんなといっしょに暮らします。**[自分で作る](https://dumiflex.github.io/pixel-mascots/make.html)**。プログラミングは不要です。スターターは [`starter/`](../../starter) に、[すべての項目](../../starter/FORMAT.md) の説明もあります。Codex のペットや Aseprite のシートも使えます。
+アニメーションを2つ以上描き、できることを書けば、みんなといっしょに暮らします。**[自分で作る](https://dumiflex.github.io/pixel-mascots/make.html)**。プログラミングは不要です。スターターは [`starter/`](../../starter) に、[すべての項目](../../starter/FORMAT.md) の説明もあります。Codex のペットや Aseprite のシートも使えます。**[掲示板](https://dumiflex.github.io/pixel-mascots/board.html)** でみんなに見せたり、ほかの人が作ったマスコットを連れて帰ったりできます。
 
 ## 絵文字
 
@@ -146,6 +146,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 | [`opencode/`](../../opencode) | OpenCode のプラグイン。デスクトップアプリとターミナル用                                                                                           |
 | [`pi/`](../../pi)             | Pi の拡張機能。ターミナル用                                                                                                                       |
 | [`desktop/`](../../desktop)   | Windows デスクトップ用のアプリ                                                                                                                    |
+| [`relay/`](../../relay)       | 友だち同士のマスコットが行き来するための小さなサーバー                                                                                            |
 | [`docs/`](..)                 | 暮らす場所ごとの [ガイド](guides/README.md)、[マスコットの基準](../MASCOTS.md)（英語）、リリースのしくみ                                          |
 | [`starter/`](../../starter)   | 自分のマスコットを始めるための、画像でできたマスコットと、形式のすべての項目                                                                      |
 | [`dist/`](../../dist)         | プレーヤーと全マスコットを1つにしたファイル。`npm run build` で作成                                                                               |

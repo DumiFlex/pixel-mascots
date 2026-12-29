@@ -447,7 +447,7 @@ export class Nest {
       was = this.ground,
       open = w.surfaces().filter(s => !s.hang && s.key !== this.key && w.settings.places.includes(s.place)),
       twin = open.filter(s => s.place === was.place),
-      same = twin.length === 1 && !twin[0].high && twin[0],
+      same = twin.length === 1 && !twin[0].high && !twin[0].apart && twin[0],
       to = same || open.filter(s => s.y >= was.y - 2 && this.x > s.x0 && this.x < s.x1).sort((a, b) => a.y - b.y)[0];
     if (!to) return this.fade();
     if (same) this.x = along(this.x, was, to, 27 * this.u);

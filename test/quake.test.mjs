@@ -4,7 +4,7 @@ import { World } from '../player/world.js';
 import { Pet } from '../player/pet.js';
 import { packs } from '../dist/pixel-mascots.mjs';
 
-const land = (shake, { asked = false, still = false } = {}) => {
+const land = (shake, { asked = false, still = false, on = 'floor' } = {}) => {
   const log = [],
     pet = (id, x, key) => ({
       id,
@@ -28,9 +28,10 @@ const land = (shake, { asked = false, still = false } = {}) => {
       gone: true,
       sounds: { effect() {} },
       surface: () => ({ y: 0 }),
+      lands: at => at.on === 'frame' && log.push(`frame ${at.force}`),
       quakes: at => ({ animate: () => log.push(`page ${at.on} ${at.force}`) }),
     };
-  World.prototype.quake.call(world, from, 1, asked);
+  World.prototype.quake.call(world, from, 1, asked, on);
   return log;
 };
 const felt = ['beside thrown', 'elsewhere thrown', 'far wobbles'];
@@ -38,6 +39,10 @@ test('everybody near a heavy landing feels it, wherever they stand', () => asser
 test('the page shakes only when you want it, also in a scene', () => {
   assert.deepEqual(land(true), ['page floor 1', ...felt]);
   assert.deepEqual(land(false, { asked: true }), felt);
+});
+test('what the host has to stand on hears of it, whatever you want of the page', () => {
+  assert.deepEqual(land(false, { on: 'frame' }), ['frame 1', ...felt]);
+  assert.deepEqual(land(false, { on: 'frame', still: true }), []);
 });
 test('nobody is thrown while they hold still', () => assert.deepEqual(land(true, { still: true }), []));
 test('when Salty shakes the ground, the others feel it at the moment he hits it', () => {

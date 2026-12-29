@@ -19,7 +19,7 @@ export function createSettings(kit) {
       left = [...here];
     const sits = {};
     /* the difficult places choose first */
-    for (const id of ['ceiling', 'cards', 'chat', 'windows', 'panel', 'box', 'sidebar', 'floor']) {
+    for (const id of ['ceiling', 'cards', 'chat', 'windows', 'things', 'panel', 'box', 'sidebar', 'floor']) {
       if (!on.includes(id)) continue;
       const i = left.findIndex(p => (id === 'ceiling' ? p.hang : ['chat', 'cards'].includes(id) ? p.moves.fly : true));
       if (i >= 0) sits[id] = left.splice(i, 1)[0];
