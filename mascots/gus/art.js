@@ -169,7 +169,7 @@ const bitten = (d, item, x, y, left) => {
 };
 const ID = 'gus', NAME = 'Gus', SHADE = 38, WIDE = 15, PULL = 30;
 /* what he can wear: one thing on his head and one round his neck, joined with a plus ('bow+tophat'), or a whole costume */
-const SLOTS = { head: ['santa', 'beanie', 'tophat', 'straw', 'sailor', 'party', 'crown', 'glitter', 'rain', 'shell', 'cap', 'flatcap'], neck: ['bow', 'tie', 'winter', 'bell', 'post', 'vampire'], full: ['bat', 'bee', 'peacock', 'berry', 'daisy', 'hen', 'flamingo', 'fox', 'ghost', 'penguin', 'tree', 'postie', 'court'] };
+const SLOTS = { head: ['santa', 'beanie', 'tophat', 'straw', 'sailor', 'party', 'crown', 'glitter', 'rain', 'shell', 'cap', 'flatcap'], neck: ['bow', 'tie', 'winter', 'bell', 'post', 'vampire'], full: ['bat', 'bee', 'peacock', 'berry', 'daisy', 'hen', 'flamingo', 'fox', 'ghost', 'penguin', 'tree', 'angel', 'postie', 'court'] };
 const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = o => (o.outfit || 'plain').split('+');
 const NAVY = ['#1c2036', '#2d3557', '#4d5a8c'];
 /* body, wing, line on the wing, beak and feet, and the eye when ink would not show */
@@ -357,6 +357,31 @@ const GLASS = 27;
 let TILT = 0;
 const pressed = (P, fn) => { if (!P.thin && !P.long) return fn(); const o = M, a = 1 - P.thin, b = 1 + P.long; M = [o[0] * a, o[1] * b, o[2] * a, o[3] * b, GLASS + (o[4] - GLASS) * a, 43 + (o[5] - 43) * b]; TILT = P.rot; try { fn(); } finally { M = o; } };
 const firm = (P, x, y, fn) => { if (!P.thin && !P.long) return fn(); const o = M, c = Math.cos(TILT), s = Math.sin(TILT), [u, v] = at(x, y); M = [c, s, -s, c, u - c * x + s * y, v - s * x - c * y]; try { fn(); } finally { M = o; } };
+/* The angel. His wings have two layers of feathers that lie over each other along his back and open like a fan (w: how far); they
+   grow out of his shoulders at (X, Y). The feathers are told apart by thin lines, the long ones have golden tips */
+const FLUFF = ['#eef2fc', '#ffffff', '#ffffff'], QUILL = ['#b9c6e8', '#f6f8ff', '#ffffff'], ROBE = ['#a9b9e4', '#dfe8ff', '#ffffff'];
+const fan = (d, w, X, Y) => {
+  const k = clamp(w), more = Math.max(0, w - 1) * -30, N = 7, [u, v] = at(X, Y);
+  for (const [long, wide, tones, tip] of [[1, 2.3, QUILL, 5], [.56, 2, FLUFF, 0]]) {
+    const whose = layer(), length = [], all = part(d, l => { for (let i = N - 1; i >= 0; i--) {
+      const t = i / (N - 1), a = (lerp(lerp(-13, 13, t), lerp(-98, -6, t), k) + more) * DEG, c = Math.cos(a), z = Math.sin(a), L = length[i] = lerp(lerp(27, 14, t ** 1.3), lerp(27, 15, t), k) * long, q = (r, b) => [X + c * r - z * b, Y + z * r + c * b], one = layer();
+      blob(one, [[X, Y], q(L * .5, wide), q(L, wide * .7), q(L + 1.4, 0), q(L, -wide * .7), q(L * .5, -wide)]); one.forEach((on, j) => { if (on) { l[j] = 1; whose[j] = i + 1; } });
+    } }, tones, { n: 1, tidy: false }), was = d.slice();
+    whose.forEach((i, j) => { if (!i || !all[j] || was[j] === INK) return; const far = Math.hypot(j % W - OX - u, (j / W | 0) - OY - v) - length[i - 1];
+      if ((tip || far > -4) && [1, W, -W].some(m => whose[j + m] && whose[j + m] < i)) { d[j] = '#9fb0dc'; return; } // close to him they lie too thick to tell one from the other
+      if (tip && far > -tip) d[j] = GOLD[far > -2 ? 2 : 1]; });
+  }
+};
+/* his white robe down to his feet. It swings when he walks, trails behind him in the air and slides down when he lies on his back */
+const albe = (d, P) => {
+  const v = clamp(P.vx * -1, -3, 3), air = P.dy < -3 || P.noshadow ? clamp(Math.abs(P.wing)) : 0, over = clamp(-Math.cos(P.rot) * 1.4), low = y => { const t = lerp(y, 45.6 + (y - 46) * .3, over); return P.rot || P.dy > 0 ? t : Math.min(t, 54.6 - P.by); };
+  const s = part(d, l => blob(l, [[24, 40.6 + P.sq], [31, 39 + P.sq], [41, 37.6 + P.sq], [48, 37.4 + P.sq], [53, 40 + P.tail * .5], [56 + v + air, low(46)], [59 + v + air * 2, low(51.6)], [40 + v, low(52 - air)], [22 + v + air * 2, low(51.6 - air * 2)], [21.6, 45]]), ROBE, { n: 2 }), hem = {};
+  s.forEach((on, i) => { if (on) hem[i % W] = i; }); for (const i of Object.values(hem)) for (const q of [1, 2]) if (s[i - q * W] && d[i - q * W] !== INK) d[i - q * W] = GOLD[q - 1];
+  for (const x of [31, 39, 47]) line(d, x + v * .4, low(47), x + v, low(48.6), ROBE[0]);
+};
+/* the halo is a bit crooked, because it rests on two little horns */
+HATS.angel = [['.........hhhh..', '.....hhhhyyyyo.', '..hhhy.....yyo.', '.hyy.......yyo.', '.yyo.....yyyo..', '.yyoyyyyyyoo...', '..yyyooo....R..', '.Rr........rR..', '.Rr........rR..', '.rrr......rrr..', '..rrr....rrr...'], 6, { y: GOLD[1], h: GOLD[2], o: GOLD[0], r: '#c4283a', R: '#ff7a6a' }, 1];
+SUITS.angel = { trunk: 1, c: [null, null, null, null], wings: fan, on(d, P, dye, body) { body(() => albe(d, P)); }, over(d, P) { throat(P, P => choker(d, P, GOLD, .4)); } };
 function figure(d, P, o = {}) {
   P.dx = Math.round(P.dx); P.dy = Math.round(P.dy); P.hx = Math.round(P.hx); P.hy = Math.round(P.hy); P.by = Math.round(P.by);
   const f = o.f || 0, on = wears(o), own = COLOURS[o.colour] || COLOURS.white, suit = SUITS[on.find(k => SUITS[k])], [BODY, WING, LINE, ORANGE] = [0, 1, 2, 3].map(i => suit?.c[i] || own[i]), wet = on.includes('rain'), low = v => (P.rot || P.dy > 0 ? v : Math.min(v, 55 - P.dy)), hem = P.rot || P.dy ? 4 * fold(P) : Math.max(0, P.by - 1.4);     // how much shorter his cape hangs when he sits
@@ -368,7 +393,7 @@ function figure(d, P, o = {}) {
       part(d, l => { line(l, hx - .6, hy, X, Y - 1, 1, 2); const t = P.toe * (v < -.5 ? 1 : 0); blob(l, [[X - 4.4, Y + .4 + t], [X + .6, Y - 1], [X + 2.6, Y], [X + 2.6, Y + 1.9], [X - 5, Y + 1.9 + t]]); }, ORANGE);
     });
     const body = fn => inFrame(0, P.by, P.lean * DEG, 39, 47, fn), w = P.wing, far = P.far || w;
-    if (far > .15) body(() => part(d, l => blob(l, raised(far, 40, 41.4, .84)), [WING[0], mix(WING[0], WING[1], .55), WING[1]]));
+    if (far > .15 && suit?.wings) body(() => suit.wings(d, far, 38, 41)); else if (far > .15) body(() => part(d, l => blob(l, raised(far, 40, 41.4, .84)), [WING[0], mix(WING[0], WING[1], .55), WING[1]]));
     if (suit?.back) body(() => suit.back(d, P, o)); suit?.behind?.(d, P);
     o.behind?.(d); if (on.includes('vampire')) throat(P, P => collar(d, P));
     const bee = on.includes('bee'); if (bee) body(() => part(d, l => poly(l, [[53, 34 + P.tail], [60, 35.4 + P.tail], [53, 39 + P.tail]]), [INK], { tidy: false }));
@@ -379,11 +404,11 @@ function figure(d, P, o = {}) {
     if (on.includes('bat')) cape(d, P, low); if (P.tuck > .6 && !suit?.sheet) head(d, P, o, ORANGE);
     const bare = top && P.tuck <= .6 ? d.slice() : null; if (on.includes('vampire') && Math.abs(P.wing) >= .12) body(() => mantle(d, { ...P, by: 0 }, hem));
     if (suit?.sheet) { const bare = d.slice(); if (suit.marks) suit.marks(d, P, body, o); else sheetMarks(d, P, body, low); shape.forEach((c, i) => { if (!c) d[i] = bare[i]; }); if (w >= .12) body(() => part(d, l => blob(l, raised(w)), WING));
-      if (top) for (let i = 0; i < top.length; i++) if (shape[i]) { if (top[i] > 1) d[i] = bare[i]; else if (!top[i] && (top[i - 1] > 1 || top[i - W] > 1)) d[i] = INK; } } else { body(() => { if (suit?.ride) suit.ride(d, P, o); const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), bee ? ['#8fb4d6', '#cfe6f7', '#ffffff'] : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); suit?.wing?.(d); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
+      if (top) for (let i = 0; i < top.length; i++) if (shape[i]) { if (top[i] > 1) d[i] = bare[i]; else if (!top[i] && (top[i - 1] > 1 || top[i - W] > 1)) d[i] = INK; } } else if (suit?.wings) body(() => suit.wings(d, Math.abs(w) < .12 ? 0 : w, 34, 42 + P.sq)); else { body(() => { if (suit?.ride) suit.ride(d, P, o); const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), bee ? ['#8fb4d6', '#cfe6f7', '#ffffff'] : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); suit?.wing?.(d); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
       if (bare) uncover(d, bare, top); }     // all of his head lies on the wing he tidies, not only his beak
     const under = suit?.sheet || on.includes('bat') ? null : d.slice();
     if (on.includes('bat')) cape(d, P, low, true); if (on.includes('vampire')) { if (Math.abs(P.wing) < .12) body(() => mantle(d, { ...P, by: 0 }, hem)); throat(P, P => collar(d, P, true)); } if (on.includes('post') || on.includes('postie')) post(d, P, low, on.includes('postie')); throat(P, P => { if (on.includes('winter')) scarf(d, P); if (on.includes('flatcap') && on.length < 2) scarf(d, P, CHECK); if (on.includes('tie')) tie(d, P, low); if (on.includes('bell')) bell(d, P); if (on.includes('bow')) { const p = neck(P), [x, y] = along(p, .4), s = -clamp(P.face, -1, 1); for (const k of [-1, 1]) part(d, l => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS); part(d, l => ell(l, x + s * 3, y, 1.8, 1.9), REDS, { tidy: false }); } });
-    o.wear?.(d);
+    suit?.over?.(d, P); o.wear?.(d);
     for (const k of on) if (LENT[k]?.cord) slung(d, P, low, LENT[k]); else if (LENT[k]) throat(P, P => { const [x, y] = along(neck(P), .4); hung(d, x - 3 * clamp(P.face, -1, 1), y, LENT[k], P.face < 0); });
     if (under && P.hy > 4) { const h = headOn(P), was = d.slice(); for (let i = W; i < d.length; i++) if (shape[i]) { if (h[i] > 1) d[i] = under[i]; else if (was[i] !== under[i] && (h[i - 1] > 1 || h[i + 1] > 1 || h[i - W] > 1 || h[i + W] > 1)) d[i] = INK; } }     // bent down, his head lies over what he wears round his neck
     if (!(P.tuck > .6) || suit?.sheet || on.includes('vampire')) head(d, P, o, ORANGE);

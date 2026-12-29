@@ -29,7 +29,7 @@ No Linux, cada área de trabalho deixa um app saber mais ou menos coisas. As con
 
 ## Primeiros passos
 
-- Clique em um mascote para fazer cócegas, arraste para qualquer lugar, clique com o botão direito para abrir o painel.
+- Clique em um mascote para fazer cócegas, arraste para qualquer lugar, clique com o botão direito ou nos três pontos ao lado para um pequeno menu: uma foto que você pode copiar na hora, um petisco, uma roupa, o livro, silêncio e o painel.
 - Se a sua área de trabalho mostra ícones ao lado do relógio, um deles também abre o painel, e o menu dele manda todos embora. Se não houver nenhum, abra o **Pixel Mascots** de novo para ver o painel.
 - **Settings › Places** tem as telas que eles podem usar e, onde podem ficar em cima das janelas, uma opção para cada programa. **Settings › App** diz se começam quando você entra na sessão.
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois. No GNOME com Wayland eles só percebem isso com alguns programas: com os outros, desligue-os enquanto isso em **Settings › Mascots › Show mascots**.

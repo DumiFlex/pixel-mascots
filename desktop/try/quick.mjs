@@ -1,0 +1,143 @@
+/* Tries the small card the three dots open in the built app, and the picture taken from it:
+     node desktop/try/quick.mjs "…/Pixel Mascots.exe" pictures [--keys]
+   It never touches the pointer. --keys also copies a picture, so only where nobody is working. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { begin, check, failed, until, wait } from './kit.mjs';
+
+const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
+fs.mkdirSync(out, { recursive: true });
+const { data, ps, tell, launch, connect } = begin({
+  exe,
+  port: 9341,
+  own: { music: false, move: true, photos: false },
+  more: ['-Quiet'],
+});
+let app = null,
+  page = null,
+  code = 0;
+/* the mascot with what is over it, on a plain ground: the page itself is see-through */
+const shot = async (n, dark = false) => {
+    await page.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }],
+    });
+    await page.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 92, g: 112, b: 160, a: 1 } });
+    await wait(400);
+    const clip = await page.run(() => {
+      const p = pixelMascots.store.pet('bruno'),
+        b = document.getElementById('mascots').getBoundingClientRect();
+      return { x: Math.max(0, p.x + b.left - 260), y: Math.max(0, p.y + b.top - 550), width: 520, height: 560, scale: 2 };
+    });
+    const x = await page.send('Page.captureScreenshot', { format: 'png', clip });
+    fs.writeFileSync(path.join(out, `quick-${n}.png`), x.result.data, 'base64');
+  },
+  dots = () => page.run(() => pixelMascots.store.pet('bruno').more.click()),
+  press = (where, name) =>
+    page.run(
+      (where, name) => {
+        const b = [...document.querySelectorAll(`${where} button`)].find(x => (x.ariaLabel || x.innerText).startsWith(name));
+        b?.click();
+        return !!b;
+      },
+      where,
+      name,
+    ),
+  is = q => page.run(q => !!document.querySelector(q), q),
+  moments = () => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(data, 'mascots/moments.json'), 'utf8'));
+    } catch {
+      return [];
+    }
+  };
+try {
+  app = launch();
+  page = await connect();
+  await until(() => page.run(() => !!window.pixelMascots?.store.world), 30000);
+  await page.run(() => {
+    const { store } = pixelMascots;
+    store.set({ sound: false });
+    store.choose('gus');
+    store.set({ unlocked: true });
+    store.set({ pets: ['gus', 'bruno'], surprises: 'never', things: 0, wander: 'none' });
+    store.show(null);
+  });
+  await wait(9000);
+
+  await dots();
+  check('the dots open the card, not the panel', (await is('.pxm-quick')) && !(await is('.pxm-panel')));
+  await shot('1-card');
+  /* its pictures take the colour of the words when it opens */
+  await dots();
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+  await wait(300);
+  await dots();
+  await shot('2-dark', true);
+  check(
+    'all of it is on the screen, and nobody’s face is behind it',
+    await page.run(() => {
+      const r = document.querySelector('.pxm-quick').getBoundingClientRect(),
+        p = pixelMascots.store.pet('bruno'),
+        b = document.getElementById('mascots').getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= p.y + b.top - p.high;
+    }),
+  );
+  await dots();
+  check('and close it again', !!(await until(async () => !(await is('.pxm-quick')), 2000)));
+
+  await dots();
+  await press('.pxm-quick', 'Photo');
+  check('with a small light', await is('.pxm-light'));
+  check('a picture comes up', !!(await until(() => is('.pxm-asked'), 8000)));
+  await shot('3-photo');
+  const m = moments()[0];
+  check('of nobody but the one you asked', m?.by === 'bruno' && m.who.length === 1, m?.who);
+  if (process.argv.includes('--keys')) {
+    await press('.pxm-asked', 'Copy');
+    const says = () => page.run(() => pixelMascots.store.pet('bruno').bubble?.textContent || '');
+    check('it is copied, and says so', !!(await until(async () => (await says()).startsWith('Copied!'), 10000)), await says());
+    await shot('4-copied');
+    await dots();
+    await press('.pxm-quick', 'Photo');
+    await until(() => is('.pxm-asked:not(.pxm-going)'), 8000);
+  }
+  await press('.pxm-asked', 'Keep');
+  check('it is kept', !!(await until(async () => moments().some(x => !x.waits), 8000)));
+
+  await wait(500);
+  const snacks = () => page.run(() => Object.values(pixelMascots.store.save.pets.bruno.snacks).reduce((a, b) => a + b, 0)),
+    had = await snacks();
+  await dots();
+  await press('.pxm-quick', 'Snack');
+  check('a snack is given', (await snacks()) === had - 1);
+  await wait(1500);
+  await page.run(() => pixelMascots.store.pet('bruno').hit.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
+  check(
+    'Enter opens it with the first button chosen',
+    await page.run(() => document.activeElement?.innerText.startsWith('Photo')),
+  );
+  await page.run(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  check('and Escape closes it', !!(await until(async () => !(await is('.pxm-quick')), 2000)));
+  await dots();
+  await press('.pxm-quick', 'Open the panel');
+  check('the panel', !!(await until(() => is('.pxm-panel'), 5000)));
+  await page.run(() => pixelMascots.store.show(null));
+  await wait(600);
+  await dots();
+  await press('.pxm-quick', 'Book');
+  check('the book', !!(await until(() => is('.pxm-book'), 5000)));
+  await page.run(() => pixelMascots.album.close());
+  await wait(600);
+  await dots();
+  await press('.pxm-quick', 'Send away');
+  check('and it leaves', (await page.run(() => pixelMascots.store.settings.pets.join())) === 'gus');
+} catch (e) {
+  code = 1;
+  console.error(e);
+}
+app?.kill();
+await tell('quit').catch(() => {});
+ps.kill();
+if (!code && failed.length) code = 1;
+console.log(code ? `${failed.length} failed` : 'all good');
+process.exit(code);
