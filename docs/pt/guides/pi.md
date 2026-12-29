@@ -24,7 +24,7 @@ Depois abra o Pi, ou digite `/reload` se ele já estiver aberto. Uma janela perg
 - Com o mouse: clique em um, faça carinho, ou pegue-o e coloque-o em outro lugar. Os três pontos ao lado dele abrem o painel. Um clique fora do painel o fecha, e Escape também.
 - No Kitty, no Ghostty, no foot e no Windows Terminal (1.22 ou mais novo) eles são imagens de verdade, pequenas e nítidas. Os outros terminais os desenham com caracteres de bloco, assim como qualquer terminal dentro do tmux. Se ali ficarem grosseiros demais, tente **Settings › App › Fine blocks**: se aparecerem quadrados vazios, a fonte ainda não os tem.
 - Atrapalhando? **Settings › Sound**, no painel, tem um modo silencioso. No Pi não há sons.
-- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela e um deles abre.
+- Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela e um deles abre. O caracol a deixa no chão e vai embora enquanto você continua trabalhando, e a trouxinha espera por você.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 ## Atualizar e remover
