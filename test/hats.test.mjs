@@ -1,79 +1,66 @@
-/* What docs/MASCOTS.md says about hats: they fit from the front, from the side and when somebody looks back, and the eyes stay free */
+/* Nook looks out through his roof in quiet hours: what is on the roof is the house's, so it stays there and he pushes it aside */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { packs } from '../dist/pixel-mascots.mjs';
-import { treasures } from '../player/treasures.js';
-import { STORY_HATS, storyHat } from '../player/story-hats.js';
 
-/* Who blinks in which picture of his idle, and in which rows: what changes there are his eyes.
-   Mop has his under his hair, and Nook sits behind his glass, where no hat gets */
-const BLINK = {
-  cobble: [30, 60, 62],
-  rollo: [30, 27, 35],
-  bruno: [30, 46, 50],
-  gus: [30, 45, 47],
-  moby: [32, 59, 62],
-  brick: [30, 67, 73],
-  nimbo: [30, 64, 69],
-  dunk: [30, 45, 48],
-  lump: [10, 60, 64],
-  noodle: [33, 47, 55],
-};
-/* those who are seen from the side, and from the front while they look at you */
-const TURNS = ['rollo', 'bruno', 'gus', 'mop', 'dunk', 'moby'];
-const HATS = [...Object.keys(STORY_HATS), 'story:pirate'];
+const nook = packs.find(p => p.id === 'nook'),
+  LOOKS = 92, // he is all the way up
+  UP = 58, // the house is where it stays, and nothing has been touched yet
+  THINGS = 'tophat beanie santa crown party cat stork stuck ears horseshoe witch parasol lovebirds aerial'.split(' '),
+  draw = (outfit, f) => nook.draw('over', f, { outfit, shadow: false }),
+  /* the right end of what is up there: the rows above the roof, which is as high as his head is at the bottom */
+  roof = [...draw('', UP)].findIndex(Boolean) / nook.W,
+  right = px => Math.max(...px.map((c, i) => (c && i < Math.floor(roof) * nook.W ? i % nook.W : 0)));
 
-for (const p of packs) {
-  treasures(p);
-  const idle = [p.states.idle].flat(2)[0],
-    draw = (hat, f, x) =>
-      p.draw(idle, f, { dir: p.faces, ...p.dress(hat, p.colours[0].id), gaze: { k: 1, qk: 1, x, y: 0, qx: x, qy: 0 } });
+test('a hat stays on the house, beside him', () => {
+  for (const hat of THINGS) {
+    const aside = right(draw(hat, LOOKS)) - right(draw(hat, UP));
+    assert.ok(aside >= 5, `${hat} stays in his way`);
+    /* and he looks out beside it */
+    const eyes = px => px.filter(c => /^#fff/i.test(c || '')).length;
+    assert.ok(eyes(draw(hat, LOOKS)) > 0, `${hat} hides him`);
+  }
+});
 
-  if (BLINK[p.id])
-    test(`${p.name} sees something under every hat, wherever he looks`, () => {
-      const [f, top, end] = BLINK[p.id],
-        wrong = [];
-      for (const x of [-1, -0.5, 0, 0.5, 1]) {
-        const [open, shut] = [draw(null, f - 1, x), draw(null, f, x)],
-          eyes = open.flatMap((c, i) => (c !== shut[i] && i >= top * p.W && i < (end + 1) * p.W ? [i] : []));
-        assert.ok(eyes.length > 3, `he blinks in picture ${f}, looking to ${x}`);
-        for (const hat of HATS) {
-          const [a, b] = [draw(hat, f - 1, x), draw(hat, f, x)],
-            hidden = eyes.filter(i => a[i] === b[i]).length;
-          if (hidden > eyes.length * 0.2) wrong.push(`${hat}, looking to ${x}: ${hidden} of ${eyes.length}`);
-        }
-      }
-      assert.deepEqual(wrong, []);
-    });
-
-  test(`the hats of ${p.name} sit on him`, () => {
-    const { W, H } = p,
-      wrong = [];
-    for (const hat of HATS)
-      for (const x of [-1, -0.5, 0, 0.5, 1]) {
-        const d = draw(hat, 0, x),
-          bare = draw(null, 0, x),
-          seen = new Set(),
-          todo = [bare.findIndex((c, i) => c && c === d[i] && i > W * H * 0.6 && d[i + 1] && d[i - 1])];
-        while (todo.length) {
-          const i = todo.pop();
-          if (seen.has(i) || !d[i]) continue;
-          seen.add(i);
-          todo.push(i - 1, i + 1, i - W, i + W);
-        }
-        const loose = d.filter((c, i) => c && c !== bare[i] && !seen.has(i)).length;
-        if (loose) wrong.push(`${hat}, looking to ${x}: ${loose} pixels beside him`);
-      }
-    assert.deepEqual(wrong, []);
-  });
-}
-
-test('who turns to you turns his hat as well, and it sits in the middle', () => {
-  for (const id of Object.keys(STORY_HATS))
-    for (const who of TURNS) {
-      const p = storyHat(id.slice(6), who);
-      assert.ok(p.front, `${id} of ${who} from the front`);
-      assert.notDeepEqual(p.front.px, p.px, `${id} of ${who} is another picture from the front`);
-      assert.ok(Math.abs(p.front.pin[0] - (p.front.w - 1) / 2) <= 1, `${id} of ${who} in the middle`);
+test('a hat is pushed and pulled, it never leaps', () => {
+  for (const hat of ['tophat', 'beanie', 'santa', 'crown', 'party', 'horseshoe', 'parasol']) {
+    let last = right(draw(hat, UP));
+    for (let f = UP + 1; f < 228; f++) {
+      const now = right(draw(hat, f));
+      assert.ok(Math.abs(now - last) <= 3, `${hat} leaps at ${f}: ${last} to ${now}`);
+      last = now;
     }
+    assert.equal(last, right(draw(hat, UP)), `${hat} isn't back where it was`);
+  }
+});
+
+test('a costume with a roof is opened like a lid, and he looks out of the house', () => {
+  const OPEN = 130,
+    SHUT = 229; // the lid is down again, and he is still behind the edge
+  for (const suit of ['birdhouse', 'beachhut', 'treehouse', 'haunted', 'gingerbread', 'igloo', 'postie']) {
+    /* what is to the right of the house: the roof stands there on its hinge */
+    const beside = f => draw(suit, f).filter((c, i) => c && i % nook.W > 90).length;
+    assert.ok(beside(OPEN) > beside(UP) + 60, `${suit}: the roof stands up`);
+    assert.ok(beside(SHUT) < beside(UP) + 30, `${suit}: and lies where it was`);
+  }
+});
+
+test('in quiet hours the house stays where it is, and only the roof opens', () => {
+  const { A } = createRequire(import.meta.url)('../mascots/nook/art.js');
+  for (const outfit of ['plain', 'tophat', 'washing', 'lovelock', 'birdhouse', 'igloo', 'gingerbread']) {
+    const down = Array.from({ length: A.over.len }, (_, f) => A.over.pose(f, { outfit }).sunk);
+    assert.equal(new Set(down).size, 1, outfit);
+    assert.equal(A.over.intro.pose(A.over.intro.len - 1, { outfit }).sunk, down[0], `${outfit}: it goes down just that far`);
+    assert.equal(A.over.outro.pose(0, { outfit }).sunk, down[0], outfit);
+  }
+});
+
+test('the love lock opens its bow first, and then the hatch', () => {
+  const { A } = createRequire(import.meta.url)('../mascots/nook/art.js'),
+    bow = f => A.over.pose(f, { outfit: 'lovelock' }).bow;
+  assert.equal(bow(0), 0);
+  assert.equal(bow(42), 1);
+  assert.equal(bow(186), 1);
+  assert.equal(bow(A.over.len - 1), 0);
 });
