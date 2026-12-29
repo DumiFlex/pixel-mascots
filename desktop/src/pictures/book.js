@@ -555,28 +555,62 @@ function front(p, a, b, w = 88) {
 }
 /* the tab of a mascot, as far as it looks out from behind the book */
 export const TAB = { w: 46, h: 42 };
+/* Where the tabs are: { a, w, seen }, from where on, how wide, and how much of it is seen. When there isn't room for all of them
+   beside each other, each lies on the one before it, so everybody's face shows. Whoever it is about is seen as a whole.
+   half: they stand above one page */
+export function seatsOf(ids, who, half) {
+  const w = half ? TAB.w - 2 : TAB.w,
+    first = half ? PX : PX + 8,
+    room = half ? 338 : PW * 2 - 16,
+    n = ids.length,
+    each = Math.floor((room - w) / Math.max(1, n - 1));
+  if (each >= w) return ids.map((_, i) => ({ a: first + i * Math.min(w + 4, each), w, seen: w }));
+  const me = ids.indexOf(who),
+    step = Math.floor((room - 2 * w) / Math.max(1, n - 2));
+  return ids.map((_, i) => ({ a: first + i * step + (i > me ? w - step : 0), w, seen: i === me || i === n - 1 ? w : step }));
+}
+/* one of them. up: it stands out from the others */
+function tabOf(x, m, a, y, w, up, light) {
+  const b = y - (up ? 4 : 0),
+    h = BY + 18 - b;
+  soft(x, DARK, a, b, w, h, 3);
+  soft(x, mix(m.colour, '#ffffff', light ? 0.5 : 0.18), a + 1, b + 1, w - 2, h, 3);
+  box(x, mix(m.colour, '#ffffff', 0.75), a + 4, b + 1, w - 8, 1);
+  x.drawImage(m.head, a + Math.round((w - m.head.width) / 2), b + 3 + TAB.h - m.head.height);
+}
+/* a tab that lies under another one, as it is while you point at it. k times the size */
+const risen = (m, w, n) => k => {
+  const [c, x] = make(w, TAB.h + 6),
+    p = { top: x };
+  tabOf(x, m, 0, 4, w, true, true);
+  mark(p, w - 9, 6, n);
+  const [o, g] = make(c.width * k, c.height * k);
+  g.drawImage(c, 0, 0, o.width, o.height);
+  write(g, { w, h: c.height }, k, p.high || []);
+  return o;
+};
 /* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
 export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t) {
   const p = open('cards', t, half, news);
   const { x } = p;
-  /* one tab for each of them, with its head. All of them above the left page where only that one is seen (half) */
+  /* one tab for each of them, with its head */
   const y = BY - TAB.h - 2,
-    wide = half ? TAB.w - 2 : TAB.w,
-    first = half ? PX : PX + 8,
-    step = Math.min(wide + 4, Math.floor(((half ? BOOK.w / 2 - 10 - first : PW * 2 - 16) - wide) / Math.max(1, crew.length - 1)));
-  const tabs = make(BOOK.w, BOOK.h);
+    seats = seatsOf(
+      crew.map(m => m.id),
+      who.id,
+      half,
+    ),
+    tabs = make(BOOK.w, BOOK.h);
   crew.forEach((m, i) => {
-    const a = first + i * step,
+    const { a, w, seen } = seats[i],
       on = m.id === who.id,
-      up = on ? 4 : 0;
-    soft(tabs[1], DARK, a, y - up, wide, TAB.h + 20 + up, 3);
-    soft(tabs[1], mix(m.colour, '#ffffff', on ? 0.5 : 0.18), a + 1, y - up + 1, wide - 2, TAB.h + 20 + up, 3);
-    box(tabs[1], mix(m.colour, '#ffffff', 0.75), a + 4, y - up + 1, wide - 8, 1);
-    tabs[1].drawImage(m.head, a + Math.round((wide - m.head.width) / 2), y + 3 + TAB.h - m.head.height - up);
+      n = !on && news?.of(m.id);
+    tabOf(tabs[1], m, a, y, w, on, on);
+    spot(p, { who: m.id }, a, y - 4, seen, TAB.h + 6, told(t, m.name, n), {
+      on,
+      ...(seen < w ? { rise: risen(m, w, n) } : { lit: [1, 5, 1, 0] }),
+    });
   });
-  crew.forEach((m, i) =>
-    spot(p, { who: m.id }, first + i * step, y - 4, wide, TAB.h + 6, m.name, { on: m.id === who.id, lit: [1, 5, 1, 0] }),
-  );
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
   book[1].drawImage(p.c, 0, 0);
@@ -637,7 +671,7 @@ export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t
   fill(1, kept);
   numbers(p, page);
   turn(p, turns, t, news);
-  crew.forEach((m, i) => mark(p, first + i * step + wide - 4, y + 2, m.id !== who.id && news?.of(m.id)));
+  crew.forEach((m, i) => mark(p, seats[i].a + seats[i].seen - 5, y + 2, m.id !== who.id && news?.of(m.id)));
   ribbon(p, '#4f83cc');
   return p;
 }

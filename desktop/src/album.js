@@ -685,6 +685,19 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       k = fit < 2 ? Math.floor(fit * 2) / 2 : Math.floor(fit);
     return Math.max(1, Math.min(k, Math.round(2 * d))) / d;
   };
+  /* a tab that lies under another one: all of it is seen while you point at it */
+  function Rises({ of, k, fine }) {
+    const ref = React.useRef(null);
+    React.useLayoutEffect(() => {
+      const from = of(fine),
+        c = ref.current;
+      c.width = from.width;
+      c.height = from.height;
+      Object.assign(c.style, { width: `${(from.width / fine) * k}px`, height: `${(from.height / fine) * k}px` });
+      c.getContext('2d').drawImage(from, 0, 0);
+    }, [of, k, fine]);
+    return h('canvas', { ref, 'aria-hidden': true });
+  }
   function Moving({ v, k }) {
     const ref = React.useRef(null);
     React.useEffect(() => {
@@ -975,17 +988,22 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
           height: 0,
         }),
         p.spots.map((s, i) =>
-          h('button', {
-            key: `${JSON.stringify(s.does)}${i}`,
-            type: 'button',
-            'aria-label': s.label === 'close' ? t('book_close') : s.label,
-            'data-fold': s.fold,
-            'aria-pressed': 'on' in s ? !!s.on : undefined,
-            title: s.does.take || s.does.who || s.does.piece || s.does.dress ? s.label : undefined,
-            style: at(s),
-            ...(inside(s) && { draggable: true, onPointerEnter: () => hold(v), onDragStart: pulls }),
-            onClick: () => (s.does.turn ? step(s.does.turn) : does(s.does)),
-          }),
+          h(
+            'button',
+            {
+              key: `${JSON.stringify(s.does)}${i}`,
+              type: 'button',
+              'aria-label': s.label === 'close' ? t('book_close') : s.label,
+              'data-fold': s.fold,
+              'aria-pressed': 'on' in s ? !!s.on : undefined,
+              title: s.does.take || s.does.who || s.does.piece || s.does.dress ? s.label : undefined,
+              style: at(s),
+              className: s.rise ? 'pxm-rises' : undefined,
+              ...(inside(s) && { draggable: true, onPointerEnter: () => hold(v), onDragStart: pulls }),
+              onClick: () => (s.does.turn ? step(s.does.turn) : does(s.does)),
+            },
+            s.rise && h(Rises, { of: s.rise, k, fine: done.fine }),
+          ),
         ),
         p.strip &&
           h('div', {

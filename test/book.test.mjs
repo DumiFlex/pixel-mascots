@@ -1,7 +1,7 @@
 /* the book on a screen both pages don't fit on: one page at a time, and always a whole book */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BOOK, PAGE, fold } from '../desktop/src/pictures/book.js';
+import { BOOK, PAGE, fold, seatsOf } from '../desktop/src/pictures/book.js';
 import { ONE, onePage } from '../desktop/src/pictures/one.js';
 
 /* a canvas that only writes down what is drawn */
@@ -60,4 +60,21 @@ test('the corners to another day stay', () => {
   fold(p, -1, PAGE.x, t);
   fold(p, 1, PAGE.x + PAGE.w * 2 - 1, t);
   for (const side of [0, 1]) assert.deepEqual(names(onePage(p, {}, 1, side, t).p.spots).sort(), [-1, 1]);
+});
+test('the tabs of the mascots: beside each other while there is room, then each face still shows', () => {
+  const ids = n => Array.from({ length: n }, (_, i) => `m${i}`);
+  for (const half of [true, false])
+    for (let n = 1; n <= 16; n++)
+      for (const who of ids(n)) {
+        const l = seatsOf(ids(n), who, half),
+          end = half ? ONE : BOOK.w,
+          me = l[ids(n).indexOf(who)];
+        assert.equal(me.seen, me.w, 'whoever it is about is seen as a whole');
+        l.forEach(({ a, seen }, i) => {
+          assert.ok(seen >= 17, `${n}: ${seen}`);
+          if (l[i + 1]) assert.ok(a + seen <= l[i + 1].a, 'nobody is pressed by mistake');
+        });
+        assert.ok(l.at(-1).a + l.at(-1).w <= end - 30, `${n}, ${half}`);
+        if (n <= 7 || !half) assert.ok(n > 13 || l.every(q => q.seen === q.w));
+      }
 });

@@ -2,6 +2,7 @@
    picture, and only once the easter egg has begun, so it gives nothing away. What it is made of has the class `pxm-snap`, and so
    it is in no picture (moments.js). It lives beside the world: whatever happens to them, it can fly on. */
 import { paint } from '../../player/animator.js';
+import { LIGHTS, shine } from '../../player/plays.js';
 import { crisp, ease, el, hill, lerp } from '../../player/util.js';
 
 export const BIRD = 'bird'; // what stands for it as the one who took a picture
@@ -19,8 +20,7 @@ const W = 30, // its picture, in drawn pixels, with the middle of its feet at FE
     '#906426': '#2b5a92',
   },
   BOX = ['...rkk...', 'kkkkkkkkk', 'kllkccccK', 'kwlkbbbbk', 'kllkbbbbk', 'kkkkkkkkk'],
-  KEY = { k: INK, K: INK, r: '#ff5f6d', l: '#9fdcff', w: '#ffffff', c: '#8d87ab', b: '#6b6588' },
-  STAR = ['....w....', '....w....', '..w.y.w..', '...ywy...', 'wwywwwyww', '...ywy...', '..w.y.w..', '....w....', '....w....'];
+  KEY = { k: INK, K: INK, r: '#ff5f6d', l: '#9fdcff', w: '#ffffff', c: '#8d87ab', b: '#6b6588' };
 
 /* up: how far it has lifted the camera, from its chest to its eye. It looks to the left */
 export function draw(pack, f, { fly = false, up = 0 } = {}) {
@@ -132,17 +132,14 @@ export class Reporter {
     await this.over(320, t => (this.up = t));
     await this.over(260);
     const { u, w } = this,
+      [{ w: n, h, px }] = LIGHTS,
       light = el('canvas', 'pxm-extra pxm-front pxm-snap', w.layer),
-      n = STAR.length;
-    paint(
-      light,
-      n,
-      n,
-      [...STAR.join('')].map(c => ({ w: '#ffffff', y: '#fff3b0' })[c] || null),
-    );
+      show = l => paint(light, n, h, l);
+    show(px);
     light.style.width = n * u + 'px';
-    light.style.transform = `translate(${crisp(this.x + this.dir * 16 * u - (n / 2) * u)}px,${crisp(this.y - 15 * u - (n / 2) * u)}px)`;
-    setTimeout(() => light.remove(), 170);
+    /* the camera is held to its eye */
+    light.style.transform = `translate(${crisp(this.x + this.dir * 14 * u - (n / 2) * u)}px,${crisp(this.y - 9 * u - (h / 2) * u)}px)`;
+    shine(light, show, () => light.remove());
     w.sounds.effect('camera', { x: this.x });
     await this.over(420);
     await this.over(320, t => (this.up = 1 - t));
