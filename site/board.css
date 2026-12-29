@@ -1,0 +1,93 @@
+/* The pinboard and the page of each one on it. Goes on top of top.css and guide.css; board.js draws the cork and the wood */
+.pins .in { max-width: 1208px; }
+.pins .sky .in { min-height: 178px; }
+.pins button { border: 0; border-radius: 0; font: inherit; color: inherit; cursor: pointer; }
+.pins main { padding-block: 24px 60px; }
+#bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
+#kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.pins button.main { font: 25px/1 "Jersey 10", monospace; color: #fff; }
+#kinds button, #deck button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 15px 8px; background: #e9d9ba; box-shadow: inset 0 -3px #0000001a; font-size: 16px; }
+#kinds button:hover:not([aria-pressed='true']), #deck button:hover:not([aria-pressed='true']) { background: #dfcaa2; }
+#kinds [aria-pressed='true'], #deck [aria-pressed='true'] { background: var(--ink); color: #fff; }
+#find { width: 220px; height: 44px; margin-left: auto; padding: 0 12px; border: 3px solid var(--ink); border-radius: 0; background: #fff8ea; color: inherit; font: inherit; font-size: 16px; }
+#count { color: var(--mut); font-size: 15px; }
+.note { padding: 12px 16px; margin-bottom: 18px; background: var(--paper); box-shadow: inset 0 -4px #dcc9a6; }
+
+#board { position: relative; min-height: 420px; padding: calc(var(--u, 2px) * 22) calc(var(--u, 2px) * 14); background: #c8965a var(--cork); background-size: calc(var(--u, 2px) * 128); image-rendering: pixelated; }
+#board::before, #board::after { content: ''; position: absolute; pointer-events: none; image-rendering: pixelated; }
+#board::before { inset: 0; background: var(--down) left top / calc(var(--u) * 9) repeat-y, var(--down) right top / calc(var(--u) * 9) repeat-y; }
+#board::after { inset: 0; background: var(--across) left top / calc(var(--u) * 192) repeat-x, var(--across) left bottom / calc(var(--u) * 192) repeat-x; }
+#photos { display: grid; grid-template-columns: repeat(auto-fill, calc(var(--u, 2px) * 100)); justify-content: space-evenly; gap: calc(var(--u, 2px) * 14) calc(var(--u, 2px) * 9); }
+.photo { position: relative; z-index: 1; display: grid; justify-items: center; align-content: start; min-height: 206px; padding: calc(var(--u, 2px) * 5) calc(var(--u, 2px) * 4) 12px; background: #fff7e6; box-shadow: inset calc(var(--u) * -1) calc(var(--u) * -1) #cdbd9d, 0 0 0 var(--u) #17131c, calc(var(--u) * 3) calc(var(--u) * 3) 0 var(--u) #17131c50; text-align: center; text-decoration: none; translate: calc(var(--x, 0) * var(--u)) calc(var(--y, 0) * var(--u)); transition: translate 0.15s; }
+.photo > canvas:not(.pin) { outline: var(--u) solid #17131c; }
+.photo b { margin-top: 10px; font: 400 26px/1 "Jersey 10", monospace; }
+.photo b, .photo span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photo span { font-size: 14px; line-height: 1.3; color: var(--mut); }
+.pin { position: absolute; left: 50%; top: calc(var(--u) * -4); margin-left: calc(var(--u) * -4.5); }
+.photo:hover, .photo:focus-visible { background: #fff; translate: calc(var(--x, 0) * var(--u)) calc((var(--y, 0) - 3) * var(--u)); }
+.photo:focus-visible { outline: 4px solid #17131c; outline-offset: 4px; }
+.yours { background: #ffe9a8; }
+.yours i { display: grid; place-content: center; width: calc(var(--u, 2px) * 90); height: calc(var(--u, 2px) * 68); border: var(--u, 2px) dashed #a8713f; color: #a8713f; font: normal 76px/1 "Jersey 10", monospace; }
+.yours:hover { background: #fff0c4; }
+#more { display: block; margin: 26px auto 0; position: relative; z-index: 1; }
+
+/* one of them */
+#back { display: inline-flex; margin-bottom: 18px; }
+.paper { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px 40px; padding: clamp(14px, 2.4vw, 28px); background: var(--paper); box-shadow: inset 0 -6px #dcc9a6, 0 0 0 2px #17131c; }
+#stage { position: relative; height: 400px; overflow: hidden; background: #5fb0da; box-shadow: 0 0 0 2px #17131c; }
+#stage > canvas { position: absolute; left: 0; bottom: 0; }
+#stage .floor { position: absolute; inset: auto 40px 0; height: 14px; }
+#layer { position: absolute; inset: 0; z-index: 2; --pxm-bg: #fff8ea; --pxm-text: #2a2030; --pxm-text-soft: #5c4f60; --pxm-line: #dcc9a6; --pxm-accent: #ffd45e; --pxm-font: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+.told h2 { font-size: clamp(42px, 5vw, 60px); overflow-wrap: anywhere; }
+.told > p { overflow-wrap: anywhere; }
+#by { margin-top: 6px; color: var(--mut); }
+#about { margin-top: 14px; }
+#has { margin-top: 10px; color: var(--mut); font-size: 16px; }
+#has:empty, #about:empty { display: none; }
+.told .quiet { background: #efe0c0; }
+.told [disabled] { filter: grayscale(1); opacity: 0.6; cursor: default; }
+.told details { margin-top: 20px; }
+.told summary { cursor: pointer; padding-block: 6px; font-weight: 700; }
+.told li + li { margin-top: 6px; }
+.told ul { padding-left: 22px; font-size: 16px; }
+.told .small { margin-top: 18px; color: var(--mut); font-size: 14px; }
+.told a:not(.main) { color: #8f2721; }
+#trouble { margin-top: 14px; color: #8f2721; font-weight: 700; }
+#deck { grid-column: 1 / -1; display: grid; gap: 12px; }
+#deck fieldset { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative; margin: 0; padding: 0 0 0 80px; border: 0; }
+#deck legend { position: absolute; left: 0; top: 10px; padding: 0; color: var(--mut); font-size: 16px; }
+#deck canvas { width: auto; height: 30px; }
+
+/* the sound switch, as in the workshop */
+.sound { position: absolute; z-index: 6; top: 10px; right: 10px; display: flex; gap: 6px; height: 40px; }
+.level { position: relative; width: 124px; background: var(--paper); box-shadow: inset 0 -4px #d3bf9c; }
+.level:has(:focus-visible) { outline: 3px solid var(--red); outline-offset: 3px; }
+.level span { position: absolute; inset: 0 9px 10px 15px; display: flex; align-items: flex-end; gap: 3px; }
+.level i { width: 7px; height: 20px; background: #d9c7a4; }
+.level i:nth-child(-n + 7) { height: 15px; } .level i:nth-child(-n + 4) { height: 10px; } .level i:first-child { height: 6px; }
+.level i.on { background: var(--red); }
+/* the real slider lies on top and can't be seen. Its thumb is 20px, so each step of it is right over a bar */
+.level input { position: absolute; inset: 0 auto 0 0; width: 120px; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; appearance: none; }
+.level input::-webkit-slider-thumb { appearance: none; width: 20px; height: 40px; }
+.level input::-moz-range-thumb { width: 20px; height: 40px; border: 0; }
+.sound .loud { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px 3px; border: 0; background: var(--gold); color: var(--ink); font: 22px/1 "Jersey 10", ui-monospace, monospace; box-shadow: inset 0 -4px #c99a2a; cursor: pointer; }
+.sound .loud svg { width: 28px; height: 22px; }
+.sound .loud.on { background: var(--paper); box-shadow: inset 0 -4px #d3bf9c; }
+
+@media (max-width: 860px) {
+  .paper { grid-template-columns: minmax(0, 1fr); }
+  #stage { height: 320px; }
+  #deck fieldset { padding-left: 0; }
+  #deck legend { position: static; width: 100%; }
+}
+@media (max-width: 620px) {
+  #find { width: 100%; margin-left: 0; }
+  #photos { gap: calc(var(--u, 2px) * 12) 0; }
+  #board { padding-inline: calc(var(--u, 2px) * 10); }
+}
+@media (max-width: 459px) {
+  .photo { min-height: 0; padding-bottom: 9px; }
+  .photo b { font-size: 24px; }
+  .photo span { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .photo { transition: none; } }

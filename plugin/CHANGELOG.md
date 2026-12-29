@@ -11,6 +11,8 @@
 - **A woolly hat for Gus.** Purple with a white bobble, knitted from the wool of his winter scarf.
 - Fixed: hats stay on in every movement, and look like proper hats when they lean. Gus's are drawn leaning forward and leaning back and go with his head, also when he looks at you, looks back or sleeps. Brick's and Nimbo's lean with them when they bow, tumble or get up, and get narrower with them when they stretch. Rollo's doesn't float above him during a somersault.
 - Fixed: Gus's bow, tie, bell and scarf stay round his neck when he slides down the window, tips over or faints. They used to end up on his beak. The flag stays on Brick's sand castle when he stretches, and Nimbo's rainbow stays whole when he tilts.
+- **37 outfits drawn again,** because they looked plain or messy beside the others. Among them Gus's bee and bat, Rollo's straw hat and skeleton, Salty's beard, moon staff and disco ball, Moby's swim ring and moustache, Bruno's mummy, Brick's clock, candle and nest, Nimbo's owl and brain, and Nook's crown, aerial and witch. What you own stays yours.
+- Fixed: Salty's hats keep their shape when he tilts, and his woolly hat keeps both ear flaps. The print on Nimbo's box stays on the box when he moves.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 - Fixed: in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
 

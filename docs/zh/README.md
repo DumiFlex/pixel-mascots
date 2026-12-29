@@ -102,7 +102,7 @@
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus 在 Morel（入门文件里的蘑菇）上弹跳"></p>
 
-画至少两个动画，写下它会什么，它就能和大家一起生活：**[做一只自己的](https://dumiflex.github.io/pixel-mascots/make.html)**。不用编程。入门文件在 [`starter/`](../../starter)，那里也有 [所有字段](../../starter/FORMAT.md)。Codex 宠物和 Aseprite 的图表也能用。
+画至少两个动画，写下它会什么，它就能和大家一起生活：**[做一只自己的](https://dumiflex.github.io/pixel-mascots/make.html)**。不用编程。入门文件在 [`starter/`](../../starter)，那里也有 [所有字段](../../starter/FORMAT.md)。Codex 宠物和 Aseprite 的图表也能用。可以把它挂到 **[公告板](https://dumiflex.github.io/pixel-mascots/board.html)** 上给大家看，也可以把别人做的带回家。
 
 ## 表情
 

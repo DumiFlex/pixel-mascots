@@ -102,7 +102,7 @@ DeepSeek Harness で働く Moby。自分のマスコットも仲間に入れら�
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="スターターファイルのキノコ、Morel の上で跳ねる Gus"></p>
 
-アニメーションを2つ以上描き、できることを書けば、みんなといっしょに暮らします。**[自分で作る](https://dumiflex.github.io/pixel-mascots/make.html)**。プログラミングは不要です。スターターは [`starter/`](../../starter) に、[すべての項目](../../starter/FORMAT.md) の説明もあります。Codex のペットや Aseprite のシートも使えます。
+アニメーションを2つ以上描き、できることを書けば、みんなといっしょに暮らします。**[自分で作る](https://dumiflex.github.io/pixel-mascots/make.html)**。プログラミングは不要です。スターターは [`starter/`](../../starter) に、[すべての項目](../../starter/FORMAT.md) の説明もあります。Codex のペットや Aseprite のシートも使えます。**[掲示板](https://dumiflex.github.io/pixel-mascots/board.html)** でみんなに見せたり、ほかの人が作ったマスコットを連れて帰ったりできます。
 
 ## 絵文字
 

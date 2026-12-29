@@ -205,6 +205,7 @@ test('in the book everybody has one frame, in order, and the last one is free', 
     },
     c = new Proxy(does, { get: (o, k) => o[k] || (() => {}), set: () => true });
   globalThis.document ??= { createElement: () => ({ getContext: () => c }) };
+  globalThis.ImageData ??= class {};
   const t = (k, x) => (x ? `${k} ${x.name}` : k),
     pages = (donors, i, says = []) => thanksPages({ donors, packs, i, says, half: false }, t);
   for (const n of [0, 1, 9, 10, 27, 28, 60]) {

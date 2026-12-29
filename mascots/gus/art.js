@@ -212,7 +212,7 @@ const tip = P => { const a = P.ha * DEG, x = -9.5 * P.face, y = 2.4, c = Math.co
 const SCARF = ['#5a3fa8', '#8b62e0', '#b496f5'];
 /* hats: [the rows, the column over the middle of his head, colours]; the last row sits on his forehead */
 const HATS = {
-  santa: [['....hhrrrr......', '..hhrrrrrrrr....', '..hrrrrrrrrsr...', '.hrrrrrrrrssrr..', '.rrrrrrrrrssrr..', 'wwwwwwwwwwwwkww.', 'wwwwwwwwwwwwkwww', 'vwwwwwwwwwwvkwwv', '.........vvv.vv.'], 5, { h: REDS[2], r: REDS[1], s: REDS[0], w: WHITE, v: FUR[0] }, 2],
+  santa: [['.....hhrrrr......', '...hhrrrrrrrr....', '..hrrrrrrrrrrrs..', '..hrrrrrrrsrrrrs.', '.hrrrrrrrrsksrrs.', '.rrrrrrrrrsskrrs.', 'wwwwwwwwwwwwkrrs.', 'wwwwwwwwwwwwkrrs.', 'vwwwwwwwwwwvkwwww', '............kwwww', '.............vwv.'], 5, { h: REDS[2], r: REDS[1], s: REDS[0], w: WHITE, v: FUR[0], k: INK }, 3],
   tophat: [['..hkkkkkkkkq..', '..hkkkkkkkkq..', '..hkkkkkkkkq..', '...hkkkkkkkq..', '...hkkkkkkkq..', '...hkkkkkkkq..', '...rrrrrrrss..', '...rrrrrrrss..', 'kk.hkkkkkkkqkk', '.hhkkkkkkkkkk.'], 6, { k: '#34324f', h: '#6b688f', q: '#211f33', r: REDS[1], s: REDS[0] }, 1],
   straw: [['......lssss.....', '.....lssssss.p..', '....lssdssssppp.', '....lsssssdpphpp', '....rrrrrrrrppp.', '....rrrrrrrrgpg.', '.llssssssssssgs.', 'lssdsssdsssdssss', 'ddssssssssssssdd', '..dddddddddddd..'], 7, { l: '#ffeaa8', s: '#f0c869', d: '#c08f3a', r: '#3f7fd0', p: '#e8434f', h: '#2b2230', g: '#4fae58' }, 1],
   sailor: [['...wwwwwwww.......', '.wwwwwwwwwwww.....', '.wwwwwwwwwwwv.....', '.vvwwwwwwwwvv.rr..', '..bbbybbbbbb.rrrr.', '..bbyyybbbbbrrr...', '..bbbybbbbbbrrrrr.', '..bbbbbbbbbbb.rrrr', '..........bb...rr.'], 6, { w: WHITE, v: '#c3cce6', b: '#2f4a9c', y: GOLD[1], r: REDS[1] }, 2],
@@ -221,19 +221,19 @@ const HATS = {
 };
 /* knitted from the wool of his winter scarf */
 HATS.beanie = [['.....www.....', '....wwwwv....', '....wwwvv....', '...hhpppps...', '..hhppppppss.', '.hhpppppppss.', '.hypypypypyo.', '.hpppppppsss.', 'lmlmlmlmlmlms', 'lmlmlmlmlmlms', 'lmlmlmlmlmlss'], 5, { w: WHITE, v: '#c3cce6', p: SCARF[1], h: SCARF[2], s: SCARF[0], y: GOLD[1], o: GOLD[0], l: '#d9c9ff', m: '#a383ee' }, 2];
-HATS.bee = [['oo....oo', 'ok....ko', '.k....k.', '..k..k..', '.kkkkkk.', 'kkkkkkkk'], 2, { o: GOLD[1], k: '#2b2740' }, 1];
+HATS.bee = [['oo.......oo', 'ok.......ko', '.k.......k.', '..k.....k..', '..kyyyyyk..', '.hyyyyyyyo.', 'hyyyyyyyyyo', 'kkkkkkkkkkk'], 5, { o: GOLD[0], y: GOLD[1], h: GOLD[2], k: '#2b2740' }, 1];
 Object.assign(HATS, {
   glitter: [['..hpapppp..', '..hppppbp..', '..hbppapp..', '..happppb..', '..hppbppp..', '..yyywyyy..', 'hhppppppppd'], 4, { p: '#8a45c9', h: '#b983f0', d: '#5f2c94', y: GOLD[1], w: WHITE, a: WHITE, b: '#ff8fd0' }, 1],
   rain: [['....hyyy.....', '...hyyyyy....', '..hyyyyyyy...', '..yyyyyyyyd..', '.dddddddddd..', 'hyyyyyyyyyyy.', '........yyyyy'], 5, { y: '#ffcf33', h: '#fff0a0', d: '#d08a1c' }, 1],
   postie: [['..hhhhhhh..', '.hbbybbbbs.', 'hbyyyyybbbs', '.bbyyybbbs.', '.bbybybbbs.', '.rrrrrrrqq.', 'kkkkkk.....'], 4, POST, 1],
   shell: [['.....ww....', '...hwwww...', '..hwwpwwv..', '.hwwwwwwwv.', '.ppwppwppw.', 'hwppwppwppv', 'hwwwwwwwwwv', 'yywyywyywyv', 'hwwwwwwwwwv', 'ww.wwww.wwv', 'w...ww...w.'], 4, { w: '#8fdcd6', h: '#d8fbf5', v: '#5fb0b4', p: '#ff8fab', y: '#fff0a0' }, 1],
   /* his sunglasses are pushed up onto the cap */
-  cap: [['.........w.....', '.......hhbbb...', '.....hhbbbbbb..', '....hbbbbbbbbd.', '....kkkkkkbbbbd', '....kyookbkkkkd', '....kookbbbbbbd', '.lllbbbbbbbbbbd', '.ddlllllbbbbbbd', '....ddddkbbbbdd', '............dd.'], 8, { b: '#2f7fd0', h: '#7fc0ff', d: '#2566ac', k: '#1b2438', l: '#5ba6ea', w: WHITE, o: '#ff7a3c', y: '#ffd98a' }, 2],
-  flatcap: [['...htthttt..', '.htmttmtttt.', '.tmttmttmttm', 'tttttttttttt', 'bbbbbttttttt', '.........ttt'], 5, { t: '#a9764a', h: '#d2a272', m: '#7a4e30', b: '#5b3a29' }, 2],
+  cap: [['.......dd......', '.....hhbbbb....', '...hhbbbbdbbb..', '..hbbbbbbdbbbb.', '.kkkkkkbbdbbbd.', '.koooykkkkkkkd.', '.kooyokbbbbbbd.', '.bkkkkbbbbbbbd.', '.lllbbbbbbbbdd.', 'llllllllbbbddd.', 'dddddd.........'], 8, { b: '#2f7fd0', h: '#7fc0ff', d: '#2566ac', k: '#1b2438', l: '#5ba6ea', w: WHITE, o: '#ff7a3c', y: '#ffd98a' }, 2],
+  flatcap: [['......hhhht...', '...hhhttttmtt.', '..httttttmtttt', '.hhttttttmttts', '.tttttttmtttss', 'pppppmttttsss.', 'PPPPPP.PPPPP..'], 7, { t: '#7c8a78', h: '#a9b6a0', m: '#5c6a5b', s: '#64725f', p: '#4b574b', P: '#343d36' }, 1],
 });
 Object.assign(HATS, {
   peacock: [['b..b..b', 'g..g..g', '.g.g.g.', '..ggg..', '.yyyyy.'], 3, { b: '#ffd34d', g: '#1ea394', y: '#e8ab3a' }, 1],
-  berry: [['...g...', '..gg...', '.gGggd.', 'gGggggd', 'g.gd.gd'], 3, { g: '#4fae58', G: '#9fdc86', d: '#2f7a44' }],
+  berry: [['.....gg....', '......gG...', '...gGGGgg..', '.gGGggggdd.', 'gGGgggggggd', 'gGgggdgggdd', 'gg.ggd.ggd.', 'g...g...d..'], 5, { g: '#4fae58', G: '#9fdc86', d: '#2f7a44' }, 2],
   hen: [['..r..r...', '.rhr.rr.r', '.rrrrrrrr', '.drrrrrr.'], 4, { r: '#e23b4e', h: '#ff8a8a', d: '#a81b36' }, 1],
   flamingo: [['.....p.p..', '....ppppp.', '.....pyp..', '...gppppp.', '..gg.p.p..'], 3, { p: '#fff3f6', y: '#ffc531', g: '#4fae58' }],
   tree: [['....y....', '...yhy...', 'yyyhyyyyy', '.yyyyydd.', '..yyydd..', '..yd.yd..', '.gg...gg.'], 4, { y: '#ffd34d', h: '#fff4c4', d: '#d99526', g: '#2f8a4c' }],
@@ -247,13 +247,13 @@ HATS.courtfront = [['......hrr......', '....hhrrrqq....', '...hhrrrrrqq...', '..
 const SEQUIN = [{ a: WHITE, b: '#ff8fd0' }, { a: '#8a45c9', b: '#ffe08a' }, { a: '#ff8fd0', b: WHITE }, { a: '#ffe08a', b: '#8a45c9' }];
 /* seen from the front his face is in the middle of his head, so a hat's own middle goes there too, and a cap shows both its sides */
 const FRONT = {   // [rows, the column of its middle, how low]
-  cap: [['......w......', '....hhbbb....', '...hbbbbbbd..', '..hbbbbbbbbd.', '..kkkkkkkkk..', '..kyookyook..', '..kookbkook..', '..bbbbbbbbb..', '.lllllllllll.', 'ddddddddddddd'], 6, 1],
-  flatcap: [['....htthtt...', '..httmttmttt.', '.httmttmttmtt', '.tttttttttttt', '.bbbbbbbbbbbb', '..bbbbbbbbbb.'], 7, 1],
+  cap: [['......d......', '....hhbbb....', '..hhbbdbbbb..', '.hbbbbdbbbbb.', '.kkkkkkkkkkk.', '.kyookbkyook.', '.koookbkoook.', '.bkkkbbbkkkb.', '.lllllllllll.', 'lllllllllllll', '.ddddddddddd.'], 6, 1],
+  flatcap: [['....hhhht....', '..hhttmtttt..', '.httttmttttt.', 'httttmtmtttts', 'tttttttttttss', '.ppppppppppp.', '..PPPPPPPPP..'], 6, 1],
   rain: [['.....hyy.....', '....hyyyy....', '...hyyyyyd...', '..hyyyyyyyd..', '..ddddddddd..', 'hyyyyyyyyyyyd', '.yyyyyyyyyyd.'], 6, 1],
   sailor: [['..wwwwwwwww...', '.wwwwwwwwwww..', '.wwwwwwwwwwv..', '..vwwwwwwwv.rr', '..bbbbybbbbrrr', '..bbbyyybbbrr.', '..bbbbybbbbrrr', '..bbbbbbbbb.rr'], 6, 1],
   postie: [['..hhhhhhh..', '.hbbbybbbs.', 'hbbyyyyybbs', '.bbbyyybbs.', '.bbybbbybs.', '.rrrrrrrqq.', '.kkkkkkkkk.'], 5, 1],
 };
-const MID = { santa: 6, beanie: 6, tophat: 6, straw: 7, party: 6, crown: 5, bee: 3, glitter: 5, shell: 5, peacock: 3, berry: 3, hen: 4, flamingo: 5, tree: 4, fox: 5 };
+const MID = { santa: 6, beanie: 6, tophat: 6, straw: 7, party: 6, crown: 5, bee: 5, glitter: 5, shell: 5, peacock: 3, berry: 5, hen: 4, flamingo: 5, tree: 4, fox: 5 };
 const hatArt = (d, id, x, y, flip) => { const [rows, c, pal, low] = hatRows(id, flip); inked(d, flip ? x - (rows[0].length - 1 - c) : x - c, y - rows.length + low, rows, pal, flip); };
 /* Pushed over, these would get single pixels sticking out; the others have fine points of their own */
 const SOLID = ['beanie', 'tophat', 'straw', 'glitter', 'rain', 'cap', 'flatcap', 'postie', 'shell'];
@@ -262,7 +262,7 @@ const hatRows = (id, flip, front) => { let [rows, c, pal, low = 0] = HATS[id]; i
 /* Leaning by half a step: a drawing this small falls apart when it is turned, so each hat is drawn again, leaning forward and leaning back.
    [rows, the column over the middle of his head, how low] */
 const LEAN = {
-  santa: [[['....hhrrrr.....', '..hhrrrrrrsr...', '.hrrrrrrrrssww.', '.rrrrrrrrrwkwww', 'hrrrrrrrwwwkwwv', 'hrrrrrwwwwwwkv.', 'rrrrwwwwwwwv...', 'rrwwwwwwwv.....', 'wwwwwwwv.......', 'wwwwwv.........', '.wwv...........'], 6, 4], [['....hhhrr.......', '..hhrrrrrrr.....', '.hrrrrrrrrrr....', 'wwrrrrrrrrrrr...', 'wwwwrrrrrrrrss..', 'wwwwwwrrrrrsss..', '.vwwwwwwrrrsss..', '...vwwwwwwrrss..', '.....vwwwwwwkww.', '.......vwwwkwwww', '.........vvkwwwv', '............vvv.'], 2, 6]],
+  santa: [[['..hhrrrrr.........', '.hrrrrrrrrrr......', '.hrrrrrrrrrrrrs...', 'hrrrrrrrrrrwwkrs..', 'hrrrrrrrrwwwwwkrs.', 'hrrrrrrwwwwwwvkrs.', 'rrrrrwwwwwwv..wwww', 'rrrwwwwwwv....wwwv', 'wwwwwwwv.......vv.', 'wwwwwv............', '.wwv..............'], 6, 4], [['....hhrrrrr......', '..hhrrrrrrrrrr...', '.hrrrrrrrrrrrrrs.', 'wwrrrrrrrrrrrrrrs', 'wwwwrrrrrrrrrssrs', 'wwwwwwrrrrrrskrrs', '.vwwwwwwrrrrskrrs', '...vwwwwwwrrskrrs', '.....vwwwwwwkwwww', '.......vwwwwkwwww', '.........vwwkvwwv', '...........v.....'], 2, 6]],
   beanie: [[['.www.........', 'wwwwv........', 'wwwvvpp......', '.hhpppppps...', '.hppppppppo..', '.hppppppypss.', 'hhppppyppplms', 'hpppyppplmlms', 'hpyppplmlmls.', 'hppplmlmlm...', 'hplmlmlm.....', '.mlmlm.......', '.mlm.........'], 5, 3], [['.........www.', '........wwwwv', '......hpwwwvv', '...hhpppppps.', '..yhpppppppp.', '.hhpyppppppp.', 'lmhhppypppppp', 'lmlmhpppyppps', '.lmlmlmpppyps', '...lmlmlmppps', '.....lmlmlmps', '.......lmlms.', '.........lms.'], 3, 4]],
   tophat: [[['.....kkq......', '...kkkkkq.....', '.hkkkkkkq.....', 'hkkkkkkkkq....', 'hkkkkkkkkq....', '.hkkkkkkkkq...', '.hkkkkkkrrs.kk', '..hkkkrrrrskkk', '..hkrrrrrskkk.', '...rrrrkkkk...', '...rrkkkk.....', '.kkhkkk.......', 'kkkkk.........', 'kkk...........'], 7, 3], [['......hkk......', '.....hkkkkk....', '.....hkkkkkkq..', '....hkkkkkkkkq.', '....hkkkkkkkkq.', '...hkkkkkkkkq..', 'hk.rrrkkkkkkq..', 'hhkrrrrrkkkq...', '.hkkkrrrrrkq...', '...kkkkrrrsq...', '.....kkkkrss...', '.......kkkkqkk.', '.........kkkkkk', '...........kkk.'], 4, 4]],
   straw: [[['.....lss.pp....', '...lsssspppp...', '..lssdsspphpp..', '..lsssssrpppg..', '..lsssrrrrggss.', '..rrrrrrssssds.', '..rrrsssssssss.', '..ssssdssssdd..', '.lsssssssdd....', 'lsdsssdd.......', 'lssddd.........', '.dd............'], 7, 3], [['.....llss......', '....lssssss....', '....lsdsssss...', 'lss.rrrssssss..', 'lsdssrrrrsspp..', 'lssssssrrrpppp.', '.ddssdsssrpphpp', '...ddsssssgppp.', '.....ddsssdsgs.', '.......ddsssss.', '.........dddss.', '...........dd..'], 3, 4]],
@@ -272,8 +272,8 @@ const LEAN = {
   glitter: [[['...hpp......', '.hpppap.....', 'hppbppp.....', 'happpppb..pp', '.hpppbyyyppp', '.hbppyyppp..', '..yyyypp....', '.hpppp......', 'hppp........', 'hp..........'], 5, 4], [['......pph...', '.....pappph.', '.....pppbpph', 'pp..bpppppah', 'pppyyybppph.', '..pppyyppbh.', '....ppyyyy..', '......pppph.', '........ppph', '..........ph'], 2, 4]],
   rain: [[['...hyyy......', '.hhyyyyy.....', '.hyyyyyyyd...', '.hyyyyyyddyy.', '.yyyyyddyyyyy', '.yyyddyyyyyy.', '.dddyyyy.....', '.yyyyy.......', 'yyy..........', 'yy...........'], 6, 4], [['...hhyyy.....', '..hyyyyyyy...', '.dhyyyyyyy...', 'yydddyyyyyy..', '.yyyyddyyyd..', '...yyyyddyd..', '.....yyyydd..', '.......yyyyy.', '.........yyyy', '..........yyy'], 2, 4]],
   shell: [[['...hwww......', '..hwwwpww....', '.hwwwwwwpww..', '.hwwpwpwwwwv.', '.hpwpwwwwyyv.', 'hwwwwwwyywwwv', 'hwwwyywwwwwwv', '.yyywwwwwwwv.', '.hwwwwwww.wv.', '.hww.www.....', '.ww..w.......', '.w...........'], 6, 4], [['......wwwv...', '....wwpwwwv..', '..wwpwwwwwwv.', '.hwwwwpwpwwv.', '.hyywwwwpwpv.', 'hwwwyywwwwwwv', 'hwwwwwwyywwwv', '.hwwwwwwwyyy.', '.hw.wwwwwwwv.', '.....www.wwv.', '.......w..ww.', '...........w.'], 2, 4]],
-  cap: [[['....hhbbb.....', '...hbbbbbbd...', '..hhbbbbbbbd..', '..hbbbbbkkbd..', '.hbbbkkkbbbbd.', '.hkkkyobbbbbd.', '.kkyokobbbbbd.', '.kkookbbbbbdd.', '..bkklbbbbdd..', '.lllbbbbdd....', 'lllbdd........', 'ldd...........'], 8, 3], [['....hhhbbw....', '...hbbbbbbbb..', '..kkkbbbbbbbd.', 'll.kyokkbbbbbd', 'lllbookyokkbbd', '.dllbbbookbkbd', '...dllbbbbbbbd', '....ddbbbbbbbd', '......dbbbbbd.', '........dbbdd.', '..........dd..'], 4, 4]],
-  flatcap: [[['....htthh....', '..hmttmttt...', '.tttmttmttt..', '.tmttttttmtt.', 'ttttmtttttt..', 'btttttttt....', 'bbbttt.......', '.bb..........'], 6, 4], [['..hhtt.......', '.htmtttt.....', 'ttttmttmtt...', 'bbbtttttttt..', '..bbbtmttmtt.', '....bbtttttt.', '......tttttt.', '........tttt.', '..........tt.'], 3, 5]],
+  cap: [[['....hhbbb.....', '..hhbbbbdbb...', '.hbbbbbbdbbb..', '.hbbbbbbbdbbd.', 'hbbbbbbbbkkkd.', 'kkkkkkkkkbbbd.', 'kooykbbbbbbbd.', 'kyookbbbbbdd..', 'kkkkbbbbdd....', '.lbbbbdd......', '.llldd........', 'llldd.........', 'lld...........'], 7, 4], [['.....hhhbb.....', '...hhbbbbdbb...', '..kkkkbbbbdbbb.', '..koookbbbbdbb.', 'l.kyookkbbbbdbd', 'lllkkkkbkkbbbbd', 'dllllbbbbbkkbbd', '..ddllbbbbbbkkd', '....ddlbbbbbbbd', '......ddbbbbbd.', '........ddbbdd.', '..........ddd..'], 5, 4]],
+  flatcap: [[['....hhhtt.....', '..hhttttmtt...', '.httttttmttt..', '.htttttmttttt.', 'htttttmtttttsP', 'tttttttttttsP.', 'tttttttttsP...', 'pttttttsP.....', 'ppppsss.......', 'PPPP..........', 'PP............'], 6, 4], [['...hhtt.......', '..httttmtt....', '.httttttmttt..', 'pptttttttmttt.', 'Ppppttttttmtts', '.PPPpttttttmts', '...PP.Ptttttts', '.......PPtttts', '.........PPtss', '...........PP.'], 4, 5]],
   postie: [[['....hhhb....', '..hhbbbbb...', '.hbbybbbbs..', 'hbbyyybbbbs.', 'hbyyyyybbrq.', '.bbyyybrrq..', '.bbybrrr....', '.brrrkk.....', '..rkkk......', '.kkk........', '.k..........'], 6, 4], [['..hhhh......', '.hbbbbbb....', 'hbbbybbbbb..', 'rbyyyyybbbs.', '.rbyyybbbbs.', 'kkbybybbbbs.', '.kkrrbbbbs..', '...kkrrbbs..', '.....krrqs..', '.......rq...'], 2, 2]],
 };
 /* His head is round, so a hat that turns round the middle of it sits on it the same way at every tilt. Tilted a little it is pushed over
@@ -393,18 +393,19 @@ function figure(d, P, o = {}) {
       part(d, l => { line(l, hx - .6, hy, X, Y - 1, 1, 2); const t = P.toe * (v < -.5 ? 1 : 0); blob(l, [[X - 4.4, Y + .4 + t], [X + .6, Y - 1], [X + 2.6, Y], [X + 2.6, Y + 1.9], [X - 5, Y + 1.9 + t]]); }, ORANGE);
     });
     const body = fn => inFrame(0, P.by, P.lean * DEG, 39, 47, fn), w = P.wing, far = P.far || w;
-    if (far > .15 && suit?.wings) body(() => suit.wings(d, far, 38, 41)); else if (far > .15) body(() => part(d, l => blob(l, raised(far, 40, 41.4, .84)), [WING[0], mix(WING[0], WING[1], .55), WING[1]]));
+    if (far > .15 && suit?.wings) body(() => suit.wings(d, far, 38, 41)); else if (far > .15 && !on.includes('bee')) body(() => part(d, l => blob(l, raised(far, 40, 41.4, .84)), [WING[0], mix(WING[0], WING[1], .55), WING[1]]));
     if (suit?.back) body(() => suit.back(d, P, o)); suit?.behind?.(d, P);
     o.behind?.(d); if (on.includes('vampire')) throat(P, P => collar(d, P));
     const bee = on.includes('bee'); if (bee) body(() => part(d, l => poly(l, [[53, 34 + P.tail], [60, 35.4 + P.tail], [53, 39 + P.tail]]), [INK], { tidy: false }));
     const shape = part(d, l => { body(() => blob(l, [[23, 42 + P.sq], [30, 40.6 + P.sq], [38, 38.4 + P.sq], [46, 37.8 + P.sq], [55 + (P.tail ? -1 : 0), 34 + P.tail], [54, 41.6], [48, 47.6], [38, 50], [28, 49.4], [22.6, 46]])); curve(l, neck(P), 10, 6.6); ell(l, 24 + P.hx, 27 + P.hy, 4.7, 4.3); if (suit?.sheet) sheet(l, P, body, low); }, BODY, { n: 2 });
     const lies = P.face < .2 && P.hx > 2.5 && P.hy > 2, top = lies ? headOn(P, suit?.sheet) : null;     // his head lies on his back: what is on his body stays under it
     const naked = suit?.trunk && top ? d.slice() : null; suit?.on?.(d, P, (fn, ramps) => { const t = layer(); fn(t); shape.forEach((c, i) => { if (c && t[i] && !(suit.trunk && top?.[i])) { const n = BODY.indexOf(d[i]); if (n >= 0) d[i] = ramps[t[i]][n]; } }); }, body); if (naked) uncover(d, naked, top);
-    if (bee) { const t = layer(); body(() => { poly(t, [[25, 37], [60, 28], [60, 56], [20, 56], [20, 44]], 1); for (const x of [31, 42, 53]) poly(t, [[x, 26], [x + 5, 26], [x + 4, 58], [x - 1, 58]], 2); }); shape.forEach((c, i) => { if (c && t[i] && !(top?.[i] > 1)) { const n = Math.max(0, BODY.indexOf(d[i])); d[i] = t[i] > 1 && !top?.[i] ? ['#1c1a2c', '#2f2b45', '#4d4868'][n] : GOLD[n]; } }); }
+    if (bee) { const t = layer(), crown = top || headOn(P); body(() => { poly(t, [[25, 37], [60, 28], [60, 56], [20, 56], [20, 44]], 1); for (const x of [32, 43]) poly(t, [[x + 2, 26], [x + 8, 26], [x + 6, 44], [x + 7, 58], [x + 1, 58], [x, 44]], 2); poly(t, [[54, 26], [62, 26], [62, 58], [54, 58]], 2); }); shape.forEach((c, i) => { if (c && t[i] && !(crown[i] > 1)) { const n = Math.max(0, BODY.indexOf(d[i])); d[i] = t[i] > 1 && !top?.[i] ? ['#1c1a2c', '#2f2b45', '#4d4868'][n] : GOLD[n]; } }); }
+    if (bee) throat(P, P => ruff(d, P)); if (on.includes('bat')) shape.forEach((c, i) => { if (c && !(top?.[i])) { const n = BODY.indexOf(d[i]); if (n >= 0) d[i] = BATSUIT[n]; } });
     if (on.includes('bat')) cape(d, P, low); if (P.tuck > .6 && !suit?.sheet) head(d, P, o, ORANGE);
     const bare = top && P.tuck <= .6 ? d.slice() : null; if (on.includes('vampire') && Math.abs(P.wing) >= .12) body(() => mantle(d, { ...P, by: 0 }, hem));
     if (suit?.sheet) { const bare = d.slice(); if (suit.marks) suit.marks(d, P, body, o); else sheetMarks(d, P, body, low); shape.forEach((c, i) => { if (!c) d[i] = bare[i]; }); if (w >= .12) body(() => part(d, l => blob(l, raised(w)), WING));
-      if (top) for (let i = 0; i < top.length; i++) if (shape[i]) { if (top[i] > 1) d[i] = bare[i]; else if (!top[i] && (top[i - 1] > 1 || top[i - W] > 1)) d[i] = INK; } } else if (suit?.wings) body(() => suit.wings(d, Math.abs(w) < .12 ? 0 : w, 34, 42 + P.sq)); else { body(() => { if (suit?.ride) suit.ride(d, P, o); const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), bee ? ['#8fb4d6', '#cfe6f7', '#ffffff'] : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); suit?.wing?.(d); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
+      if (top) for (let i = 0; i < top.length; i++) if (shape[i]) { if (top[i] > 1) d[i] = bare[i]; else if (!top[i] && (top[i - 1] > 1 || top[i - W] > 1)) d[i] = INK; } } else if (suit?.wings) body(() => suit.wings(d, Math.abs(w) < .12 ? 0 : w, 34, 42 + P.sq)); else if (bee) body(() => { gauze(d, w, P.sq); }); else { body(() => { if (suit?.ride) suit.ride(d, P, o); const fold = Math.abs(w) < .12; part(d, l => blob(l, fold ? wingAt(w) : raised(w)), on.includes('bat') ? GAUNT : WING); if (fold) { rect(d, 37, 44 + P.sq, 4, 1, LINE); rect(d, 41, 43 + P.sq, 3, 1, LINE); suit?.wing?.(d); } else { const a = lerp(4, -74, w) * DEG, q = (u, v) => [36.5 + u * Math.cos(a) - v * Math.sin(a), 43.4 + u * Math.sin(a) + v * Math.cos(a)]; line(d, ...q(6, 1.4), ...q(9.5, 1), LINE); line(d, ...q(4, 2.6), ...q(6, 2.4), LINE); } });
       if (bare) uncover(d, bare, top); }     // all of his head lies on the wing he tidies, not only his beak
     const under = suit?.sheet || on.includes('bat') ? null : d.slice();
     if (on.includes('bat')) cape(d, P, low, true); if (on.includes('vampire')) { if (Math.abs(P.wing) < .12) body(() => mantle(d, { ...P, by: 0 }, hem)); throat(P, P => collar(d, P, true)); } if (on.includes('post') || on.includes('postie')) post(d, P, low, on.includes('postie')); throat(P, P => { if (on.includes('winter')) scarf(d, P); if (on.includes('flatcap') && on.length < 2) scarf(d, P, CHECK); if (on.includes('tie')) tie(d, P, low); if (on.includes('bell')) bell(d, P); if (on.includes('bow')) { const p = neck(P), [x, y] = along(p, .4), s = -clamp(P.face, -1, 1); for (const k of [-1, 1]) part(d, l => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS); part(d, l => ell(l, x + s * 3, y, 1.8, 1.9), REDS, { tidy: false }); } });
@@ -448,18 +449,31 @@ const collar = (d, P, front) => { const p = neck(P), [x, y] = along(p, .34), [u,
 const mantle = (d, P, up) => { const v = clamp(P.vx * -1.4, -2, 6), u = clamp(P.vy * -.8, -1, 1), y = P.by, w = Math.max(0, P.wing) * 5, k = fold(P), L = (a, b) => [a + v * clamp((b - 34) / 16) - 9 * k * clamp((a - 34) / 20), b + y + u - w - up * clamp((b - 38) / 8)];
   part(d, l => poly(l, [[27, 41 + y], L(33, 38), L(43, 35.4), L(51, 33.6), L(56.6, 32 + Math.min(0, P.tail)), L(59.4, 39), L(61, 47), L(62, 52.6), L(57, 50), L(53, 53.4), L(48, 50), L(43, 53), L(38, 49), L(34, 50), L(30, 47)]), VAMP, { n: 2 });
   for (const [a, b, c, e] of [[60, 51, 57, 49], [56, 49, 53, 52], [52, 52, 48, 49], [47, 49, 43, 52], [42, 51, 38, 48]]) line(d, ...L(a, b), ...L(c, e), REDS[1]); for (const [a, b, c, e] of [[45, 39, 47, 47], [52, 39, 55, 47]]) line(d, ...L(a, b), ...L(c, e), VAMP[0]); };
+const BATSUIT = ['#4b5166', '#757d96', '#a4acc4'], GAUNT = ['#3b4263', '#59638c', '#8791ba'];
+/* a bee's wings: two clear drops that stand up from its back and buzz, instead of the ones he folds */
+const gauze = (d, w, sq = 0) => {
+  for (const [turn, z, C] of [[-34, .92, ['#7fa3c9', '#b4d3ec', '#dcefff']], [0, 1, ['#94b9dc', '#d3e9fa', '#ffffff']]]) {
+    const a = (turn - 46 * clamp(w, -.2, 1)) * DEG, c = Math.cos(a) * z, n = Math.sin(a) * z, q = (u, v) => [37 + u * c - v * n, 41 + sq + u * n + v * c];
+    part(d, l => blob(l, [[-1, 1], [3, -5], [8.6, -9.4], [13.4, -9.6], [15, -6], [12.4, -1.6], [6, 1.6]].map(p => q(...p))), C); line(d, ...q(3, -2), ...q(9, -6), C[0]);
+  }
+};
+/* and the fluff round its neck */
+const ruff = (d, P) => { const p = neck(P), [x, y] = along(p, .32), [u, v] = along(p, .2), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a); part(d, l => { for (const i of [-5, -1.7, 1.7, 5]) ell(l, x + i * c, y + i * s + (Math.abs(i) < 3 ? .8 : 0), 2.7, 2.9); }, ['#e2c98c', '#fff3cf', '#ffffff'], { tidy: false }); };
 function cape(d, P, low, clasp) {
   const [nx, ny] = along(neck(P), .2);
-  if (clasp) { part(d, l => blob(l, [[nx - 5.4, ny - 3], [nx + 5, ny - 4], [nx + 6, ny + 1], [nx, ny + 3.4], [nx - 6, ny + 2]]), NAVY, { n: 1 }); const by = P.rot || P.dy ? ny + 6 : Math.min(ny + 6, 51.6); part(d, l => ell(l, nx - 1.6, by, 3.4, 2.6), GOLD, { tidy: false }); art(d, nx - 3, by - 1, ['#.#.#', '#####', '.#.#.'], { '#': INK }); return; }
+  if (clasp) { part(d, l => blob(l, [[nx - 5.6, ny - 3.4], [nx + 5, ny - 4.6], [nx + 7, ny - 1], [nx, ny + .6], [nx - 6.6, ny]]), NAVY, { n: 1 }); const by = P.rot || P.dy ? ny + 6 : Math.min(ny + 6, 51.6); part(d, l => ell(l, nx - .6, by - 1, 3.6, 2.7), GOLD, { tidy: false }); art(d, nx - 2.6, by - 2, ['#.#.#', '#####', '.#.#.'], { '#': INK }); return; }
   const w = clamp(P.wing), v = P.vx * -1.2, u = P.vy * -.8, end = 58 + v + 4 * w;
   const B = (a, b) => { const [x, z] = hips(P, a, b); return [x, low(z)]; }, t = Math.min(0, P.tail);
   part(d, l => blob(l, [[nx - 1, ny - 3], B(36, 36 - 3 * w), B(48, 34 - 4 * w + u), B(56, 33 - 5 * w + u + t), B(end + 1, 38 - 4 * w + u + t), B(end + 2, 43 - 2 * w + u), B(end - 3, 42 + u), B(end - 5, 47 + u), B(end - 10, 44 + u), B(end - 14, 49 + u), B(end - 19, 45), [nx + 6, ny + 3]]), NAVY, { n: 2 });
 }
 function scarf(d, P, C = SCARF) {
-  const p = neck(P), [x, y] = along(p, .42), [u, v] = along(p, .3), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), w = 5.6, q = (i, j) => [x + i * c - j * s, y + i * s + j * c], back = P.face < 0 ? -1 : 1, [bx, by] = q(w - 1, 0);
-  const low = v => (P.rot || P.dy ? v : Math.min(v, 54.6));    // the end lies on the floor when he does
-  part(d, l => blob(l, [[bx - 2, by - 1.6], [bx + 3 - P.vx, low(by - 1 - P.vy * .5)], [bx + 9 - P.vx * 2, low(by + 1 - P.vy)], [bx + 10 - P.vx * 2, low(by + 4 - P.vy)], [bx + 5 - P.vx, low(by + 3.4 - P.vy * .5)], [bx - 1, low(by + 2)]]), C); for (const i of [6.6, 8.4]) put(d, bx + i - P.vx * 1.8, low(by + 3.4 - P.vy), GOLD[1]);
-  part(d, l => poly(l, [q(-w - .4, -2), q(w, -2), q(w + .6, 0), q(w, 2.4), q(-w, 2.4), q(-w - 1, 0)]), C); for (const i of [-4, 0, 3.6]) { put(d, ...q(i, -.6), GOLD[1]); put(d, ...q(i, .6), GOLD[1]); }
+  const p = neck(P), [x, y] = along(p, .4), [u, v] = along(p, .28), a = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), q = (i, j) => [x + i * c - j * s, y + i * s + j * c], g = -clamp(P.face, -1, 1), k = g < 0 ? -1 : 1, w = -P.vx * k;
+  const low = v => (P.rot || P.dy ? v : Math.min(v, 55)), X = i => x + g * 3 + k * i;      // the ends lie on the floor when he does
+  const end = (i, n, b) => { part(d, l => poly(l, [[X(i - 1.8), y], [X(i + 1.8), y], [X(i + 2.6) + w * b, low(y + n)], [X(i - 2.4) + w * b, low(y + n)]]), C, { n: 1 }); for (const t of [.62, .82]) line(d, X(i - 1.6) + w * b * t, low(y + n) - n * (1 - t), X(i + 1.8) + w * b * t, low(y + n) - n * (1 - t), GOLD[1]); };
+  end(-3.4, 9, 1.6); end(1, 12, 1.2);                                  // two ends down his breast, one longer than the other
+  part(d, l => blob(l, [q(-6.8, -1.6), q(-5, -3.6), q(5, -3.6), q(6.8, -1.6), q(6.8, 1.8), q(5, 3.4), q(-5, 3.4), q(-6.8, 1.8)]), C, { tidy: false });
+  line(d, ...q(-5, .8), ...q(5, -.8), C[0]);                           // it goes round twice
+  part(d, l => ell(l, X(-.6), y + 1.4, 2.6, 2.6), C, { tidy: false });
 }
 /* his beak from the front, always straight */
 const beakOn = (d, b, C) => { const [u, v] = at(24, 28), n = Math.round(b * 2), pal = { a: C[2], b: C[1], c: C[0], r: '#c24e60' }, draw = () => art(d, u - 2, v - 1, ['.aa..', 'aabbb', 'abbbb', ...(n ? ['crrrc', ...(n > 1 ? ['crrrc'] : []), 'bbbbb'] : ['ccccc']), '.bbb.'], pal); if (M[0] > .8) still(draw); else draw2(d, C, n); };
@@ -579,7 +593,7 @@ const honking = (f, a, b) => { const k = bump(f, a, a + 4, b - 4, b); return { .
 const pointer = (d, x, y) => inked(d, x, y, ['#', '##', '###', '####', '#####', '######', '#######', '####', '#.##', '...##', '...##'], { '#': WHITE });
 /* feathers that come off him: in his own colour, or in that of the bird he is dressed up as */
 /* what comes off him is what you see on him: in a costume that covers his wings, the colour it gives them */
-const coat = o => { const b = wears(o || {}).find(k => SUITS[k]?.c?.[1]); return b ? SUITS[b].c[1] : (COLOURS[o?.colour] || COLOURS.white)[0]; };
+const coat = o => { const k = wears(o || {}); if (k.includes('bat')) return BATSUIT; if (k.includes('bee')) return GOLD; const b = wears(o || {}).find(k => SUITS[k]?.c?.[1]); return b ? SUITS[b].c[1] : (COLOURS[o?.colour] || COLOURS.white)[0]; };
 const VANE = [[0, 0], [2.4, -3], [2, -8], [0, -10], [-2, -7], [-1.8, -3]];
 const feather = (d, x, y, a = 0, o) => inFrame(x, y, a, 0, 0, () => part(d, l => blob(l, VANE), coat(o), { tidy: false }));
 /* A feather comes loose: up a little, down to the floor in curves, there it settles flat and then it thins out. air: he is

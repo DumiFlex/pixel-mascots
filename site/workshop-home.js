@@ -1,6 +1,7 @@
 /* Take it home: its name, what is still missing, the file, and where it can live */
 import { named } from './pet.mjs?v=133';
 import { packs } from '../dist/pixel-mascots.mjs';
+import { REPO } from './board-list.mjs?v=133';
 import { petFile } from './pet-file.mjs?v=133';
 
 const HERE = /win/i.test(navigator.userAgentData?.platform || navigator.platform)
@@ -125,6 +126,9 @@ export function home({ make, press, show, state, change, go, save }) {
         make('section', {}, make('h4', { textContent: 'ChatGPT' }), steps('Download it as a pet and open the zip.', make('span', {}, 'Drag the folder in it to ', make('code', { textContent: HERE[0] }), `. You can paste that into ${HERE[1]}.`), 'In ChatGPT’s settings, open Mini & Pets, press the round arrow next to My pets, and click it.'), press('Download the pet', e => chatgpt(e.currentTarget), { className: 'main small', disabled: bad })), // prettier-ignore
       ),
       make('p', { className: 'hint', textContent: 'Claude and OpenCode only have the eight mascots for now.' }),
+      make('h3', { textContent: 'Put it on the pinboard' }),
+      make('p', { className: 'hint' }, `Show ${name} to everybody on `, make('a', { href: 'board.html', textContent: 'the pinboard' }), '. For that it has to be your own character, and others may then use and change it, as long as they say it is from you. You need an account at GitHub.'), // prettier-ignore
+      ...(bad ? [] : [send(name)]),
       make(
         'details',
         {},
@@ -163,6 +167,27 @@ export function home({ make, press, show, state, change, go, save }) {
       ),
     );
   }
+  /* the form there takes a zip, and a .mascot is one. The file can't be sent along with a link, so it is saved to be dropped in */
+  const send = name => {
+    const note = make('p', { className: 'hint', role: 'status' });
+    return make(
+      'div',
+      { className: 'do' },
+      make('a', {
+        className: 'main',
+        target: '_blank',
+        rel: 'noopener',
+        href: `${REPO}/issues/new?template=mascot.yml&title=${encodeURIComponent(name)}`,
+        textContent: `Send ${name} in`,
+        onclick: async () => {
+          await state().ready();
+          save(await state().work.bytes(), `${raw().id}.zip`);
+          note.textContent = `${raw().id}.zip is in your downloads. Drop it into the form that opened. It is on the board once it has been looked at.${raw().by ? '' : ' It has no maker yet: write your name under Made by first, if you want it on the photo.'}`; // prettier-ignore
+        },
+      }),
+      note,
+    );
+  };
   const steps = (...l) => make('ol', {}, ...l.map(x => make('li', {}, x)));
   return { el, open: fill, fill };
 }

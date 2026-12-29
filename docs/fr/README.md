@@ -102,7 +102,7 @@ Il y a 139 animations, chacune aussi en GIF dans [`mascots/nook/gifs/`](../../ma
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus rebondit sur Morel, un champignon du fichier de départ"></p>
 
-Dessine au moins deux animations, note ce qu'elle sait faire, et elle vit avec les autres : **[crée la tienne](https://dumiflex.github.io/pixel-mascots/make.html)**. Sans programmer. Le modèle de départ est dans [`starter/`](../../starter), avec [tous les champs](../../starter/FORMAT.md). Les pets Codex et les planches d'Aseprite marchent aussi.
+Dessine au moins deux animations, note ce qu'elle sait faire, et elle vit avec les autres : **[crée la tienne](https://dumiflex.github.io/pixel-mascots/make.html)**. Sans programmer. Le modèle de départ est dans [`starter/`](../../starter), avec [tous les champs](../../starter/FORMAT.md). Les pets Codex et les planches d'Aseprite marchent aussi. Montre-la à tout le monde sur **[le tableau](https://dumiflex.github.io/pixel-mascots/board.html)**, ou emporte celle de quelqu'un d'autre.
 
 ## Emojis
 

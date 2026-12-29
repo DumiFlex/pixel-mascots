@@ -1,17 +1,21 @@
 /* A picture frame on the desktop with your moments in it, one after the other. Only when you switched it on. You put it where you want
-   it, and a click opens the book. */
+   it, and a click opens the book. Its upper edge is a place to stand: they get up there, and hold on when you carry it about. */
 const EACH = 60000, // ms a picture stays
   PART = 0.28, // of the screen it may be wide
-  FAR = 4; // px the pointer may move in a click
+  FAR = 4, // px the pointer may move in a click
+  LOOK = 2500; // ms until somebody comes to see a new one
 
-/* own(): the app's settings   put([x, y]): where you left it, the middle of its feet in pixels of the desktop */
-export function createHung({ root, desk, store, album, own, put, open, t }) {
+/* own(): the app's settings   put([x, y]): where you left it, the middle of its feet in pixels of the desktop
+   carried(edge): it moved under those who stand on it   fresh(): it wasn't there before */
+export function createHung({ root, desk, store, album, own, put, open, carried = () => {}, fresh = () => {}, t }) {
   let el = null,
     at = null,
     i = -1,
     shown = '',
     since = 0,
-    grip = null;
+    grip = null,
+    stood = false, // whether there is an edge to stand on
+    rocks = null;
   const place = () => {
     const d = desk.now;
     if (!el || !d?.at) return;
@@ -25,6 +29,14 @@ export function createHung({ root, desk, store, album, own, put, open, t }) {
       low = Math.max(s.y0 + h, Math.min(s.y1, y));
     el.style.transform = `translate(${Math.round(mid - w / 2)}px,${Math.round(low - h)}px)`;
     if (grip) at = [mid, low];
+    if (w < 60) return; // no picture in it yet
+    const u = store.world?.unit || 2,
+      was = stood,
+      x0 = Math.round(mid - w / 2),
+      line = desk.stand('frame', { x0: x0 + u, x1: x0 + w - u, y: Math.round(low - h) + u }); // on the wood, not on its outline
+    stood = !!line;
+    if (line && line.moved) carried(line);
+    if (line && !was) setTimeout(() => el && fresh(), LOOK);
   };
   const make = () => {
     el = document.createElement('button');
@@ -58,6 +70,8 @@ export function createHung({ root, desk, store, album, own, put, open, t }) {
     if (!own().frame || !desk.now?.at || desk.now.full) {
       el?.remove();
       el = null;
+      if (stood) desk.stand('frame', null); // whoever is on it falls
+      stood = false;
       shown = '';
       return;
     }
@@ -84,5 +98,14 @@ export function createHung({ root, desk, store, album, own, put, open, t }) {
     }
     place();
   }
-  return { step, place };
+  /* somebody heavy came down on it: it rocks on its feet, and they stay where they are. force: 0 to 1 */
+  function rock(force) {
+    const far = 0.8 + 2.4 * Math.min(1, force);
+    rocks?.cancel();
+    rocks = el?.firstElementChild?.animate(
+      [0, far, -far * 0.7, far * 0.4, -far * 0.2, 0].map(d => ({ rotate: `${d}deg` })),
+      { duration: 620, easing: 'ease-out' },
+    );
+  }
+  return { step, place, rock };
 }

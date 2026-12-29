@@ -102,7 +102,7 @@ Moby за работой в DeepSeek Harness. Твои собственные м
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus прыгает на Morel, грибе из файла-заготовки"></p>
 
-Нарисуй хотя бы две анимации, запиши, что он умеет, и он будет жить с остальными: **[сделай своего](https://dumiflex.github.io/pixel-mascots/make.html)**. Без программирования. Заготовка лежит в [`starter/`](../../starter), там же [все поля](../../starter/FORMAT.md). Подойдут и питомцы Codex, и листы из Aseprite.
+Нарисуй хотя бы две анимации, запиши, что он умеет, и он будет жить с остальными: **[сделай своего](https://dumiflex.github.io/pixel-mascots/make.html)**. Без программирования. Заготовка лежит в [`starter/`](../../starter), там же [все поля](../../starter/FORMAT.md). Подойдут и питомцы Codex, и листы из Aseprite. Покажи его всем на **[доске](https://dumiflex.github.io/pixel-mascots/board.html)** или забери себе того, кого сделал кто-то другой.
 
 ## Эмодзи
 

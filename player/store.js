@@ -1,6 +1,6 @@
 /* Settings and progress for one page: kept in this browser right away and, when the host has a place for them, there too.
 
-   createMascots({ packs, places, key, defaults, t, line, homeSide, onOpen, onPanel, still, quakes, screens, heard }) gives a store:
+   createMascots({ packs, places, key, defaults, t, line, homeSide, onOpen, onPanel, still, quakes, lands, screens, heard }) gives a store:
      mount(layer)  starts the mascots on an element, returns a function that stops them
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
      still()       says whether to hold still; without it the browser's own setting counts
@@ -15,6 +15,7 @@
      line(text)  another language for what is said in bubbles and is written down here or in a pack, in English
      quakes()  the element that shakes when something heavy lands (the setting "shake"). It is told { on, force }: the
                key of the place it came down on, and how hard, from 0 to 1
+     lands()   is told the same of every heavy landing, whatever that setting says, for a host with something of its own to stand on
      screens(), heard()  for a layer over several screens, see world.js
      naps()        while nobody moves no step is taken, see nap.js, and a page notices by itself when what they stand on does.
                    A host where that can't be noticed calls store.world.wake() then, and says here how many ms it takes there
@@ -77,6 +78,7 @@ export function createMascots({
   onMenu,
   still,
   quakes,
+  lands,
   screens,
   heard,
   naps,
@@ -482,6 +484,7 @@ export function createMascots({
         },
         onMenu,
         quakes,
+        lands,
         screens,
         heard,
         avoid: addons.avoid,
