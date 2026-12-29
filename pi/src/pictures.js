@@ -6,6 +6,7 @@
 
    createPictures({ tui })
      ready          whether this terminal can, once it has said so
+     told           whether it has Kitty's graphics and nobody would have known without asking
      cell()         how large a cell is, in pixels
      hear(data)     what the terminal answers comes in like a key. true: it was meant for us
      cut(sheet, k)  a painted sheet as pieces, k times as large
@@ -21,6 +22,8 @@ const MANY = 4, // rows written anew at once: the text has moved
   KEPT = 300, // pictures the terminal keeps for being shown again, or we as Sixel
   BEGIN = '\x1b[?2026h',
   END = '\x1b[?2026l',
+  MINE = 7513, // the number of the one pixel that is asked about
+  TRY = `\x1b_Ga=q,t=d,f=32,o=z,s=1,v=1,i=${MINE};${deflateSync(new Uint8Array(4)).toString('base64')}\x1b\\`, // could you show this
   ASK = '\x1b[16t\x1b[c'; // how large is a cell, and what can you do
 
 const step = (sum, v) => Math.imul(sum ^ v, 16777619);
@@ -106,9 +109,11 @@ const kitty = (px, wide, high, id) => {
   return out;
 };
 
-/* what this terminal is, as far as it says so itself. Others have Kitty's graphics too, but not all of it */
+/* These have Kitty's graphics for sure. Others are asked with a picture like ours, and a terminal that has Sixel too is given that */
 const KITTY = () => !!(process.env.KITTY_WINDOW_ID || process.env.GHOSTTY_RESOURCES_DIR || /kitty|ghostty/i.test(`${process.env.TERM} ${process.env.TERM_PROGRAM}`)), // prettier-ignore
-  INSIDE = () => !!(process.env.TMUX || process.env.STY);
+  INSIDE = () => !!(process.env.TMUX || process.env.STY),
+  /* and these two would print the question */
+  SIMPLE = () => process.env.TERM_PROGRAM === 'Apple_Terminal' || process.env.TERM === 'linux';
 
 export function createPictures({ tui }) {
   const terminal = tui.terminal,
@@ -117,6 +122,8 @@ export function createPictures({ tui }) {
     from = 1 + Math.floor(Math.random() * 0x7fff) * 0x10000; // another window's pictures have others
   let size = null,
     way = null, // 'kitty' or 'sixel'
+    says = false, // that it could show the picture it was asked about
+    known = false, // what it is, without asking
     asked = '',
     count = 0,
     now = [], // what is on the screen
@@ -210,20 +217,28 @@ export function createPictures({ tui }) {
     get ready() {
       return !!(size && way) && tui.mode !== 'regular' && Array.isArray(tui.previousScreen);
     },
+    /* whether it is known only by what it answered */
+    get told() {
+      return it.ready && way === 'kitty' && !known;
+    },
     cell: () => size || [8, 16],
     /* asked again when the window changed, for then the letters may have */
     ask() {
       const key = `${terminal.columns} ${terminal.rows}`;
       if (key === asked || INSIDE()) return;
       asked = key;
-      write(ASK);
+      write(SIMPLE() ? ASK : TRY + ASK);
     },
     hear(data) {
       const s = /^\x1b\[6;(\d+);(\d+)t$/.exec(data),
-        can = /^\x1b\[\?([\d;]+)c$/.exec(data);
+        can = /^\x1b\[\?([\d;]+)c$/.exec(data),
+        kitty = new RegExp(`^\\x1b_G(?:[^;]*,)?i=${MINE}(?:,[^;]*)?;(.*)\\x1b\\\\$`).exec(data);
       if (s && +s[1] > 3 && +s[2] > 3) size = [+s[2], +s[1]];
-      if (can) way = KITTY() ? 'kitty' : can[1].split(';').includes('4') ? 'sixel' : null;
-      return !!(s || can);
+      if (kitty) says = kitty[1] === 'OK';
+      if (can) known = KITTY();
+      if (can) way = known ? 'kitty' : can[1].split(';').includes('4') ? 'sixel' : null;
+      if (says) way ||= 'kitty'; // some answer this one last
+      return !!(s || can || kitty);
     },
     cut({ w, h, px, rows: [y0, y1] }, k, hide) {
       const [cw, ch] = it.cell(),

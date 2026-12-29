@@ -66,7 +66,7 @@ function start(ctx, tui) {
     copy = v => (v ? JSON.parse(JSON.stringify(v)) : undefined),
     keep = createKeep(join(getAgentDir(), `${NAME}.json`), other => {
       for (const kind of ['save', 'settings']) if (other[kind]) stage.store?.receive(kind, copy(other[kind]));
-      for (const k of ['size', 'large', 'blocks', 'greeted']) if (k in other) keep.data[k] = other[k];
+      for (const k of ['size', 'large', 'blocks', 'told', 'greeted']) if (k in other) keep.data[k] = other[k];
     }),
     own = keep.data;
   let page = null, // the whole screen, in cells
@@ -254,6 +254,8 @@ function start(ctx, tui) {
     let moves = false;
     screen.listen();
     pictures.ask();
+    /* until 0.1.0 such a terminal only got blocks. Whoever picked a kind of them had no pictures to pick, so that counts once more */
+    if (pictures.told && !own.told) keep.set({ told: true, ...(own.blocks && { blocks: 'auto' }) });
     /* the panel lies over it, but only once it is drawn: until then the box may still move */
     if (!panel.open) place = w >= NARROW && h >= LOWEST ? screen.box() : null;
     else if (!window.bounds()) place = screen.box() || place;

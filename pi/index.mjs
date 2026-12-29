@@ -30,44 +30,46 @@ x:page.x,y:low,w:a-page.x},{x:a,y:box.y,w:b-a},{x:b,y:low,w:end-b},...foot?[{x:e
 import.meta.url),packs=["./packs/","../opencode/packs/"].map(p=>new URL(p,import.meta.url)).find(p=>existsSync(p)),load=name=>{let filename=fileURLToPath(new URL(name,packs)),module={
 exports:{}};return compileFunction(readFileSync(filename,"utf8"),["module","exports","require"],{filename})(module,module.exports,x=>x.startsWith("./")?load(x.slice(2)):need(x)),module.
 exports},player=()=>load("stage.cjs");import{spawn}from"node:child_process";var WITH={win32:["rundll32","url.dll,FileProtocolHandler"],darwin:["open"]};function openPage(url){let[program,...more]=WITH[process.platform]||
-["xdg-open"];try{spawn(program,[...more,url],{stdio:"ignore",detached:!0,windowsHide:!0}).on("error",()=>{}).unref()}catch{}}import{deflateSync}from"node:zlib";var MANY=4,KEPT=300,BEGIN="\x1B[?2026h",END="\x1B[?2026l",ASK="\x1B[16t\x1B[c",step=(sum,v)=>Math.imul(sum^v,16777619),sign=(px,wide,high)=>{let sum=step(
-step(2166136261,wide),high),more=5381;for(let i=0;i<px.length;i++)sum=step(sum,px[i]),more=Math.imul(more,33)+px[i]|0;return`${wide} ${high} ${sum} ${more}`},forget=i=>`\x1B_Ga=d,d=I,\
-i=${i},q=2\x1B\\`,row=y=>`\x1B[${y+1};1H`,go=q=>`\x1B[${q.y+1};${q.x+1}H`;function crop(q,x0,y0,x1,y1){let[a,b,c,d]=[Math.max(x0,q.x),Math.max(y0,q.y),Math.min(x1,q.x+q.w),Math.min(
-y1,q.y+q.h)];if(a>=c||b>=d)return null;if(a===q.x&&b===q.y&&c===q.x+q.w&&d===q.y+q.h)return q;let[cw,ch]=[q.wide/q.w,q.high/q.h],wide=(c-a)*cw,high=(d-b)*ch,px=new Uint32Array(wide*
-high);for(let y=0;y<high;y++){let at=((b-q.y)*ch+y)*q.wide+(a-q.x)*cw;px.set(q.px.subarray(at,at+wide),y*wide)}return{...q,x:a,y:b,w:c-a,h:d-b,wide,high,px,key:`${q.key} ${a-q.x} ${b-
-q.y} ${c-a} ${d-b}`}}function sixel(px,wide,high){let numbers,mask=4294967295;for(let m of[4294967295,4294769916,4294506744,4293980400,4292927712]){mask=m,numbers=new Map;for(let i=0;i<
-px.length&&numbers.size<=256;i++){let v=(px[i]&m)>>>0;px[i]&&!numbers.has(v)&&numbers.set(v,numbers.size)}if(numbers.size<=256)break}let out=`\x1BP0;1;0q"1;1;${wide};${high}`,part=v=>Math.
-round((v&255)/2.55);for(let[v,n]of numbers)out+=`#${n};2;${part(v)};${part(v>>>8)};${part(v>>>16)}`;for(let y=0;y<high;y+=6){let rows=new Map;for(let j=0;j<6&&y+j<high;j++)for(let x=0;x<
-wide;x++){let v=px[(y+j)*wide+x];if(!v)continue;let n=numbers.get((v&mask)>>>0);rows.has(n)||rows.set(n,new Uint8Array(wide)),rows.get(n)[x]|=1<<j}let first=!0;for(let[n,bits]of rows){
-out+=`${first?"":"$"}#${n}`,first=!1;let end=wide;for(;end&&!bits[end-1];)end--;for(let x=0;x<end;){let many=1;for(;x+many<end&&bits[x+many]===bits[x];)many++;let c=String.fromCharCode(
-63+bits[x]);out+=many>3?`!${many}${c}`:c.repeat(many),x+=many}}y+6<high&&(out+="-")}return`${out}\x1B\\`}var kitty=(px,wide,high,id)=>{let data=deflateSync(new Uint8Array(px.buffer,
-px.byteOffset,px.byteLength),{level:1}).toString("base64"),out="";for(let i=0;i<data.length;i+=4096)out+=`\x1B_G${i?"":`a=t,f=32,o=z,t=d,s=${wide},v=${high},i=${id},`}q=2,m=${+(i+4096<
-data.length)};${data.slice(i,i+4096)}\x1B\\`;return out},KITTY=()=>!!(process.env.KITTY_WINDOW_ID||process.env.GHOSTTY_RESOURCES_DIR||/kitty|ghostty/i.test(`${process.env.TERM} ${process.
-env.TERM_PROGRAM}`)),INSIDE=()=>!!(process.env.TMUX||process.env.STY);function createPictures({tui}){let terminal=tui.terminal,write=terminal.write.bind(terminal),made=new Map,from=1+
-Math.floor(Math.random()*32767)*65536,size=null,way=null,asked="",count=0,now=[],on=!1,picture=q=>{let it2=made.get(q.key),out="";return it2===void 0?way==="kitty"?(it2=from+count++%
-65536,out=kitty(q.px,q.wide,q.high,it2)):it2=sixel(q.px,q.wide,q.high):made.delete(q.key),made.set(q.key,it2),way==="kitty"?`${out}${go(q)}\x1B_Ga=p,i=${it2},p=${q.n},z=1,C=1,q=2\x1B\\`:
-go(q)+it2},room=()=>{if(made.size<=KEPT)return"";let there=new Set(now.map(q=>q.key)),out="";for(let[key,i]of made)there.has(key)||(made.delete(key),way==="kitty"&&(out+=forget(i)));
-return out},gone=q=>way==="kitty"&&made.has(q.key)?`\x1B_Ga=d,d=i,i=${made.get(q.key)},p=${q.n},q=2\x1B\\`:"",after=data=>{if(!on||typeof data!="string"||!data.endsWith(END)||!/\x1b\[\d+;1H/.
-test(data))return data;let all=data.includes("\x1B[2J")||data.includes("\x1B_Ga=d");all&&made.clear();let rows=new Set([...data.matchAll(/\x1b\[(\d+);1H\x1b\[2K/g)].map(m=>m[1]-1)),
-out=change(it.latest?.()||now,rows,all);return out?`${data.slice(0,-END.length)}\x1B7${out}\x1B8${END}`:data},change=(l,rows=new Set,all=!1)=>{let{columns,rows:high}=terminal;l=l.map(
-q=>crop(q,0,0,columns,way==="kitty"?high:high-1)).filter(Boolean);let id=q=>`${q.x} ${q.y} ${q.key}`,was=new Map(now.map(q=>[id(q),q])),next=new Set(l.map(id)),left=now.filter(q=>!next.
-has(id(q))),again=new Set(all?l:[...touched(rows,l),...l.filter(q=>!was.has(id(q)))]);if(!left.length&&!again.size)return"";let taken=new Set;for(let q of l)q.n=was.get(id(q))?.n,q.
-n&&taken.add(q.n);let n=1;for(let q of l)if(!q.n){for(;taken.has(n);)n++;taken.add(q.n=n)}let out=room();if(now=l,way==="kitty")out+=left.map(gone).join("");else{let lines=new Set;
-if(!all)for(let q of left)for(let y=q.y;y<Math.min(q.y+q.h,high);y++)rows.has(y)||lines.add(y);for(let y of lines)out+=`${row(y)}\x1B[2K${tui.previousScreen[y]??""}`;for(let q of touched(
-lines,l))again.add(q)}return out+l.filter(q=>again.has(q)).map(picture).join("")},touched=(rows,l)=>l.filter(q=>Array.from({length:q.h},(_,i)=>q.y+i).some(y=>rows.has(y)));terminal.
-write=data=>{write(after(data)),typeof data=="string"&&data.endsWith(END)&&(data.match(/\x1b\[2K/g)||[]).length>MANY&&it.scrolled?.()};let it={get ready(){return!!(size&&way)&&tui.
-mode!=="regular"&&Array.isArray(tui.previousScreen)},cell:()=>size||[8,16],ask(){let key=`${terminal.columns} ${terminal.rows}`;key===asked||INSIDE()||(asked=key,write(ASK))},hear(data){
-let s=/^\x1b\[6;(\d+);(\d+)t$/.exec(data),can=/^\x1b\[\?([\d;]+)c$/.exec(data);return s&&+s[1]>3&&+s[2]>3&&(size=[+s[2],+s[1]]),can&&(way=KITTY()?"kitty":can[1].split(";").includes(
-"4")?"sixel":null),!!(s||can)},cut({w,h,px,rows:[y0,y1]},k,hide){let[cw,ch]=it.cell(),out=[],full=Uint8Array.from({length:w},(_,x)=>{for(let y=y0;y<y1;y++)if(px[y*w+x])return 1;return 0});
-for(let a=0;a<w;a++){if(!full[a])continue;let b=a;for(;b<w&&full[b];)b++;let top=y1,low=y0;for(let y2=y0;y2<y1;y2++)for(let x2=a;x2<b;x2++)if(px[y2*w+x2]){top=Math.min(top,y2),low=
-y2+1;break}let x=Math.floor(a*k/cw),y=Math.floor(top*k/ch),q={x,y,w:Math.ceil(b*k/cw)-x,h:Math.ceil(low*k/ch)-y};q.wide=q.w*cw,q.high=q.h*ch,q.px=new Uint32Array(q.wide*q.high);for(let j=0;j<
-q.high;j++){let v=Math.floor((y*ch+j+.5)/k);if(!(v<top||v>=low))for(let i=0;i<q.wide;i++){let u=Math.floor((x*cw+i+.5)/k);u<a||u>=b||!px[v*w+u]||hide?.(x+Math.floor(i/cw),y+Math.floor(
-j/ch))||(q.px[j*q.wide+i]=px[v*w+u]|4278190080)}}q.key=sign(q.px,q.wide,q.high),out.push(q),a=b}return out},tiles(px,w,h,tile=w){let[cw,ch]=it.cell(),high=h*ch,out=[];for(let x=0;x<
-w;x+=tile){let n=Math.min(tile,w-x),wide=n*cw,part=new Uint32Array(wide*high);for(let y=0;y<high;y++)part.set(px.subarray((y*w+x)*cw,(y*w+x)*cw+wide),y*wide);out.push({x,y:0,w:n,h,
-wide,high,px:part,key:sign(part,wide,high)})}return out},show(grid,pieces,x,y){for(let q of pieces)grid.drawImage?.({...q,x:q.x+x,y:q.y+y})},latest:null,scrolled:null,put(l){let out=change(
-l);return on=!0,out&&tui.mode!=="regular"&&write(`${BEGIN}\x1B7${out}\x1B8${END}`),!!out},at:(x,y)=>now.some(q=>{if(q.panel||x<q.x||y<q.y||x>=q.x+q.w||y>=q.y+q.h)return!1;let[cw,ch]=[
-q.wide/q.w,q.high/q.h];for(let j=(y-q.y)*ch;j<(y-q.y+1)*ch;j+=2)for(let i=(x-q.x)*cw;i<(x-q.x+1)*cw;i+=2)if(q.px[j*q.wide+i])return!0;return!1}),stop(){it.put([]),way==="kitty"&&write(
-[...made.values()].map(forget).join("")),made.clear(),on=!1,delete terminal.write}};return it}var RGBA=class _RGBA{constructor(l){this.l=l}static fromInts(...l){return new _RGBA(l.length<4?[...l,255]:l)}toInts(){return this.l}},word=c=>{let[r,g,b,a]=c.toInts();return(a<<24|
+["xdg-open"];try{spawn(program,[...more,url],{stdio:"ignore",detached:!0,windowsHide:!0}).on("error",()=>{}).unref()}catch{}}import{deflateSync}from"node:zlib";var MANY=4,KEPT=300,BEGIN="\x1B[?2026h",END="\x1B[?2026l",MINE=7513,TRY=`\x1B_Ga=q,t=d,f=32,o=z,s=1,v=1,i=${MINE};${deflateSync(new Uint8Array(4)).
+toString("base64")}\x1B\\`,ASK="\x1B[16t\x1B[c",step=(sum,v)=>Math.imul(sum^v,16777619),sign=(px,wide,high)=>{let sum=step(step(2166136261,wide),high),more=5381;for(let i=0;i<px.length;i++)
+sum=step(sum,px[i]),more=Math.imul(more,33)+px[i]|0;return`${wide} ${high} ${sum} ${more}`},forget=i=>`\x1B_Ga=d,d=I,i=${i},q=2\x1B\\`,row=y=>`\x1B[${y+1};1H`,go=q=>`\x1B[${q.y+1};${q.
+x+1}H`;function crop(q,x0,y0,x1,y1){let[a,b,c,d]=[Math.max(x0,q.x),Math.max(y0,q.y),Math.min(x1,q.x+q.w),Math.min(y1,q.y+q.h)];if(a>=c||b>=d)return null;if(a===q.x&&b===q.y&&c===q.
+x+q.w&&d===q.y+q.h)return q;let[cw,ch]=[q.wide/q.w,q.high/q.h],wide=(c-a)*cw,high=(d-b)*ch,px=new Uint32Array(wide*high);for(let y=0;y<high;y++){let at=((b-q.y)*ch+y)*q.wide+(a-q.x)*
+cw;px.set(q.px.subarray(at,at+wide),y*wide)}return{...q,x:a,y:b,w:c-a,h:d-b,wide,high,px,key:`${q.key} ${a-q.x} ${b-q.y} ${c-a} ${d-b}`}}function sixel(px,wide,high){let numbers,mask=4294967295;
+for(let m of[4294967295,4294769916,4294506744,4293980400,4292927712]){mask=m,numbers=new Map;for(let i=0;i<px.length&&numbers.size<=256;i++){let v=(px[i]&m)>>>0;px[i]&&!numbers.has(
+v)&&numbers.set(v,numbers.size)}if(numbers.size<=256)break}let out=`\x1BP0;1;0q"1;1;${wide};${high}`,part=v=>Math.round((v&255)/2.55);for(let[v,n]of numbers)out+=`#${n};2;${part(v)}\
+;${part(v>>>8)};${part(v>>>16)}`;for(let y=0;y<high;y+=6){let rows=new Map;for(let j=0;j<6&&y+j<high;j++)for(let x=0;x<wide;x++){let v=px[(y+j)*wide+x];if(!v)continue;let n=numbers.
+get((v&mask)>>>0);rows.has(n)||rows.set(n,new Uint8Array(wide)),rows.get(n)[x]|=1<<j}let first=!0;for(let[n,bits]of rows){out+=`${first?"":"$"}#${n}`,first=!1;let end=wide;for(;end&&
+!bits[end-1];)end--;for(let x=0;x<end;){let many=1;for(;x+many<end&&bits[x+many]===bits[x];)many++;let c=String.fromCharCode(63+bits[x]);out+=many>3?`!${many}${c}`:c.repeat(many),x+=
+many}}y+6<high&&(out+="-")}return`${out}\x1B\\`}var kitty=(px,wide,high,id)=>{let data=deflateSync(new Uint8Array(px.buffer,px.byteOffset,px.byteLength),{level:1}).toString("base64"),
+out="";for(let i=0;i<data.length;i+=4096)out+=`\x1B_G${i?"":`a=t,f=32,o=z,t=d,s=${wide},v=${high},i=${id},`}q=2,m=${+(i+4096<data.length)};${data.slice(i,i+4096)}\x1B\\`;return out},
+KITTY=()=>!!(process.env.KITTY_WINDOW_ID||process.env.GHOSTTY_RESOURCES_DIR||/kitty|ghostty/i.test(`${process.env.TERM} ${process.env.TERM_PROGRAM}`)),INSIDE=()=>!!(process.env.TMUX||
+process.env.STY),SIMPLE=()=>process.env.TERM_PROGRAM==="Apple_Terminal"||process.env.TERM==="linux";function createPictures({tui}){let terminal=tui.terminal,write=terminal.write.bind(
+terminal),made=new Map,from=1+Math.floor(Math.random()*32767)*65536,size=null,way=null,says=!1,known=!1,asked="",count=0,now=[],on=!1,picture=q=>{let it2=made.get(q.key),out="";return it2===
+void 0?way==="kitty"?(it2=from+count++%65536,out=kitty(q.px,q.wide,q.high,it2)):it2=sixel(q.px,q.wide,q.high):made.delete(q.key),made.set(q.key,it2),way==="kitty"?`${out}${go(q)}\x1B_\
+Ga=p,i=${it2},p=${q.n},z=1,C=1,q=2\x1B\\`:go(q)+it2},room=()=>{if(made.size<=KEPT)return"";let there=new Set(now.map(q=>q.key)),out="";for(let[key,i]of made)there.has(key)||(made.delete(
+key),way==="kitty"&&(out+=forget(i)));return out},gone=q=>way==="kitty"&&made.has(q.key)?`\x1B_Ga=d,d=i,i=${made.get(q.key)},p=${q.n},q=2\x1B\\`:"",after=data=>{if(!on||typeof data!=
+"string"||!data.endsWith(END)||!/\x1b\[\d+;1H/.test(data))return data;let all=data.includes("\x1B[2J")||data.includes("\x1B_Ga=d");all&&made.clear();let rows=new Set([...data.matchAll(
+/\x1b\[(\d+);1H\x1b\[2K/g)].map(m=>m[1]-1)),out=change(it.latest?.()||now,rows,all);return out?`${data.slice(0,-END.length)}\x1B7${out}\x1B8${END}`:data},change=(l,rows=new Set,all=!1)=>{
+let{columns,rows:high}=terminal;l=l.map(q=>crop(q,0,0,columns,way==="kitty"?high:high-1)).filter(Boolean);let id=q=>`${q.x} ${q.y} ${q.key}`,was=new Map(now.map(q=>[id(q),q])),next=new Set(
+l.map(id)),left=now.filter(q=>!next.has(id(q))),again=new Set(all?l:[...touched(rows,l),...l.filter(q=>!was.has(id(q)))]);if(!left.length&&!again.size)return"";let taken=new Set;for(let q of l)
+q.n=was.get(id(q))?.n,q.n&&taken.add(q.n);let n=1;for(let q of l)if(!q.n){for(;taken.has(n);)n++;taken.add(q.n=n)}let out=room();if(now=l,way==="kitty")out+=left.map(gone).join("");else{
+let lines=new Set;if(!all)for(let q of left)for(let y=q.y;y<Math.min(q.y+q.h,high);y++)rows.has(y)||lines.add(y);for(let y of lines)out+=`${row(y)}\x1B[2K${tui.previousScreen[y]??""}`;
+for(let q of touched(lines,l))again.add(q)}return out+l.filter(q=>again.has(q)).map(picture).join("")},touched=(rows,l)=>l.filter(q=>Array.from({length:q.h},(_,i)=>q.y+i).some(y=>rows.
+has(y)));terminal.write=data=>{write(after(data)),typeof data=="string"&&data.endsWith(END)&&(data.match(/\x1b\[2K/g)||[]).length>MANY&&it.scrolled?.()};let it={get ready(){return!!(size&&
+way)&&tui.mode!=="regular"&&Array.isArray(tui.previousScreen)},get told(){return it.ready&&way==="kitty"&&!known},cell:()=>size||[8,16],ask(){let key=`${terminal.columns} ${terminal.
+rows}`;key===asked||INSIDE()||(asked=key,write(SIMPLE()?ASK:TRY+ASK))},hear(data){let s=/^\x1b\[6;(\d+);(\d+)t$/.exec(data),can=/^\x1b\[\?([\d;]+)c$/.exec(data),kitty2=new RegExp(`\
+^\\x1b_G(?:[^;]*,)?i=${MINE}(?:,[^;]*)?;(.*)\\x1b\\\\$`).exec(data);return s&&+s[1]>3&&+s[2]>3&&(size=[+s[2],+s[1]]),kitty2&&(says=kitty2[1]==="OK"),can&&(known=KITTY()),can&&(way=
+known?"kitty":can[1].split(";").includes("4")?"sixel":null),says&&(way||="kitty"),!!(s||can||kitty2)},cut({w,h,px,rows:[y0,y1]},k,hide){let[cw,ch]=it.cell(),out=[],full=Uint8Array.
+from({length:w},(_,x)=>{for(let y=y0;y<y1;y++)if(px[y*w+x])return 1;return 0});for(let a=0;a<w;a++){if(!full[a])continue;let b=a;for(;b<w&&full[b];)b++;let top=y1,low=y0;for(let y2=y0;y2<
+y1;y2++)for(let x2=a;x2<b;x2++)if(px[y2*w+x2]){top=Math.min(top,y2),low=y2+1;break}let x=Math.floor(a*k/cw),y=Math.floor(top*k/ch),q={x,y,w:Math.ceil(b*k/cw)-x,h:Math.ceil(low*k/ch)-
+y};q.wide=q.w*cw,q.high=q.h*ch,q.px=new Uint32Array(q.wide*q.high);for(let j=0;j<q.high;j++){let v=Math.floor((y*ch+j+.5)/k);if(!(v<top||v>=low))for(let i=0;i<q.wide;i++){let u=Math.
+floor((x*cw+i+.5)/k);u<a||u>=b||!px[v*w+u]||hide?.(x+Math.floor(i/cw),y+Math.floor(j/ch))||(q.px[j*q.wide+i]=px[v*w+u]|4278190080)}}q.key=sign(q.px,q.wide,q.high),out.push(q),a=b}return out},
+tiles(px,w,h,tile=w){let[cw,ch]=it.cell(),high=h*ch,out=[];for(let x=0;x<w;x+=tile){let n=Math.min(tile,w-x),wide=n*cw,part=new Uint32Array(wide*high);for(let y=0;y<high;y++)part.set(
+px.subarray((y*w+x)*cw,(y*w+x)*cw+wide),y*wide);out.push({x,y:0,w:n,h,wide,high,px:part,key:sign(part,wide,high)})}return out},show(grid,pieces,x,y){for(let q of pieces)grid.drawImage?.(
+{...q,x:q.x+x,y:q.y+y})},latest:null,scrolled:null,put(l){let out=change(l);return on=!0,out&&tui.mode!=="regular"&&write(`${BEGIN}\x1B7${out}\x1B8${END}`),!!out},at:(x,y)=>now.some(
+q=>{if(q.panel||x<q.x||y<q.y||x>=q.x+q.w||y>=q.y+q.h)return!1;let[cw,ch]=[q.wide/q.w,q.high/q.h];for(let j=(y-q.y)*ch;j<(y-q.y+1)*ch;j+=2)for(let i=(x-q.x)*cw;i<(x-q.x+1)*cw;i+=2)if(q.
+px[j*q.wide+i])return!0;return!1}),stop(){it.put([]),way==="kitty"&&write([...made.values()].map(forget).join("")),made.clear(),on=!1,delete terminal.write}};return it}var RGBA=class _RGBA{constructor(l){this.l=l}static fromInts(...l){return new _RGBA(l.length<4?[...l,255]:l)}toInts(){return this.l}},word=c=>{let[r,g,b,a]=c.toInts();return(a<<24|
 b<<16|g<<8|r)>>>0};function createGrid(w,h){let n=w*h,chars=Array(n).fill(" "),over=new Uint32Array(n),under=new Uint32Array(n),bold=new Uint8Array(n),[x0,y0,x1,y1]=[0,0,w,h],grid={
 w,h,images:[],chars,over,under,bold,within(q,fn){let was=[x0,y0,x1,y1];[x0,y0,x1,y1]=[Math.max(x0,q.x),Math.max(y0,q.y),Math.min(x1,q.x+q.width),Math.min(y1,q.y+q.height)],fn(),[x0,
 y0,x1,y1]=was},put(x,y,char,a,b,thick=0){if(x<x0||y<y0||x>=x1||y>=y1)return;let i=y*w+x;char==="█"&&([char,a,b]=[" ",0,a]),chars[i]=char,over[i]=a,b&&(under[i]=b),bold[i]=thick},
@@ -383,7 +385,7 @@ he others stay where you put them.",newest:'Pi tells you when there is a newer o
 "./package.json",import.meta.url),"utf8")).version||""}catch{return""}},covered=(q,{col,row:row2,width,height})=>Math.max(0,Math.min(q.x+q.w,col+width)-Math.max(q.x,col))*Math.max(
 0,Math.min(q.y+q.h,row2+height)-Math.max(q.y,row2))/(q.w*q.h);function start(ctx,tui){let player2=player(),sheet=createSheet(player2),theme=()=>ctx.ui.theme,screen=createScreen({tui,
 theme}),pictures=createPictures({tui}),window=createWindow({tui,theme,screen}),copy=v=>v?JSON.parse(JSON.stringify(v)):void 0,keep=createKeep(join(getAgentDir(),`${NAME}.json`),other2=>{
-for(let kind of["save","settings"])other2[kind]&&stage.store?.receive(kind,copy(other2[kind]));for(let k of["size","large","blocks","greeted"])k in other2&&(keep.data[k]=other2[k])}),
+for(let kind of["save","settings"])other2[kind]&&stage.store?.receive(kind,copy(other2[kind]));for(let k of["size","large","blocks","told","greeted"])k in other2&&(keep.data[k]=other2[k])}),
 own=keep.data,page=null,place=null,cards=[],foundAt=0,movedAt=0,seen="",pieces=[],cutFor="",timer=null,gone=!1,look=()=>own.blocks==="fine"||own.blocks==="plain"?own.blocks:pictures.
 ready?"pictures":FINE.test(`${process.env.TERM} ${process.env.TERM_PROGRAM} ${process.env.KITTY_WINDOW_ID?"kitty":""}`)?"fine":"plain",size=()=>own.size==="tiny"&&look()!=="picture\
 s"?"small":own.size||"small",scale=()=>Math.max(1,Math.round(pictures.cell()[1]/(size()==="large"?2.5:size()==="tiny"||tui.terminal.rows<LITTLE?7.5:5))),steps=()=>look()==="picture\
@@ -407,19 +409,19 @@ button&3)===3;return held?(point(raw.release?"up":"move",raw),raw.release&&(held
 under=(x,y)=>x>=lies.col&&x<lies.col+lies.width&&y>=lies.row&&y<lies.row+lies.height;pieces=painted&&(window.open||screen.alone)?pictures.cut(sheet.painted,scale()/steps(),lies&&under):
 [],lies&&(pieces=pieces.filter(q=>covered(q,lies)<HIDDEN))},all=()=>(free()!==cutFor&&cut(),[...pieces,...window.images()]);pictures.latest=all,pictures.scrolled=()=>{gone||window.
 open||!cards.length||(foundAt=0,clearTimeout(timer),timer=setTimeout(turn,0))};let beat=()=>{let t0=performance.now(),{w,h}=screen.size(),moves=!1;if(screen.listen(),pictures.ask(),
-panel.open?window.bounds()||(place=screen.box()||place):place=w>=NARROW&&h>=LOWEST?screen.box():null,page={x:0,y:0,w,h},place){t0-foundAt>FIND&&(foundAt=t0,findCards()),stage.state(
-signals.read()),stage.letters(letters()),stage.density(steps());let cells=grain(),list=stage.beat({width:Math.floor(w*cells[0]),height:Math.floor(h*cells[1])}),real=look()==="pictu\
-res",lies=window.bounds(),now=`${player2.sign(list,steps())} ${w} ${h} ${place.y} ${look()} ${cells} ${theme().name} ${lies&&Object.values(lies)} ${screen.alone}`;if(now!==seen||t0-
-movedAt>REST){seen=now,sheet.clear(w,h,cells,steps()),sheet.scene(list,real);let grid=createGrid(w,h),[cell,text]=painter(grid,0,0);painted=real,real?sheet.words(text):(spare(),sheet.
-show(cell,text,behind(),look()==="fine")),cut(),moves=screen.show(grid)}!own.greeted&&stage.store&&!stage.store.settings.pets.length&&(keep.set({greeted:!0}),panel.show("care")),stage.
-store&&!stage.store.version&&(stage.store.version=version())}else screen.hide(),painted=!1,pieces=[];opens?opens--:moves=panel.beat()||moves,window.beat(),moves=pictures.put(all())||
-moves,keep.beat(),moves&&(movedAt=t0);let took=performance.now()-t0;gone||(timer=setTimeout(turn,Math.max(5,took,(!place||stage.store?.settings.on===!1?AWAY2:t0-movedAt<CALM?BEAT:REST)-
-took)))},turn=()=>{try{beat()}catch(e){stop(),ctx.ui.notify(`The pixel mascots stopped: ${e?.message||e}`,"warning")}},deaf=ctx.ui.onTerminalInput(data=>{if(pictures.hear(data))return{
-consume:!0};panel.open||stage.typing()}),stop=()=>{gone||(gone=!0,clearTimeout(timer),deaf?.(),keep.waits&&keep.write(),window.close(),pictures.stop(),screen.stop(),stage.stop())};
-return timer=setTimeout(turn,BEAT),{signals,stop,show(tab){return gone?ctx.ui.notify("The pixel mascots have stopped. /reload brings them back.","info"):(opens=2,panel.show(tab))},
-feed(){let{store}=stage;!store?.world||player2.ask(store,"feedAll")||ctx.ui.notify(store.settings.on===!1?"All of them are away. /mascots brings them back.":"No snacks left. Finish\
-ed answers earn more.","info")}}}function pi_default(pi){let here=null,stop=()=>{here?.stop(),here=null};pi.on("session_start",(_,ctx)=>{ctx.mode==="tui"&&(stop(),ctx.ui.setWidget(
-NAME,tui=>{if(!here)try{here=start(ctx,tui)}catch(e){ctx.ui.notify(`The pixel mascots can't come: ${e?.message||e}`,"warning")}return{render:()=>[],invalidate(){}}}))}),pi.on("sess\
-ion_shutdown",stop);for(let name of createSignals(()=>{}).names)pi.on(name,e=>void here?.signals.hear(name,e));let command=(name,description,run)=>pi.registerCommand(name,{description,
-handler:async(_,ctx)=>{here?run():ctx.hasUI&&ctx.ui.notify("The mascots only live in the terminal window of Pi.","info")}});command("mascots","Feed your pixel mascots, dress them u\
-p, and their settings",()=>here.show()),command("feed","Every pixel mascot who is here gets a snack",()=>here.feed())}export{pi_default as default};
+pictures.told&&!own.told&&keep.set({told:!0,...own.blocks&&{blocks:"auto"}}),panel.open?window.bounds()||(place=screen.box()||place):place=w>=NARROW&&h>=LOWEST?screen.box():null,page=
+{x:0,y:0,w,h},place){t0-foundAt>FIND&&(foundAt=t0,findCards()),stage.state(signals.read()),stage.letters(letters()),stage.density(steps());let cells=grain(),list=stage.beat({width:Math.
+floor(w*cells[0]),height:Math.floor(h*cells[1])}),real=look()==="pictures",lies=window.bounds(),now=`${player2.sign(list,steps())} ${w} ${h} ${place.y} ${look()} ${cells} ${theme().
+name} ${lies&&Object.values(lies)} ${screen.alone}`;if(now!==seen||t0-movedAt>REST){seen=now,sheet.clear(w,h,cells,steps()),sheet.scene(list,real);let grid=createGrid(w,h),[cell,text]=painter(
+grid,0,0);painted=real,real?sheet.words(text):(spare(),sheet.show(cell,text,behind(),look()==="fine")),cut(),moves=screen.show(grid)}!own.greeted&&stage.store&&!stage.store.settings.
+pets.length&&(keep.set({greeted:!0}),panel.show("care")),stage.store&&!stage.store.version&&(stage.store.version=version())}else screen.hide(),painted=!1,pieces=[];opens?opens--:moves=
+panel.beat()||moves,window.beat(),moves=pictures.put(all())||moves,keep.beat(),moves&&(movedAt=t0);let took=performance.now()-t0;gone||(timer=setTimeout(turn,Math.max(5,took,(!place||
+stage.store?.settings.on===!1?AWAY2:t0-movedAt<CALM?BEAT:REST)-took)))},turn=()=>{try{beat()}catch(e){stop(),ctx.ui.notify(`The pixel mascots stopped: ${e?.message||e}`,"warning")}},
+deaf=ctx.ui.onTerminalInput(data=>{if(pictures.hear(data))return{consume:!0};panel.open||stage.typing()}),stop=()=>{gone||(gone=!0,clearTimeout(timer),deaf?.(),keep.waits&&keep.write(),
+window.close(),pictures.stop(),screen.stop(),stage.stop())};return timer=setTimeout(turn,BEAT),{signals,stop,show(tab){return gone?ctx.ui.notify("The pixel mascots have stopped. /r\
+eload brings them back.","info"):(opens=2,panel.show(tab))},feed(){let{store}=stage;!store?.world||player2.ask(store,"feedAll")||ctx.ui.notify(store.settings.on===!1?"All of them a\
+re away. /mascots brings them back.":"No snacks left. Finished answers earn more.","info")}}}function pi_default(pi){let here=null,stop=()=>{here?.stop(),here=null};pi.on("session_\
+start",(_,ctx)=>{ctx.mode==="tui"&&(stop(),ctx.ui.setWidget(NAME,tui=>{if(!here)try{here=start(ctx,tui)}catch(e){ctx.ui.notify(`The pixel mascots can't come: ${e?.message||e}`,"war\
+ning")}return{render:()=>[],invalidate(){}}}))}),pi.on("session_shutdown",stop);for(let name of createSignals(()=>{}).names)pi.on(name,e=>void here?.signals.hear(name,e));let command=(name,description,run)=>pi.
+registerCommand(name,{description,handler:async(_,ctx)=>{here?run():ctx.hasUI&&ctx.ui.notify("The mascots only live in the terminal window of Pi.","info")}});command("mascots","Fee\
+d your pixel mascots, dress them up, and their settings",()=>here.show()),command("feed","Every pixel mascot who is here gets a snack",()=>here.feed())}export{pi_default as default};

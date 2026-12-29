@@ -24,7 +24,7 @@ Then start Pi, or type `/reload`. It needs Pi 1.12 or newer and a terminal with 
 
 - Only what is painted covers the text. What is behind them can still be selected and scrolled, and they are not in what you copy.
 - They step aside while one of Pi's own menus is open.
-- In a terminal with Kitty's graphics (Kitty, Ghostty) or Sixel (Windows Terminal 1.22 or newer, foot, WezTerm and others) they are real pictures, and the text shows right up to their outline. They ask the terminal by themselves; there is nothing to set.
+- In a terminal with Kitty's graphics (Kitty, Ghostty, Rex) or Sixel (Windows Terminal 1.22 or newer, foot, WezTerm and others) they are real pictures, and the text shows right up to their outline. They ask the terminal by themselves; there is nothing to set.
 - Anywhere else, and inside tmux, they are drawn with block characters, so any terminal with 24-bit colour will do. **Settings › App** has finer ones for a font that knows them (Cascadia Code does since 2404.23), and blocks for a terminal whose pictures go wrong.
 - Pi passes the mouse on in full screen, which is how it starts. With `"tuiMode": "regular"` they are there too, but only listen to `/mascots` and `/feed`.
 - There is no sound.
