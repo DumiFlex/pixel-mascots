@@ -1733,12 +1733,13 @@ export class Pet {
   secret(id, turn) {
     const w = this.world,
       name = `egg:${this.id}:`,
-      unseen = s => !this.own.secrets.includes(s.id);
+      seen = w.save.pets[this.pack.id]?.secrets || [], // a visitor only plays what you have found with yours
+      unseen = s => !seen.includes(s.id);
     let s = id && this.pack.secrets.find(x => x.id === id),
       fresh = false;
     if (!id) {
       const all = this.secrets();
-      fresh = w.odds.due('fresh') && all.some(unseen);
+      fresh = !this.friend && w.odds.due('fresh') && all.some(unseen);
       if (!fresh && !w.odds.due('egg')) return false;
       const l = w.odds.fresh(
         name,
@@ -1758,7 +1759,7 @@ export class Pet {
       const stage = (this.scene = new Scene(this)),
         found = () => {
           if (!stage.open) return;
-          const first = unseen(s);
+          const first = !this.friend && unseen(s);
           w.found(this, s);
           if (first) w.odds.learnt();
         },

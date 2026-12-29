@@ -711,7 +711,8 @@ export class World {
   eggs() {
     let known = 0,
       fresh = 0;
-    for (const p of this.pets) for (const s of p.secrets()) p.own.secrets.includes(s.id) ? known++ : fresh++;
+    for (const p of this.pets.filter(q => !q.friend))
+      for (const s of p.secrets()) p.own.secrets.includes(s.id) ? known++ : fresh++;
     return { known, fresh, found: Object.values(this.save.pets).reduce((n, p) => n + (p.secrets?.length || 0), 0) };
   }
   /* has it time for something? busy: also while it works, but never while it waits for you */
