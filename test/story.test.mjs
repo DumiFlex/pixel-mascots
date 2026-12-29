@@ -18,12 +18,15 @@ import {
   cleanStory,
   far,
   latest,
+  mapOf,
   maps,
   mergeStory,
   nextPart,
   tell,
   waitsFor,
 } from '../player/story.js';
+import { EARTHS, chart, heaps } from '../player/story-art.js';
+import { FINDS } from '../player/treasure.js';
 import { GIFTS, treasures } from '../player/treasures.js';
 
 const day = n => `2026-12-${String(n).padStart(2, '0')}`,
@@ -186,6 +189,35 @@ test('in the book it is new until you have looked, on the page it lies on', () =
   const m = { id: 'a'.repeat(12), at: 1e12, kind: 'together', by: 'gus', who: ['gus'], box: [0, 0, 9, 9] };
   assert.equal(cleanMoment({ ...m, story: 3 }).story, 3);
   assert.ok(!('story' in cleanMoment({ ...m, story: 'x' })));
+});
+test('the next part knows which map it belongs to', () => {
+  const s = { id: 'map', parts: [] };
+  assert.equal(mapOf(s), 'map');
+  for (let n = 1; n <= PARTS + 1; n++) {
+    assert.equal(mapOf(s), 'map');
+    tell(s, { by: 'gus', day: day(n) });
+  }
+  assert.equal(mapOf(s), 'ice');
+  tell(s, { by: 'gus', day: day(25) });
+  assert.equal(mapOf(s), 'ice');
+});
+test('every map has its pieces, its treasure and its words', () => {
+  for (const { id } of MAPS) {
+    const { pieces, all } = chart(id);
+    assert.equal(pieces.length, PARTS, id);
+    /* the pieces fill the whole map, only their outlines lie over each other */
+    const dots = q => q.px.filter(Boolean).length;
+    assert.ok(pieces.reduce((n, q) => n + dots(q), 0) >= dots(all), id);
+    assert.equal(heaps(EARTHS[id]).length, 7, id);
+    const find = FINDS[id]({ u: 1 });
+    for (const k of ['come', 'open', 'close']) assert.equal(typeof find[k], 'function', `${id} ${k}`);
+    for (const k of ['half', 'high', 'from']) assert.ok(find[k] > 0, `${id} ${k}`);
+    assert.ok(find.says, id);
+    assert.ok(WORDS[`story_${id}`], id);
+    if (id === 'map') continue;
+    for (const n of [1, PARTS + 1]) assert.ok(WORDS[`story_${id}_${n}`], `${id} ${n}`);
+    for (let n = 1; n <= PARTS + 1; n++) assert.ok(WORDS[`story_text_${id}_${n}`]?.split('|').length <= 2, `${id} ${n}`);
+  }
 });
 test('every part has its words', () => {
   for (let n = 1; n <= PARTS + 1; n++) for (const k of [`story_${n}`, `story_text_${n}`]) assert.ok(WORDS[k], k);

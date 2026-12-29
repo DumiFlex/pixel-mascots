@@ -285,6 +285,12 @@ function water(d, f, x, y, k, o = {}) {                   // a fountain from (x,
 }
 /* one fin, from his side to its tip */
 const fin = (d, P, sx, sy, tx, ty, ramp, w = 6.4) => { const [a, b] = B(P, sx, sy), c = a + tx - sx, e = b + ty - sy, r = Math.hypot(c - a, e - b) || 1, k = Math.max(1, r / 13), X = a + (c - a) / k, Y = onFloor(P) ? Math.min(54.6, b + (e - b) / k) : b + (e - b) / k, nx = -(Y - b) / r, ny = (X - a) / r; return part(d, l => curve(l, [[a, b], [a + (X - a) * .4 + nx * -1.6, b + (Y - b) * .4 + ny * -1.6], [a + (X - a) * .75 + nx * -1, b + (Y - b) * .75 + ny * -1], [X, Y]], w, 2.6), ramp); };
+/* Where both fins are: from here to there. They go round him with his face, so when he looks back at his tail the near one is at his
+   side and all of the far one comes round to the front (`shown`), unless he is doing something with it */
+const flippers = P => {
+  const k = 1 - clamp(P.face / .42), b = BACK(P), shown = b > .2 && Math.abs(P.n2x) + Math.abs(P.n2y) < 2;
+  return { near: [43 + 4 * k + 3.6 * b, 48.6, 52.4 + 3 * k + 1.2 * b + P.n1x, 54.4 + P.n1y], far: shown ? [lerp(20.4, 29.8, b), 48.6, lerp(15.4, 20.4, b) + P.n2x, 54.4 + P.n2y] : [22.6, 48, 18 + P.n2x, 54.4 + P.n2y], shown };
+};
 /* the narwhal's horn: it grows out of the middle of his forehead, above both eyes; straight up from the front, forward when he looks to the side */
 const tusk = (d, P) => {
   const side = clamp(P.face / .42, -1, 1), E = (90 - 38 * side - 12 * clamp((P.face - .42) / .58)) * DEG + P.lean * DEG, [x, y] = turned(P, 0, 35.4 - P.mouth * 1.2, 17), n = 15 + 2 * Math.abs(side), u = -Math.cos(E), v = -Math.sin(E), X = x + u * n, Y = y + v * n;
@@ -312,8 +318,10 @@ function skeleton(d, P, s, q) {
   if (P.mouth < .12) for (let a = -28; a <= 28; a += 8) { const [x, y] = R(a, 46.8); only(d, skull, l => rect(l, x, y, 1, 3, INK)); }
   if (P.mouth < .12) for (let a = -32; a <= 32; a += 2) { const [x, y] = R(a, 47.8); only(d, skull, l => rect(l, x, y, 1, 1, INK)); }
 }
-/* the bones of his near fin */
-const paw = (d, P) => { const k = 1 - clamp(P.face / .42), [a, b] = B(P, 43 + 4 * k, 48.6), x = a + 9.4 - k + P.n1x, y = Math.min(onFloor(P) ? 53.6 : 99, b + 5.8 + P.n1y); for (const [u, v] of [[0, 0], [-3.6, .4]]) line(d, a + 1, b + 1, lerp(a, x, .8) + u, lerp(b, y, .8) + v, BONE, 1); ell(d, a + .6, b + .4, 1.5, 1.4, BONE); };
+/* the bones of a fin. side: -1 for the one that points the other way */
+const paw = (d, P, [sx, sy, tx, ty], side = 1) => { const [a, b] = B(P, sx, sy), x = a + tx - sx, y = Math.min(onFloor(P) ? 53.6 : 99, b + ty - sy); for (const [u, v] of [[0, 0], [-3.6 * side, .4]]) line(d, a + side, b + 1, lerp(a, x, .8) + u, lerp(b, y, .8) + v, BONE, 1); ell(d, a + .6 * side, b + .4, 1.5, 1.4, BONE); };
+/* and the icing round it */
+const iced = (d, P, [sx, sy, tx, ty]) => { const [a, b] = B(P, sx, sy), x = tx - sx, e = onFloor(P) ? Math.min(b + ty - sy, 54) : b + ty - sy; for (const q of [.5, .72]) { const u = lerp(a, a + x, q), v = lerp(b, e, q), n = Math.hypot(x, e - b) || 1, p = -(e - b) / n * 2, w = x / n * 2; line(d, u - p, v - w, u + p, v + w, WHITE, 1); } };
 /* a firework on his skin, its ends glitter */
 const burst = (d, s, x, y, c, n, f) => only(d, s, l => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r = i % 2 ? n * .8 : n, on = (Math.floor(f / 3) + i) % 4; for (let k = 1.6; k < r; k += .8) rect(l, x + Math.cos(a) * k, y + Math.sin(a) * k, 1, 1, k > r - 1.4 && !on ? WHITE : c); } rect(l, x, y, 1, 1, WHITE); });
 /* both ends of his tail burn like sparklers */
@@ -368,7 +376,8 @@ function figure(d, P, o = {}) {
   inAll(P, () => {
     const e = (P.eye || 'calm');
     if (on.includes('cupid')) wing(d, P, f, 1);
-    const far = fin(d, P, 22.6, 48, 18 + P.n2x, 54.4 + P.n2y, on.includes('court') ? [mix(COAT[0], INK, .3), COAT[0]] : FAR, 5.6); if (on.includes('court')) sleeve(d, P, far, [22.6, 48, 18 + P.n2x, 54.4 + P.n2y], [mix(COAT[0], INK, .3), COAT[0]], FAR);
+    const fins = flippers(P), court = on.includes('court'), DIM = [mix(COAT[0], INK, .3), COAT[0]];
+    if (!fins.shown) { const far = fin(d, P, ...fins.far, court ? DIM : FAR, 5.6); if (court) sleeve(d, P, far, fins.far, DIM, FAR); }
     /* the tail and its two halves */
     const tail = l => curve(l, [B(P, 47, 45), swing(P, 58, 50.5), swing(P, 65, 46), swing(P, 66, 34)], 17 * (1 - P.sq * .6), 4.6);
     const fq = (x, y) => { const c = (P.tail + P.fluke) * DEG, a = Math.cos(c), s = Math.sin(c), [u, v] = swing(P, 66, 34); return [u + x * a - y * s, v + x * s + y * a]; }, q = fq;
@@ -486,7 +495,11 @@ function figure(d, P, o = {}) {
     for (const k of on) if (LENT[k]?.back) carried(d, P, LENT[k]); else if (LENT[k]) { const p = LENT[k]; hung(d, ...rest(swing(P, 63, 42.6), p.w / 2, p.h - p.y), p); }
     if (down) under.forEach((c, i) => { d[(FLOOR + OY + 1) * W + i] = c; });   // nothing on his tail goes through the floor
     o.onHim?.(d, P);
-    { const q = 9 * (1 - clamp(P.face)), near = fin(d, P, 43 + 4 * (1 - clamp(P.face / .42)), 48.6, 52.4 + 3 * (1 - clamp(P.face / .42)) + P.n1x, 54.4 + P.n1y, on.includes('court') ? SLEEVE : SKIN, 7); if (on.includes('court')) sleeve(d, P, near, [43 + 4 * (1 - clamp(P.face / .42)), 48.6, 52.4 + 3 * (1 - clamp(P.face / .42)) + P.n1x, 54.4 + P.n1y], SLEEVE, SKIN), epaulette(d, ...B(P, 44.4 + 4 * (1 - clamp(P.face / .42)), 46)), epaulette(d, ...B(P, 22.4, 46), clamp(1.1 - P.face)); if (on.includes('bones')) paw(d, P); if (on.includes('ginger')) { const k = 1 - clamp(P.face / .42), [a, b] = B(P, 43 + 4 * k, 48.6), x = 52.4 - 43 + 3 * k - 4 * k + P.n1x, y = 5.8 + P.n1y, e = onFloor(P) ? Math.min(b + y, 54) : b + y; for (const q of [.5, .72]) { const u = lerp(a, a + x, q), v = lerp(b, e, q), n = Math.hypot(x, e - b) || 1, p = -(e - b) / n * 2, w = x / n * 2; line(d, u - p, v - w, u + p, v + w, WHITE, 1); } } };
+    for (const [at, side] of [[fins.near, 1], ...(fins.shown ? [[fins.far, -1]] : [])]) {
+      const mask = fin(d, P, ...at, court ? SLEEVE : SKIN, 7); if (court) sleeve(d, P, mask, at, SLEEVE, SKIN);
+      if (on.includes('bones')) paw(d, P, at, side); if (on.includes('ginger')) iced(d, P, at);
+    }
+    if (court) { epaulette(d, ...B(P, fins.near[0] + 1.4, 46)); epaulette(d, ...B(P, fins.shown ? fins.far[0] - 1.4 : 22.4, 46), clamp(1.1 - P.face)); }
     o.over?.(d, P);
   });
   for (let i = 0; i < d.length; i++) if (d[i] === INK && !theirs.has(i)) d[i] = NAVY;     // softer lines than plain ink

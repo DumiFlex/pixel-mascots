@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Four more maps.** Two weeks after a treasure is found, a piece of another map turns up: a frozen one, a sandy one, a sunken one and one of the clouds. Each has its own island in the book, its own treasure, found in its own way, and a hat for everybody. You turn the pages under **Stories** to go from one map to the next.
+
 ## 0.4.0
 
 - **Your own name.** Under **Friends** in the panel you can type the name you go by. Your friends see it over your mascot unless they call you something else, and so do their friends in the same room, who only saw "Somebody's" until now. It stands on your cards by airmail, too. Without a name everything stays as it was.

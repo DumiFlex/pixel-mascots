@@ -54,6 +54,8 @@ export function cleanStory(raw) {
 /* all maps there have been so far, and the one they are at */
 export const maps = s => [s, ...(s.more || [])];
 export const latest = s => maps(s).at(-1);
+/* the one the next part belongs to */
+export const mapOf = s => (latest(s).end && after(s) ? after(s).id : latest(s).id);
 export const awardOf = s => MAPS.find(m => m.id === latest(s).id).award;
 /* how many parts of a map have been told, with the end */
 export const far = s => s.parts.length + (s.end ? 1 : 0);

@@ -73,7 +73,7 @@ import { createAddons } from './addons.js';
 import { due, hatOf, hats, tidyHat } from './birthday.js';
 import { emojisOf, hasEmoji } from './emojis.js';
 import { cleanSnail, gather, owned, pick, topUp, used, wayTo } from './parcels.js';
-import { COINS, PARTS, awardOf, cleanStory, far, latest, maps, nextPart, tell, waitsFor } from './story.js';
+import { COINS, PARTS, awardOf, mapOf, cleanStory, far, latest, maps, nextPart, tell, waitsFor } from './story.js';
 import { nextAt, treasures } from './treasures.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
@@ -740,6 +740,9 @@ export function createMascots({
       if (!waitsFor(s.story, pet.id, others, passed.n)) return n;
       passed.n++;
       return 0;
+    },
+    get map() {
+      return mapOf(s.story);
     },
     get parts() {
       return latest(s.story).parts;

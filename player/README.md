@@ -96,6 +96,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `wishes.js`, `cloud.js`                | What one of them would like today, and the cloud that shows it    |
 | `story.js`                             | A story in small parts: when the next one comes, and what is kept |
 | `storytelling.js`                      | What happens in each part, with its pictures in `story-art.js`    |
+| `treasure.js`                          | What lies under the X of each map, drawn in `treasure-art.js`     |
 | `parcels.js`                           | The snail post in numbers: how often, and what is in it           |
 | `post.js`                              | A new version: when to ask for it, and the parcel                 |
 | `birthday.js`, `party.js`              | When somebody has a birthday, and what they make of it            |
