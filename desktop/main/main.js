@@ -190,7 +190,9 @@ async function start() {
       if (!app.quitting) e.preventDefault(); // Alt+F4 in the panel closes nothing but the panel
       send('panel', false);
     });
-    overlay.on('blur', () => panel && !app.quitting && typing(false));
+    /* Letting go of the keyboard also pushes whatever lies behind us to the front. While Windows is asked for its share window
+       that would take the front from the one who asks, and nothing would open. So that waits (see `share`) */
+    overlay.on('blur', () => panel && !app.quitting && !sharing?.busy() && typing(false));
     overlay.loadFile(path.join(here, '../page/index.html'));
   }
   /* Nobody is out: the page goes too, and gives back what it took. It is read again when you open the panel or call them */
@@ -581,8 +583,10 @@ async function start() {
   );
   /* The panel has a name to type in, so it takes the keyboard when it opens and when you click into it, and leaves it again
      as soon as you go on in another window */
+  let keys = false; // could it have the keyboard?
   const typing = on => {
     if (process.env.PIXEL_MASCOTS_NO_KEYS) return; // for trying it out beside somebody who is typing or playing
+    keys = on;
     overlay.setFocusable(on);
     overlay.setSkipTaskbar(true);
     if (on) overlay.focus();
@@ -594,6 +598,7 @@ async function start() {
       if (panel === !!on) return;
       panel = !!on;
       if (panel) sleep(false);
+      if (!panel && sharing?.busy()) return; // Windows' share window has it, or is about to
       typing(panel);
       if (panel || process.env.PIXEL_MASCOTS_NO_KEYS) return;
       if (!win.back) overlay.blur();
@@ -802,7 +807,9 @@ async function start() {
     if (!sharing || !id || !shown || ![x, y].every(Number.isFinite)) return false;
     try {
       const file = alone(path.join(data, 'shared'), bytes, name, id);
-      await sharing.share(file, fileName(name), shown.x0 + x * scale(), shown.y0 + y * scale());
+      await sharing.share(file, fileName(name), shown.x0 + x * scale(), shown.y0 + y * scale(), () => {
+        if (keys && !app.quitting && !overlay.isDestroyed() && !overlay.isFocused()) typing(false);
+      });
       return true;
     } catch (e) {
       console.error('pixel mascots:', e.message);
