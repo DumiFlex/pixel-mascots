@@ -125,7 +125,9 @@ export function createRooms({ random = () => Math.floor(Math.random() * 2 ** 31)
     scene(p, m) {
       const l = rooms.get(p.room),
         s = l && cleanScene(m, l);
-      if (s) for (const c of l) to(c, { is: 'scene', ...s, luck: random() });
+      if (!s) return;
+      const luck = random(); // once, for all of them
+      for (const c of l) to(c, { is: 'scene', ...s, luck });
     },
     /* one of them turns an hourglass over and asks the others along: so many minutes */
     focus(p, m) {
