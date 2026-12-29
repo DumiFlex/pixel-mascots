@@ -81,7 +81,13 @@ export class Stage {
     if (this.kept?.scene !== scene) this.kept = { scene, px: new Uint32Array(w * h) };
     if (this.kept.f !== f) {
       const feet = Math.max(FEET, this.ground),
-        look = { width: Math.max(w, WIDE), up: feet - FEET, down: Math.max(0, h - feet - (HIGH - FEET)), dark: true },
+        look = {
+          width: Math.max(w, WIDE),
+          up: feet - FEET,
+          down: Math.max(0, h - feet - (HIGH - FEET)),
+          dark: true,
+          ...this.look,
+        },
         a = backdrop(scene, look),
         b = moving(scene, f, look),
         left = (a.w - w) >> 1,

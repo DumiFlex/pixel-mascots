@@ -62,7 +62,12 @@ try {
     [...document.querySelectorAll('.pxm-panel .pxm-field button')].find(b => b.innerText === 'Open …').click(),
   );
   check('its settings open in the place of the panel', !!(await until(() => page.run(() => !!document.querySelector('.pxm-menu .pxm-stream') && !document.querySelector('.pxm-panel')), 5000))); // prettier-ignore
-  await wait(1200);
+  await wait(3700);
+  check('a small stream shows how it looks', await page.run(async () => {
+    const c = document.querySelector('.pxm-preview canvas'), a = c.toDataURL();
+    await new Promise(ok => setTimeout(ok, 700));
+    return c.toDataURL() !== a;
+  })); // prettier-ignore
   await shot(page, '1-settings');
   await page.run(() => document.querySelector('.pxm-menu header button').click());
   check('and close again', !!(await until(() => page.run(() => !document.querySelector('.pxm-menu')), 3000)));

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **You see what you set up for your stream.** In the settings of the stream window, **The window** shows a small stream with your mascots in it: first all of it, then from near. The shape, the size, the place or the colour behind them, who is in it and the lines you drew change there as you press them. Under **Celebrations** each one plays right there when you press it, and so does everything a ready-made mix does, one after the other. **Try it** still plays it in the stream itself.
+
 ## 0.5.1
 
 - Fixed: a race with friends has the same winner on every screen, also when one of the computers is busy.

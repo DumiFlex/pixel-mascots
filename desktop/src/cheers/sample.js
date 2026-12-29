@@ -7,7 +7,7 @@ import { clamp, ink, lerp, luck, mix, out, upTo } from './stage.js';
 
 /* night, hills and a floor with some steps in the air: enough to see what a celebration covers */
 const games = new Map();
-function game(s) {
+export function game(s) {
   const key = `${s.w} ${s.h}`;
   if (!games.has(key)) {
     const kept = s.px.slice();
@@ -41,8 +41,9 @@ function game(s) {
 }
 const kidAt = (pack, s) => s.kid.bind(s, pack);
 
+/* told: somebody has moved in already and hears '!jump' in the chat, and jumps if told is 'jump' */
 /* { draw(s, t), long, still }: still is when it looks best in one picture. of: { one: { pack, dress }, cast, name, line, tint } */
-export function sample(play, raid, { one, cast, name, line, tint = 0 }) {
+export function sample(play, raid, { one, cast, name, line, tint = 0, told }) {
   if (play === 'act' || play === 'show') {
     const a = play === 'show' ? SHOW : actOf(one.pack.id);
     return {
@@ -88,16 +89,17 @@ export function sample(play, raid, { one, cast, name, line, tint = 0 }) {
     };
   if (play === 'move')
     return {
-      long: 6.4,
-      still: 1.7,
+      long: told ? 3.6 : 6.4,
+      still: told ? 1.9 : 1.7,
       draw(s, t) {
         game(s);
         const y = s.h - 10,
-          e = upTo(0.2, 2.6, t),
+          e = told ? 1 : upTo(0.2, 2.6, t),
           pack = kids[0],
           u = s.w * 0.62 + Math.sin(e * 9) * 9 * (1 - e),
+          hop = told === 'jump' ? Math.sin(upTo(1.6, 2.2, t) * Math.PI) * 26 : 0,
           v = lerp(-20, y, e);
-        s.pet(one, t > 2.6 ? 'party' : 'idle', t, s.w * 0.36, y);
+        s.pet(one, t > 2.6 && !told ? 'party' : 'idle', t, s.w * 0.36, y);
         if (pack) {
           if (e < 1) parachute(s, u, v - 12, tint);
           kidAt(pack, s)(
@@ -105,12 +107,18 @@ export function sample(play, raid, { one, cast, name, line, tint = 0 }) {
             e < 1 ? 'resting' : 'happy',
             t,
             u,
-            v - (e === 1 ? Math.max(0, Math.sin((t - 2.6) * 6)) * 8 * (t < 3.6) : 0),
+            v - hop - (e === 1 && !told ? Math.max(0, Math.sin((t - 2.6) * 6)) * 8 * (t < 3.6) : 0),
             {},
           );
-          s.text(name, u, v - (e < 1 ? -4 : 32), { edge: '#1c1730', thick: 1 });
+          s.text(name, u, v - hop - (e < 1 ? -4 : 32), { edge: '#1c1730', thick: 1 });
         }
-        if (t > 2.6) SMALL.cheer.draw(s, t - 2.6, { name, line, tint, x: s.w * 0.36, y, high: one.pack.body.h });
+        if (told && t > 0.7) {
+          const text = `${name}: !jump`,
+            w = s.wide(text) + 12,
+            x = s.w - w - 6;
+          s.rect(x, 8, w, 19, '#1c1730', 0.85);
+          s.text(text, x + w / 2, 14);
+        } else if (t > 2.6) SMALL.cheer.draw(s, t - 2.6, { name, line, tint, x: s.w * 0.36, y, high: one.pack.body.h });
       },
     };
   const a = SMALL[play],

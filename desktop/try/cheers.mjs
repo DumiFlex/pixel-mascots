@@ -173,6 +173,16 @@ try {
   })); // prettier-ignore
   await wait(600);
   await shot(page, '6-settings');
+  await page.run(() => document.querySelector('#pxm-menu-cheers').click());
+  await wait(400);
+  const plays = await page.run(async () => {
+    const b = [...document.querySelectorAll('.pxm-plays button')].find(b => b.innerText === 'Disco ball');
+    b.click();
+    await new Promise(ok => setTimeout(ok, 1800));
+    return b.getAttribute('aria-pressed') === 'true' && document.querySelector('.pxm-shows b').innerText;
+  });
+  check('a celebration plays right there when you press it', plays === 'Disco ball', plays);
+  await shot(page, '7-celebrations');
   await say('set', { cheers: { ...cheers, on: false, bot: true, port } });
   check('switched off, nobody listens any more', !!(await until(async () => !lines.size, 4000)));
   check('and the viewers go home', !!(await until(() => live.run(() => !pixelStream.cheers.guests.size), 6000)));

@@ -3,7 +3,9 @@
 import { CROSS } from '../../plugin/src/pieces.js';
 import { WHAT } from '../main/heard.js';
 import { nameOf } from '../../player/backgrounds/list.js';
-import { SHAPES, SIZES } from '../main/streams.js';
+import { SHAPES, SIZES, sizeIn } from '../main/streams.js';
+import { unitOf } from '../../player/util.js';
+import { CLOSE, onAir } from './on-air.js';
 import { MARK, cheerPages } from './cheer-settings.js';
 
 export const COLOURS = [
@@ -57,7 +59,53 @@ export const streamSettings = (kit, { own, desktop, menu }) => {
         h('button', { type: 'button', disabled: off, onClick: () => menu.open() }, t('streamOpen')),
       ),
     );
-  const Window = ({ off }) => {
+  /* a stream with the window in it, as it is set right now */
+  const Air = ({ now, cast, scene }) => {
+    const s = useStore(),
+      ref = React.useRef(),
+      since = React.useRef({}),
+      size = sizeIn(now, s.settings.size, now.sizes[now.shape][1]);
+    React.useEffect(() => {
+      const c = ref.current;
+      if (!c || !cast.length) return undefined;
+      const k = Math.min(2, window.devicePixelRatio || 1);
+      c.width = Math.round(c.clientWidth * k);
+      c.height = Math.round((c.width * 9) / 16);
+      const draw = onAir(now, { cast, scene, unit: unitOf(size) }),
+        ctx = c.getContext('2d');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void draw(ctx, CLOSE);
+      /* another shape is seen from afar first, everything else goes on where it was */
+      if (since.current.shape !== now.shape) since.current = { shape: now.shape, at: performance.now() };
+      let raf = 0,
+        last = 0;
+      const step = at => {
+        raf = requestAnimationFrame(step);
+        if (at - last < 29) return;
+        last = at;
+        draw(ctx, Math.max(0, at - since.current.at) / 1000);
+      };
+      raf = requestAnimationFrame(step);
+      return () => cancelAnimationFrame(raf);
+    }, [
+      size,
+      scene,
+      JSON.stringify([now.shape, now.behind, now.colour, now.sizes, now.lines]),
+      cast.map(x => x.pack.id + JSON.stringify(x.dress)).join(),
+    ]);
+    return h(
+      'div',
+      { className: 'pxm-shows pxm-stays' },
+      h('div', { className: 'pxm-preview' }, h('canvas', { ref, 'aria-hidden': true })),
+      h(
+        'div',
+        null,
+        h('b', null, t(`shape_${now.shape}`)),
+        h('small', null, t(now.shape !== 'whole' ? 'airExample' : now.lines.length ? 'airOwn' : 'airLines')),
+        now.behind === 'colour' && h('small', null, t('airColour')),
+      ),
+    );
+  };
+  const Window = ({ off, cast }) => {
     const s = useStore(),
       now = own().stream,
       { here, who } = crew(s),
@@ -72,6 +120,7 @@ export const streamSettings = (kit, { own, desktop, menu }) => {
         h(
           'div',
           { className: 'pxm-stream' },
+          h(Air, { now, cast, scene }),
           h(
             Field,
             { label: t('streamWho'), help: t('streamWhoHelp'), tall: true },
@@ -268,9 +317,9 @@ export const streamSettings = (kit, { own, desktop, menu }) => {
             'div',
             null,
             at === 'window'
-              ? h(Window, { off })
+              ? h(Window, { off, cast })
               : at === 'cheers'
-                ? h(Mixes, { off, one: cast[0] })
+                ? h(Mixes, { off, one: cast[0], cast })
                 : at === 'ears'
                   ? h(Ears, { off })
                   : h(Event, { what: at, off, one: cast[0], cast }),
