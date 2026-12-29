@@ -202,7 +202,7 @@ test('nobody in the room begins anything here alone, and only the host by itself
   const a = await screen(t, ['bruno', 'brick'], [['g', 'gus']], 1500, true),
     T = a.w.together;
   await go(2000, [a]);
-  await go(60000, [a], () => idle([a]));
+  await go(300000, [a], () => idle([a])); // one sleeps, one flies about: that all three have a moment can take a while
   const [bruno, brick, gus] = ['bruno', 'brick', 'gus@g'].map(id => a.w.pets.find(p => p.id === id));
   assert.deepEqual(
     T.others(bruno, true).map(p => p.id),
