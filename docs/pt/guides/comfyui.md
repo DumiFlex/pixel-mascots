@@ -26,6 +26,7 @@ Depois reinicie o ComfyUI. Uma janela pergunta quem se muda.
 - O botão **Mascots** na barra lateral abre o painel deles: petiscos, truques, roupas, achados, ajustes.
 - Clique em um, faça carinho, ou pegue e solte em cima de outro nó. Os três pontos ao lado dele também abrem o painel.
 - Quando um workflow roda, o primeiro deles anda até o nó que está trabalhando. Eles comemoram quando termina, e uma falha também mexe com eles.
+- Eles têm um livro de momentos. O botão com o livro aberto, no alto da imagem do painel, abre o livro; quando o painel é uma janela pequena, o livro aparece por trás da borda de cima dela. De vez em quando um deles tira uma foto de algo especial e guarda ali, e um número vermelho diz quantas são novas. Clique no livro para folhear os dias e as cartas, escolher outro fundo ou outras roupas para uma foto, e copiá-la ou salvá-la. **Guardar este momento**, em **Cuidados**, faz uma dos últimos dez segundos.
 - Afastou tanto o zoom que os nós ficaram minúsculos? Então eles esperam na borda de baixo.
 - Estão atrapalhando? Eles abrem espaço para a barra de ferramentas de um nó, e enquanto você arrasta algo os cliques passam por eles. Em **Ajustes › Lugares** você desliga lugares, e em **Ajustes › Som** há um modo silencioso.
 - Prefere ninguém? Desligue **Mostrar mascotes** nas configurações do ComfyUI, em **Pixel Mascots**, e nada deles roda mais. Níveis e roupas ficam.
@@ -36,7 +37,7 @@ Os mascotes do gerenciador do Wildcard Pipeline são outra turma. Você pode ter
 
 Os dois ficam no **Manager**, em **Pixel Mascots**. Reinicie o ComfyUI depois.
 
-Níveis, roupas e mascotes seus ficam na pasta do ComfyUI, em `user/default/pixel-mascots`, caso você queira tudo de volta.
+Níveis, roupas, mascotes seus e o livro com as fotos ficam na pasta do ComfyUI, em `user/default/pixel-mascots`, caso você queira tudo de volta.
 
 ## Se algo não estiver certo
 

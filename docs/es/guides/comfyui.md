@@ -26,6 +26,7 @@ Después reinicia ComfyUI. Una ventana pregunta quién se muda.
 - El botón **Mascots** de la barra lateral abre su panel: golosinas, trucos, ropa, hallazgos, ajustes.
 - Haz clic en una, acaríciala, o levántala y déjala en otro nodo. Los tres puntos que tiene al lado también abren el panel.
 - Cuando se ejecuta un flujo de trabajo, la primera camina hasta el nodo que está trabajando. Celebran cuando termina, y si falla también les afecta.
+- Llevan un libro de momentos. Lo abre el botón con el libro abierto, arriba en la imagen del panel; si el panel es una ventana pequeña, el libro asoma por detrás de su borde de arriba. De vez en cuando una de ellas hace una foto de algo especial y la guarda ahí, y un número rojo dice cuántas son nuevas. Haz clic en el libro para hojear los días y las cartas, elegir otro fondo u otra ropa para una foto, y copiarla o guardarla. **Guardar este momento**, en **Cuidados**, hace una de los últimos diez segundos.
 - ¿Has alejado tanto la vista que los nodos son diminutos? Entonces esperan en el borde de abajo.
 - ¿Estorban? Dejan sitio a la barra de herramientas de un nodo, y mientras arrastras algo los clics pasan a través de ellas. En **Ajustes › Lugares** quitas lugares, y en **Ajustes › Sonido** hay un modo silencioso.
 - ¿Prefieres que no haya nadie? Desactiva **Mostrar mascotas** en los ajustes de ComfyUI, en **Pixel Mascots**, y nada suyo se ejecuta ya. Los niveles y la ropa se quedan.
@@ -36,7 +37,7 @@ Las mascotas del gestor de Wildcard Pipeline son otro grupo. Puedes tener los do
 
 Las dos cosas están en el **Manager**, en **Pixel Mascots**. Reinicia ComfyUI después.
 
-Los niveles, la ropa y tus propias mascotas se quedan en la carpeta de ComfyUI, en `user/default/pixel-mascots`, por si las quieres de vuelta.
+Los niveles, la ropa, tus propias mascotas y el libro con sus fotos se quedan en la carpeta de ComfyUI, en `user/default/pixel-mascots`, por si las quieres de vuelta.
 
 ## Si algo va mal
 

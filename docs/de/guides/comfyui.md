@@ -26,6 +26,7 @@ Starte danach ComfyUI neu. Ein Fenster fragt, wer einzieht.
 - Der Knopf **Mascots** in der Seitenleiste öffnet ihr Panel: Snacks, Tricks, Outfits, Funde, Einstellungen.
 - Klick eins an, streichle es, oder heb es hoch und setz es auf einen anderen Node. Auch die drei Punkte daneben öffnen das Panel.
 - Läuft ein Workflow, geht das erste von ihnen zu dem Node, der gerade arbeitet. Einen fertigen Lauf feiern sie, und ein gescheiterter geht auch ihnen nahe.
+- Sie führen ein Buch der Momente. Der Knopf mit dem offenen Buch, oben im Bild des Panels, öffnet es; ist das Panel ein kleines Fenster, schaut das Buch hinter dessen oberem Rand hervor. Ab und zu fotografiert eins von ihnen etwas Besonderes und legt das Bild hinein, und eine rote Zahl sagt, wie viele neu sind. Klick das Buch an, blättere durch die Tage und die Karten, such für ein Bild einen anderen Hintergrund oder andere Kleidung aus und kopiere oder speichere es. **Diesen Moment behalten** unter **Pflege** macht eins aus den letzten zehn Sekunden.
 - So weit herausgezoomt, dass die Nodes winzig sind? Dann warten sie am unteren Rand.
 - Sind sie im Weg? Sie machen der Werkzeugleiste eines Nodes Platz, und während du etwas ziehst, geht jeder Klick durch sie hindurch. Unter **Einstellungen › Orte** schaltest du Orte ab, und unter **Einstellungen › Ton** gibt es einen Ruhemodus.
 - Lieber gar niemand? Schalte **Show mascots** in den Einstellungen von ComfyUI unter **Pixel Mascots** aus, dann läuft nichts mehr von ihnen. Level und Kleidung bleiben.
@@ -36,7 +37,7 @@ Die Maskottchen im Manager von Wildcard Pipeline sind eine eigene Truppe. Du kan
 
 Beides geht im **Manager** bei **Pixel Mascots**. Starte ComfyUI danach neu.
 
-Level, Kleidung und eigene Maskottchen bleiben im Ordner von ComfyUI, in `user/default/pixel-mascots`, falls du sie zurückhaben willst.
+Level, Kleidung, eigene Maskottchen und das Buch mit seinen Bildern bleiben im Ordner von ComfyUI, in `user/default/pixel-mascots`, falls du sie zurückhaben willst.
 
 ## Wenn etwas nicht stimmt
 

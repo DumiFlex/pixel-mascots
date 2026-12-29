@@ -5,11 +5,15 @@ import { createRoot } from 'react-dom/client';
 import { createMascots, createShelf, css, packs } from '../../player/all.js';
 import look from '../../plugin/src/style.css';
 import font from '../../plugin/src/jersey-10.woff2';
+import small from '../../desktop/fonts/nunito-bold.woff2';
+import bookCss from '../../desktop/src/book.css';
+import { createBook } from '../../plugin/src/book.js';
 import { createUi } from '../../plugin/src/ui.js';
 import { LANGS, createTongue } from '../../plugin/src/lang.js';
 import { WORDS, say } from '../../plugin/src/words.js';
 import own from './style.css';
 import others from './lang.json';
+import { createAlbumKeep } from './album.js';
 import { createKeep } from './keep.js';
 import { createPlaces } from './places.js';
 import { createSignals } from './signals.js';
@@ -38,7 +42,7 @@ export async function start(host) {
     keep = createKeep(api);
   const style = document.createElement('style');
   style.dataset.plugin = KEY;
-  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}${css}${look}${own}`;
+  style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${look}${bookCss}${own}`;
   document.head.append(style);
   const layer = document.body.appendChild(document.createElement('div')),
     window_ = document.body.appendChild(document.createElement('div'));
@@ -79,6 +83,7 @@ export async function start(host) {
   store.version = host.version;
   tongue.use(host.locale(), store);
   store.subscribe(() => tongue.fresh(store)); // mascots that came in since
+  const book = createBook({ React, store, desktop: createAlbumKeep(keep.pages), t: say });
   const shelf = createShelf({ store, name: KEY, host: keep.files });
 
   /* ---- the panel ---- */
@@ -111,12 +116,21 @@ export async function start(host) {
     () => {},
     k => {
       kit = k;
+      const { hud, extra } = book.extra(k);
       return {
+        hud,
         acted,
         helpers: false,
         tips: false, // ComfyUI's rules for extensions: those only stand in the settings
         extra: {
-          does: ({ off }) => React.createElement(Extra, { name: 'Follow', label: 'toNode', help: 'toNodeHelp', off }),
+          ...extra,
+          does: ({ off }) =>
+            React.createElement(
+              React.Fragment,
+              null,
+              React.createElement(Extra, { name: 'Follow', label: 'toNode', help: 'toNodeHelp', off }),
+              React.createElement(extra.does, { off }),
+            ),
           app: ({ off }) => React.createElement(Extra, { name: 'Button', label: 'sideButton', help: 'sideButtonHelp', off }),
         },
       };
@@ -130,7 +144,13 @@ export async function start(host) {
       });
     return e;
   };
-  createRoot(inside(window_)).render(React.createElement(ui.Panel));
+  createRoot(inside(window_)).render(
+    React.createElement(
+      React.Fragment,
+      null,
+      ...[book.Places.shot, book.Places.peek, ui.Panel, book.Places.book].map(View => React.createElement(View)),
+    ),
+  );
   /* the same view in an element of ComfyUI's; gives a function that takes it out again */
   const into = (e, View, name) => {
     const at = inside(e.appendChild(document.createElement('div'))),
@@ -229,6 +249,7 @@ export async function start(host) {
   });
   store.mount(layer);
   shelf.start();
+  book.start();
   store.known = true;
   store.tell();
   if (localStorage.getItem(`${KEY}.debug`)) window.pixelMascots = { store, places, signals }; // to look inside from the console

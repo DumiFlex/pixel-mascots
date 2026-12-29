@@ -5,7 +5,7 @@ import own from './style.css';
 import bookCss from '../../desktop/src/book.css';
 import small from '../../desktop/fonts/nunito-bold.woff2';
 import font from './jersey-10.woff2';
-import { createBook } from './book.js';
+import { bridge, createBook } from './book.js';
 import { createSignals } from './signals.js';
 import { profile } from './profile.js';
 import { createUi } from './ui.js';
@@ -92,7 +92,7 @@ window.__ModuleLoader__.load({
           places: [box, { id: 'floor' }, foot, ...spots()],
           defaults: { places: ['box', 'sidebar', 'chat', 'cards', 'panel', 'ceiling'], sound: true },
         });
-        const book = createBook({ React, store, url: 'pixel-mascots/book', t: say });
+        const book = createBook({ React, store, desktop: bridge('pixel-mascots/book'), t: say });
         const shelf = createShelf({ store, name: NAME, url: 'pixel-mascots/files' });
         if (localStorage.getItem(`${NAME}.debug`)) window.pixelMascots = store; // to look inside from the console
         const start = layer => {

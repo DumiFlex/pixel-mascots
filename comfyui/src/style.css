@@ -29,7 +29,7 @@
   z-index: 950;
   pointer-events: none;
 }
-.pxc-window > * {
+.pxc-window > :not(.pxm-over-page) {
   pointer-events: auto;
 }
 .pxc-side {

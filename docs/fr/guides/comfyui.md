@@ -26,6 +26,7 @@ Redémarre ensuite ComfyUI. Une fenêtre demande qui s'installe.
 - Le bouton **Mascots** de la barre latérale ouvre leur panneau : friandises, tours, tenues, trouvailles, réglages.
 - Clique sur l'une d'elles, caresse-la, ou soulève-la et pose-la sur un autre nœud. Les trois points à côté ouvrent aussi le panneau.
 - Quand un workflow tourne, la première marche jusqu'au nœud qui travaille. Elles fêtent un travail terminé, et un échec les touche aussi.
+- Elles tiennent un livre des moments. Le bouton au livre ouvert, en haut de l'image du panneau, l'ouvre ; quand le panneau est une petite fenêtre, le livre dépasse derrière son bord du haut. De temps en temps, l'une d'elles photographie quelque chose de spécial et range l'image dedans, et un nombre rouge dit combien sont nouvelles. Clique sur le livre pour feuilleter les jours et les cartes, choisir un autre fond ou d'autres vêtements pour une image, et la copier ou l'enregistrer. **Garder ce moment**, sous **Soins**, en fait une des dix dernières secondes.
 - Tu as tellement dézoomé que les nœuds sont minuscules ? Alors elles attendent en bas du canevas.
 - Elles gênent ? Elles laissent la place à la barre d'outils d'un nœud, et pendant que tu déplaces quelque chose, les clics passent à travers. **Réglages › Lieux** désactive des lieux, et **Réglages › Son** a un mode calme.
 - Plutôt personne ? Désactive **Afficher les mascottes** dans les paramètres de ComfyUI, sous **Pixel Mascots**, et plus rien d'elles ne tourne. Les niveaux et les tenues restent.
@@ -36,7 +37,7 @@ Les mascottes du gestionnaire de Wildcard Pipeline sont une équipe à part. Tu 
 
 Les deux se font dans le **Manager**, à **Pixel Mascots**. Redémarre ComfyUI ensuite.
 
-Les niveaux, les tenues et tes propres mascottes restent dans le dossier de ComfyUI, dans `user/default/pixel-mascots`, au cas où tu voudrais les retrouver.
+Les niveaux, les tenues, tes propres mascottes et le livre avec ses images restent dans le dossier de ComfyUI, dans `user/default/pixel-mascots`, au cas où tu voudrais les retrouver.
 
 ## Si quelque chose cloche
 

@@ -302,6 +302,7 @@
 }
 .pxm-hud {
   position: absolute;
+  z-index: 1; /* a church tower is no reason not to reach a button */
   inset: 10px 10px auto 12px;
   display: flex;
   align-items: flex-start;
@@ -1427,6 +1428,15 @@ label.pxm-field {
 /* over the edge of the panel, and never over its buttons */
 .pxm-over-peek .pxm-peek {
   right: 56px;
+}
+.pxm-ui button.pxm-book-key {
+  position: relative;
+}
+.pxm-ui .pxm-book-key .pxm-fresh {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  margin: 0;
 }
 .pxm-ui .pxm-fresh {
   margin-left: 8px;

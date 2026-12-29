@@ -1,4 +1,4 @@
-/* Settings, progress and the mascots people add, in ComfyUI's own folder for user files (user/<name>/pixel-mascots). ComfyUI
+/* Settings, progress, the book of moments and the mascots people add, in ComfyUI's own folder for user files (user/<name>/pixel-mascots). ComfyUI
    already has the addresses for that, so this extension needs none of its own, and with several users each has theirs. The
    browser keeps a copy too: without a connection nothing is lost. */
 const FOLDER = 'pixel-mascots',
@@ -39,6 +39,16 @@ export function createKeep(api) {
       },
       put,
       del: name => call(path(name), { method: 'DELETE' }),
+    },
+    /* and one for the book of moments, see album.js */
+    pages: {
+      get,
+      put,
+      del: name => call(path(name), { method: 'DELETE' }),
+      async names() {
+        const r = await call(`/userdata?dir=${encodeURIComponent(`${FOLDER}/book`)}&recurse=false`, { cache: 'no-store' });
+        return r.ok ? (await r.json()).map(n => n.replace(/\.json$/, '')) : [];
+      },
     },
     /* Takes over what is there, and from then on writes what changes. One at a time, and before progress is written the one
        that is there is read once more: another browser may have earned something in the meantime */

@@ -35,7 +35,7 @@ function files(dir) {
   };
 }
 
-// desktop/main/journal.js
+// desktop/main/moment.js
 var MOST = 1e3;
 var FRAMES = 160;
 var WEEK = 7 * 864e5;
@@ -153,9 +153,19 @@ var cleanDays = (raw) => Object.fromEntries(
     }
   ]).filter(([, v]) => v.note || v.minutes || v.lines.length)
 );
+var cleanList = (raw) => unique(list(raw, Infinity, cleanMoment).filter(Boolean));
+var unique = (l) => [...new Map(l.map((m) => [m.id, m])).values()].slice(-MOST);
+var changed = (m, x) => cleanMoment({
+  ...m,
+  ...Object.fromEntries(CHANGES.filter((k) => x[k] !== void 0 && (x[k] !== "" || k === "wears")).map((k) => [k, x[k]]))
+});
+var withDay = (days, day, value) => cleanDays({ ...days, [day]: { ...days[day], ...value } });
+var over = (m, now) => m.waits && !m.first && now - m.at > WEEK;
+
+// desktop/main/journal.js
 function journal(dir, now = Date.now()) {
-  const own = files(dir), film = files(path2.join(dir, "moments")), unique = (l) => [...new Map(l.map((m) => [m.id, m])).values()].slice(-MOST);
-  let moments = unique(list(own.read("moments"), Infinity, cleanMoment).filter(Boolean)), days = cleanDays(own.read("days"));
+  const own = files(dir), film = files(path2.join(dir, "moments"));
+  let moments = cleanList(own.read("moments")), days = cleanDays(own.read("days"));
   const list0 = path2.join(dir, "moments.json"), stamp = () => {
     const s = fs2.statSync(list0, { throwIfNoEntry: false });
     return s ? `${s.mtimeMs} ${s.size} ${s.ino}` : "";
@@ -167,12 +177,12 @@ function journal(dir, now = Date.now()) {
   }, fresh = () => {
     if (seen === stamp()) return;
     seen = stamp();
-    moments = unique(list(own.read("moments"), Infinity, cleanMoment).filter(Boolean));
+    moments = cleanList(own.read("moments"));
   };
   const drop = (id) => {
     for (const end of [".json", ".json.old"]) fs2.rmSync(path2.join(dir, "moments", id + end), { force: true });
   };
-  const old = moments.filter((m) => m.waits && !m.first && now - m.at > WEEK);
+  const old = moments.filter((m) => over(m, now));
   if (old.length) {
     moments = moments.filter((m) => !old.includes(m));
     write();
@@ -198,10 +208,7 @@ function journal(dir, now = Date.now()) {
     /* what you chose for it, or that you have seen it */
     change(id, x) {
       fresh();
-      const mine = Object.fromEntries(
-        CHANGES.filter((k) => x[k] !== void 0 && (x[k] !== "" || k === "wears")).map((k) => [k, x[k]])
-      );
-      moments = moments.map((m) => m.id === id ? cleanMoment({ ...m, ...mine }) : m);
+      moments = moments.map((m) => m.id === id ? changed(m, x) : m);
       write();
     },
     remove(id) {
@@ -213,15 +220,15 @@ function journal(dir, now = Date.now()) {
     },
     day(day, value) {
       if (!DAY.test(day)) return;
-      fresh();
-      days = cleanDays(own.read("days"));
-      days = cleanDays({ ...days, [day]: { ...days[day], ...value } });
+      days = withDay(cleanDays(own.read("days")), day, value);
       own.write("days", days);
     },
     /* everything, for the backup, and everything from one */
     pack: () => ({ moments: moments.map((m) => ({ ...m, ...cleanFilm(film.read(m.id)) })).filter((m) => m.cuts), days }),
     unpack(raw) {
-      const l = unique(list(raw?.moments, MOST, (x) => x).filter((x) => cleanMoment(x) && cleanFilm(x))), old2 = moments;
+      const l = unique(
+        (Array.isArray(raw?.moments) ? raw.moments.slice(0, MOST) : []).filter((x) => cleanMoment(x) && cleanFilm(x))
+      ), old2 = moments;
       for (const m of l) film.write(m.id, cleanFilm(m));
       moments = l.map(cleanMoment);
       days = cleanDays(raw?.days);
@@ -232,11 +239,6 @@ function journal(dir, now = Date.now()) {
   };
 }
 export {
-  FRAMES,
-  LARGE,
-  MOST,
-  WEEK,
-  cleanFilm,
   cleanMoment,
   journal
 };

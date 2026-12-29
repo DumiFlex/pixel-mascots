@@ -15069,6 +15069,7 @@ p});var style_default2=`/* DSH's own colours, handed to the player and used by t
 }
 .pxm-hud {
   position: absolute;
+  z-index: 1; /* a church tower is no reason not to reach a button */
   inset: 10px 10px auto 12px;
   display: flex;
   align-items: flex-start;
@@ -16194,6 +16195,15 @@ label.pxm-field {
 /* over the edge of the panel, and never over its buttons */
 .pxm-over-peek .pxm-peek {
   right: 56px;
+}
+.pxm-ui button.pxm-book-key {
+  position: relative;
+}
+.pxm-ui .pxm-book-key .pxm-fresh {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  margin: 0;
 }
 .pxm-ui .pxm-fresh {
   margin-left: 8px;
@@ -17520,29 +17530,32 @@ had?await bird.click():on2.run.open&&(await bird.click(),await bird.over(0,watch
 land(p.gone||p.air||p.roof||p.side?p.ground.y:p.y);let began=this.clock(),quiet=began;await bird.over(0,()=>{let t=this.clock();return p.bubble&&(quiet=t),t-quiet>600||t-began>HEARS}),
 this.show(BIRD,on2,{shots,who:()=>bird,r:r2}),await bird.over(0,()=>!this.waits&&!this.asking())}await bird.leave()}catch{}finally{bird.gone(),this.bird=null,r2.flies=!1}}together(w){
 let p=w.pets.find(q=>q.pack.anims.selfie&&!q.busy&&!q.asleep&&!q.air&&!q.roof&&!q.gone);return p?(p.go(async()=>{let s=p.scene=new Scene(p),l=s.invite();l.length&&(s.name="selfie",
-await s._(selfie(s,l,()=>this.show(p.id,going(w),{last:!0}))),s.close(),await this.stay(p))},"moment"),p):!1}};var EDGE3=8;function bridge(url){let call=async(path="",send2)=>{let r2=await fetch(new URL(url+path,document.baseURI),{headers:{"x-pixel-mascots":"1"},signal:AbortSignal.timeout(6e4),
-...send2&&{method:"POST",body:JSON.stringify(send2)}});if(!r2.ok)throw new Error(`the book: ${r2.status}`);return r2.json()},last=Promise.resolve(),send=(...x)=>{let now2=last.then(
-()=>call("",x));return last=now2.catch(e2=>console.error(e2)),now2},typeOf=bytes=>bytes[0]===71?"image/gif":"image/png";return{async book(){return await last,call()},film:id3=>call(
-`/${id3}`),store:m=>send("add",m).then(r2=>r2.ok,()=>!1),say:(_,what2,...x)=>void send(what2,...x).catch(()=>{}),async copy(bytes){let type=typeOf(bytes);if(type!=="image/png")return!1;
-try{return await navigator.clipboard.write([new ClipboardItem({[type]:new Blob([bytes],{type})})]),!0}catch{return!1}},async save(bytes,called2){let a2=document.createElement("a"),
-type=typeOf(bytes),end=type.slice(6);return a2.download=called2.endsWith(`.${end}`)?called2:`${called2}.${end}`,a2.href=URL.createObjectURL(new Blob([bytes],{type})),a2.click(),setTimeout(
-()=>URL.revokeObjectURL(a2.href),6e4),a2.download}}}function createBook({React,store,url,t}){let h=React.createElement,at3={},album2=null,here=!1,open4=(tab,from)=>{album2.show(tab,
-from),store.show(null)},desktop=bridge(url),moments=new Moments(()=>store.world),peek=null;album2=createAlbum({React,store,moments,t,shares:!1,stills:!0,desktop:{...desktop,book:()=>desktop.
+await s._(selfie(s,l,()=>this.show(p.id,going(w),{last:!0}))),s.close(),await this.stay(p))},"moment"),p):!1}};var EDGE3=8,typeOf=bytes=>bytes[0]===71?"image/gif":"image/png",ways2={async copy(bytes){let type=typeOf(bytes);if(type!=="image/png")return!1;try{return await navigator.clipboard.
+write([new ClipboardItem({[type]:new Blob([bytes],{type})})]),!0}catch{return!1}},async save(bytes,called2){let a2=document.createElement("a"),type=typeOf(bytes),end=type.slice(6);
+return a2.download=called2.endsWith(`.${end}`)?called2:`${called2}.${end}`,a2.href=URL.createObjectURL(new Blob([bytes],{type})),a2.click(),setTimeout(()=>URL.revokeObjectURL(a2.href),
+6e4),a2.download}};function bridge(url){let call=async(path="",send2)=>{let r2=await fetch(new URL(url+path,document.baseURI),{headers:{"x-pixel-mascots":"1"},signal:AbortSignal.timeout(
+6e4),...send2&&{method:"POST",body:JSON.stringify(send2)}});if(!r2.ok)throw new Error(`the book: ${r2.status}`);return r2.json()},last=Promise.resolve(),send=(...x)=>{let now2=last.
+then(()=>call("",x));return last=now2.catch(e2=>console.error(e2)),now2};return{async book(){return await last,call()},film:id3=>call(`/${id3}`),store:m=>send("add",m).then(r2=>r2.
+ok,()=>!1),say:(_,what2,...x)=>void send(what2,...x).catch(()=>{}),...ways2}}function createBook({React,store,desktop,t}){let h=React.createElement,at3={},album2=null,here=!1,open4=(tab,from)=>{
+album2.show(tab,from),store.show(null)},moments=new Moments(()=>store.world),peek=null;album2=createAlbum({React,store,moments,t,shares:!1,stills:!0,desktop:{...desktop,book:()=>desktop.
 book().then(b=>(here||(here=!0,setTimeout(()=>store.tell())),b),()=>null)},changed:()=>{peek?.say(),store.tell()},room:()=>({w:(at3.book?.offsetWidth||innerWidth)-EDGE3*2,h:(at3.book?.
 offsetHeight||innerHeight)-EDGE3*2})});let Layer=({name,children})=>h("div",{ref:e2=>{at3[name]=e2},className:`pxm-over-page pxm-over-${name}`,onKeyDown:e2=>e2.stopPropagation()},children),
 Places={shot:()=>h(Layer,{name:"shot"}),peek:()=>h(Layer,{name:"peek"}),book:()=>h(Layer,{name:"book"},h(album2.View))},extra2=kit2=>{let{useStore,Switch}=kit2,Shown=({off:off2,View})=>(useStore(),
 here?h(View,{off:off2}):null),Kept2=({off:off2})=>{let[no2,set]=React.useState(!1),n=album2.news;return h("section",null,h("h3",null,t("book")),h("div",{className:"pxm-row"},h("but\
 ton",{type:"button",onClick:()=>open4()},t("book_open"),n>0&&h("i",{className:"pxm-fresh"},n)),h("button",{type:"button",disabled:off2,onClick:()=>{let ok=album2.keep();set(!ok),ok&&
 store.show(null)}},t("keepNow"))),h("p",null,t(no2?"keepNobody":"keepNowHelp")))},Does=({off:off2})=>{let{photos,askMe}=store.settings,row3=(k,on2,no2)=>h(Switch,{label:t(k),help:t(
-`${k}Help`),off:off2||no2,on:on2,set:x=>store.set({[k]:x})});return h(React.Fragment,null,row3("photos",photos),row3("askMe",askMe,!photos))};return{extra:{care:p=>h(Shown,{...p,View:Kept2}),
-does:p=>h(Shown,{...p,View:Does})}}};function start(){let closed=()=>!album2.open&&!store.open;peek=createPeek({root:at3.peek,album:album2,open:from=>open4("",from),t});let all2=()=>{
-let{clientWidth:x1,clientHeight:y1}=store.world.layer,s={x0:0,y0:0,x1,y1};return{...s,work:s}},asked=createAsked({root:at3.shot,desk:{screens:()=>[all2()],screenAt:all2},store,album:album2,
-closed,asks:()=>store.settings.askMe,t}),photographer=new Photographer({world:()=>here?store.world:null,list:()=>moments.list,on:()=>store.settings.photos,hush:()=>!closed(),known:(id3,egg2)=>!!store.
-save.pets?.[id3]?.secrets?.includes(egg2),pictured:on2=>album2.pictured(on2),taken:x=>asked.show(x),asking:()=>asked.busy,missed:()=>asked.missed});moments.start(),photographer.start();
-let timer=0,was=null,diary=null,look3=()=>{timer=0,here&&store.known&&(diary||=createDiary({store,t,days:()=>album2.days,write:album2.writeDay}));let panel=here?document.querySelector(
-".pxm-panel:not(.pxm-first, .pxm-ask)"):null;panel&&panel!==was&&album2.refresh().catch(()=>{}),peek.behind(was=panel)},away2=store.subscribe(()=>{timer||=setTimeout(look3,30)}),fit=()=>album2.
-fit();return addEventListener("resize",fit),look3(),localStorage.getItem("dsh-pixel-mascots.debug")&&Object.assign(store,{book:{album:album2,moments,photographer,asked}}),()=>{away2(),
-clearTimeout(timer),removeEventListener("resize",fit),diary?.stop(),moments.stop(),photographer.stop(),asked.hide(),peek.behind(null),album2.close()}}return{extra:extra2,Places,start}}var snap2=s=>typeof s?.getSnapshot=="function"?s.getSnapshot()??null:null,isSide=o=>o==="subagent"||o==="side";function readStatus({session,status,list:list3,phase,compacting}){let st=id3=>status?.
+`${k}Help`),off:off2||no2,on:on2,set:x=>store.set({[k]:x})});return h(React.Fragment,null,row3("photos",photos),row3("askMe",askMe,!photos))};return{hud:()=>{useStore();let n=album2.
+news,word4=[t("book_open"),n>0&&t(n>1?"book_new_n":"book_new_1",{n})].filter(Boolean).join(". ");return here?h("button",{type:"button",className:"pxm-key pxm-book-key","aria-label":word4,
+title:word4,onClick:()=>open4()},h("svg",{viewBox:"0 0 13 10",width:19.5,height:15,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",fillRule:"evenodd",d:"\
+M0 0h5v1h1v9H5V9H0zM13 0H8v1H7v9h1V9h5zM1 2h3v1H1zM1 4h3v1H1zM1 6h3v1H1zM9 2h3v1H9zM9 4h3v1H9zM9 6h3v1H9z"})),n>0&&h("i",{className:"pxm-fresh"},n>9?"9+":n)):null},extra:{care:p=>h(
+Shown,{...p,View:Kept2}),does:p=>h(Shown,{...p,View:Does})}}};function start(){let closed=()=>!album2.open&&!store.open;peek=createPeek({root:at3.peek,album:album2,open:from=>open4(
+"",from),t});let all2=()=>{let{clientWidth:x1,clientHeight:y1}=store.world.layer,s={x0:0,y0:0,x1,y1};return{...s,work:s}},asked=createAsked({root:at3.shot,desk:{screens:()=>[all2()],
+screenAt:all2},store,album:album2,closed,asks:()=>store.settings.askMe,t}),photographer=new Photographer({world:()=>here?store.world:null,list:()=>moments.list,on:()=>store.settings.
+photos,hush:()=>!closed(),known:(id3,egg2)=>!!store.save.pets?.[id3]?.secrets?.includes(egg2),pictured:on2=>album2.pictured(on2),taken:x=>asked.show(x),asking:()=>asked.busy,missed:()=>asked.
+missed});moments.start(),photographer.start();let timer=0,was=null,diary=null,look3=()=>{timer=0,here&&store.known&&(diary||=createDiary({store,t,days:()=>album2.days,write:album2.
+writeDay}));let panel=here?document.querySelector(".pxm-panel:not(.pxm-first, .pxm-ask)"):null;panel&&panel!==was&&album2.refresh().catch(()=>{}),peek.behind(was=panel)},away2=store.
+subscribe(()=>{timer||=setTimeout(look3,30)}),fit=()=>album2.fit();return addEventListener("resize",fit),look3(),store.book={album:album2,moments,photographer,asked},()=>{away2(),clearTimeout(
+timer),removeEventListener("resize",fit),diary?.stop(),moments.stop(),photographer.stop(),asked.hide(),peek.behind(null),album2.close()}}return{extra:extra2,Places,start}}var snap2=s=>typeof s?.getSnapshot=="function"?s.getSnapshot()??null:null,isSide=o=>o==="subagent"||o==="side";function readStatus({session,status,list:list3,phase,compacting}){let st=id3=>status?.
 get?.(id3),running=id3=>(st(id3)?.running??list3?.byId?.[id3]?.running)===!0,waits=id3=>st(id3)?.pendingInteraction!==void 0&&st(id3)?.pendingInteraction!==null,ids=(list3?.ids||[]).
 filter(id3=>!isSide(list3?.byId?.[id3]?.origin)),helpers=[],kids=id3=>{let c=list3?.projectionsBySession?.[id3]?.values?.subagentCatalog;return Array.isArray(c)?c:[]},waiting=[session,
 ...ids].find(id3=>id3&&(waits(id3)||kids(id3).some(k=>waits(k.id))))||null,at3=!!session&&(running(session)||phase!==null||compacting||kids(session).some(k=>running(k.id))),others2=at3?
@@ -17805,10 +17818,10 @@ pack:pack2,close}){let s=useStore(),own3=s.save.pets[pack2.id],level=levelOf(own
 m-hud"},h("div",{className:"pxm-id"},h("input",{type:"text",className:"pxm-name","aria-label":t("name"),title:t("rename"),maxLength:24,spellCheck:!1,value:own3.name,placeholder:pack2.
 name,onChange:e2=>{let v=e2.target.value;s.edit(()=>{own3.name=v})},onKeyDown:e2=>e2.key==="Enter"&&e2.target.blur()}),h(Bar,{part:progress(own3.xp)}),h("span",{title:level>=MAX_LEVEL?
 t("topLevel",{n:level}):t("levelLine",{n:level,pct})},t("atLevel",{n:level}))),!s.settings.unlocked&&h("span",{className:"pxm-purse",title:t("coinsHelp"),role:"img","aria-label":t(
-"coins",{n:s.coins})},h(Coins,{n:s.coins})),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-label":t("hush"),title:t(quiet==="\
-off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:quiet==="off"?"0 0 13 13":"0 0 12 13",width:quiet==="off"?16.25:15,height:16.25,shapeRendering:"\
-crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:quiet==="off"?SUN:MOON2}))),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":through,
-"aria-label":t("through"),title:`${t("through")}
+"coins",{n:s.coins})},h(Coins,{n:s.coins})),!close&&kit2.hud&&h(kit2.hud),h("button",{type:"button",className:"pxm-key",disabled:!s.writable,"aria-pressed":quiet!=="off","aria-labe\
+l":t("hush"),title:t(quiet==="off"?"hush":"unhush"),onClick:()=>s.set({quiet:quiet==="off"?"peek":"off"})},h("svg",{viewBox:quiet==="off"?"0 0 13 13":"0 0 12 13",width:quiet==="off"?
+16.25:15,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:quiet==="off"?SUN:MOON2}))),h("button",{type:"button",className:"pxm-key",disabled:!s.
+writable,"aria-pressed":through,"aria-label":t("through"),title:`${t("through")}
 ${t("throughHelp")}`,onClick:()=>s.set({through:!through})},h("svg",{viewBox:"0 0 8 13",width:10,height:16.25,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentC\
 olor",d:THROUGH}))),h(Loud),close&&h("button",{type:"button",className:"pxm-key","aria-label":t("close"),title:t("close"),onClick:close},h("svg",{viewBox:"0 0 7 7",width:14,height:14,
 shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:CROSS2}))))}function Inside({id:id3,choose,close}){let s=useStore(),tab=s.tab,ref=React.useRef(null),pack2=s.
@@ -21119,15 +21132,15 @@ querySelectorAll("[data-composer-card]");return l.length?[...l]:marks.box.size?[
 ebar-scrollport]");return l.length?[...l]:[...marks.sidebar]},at:e2=>e2.getBoundingClientRect()[e2.hasAttribute("data-sidebar-scrollport")?"bottom":"top"]},tongue2=createTongue(),store=createMascots(
 {packs,key:NAME,t:say,line:tongue2.line,starter:!0,snail:{runsOn:30},homeSide,onOpen:id3=>signals?.open(id3),onPanel:(id3,tab)=>{if(store.settings.panel!=="side"||!side)return!1;let before=store.
 docked;store.docked=id3,tab&&(store.tab=tab);try{side.openTab(NAME)}catch{return store.docked=before,!1}return store.open=null,store.tell(),!0},quakes:()=>document.getElementById("\
-root"),places:[box2,{id:"floor"},foot,...spots2()],defaults:{places:["box","sidebar","chat","cards","panel","ceiling"],sound:!0}}),book2=createBook({React,store,url:"pixel-mascots/\
-book",t:say}),shelf=createShelf({store,name:NAME,url:"pixel-mascots/files"});localStorage.getItem(`${NAME}.debug`)&&(window.pixelMascots=store);let ui=createUi(React,store,marks,layer=>{
-let stop=store.mount(layer),w=store.world,away2=shelf.start(),shut=book2.start();return signals=createSignals(ctx,x=>w.onState(x),(k,id3)=>w.onMoment(k,id3&&{id:id3,name:signals?.nameOf(
-id3)})),()=>{shut(),away2(),signals.dispose(),signals=null,stop()}},book2.extra),put3=(name,options,view3)=>ctx.slots.inject(name,()=>ctx.slots.register({name,...options},view3));ctx.
-effect(()=>{let s=document.createElement("style");return s.dataset.plugin=NAME,s.textContent=`@font-face{font-family:'Pixel Mascots';src:url(${jersey_10_default}) format('woff2')}@\
-font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${nunito_bold_default}) format('woff2')}${style_default}${style_default2}${book_default}`,document.head.append(s),
-()=>s.remove()},`${NAME}: style`),ctx.effect(()=>{let wait=setTimeout(()=>{store.known=!0,store.tell()},4e3);return()=>clearTimeout(wait)},`${NAME}: first mascot`),ctx.inject(["loc\
-ale"],scope=>{let follow=()=>tongue2.use(scope.locale.getLocale().active,store);scope.effect(()=>{follow();let away2=scope.locale.subscribe(follow);return()=>{away2(),tongue2.use("\
-en",store)}},`${NAME}: language`)}),ctx.effect(()=>store.subscribe(()=>tongue2.fresh(store)),`${NAME}: words of new mascots`),ctx.inject(["configForms"],scope=>{scope.effect(()=>profile(
+root"),places:[box2,{id:"floor"},foot,...spots2()],defaults:{places:["box","sidebar","chat","cards","panel","ceiling"],sound:!0}}),book2=createBook({React,store,desktop:bridge("pix\
+el-mascots/book"),t:say}),shelf=createShelf({store,name:NAME,url:"pixel-mascots/files"});localStorage.getItem(`${NAME}.debug`)&&(window.pixelMascots=store);let ui=createUi(React,store,
+marks,layer=>{let stop=store.mount(layer),w=store.world,away2=shelf.start(),shut=book2.start();return signals=createSignals(ctx,x=>w.onState(x),(k,id3)=>w.onMoment(k,id3&&{id:id3,name:signals?.
+nameOf(id3)})),()=>{shut(),away2(),signals.dispose(),signals=null,stop()}},book2.extra),put3=(name,options,view3)=>ctx.slots.inject(name,()=>ctx.slots.register({name,...options},view3));
+ctx.effect(()=>{let s=document.createElement("style");return s.dataset.plugin=NAME,s.textContent=`@font-face{font-family:'Pixel Mascots';src:url(${jersey_10_default}) format('woff2\
+')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${nunito_bold_default}) format('woff2')}${style_default}${style_default2}${book_default}`,document.head.append(
+s),()=>s.remove()},`${NAME}: style`),ctx.effect(()=>{let wait=setTimeout(()=>{store.known=!0,store.tell()},4e3);return()=>clearTimeout(wait)},`${NAME}: first mascot`),ctx.inject(["\
+locale"],scope=>{let follow=()=>tongue2.use(scope.locale.getLocale().active,store);scope.effect(()=>{follow();let away2=scope.locale.subscribe(follow);return()=>{away2(),tongue2.use(
+"en",store)}},`${NAME}: language`)}),ctx.effect(()=>store.subscribe(()=>tongue2.fresh(store)),`${NAME}: words of new mascots`),ctx.inject(["configForms"],scope=>{scope.effect(()=>profile(
 profileOf(scope),store),`${NAME}: profile`),scope.effect(()=>rival(id3=>scope.get("configForms")?.get(id3),store),`${NAME}: Claude Style's mascot`)}),ctx.inject(["sidebarRight","si\
 debarRightTabs"],scope=>{scope.effect(()=>(side=scope.sidebarRight,()=>{side=null}),`${NAME}: sidebar`),scope.effect(()=>widths(NAME),`${NAME}: sidebar width`),scope.effect(()=>scope.
 sidebarRightTabs.register({id:NAME,kind:NAME,title:()=>say("tabTitle"),guide:[{id:"open",order:90,title:()=>say("tabTitle"),description:()=>say("tabHelp"),icon:ui.Icon}]}),`${NAME}\

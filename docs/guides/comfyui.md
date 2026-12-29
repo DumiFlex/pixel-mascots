@@ -26,6 +26,7 @@ Then restart ComfyUI. A window asks who moves in.
 - The button **Mascots** in the sidebar opens their panel: snacks, tricks, outfits, what they found, settings.
 - Click one, stroke it, or pick it up and put it down on another node. The three dots beside it open the panel too.
 - When a workflow runs, the first of them walks to the node that is at work. They celebrate a finished run, and one that failed gets to them too.
+- The mascots keep a book of moments. The button with the open book, over the picture in their panel, opens it; when the panel is a small window, the book looks out from behind its top. Now and then one of them takes a picture of something special and puts it in there, and a red number says how many are new. Click the book to leaf through the days and the cards, choose another background or other clothes for a picture, and copy or save it. **Keep this moment** under **Care** takes one of the last ten seconds.
 - Zoomed out so far that the nodes are tiny? Then they wait at the bottom of the canvas.
 - In the way? They step aside for the toolbar of a node and let you click through to what is behind them while you drag. **Settings › Places** turns places off, and **Settings › Sound** has a quiet mode.
 - Rather nobody at all? Turn off **Show mascots** in ComfyUI's settings, under **Pixel Mascots**, and nothing of them runs any more. Levels and clothes stay.
@@ -36,7 +37,7 @@ The mascots in the manager of Wildcard Pipeline are a crew of their own. You can
 
 Both are in the **Manager**, at **Pixel Mascots**. Restart ComfyUI afterwards.
 
-Levels, clothes and mascots of your own stay in ComfyUI's folder, in `user/default/pixel-mascots`, in case you want them back.
+Levels, clothes and mascots of your own, and the book with its pictures, stay in ComfyUI's folder, in `user/default/pixel-mascots`, in case you want them back.
 
 ## If something is off
 
