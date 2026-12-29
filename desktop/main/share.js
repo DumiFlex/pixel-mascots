@@ -44,6 +44,7 @@ const factory = (name, id) =>
     return to[0];
   });
 
+const SETTLES = 1500; // ms from when it fetches the picture until its window surely is in front
 const COMES = 12000; // ms Windows has for its window: the first time after a start it can take more than six seconds
 let now = null, // what is being shared: { item, title }
   made = null;
@@ -96,7 +97,7 @@ function make() {
           string(now.title, s => call(about, 7, s));
           call(data, 22, list);
           for (const x of [about, data, request]) release(x);
-          now.asked = true;
+          now.asked = Date.now();
         },
       ],
     ]),
@@ -138,8 +139,8 @@ function gone() {
   after = null;
   done?.();
 }
-/* While it is there, nothing of ours may touch what is in front: Windows opens its window only for the one that is */
-export const busy = () => !!owner;
+/* Until Windows' window is up nothing of ours may touch what is in front: it only comes for the one that is */
+export const busy = () => !!owner && (!now.asked || Date.now() - now.asked < SETTLES);
 function ownerAt(x, y) {
   gone();
   const POPUP = 0x90000000, // and it can be "seen", or it couldn't be in front
