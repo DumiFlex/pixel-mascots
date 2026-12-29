@@ -28,7 +28,9 @@ import { extra } from './settings.js';
 import { timePage } from './time.js';
 import { LINUX, NO_WINDOWS, WORDS as MINE } from './words.js';
 
-const OURS = '.pxm-panel, .pxm-book'; // what wants the keyboard
+const OURS = '.pxm-panel, .pxm-book', // what wants the keyboard
+  CORNER = 8, // px: the panel is round there
+  PEEKS = 108; // and the book looks out here, see .pxm-peek
 const { desktop } = window,
   $ = id => document.getElementById(id);
 Object.assign(WORDS, MINE);
@@ -58,6 +60,7 @@ async function begin() {
   if (!can.windows) Object.assign(WORDS, NO_WINDOWS);
   let own = kept.own,
     life = null,
+    hung = null, // the picture frame
     time = null, // the focus timer and the reminders, see main/timer.js
     tools = [], // what the coding tools are at, see main/tools.js
     locked = false;
@@ -79,10 +82,12 @@ async function begin() {
     /* the real window they came down on, and only when you want it: some scenes ask for it by themselves */
     quakes: ({ on, force }) => {
       const l = store.settings.shake && desk.lineOf(store.world.surface(on)?.el);
-      if (l) desktop.say('shake', l.kind === 'windows' ? l.win : l.key.replace(/b$/, ''), force);
+      if (l && l.kind !== 'things') desktop.say('shake', l.kind === 'windows' ? l.win : l.key.replace(/b$/, ''), force);
       return null;
     },
-    defaults: { places: ['floor', 'windows', 'ceiling'], sound: true, panel: 'window' },
+    /* and the picture frame rocks a little, whatever that says: it is ours */
+    lands: ({ on, force }) => desk.lineOf(store.world.surface(on)?.el)?.key === 'frame' && hung?.rock(force),
+    defaults: { places: ['floor', 'windows', 'things', 'ceiling'], sound: true, panel: 'window' },
   });
   if (kept.settings) store.receive('settings', kept.settings);
   if (kept.save) store.receive('save', kept.save);
@@ -102,7 +107,7 @@ async function begin() {
           (!id || p.id === id) &&
           p.x + b.left + p.half > r.left &&
           p.x + b.left - p.half < r.right &&
-          p.y + b.top > r.top &&
+          p.y + b.top > r.top + 4 && // not who stands on it
           p.y + b.top - p.high < r.bottom,
       )
     )
@@ -156,7 +161,8 @@ async function begin() {
   let open = false,
     spot = null; // the screen the panel is on
   /* whoever stands where the panel comes up runs out from behind it, and stays out while it is open */
-  let clear = 0;
+  let clear = 0,
+    climbs = 0; // somebody gets up on it
   const aside = () => {
     clearTimeout(clear);
     const e = document.querySelector('.pxm-panel');
@@ -179,9 +185,35 @@ async function begin() {
     /* and then whoever was still busy with something */
     clear = setTimeout(() => {
       run(true);
-      clear = setTimeout(() => desk.aside(at), 1800);
+      const till = performance.now() + 6000,
+        /* not before the last one is out: a floor that ends behind it would throw it off */
+        shut = () => {
+          const late = store.world?.pets.some(
+            p => !p.roof && !p.gone && Math.abs(p.y - at.y1) < 40 && p.x + p.half > at.x0 + 8 && p.x - p.half < at.x1,
+          );
+          if (late && performance.now() < till) clear = setTimeout(shut, 200);
+          else desk.aside(at);
+        };
+      clear = setTimeout(shut, 600);
     }, 1800);
   };
+  /* its upper edge is a place to stand, beside the book that looks out there. When it closes, they fall */
+  const ledge = () => {
+    const e = document.querySelector('.pxm-panel:not(.pxm-first)'),
+      [x, y] = desk.now?.at || [0, 0],
+      x0 = e && $('panel').offsetLeft + e.offsetLeft + x,
+      was = desk.stand(
+        'panel',
+        e && { x0: x0 + CORNER, x1: x0 + e.offsetWidth - PEEKS, y: $('panel').offsetTop + e.offsetTop + y },
+      );
+    if (was?.moved) store.world?.wake();
+    if (e !== sized) {
+      size.disconnect();
+      if ((sized = e)) size.observe(e);
+    }
+  };
+  let sized = null;
+  const size = new ResizeObserver(ledge);
   /* it stays where it opened, until the screens themselves are others */
   const seat = fresh => {
     const p = store.pet(store.open),
@@ -211,12 +243,19 @@ async function begin() {
       if (fresh) desktop.say('panel', true);
       seat(fresh);
       open = true;
-      if (fresh) aside();
+      ledge();
+      if (fresh) {
+        aside();
+        clearTimeout(climbs);
+        climbs = setTimeout(() => open && Math.random() < 0.5 && life?.look('panel'), 5000);
+      }
     } else if (open) {
       open = false;
       spot = null;
       desktop.say('panel', false);
+      ledge();
       aside();
+      store.world?.wake();
     }
   };
   const watch = new MutationObserver(frame);
@@ -398,7 +437,7 @@ async function begin() {
   desktop.on('snap', () => album.open || snap());
   moments.start();
   const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe });
-  const hung = createHung({
+  hung = createHung({
     root: $('hung'),
     desk,
     store,
@@ -406,6 +445,11 @@ async function begin() {
     own: () => own,
     put: frameAt => desktop.say('own', { frameAt }),
     open: () => openBook('days'),
+    carried: l => {
+      store.world?.wake();
+      life?.ride([l]);
+    },
+    fresh: () => life?.look('frame'),
     t: say,
   });
   setInterval(hung.step, 500);

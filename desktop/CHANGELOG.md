@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **They stand on the picture frame.** With **A picture frame on the desktop** on, they get up on it, walk along it and sit there, and somebody comes to see it when it is new. Carry it about and they hold on, unless you yank it. It rocks a little when somebody heavy jumps on it, and when you put it away they fall.
+- **And on the panel.** They can get up on its upper edge while it is open, beside the book, and come down when it closes. Both are one place under **Where they may go**.
+- Fixed: whoever was still running out from behind the panel could fall off the floor there.
+- Fixed: when a window closed, what lay on it could turn up on another one. It falls down now.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge, on the other screen too: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.

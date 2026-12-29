@@ -68,6 +68,7 @@ export class World {
     homeSide = () => 'right',
     still,
     quakes = () => layer,
+    lands = () => {},
     screens,
     heard,
     avoid = () => [],
@@ -91,6 +92,7 @@ export class World {
       onOpen,
       homeSide,
       quakes,
+      lands,
       screens,
       heard,
       avoid,
@@ -784,6 +786,7 @@ export class World {
      shakes only when you want it */
   quake(from, force = 1, asked = false, on = from.key) {
     if (this.still) return;
+    this.lands({ on, force });
     if (this.settings.shake) {
       const px = 1.5 + 10.5 * force;
       this.quakes({ on, force })?.animate(

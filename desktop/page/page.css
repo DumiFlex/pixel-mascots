@@ -46,6 +46,13 @@ body {
   top: 66px;
   height: 58px;
 }
+/* the picture frame stands on the floor */
+.pxm-map .pxm-at-things {
+  left: 78%;
+  width: 16%;
+  bottom: 24px;
+  height: 40px;
+}
 .pxm-map .pxm-at-ceiling {
   left: 0 !important;
 }
@@ -595,6 +602,9 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   background: none;
   cursor: pointer;
   touch-action: none;
+}
+.pxm-hung > * {
+  transform-origin: 50% 100%;
 }
 .pxm-leaf .pxm-name {
   box-sizing: border-box;
