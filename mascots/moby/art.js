@@ -515,7 +515,7 @@ const sleeve = (d, P, shape, [x0, y0, x1, y1], cloth, skin) => {
 };
 /* the postie's bag: it goes round him with the rest when he turns, its strap comes from the top of his back */
 const mailbag = (d, P, s) => {
-  const t = (96 - P.face * 62) * DEG, z = Math.cos(t), u = 36.4 + Math.sin(t) * 18; if (z < -.3) return;
+  const t = Math.min(96 - P.face * 62, P.face > -.45 ? 107 : 360) * DEG, z = Math.cos(t), u = 36.4 + Math.sin(t) * 18; if (z < -.3) return;
   const [x, y0] = B(P, u, 40), [a, b] = B(P, lerp(36.4, u, .5), 27), y = onFloor(P) ? Math.min(y0, 43) : y0;
   only(d, s, l => { line(l, a - 1, b, x - 3, y, INK, 5); line(l, a, b, x - 2, y, POST.r, 3); }); satchel(d, x, y, 14, 10, -(P.vx || 0) * .3);
 };

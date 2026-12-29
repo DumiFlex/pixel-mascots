@@ -148,3 +148,22 @@ test('a hat stays where it belongs while its wearer looks round', () => {
     }
   assert.ok(Math.min(...dots) > 5, 'his beak is there');
 });
+
+test("Bruno's hats sit on the middle of his head when he looks at you, whichever side he came from", () => {
+  const p = packs.find(x => x.id === 'bruno'),
+    middle = (wear, x) => {
+      const o = {
+          dir: 1,
+          steady: true,
+          gaze: { k: 1, x, y: 0, qk: 1, qx: -1, qy: 0 },
+        },
+        at = w => p.draw('idle', 10, { ...p.dress(w, p.colours[0].id), ...o }),
+        [bare, hat] = [at('plain'), at(wear)],
+        columns = hat.flatMap((c, i) => (c && c !== bare[i] && i % p.W < p.W * 0.45 ? [i % p.W] : []));
+      return (Math.min(...columns) + Math.max(...columns)) / 2;
+    };
+  for (const hat of ['straw', 'tophat', 'towel', 'party', 'cowboy']) {
+    const [a, b] = [middle(hat, -0.02), middle(hat, 0.02)];
+    assert.ok(Math.abs(a - b) <= 1, `${hat}: ${a} and ${b}`);
+  }
+});

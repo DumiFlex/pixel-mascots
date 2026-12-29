@@ -136,7 +136,7 @@ md.",".yyyyyyyyyyyyo.",".wmmmmmmmmmmmd.",".wwmmmmmmmmmdd."],7,HATS.court[2]];con
 45c9"}],FRONT={cap:[["......d......","....hhbbb....","..hhbbdbbbb..",".hbbbbdbbbbb.",".kkkkkkkkkkk.",".kyookbkyook.",".koookbkoook.",".bkkkbbbkkkb.",".lllllllllll.","lllllllllllll",
 ".ddddddddddd."],6,1],flatcap:[["....hhhht....","..hhttmtttt..",".httttmttttt.","httttmtmtttts","tttttttttttss",".ppppppppppp.","..PPPPPPPPP.."],6,1],rain:[[".....hyy.....","....hy\
 yyy....","...hyyyyyd...","..hyyyyyyyd..","..ddddddddd..","hyyyyyyyyyyyd",".yyyyyyyyyyd."],6,1],sailor:[["..wwwwwwwww...",".wwwwwwwwwww..",".wwwwwwwwwwv..","..vwwwwwwwv.rr","..bbbby\
-bbbbrrr","..bbbyyybbbrr.","..bbbbybbbbrrr","..bbbbbbbbb.rr"],6,1],postie:[["..hhhhhhh..",".hbbbybbbs.","hbbyyyyybbs",".bbbyyybbs.",".bbybbbybs.",".rrrrrrrqq.",".kkkkkkkkk."],5,1]},
+bbbbrrr","..bbbyyybbbrr.","..bbbbybbbbrrr","..bbbbbbbbb.rr"],6,1],postie:[["..hhhhhhh..",".hbbbybbbs.","hbbyyyyybbs",".bbbyyybbs.",".bbbybybbs.",".rrrrrrrqq.",".kkkkkkkkk."],5,1]},
 MID={santa:6,beanie:6,tophat:6,straw:7,party:6,crown:5,bee:5,glitter:5,shell:5,peacock:3,berry:5,hen:4,flamingo:5,tree:4,fox:5},hatArt=(d,id,x,y,flip2)=>{const[rows,c,pal,low]=hatRows(
 id,flip2);inked(d,flip2?x-(rows[0].length-1-c):x-c,y-rows.length+low,rows,pal,flip2)},SOLID=["beanie","tophat","straw","glitter","rain","cap","flatcap","postie","shell"],hatRows=(id,flip2,front)=>{
 let[rows,c,pal,low=0]=HATS[id];return front?(c=MID[id]??c,FRONT[id]&&([rows,c,low]=FRONT[id])):flip2&&c++,[rows,c,pal,low]},LEAN={santa:[[["..hhrrrrr.........",".hrrrrrrrrrr......",

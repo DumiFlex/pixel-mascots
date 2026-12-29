@@ -251,7 +251,7 @@ const FRONT = {   // [rows, the column of its middle, how low]
   flatcap: [['....hhhht....', '..hhttmtttt..', '.httttmttttt.', 'httttmtmtttts', 'tttttttttttss', '.ppppppppppp.', '..PPPPPPPPP..'], 6, 1],
   rain: [['.....hyy.....', '....hyyyy....', '...hyyyyyd...', '..hyyyyyyyd..', '..ddddddddd..', 'hyyyyyyyyyyyd', '.yyyyyyyyyyd.'], 6, 1],
   sailor: [['..wwwwwwwww...', '.wwwwwwwwwww..', '.wwwwwwwwwwv..', '..vwwwwwwwv.rr', '..bbbbybbbbrrr', '..bbbyyybbbrr.', '..bbbbybbbbrrr', '..bbbbbbbbb.rr'], 6, 1],
-  postie: [['..hhhhhhh..', '.hbbbybbbs.', 'hbbyyyyybbs', '.bbbyyybbs.', '.bbybbbybs.', '.rrrrrrrqq.', '.kkkkkkkkk.'], 5, 1],
+  postie: [['..hhhhhhh..', '.hbbbybbbs.', 'hbbyyyyybbs', '.bbbyyybbs.', '.bbbybybbs.', '.rrrrrrrqq.', '.kkkkkkkkk.'], 5, 1],
 };
 const MID = { santa: 6, beanie: 6, tophat: 6, straw: 7, party: 6, crown: 5, bee: 5, glitter: 5, shell: 5, peacock: 3, berry: 5, hen: 4, flamingo: 5, tree: 4, fox: 5 };
 const hatArt = (d, id, x, y, flip) => { const [rows, c, pal, low] = hatRows(id, flip); inked(d, flip ? x - (rows[0].length - 1 - c) : x - c, y - rows.length + low, rows, pal, flip); };
