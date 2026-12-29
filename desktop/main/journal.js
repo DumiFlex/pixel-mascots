@@ -22,7 +22,7 @@ const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
   list = (l, most, one) => (Array.isArray(l) ? l.slice(0, most).map(one) : []);
 
 const share = x => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
-const boxed = l => Array.isArray(l) && l.length === 4 && l.map(x => whole(x, 0, 264));
+const boxed = l => Array.isArray(l) && l.length === 4 && l.map(x => whole(x, 0, 300));
 /* what you put on somebody in it, by who it is */
 const cleanClothes = raw =>
   Object.fromEntries(

@@ -41,7 +41,7 @@ const wideOf = cut => cut.box[2] - cut.box[0],
 export function photo({ facts, cut, look, low }) {
   const w = wideOf(cut) > 94 ? (wideOf(cut) > 168 ? 254 : 172) : 98,
     /* somebody on somebody's back needs more paper */
-    h = low ? 100 : Math.max(100, Math.min(168, Math.ceil(cut.ground - cut.box[1]) + 18)),
+    h = low ? 100 : Math.max(100, Math.min(236, Math.ceil(cut.ground - cut.box[1]) + 18)),
     p = paper(w + 18, h + 40),
     { under, ...at } = behind(w, h, h - 12, cut, look),
     [over, x] = make(w, h);

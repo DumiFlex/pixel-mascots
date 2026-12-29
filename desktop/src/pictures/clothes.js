@@ -105,7 +105,7 @@ export function dressed(film, clothes, things, packOf) {
       enumerable: true,
       configurable: true,
       get() {
-        const [c, x] = make(SHEET.w, SHEET.h);
+        const [c, x] = make(SHEET.w, film.cuts[0].height);
         print(x, parts(film, i, clothes, things, packOf), 0, 0);
         if (film.dark?.[i]) c.dark = film.dark[i];
         Object.defineProperty(cuts, i, { value: c, enumerable: true });
@@ -125,4 +125,4 @@ export function places(l) {
 export const boxWith = (box, l) =>
   places(l)
     .reduce((b, [, q]) => around(b, q), box)
-    .map((v, i) => Math.round(Math.min(i % 2 ? SHEET.h : SHEET.w, Math.max(0, v))));
+    .map((v, i) => Math.round(Math.min(i % 2 ? SHEET.most : SHEET.w, Math.max(0, v))));

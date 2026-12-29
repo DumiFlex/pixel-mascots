@@ -4,7 +4,7 @@ import { frame } from '../pick.js';
 import { print } from '../print.js';
 import { make } from './grid.js';
 
-export const SHEET = { w: 264, h: 184 };
+export const SHEET = { w: 264, h: 184, most: 300 }; // most: how tall one gets for a tower of them
 const FLOOR = 160, // the row they stand on
   SIDE = 2500, // ms before and after the moment itself that a moving picture shows, when nothing special goes on
   MOST = 240; // pictures in one of them: a long scene has fewer in a second
@@ -24,17 +24,19 @@ export function aim(m, only) {
     stands = ground(x.who) ?? d,
     floor = Math.round(Math.max(stands, d - 6)),
     left = Math.round((a + c) / 2 - SHEET.w / 2),
-    up = Math.round(Math.min(floor - FLOOR, b - 10));
+    up = Math.round(Math.min(floor - FLOOR, b - 10)),
+    tall = Math.min(SHEET.most, Math.max(SHEET.h, floor - up + SHEET.h - FLOOR));
   return {
     left,
     up,
+    tall,
     who: x.who.map(p => p.id),
     ground: floor - up,
-    box: [Math.max(0, a - left), Math.max(0, b - up), Math.min(SHEET.w, c - left), Math.min(SHEET.h, d - up)].map(Math.round),
+    box: [Math.max(0, a - left), Math.max(0, b - up), Math.min(SHEET.w, c - left), Math.min(tall, d - up)].map(Math.round),
   };
 }
 export function cutOut(m, at, only) {
-  const [c, x] = make(SHEET.w, SHEET.h),
+  const [c, x] = make(SHEET.w, at.tall),
     seen = frame(m, only);
   /* whoever isn't part of it stays out, also when they walk through */
   const parts = seen?.parts.filter(p => !p.pet || at.who.includes(p.pet));
