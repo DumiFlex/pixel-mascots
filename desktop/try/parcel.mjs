@@ -9,7 +9,13 @@ import { begin, check, failed, until, wait } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
-const { ps, tell, launch, connect } = begin({ exe, port: 9335, own: { music: false, move: true }, more: ['-Quiet'] });
+/* night: between 23 and 6 they sleep once nobody has done anything for a while, and then nothing counts */
+const { ps, tell, launch, connect } = begin({
+  exe,
+  port: 9335,
+  own: { music: false, move: true, night: false },
+  more: ['-Quiet'],
+});
 let app = null,
   code = 0;
 try {
