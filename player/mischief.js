@@ -335,6 +335,7 @@ export const MISCHIEF = {
         }
         return true;
       });
+      s.shotWhile(() => run && !q.air && Math.abs(q.x - bird.x) < q.half + 22 * u, [q], bird);
       s.passes = true; // all over the place: whoever watches stays where they are
       await s._(flees);
       s.passes = false;
@@ -447,6 +448,7 @@ export const MISCHIEF = {
       await bird.to([at, ground - (hat.h + 5) * q.cell], 300, 8);
       await bird.to(inside, 260, 0);
       bird.fly = 0;
+      s.shot([p, q], it, bird);
       for (let i = 0; i < 3; i++) {
         bird.tweet('♪');
         await s.wait(480);
@@ -480,6 +482,7 @@ export const MISCHIEF = {
       }
       s.react('laugh');
       await s._(g.do(x => sulk(x)));
+      s.endShot();
       /* he has a word with it */
       await s.walk(at - side * ((hat.w / 2) * q.cell + p.half * 1.05));
       face(p, at);
@@ -615,10 +618,12 @@ export const MISCHIEF = {
       s.react('ouch');
       s.sound('sting');
       s.says(p, 'Oops!', 1300);
+      s.wait(900).then(() => s.shot([p, q]));
       await s.wait(2600);
       p.loop(p.pick('thinking'));
       await s.wait(1300);
       turn = await cast();
+      s.endShot();
       again = true;
       await s._(odd);
       /* and there it is, a little late */
@@ -732,11 +737,13 @@ export const MISCHIEF = {
           [0, -20 * u, 0],
         ],
       });
+      s.shot([p, q], fish);
       await s.carry(760, t => {
         fish.x = pond[0] + side * 6 * u * (t - 0.5);
         fish.y = pond[1] + 2 * u - 30 * u * hill(t);
         fish.turn = -side * lerp(-1.4, 1.4, t);
       });
+      s.endShot();
       fish.away(0);
       s.sound(wet ? 'crackle' : 'drip', { x: pond[0] });
       if (wet) s.burst(...pond, wet, 10, 22 * u, 2 * u);
@@ -808,6 +815,8 @@ export const MISCHIEF = {
         call = s.play(id);
       await s.wait(secs(p, id) * 260);
       s.quake(0.8);
+      s.shot([p]);
+      s.wait(700).then(() => s.endShot());
       s.shake(7);
       await s.all(
         l.map(g =>
@@ -917,6 +926,7 @@ export const MISCHIEF = {
         [it.x, it.y] = lands();
         it.turn = Math.sin(k * 5) * 0.16;
       };
+      s.shot([p, q], it);
       s.every(420, () => water.level > 0.5 && note(s, p));
       await s.wait(1300);
       s.react('laugh');
@@ -936,6 +946,7 @@ export const MISCHIEF = {
         }, 14000),
       );
       await s.wait(300);
+      s.endShot();
       /* down it comes, onto the wrong head */
       it.follow = null;
       const seat = crown(p),

@@ -25,6 +25,13 @@
 - Fixed: in the window of a picture everything jumped each time you pressed **Copy**, **Share** or **Save**, and **Discard this picture** was gone for a moment. What it says has a place of its own now, and nothing moves.
 - Fixed: somebody took a picture, stood there and waited, and no question came. It comes now also when they had a long way to the camera, when whoever took it has gone in somewhere, when you had the panel open, and while a hat lies upside down on the ground. When they are called away before they press the button, somebody else or the bird takes the picture.
 - Fixed: on wide pictures and in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
+- **Pictures show what happened.** Many of them were taken a moment too early or too late, so you saw somebody running and not how they fell. The best part of a scene decides now, whatever belongs to it is in the picture (the goal, the gate, the ice, the bridge), and what is far apart moves closer together.
+- **Light and effects are in.** When a scene makes it dark, puts somebody in a spotlight, floods the room or lets lights go round, the picture and the film have it too.
+- **Films show all of it,** from the first moment of a scene to its last.
+- **Whoever joins in belongs to it.** When Bruno walks over Brick's bridge, he is in the picture, in its text and in the list of who was there.
+- **Nobody stands behind somebody else.** With all of them out there isn't room for everybody side by side. Whoever fits is in the picture with their whole face, and the text names the others too. A tower of them fits from top to bottom.
+- Fixed: in some pictures everybody stood below the ground or hung in the air above it, when they were on a window or in the middle of a jump.
+- Fixed: Brick and Nook no longer start a campfire. They have no fire, so everybody sat down around nothing.
 - **Easter eggs fit two screens of different height.** What marches, flies, falls or floats through them keeps to the floor, the edges and the top of the screen it is on. In Brick's "One of them moved" the bricks on the lower side of two screens used to stand below the edge, where nobody could see them. The same is fixed in about 25 other easter eggs and scenes, and water stands on the floor of each screen now.
 
 ## 0.3.0

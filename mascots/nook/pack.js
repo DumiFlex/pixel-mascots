@@ -20,7 +20,7 @@ Object.assign(own, {
   mishap: { odds: .05, level: 2, play: MISHAP },
   moves: Object.fromEntries([['walk', { rate: 1.9 }], ['run', { rate: 1.7 }], ['carry', { rate: 1.9 }], ['sneak'], ['roll', { level: 2 }], ['flee', { hidden: true }], ['skate', { wear: SNOWY, ice: true }]].map(([k, more]) => [k, { id: k, speed: ANIM[k].speed, ...more }])),
   cuts: { play: 'steal-wire', bites: [20, 36, 52], at: [44, 23], word: 'SNIP', tell: 'hide' }, heavy: .7,
-  pranks: { housecall: 5, campfire: 3, fountain: 3, tower: 2, wake: 2 }, // what he starts with the others
+  pranks: { housecall: 5, fountain: 3, tower: 2, wake: 2 }, // what he starts with the others
   foods: [{ id: 'cookie', name: 'Cookie', eat: 'eat' }, { id: 'pie', name: 'Pie from the window sill', eat: 'eat-pie' }, { id: 'pickle', name: 'Very big pickle', eat: 'eat-pickle' }, { id: 'sandwich', name: 'Sandwich', eat: 'eat-sandwich' }, { id: 'soup', name: 'Soup of the day', eat: 'eat-soup' }, { id: 'noodles', name: 'Noodles to take away', eat: 'eat-noodles', rarity: 'common' }, { id: 'mug', name: 'Cup of tea', eat: 'drink', rarity: 'common' }],
   things: [
     { id: 'ball', name: 'Ball', use: 'ball', quick: true }, { id: 'book', name: 'Book', use: 'story', quick: true, says: true }, { id: 'brush', name: 'Pot of paint', use: 'paint', quick: true }, { id: 'scope', name: 'Telescope', use: 'stargaze', quick: true }, { id: 'can', name: 'Watering can', use: 'garden', quick: true }, { id: 'key', name: 'His own key', use: 'locked', quick: true },

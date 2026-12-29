@@ -5,7 +5,7 @@ import path from 'node:path';
 import { files } from './files.js';
 
 export const MOST = 1000, // moments in the book
-  FRAMES = 160,
+  FRAMES = 240,
   WEEK = 7 * 864e5, // ms a picture nobody has said yes to stays
   LARGE = 400000; // letters of one picture
 const ID = /^[0-9a-f]{12}$/,
@@ -21,7 +21,8 @@ const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
   whole = (x, from, to) => (Number.isFinite(x) ? Math.min(to, Math.max(from, Math.round(x))) : from),
   list = (l, most, one) => (Array.isArray(l) ? l.slice(0, most).map(one) : []);
 
-const boxed = l => Array.isArray(l) && l.length === 4 && l.map(x => whole(x, 0, 264));
+const share = x => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
+const boxed = l => Array.isArray(l) && l.length === 4 && l.map(x => whole(x, 0, 300));
 /* what you put on somebody in it, by who it is */
 const cleanClothes = raw =>
   Object.fromEntries(
@@ -71,6 +72,7 @@ export function cleanFilm(raw) {
     cuts,
     ms: cuts.map((_, i) => whole(raw.ms?.[i], 20, 2000)),
     still: whole(raw.still, 0, cuts.length - 1),
+    ...(Array.isArray(raw.dark) && { dark: cuts.map((_, i) => share(raw.dark[i])) }), // how dark it was behind them
     ...(poses && { poses }),
   };
 }
@@ -79,11 +81,30 @@ const PARTS = 400, // in one picture
   THINGS = 3000,
   HEAVY = 12e6; // letters all of it has at most
 const at = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
+const size = x => (Number.isFinite(x) ? Math.min(4000, Math.max(0, x)) : 1);
+/* A light, ice, a box with a bar in it (src/boxes.js): colours, lengths and words, all of them short */
+const short = (x, deep = 0) =>
+  Number.isFinite(x) ||
+  typeof x === 'boolean' ||
+  (typeof x === 'string' && x.length <= 80) ||
+  (deep < 4 && !!x && typeof x === 'object' && Object.keys(x).length <= 40 && Object.values(x).every(v => short(v, deep + 1)));
+const cleanLook = l => {
+  if (!l || typeof l !== 'object' || !short(l)) return null;
+  const all = (x, most = 40) => Array.isArray(x) && x.length > 0 && x.length <= most && x.every(Array.isArray);
+  if (l.shade && (!all(l.shade.stops) || !['linear', 'radial', 'conic'].includes(l.shade.kind))) return null;
+  if (l.shade?.head !== undefined && typeof l.shade.head !== 'string') return null;
+  if ((l.cut && !all(l.cut)) || (l.edge && !Array.isArray(l.edge))) return null;
+  if (l.shadows && !(Array.isArray(l.shadows) && l.shadows.every(s => Array.isArray(s?.at)))) return null;
+  return Object.fromEntries(
+    ['colour', 'shade', 'cut', 'round', 'edge', 'shadows', 'light'].filter(k => k in l).map(k => [k, l[k]]),
+  );
+};
 function part(p, things) {
   if (!p || typeof p !== 'object' || !at(p.m, 6)) return null;
   const where = {
     m: p.m,
     ...(at(p.clip, 4) && { clip: p.clip }),
+    ...(at(p.within, 4) && { within: p.within }),
     ...(Number.isFinite(p.fade) && { fade: Math.min(1, Math.max(0, p.fade)) }),
   };
   if (typeof p.pet === 'string') {
@@ -97,10 +118,20 @@ function part(p, things) {
     };
   }
   if (Number.isInteger(p.thing)) return p.thing >= 0 && p.thing < things ? { thing: p.thing, ...where } : null;
+  if (p.look) {
+    const look = cleanLook(p.look);
+    return look && { look, wide: size(p.wide), tall: size(p.tall), ...where };
+  }
   if (typeof p.colour !== 'string') return null;
   const colour = text(p.colour, 60);
   if (typeof p.text === 'string')
-    return { text: text(p.text), colour, size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9, ...where };
+    return {
+      text: text(p.text),
+      colour,
+      size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9,
+      ...(at(p.mid, 2) && { mid: p.mid }),
+      ...where,
+    };
   return { colour, wide: whole(p.wide, 1, 600), tall: whole(p.tall, 1, 600), ...where };
 }
 function cleanPoses(raw, n) {

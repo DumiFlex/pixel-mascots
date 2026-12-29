@@ -88,6 +88,11 @@ export class Reporter {
       (this.dir > 0 ? ' scaleX(-1)' : '');
     this.el.style.transformOrigin = `${((FEET + 0.5) / W) * 100}% 100%`;
   }
+  /* whoever takes a picture looks at it, also when they run past below */
+  face() {
+    const x = this.look?.();
+    if (x != null && Math.abs(x - this.x) > 6 * this.u) this.dir = x > this.x ? 1 : -1;
+  }
   /* until fn(t from 0 to 1) is through, or until it says so when there is no time given */
   over(ms, fn = () => {}) {
     const from = performance.now();
@@ -97,6 +102,7 @@ export class Reporter {
         const t = performance.now(),
           k = ms ? Math.min(1, (t - from) / ms) : 0,
           end = fn(k, t);
+        if (!this.off && !this.holds) this.face();
         this.show(t);
         if (k === 1 || (!ms && end)) return ok();
         requestAnimationFrame(step);
@@ -106,17 +112,18 @@ export class Reporter {
   }
   async to(x, y, ms, high = 12) {
     const [a, b] = [this.x, this.y];
-    this.fly = true;
+    this.fly = this.off = true;
     if (Math.abs(x - a) > 4) this.dir = x > a ? 1 : -1;
     this.w.sounds.effect('flap', { x, loud: 0.3 });
     await this.over(ms, t => {
       const k = ease(t);
       this.x = lerp(a, x, k);
       this.y = lerp(b, y, k) - high * this.u * hill(t);
+      if (t > 0.75) this.off = false;
     });
   }
   /* out of the sky, never out of thin air. all: everybody who is to be in it, p among them */
-  async come(p, all = [p]) {
+  async come(p, all = [p], look = () => p.x) {
     const { u } = this,
       top = this.top(p.x, p.y),
       x0 = Math.min(...all.map(q => q.x - q.half)),
@@ -125,12 +132,19 @@ export class Reporter {
       at = (this.at = perch({ x: (x0 + x1) / 2, y: p.y, half: (x1 - x0) / 2, high, x0: p.view.x0, x1: p.view.x1, top, u }));
     this.x = at.x + at.side * 90 * u;
     this.y = top - 4 * u;
+    this.look = look;
     await this.to(at.x, at.y, 1300, -8);
-    this.dir = Math.sign(p.x - this.x) || 1;
   }
-  async click() {
+  /* ready(): is there anything to see yet   goes(): and is it worth it */
+  async click(ready = () => true, goes = () => true) {
     await this.over(320, t => (this.up = t));
     await this.over(260);
+    await this.over(0, ready);
+    if (goes()) await this.flash();
+    await this.over(320, t => (this.up = 1 - t));
+  }
+  async flash() {
+    this.holds = true;
     const { u, w } = this,
       [{ w: n, h, px }] = LIGHTS,
       light = el('canvas', 'pxm-extra pxm-front pxm-snap', w.layer),
@@ -142,7 +156,7 @@ export class Reporter {
     shine(light, show, () => light.remove());
     w.sounds.effect('camera', { x: this.x });
     await this.over(420);
-    await this.over(320, t => (this.up = 1 - t));
+    this.holds = false;
   }
   /* down to the ground beside them, where it waits for your answer */
   async land(y) {
@@ -150,6 +164,7 @@ export class Reporter {
     this.fly = false;
   }
   async leave() {
+    this.look = null;
     const side = this.at.side,
       top = this.top(this.x, this.y);
     await this.to(this.x + side * 110 * this.u, top - 4 * this.u, 1200, -10);

@@ -36,13 +36,14 @@ export function take({ list: all, i, only, store, now, film = true }) {
     cuts: l.map(x => cutOut(x, at, lead)),
     ms: l.map((x, q) => Math.min(500, Math.round((l[q + 1]?.t ?? x.t + 100) - x.t))),
     still,
+    ...(l.some(x => x.dark) && { dark: l.map(x => x.dark || 0) }),
     ...(film && { poses: posesOf(l, at, lead) }),
   };
 }
 const words = t => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });
 /* as: postcard, photo, card or little */
-export const layOut = (r, as, { t, face }) =>
-  (as === 'little' ? small : FORMATS[as])({ facts: factsOf(r, t), cut: r, look: lookOf(r), words: words(t), face });
+export const layOut = (r, as, { t, face, low }) =>
+  (as === 'little' ? small : FORMATS[as])({ facts: factsOf(r, t), cut: r, look: lookOf(r), words: words(t), face, low });
 
 export const png = (r, as, o) =>
   new Promise((done, no) =>
