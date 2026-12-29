@@ -536,9 +536,10 @@ try {
   page.close();
   await wait(1000);
   /* what still winds down on a slow computer is over the second time; what goes on isn't */
+  const idle = can.mac && process.arch === 'x64' ? 5 : 3; // the old Macs need 1 to 3 % for an app that rests, and 27 and more for one that runs
   let nothing = await cost(6);
-  if (nothing.processor >= 3) nothing = await cost(6);
-  check('and nothing runs meanwhile', nothing.processor < 3, nothing);
+  if (nothing.processor >= idle) nothing = await cost(6);
+  check('and nothing runs meanwhile', nothing.processor < idle, nothing);
   launch({ second: true });
   page = await connect();
   check('the panel still opens', !!(await until(() => page.run(() => !!document.querySelector('.pxm-panel')), 8000)));
