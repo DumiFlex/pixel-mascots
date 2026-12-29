@@ -7,6 +7,7 @@
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge, on the other screen too: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
+- **Nothing comes out of thin air any more.** Everybody's movements were gone through picture by picture. Gus pulls his megaphone and his laptop out from under the wing again instead of just having them, and puts his sunglasses on with his beak. Rollo's hats, helmet and headphones come from behind his back, Nimbo's things slide out from behind him, Salty's golden glove and diamond come from behind the hat. Bruno's chick fetches what it carries, Brick's bricks and pigeon come from above, and snow, ice and flowers go one by one.
 
 ## 0.3.0
 

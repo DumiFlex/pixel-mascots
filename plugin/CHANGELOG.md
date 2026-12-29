@@ -10,6 +10,7 @@
 - Fixed: hats stay on in every movement, and look like proper hats when they lean. Gus's are drawn leaning forward and leaning back and go with his head, also when he looks at you, looks back or sleeps. Brick's and Nimbo's lean with them when they bow, tumble or get up, and get narrower with them when they stretch. Rollo's doesn't float above him during a somersault.
 - Fixed: Gus's bow, tie, bell and scarf stay round his neck when he slides down the window, tips over or faints. They used to end up on his beak. The flag stays on Brick's sand castle when he stretches, and Nimbo's rainbow stays whole when he tilts.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
+- **Nothing comes out of thin air any more.** Everybody's movements were gone through picture by picture. Gus pulls his megaphone and his laptop out from under the wing again instead of just having them, and puts his sunglasses on with his beak. Rollo's hats, helmet and headphones come from behind his back, Nimbo's things slide out from behind him, Salty's golden glove and diamond come from behind the hat. Bruno's chick fetches what it carries, Brick's bricks and pigeon come from above, and snow, ice and flowers go one by one.
 
 ## 1.5.0 — 2026-12-29
 
