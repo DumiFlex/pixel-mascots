@@ -201,6 +201,7 @@ test('what the app words differently is only what it means to', () => {
     'snacksHelp',
     'soundHelp',
     'throughHelp',
+    'updatesHelp',
   ]);
   for (const k of both) assert.equal(slots(WORDS[k]), slots(PLUGIN[k]), k);
   const all = { ...PLUGIN, ...WORDS };
