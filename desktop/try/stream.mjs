@@ -122,7 +122,14 @@ try {
     pixelMascots.store.show(null);
     desktop.say('stream', 'find', 'lines');
   });
-  check('you can draw', !!(await until(() => frame.run(() => document.body.classList.contains('draws')), 5000)));
+  check(
+    'you can draw',
+    !!(await until(
+      () => frame.run(() => document.body.classList.contains('draws') && document.visibilityState === 'visible'),
+      5000,
+    )),
+  );
+  await wait(700); // a press before the first picture of a window is lost
   const mouse = (type, x, y, buttons) =>
       frame.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1, pointerType: 'mouse' }),
     draw = async (x0, x1, y) => {

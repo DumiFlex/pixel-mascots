@@ -120,6 +120,10 @@ export function createStream({ own, keep, tell, kept, icon, hush = false }) {
     if (!frame.isVisible()) {
       put(bounds());
       frame.showInactive();
+      /* Windows paints the see-through part of it white until its size has changed once */
+      const b = frame.getBounds();
+      frame.setBounds({ ...b, height: b.height + 1 });
+      frame.setBounds(b);
     }
     const p = screen.getCursorScreenPoint(),
       f = frameOf(view.getBounds(), area(view.getBounds()));
