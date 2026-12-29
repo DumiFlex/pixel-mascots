@@ -450,7 +450,7 @@ function figure(d, P, o = {}) {
     if (on.includes('meadow')) meadow(d, P, f, hat || o.colour === 'narwhal');
     if (on.includes('firework')) sparkler(d, fq, f);
     const horn = o.colour === 'narwhal' && !on.some(k => SUITS[k]);                   // a hat makes room for the horn
-    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], low = 2 + (g[3] || 0), put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + low, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + low, g[0], g[1]); else still(put2); }
+    if (hat) { const [x, y0] = B(P, (P.face > .42 ? 33 - 1.5 * P.face : 34.7 - 5.6 * P.face) + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], low = 2 + (g[3] || 0), put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + low, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + low, g[0], g[1]); else still(put2); }
     if (horn) tusk(d, P);
     const down = at(...swing(P, 62.8, 43))[1] < FLOOR - 1, lean = Math.atan2(M[1], M[0]);                            // his tail is above the ground, however far he tips over
     const rest = ([x, y], w, h) => { const a = lean + P.tail * DEG, over = down ? at(x, y)[1] + h * Math.abs(Math.cos(a)) + w * Math.abs(Math.sin(a)) - FLOOR + 1 : 0; return over > 0 ? [x - Math.min(over, 9) * Math.sin(lean), y - Math.min(over, 9) * Math.cos(lean)] : [x, y]; };     // what he wears on his tail lies on the floor, not in it
