@@ -357,6 +357,21 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     }
     return out;
   };
+  /* how many lines anything a press may have to say needs. They are kept free, so nothing below or beside them moves */
+  const linesOf = (v, quiet) => {
+    const ext = v.moving ? '.gif' : '.png',
+      all = [
+        'makes',
+        'copied',
+        'copiedFile',
+        'copiedNot',
+        'shareNot',
+        'savedNot',
+        'dragNow',
+        ...(v.shots ? ['keptIn', 'keptNot'] : []),
+      ];
+    return Math.max(...[quiet, t('savedAs', { file: calledOf(v) + ext }), ...all.map(k => t(k))].map(x => wrap(x || '').length));
+  };
   /* who can be dressed in it, and what they wear: [id, name, where they are, wear, colour, what there is to choose from] */
   async function peopleOf(m, f, at) {
     if (!canDress(f)) return [];
@@ -464,7 +479,8 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       v.thumbs = pictures.strip(m, f.cuts, THUMBS);
     }
     const by = m.taker && !m.who.includes(m.taker) ? t('shot_by', { name: takerOf(m.taker) }) : '',
-      word = says || [by, m.waits && t(m.first ? 'shot_first' : 'shot_waits')].filter(Boolean).join(' ');
+      quiet = [by, m.waits && t(m.first ? 'shot_first' : 'shot_waits')].filter(Boolean).join(' '),
+      word = says || quiet;
     return fits(alone, {
       laid: (v.laid = lay(m, v.as)),
       cut: f.cuts[v.at],
@@ -491,8 +507,9 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       ],
       people,
       keys: m.waits ? [[t('keepIn'), { yes: true }, keep, true], ...sends(1 - keep)] : sends(1, true),
-      more: says ? null : [t(v.sure ? 'book_sure' : 'book_toss'), { remove: true }],
+      more: [t(v.sure ? 'book_sure' : 'book_toss'), { remove: true }],
       says: word ? wrap(word) : null,
+      lines: linesOf(v, quiet),
       close: { close: true },
       strip: last > 1 && {
         ...v.thumbs,
@@ -512,6 +529,8 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       v.where = r.back;
       v.thumbs = pictures.thumbs({ list: v.shots, at: v.at, only: v.only, from: v.from, to: v.to, n: THUMBS, look: r });
     }
+    const quiet = v.as === 'card' ? t(`keep_${r.kind}`) : '',
+      word = says || quiet;
     const ago = Math.round((v.shots.at(-1).t - v.shots[v.from].t) / 1000);
     return fits(alone, {
       laid: v.laid,
@@ -523,8 +542,9 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         v.kept ? [t('book_open'), { open: true }, keep, true] : [t('keepIn'), { keep: true }, keep, true],
         ...sends(1 - keep),
       ],
-      more: v.kept || says ? null : [t('book_toss'), { close: true }],
-      says: says || v.as === 'card' ? wrap(says || t(`keep_${r.kind}`)) : null,
+      more: v.kept ? null : [t('book_toss'), { close: true }],
+      says: word ? wrap(word) : null,
+      lines: linesOf(v, quiet),
       close: { close: true },
       strip: {
         ...v.thumbs,

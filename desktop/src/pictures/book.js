@@ -923,14 +923,29 @@ export function wardrobe({
    rows: [what it is about, [[value, word] …], which one is on, what a press does]; with a small picture as [value, word, picture]
    they lie side by side, five or six in a row, or all in one when it says true at the end   keys: [word, what it does, how large]
    strip: { cuts, laid, at }: the last seconds, to choose the moment from
-   below: what can be done comes below it, for a narrow screen */
-export function alone({ laid, cut, name, under: when, rows, keys, more, says, strip, close, renames, below, people = [] }) {
+   lines: how many are kept free for what it says   below: what can be done comes below it, for a narrow screen */
+export function alone({
+  laid,
+  cut,
+  name,
+  under: when,
+  rows,
+  keys,
+  more,
+  says,
+  lines = 0,
+  strip,
+  close,
+  renames,
+  below,
+  people = [],
+}) {
   const { w: cw } = laid.print,
     w = below ? Math.max(270, cw) : beside(people.length),
     ROW = w < 270 ? 5 : 6, // small pictures
     tall = ([, l, , , faces]) => (faces ? FACE + 18 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW) : 40),
     taken = rows.reduce((n, r) => n + tall(r), 0),
-    asks = 95 + taken + 12 * (says?.length || 0) + (more ? 30 : 0),
+    asks = 115 + taken + 12 * lines,
     win = windowFor({ laid, cut, w, tall: asks, below, foot: strip ? 68 : 0 }),
     { p, x, W, high, down, c } = win,
     a = 16;
@@ -982,8 +997,7 @@ export function alone({ laid, cut, name, under: when, rows, keys, more, says, st
   let r = q + 46;
   if (says) says.forEach((l, i) => p.small(l, c, r + i * 12, { colour: SOFT, size: 8.6, most: w }));
   if (more) {
-    if (says) r += says.length * 12 + 4;
-    r += 6;
+    r += lines * 12 + 10;
     /* a bin beside the words, so it is found at once */
     const RED = '#b3483f',
       wide = Math.ceil(measure(x, more[0], 9)) + 32;

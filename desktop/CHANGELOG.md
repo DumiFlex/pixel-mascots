@@ -9,6 +9,7 @@
 - **The camera flashes.** Whenever one of them or the bird takes a picture, there is a small burst of light right on the camera. It is never over the screen and never in the picture, and it is only faint when your system asks for less movement.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
+- Fixed: in the window of a picture everything jumped each time you pressed **Copy**, **Share** or **Save**, and **Discard this picture** was gone for a moment. What it says has a place of its own now, and nothing moves.
 
 ## 0.3.0
 

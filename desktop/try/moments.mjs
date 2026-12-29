@@ -94,8 +94,17 @@ try {
   await press('Moving');
   await wait(1500);
   await shot('2-postcard');
+  /* what it says about it has a place of its own: nothing else moves */
+  const lies = () =>
+      page.run(() => {
+        const { x, y, width, height } = document.querySelector('.pxm-leaf').getBoundingClientRect();
+        return [x, y, width, height].map(Math.round).join();
+      }),
+    before = await lies();
   await press('Save');
   check('and one that moves', !!(await until(async () => saved('.gif').length === 1, 40000)), saved(''));
+  check('it says so', !!(await until(() => page.run(() => /gif/.test(document.querySelector('.pxm-said')?.textContent)), 10000)));
+  check('and the window stays as it was', (await lies()) === before, [before, await lies()]);
   if (process.argv.includes('--keys')) {
     const says = () => page.run(() => document.querySelector('.pxm-said')?.textContent || ''),
       /* what another program would get, asked from outside the app */
