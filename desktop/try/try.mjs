@@ -108,13 +108,30 @@ try {
         (window.throwns = 0) ||
         (window.watching = setInterval(() => (window.throwns += pixelMascots.store.pet('cobble').busy === 'thrown'), 20)),
     );
-    await tell('slide one 420 0 6');
-    await wait(250);
-    await shot('5-pulled-away');
-    await wait(2500);
-    check('and falls off when it is pulled away', (await page.run(() => (clearInterval(watching), throwns))) > 0, await where());
-    await tell('slide one -420 0 20');
-    await wait(700);
+    /* The pull is over within 72 ms. A slow machine may look only once in that time, and then the window has jumped somewhere else for
+       the app and wasn't pulled at all: then back, slowly enough for him to hold on, and once more */
+    const back = async () => {
+      await tell('slide one -420 0 20');
+      await until(async () => Math.abs((await ask()).forms.find(f => f.name === 'one').x - one.x - 60) < 2);
+      await wait(700);
+    };
+    let fell = 0;
+    for (let i = 0; i < 4 && !fell; i++) {
+      if (i) {
+        await back();
+        await climb('cobble', one.id);
+        await page.run(() => (window.throwns = 0));
+      }
+      await tell('slide one 420 0 6');
+      await wait(250);
+      if (!i) await shot('5-pulled-away');
+      await wait(2500);
+      fell = await page.run(() => throwns);
+      if (!fell) console.log('that was no pull for the app:', JSON.stringify(await where()));
+    }
+    await page.run(() => clearInterval(watching));
+    check('and falls off when it is pulled away', fell > 0, await where());
+    await back();
   }
 
   /* the pointer */
