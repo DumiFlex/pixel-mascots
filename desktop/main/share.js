@@ -44,7 +44,8 @@ const factory = (name, id) =>
     return to[0];
   });
 
-const COMES = 5000; // ms Windows has for its window
+const SETTLES = 1500; // ms from when it fetches the picture until its window surely is in front
+const COMES = 12000; // ms Windows has for its window: the first time after a start it can take more than six seconds
 let now = null, // what is being shared: { item, title }
   made = null;
 /* what Windows calls: for what is shared, and to go through the list of files, which has one in it */
@@ -96,7 +97,7 @@ function make() {
           string(now.title, s => call(about, 7, s));
           call(data, 22, list);
           for (const x of [about, data, request]) release(x);
-          now.asked = true;
+          now.asked = Date.now();
         },
       ],
     ]),
@@ -128,12 +129,18 @@ async function itemOf(file) {
 /* Ours covers all screens, and Windows puts its window in the middle of the one that asks. So a tiny one asks, where the
    picture is. It goes when the keyboard comes back to it, which is when Windows' window has closed */
 let owner = 0,
-  timer = 0;
+  timer = 0,
+  after = null;
 function gone() {
   clearInterval(timer);
   if (owner) DestroyWindow(owner);
   owner = 0;
+  const done = after;
+  after = null;
+  done?.();
 }
+/* Until Windows' window is up nothing of ours may touch what is in front: it only comes for the one that is */
+export const busy = () => !!owner && (!now.asked || Date.now() - now.asked < SETTLES);
 function ownerAt(x, y) {
   gone();
   const POPUP = 0x90000000, // and it can be "seen", or it couldn't be in front
@@ -145,18 +152,20 @@ function ownerAt(x, y) {
   let left = false,
     back = 0;
   timer = setInterval(() => {
+    if (!now.asked) return; // Windows is still at it
     if (GetForegroundWindow() !== owner) [left, back] = [true, 0];
     else if (left && ++back > 1) gone();
   }, 500);
   return owner;
 }
-/* x, y: the middle of the picture, in pixels of the screen */
-export async function share(file, title, x, y) {
+/* x, y: the middle of the picture, in pixels of the screen. closed: called once when Windows' window has gone again */
+export async function share(file, title, x, y, closed) {
   const item = await itemOf(file);
   release(now?.item);
   now = { item, title };
   made ||= make();
   const hwnd = ownerAt(x, y);
+  after = closed;
   try {
     const interop = factory('Windows.ApplicationModel.DataTransfer.DataTransferManager', ID.interop),
       manager = get(interop, 3, hwnd, named(ID.manager));
@@ -175,7 +184,6 @@ export async function share(file, title, x, y) {
   if (now === mine) gone();
   throw new Error('Windows opened no share window');
 }
-export const unshare = gone;
 /* Is there such a window here? */
 export function can() {
   try {
