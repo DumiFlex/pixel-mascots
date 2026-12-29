@@ -1,0 +1,6 @@
+{
+  "name": "a-chat",
+  "private": true,
+  "type": "module",
+  "main": "main.js"
+}

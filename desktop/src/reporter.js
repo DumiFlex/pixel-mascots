@@ -115,11 +115,14 @@ export class Reporter {
       this.y = lerp(b, y, k) - high * this.u * hill(t);
     });
   }
-  /* out of the sky, never out of thin air */
-  async come(p) {
+  /* out of the sky, never out of thin air. all: everybody who is to be in it, p among them */
+  async come(p, all = [p]) {
     const { u } = this,
       top = this.top(p.x, p.y),
-      at = (this.at = perch({ x: p.x, y: p.y, half: p.half, high: p.high, x0: p.view.x0, x1: p.view.x1, top, u }));
+      x0 = Math.min(...all.map(q => q.x - q.half)),
+      x1 = Math.max(...all.map(q => q.x + q.half)),
+      high = Math.max(...all.map(q => p.y - q.y + q.high)),
+      at = (this.at = perch({ x: (x0 + x1) / 2, y: p.y, half: (x1 - x0) / 2, high, x0: p.view.x0, x1: p.view.x1, top, u }));
     this.x = at.x + at.side * 90 * u;
     this.y = top - 4 * u;
     await this.to(at.x, at.y, 1300, -8);
