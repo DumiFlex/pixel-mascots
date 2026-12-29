@@ -74,10 +74,11 @@
   flex-direction: column;
 }
 .pxm-card {
+  container: pxm-card / inline-size;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  max-width: 520px;
+  max-width: 1240px; /* as much as the page has, and no more than still reads well in two columns */
 }
 .pxm-inside {
   container: pxm / size;
@@ -1373,6 +1374,34 @@ label.pxm-field {
   }
   .pxm-id > span {
     font-size: 17px;
+  }
+}
+/* A page of its own with room for it: the settings stand in two columns, so an answer stays near its words. Who is here goes
+   over both, and as many as fit stand in one row. */
+@container pxm-card (min-width: 780px) {
+  .pxm-set {
+    display: block;
+    columns: 2;
+    column-gap: 56px;
+    /* the line above the first of each column is the one of the tabs already */
+    clip-path: inset(1px -8px -8px);
+  }
+  .pxm-set > * {
+    break-inside: avoid;
+  }
+  .pxm-set > .pxm-field:first-child {
+    border-top: 1px solid transparent;
+  }
+  .pxm-set > :has(> .pxm-arrivals) {
+    column-span: all;
+  }
+  .pxm-kinds.pxm-top {
+    column-gap: 22px;
+  }
+}
+@container pxm-card (min-width: 560px) {
+  .pxm-arrivals .pxm-grid {
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {

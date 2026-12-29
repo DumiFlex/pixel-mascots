@@ -5,7 +5,16 @@ const LONG = 20000, // ms until it goes
 
 /* root: where it goes, as large as the layer   desk: desk.js   closed(): nothing else is open
    asks(): may it come up at all */
-export function createAsked({ root, desk, store, album, closed, asks = () => true, clock = () => performance.now() }) {
+export function createAsked({
+  root,
+  desk,
+  store,
+  album,
+  closed,
+  t = k => k,
+  asks = () => true,
+  clock = () => performance.now(),
+}) {
   let now = null, // { m, by, card, left, last }
     pending = false,
     missed = 0; // how many in a row you didn't answer
@@ -52,20 +61,36 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
       return missed;
     },
     hide,
-    /* x: { by, shots, on, last, who, first, quiet } from photographer.js. who(): where it stands, when it is none of them.
+    /* x: { by, shots, on, last, who, first, quiet } from photographer.js, or asked: you wanted it yourself. who(): where it stands,
+       when it is none of them.
        quiet: it only goes into the book. Gives the picture, or null when there was nothing to see */
     async show(x) {
       if (!x.quiet) pending = true;
       let m = null;
       try {
         m = await album.shoot(x);
-        if (!m || x.quiet || !asks() || !closed()) return m;
+        if (!m || x.quiet || (!x.asked && !asks()) || !closed()) return m;
         hide();
-        const card = await album.card(m, x.by, Math.max(1, Math.round(store.world.unit)), what => {
-          missed = 0;
-          hide();
-          album.answer(m.id, what);
-        });
+        const send = async (what, card) => {
+          const r = card.getBoundingClientRect(),
+            ok = await album.out(m.id, what, r.left + r.width / 2, r.top + r.height / 2).catch(e => (console.error(e), false)),
+            p = store.pet(x.by),
+            word = !ok ? (what === 'copy' ? 'copiedNot' : 'shareNot') : what === 'copy' ? 'shot_copied' : '';
+          if (what === 'copy' || !ok) hide();
+          if (word) p?.say(t(word));
+        };
+        const card = await album.card(
+          m,
+          x.by,
+          Math.max(1, Math.round(store.world.unit)),
+          what => {
+            missed = 0;
+            if (['copy', 'send'].includes(what)) return send(what, card);
+            hide();
+            return album.answer(m.id, what);
+          },
+          x.asked,
+        );
         root.append(card);
         now = { m, by: x.by, who: x.who, card, left: LONG, last: clock() };
         step();
