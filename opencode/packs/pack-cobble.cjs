@@ -290,53 +290,51 @@ u=lerp(P.s0x,P.s1x,P.grip+(.93-P.grip)*slip)+1,v=lerp(P.s0y,P.s1y,P.grip+(.93-P.
 r(v)]],R[0])}else arm(13,33+by,P.bx,P.bz,R[4]);P.gloves&&glove(d,r(P.bx),r(P.bz))}};flat&&o.front!==2&&holding();let raised=(P.ay<30||o.full==="hood")&&!o.behindHat,free=()=>{!o.ball&&
 !o.melt&&!P.moai&&arm(40,34+by,P.ax,P.ay,R[3]),P.gloves&&glove(d,r(P.ax),r(P.ay))};if(raised||free(),o.under?.(d),P.crown>.05&&hollow(d,t=>{for(let[x,h,w,c]of[[18,6,1,0],[34,7,1,1],
 [22,11,1,1],[30,10,1,0],[26,15,2,2]]){let z=h*P.crown,y=27;z>2&&part(t,l=>{poly(l,[[x-w,y],[x-w,y-z+w],[x,y-z],[x+w,y-z+w],[x+w,y]],["#7a4fc0","#9a6be0","#c39bff"][c]),line(l,[[x-w,
-y],[x-w,y-z+w]],"#ead9ff")})}}),o.behindHat?.(d),P.beard||o.neck==="beard"&&!o.ball&&!o.melt){let all=d;P.beard<1&&(d=layer());let y=by,m0=P.beard?0:3,q2=P.beard?0:r(P.tx/2);if(m0){
-let C=["#a9a5bd","#dcd9e6","#ffffff"],end=v=>Math.min(v+y,48);part(d,t=>{poly(t,[[12.6+q2,35+y],[17+q2,38+y],[26+q2,38+y],[35+q2,38+y],[39.4+q2,35+y],[38.6,40+y],[35.6,end(44)],[31.4,
-end(45)],[29,end(48)],[26,end(50)],[23,end(48)],[20.6,end(45)],[16.4,end(44)],[13.4,40+y]],C[1]),poly(t,[[36+q2,37+y],[39.4+q2,35+y],[38.6,40+y],[35.6,end(44)],[31.4,end(45)],[29,end(
-48)],[26,end(50)],[32,43+y]],C[0]);for(let[x,v,w]of[[16,39,1],[20,41,2],[24,42,1]])line(t,[[x+q2,v+y],[x+w,end(v+3)],[x+w,end(v+5)]],C[2]);for(let[x,v,w]of[[18,40,1],[22,41,2],[27,
-42,0],[30,41,-1]])line(t,[[x+q2,v+y],[x+w,end(v+4)]],C[0])}),part(d,t=>{for(let k of[-1,1])poly(t,[[26+q2,35.4+y],[26+q2+k*4,34.6+y],[26+q2+k*8,35.6+y],[26+q2+k*11,34+y],[26+q2+k*10.4,
-37.4+y],[26+q2+k*6,39+y],[26+q2,38+y]],C[2]);line(t,[[27+q2,38+y],[32+q2,39+y],[36+q2,37.6+y]],C[0]),put(t,26+q2,37+y,C[0])})}else part(d,t=>{poly(t,[[14+q2,34+m0+y],[22+q2,33+m0+y],
-[26+q2,35+(m0&&2)+y],[30+q2,33+m0+y],[38+q2,34+m0+y],[36,41+y],[30,Math.min(47+y,45)],[26,Math.min(50+y,47)],[22,Math.min(46+y,45)],[16,41+y]],"#c9c6d2");for(let x of[19,24,28,33])
-line(t,[[x,38+y],[x+(x<26?2:-2),Math.min(45+y,45)]],"#9c99a8")});let[mx,my,m]=MOUTH[o.mouth];if(art(d,25+tx+mx,35+y+my,m,{k:INK,w:WHITE,r:L0,t:"#ff8f5a"}),d!==all){let low=Math.round(
-31+17*P.beard+oy)*100;for(let i=0;i<low;i++)d[i]&&(all[i]=d[i]);d=all}}P.band&&(part(d,t=>{rect(t,13,24+T,27,3,RED[2]),rect(t,13,24+T,27,1,RED[3])}),part(d,t=>{line(t,[[41,25+T],[45,
-27+T+wave(o.f||0,4)],[48,26+T]],RED[2]),line(t,[[41,26+T],[44,30+T],[46,31+T+wave(o.f||0,4)]],RED[1])})),P.geo&&geodeEgg(d,...P.geo),P.plug&&blade(d,27+(P.wig||0),20),P.hung&&pole();
-let under2=d;d=layer();let hatY=T+P.hy,over=P.flip??1,tipX=Math.max(P.tipx,-1.4),tipY=P.tipy+1.1*Math.min(0,P.tipx+1.4),q=([x,y],tip=0)=>(over!==1&&(y=15+(y-15)*over),[x+r(P.hx)+P.
-tilt*(22-y)/9+tipX*tip,y+r(hatY)+P.tilt*(x-26)/14+tipY*tip]),Q=(pts,w=[])=>pts.map((p,i)=>q(p,w[i])),hat_=P.hat||o.outfit;if(hat_!=="none"){if(!(skin&&o.ball))if(NEW_HATS[hat_])NEW_HATS[hat_](
-d,q,Q,P,o.f||0);else if(hat_==="moss")o.ball||mossTop(d,T+Math.round(P.hy)-(o.melt?1:0));else if(hat_==="hood")o.ball||hood(d,P,T,by,o.melt);else if(hat_==="santa"){let cone=Q([[11,
-22],[14,14],[19,7],[26,3],[33,3],[40,7],[44,13],[45,18],[41,19],[39,14],[36,12],[38,17],[41,22]],[0,0,.1,.2,.4,.8,1,1,1,.9,.5,.1,0]);part(d,t=>{poly(t,cone,RED[2]),poly(t,Q([[31,3],
-[40,7],[44,13],[45,18],[41,19],[39,14],[35,11],[38,17],[41,22],[33,22],[34,14],[31,9]],[.4,.8,1,1,1,.9,.5,.1,0,0,.1,.2]),RED[1]),line(t,Q([[14,18],[17,11],[21,7],[26,5]],[0,0,.1,.2]),
-RED[3]),line(t,Q([[36,12],[33,10]],[.5,.3]),RED[0])},cone),part(d,t=>{poly(t,Q([[9,22],[43,22],[43,26],[9,26]]),"#f6f1ec");for(let i=0;i<7;i++){let[x2,y2]=q([10.5+i*5.2,24+i%2*.8]);
-ell(t,x2,y2,3.6,3.2,"#f6f1ec")}for(let i=0;i<7;i++){let[x2,y2]=q([10.5+i*5.2,24+i%2*.8]);line(t,[[x2-2,y2+2],[x2+2,y2+2]],"#c6bfd0"),put(t,x2+1,y2,"#e2dbe2")}});let[x,y]=q([44,20],
-1);part(d,t=>{ell(t,x,y,3.7,3.7,"#fffaf2"),line(t,[[x-1,y+3],[x+2,y+2]],"#c6bfd0"),put(t,x+3,y+1,"#c6bfd0"),put(t,x+1,y-1,"#e2dbe2")})}else if(hat_==="woolly"){let[px]=q([27,3],1),
-up=Math.max(-3,Math.min(3,P.tipy)),py=q([27,3])[1]+up/2;part(d,t=>{ell(t,px,py,4.6+up/8,4.2-up/5,"#f3e3cf");for(let[a,b]of[[-2,1],[1,2],[2,-1],[-1,-2],[3,1]])put(t,px+a,py+b,"#cfb7\
-98")});for(let[x,s]of[[11,-1],[41,1]]){let[u,v]=q([x,28]);part(d,t=>{ell(t,u,v,3,4,WOOL[1]),line(t,[[u,v+4],[u+s,v+8]],"#f3e3cf")})}let dome2=Q([[11,22],[12,14],[17,8],[23,6],[31,6],
-[37,8],[41,14],[42,22]]);part(d,t=>{poly(t,dome2,WOOL[1]);for(let[y,h,c]of[[10,2,"#f3e3cf"],[14,3,HAT[2]]])for(let x=10;x<43;x++){let v=Math.round(q([10+4*Math.floor((x-10)/4)+2,y])[1]),
-u=Math.round(q([x,y])[0]);rect(t,u,v+(h>2?x%2:0),2,h-(h>2?x%2:0),c)}for(let y=0;y<80;y++)for(let x=0;x<100;x++)t[y*100+x]&&x-ox-P.hx>34+(y-oy-hatY)*.12&&(t[y*100+x]=mix(t[y*100+x],
-"#0b2a30",.32))},dome2),part(d,t=>{poly(t,Q([[9,20],[26,19],[44,20],[44,26],[26,25],[9,26]]),WOOL[2]);for(let x=10;x<44;x+=3){let[u,v]=q([x,20]).map(Math.round);rect(t,u,v,1,6,WOOL[0])}})}else{
-let HAT_=HATS[hat_]||HAT,BAND_=HATS[hat_]?HAT_[0]:BAND,cold=hat_==="frost",sag2=[Math.max(0,P.tilt),Math.max(0,-P.tilt)].map(k=>Math.min(1.6,k*.9)),brim=Q([[6,25+sag2[0]],[11,22.5],
-[14,21],[38,21],[42,23],[46,25+sag2[1]],[45,28+sag2[1]/2],[36,26],[16,26],[8,28+sag2[0]/2]]);cold&&part(d,t=>{for(let[x,h]of[[11,4],[15,2],[21,3],[33,2],[38,4],[42,3]])line(t,[q([x,
-27]),q([x,27+h])],h>3?ICE[1]:ICE[2])}),TRIMS[hat_]?.back?.(d,q,Q),part(d,t=>{poly(t,brim,HAT_[2]),poly(t,Q([[8,27],[16,25],[36,25],[45,27],[45,28],[36,27],[16,27],[8,28]]),HAT_[0]),
-line(t,Q([[8,24],[14,22]]),HAT_[3])});let cone=Q([[12,21],[17,13],[22,6],[28,3],[33,3],[37,5],[41,8],[42,13],[39,14],[37,10],[34,10],[36,15],[40,21]],[0,0,.1,.3,.45,.7,1,1,1,.8,.5,
-0,0]);part(d,t=>{poly(t,cone,HAT_[2]),poly(t,Q([[29,3],[37,5],[41,8],[42,13],[39,14],[37,9],[32,9],[33,15],[36,21],[39,21],[36,10]],[.3,.7,1,1,1,.8,.4,0,0,0,.5]),HAT_[1]),line(t,Q(
-[[15,18],[18,12],[23,6],[28,4]],[0,0,.1,.3]),HAT_[3]),poly(t,Q([[13,18],[39,18],[40,21],[12,21]]),cold?"#234a6b":BAND_)},cone);let base=cold?"#234a6b":BAND,lit2=hat_==="grey"?HAT_[1]:
-cold?ICE[2]:RUNE,rune=P.glow<1?mix(base,lit2,Math.max(.25,P.glow)):mix(lit2,"#fff0c0",P.glow-1);if(!TRIMS[hat_]?.plain)for(let[x,n]of[[16,0],[20,1],[24,0],[28,1],[32,0]]){let[u,v]=q(
-[x+.5,19.5]).map(z=>Math.round(z-.5));put(d,u,v+n,rune),put(d,u+1,v+1-n,rune)}if(hat_==="blue")for(let[x,y,n]of[[21,13,1],[32,16,1],[27,8,1],[18,16,0],[36,12,0]])star(d,...q([x,y]).
-map(Math.round),n,"#ffe08a");if(TRIMS[hat_]?.front?.(d,q,Q),cold){let lay=(pts,w)=>part(d,t=>{for(let i=0;i<pts.length;i++){let[x,y,a]=pts[i],[u,v]=q([x,y],w[i]);ell(t,u,v,a,a*.62,
-SNOW)}for(let i=0;i<pts.length;i++){let[x,y,a]=pts[i],[u,v]=q([x,y],w[i]);line(t,[[u-a/2,v+a*.5],[u+a/2,v+a*.5]],SHADE)}});lay([[22,7,2.4],[26,4,3.2],[31,3,3.4],[36,4,2.6]],[.1,.2,
-.4,.7]),lay([[9,24,2.6],[13,22,3]],[0,0]),lay([[38,22,3],[43,24,2.6]],[0,0])}}}let hat=d;d=layer(),raised&&free(),!P.hung&&(o.front===2||!flat&&!o.front)&&pole(),(!flat||o.front===
-2)&&holding(),slivers(hat,d,hat_==="woolly"?5:18);for(let i=0;i<d.length;i++){let c=d[i]||hat[i];c&&(under2[i]=c)}ox=25,oy=30}function boulder(d,a,R,lava,core,full){let at=(z,b)=>[
-26+Math.cos(a+b)*z,34.5+Math.sin(a+b)*z];if(part(d,t=>{ell(t,26,34.5,13,12.5,R[1]),ell(t,25,34.5-1,11.5,11,R[2]);for(let b of[0,1.7,3.3,4.9]){let[x,y]=at(11,b);rect(t,x-1,y-1,3,3,R[1])}
-line(t,[[17,34.5+1],[18,34.5-5],[21,34.5-8]],R[4])}),full==="moss")for(let[b,z]of[[-1.57,7.5],[-.7,4],[-2.5,4.5],[1.2,3.5]]){let[x,y]=at(12-z/2,b);ell(d,x,y,z,z*.62,MOSS[1]),ell(d,
-x-1,y-1,z*.6,z*.35,MOSS[2])}if(full==="disco"||full==="beach")for(let y=-12;y<13;y++)for(let x=-13;x<14;x++){let i=(Math.round(34.5)+y+oy)*100+26+x+ox,c=d[i],z=Math.hypot(x,y);if(!c||
-c===INK||z>12.6)continue;let b=Math.atan2(y,x)-a+TAU*4,k=Math.floor(b/TAU*6)%6;if(full==="beach")d[i]=z<3?"#ffffff":["#f0505e","#ffffff","#3f9be0","#ffd34d","#ffffff","#46b874"][k];else{
-let u=x*Math.cos(a)+y*Math.sin(a)+60,v=y*Math.cos(a)-x*Math.sin(a)+60,n=hash(Math.floor(u/4)*7.3+Math.floor(v/4)*3.1);d[i]=u%4<1||v%4<1?"#7480a6":n>.8?"#ffffff":n>.5?mix(c,TILE[Math.
-floor(n*40)&3],.7):c}}else for(let b of[.5,2.4,4.1])line(d,[at(12,b),at(9,b+.15),at(8,b-.2),at(5,b)],lava),put(d,...at(8,b-.2),core);for(let s of[-.42,.42]){let[x,y]=at(6.5,-1.57+s);
-rect(d,x-1,y,4,1,INK),put(d,x-1,y-1,INK),put(d,x+2,y-1,INK)}}let EDGE=[[0,15,37],[.3,11,41],[.6,11.6,41],[.7,12,40],[.9,16,36],[1,19,28]],sag=(P,f)=>{let k=P.melt,soft2=v=>ease(ramp(
-k*1.35-(P.rise?v:1-v)*.35,0,1)),top=lerp(24,37,k),foot=lerp(44,47,ramp(k,0,.3)),wob=arc(k)*1.3+(k>.9?.4:0),side=v=>{let i=0;for(;i<EDGE.length-2&&v>EDGE[i+1][0];)i++;let[a,l,r]=EDGE[i],
-[b,l2,r2]=EDGE[i+1],t=ramp(v,a,b),m=soft2(v),h=Math.sqrt(Math.max(0,1-(1-v)**2))*(v>.94?23.6:25);return[lerp(lerp(l,l2,t),26-h-1,m)+wob*Math.sin(v*9+f*.45),lerp(lerp(r,r2,t),26+h+1,
-m)+wob*Math.sin(v*8+2-f*.4)]};return{k,top,foot,side,at:(x,y)=>{let v=Math.max(0,Math.min(1,(y-24)/20)),i=0;for(;i<EDGE.length-2&&v>EDGE[i+1][0];)i++;let[a,l,r]=EDGE[i],[b,l2,r2]=EDGE[i+
-1],t=ramp(v,a,b),L=lerp(l,l2,t),Z=lerp(r,r2,t),[q,w]=side(v);return[q+Math.max(0,Math.min(1,(x-L)/(Z-L)))*(w-q),lerp(top,foot,v)]},soft:soft2}};function molten(d,P,R,lava,core,f){let{
-k,top,foot,side,at,soft:soft2}=sag(P,f),a=Math.round(top),b=Math.round(foot);part(d,t=>{for(let y=a;y<=b;y++){let v=(y-top)/(foot-top),[l,r]=side(Math.max(0,Math.min(1,v))),m=soft2(
+y],[x-w,y-z+w]],"#ead9ff")})}}),o.behindHat?.(d),P.beard||o.neck==="beard"&&!o.ball&&!o.melt){let all=d;P.beard<1&&(d=layer());let y=by,q2=P.beard?0:r(P.tx/2);{let C=["#a9a5bd","#d\
+cd9e6","#ffffff"],end=v=>Math.min(v+y,48);part(d,t=>{poly(t,[[12.6+q2,35+y],[17+q2,38+y],[26+q2,38+y],[35+q2,38+y],[39.4+q2,35+y],[38.6,40+y],[35.6,end(44)],[31.4,end(45)],[29,end(
+48)],[26,end(50)],[23,end(48)],[20.6,end(45)],[16.4,end(44)],[13.4,40+y]],C[1]),poly(t,[[36+q2,37+y],[39.4+q2,35+y],[38.6,40+y],[35.6,end(44)],[31.4,end(45)],[29,end(48)],[26,end(50)],
+[32,43+y]],C[0]);for(let[x,v,w]of[[16,39,1],[20,41,2],[24,42,1]])line(t,[[x+q2,v+y],[x+w,end(v+3)],[x+w,end(v+5)]],C[2]);for(let[x,v,w]of[[18,40,1],[22,41,2],[27,42,0],[30,41,-1]])
+line(t,[[x+q2,v+y],[x+w,end(v+4)]],C[0])}),part(d,t=>{for(let k of[-1,1])poly(t,[[26+q2,35.4+y],[26+q2+k*4,34.6+y],[26+q2+k*8,35.6+y],[26+q2+k*11,34+y],[26+q2+k*10.4,37.4+y],[26+q2+
+k*6,39+y],[26+q2,38+y]],C[2]);line(t,[[27+q2,38+y],[32+q2,39+y],[36+q2,37.6+y]],C[0]),put(t,26+q2,37+y,C[0])})}let[mx,my,m]=MOUTH[o.mouth];if(art(d,25+tx+mx,35+y+my,m,{k:INK,w:WHITE,
+r:L0,t:"#ff8f5a"}),d!==all){let low=Math.round(31+17*P.beard+oy)*100;for(let i=0;i<low;i++)d[i]&&(all[i]=d[i]);d=all}}P.band&&(part(d,t=>{rect(t,13,24+T,27,3,RED[2]),rect(t,13,24+T,
+27,1,RED[3])}),part(d,t=>{line(t,[[41,25+T],[45,27+T+wave(o.f||0,4)],[48,26+T]],RED[2]),line(t,[[41,26+T],[44,30+T],[46,31+T+wave(o.f||0,4)]],RED[1])})),P.geo&&geodeEgg(d,...P.geo),
+P.plug&&blade(d,27+(P.wig||0),20),P.hung&&pole();let under2=d;d=layer();let hatY=T+P.hy,over=P.flip??1,tipX=Math.max(P.tipx,-1.4),tipY=P.tipy+1.1*Math.min(0,P.tipx+1.4),q=([x,y],tip=0)=>(over!==
+1&&(y=15+(y-15)*over),[x+r(P.hx)+P.tilt*(22-y)/9+tipX*tip,y+r(hatY)+P.tilt*(x-26)/14+tipY*tip]),Q=(pts,w=[])=>pts.map((p,i)=>q(p,w[i])),hat_=P.hat||o.outfit;if(hat_!=="none"){if(!(skin&&
+o.ball))if(NEW_HATS[hat_])NEW_HATS[hat_](d,q,Q,P,o.f||0);else if(hat_==="moss")o.ball||mossTop(d,T+Math.round(P.hy)-(o.melt?1:0));else if(hat_==="hood")o.ball||hood(d,P,T,by,o.melt);else if(hat_===
+"santa"){let cone=Q([[11,22],[14,14],[19,7],[26,3],[33,3],[40,7],[44,13],[45,18],[41,19],[39,14],[36,12],[38,17],[41,22]],[0,0,.1,.2,.4,.8,1,1,1,.9,.5,.1,0]);part(d,t=>{poly(t,cone,
+RED[2]),poly(t,Q([[31,3],[40,7],[44,13],[45,18],[41,19],[39,14],[35,11],[38,17],[41,22],[33,22],[34,14],[31,9]],[.4,.8,1,1,1,.9,.5,.1,0,0,.1,.2]),RED[1]),line(t,Q([[14,18],[17,11],
+[21,7],[26,5]],[0,0,.1,.2]),RED[3]),line(t,Q([[36,12],[33,10]],[.5,.3]),RED[0])},cone),part(d,t=>{poly(t,Q([[9,22],[43,22],[43,26],[9,26]]),"#f6f1ec");for(let i=0;i<7;i++){let[x2,y2]=q(
+[10.5+i*5.2,24+i%2*.8]);ell(t,x2,y2,3.6,3.2,"#f6f1ec")}for(let i=0;i<7;i++){let[x2,y2]=q([10.5+i*5.2,24+i%2*.8]);line(t,[[x2-2,y2+2],[x2+2,y2+2]],"#c6bfd0"),put(t,x2+1,y2,"#e2dbe2")}});
+let[x,y]=q([44,20],1);part(d,t=>{ell(t,x,y,3.7,3.7,"#fffaf2"),line(t,[[x-1,y+3],[x+2,y+2]],"#c6bfd0"),put(t,x+3,y+1,"#c6bfd0"),put(t,x+1,y-1,"#e2dbe2")})}else if(hat_==="woolly"){let[
+px]=q([27,3],1),up=Math.max(-3,Math.min(3,P.tipy)),py=q([27,3])[1]+up/2;part(d,t=>{ell(t,px,py,4.6+up/8,4.2-up/5,"#f3e3cf");for(let[a,b]of[[-2,1],[1,2],[2,-1],[-1,-2],[3,1]])put(t,
+px+a,py+b,"#cfb798")});for(let[x,s]of[[11,-1],[41,1]]){let[u,v]=q([x,28]);part(d,t=>{ell(t,u,v,3,4,WOOL[1]),line(t,[[u,v+4],[u+s,v+8]],"#f3e3cf")})}let dome2=Q([[11,22],[12,14],[17,
+8],[23,6],[31,6],[37,8],[41,14],[42,22]]);part(d,t=>{poly(t,dome2,WOOL[1]);for(let[y,h,c]of[[10,2,"#f3e3cf"],[14,3,HAT[2]]])for(let x=10;x<43;x++){let v=Math.round(q([10+4*Math.floor(
+(x-10)/4)+2,y])[1]),u=Math.round(q([x,y])[0]);rect(t,u,v+(h>2?x%2:0),2,h-(h>2?x%2:0),c)}for(let y=0;y<80;y++)for(let x=0;x<100;x++)t[y*100+x]&&x-ox-P.hx>34+(y-oy-hatY)*.12&&(t[y*100+
+x]=mix(t[y*100+x],"#0b2a30",.32))},dome2),part(d,t=>{poly(t,Q([[9,20],[26,19],[44,20],[44,26],[26,25],[9,26]]),WOOL[2]);for(let x=10;x<44;x+=3){let[u,v]=q([x,20]).map(Math.round);rect(
+t,u,v,1,6,WOOL[0])}})}else{let HAT_=HATS[hat_]||HAT,BAND_=HATS[hat_]?HAT_[0]:BAND,cold=hat_==="frost",sag2=[Math.max(0,P.tilt),Math.max(0,-P.tilt)].map(k=>Math.min(1.6,k*.9)),brim=Q(
+[[6,25+sag2[0]],[11,22.5],[14,21],[38,21],[42,23],[46,25+sag2[1]],[45,28+sag2[1]/2],[36,26],[16,26],[8,28+sag2[0]/2]]);cold&&part(d,t=>{for(let[x,h]of[[11,4],[15,2],[21,3],[33,2],[
+38,4],[42,3]])line(t,[q([x,27]),q([x,27+h])],h>3?ICE[1]:ICE[2])}),TRIMS[hat_]?.back?.(d,q,Q),part(d,t=>{poly(t,brim,HAT_[2]),poly(t,Q([[8,27],[16,25],[36,25],[45,27],[45,28],[36,27],
+[16,27],[8,28]]),HAT_[0]),line(t,Q([[8,24],[14,22]]),HAT_[3])});let cone=Q([[12,21],[17,13],[22,6],[28,3],[33,3],[37,5],[41,8],[42,13],[39,14],[37,10],[34,10],[36,15],[40,21]],[0,0,
+.1,.3,.45,.7,1,1,1,.8,.5,0,0]);part(d,t=>{poly(t,cone,HAT_[2]),poly(t,Q([[29,3],[37,5],[41,8],[42,13],[39,14],[37,9],[32,9],[33,15],[36,21],[39,21],[36,10]],[.3,.7,1,1,1,.8,.4,0,0,
+0,.5]),HAT_[1]),line(t,Q([[15,18],[18,12],[23,6],[28,4]],[0,0,.1,.3]),HAT_[3]),poly(t,Q([[13,18],[39,18],[40,21],[12,21]]),cold?"#234a6b":BAND_)},cone);let base=cold?"#234a6b":BAND,
+lit2=hat_==="grey"?HAT_[1]:cold?ICE[2]:RUNE,rune=P.glow<1?mix(base,lit2,Math.max(.25,P.glow)):mix(lit2,"#fff0c0",P.glow-1);if(!TRIMS[hat_]?.plain)for(let[x,n]of[[16,0],[20,1],[24,0],
+[28,1],[32,0]]){let[u,v]=q([x+.5,19.5]).map(z=>Math.round(z-.5));put(d,u,v+n,rune),put(d,u+1,v+1-n,rune)}if(hat_==="blue")for(let[x,y,n]of[[21,13,1],[32,16,1],[27,8,1],[18,16,0],[36,
+12,0]])star(d,...q([x,y]).map(Math.round),n,"#ffe08a");if(TRIMS[hat_]?.front?.(d,q,Q),cold){let lay=(pts,w)=>part(d,t=>{for(let i=0;i<pts.length;i++){let[x,y,a]=pts[i],[u,v]=q([x,y],
+w[i]);ell(t,u,v,a,a*.62,SNOW)}for(let i=0;i<pts.length;i++){let[x,y,a]=pts[i],[u,v]=q([x,y],w[i]);line(t,[[u-a/2,v+a*.5],[u+a/2,v+a*.5]],SHADE)}});lay([[22,7,2.4],[26,4,3.2],[31,3,
+3.4],[36,4,2.6]],[.1,.2,.4,.7]),lay([[9,24,2.6],[13,22,3]],[0,0]),lay([[38,22,3],[43,24,2.6]],[0,0])}}}let hat=d;d=layer(),raised&&free(),!P.hung&&(o.front===2||!flat&&!o.front)&&pole(),
+(!flat||o.front===2)&&holding(),slivers(hat,d,hat_==="woolly"?5:18);for(let i=0;i<d.length;i++){let c=d[i]||hat[i];c&&(under2[i]=c)}ox=25,oy=30}function boulder(d,a,R,lava,core,full){
+let at=(z,b)=>[26+Math.cos(a+b)*z,34.5+Math.sin(a+b)*z];if(part(d,t=>{ell(t,26,34.5,13,12.5,R[1]),ell(t,25,34.5-1,11.5,11,R[2]);for(let b of[0,1.7,3.3,4.9]){let[x,y]=at(11,b);rect(
+t,x-1,y-1,3,3,R[1])}line(t,[[17,34.5+1],[18,34.5-5],[21,34.5-8]],R[4])}),full==="moss")for(let[b,z]of[[-1.57,7.5],[-.7,4],[-2.5,4.5],[1.2,3.5]]){let[x,y]=at(12-z/2,b);ell(d,x,y,z,z*
+.62,MOSS[1]),ell(d,x-1,y-1,z*.6,z*.35,MOSS[2])}if(full==="disco"||full==="beach")for(let y=-12;y<13;y++)for(let x=-13;x<14;x++){let i=(Math.round(34.5)+y+oy)*100+26+x+ox,c=d[i],z=Math.
+hypot(x,y);if(!c||c===INK||z>12.6)continue;let b=Math.atan2(y,x)-a+TAU*4,k=Math.floor(b/TAU*6)%6;if(full==="beach")d[i]=z<3?"#ffffff":["#f0505e","#ffffff","#3f9be0","#ffd34d","#fff\
+fff","#46b874"][k];else{let u=x*Math.cos(a)+y*Math.sin(a)+60,v=y*Math.cos(a)-x*Math.sin(a)+60,n=hash(Math.floor(u/4)*7.3+Math.floor(v/4)*3.1);d[i]=u%4<1||v%4<1?"#7480a6":n>.8?"#fff\
+fff":n>.5?mix(c,TILE[Math.floor(n*40)&3],.7):c}}else for(let b of[.5,2.4,4.1])line(d,[at(12,b),at(9,b+.15),at(8,b-.2),at(5,b)],lava),put(d,...at(8,b-.2),core);for(let s of[-.42,.42]){
+let[x,y]=at(6.5,-1.57+s);rect(d,x-1,y,4,1,INK),put(d,x-1,y-1,INK),put(d,x+2,y-1,INK)}}let EDGE=[[0,15,37],[.3,11,41],[.6,11.6,41],[.7,12,40],[.9,16,36],[1,19,28]],sag=(P,f)=>{let k=P.
+melt,soft2=v=>ease(ramp(k*1.35-(P.rise?v:1-v)*.35,0,1)),top=lerp(24,37,k),foot=lerp(44,47,ramp(k,0,.3)),wob=arc(k)*1.3+(k>.9?.4:0),side=v=>{let i=0;for(;i<EDGE.length-2&&v>EDGE[i+1][0];)
+i++;let[a,l,r]=EDGE[i],[b,l2,r2]=EDGE[i+1],t=ramp(v,a,b),m=soft2(v),h=Math.sqrt(Math.max(0,1-(1-v)**2))*(v>.94?23.6:25);return[lerp(lerp(l,l2,t),26-h-1,m)+wob*Math.sin(v*9+f*.45),lerp(
+lerp(r,r2,t),26+h+1,m)+wob*Math.sin(v*8+2-f*.4)]};return{k,top,foot,side,at:(x,y)=>{let v=Math.max(0,Math.min(1,(y-24)/20)),i=0;for(;i<EDGE.length-2&&v>EDGE[i+1][0];)i++;let[a,l,r]=EDGE[i],
+[b,l2,r2]=EDGE[i+1],t=ramp(v,a,b),L=lerp(l,l2,t),Z=lerp(r,r2,t),[q,w]=side(v);return[q+Math.max(0,Math.min(1,(x-L)/(Z-L)))*(w-q),lerp(top,foot,v)]},soft:soft2}};function molten(d,P,R,lava,core,f){
+let{k,top,foot,side,at,soft:soft2}=sag(P,f),a=Math.round(top),b=Math.round(foot);part(d,t=>{for(let y=a;y<=b;y++){let v=(y-top)/(foot-top),[l,r]=side(Math.max(0,Math.min(1,v))),m=soft2(
 Math.max(0,v)),n=r-l;for(let x=Math.round(l);x<=Math.round(r);x++){let u=(x-l)/n;put(t,x,y,mix(u<.16+.1*m?R[3]:u>.84-.06*m||v>.92?R[1]:R[2],v<.5&&u>.2&&u<.75?L2:L1,m*.95))}}});for(let c of[
 [[41,31],[38,32],[37,36],[34,37],[33,41]],[[11,34],[14,35],[15,38],[18,39]],[[26,43],[26,41],[24,40]]])if(k<.75){let q=c.map(p=>at(...p));line(d,q,lava),put(d,...q[2],core)}for(let i=0;i<
 4;i++){let u=[17,23,30,35][i],q=(f*.7+i*5)%14/14;if(k>.08&&k<.85){let[x,y]=at(u,26+q*17);rect(d,x,y,2,2,L2),put(d,x,y-1,L1)}}}let grow=(d,k,x,y,fn)=>{let[a,b]=Array.isArray(k)?k:[k,
