@@ -1,7 +1,7 @@
 /* Built by claude/build.mjs. Change claude/src, player/ or mascots/, not this file. */
-import{DOMMatrix,INSTRUMENTS,Image,ImageData,LIGHTS,RARITY,SEASONS,Scene,__export,addEventListener,backgrounds_exports,byRarity,cancelAnimationFrame,clearInterval,clearTimeout,crisp,
-devicePixelRatio,document,ease,el,flash,fonts,getComputedStyle,hill,isKept,language,later,lend,lerp,levelOf,matchMedia,middle,onCanvas,paint,png,putOn,release,removeEventListener,requestAnimationFrame,
-say,setInterval,setTimeout,shine,sketch,until,waterOn}from"./shared.js";var ID=/^[0-9a-f]{12}$/,DAY=/^\d{4}-\d\d-\d\d$/,PNG=/^data:image\/png;base64,[A-Za-z0-9+/=]+$/,KINDS=["everyday","season","together","egg"],AS=["card","photo","postcard"],PLACE=/^(room:)?[a-z]{2,20}$/,
+import{DOMMatrix,INSTRUMENTS,Image,ImageData,LIGHTS,RARITY,SEASONS,Scene,__export,addEventListener,backgrounds_exports,byRarity,cancelAnimationFrame,cleanFlat,clearInterval,clearTimeout,
+crisp,devicePixelRatio,document,ease,el,flash,fonts,getComputedStyle,hill,isKept,language,later,lend,lerp,levelOf,matchMedia,middle,onCanvas,pack,paint,png,putOn,release,removeEventListener,
+requestAnimationFrame,say,setInterval,setTimeout,shine,sketch,textOf,unpack,until,waterOn}from"./shared.js";var ID=/^[0-9a-f]{12}$/,DAY=/^\d{4}-\d\d-\d\d$/,PNG=/^data:image\/png;base64,[A-Za-z0-9+/=]+$/,KINDS=["everyday","season","together","egg"],AS=["card","photo","postcard"],PLACE=/^(room:)?[a-z]{2,20}$/,
 CHANGES=["as","back","fresh","diary","waits","pic","name","clothes","box","wears","was"],WEAR=/^[\w:+-]{1,200}$/,ICONS=["egg","heart","time","star"],text=(x,most=80)=>typeof x=="st\
 ring"?x.slice(0,most):"",whole=(x,from,to)=>Number.isFinite(x)?Math.min(to,Math.max(from,Math.round(x))):from,list=(l,most,one2)=>Array.isArray(l)?l.slice(0,most).map(one2):[],share=x=>Number.
 isFinite(x)?Math.min(1,Math.max(0,x)):0,boxed=l=>Array.isArray(l)&&l.length===4&&l.map(x=>whole(x,0,300)),cleanClothes=raw=>Object.fromEntries(Object.entries(raw&&typeof raw=="obje\
@@ -330,13 +330,13 @@ part2(rx.endsWith("%")?rx:parseFloat(rx),w):w/2,b=ry?part2(ry.endsWith("%")?ry:p
 fills(x.createRadialGradient(0,0,0,0,0,a),steps2(stops,a)),x.fillRect(-cx,-cy*a/b,w,h*a/b),x.restore();return}let turn2={"to top":0,"to right":90,"to bottom":180,"to left":270}[head2]??
 (head2?parseFloat(head2):180),r=turn2*Math.PI/180,[dx,dy]=[Math.sin(r),-Math.cos(r)],far=Math.abs(w*dx)+Math.abs(h*dy),l=steps2(stops,far);if(again){let from=l[0][1],once=l.at(-1)[1]-
 from;once>0&&(l=Array.from({length:Math.min(200,Math.ceil(1/once))},(_,i)=>l.map(([c,at3])=>[c,at3+i*once])).flat()),l=l.filter(([,at3])=>at3<=1)}x.fillStyle=fills(x.createLinearGradient(
-w/2-dx*far/2,h/2-dy*far/2,w/2+dx*far/2,h/2+dy*far/2),l),x.fillRect(0,0,w,h)}function paintBox(x,w,h,look2){let{colour:colour2,shade:shade2,cut,round:round2,edge,shadows=[],light}=look2,
-r=round2?Math.min(w/2,h/2,part2(round2,Math.min(w,h))):0,shape=(by=0,dx=0,dy=0)=>{let path=new Path2D,size2=[w-2*by,h-2*by];return size2[0]>0&&size2[1]>0&&(r?path.roundRect(by+dx,by+
-dy,...size2,Math.max(0,r-by)):path.rect(by+dx,by+dy,...size2)),path};if(x.save(),light&&(x.globalCompositeOperation="screen"),cut){x.beginPath();for(let[a,b]of cut)x.lineTo(part2(a,
-w),part2(b,h));x.clip()}for(let s of shadows.toReversed())if(!s.inside){let[dx=0,dy=0,,wide2=0]=s.at,ring=new Path2D;ring.addPath(shape(-wide2,dx,dy)),ring.addPath(shape()),x.fillStyle=
-s.colour,x.fill(ring,"evenodd")}x.save(),x.clip(shape()),colour2&&(x.fillStyle=colour2,x.fillRect(0,0,w,h)),shade2&&fill(x,w,h,shade2);for(let s of shadows.toReversed())if(s.inside){
-let[dx=0,dy=0,,wide2=0]=s.at,ring=shape();ring.addPath(shape(wide2,dx,dy)),x.fillStyle=s.colour,x.fill(ring,"evenodd")}if(edge){let ring=shape();ring.addPath(shape(edge[0])),x.fillStyle=
-edge[1],x.fill(ring,"evenodd")}x.restore(),x.restore()}var sheet=(w,h)=>{let c=document.createElement("canvas");c.width=w,c.height=h;let x=c.getContext("2d");return x.imageSmoothingEnabled=!1,[c,x]};function print(to,parts2,x,y){for(let p of parts2){
+w/2-dx*far/2,h/2-dy*far/2,w/2+dx*far/2,h/2+dy*far/2),l),x.fillRect(0,0,w,h)}function paintBox(x,w,h,look2){if(!x.fill)return x.fillStyle=look2.colour||"transparent",x.fillRect(0,0,
+w,h);let{colour:colour2,shade:shade2,cut,round:round2,edge,shadows=[],light}=look2,r=round2?Math.min(w/2,h/2,part2(round2,Math.min(w,h))):0,shape=(by=0,dx=0,dy=0)=>{let path=new Path2D,
+size2=[w-2*by,h-2*by];return size2[0]>0&&size2[1]>0&&(r?path.roundRect(by+dx,by+dy,...size2,Math.max(0,r-by)):path.rect(by+dx,by+dy,...size2)),path};if(x.save(),light&&(x.globalCompositeOperation=
+"screen"),cut){x.beginPath();for(let[a,b]of cut)x.lineTo(part2(a,w),part2(b,h));x.clip()}for(let s of shadows.toReversed())if(!s.inside){let[dx=0,dy=0,,wide2=0]=s.at,ring=new Path2D;
+ring.addPath(shape(-wide2,dx,dy)),ring.addPath(shape()),x.fillStyle=s.colour,x.fill(ring,"evenodd")}x.save(),x.clip(shape()),colour2&&(x.fillStyle=colour2,x.fillRect(0,0,w,h)),shade2&&
+fill(x,w,h,shade2);for(let s of shadows.toReversed())if(s.inside){let[dx=0,dy=0,,wide2=0]=s.at,ring=shape();ring.addPath(shape(wide2,dx,dy)),x.fillStyle=s.colour,x.fill(ring,"eveno\
+dd")}if(edge){let ring=shape();ring.addPath(shape(edge[0])),x.fillStyle=edge[1],x.fill(ring,"evenodd")}x.restore(),x.restore()}var sheet=(w,h)=>{let c=document.createElement("canvas");c.width=w,c.height=h;let x=c.getContext("2d");return x.imageSmoothingEnabled=!1,[c,x]};function print(to,parts2,x,y){for(let p of parts2){
 let[a,b,c,d,e,f]=p.m;if(to.save(),to.globalAlpha=p.fade??1,p.within){let[l,t,r,u]=p.within.map(Math.round);to.beginPath(),to.rect(l+x,t+y,r-l,u-t),to.clip()}if(to.setTransform(a,b,
 c,d,e+x,f+y),p.pack||p.px||p.sheet){let w=p.pack?.W??p.sheet?.width??p.w,h=p.pack?.H??p.sheet?.height??p.h,o=p.sheet||sheet(1,1)[0];p.sheet||paint(o,w,h,p.pack?p.px||=p.pack.draw(...p.
 shown):p.px);let[l,t,r,u]=p.clip||[0,0,w,h];r>l&&u>t&&to.drawImage(o,l,t,r-l,u-t,l,t,r-l,u-t)}else p.text?(to.font=`700 ${p.size}px system-ui, sans-serif`,to.textBaseline=p.mid?"mi\
@@ -352,8 +352,8 @@ ceil(ask.measureText(text3).width/z)+4,h=28,base=20,[,big]=make(w*z,h*z);big.fon
 for(let j=0;j<h;j++)for(let i=0;i<w;i++)data[((j*z+z/2)*w*z+i*z+z/2)*4+3]>127&&(x.fillRect(i,j,1,1),left=Math.min(left,i),right=Math.max(right,i));let got={c,left,w:Math.max(0,right-
 left+1),base};return inks.size>200&&inks.clear(),inks.set(text3,got),got}function measure(text3,size2){let[,x]=make(1,1);return x.font=`700 ${size2}px ${SMALLS}`,x.measureText(text3).
 width}var wide=text3=>FOREIGN.test(text3)?measure(text3,TALL):ink(text3).w,ALIGN={left:0,center:.5,right:1};function title(x,text3,a,y,{colour:colour2=DARK,align="left",edge}={}){let k=ink(
-text3),at3=Math.round(a-k.w*ALIGN[align])-k.left,[c,o]=make(k.c.width,k.c.height),put3=(col,dx,dy)=>{o.globalCompositeOperation="copy",o.drawImage(k.c,0,0),o.globalCompositeOperation=
-"source-in",o.fillStyle=col,o.fillRect(0,0,c.width,c.height),x.drawImage(c,at3+dx,Math.round(y)-k.base+dy)};if(edge)for(let i=-1;i<=1;i++)for(let j=-1;j<=2;j++)put3(edge,i,j);put3(
+text3),at3=Math.round(a-k.w*ALIGN[align])-k.left,[c,o]=make(k.c.width,k.c.height),put2=(col,dx,dy)=>{o.globalCompositeOperation="copy",o.drawImage(k.c,0,0),o.globalCompositeOperation=
+"source-in",o.fillStyle=col,o.fillRect(0,0,c.width,c.height),x.drawImage(c,at3+dx,Math.round(y)-k.base+dy)};if(edge)for(let i=-1;i<=1;i++)for(let j=-1;j<=2;j++)put2(edge,i,j);put2(
 colour2,0,0)}function split2(text3,n,long){let w=text3.split(" ");if(n<2||w.length<2)return[text3];let best=null;for(let i=1;i<w.length;i++){let l=[w.slice(0,i).join(" "),w.slice(i).
 join(" ")],most=Math.max(...l.map(long));(!best||most<best.most)&&(best={l,most})}return best.l}var Print=class{constructor(w,h){[this.c,this.x]=make(w,h),this.w=w,this.h=h,this.words=
 []}small(text3,x,y,{colour:colour2=DARK,align="left",size:size2=7.4,most,edge}={}){text3&&this.words.push({text:text3,x,y:y-.2,colour:colour2,align,size:size2,most,edge})}title(text3,x,y,{
@@ -446,10 +446,10 @@ thing]}:p.mid?{...p,wide:p.mid[0],tall:p.mid[1]}:p);function palette(counts,most
 (b=v)}b-a>best[0]&&(best=[b-a,k])}return{l,long:best[0],k:best[1],n:l.reduce((n,x)=>n+x[1],0)}},boxes2=[span([...counts])];for(;boxes2.length<most;){let i=-1,top=0;if(boxes2.forEach(
 (b,q)=>{let v=b.long*Math.sqrt(b.n);b.l.length>1&&v>top&&([top,i]=[v,q])}),i<0)break;let{l,k,n}=boxes2[i];l.sort((a,b)=>at3(a[0])[k]-at3(b[0])[k]);let half=0,cut=0;for(;cut<l.length-
 1&&half<n/2;)half+=l[cut++][1];cut=Math.max(1,cut),boxes2.splice(i,1,span(l.slice(0,cut)),span(l.slice(cut)))}return boxes2.map(({l,n})=>[0,1,2].map(k=>Math.round(l.reduce((s,[c,q])=>s+
-at3(c)[k]*q,0)/n)))}function pack(px,bits){let out=[],clear=1<<bits,LEAST=bits+1,size2=LEAST,next=clear+2,hold=0,held=0,codes=new Map,put3=code=>{for(hold|=code<<held,held+=size2;held>=
-8;)out.push(hold&255),hold>>>=8,held-=8};put3(clear);let now2=px[0];for(let i=1;i<px.length;i++){let key=now2<<8|px[i],got=codes.get(key);if(got!==void 0){now2=got;continue}put3(now2),
-next<4096?(next===1<<size2&&size2<12&&size2++,codes.set(key,next++)):(put3(clear),codes=new Map,size2=LEAST,next=clear+2),now2=px[i]}return put3(now2),next===1<<size2&&size2<12&&size2++,
-put3(clear+1),held&&out.push(hold&255),out}var word2=n=>[n&255,n>>8&255],breathe=()=>new Promise(r=>setTimeout(r));async function gif(w,h,next,ms,rest2=breathe){let views=[],counts=new Map;
+at3(c)[k]*q,0)/n)))}function pack2(px,bits){let out=[],clear=1<<bits,LEAST=bits+1,size2=LEAST,next=clear+2,hold=0,held=0,codes=new Map,put2=code=>{for(hold|=code<<held,held+=size2;held>=
+8;)out.push(hold&255),hold>>>=8,held-=8};put2(clear);let now2=px[0];for(let i=1;i<px.length;i++){let key=now2<<8|px[i],got=codes.get(key);if(got!==void 0){now2=got;continue}put2(now2),
+next<4096?(next===1<<size2&&size2<12&&size2++,codes.set(key,next++)):(put2(clear),codes=new Map,size2=LEAST,next=clear+2),now2=px[i]}return put2(now2),next===1<<size2&&size2<12&&size2++,
+put2(clear+1),held&&out.push(hold&255),out}var word2=n=>[n&255,n>>8&255],breathe=()=>new Promise(r=>setTimeout(r));async function gif(w,h,next,ms,rest2=breathe){let views=[],counts=new Map;
 for(let i=0;;i++){let data=await next(i);if(!data)break;await rest2();let px=new Uint32Array(w*h),was=-1,n=0;for(let q=0,o2=0;q<px.length;q++,o2+=4){let c=data[o2]<<16|data[o2+1]<<
 8|data[o2+2];px[q]=c,c===was?n++:(n&&counts.set(was,(counts.get(was)||0)+n),was=c,n=1)}counts.set(was,(counts.get(was)||0)+n),views.push(px)}let colours=palette(counts),CLEAR3=colours.
 length,bits=Math.max(2,Math.ceil(Math.log2(CLEAR3+1))),nearest=new Map,of=c=>{let k=nearest.get(c);if(k!==void 0)return k;let[r,g,b]=[c>>16&255,c>>8&255,c&255],best=1/0;return colours.
@@ -457,7 +457,7 @@ forEach((q,i)=>{let d=2*(q[0]-r)**2+4*(q[1]-g)**2+3*(q[2]-b)**2;d<best&&([best,k
 ...word2(w),...word2(h),240|bits-1,0,0,...Array.from({length:1<<bits},(_,i)=>colours[i]||[0,0,0]).flat(),33,255,11,..."NETSCAPE2.0".split("").map(c=>c.charCodeAt(0)),3,1,0,0,0])];for(let i=0;i<
 views.length;i++){let px=views[i],old=views[i-1],[a,b,c,d]=[0,0,w-1,h-1];if(old){[a,b,c,d]=[w,h,-1,-1];for(let y=0,q=0;y<h;y++)for(let x=0;x<w;x++,q++)px[q]!==old[q]&&(x<a&&(a=x),x>
 c&&(c=x),y<b&&(b=y),d=y);c<0&&([a,b,c,d]=[0,0,0,0])}let wide2=c-a+1,tall=d-b+1,l=new Uint8Array(wide2*tall);for(let y=0,o2=0;y<tall;y++)for(let x=0;x<wide2;x++,o2++){let q=(y+b)*w+
-x+a;l[o2]=old&&px[q]===old[q]?CLEAR3:of(px[q])}let body=pack(l,bits),out=[33,249,4,old?5:4,...word2(Math.max(2,Math.round(ms[i]/10))),CLEAR3,0];out.push(44,...word2(a),...word2(b),
+x+a;l[o2]=old&&px[q]===old[q]?CLEAR3:of(px[q])}let body=pack2(l,bits),out=[33,249,4,old?5:4,...word2(Math.max(2,Math.round(ms[i]/10))),CLEAR3,0];out.push(44,...word2(a),...word2(b),
 ...word2(wide2),...word2(tall),0,bits);for(let q=0;q<body.length;q+=255){let part3=body.slice(q,q+255);out.push(part3.length,...part3)}out.push(0),chunks.push(Uint8Array.from(out)),
 await rest2()}chunks.push(Uint8Array.of(59));let all=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0)),o=0;for(let c of chunks)all.set(c,o),o+=c.length;return all}var show2=(laid,cut,k,to,ms)=>(ms!==void 0&&laid.at&&(laid.print.hole.under=laid.at(ms)),develop(laid.print,k,cut,laid.dx,laid.dy,to));var book_exports={};__export(book_exports,{BOOK:()=>BOOK,FACE:()=>FACE2,LEFT:()=>LEFT,PAGE:()=>PAGE,RIGHT:()=>RIGHT,TAB:()=>TAB,alone:()=>alone,asks:()=>asks,besides:()=>besides,blank:()=>blank,
 cardPages:()=>cardPages,clip:()=>clip,corners:()=>corners,cover:()=>cover,dayPages:()=>dayPages,doll:()=>doll,face:()=>face,fold:()=>fold,head:()=>head,mark:()=>mark2,open:()=>open2,
@@ -685,10 +685,10 @@ lines||[],fresh=l.filter(([,x])=>!before.some(([,y])=>y===x)),all=[...before,...
 MOST3):all;fresh.length&&write2(day2,{lines:all.filter(x=>few.includes(x))})},away=store.subscribe(()=>{timer||=setTimeout(look2,500)});return{look:look2,stop(){away(),clearTimeout(
 timer)},worked(minutes){let day2=dayKey(now2());write2(day2,{minutes:(days()[day2]?.minutes||0)+minutes})}}}var BIRD="bird",W=30,H=24,FEET2=17,INK2="#17131f",BLUE={"#fff0a0":"#d3f3ff","#ffd04f":"#79c8f5","#e09a2b":"#3c83c4","#f3ba41":"#5aa7e4","#906426":"#2b5a92"},BOX=["...rkk...","kkkkk\
 kkkk","kllkccccK","kwlkbbbbk","kllkbbbbk","kkkkkkkkk"],KEY={k:INK2,K:INK2,r:"#ff5f6d",l:"#9fdcff",w:"#ffffff",c:"#8d87ab",b:"#6b6588"};function draw(pack3,f,{fly=!1,up=0}={}){let from=pack3.
-draw("bird",f,{colour:"brown",fly,shadow:!1}),px=Array(W*H).fill(null),put3=(x,y,c)=>{x>=0&&x<W&&y>=0&&y<H&&(px[y*W+x]=c)},has2=[];from.forEach((c,i)=>c&&has2.push([i%pack3.W,Math.
-floor(i/pack3.W),c]));let left=Math.min(...has2.map(h=>h[0])),low2=Math.max(...has2.map(h=>h[1])),x0=FEET2-8,y0=H-1-low2;for(let[x,y,c]of has2)put3(x0+x-left,y0+y,BLUE[c]||c);let cx=x0+
-Math.round(lerp(0,-6,up)),cy=Math.round(lerp(H-6,H-12,up)),neck=H-(fly?9:7);if(up<1)for(let[a,b]of[[1,4],[8,9]])for(let y=neck;y<cy;y++)put3(Math.round(lerp(x0+b,cx+a,(y-neck)/Math.
-max(1,cy-neck))),y,"#d8475c");return BOX.forEach((row,y)=>[...row].forEach((c,x)=>KEY[c]&&put3(cx+x,cy+y,KEY[c]))),px}function perch({x,y,half,high,x0,x1,top,u}){let side=x-x0>x1-x?
+draw("bird",f,{colour:"brown",fly,shadow:!1}),px=Array(W*H).fill(null),put2=(x,y,c)=>{x>=0&&x<W&&y>=0&&y<H&&(px[y*W+x]=c)},has2=[];from.forEach((c,i)=>c&&has2.push([i%pack3.W,Math.
+floor(i/pack3.W),c]));let left=Math.min(...has2.map(h=>h[0])),low2=Math.max(...has2.map(h=>h[1])),x0=FEET2-8,y0=H-1-low2;for(let[x,y,c]of has2)put2(x0+x-left,y0+y,BLUE[c]||c);let cx=x0+
+Math.round(lerp(0,-6,up)),cy=Math.round(lerp(H-6,H-12,up)),neck=H-(fly?9:7);if(up<1)for(let[a,b]of[[1,4],[8,9]])for(let y=neck;y<cy;y++)put2(Math.round(lerp(x0+b,cx+a,(y-neck)/Math.
+max(1,cy-neck))),y,"#d8475c");return BOX.forEach((row,y)=>[...row].forEach((c,x)=>KEY[c]&&put2(cx+x,cy+y,KEY[c]))),px}function perch({x,y,half,high,x0,x1,top,u}){let side=x-x0>x1-x?
 -1:1,at3=x+side*(half+58*u);return{x:Math.max(x0+24*u,Math.min(x1-24*u,at3)),y:Math.max(top+(H+6)*u,y-high-6*u),side}}var Reporter=class{constructor(w,top){Object.assign(this,{w,top,
 dir:-1,up:0,fly:!0}),this.pack=w.packs.find(p=>p.id==="bruno"),this.u=w.unit,this.el=el("canvas","pxm-extra pxm-top pxm-snap",w.layer),this.el.style.width=W*this.u+"px",this.el.style.
 transformOrigin="50% 100%"}get high(){return 14*this.u}show(t){let f=Math.floor(t/1e3*30)%60,up=Math.round(this.up*4)/4,key=[f,this.fly,up].join();key!==this.last&&(this.last=key,paint(
@@ -1328,31 +1328,17 @@ m62 0q-9 0-5-5q-5-5 0-9q0-8 5-5q5-5 9 0q8 0 5 5q5 5 0 8q0 9-5 5q-5 5-8 0m-125 0q
 empty).split(`
 `)){let l="";for(let word3 of line2.split(" ")){let next=l?`${l} ${word3}`:word3;l&&measure(next,size2)>w?(out.push(l),l=word3):l=next}out.push(l)}g.font=`700 ${size2*fine}px 'Pixe\
 l Mascots Small'`,g.fillStyle=text3?"#5a6fae":"#b9a583",out.slice(0,Math.floor(h/step2)).forEach((l,i)=>g.fillText(l,x*fine,(y+13+i*step2)*fine))}function createFlat({album,show:show3,
-words:words2}){let{flat:flat2}=album,done=null,spots=[],first=0,run2=0,box2=({x,y,w,h})=>({x:x*done.k,y:y*done.k,w:w*done.k,h:h*done.k}),put3=next=>{done=next;let{v,p,k,picture:picture2,
+words:words2}){let{flat:flat2}=album,done=null,spots=[],first=0,run2=0,box2=({x,y,w,h})=>({x:x*done.k,y:y*done.k,w:w*done.k,h:h*done.k}),put2=next=>{done=next;let{v,p,k,picture:picture2,
 fine}=done;if(spots=p.spots.map(s=>({...s,label:s.label==="close"?words2("book_close"):s.label})),p.strip&&v.to>v.from)for(let i=0;i<p.strip.many;i++)spots.push({x:p.strip.x+i*p.strip.
 w/p.strip.many,y:p.strip.y,w:p.strip.w/p.strip.many,h:p.strip.h,label:`${words2("dragIt")} ${i+1}`,does:{at:v.from+i/(p.strip.many-1)*(v.to-v.from)}});p.note&&writes(done,p.note,v.
 note,words2("book_note")),show3({picture:picture2,fine,k,w:p.w*k,h:p.h*k,book:done.book,spots:spots.map((s,n)=>({...box2(s),n,label:s.label,..."on"in s&&{on:!!s.on}})),name:p.name&&
 {...box2(p.name),text:v.rec?.name||""},note:p.note&&{...box2(p.note),text:v.note||"",day:v.day,letters:p.note.size*k,line:p.note.step*k},says:flat2.says,turns:[-1,1].map(by=>done.half&&
 done.side!==(by>0?1:0)||p.spots.some(s=>s.does.turn===by))}),done.both.news&&flat2.see(v,done.both.news,done.half?done.side:void 0)};async function draw2(){let n=++run2,v=flat2.view;
-if(!v)return done=null,show3(null);try{let next=await flat2.draw(v,done,first);return n!==run2?void 0:next?(next.half&&(first=0),put3(next)):flat2.lost(v)}catch(e){return console.error(
-e),n===run2&&album.close()}}flat2.hear(draw2);function step2(by){if(done){if(done.half&&done.side!==(by>0?1:0))return put3(flat2.turned(done,by>0?1:0));if(done.both.spots.some(s=>s.
+if(!v)return done=null,show3(null);try{let next=await flat2.draw(v,done,first);return n!==run2?void 0:next?(next.half&&(first=0),put2(next)):flat2.lost(v)}catch(e){return console.error(
+e),n===run2&&album.close()}}flat2.hear(draw2);function step2(by){if(done){if(done.half&&done.side!==(by>0?1:0))return put2(flat2.turned(done,by>0?1:0));if(done.both.spots.some(s=>s.
 does.turn===by))return first=by>0?0:1,flat2.does({turn:by})}}return{step:step2,draw:draw2,press(n){let s=spots[n];if(s)return"at"in s.does?flat2.move(done.v,s.does.at):s.does.turn?
 step2(s.does.turn):flat2.does(s.does)},rename(text3){let name=String(text3).trim().slice(0,40);return name&&name!==done?.v.rec?.name?flat2.does({name}):void 0},write(day2,text3){flat2.
-writeDay(day2,{note:String(text3).slice(0,400)}),done?.v.day===day2&&(done.v.note=String(text3).slice(0,400))},close:()=>flat2.does({close:!0})}}var bytesOf=text3=>Uint8Array.from(atob(text3),c=>c.charCodeAt(0)),textOf=bytes=>{let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(
-s)},through=async(bytes,way)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(way)).arrayBuffer()),Bytes=class{constructor(){this.a=new Uint8Array(65536),this.
-n=0}put(v){if(this.n+5>this.a.length){let a=new Uint8Array(this.a.length*2);a.set(this.a),this.a=a}for(;v>127;)this.a[this.n++]=v&127|128,v>>>=7;this.a[this.n++]=v}};function put2(out,px,was,colours){
-let i=0,n=px.length,old=was?k=>was[k]:()=>0;for(;i<n;){let from=i;for(;i<n&&px[i]===old(i);)i++;let a=i;for(;i<n&&px[i]!==old(i);)i++;out.put(a-from),out.put(i-a);for(let k=a;k<i;k++){
-let c=colours.get(px[k]);c===void 0&&colours.set(px[k],c=colours.size),out.put(c)}}}async function pack2({cuts,poses,...plain3},rest2=async()=>{}){let out=new Bytes,colours=new Map,
-w=cuts[0].width,h=cuts[0].height,was=null;for(let c of cuts){let{px}=c;put2(out,px,was,colours),was=px,await rest2()}let things=(poses?.things||[]).map(c=>(put2(out,c.px,null,colours),
-[c.width,c.height])),head2=new TextEncoder().encode(JSON.stringify({...plain3,v:1,n:cuts.length,w,h,things,frames:poses?.frames,colours:[...colours.keys()]})),all=new Uint8Array(4+
-head2.length+out.n);return new DataView(all.buffer).setUint32(0,head2.length),all.set(head2,4),all.set(out.a.subarray(0,out.n),4+head2.length),textOf(await through(all,new CompressionStream(
-"deflate")))}async function unpack(text3){let all=await through(bytesOf(text3),new DecompressionStream("deflate")),size2=new DataView(all.buffer).getUint32(0),{v,n,w,h,things,frames,
-colours,...plain3}=JSON.parse(new TextDecoder().decode(all.subarray(4,4+size2)));if(v!==1||!(n>0)||!(w*h>0)||w*h>1e6)throw new Error("not one of our pictures");let starts=[4+size2],
-i=0,get=()=>{let x=0,by=0,b;do b=all[i++],x|=(b&127)<<by,by+=7;while(b>127);return x},read=(from2,long,px2)=>{i=from2;for(let k=0;k<long;){k+=get();for(let q=get();q>0;q--,k++){let c=get();
-px2&&(px2[k]=colours[c])}if(i>all.length)throw new Error("not all of it is here")}return i};for(let k=0;k<n;k++)starts.push(read(starts[k],w*h));let at3=-1,px=null,sheet3=k=>{if(k===
-at3)return px;px=k>at3&&px?px.slice():new Uint32Array(w*h);for(let q=k>at3?at3+1:0;q<=k;q++)read(starts[q],w*h,px);return at3=k,px},made2=[],from=starts[n];for(let[a,b]of things||[]){
-let p=new Uint32Array(a*b);from=read(from,a*b,p),made2.push({width:a,height:b,px:p})}return{...plain3,cuts:Array.from({length:n},(_,k)=>({width:w,height:h,get px(){return sheet3(k)}})),
-...frames&&{poses:{things:made2,frames}}}}var cleanFlat=raw=>typeof raw?.film=="string"&&raw.film.length<36e5&&/^[A-Za-z0-9+/]+=*$/.test(raw.film)?{film:raw.film}:null;var EVERY=100,BACK=1e4,LONG=12e4,DEEP=[["pxm-back",0],["pxm-behind",1],["pxm-front",5],["pxm-top",3],["pxm-among",2],["pxm-pet",2]],deep=e=>DEEP.find(([c])=>e.classList.contains(c))?.[1]??
+writeDay(day2,{note:String(text3).slice(0,400)}),done?.v.day===day2&&(done.v.note=String(text3).slice(0,400))},close:()=>flat2.does({close:!0})}}var EVERY=100,BACK=1e4,LONG=12e4,DEEP=[["pxm-back",0],["pxm-behind",1],["pxm-front",5],["pxm-top",3],["pxm-among",2],["pxm-pet",2]],deep=e=>DEEP.find(([c])=>e.classList.contains(c))?.[1]??
 4,inPixels=(t,wide2,tall)=>t.replace(/translate([XY]?)\(([^)]*)\)/g,(_,way,l)=>{let px=l.split(",").map((v,i)=>v.trim().endsWith("%")?`${parseFloat(v)/100*(way==="Y"||i?tall:wide2)}\
 px`:v);return`translate${way}(${px.join(",")})`});function place2(style,wide2,tall,u,k){let m=new DOMMatrix(style.transform==="none"?"":inPixels(style.transform,wide2,tall)),[ox,oy]=(style.
 transformOrigin||"0 0").split(" ").map((v,i)=>v.endsWith("%")?parseFloat(v)/100*[wide2,tall][i]:parseFloat(v)||0),e=(m.e+ox-m.a*ox-m.c*oy)/u,f=(m.f+oy-m.b*ox-m.d*oy)/u,even=!m.b&&!m.
@@ -1470,7 +1456,7 @@ said=told2,saidAt=0,here=!1,room2={w:700,h:560,cw:8,ch:20},send=(head2,body)=>{o
 name)||lists.set(name,version),none?null:{json:async()=>JSON.parse(text3)}},async put(at3,text3){let name=nameOf(at3),[{stale,version}]=await call({do:"put",name,version:ID3.test(name)?
 void 0:lists.get(name)},text3);if(stale)throw Object.assign(new Error("somebody else wrote it"),{stale});ID3.test(name)||lists.set(name,version)},del:at3=>call({do:"del",name:nameOf(
 at3)}),names:async()=>(await call({do:"names"}))[0].names},{film:cleanFlat,locks:null}),desktop={...keep,book:()=>keep.book().then(b=>(here=!0,changed2(),b),()=>null),async store({
-cuts,ms,still,poses,dark,...plain3}){let rest2=()=>new Promise(r=>setTimeout(r));return here&&keep.store({...plain3,film:await pack2({cuts,ms,still,poses,dark},rest2)})},film:async id2=>unpack(
+cuts,ms,still,poses,dark,...plain3}){let rest2=()=>new Promise(r=>setTimeout(r));return here&&keep.store({...plain3,film:await pack({cuts,ms,still,poses,dark},rest2)})},film:async id2=>unpack(
 (await keep.film(id2)).film),async save(bytes,called){let end=bytes[0]===71?".gif":".png",[{called:as}]=await call({do:"save",name:called.endsWith(end)?called:called+end},textOf(bytes));
 return`Downloads/${as}`}},moments=new Moments(()=>store.world),album=createAlbum({React:null,store,desktop,moments,shares:!1,stills:!0,copies:!1,later,cached:3,t,room:()=>({w:room2.
 w,h:room2.h}),changed:changed2}),pages=0,last="",flat2=createFlat({album,words:t,async show(x){let n=++pages;if(!x)return last="",send({page:null});let{picture:picture2,w,h,spots,name,

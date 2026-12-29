@@ -1,7 +1,7 @@
 /* Built by claude/build.mjs. Change claude/src, player/ or mascots/, not this file. */
-import{Animator,CHOICES,MAX_HELPERS,MAX_THINGS,ONE,PARCELS,Pet,RARITY,achievementsFor,achievementsOf,badge,bought,byRarity,coloured,createMascots,cupboard,cut,document,dots,due,emit,
-hungry,layer,letters,levelOf,localStorage,medalDay,nameOf,nap,onShow,paint,point,priceOf,progress,putOn,rarityOf,run,say,sealed,seasonOf,secretsOf,setDensity,setTimeout,snailLine,tidy,
-times,under}from"./shared.js";var TIPS=[{id:"github",name:"GitHub Sponsors",short:"Sponsors",url:"https://github.com/sponsors/DumiFlex"},{id:"kofi",name:"Ko-fi",short:"Ko-fi",url:"https://ko-fi.com/dumiflex"},{
+import{Animator,CHOICES,MAX_HELPERS,MAX_THINGS,ONE,PARCELS,Pet,RARITY,achievementsFor,achievementsOf,badge,bought,byRarity,chunk,coloured,createMascots,cupboard,cut,deflate,document,
+dots,due,emit,hungry,joined,layer,letters,levelOf,localStorage,medalDay,nameOf,nap,onShow,paint,point,priceOf,progress,putOn,rarityOf,run,say,sealed,seasonOf,secretsOf,setDensity,setTimeout,
+snailLine,textOf,tidy,times,under}from"./shared.js";var TIPS=[{id:"github",name:"GitHub Sponsors",short:"Sponsors",url:"https://github.com/sponsors/DumiFlex"},{id:"kofi",name:"Ko-fi",short:"Ko-fi",url:"https://ko-fi.com/dumiflex"},{
 id:"paypal",name:"PayPal",short:"PayPal",url:"https://paypal.me/DumiFlex"}],LINKS=[["website","https://dumiflex.github.io/pixel-mascots/"],["problem","https://github.com/DumiFlex/p\
 ixel-mascots/issues"],["creditsAll","https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md"],["impressum","https://wp.dumiflex.dev/impressum"]],signed=packs2=>packs2.filter(
 p=>!p.custom&&!p.from),dressed=(p,tipped)=>(tipped&&p.wear.find(x=>x.reward==="tip")||p.wear[0]).id,crewOf=(packs2,tipped)=>signed(packs2).map(p=>({id:p.id,name:p.name,looks:[dressed(
@@ -92,13 +92,9 @@ now.id)&&idle(pack);let own=pack.dress(now.opts.wear||props.wear,props.colour),{
  ${rows}`;if(look1===shown)return;shown=look1,paint(canvas,pack.W,pack.H,pack.draw(now.id,Math.min(now.f,pack.total(now.id)-1),{...own,...look2,lying:skip,cycles:1}));let{w,h}=props.
 cell,x0=columns*w/2-pack.feet.x*UNIT,y0=props.height-props.ground+4-pack.feet.y*UNIT,r=v=>Math.round(v*1e3)/1e3;kids=mesh(canvas.px,pack.W,pack.H).map(([a,b,c,d,v])=>Box1(surface,{
 position:"absolute",left:r((x0+a*UNIT)/w),top:r((y0+b*UNIT)/h),width:r(((c-a)*UNIT+.1)/w),height:r(((d-b)*UNIT+.1)/h),backgroundColor:css(v)})),kids.length>620&&(kids.length=620),surface.
-setState(++turn)}var Box1=(surface,p)=>surface.elements.Box(p);var SUMS=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^3988292384:n>>>1;return n}),sum2=l=>~l.reduce((n,b)=>n>>>8^SUMS[(n^b)&255],-1),chunk=(kind,data)=>{let out=new Uint8Array(
-12+data.length),v=new DataView(out.buffer);return v.setUint32(0,data.length),out.set([...kind].map(c=>c.charCodeAt(0)),4),out.set(data,8),v.setUint32(8+data.length,sum2(out.subarray(
-4,8+data.length))),out},pressed=async raw=>new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());async function png({
-w,h,data},k){let line=1+w*k*3,raw=new Uint8Array(line*h*k),head=new DataView(new ArrayBuffer(13));for(let y=0;y<h;y++){let top=y*k*line;for(let x=0;x<w*k;x++){let i=(y*w+(x/k|0))*4;
-raw.set(data.subarray(i,i+3),top+1+x*3)}for(let i=1;i<k;i++)raw[top+i*line]=2}head.setUint32(0,w*k),head.setUint32(4,h*k),head.setUint8(8,8),head.setUint8(9,2);let parts=[new Uint8Array(
-[137,80,78,71,13,10,26,10]),chunk("IHDR",new Uint8Array(head.buffer)),chunk("IDAT",await pressed(raw)),chunk("IEND",new Uint8Array)],text="";for(let p of parts)for(let b of p)text+=
-String.fromCharCode(b);return btoa(text)}function cut2(pack,px,pad,whole){let w=Math.min(pack.W,pack.body.w+pad),h=Math.min(pack.H,pack.body.h+pad),x0=Math.max(0,Math.min(pack.W-w,Math.round(pack.feet.x-w/2))),y0=Math.max(
+setState(++turn)}var Box1=(surface,p)=>surface.elements.Box(p);async function png({w,h,data},k){let line=1+w*k*3,raw=new Uint8Array(line*h*k),head=new DataView(new ArrayBuffer(13));for(let y=0;y<h;y++){let top=y*k*line;for(let x=0;x<w*k;x++){let i=(y*
+w+(x/k|0))*4;raw.set(data.subarray(i,i+3),top+1+x*3)}for(let i=1;i<k;i++)raw[top+i*line]=2}head.setUint32(0,w*k),head.setUint32(4,h*k),head.setUint8(8,8),head.setUint8(9,2);let parts=[
+new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",new Uint8Array(head.buffer)),chunk("IDAT",await deflate(raw)),chunk("IEND",new Uint8Array)];return textOf(joined(parts))}function cut2(pack,px,pad,whole){let w=Math.min(pack.W,pack.body.w+pad),h=Math.min(pack.H,pack.body.h+pad),x0=Math.max(0,Math.min(pack.W-w,Math.round(pack.feet.x-w/2))),y0=Math.max(
 0,pack.feet.y+2-h);if(whole){px=tidy(pack,px);let[x1,y1]=[x0+w,y0+h];px.forEach((on2,i)=>{if(!on2)return;let x=i%pack.W,y=Math.floor(i/pack.W);[x0,x1,y0,y1]=[Math.min(x0,x),Math.max(
 x1,x+1),Math.min(y0,y),Math.max(y1,y+1)]}),[w,h]=[x1-x0,y1-y0]}let out=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)out.push(px[(y+y0)*pack.W+x+x0]);return{w,h,px:out}}var dotsOf=({w,
 h,px})=>{let c=document.createElement("canvas");return paint(c,w,h,px),{w,h,px:c.px}};function trim({w,h,px}){let x0=w,x1=0,y0=h,y1=0;if(px.forEach((v,i)=>{if(!(v>>>24))return;let x=i%

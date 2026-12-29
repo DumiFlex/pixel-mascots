@@ -1,4 +1,6 @@
 /* A picture as a PNG file, without a browser. px: a number for each pixel, as in pen.js */
+import { deflate } from './zip.js';
+
 const SUMS = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let i = 0; i < 8; i++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1;
   return n;
@@ -8,7 +10,7 @@ const sum = l => {
   for (let i = 0; i < l.length; i++) n = (n >>> 8) ^ SUMS[(n ^ l[i]) & 255];
   return ~n;
 };
-const chunk = (kind, data) => {
+export const chunk = (kind, data) => {
   const out = new Uint8Array(12 + data.length),
     v = new DataView(out.buffer);
   v.setUint32(0, data.length);
@@ -20,8 +22,6 @@ const chunk = (kind, data) => {
   v.setUint32(8 + data.length, sum(out.subarray(4, 8 + data.length)));
   return out;
 };
-const pressed = async raw =>
-  new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
 /* up to so many colours: a list of them, and a number for each pixel */
 function counted(px) {
   const l = new Map(),
@@ -41,6 +41,15 @@ function counted(px) {
   }
   return { colours: [...l.keys()], out };
 }
+export const joined = parts => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+};
 export async function png({ width: w, height: h, px }) {
   const few = counted(px),
     each = few ? 1 : 4,
@@ -72,12 +81,6 @@ export async function png({ width: w, height: h, px }) {
       ),
     );
   }
-  parts.push(chunk('IDAT', await pressed(raw)), chunk('IEND', new Uint8Array()));
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let o = 0;
-  for (const p of parts) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
+  parts.push(chunk('IDAT', await deflate(raw)), chunk('IEND', new Uint8Array()));
+  return joined(parts);
 }

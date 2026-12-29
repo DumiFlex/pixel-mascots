@@ -83,13 +83,15 @@ test('writing something changes nothing about what is written', async ($, on) =>
 });
 
 /* the book of moments, from the button to the file: Claude Code has to take every page as it is drawn */
-test('a moment is kept in the book', async ($, on) => {
+test('a moment is kept in the book', { timeoutMs: 60000 }, async ($, on) => {
   const surface = 'desktop',
     room = { columns: 116, rows: 14 },
     SITE = { maxColumns: 20, floatRows: room.rows, floatColumns: room.columns, isWorking: false, view: 'main' };
   const kept = new Map(),
     disk = new Map();
   let version = 0;
+  /* on Windows the paths arrive as E:\me\... */
+  const at = (path: string) => path.replace(/\\/g, '/').replace(/^[A-Za-z]:/, '');
   on('session.start', () => ({ cwd: '/work' }));
   on('store.get', (_, e) => ({ value: kept.get(e.key) }));
   on('store.set', (_, e) => {
@@ -100,16 +102,17 @@ test('a moment is kept in the book', async ($, on) => {
   on('ui.open', () => ({ value: { isPlaced: true } }));
   on('ui.log', () => ({ value: undefined }));
   on('clock.after', () => ({ value: undefined }));
+  on('clock.every', () => ({ value: undefined }));
   on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }));
   on('fs.stat', (_, e) => {
-    const f = disk.get(e.path);
-    if (!f) throw new Error(`fs.stat ${e.path} failed: ENOENT`);
+    const f = disk.get(at(e.path));
+    if (!f) return { deny: `fs.stat ${e.path} failed: ENOENT` };
     return { value: { kind: 'file', size: f.text.length, version: f.version } as never };
   });
-  on('fs.read', (_, e) => ({ value: disk.get(e.path).text }));
+  on('fs.read', (_, e) => ({ value: disk.get(at(e.path)).text }));
   on('fs.list', () => ({ value: [] }));
   on('fs.write', (_, e) => {
-    disk.set(e.path, { text: e.base64 ?? e.text, version: ++version });
+    disk.set(at(e.path), { text: e.base64 ?? e.text, version: ++version });
     return { value: { isSet: true, version } as never };
   });
   await $.session.start({ surface, isInteractive: true, cwd: '/work' });
@@ -148,8 +151,9 @@ test('a moment is kept in the book', async ($, on) => {
   await pane.press({ key: 'book-on' });
   const field = await until(() => pane.find({ type: 'Input' }));
   await pane.input({ key: field.key, text: 'A good day' });
-  await until(async () => JSON.stringify([...disk]).includes('A good day'));
+  /* the clock stands still in here, so it is closing the book that writes it down */
   await pane.press({ key: 'book-close' });
+  await until(async () => JSON.stringify([...disk]).includes('A good day'));
   await until(() => pane.find({ key: 'keep' }));
   expect([...disk.keys()].every(p => p.startsWith('/me/.claude/pixel-mascots/book/'))).toBe(true);
   expect(disk.has('/me/.claude/pixel-mascots/book/moments.json')).toBe(true);

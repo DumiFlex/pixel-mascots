@@ -120,6 +120,11 @@ function fill(x, w, h, { kind, head = '', stops, again, each }) {
 }
 /* w, h: how large it is. It is painted from 0, 0 */
 export function paintBox(x, w, h, look) {
+  /* the canvas of the places without a page has no shapes (flat/pen.js), and no such box ever stands there (flat/page.js) */
+  if (!x.fill) {
+    x.fillStyle = look.colour || 'transparent';
+    return x.fillRect(0, 0, w, h);
+  }
   const { colour, shade, cut, round, edge, shadows = [], light } = look,
     r = round ? Math.min(w / 2, h / 2, part(round, Math.min(w, h))) : 0,
     shape = (by = 0, dx = 0, dy = 0) => {

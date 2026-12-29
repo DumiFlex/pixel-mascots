@@ -1,23 +1,8 @@
 /* A picture with many colours as a PNG, every pixel k by k: written as shapes it would be longer than a panel may be */
-const SUMS = Uint32Array.from({ length: 256 }, (_, n) => {
-  for (let i = 0; i < 8; i++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1;
-  return n;
-});
-const sum = l => ~l.reduce((n, b) => (n >>> 8) ^ SUMS[(n ^ b) & 255], -1);
-const chunk = (kind, data) => {
-  const out = new Uint8Array(12 + data.length),
-    v = new DataView(out.buffer);
-  v.setUint32(0, data.length);
-  out.set(
-    [...kind].map(c => c.charCodeAt(0)),
-    4,
-  );
-  out.set(data, 8);
-  v.setUint32(8 + data.length, sum(out.subarray(4, 8 + data.length)));
-  return out;
-};
-const pressed = async raw =>
-  new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+import { chunk, joined } from '../../desktop/src/flat/png.js';
+import { textOf } from '../../desktop/src/flat/film.js';
+import { deflate } from '../../desktop/src/flat/zip.js';
+
 /* p: { w, h, data } of player/backgrounds, without a clear pixel in it. Gives the file as base64 */
 export async function png({ w, h, data }, k) {
   const line = 1 + w * k * 3,
@@ -39,10 +24,8 @@ export async function png({ w, h, data }, k) {
   const parts = [
     new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk('IHDR', new Uint8Array(head.buffer)),
-    chunk('IDAT', await pressed(raw)),
+    chunk('IDAT', await deflate(raw)),
     chunk('IEND', new Uint8Array()),
   ];
-  let text = '';
-  for (const p of parts) for (const b of p) text += String.fromCharCode(b);
-  return btoa(text);
+  return textOf(joined(parts));
 }

@@ -1008,7 +1008,7 @@ async function spite(s, p, g, side) {
   g.do(x => (face(x, p), x.loop(x.pick('scared'))));
   await s.wait(700);
   await s._(p.walk(n.x + side * (p.pack.nest.gap + 4) * s.u));
-  s.shot([p, q], n.front);
+  s.shot([p, g.pet], n.front);
   const apart = n.takeApart(p);
   /* the second pull, and there is nothing left to sit in */
   g.do(async x => {

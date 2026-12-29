@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { deflateSync, inflateSync } from 'node:zlib';
 import { inbox, outbox, unwrap, wrap } from '../claude/src/mail.js';
 import { shelf } from '../claude/src/shelf.js';
 import { cleanFlat, pack, unpack } from '../desktop/src/flat/film.js';
 import { png } from '../desktop/src/flat/png.js';
+import { deflate, inflate } from '../desktop/src/flat/zip.js';
 
 test('whoever is given $ outside register.js is a function declaration: Claude Code refuses the mod otherwise', () => {
   const s = readFileSync(new URL('../claude/src/shelf.js', import.meta.url), 'utf8');
@@ -99,6 +101,32 @@ test('a saved picture goes to Downloads, never over another one, and its name ca
   assert.deepEqual(m.get('/me/Downloads/Gus The race.png').data, { base64: 'AAAA' });
   assert.ok([...m.keys()].every(p => /^\/me\/Downloads\/[^/]+$/.test(p)));
   await assert.rejects(shelf($, 'save', 'x.exe', 'AAAA'), /not a picture/);
+});
+
+/* A mod has only what Claude Code gives it, and node has more, so nothing else here would notice */
+test('the mod asks for nothing that Claude Code doesn’t have', () => {
+  for (const f of ['album', 'shared', 'stage'])
+    assert.doesNotMatch(
+      readFileSync(new URL(`../claude/hooks/${f}.js`, import.meta.url), 'utf8'),
+      /new (Response|Blob|CompressionStream|DecompressionStream)\b/,
+      f,
+    );
+});
+test('what is pressed together unfolds again, here and everywhere', async () => {
+  let n = 7;
+  const dice = () => (n = (n * 48271) % 2147483647),
+    texts = [0, 1, 3, 200, 70000, 300000].flatMap(long =>
+      [1, 4, 256].map(kinds => Uint8Array.from({ length: long }, () => dice() % kinds)),
+    );
+  texts.push(new Uint8Array(readFileSync(new URL(import.meta.url))));
+  for (const x of texts) {
+    const small = await deflate(x);
+    assert.ok(small.length <= x.length * 1.01 + 64);
+    assert.deepEqual(new Uint8Array(inflateSync(small)), x);
+    assert.deepEqual(await inflate(small), x);
+    for (const level of [0, 1, 9]) assert.deepEqual(await inflate(new Uint8Array(deflateSync(x, { level }))), x);
+    if (small.length > 40) await assert.rejects(inflate(small.slice(0, small.length >> 1)));
+  }
 });
 
 test('a film comes back as it was, in any order', async () => {

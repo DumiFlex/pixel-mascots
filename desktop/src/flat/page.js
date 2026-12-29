@@ -47,7 +47,11 @@ export const later = draw => {
     },
   };
 };
-export const blobOf = async c => new Blob([await png(c)], { type: 'image/png' });
+/* what a Blob is asked for here. A mod of Claude has none */
+export const blobOf = async c => {
+  const b = await png(c);
+  return { type: 'image/png', arrayBuffer: async () => b.buffer };
+};
 /* what is on it, as a word */
 export const mark = ({ width, height, px }) => {
   let a = 0x811c9dc5,

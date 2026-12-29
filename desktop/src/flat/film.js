@@ -1,6 +1,8 @@
 /* The pictures of a moment as one piece of text, for the places without a browser: there is nothing there that makes a PNG quickly, and
    what they keep has to go through a narrow door. Every sheet only says what is different from the one before, in numbers of a
    list of colours, and all of it is packed. Read again a sheet is only drawn when somebody looks at it. */
+import { deflate, inflate } from './zip.js';
+
 const VERSION = 1,
   MOST = 3.6e6; // letters of one moment: Claude writes no file over 4 MiB
 
@@ -10,8 +12,6 @@ export const textOf = bytes => {
   for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(s);
 };
-const through = async (bytes, way) =>
-  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(way)).arrayBuffer());
 
 /* bytes that go on for as long as there are some */
 class Bytes {
@@ -75,11 +75,11 @@ export async function pack({ cuts, poses, ...plain }, rest = async () => {}) {
   new DataView(all.buffer).setUint32(0, head.length);
   all.set(head, 4);
   all.set(out.a.subarray(0, out.n), 4 + head.length);
-  return textOf(await through(all, new CompressionStream('deflate')));
+  return textOf(await deflate(all, rest));
 }
 
 export async function unpack(text) {
-  const all = await through(bytesOf(text), new DecompressionStream('deflate')),
+  const all = await inflate(bytesOf(text)),
     size = new DataView(all.buffer).getUint32(0),
     { v, n, w, h, things, frames, colours, ...plain } = JSON.parse(new TextDecoder().decode(all.subarray(4, 4 + size)));
   if (v !== VERSION || !(n > 0) || !(w * h > 0) || w * h > 1e6) throw new Error('not one of our pictures');
