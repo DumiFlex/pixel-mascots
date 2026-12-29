@@ -458,7 +458,7 @@ const BAYS = {
         t.rect(-39, 60, 38, 2, '#8fd8e0');
       });
       p.part(t =>
-        t.art(-24, 52, ['..yyy..', '..yky..', 'o.yyy..', '.yyyyyy', '.yyyyy.'], { y: '#ffd84a', k: '#33242a', o: '#f08a3c' }),
+        t.art(-8, 52, ['..yyy..', '..yky..', 'o.yyy..', '.yyyyyy', '.yyyyy.'], { y: '#ffd84a', k: '#33242a', o: '#f08a3c' }),
       );
       /* a scroll */
       p.wood(-30, 14, 20, 2, '#5a3424');
@@ -608,7 +608,7 @@ const BAYS = {
   ],
   brick: [
     p => {
-      arch(p, -12, 14, 28, 36);
+      arch(p, -12, 11, 28, 36);
       pile(p, 20, 86, 6, 4);
       /* a barrow */
       under(p, -34, 87, 44);
@@ -623,7 +623,7 @@ const BAYS = {
     },
     p => {
       pile(p, -48, 87, 4, 3);
-      arch(p, -14, 14, 28, 36);
+      arch(p, -14, 11, 28, 36);
       board(p, 22, 34, 28, '#8a5a3a');
       jars(p, [
         [27, 34, '#7f9a90', 4],

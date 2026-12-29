@@ -298,6 +298,10 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   top: 0;
   left: 0;
 }
+/* what stands up is larger than the book */
+.pxm-book.pxm-turns {
+  overflow: visible;
+}
 .pxm-turns canvas:not(.pxm-over),
 .pxm-opens .pxm-shut {
   visibility: hidden;
@@ -332,6 +336,38 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
 }
 .pxm-leaf button:is(:hover, :active) {
   background: linear-gradient(var(--wash), var(--wash)) var(--lit, 0 0 / 100% 100%) no-repeat;
+}
+/* a tab that lies under another one comes up in front of it */
+.pxm-leaf button.pxm-rises {
+  background: none;
+}
+.pxm-rises canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.pxm-rises:is(:hover, :active, :focus-visible) {
+  z-index: 1;
+}
+.pxm-rises:is(:hover, :active, :focus-visible) canvas {
+  visibility: visible;
+  animation: pxm-rises 0.09s steps(3);
+}
+.pxm-turns .pxm-rises canvas,
+html:not(.keys) .pxm-rises:focus-visible:not(:hover, :active) canvas {
+  visibility: hidden;
+}
+@keyframes pxm-rises {
+  from {
+    clip-path: inset(0 0 9% 0);
+    transform: translateY(9%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxm-rises canvas {
+    animation: none !important;
+  }
 }
 /* only the corner that is folded up */
 .pxm-leaf button[data-fold]:is(:hover, :active) {
