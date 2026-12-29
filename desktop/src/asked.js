@@ -20,7 +20,12 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
   const seat = () => {
     const p = now.who?.() || store.world?.pets.find(q => q.id === now.by && !q.gone),
       { card } = now,
-      at = p ? { x: p.x, y: p.y, top: p.y - p.high } : now.at,
+      s0 = desk.screens()[0]?.work,
+      /* whoever took it may just have gone in somewhere: then it comes where the others are */
+      q =
+        p ||
+        (!now.at && (store.world?.pets.find(q => now.m.who.includes(q.id) && !q.gone) || store.world?.pets.find(q => !q.gone))),
+      at = q ? { x: q.x, y: q.y, top: q.y - q.high } : now.at || (s0 && { x: (s0.x0 + s0.x1) / 2, y: s0.y1, top: s0.y1 }),
       s = at && desk.screenAt(at.x, at.y);
     if (!s) return false;
     now.at = at;
@@ -59,7 +64,10 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
       let m = null;
       try {
         m = await album.shoot(x);
-        if (!m || x.quiet || !asks() || !closed()) return m;
+        if (!m || x.quiet || !asks()) return m;
+        /* with the panel open there is no room for it: it comes when that is closed, if you don't take too long */
+        for (const from = clock(); !closed() && clock() - from < LONG * 3;) await new Promise(r => setTimeout(r, 250));
+        if (!closed() || !asks()) return m;
         hide();
         const card = await album.card(m, x.by, Math.max(1, Math.round(store.world.unit)), what => {
           missed = 0;

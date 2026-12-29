@@ -122,7 +122,10 @@ export class Photographer {
     const all = goings(w);
     for (const on of all) if (!this.runs.has(on.run)) this.runs.set(on.run, this.plan(on, now, hush));
     for (const [run, r] of this.runs) {
+      /* whoever stood there with the camera was called away before the button was pressed: somebody else comes */
+      const lost = r.who && !r.pressed && !(r.who.scene?.open && r.who.scene.unseen);
       if (all.some(o => o.run === run)) {
+        if (lost) Object.assign(r, { who: null, taken: false, at: now });
         if (!r.at || now <= r.at || hush) continue;
         r.at = 0;
         if (this.send(w, r.on, r)) continue;
@@ -132,7 +135,8 @@ export class Photographer {
         continue;
       }
       this.runs.delete(run);
-      if (r.first) this.owed.push({ ...r, r, over: now, shots: shotsOf(this.list(), run) });
+      r.shots = shotsOf(this.list(), run); // whoever is still on the way there may take longer than they are kept
+      if (r.first || lost) this.owed.push({ ...r, r, over: now, shots: r.shots });
       if (hush) continue;
       /* they have just taken one of all of them, with the camera on its legs */
       if (r.id === 'photo') {
@@ -188,9 +192,10 @@ export class Photographer {
     r.shows = this.waits = true;
     while (!last && !had && on?.run.open && this.clock() - at < MORE) await new Promise(r => setTimeout(r, 200));
     this.waits = false;
-    const shots = (had || (on ? shotsOf(this.list(), on.run) : this.list())).map(m =>
-      m.on?.with?.includes(not) ? { ...m, on: { ...m.on, with: m.on.with.filter(q => q !== not) } } : m,
-    );
+    const now = on ? shotsOf(this.list(), on.run) : this.list(),
+      shots = (had || (r.shots?.length > now.length ? r.shots : now)).map(m =>
+        m.on?.with?.includes(not) ? { ...m, on: { ...m.on, with: m.on.with.filter(q => q !== not) } } : m,
+      );
     const key = on && !TAKES.includes(on.id) && keyOf(on),
       first = !!key && !this.shot.has(key) && (r.first || this.news.has(key));
     /* asked about at once: before the picture is there, somebody might take another one */
@@ -201,7 +206,7 @@ export class Photographer {
   }
   /* whoever asks stands there until you have said something */
   async stay(p) {
-    p.loop(p.pick('quiet'));
+    p.loop(p.pack.states.idle[0]); // also while you type: lying low would look as if that were all
     while (this.waits || this.asking()) await p.wait(250);
   }
   /* somebody nearby comes with a camera */
@@ -220,7 +225,11 @@ export class Photographer {
     p.go(async () => {
       const s = (p.scene = new Scene(p));
       s.unseen = true;
-      await s._(snap(s, at, () => this.show(p.id, on, { not: p.id, r })));
+      const press = () => {
+        r.pressed = true;
+        this.show(p.id, on, { not: p.id, r });
+      };
+      await s._(snap(s, at, press));
       s.close();
       await this.stay(p);
     }, 'play');

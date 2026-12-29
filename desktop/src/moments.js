@@ -17,10 +17,19 @@ const DEEP = [
 ];
 const deep = e => DEEP.find(([c]) => e.classList.contains(c))?.[1] ?? 4;
 
+/* `translateY(-100%)` in pixels: outside of the page nobody knows what a percentage is of */
+export const inPixels = (t, wide, tall) =>
+  t.replace(/translate([XY]?)\(([^)]*)\)/g, (_, way, l) => {
+    const px = l
+      .split(',')
+      .map((v, i) => (v.trim().endsWith('%') ? `${(parseFloat(v) / 100) * (way === 'Y' || i ? tall : wide)}px` : v));
+    return `translate${way}(${px.join(',')})`;
+  });
+
 /* where something is, in pixels of the drawing: its transform, around the point it turns about. Whatever stands upright lies
    on whole pixels, so nothing gets wider or thinner than it was drawn */
 function place(style, wide, tall, u, k) {
-  const m = new DOMMatrix(style.transform === 'none' ? '' : style.transform),
+  const m = new DOMMatrix(style.transform === 'none' ? '' : inPixels(style.transform, wide, tall)),
     [ox, oy] = (style.transformOrigin || '0 0')
       .split(' ')
       .map((v, i) => (v.endsWith('%') ? (parseFloat(v) / 100) * [wide, tall][i] : parseFloat(v) || 0)),
