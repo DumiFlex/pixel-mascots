@@ -286,7 +286,10 @@ export const GROUP = {
           at: s.shared ? s.shared.cast.indexOf(q.id) : 0,
         })),
         !!s.shared,
-      );
+      ),
+      /* With friends it is settled who wins, also where a busy computer gets behind with one of them. Whoever has left wins nothing */
+      ahead = s.shared && field[plan.reduce((a, x, i) => (x.time < plan[a].time ? i : a), 0)],
+      still = q => !!q && (q === p0 || !!l.find(g => g.pet === q)?.here);
     await s.all(
       all
         .filter(q => q !== out)
@@ -311,17 +314,20 @@ export const GROUP = {
               pace.rate *= clamp(left / Math.max(1, left + more), 0.6, 2.2);
             }
             await q.stride(end, pace);
-            if (!first) s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
-            first ||= q;
+            const best = first || (still(ahead) ? ahead : q);
+            if (!first && q === best) {
+              s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
+              first = q;
+            }
             /* who comes in later stops behind the others, not in them */
             if (last) behind += (last.half + q.half) * 0.85;
             last = q;
-            const mine = clamp((left ? x0 : x1) - d * (first.half + behind), ...q.range());
+            const mine = clamp((left ? x0 : x1) - d * (best.half + behind), ...q.range());
             const was = q.lane;
             q.over(500, t => (q.lane = was * (1 - t))); // off the track
             await q.stride(mine, runs(q));
             q.dir = -d;
-            q.loop(q === first ? q.pick('party') : q.idle());
+            q.loop(q === best ? q.pick('party') : q.idle());
           }),
         ),
     );
