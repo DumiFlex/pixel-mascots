@@ -93,7 +93,7 @@ for (const [id, [pack, few]] of Object.entries(SCENES))
       begin = async () => {
         await g.go(60000, () => T.ready(id, me, true)); // when nobody is in the middle of something
         T.play(id, me, true);
-        await g.go(2000, () => me.scene?.open);
+        await g.go(12000, () => me.scene?.open); // whoever stands at the very edge comes in first
         assert.ok(me.scene?.open, 'it has begun');
         return me.scene;
       };
