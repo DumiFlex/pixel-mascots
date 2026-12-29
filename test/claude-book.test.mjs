@@ -1,11 +1,16 @@
 /* The book of moments in Claude: how pieces travel between the stage and the hooks, what is written where, and the films */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { inbox, outbox, unwrap, wrap } from '../claude/src/mail.js';
 import { shelf } from '../claude/src/shelf.js';
 import { cleanFlat, pack, unpack } from '../desktop/src/flat/film.js';
 import { png } from '../desktop/src/flat/png.js';
+
+test('whoever is given $ outside register.js is a function declaration: Claude Code refuses the mod otherwise', () => {
+  const s = readFileSync(new URL('../claude/src/shelf.js', import.meta.url), 'utf8');
+  for (const [, name] of s.matchAll(/(\w+)\(\$[,)]/g)) assert.ok(s.includes(`function ${name}($`), name);
+});
 
 test('a long text arrives whole, in pieces that are short enough, also when some get lost', () => {
   const text = wrap({ do: 'put', name: 'days' }, '"quoted" and Привет '.repeat(900)),

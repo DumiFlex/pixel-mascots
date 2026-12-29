@@ -10,16 +10,20 @@ async function homeOf($) {
   if (!home) throw new Error('no home');
   return home.replace(/[\\/]+$/, '');
 }
-const fileOf = async ($, name) => {
+/* whoever is given `$` in this file has to be a function declaration, else Claude Code refuses the whole mod */
+async function fileOf($, name) {
   if (!NAME.test(name)) throw new Error('not a name');
   return `${await homeOf($)}/.claude/pixel-mascots/book/${name}.json`;
-};
+}
 /* a file that isn't there is no fault, but one that can't be read is: else the book would look empty and be written anew */
-const standing = ($, path) =>
-  $.fs.stat(path).catch(e => {
+async function standing($, path) {
+  try {
+    return await $.fs.stat(path);
+  } catch (e) {
     if (/ENOENT/.test(e?.message)) return null;
     throw e;
-  });
+  }
+}
 
 /* gives [head, text] for the stage */
 export async function shelf($, what, name, body, version) {
