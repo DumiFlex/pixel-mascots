@@ -21,6 +21,7 @@
 - Fixed: somebody took a picture, stood there and waited, and no question came. It comes now also when they had a long way to the camera, when whoever took it has gone in somewhere, when you had the panel open, and while a hat lies upside down on the ground. When they are called away before they press the button, somebody else or the bird takes the picture.
 - Fixed: on wide pictures and in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
 - **Easter eggs fit two screens of different height.** What marches, flies, falls or floats through them keeps to the floor, the edges and the top of the screen it is on. In Brick's "One of them moved" the bricks on the lower side of two screens used to stand below the edge, where nobody could see them. The same is fixed in about 25 other easter eggs and scenes, and water stands on the floor of each screen now.
+- Fixed: in Brick's pyramid the helpers and the mummy walked inside the taskbar instead of on its edge, and the pyramid's dark door stayed behind when the rest had sunk into the ground. The hamster from behind Nimbo's screen and Rollo's egg stood too low as well.
 
 ## 0.3.0
 

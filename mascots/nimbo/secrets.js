@@ -26,7 +26,7 @@ const SCENES = {
   },
   /* without him, nothing runs */
   hamster: async s => {
-    const p = s.pet, u = s.u, on = s.ground, y = on.y, d = -s.side(110 * u), low = y - 6 * u; p.dir = -d; s.set('hamster'); await s.wait(4200); const mid = [p.x, y - p.high * .5]; s.burst(...mid, ['#e8c88a', '#ffffff'], 10, 34, 2 * u);
+    const p = s.pet, u = s.u, on = s.ground, y = on.y, d = -s.side(110 * u), low = y - 7 * u; p.dir = -d; s.set('hamster'); await s.wait(4200); const mid = [p.x, y - p.high * .5]; s.burst(...mid, ['#e8c88a', '#ffffff'], 10, 34, 2 * u);
     const far = -d > 0 ? on.x1 - 14 * u : on.x0 + 14 * u, a = p.x - d * 34 * u, run = (x, z, ms) => s.actor('hammy', ms, t => ({ x: lerp(x, z, t), y: low - Math.abs(Math.sin(t * ms / 90)) * u, flip: z > x }), { onclick: q => { s.burst(q.x, q.y - 8 * u, ['#ffd84d', '#ffffff'], 7, 26, 2 * u); s.world.sounds.effect('squeak', { x: q.x }); return false; } });
     s.set('sleep'); await s.actor('hammy', 420, t => ({ x: lerp(mid[0], a, t), y: lerp(mid[1], low, t) - 16 * u * 4 * t * (1 - t), flip: a > mid[0] })); const ms = z => Math.max(600, Math.abs(z) / (150 * u) * 1000);
     await run(a, far, ms(far - a)); await s.wait(500); const other = -d > 0 ? on.x0 + 14 * u : on.x1 - 14 * u; await run(far, other, ms(far - other)); await run(other, a, ms(other - a)); s.says({ x: a, y: low - 12 * u }, '!', 800);

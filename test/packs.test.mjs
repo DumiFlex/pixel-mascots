@@ -429,3 +429,21 @@ test('the icicles stay as far below the snow on his cap while Brick bobs', () =>
     was = gap(0);
   for (let f = 1; f < 96; f++) assert.equal(gap(f), was, `picture ${f}`);
 });
+
+/* These are put down by the middle of their picture, so they float or sink when they aren't drawn round it (see secrets.js) */
+test('what walks or lies about in the secrets of Brick and Nimbo is drawn round the middle of its picture', () => {
+  const low = (id, what) => {
+    const p = packs.find(q => q.id === id);
+    return Math.max(
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(f => {
+        const last = p.draw(what, f, {}).findLastIndex(Boolean);
+        return Math.floor(last / p.W) + 1 - p.H / 2;
+      }),
+    );
+  };
+  for (const what of ['stone', 'haul', 'mate', 'slab0', 'slab1', 'slab2']) assert.equal(low('brick', what), 6, what);
+  assert.equal(low('brick', 'mummy'), 10);
+  assert.equal(low('brick', 'domino'), 14);
+  assert.equal(low('nimbo', 'hammy'), 7);
+  for (const n of [0, 1, 2, 3]) assert.equal(low('nimbo', `popup${n}`), 16);
+});

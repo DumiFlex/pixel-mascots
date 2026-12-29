@@ -2,9 +2,9 @@
 const own = PIXEL_MASCOTS.brick, { kit, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT, OY: TOP, FLOOR: GROUND, FPS: RATE, A: ANIM } = own;
 const { lerp } = kit, SNOWY = ['beanie', 'santa', 'scarf'], LOOKS = own.SLOTS;
 /* the slabs people stack */
-const SOLO = Object.fromEntries([['#b4553a', '#d97757', '#f2a283'], ['#b98f55', '#e3bd80', '#f6dcaa'], ['#8a2f28', '#c4553f', '#e58a70']].map((c, i) => ['slab' + i, () => { const l = kit.layer(), u = PIC_W / 2 - LEFT, v = PIC_H / 2 - TOP; kit.whole(u, v, () => { kit.part(l, q => kit.rect(q, u - 16, v - 5, 32, 10), c, { tidy: false }); for (const x of [-10, 0, 10]) kit.rect(l, u + x - 2, v - 2, 3, 3, c[0]); }); return l; }]));
+const SOLO = Object.fromEntries([['#b4553a', '#d97757', '#f2a283'], ['#b98f55', '#e3bd80', '#f6dcaa'], ['#8a2f28', '#c4553f', '#e58a70']].map((c, i) => ['slab' + i, () => { const l = kit.layer(), u = PIC_W / 2 - LEFT, v = PIC_H / 2 - TOP; kit.pixels(() => { kit.part(l, q => kit.rect(q, u - 16, v - 5, 32, 10), c, { tidy: false }); for (const x of [-10, 0, 10]) kit.rect(l, u + x - 2, v - 2, 3, 3, c[0]); }); return l; }]));
 /* what stands about in his longer secrets, each around the middle of the picture: a stone, a small one pushing it, who lives in the pyramid, a domino, the claw */
-const MIDX = PIC_W / 2 - LEFT, MIDY = PIC_H / 2 - TOP, alone = fn => (f = 0) => { const l = kit.layer(); kit.whole(MIDX, MIDY, () => fn(l, MIDX, MIDY, f)); return l; };
+const MIDX = PIC_W / 2 - LEFT, MIDY = PIC_H / 2 - TOP, alone = fn => (f = 0) => { const l = kit.layer(); kit.pixels(() => fn(l, MIDX, MIDY, f)); return l; };
 const LIMESTONE = ['#b98f55', '#e3bd80', '#f6dcaa'], LINEN = ['#b3a98c', '#e6dfc6', '#fbf7e8'], STEEL = ['#6d748c', '#a9b0c6', '#e2e6f2'];
 const stone = (l, u, v) => { kit.part(l, q => kit.rect(q, u - 9, v - 5, 18, 10), LIMESTONE, { tidy: false }); for (const [x, y] of [[-5, -1], [3, 2], [1, -3]]) kit.rect(l, u + x, v + y, 2, 1, LIMESTONE[0]); };
 const mummy = (l, u, v, f, sits) => {
@@ -14,7 +14,7 @@ const mummy = (l, u, v, f, sits) => {
 };
 const claw = (l, u, v, o) => { for (const s of [-1, 1]) for (const [k, c] of [[3, kit.INK], [1, STEEL[2]]]) { const a = [[u + s * 3, v - 9], [u + s * (8 + 5 * o), v - 6], [u + s * (9 + 6 * o), v + 3], [u + s * (3 + 7 * o), v + 9]]; for (let i = 1; i < a.length; i++) kit.line(l, ...a[i - 1], ...a[i], c, k); } kit.part(l, q => kit.rect(q, u - 5, v - 13, 10, 6), STEEL, { tidy: false }); kit.rect(l, u - 2, v - 11, 4, 2, '#e0393f'); };
 Object.assign(SOLO, {
-  stone: alone(stone), haul: alone((l, u, v, f) => { kit.baby(l, u + 15, v + 6, f, { kind: 2, walk: true }); stone(l, u, v); }), mate: alone((l, u, v, f) => kit.baby(l, u, v + 6, f, { kind: 2, walk: true })),
+  stone: alone(stone), haul: alone((l, u, v, f) => { kit.baby(l, u + 15, v + 4, f, { kind: 2, walk: true }); stone(l, u, v); }), mate: alone((l, u, v, f) => kit.baby(l, u, v + 4, f, { kind: 2, walk: true })),
   mummy: alone((l, u, v, f) => mummy(l, u, v, f)), throne: alone((l, u, v, f) => mummy(l, u, v, f, true)),
   domino: alone((l, u, v) => { kit.part(l, q => kit.rect(q, u - 4, v - 13, 8, 26), ['#b9bccb', '#f4f1ea', '#ffffff'], { tidy: false }); kit.rect(l, u - 3, v, 6, 1, '#8d90a5'); for (const [x, y] of [[-2, -10], [1, -5], [-2, -5], [1, -10], [0, 6]]) kit.rect(l, u + x, v + y, 2, 2, '#2a2230'); }),
   clawopen: alone((l, u, v) => claw(l, u, v, 1)), clawshut: alone((l, u, v) => claw(l, u, v, 0)),

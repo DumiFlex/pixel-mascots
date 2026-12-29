@@ -59,7 +59,7 @@ const SCENES = {
   },
   /* a strange egg rolls up to him, and someone is inside */
   egg: async s => {
-    const p = s.pet, u = s.u, on = s.ground, k = s.side(110), x = s.inside(p.x + k * 78), y = on.y - 20 * u, look = rnd(5) | 0, o = { tone: TINTS[look] }, from = k < 0 ? on.x0 + 12 : on.x1 - 12; p.dir = k; s.set('look');
+    const p = s.pet, u = s.u, on = s.ground, k = s.side(110), x = s.inside(p.x + k * 78), y = on.y - 23 * u, look = rnd(5) | 0, o = { tone: TINTS[look] }, from = k < 0 ? on.x0 + 12 : on.x1 - 12; p.dir = k; s.set('look');
     await s.actor('egg-egg', 1500, t => { const e = 1 - (1 - t) ** 2; return { x: lerp(from, x, e), y: y - 60 * Math.max(0, 1 - t * 4) ** 2, turn: -(1 - e) * (x - from) / (9 * u), size: Math.min(1, .3 + t * 5) }; }, o);
     const sit = s.actor('egg-egg', 3600, t => ({ x, y, turn: t > .12 && (t * 6) % 1 < .4 ? .16 * Math.sin(t * 90) : 0, o: { crack: t < .3 ? 0 : t < .55 ? 1 : t < .8 ? 2 : 3 } }), o); s.play('egg-nose'); await sit; s.burst(x, on.y - 10 * u, ['#fff6e2', '#fff6e2', TINTS[look]], 14, 70, 7);
     const l = s.little({ look, x, sink: 0 }); l.dir = -k; l.play('wake-jump'); await s.play('fright'); await s._(l.play('tap-hearts')); await s.play('tap-nuzzle');

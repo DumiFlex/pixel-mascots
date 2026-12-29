@@ -910,7 +910,7 @@ min(1,420/d);return{x:p.x+(q2.x-p.x)*m,y:p.y+(q2.y-p.y)*m}};p.dir=aim().x<p.x?-1
 dir*16*u,p.y-12*u],tip=()=>{let[a2,b]=mouth(),q2=aim();return[lerp(a2,q2.x,k),lerp(b,q2.y,k)]};s.line("#ff6b8f",2*u,()=>k<0?null:[...mouth(),...tip()]);let end=s.box(0,0,6*u,6*u,`b\
 ackground:#ff6b8f;border-radius:${2*u}px;box-shadow:inset ${u}px ${u}px 0 #ffc2d2`),put=()=>{let[a2,b]=tip();end.at(a2-3*u,b-3*u)};await s.carry(130,t=>{k=t,put()});let q=aim();for(let i=0;i<
 6;i++)s.bit(q.x,q.y,{color:"#9fdcf0",size:5,to:[[rnd(60)-30,20+rnd(40),0]],ms:600});await s.carry(770,put),await s.carry(250,t=>{k=1-t,put()}),k=-1,end.away(0),await s.play("egg-ew")},
-egg:async s=>{let p=s.pet,u=s.u,on=s.ground,k=s.side(110),x=s.inside(p.x+k*78),y=on.y-20*u,look=rnd(5)|0,o={tone:TINTS[look]},from=k<0?on.x0+12:on.x1-12;p.dir=k,s.set("look"),await s.
+egg:async s=>{let p=s.pet,u=s.u,on=s.ground,k=s.side(110),x=s.inside(p.x+k*78),y=on.y-23*u,look=rnd(5)|0,o={tone:TINTS[look]},from=k<0?on.x0+12:on.x1-12;p.dir=k,s.set("look"),await s.
 actor("egg-egg",1500,t=>{let e2=1-(1-t)**2;return{x:lerp(from,x,e2),y:y-60*Math.max(0,1-t*4)**2,turn:-(1-e2)*(x-from)/(9*u),size:Math.min(1,.3+t*5)}},o);let sit=s.actor("egg-egg",3600,
 t=>({x,y,turn:t>.12&&t*6%1<.4?.16*Math.sin(t*90):0,o:{crack:t<.3?0:t<.55?1:t<.8?2:3}}),o);s.play("egg-nose"),await sit,s.burst(x,on.y-10*u,["#fff6e2","#fff6e2",TINTS[look]],14,70,7);
 let l=s.little({look,x,sink:0});l.dir=-k,l.play("wake-jump"),await s.play("fright"),await s._(l.play("tap-hearts")),await s.play("tap-nuzzle")},yarn:async s=>{let p=s.pet,u=s.u,z=u/

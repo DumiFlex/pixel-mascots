@@ -28,12 +28,13 @@ const SCENES = {
     await s.all(spots.map(lay)); const top = y - (N - 1) * 10 * u; s.set('proud'); await s.wait(700); await leap(s, c, top, 34 * u); s.shake(4); s.burst(c, top, DUST, 12, 50, 2 * u); s.set('proud'); s.say('And I am the last stone.', 2600); await s.wait(2500);
     /* there is a knock from inside */
     s.set('stare'); for (let i = 0; i < 3; i++) { s.shake(3); await s.wait(330); }
-    const door = built[Math.floor(N / 2) - (N % 2 ? 0 : 1)], dx = door[1]; door[0].away(0); s.box(dx - 8 * u, y - 10 * u, 16 * u, 10 * u, 'background:#2a2230').el.classList.add('pxm-back'); s.burst(dx, y - 5 * u, ['#b98f55', '#e3bd80', '#f6dcaa'], 18, 60, 2 * u);
-    s.each(all, x => x.act('scared')); s.set('scared'); const out = c - side * (half + 16 * u); await s.actor('mummy', 1700, t => ({ x: lerp(dx, out, t), y: y - 9 * u, flip: out > dx, size: Math.min(1, .7 + t) }));
+    const door = built[Math.floor(N / 2) - (N % 2 ? 0 : 1)], dx = door[1]; door[0].away(0); const gate = s.box(dx - 8 * u, y - 10 * u, 16 * u, 10 * u, 'background:#2a2230'); gate.el.classList.add('pxm-back'); s.burst(dx, y - 5 * u, ['#b98f55', '#e3bd80', '#f6dcaa'], 18, 60, 2 * u);
+    s.each(all, x => x.act('scared')); s.set('scared'); const out = c - side * (half + 16 * u); await s.actor('mummy', 1700, t => ({ x: lerp(dx, out, t), y: y - 10 * u, flip: out > dx, size: Math.min(1, .7 + t) }));
     s.say('Nobody told me that it was taken.', 2600); const flees = (async () => { await leap(s, c + side * (half + 30 * u), y, 26 * u, 460); s.land(on, p.x); await s.walk(s.inside(p.x + side * 50 * u, p.half + 4), 'flee'); p.dir = -side; s.set('scared'); })();
-    await s.actor('mummy', 700, t => ({ x: lerp(out, c, t), y: lerp(y - 9 * u, top - 9 * u, t) - 30 * u * 4 * t * (1 - t), flip: out < c })); const king = s.prop(thing('throne'), c, top); s.shake(3); await flees; await s.wait(1500);
+    await s.actor('mummy', 700, t => ({ x: lerp(out, c, t), y: lerp(y - 10 * u, top - 10 * u, t) - 30 * u * 4 * t * (1 - t), flip: out < c })); const king = s.prop(thing('throne'), c, top); s.shake(3); await flees; await s.wait(1500);
     /* and down it goes again, for another four thousand years */
-    s.set('stare'); s.quake(.5); const H = (N - 1) * 10 * u + 20 * u; let low = 0; await s.carry(2200, t => { low = H * t; for (const [q, x, foot] of built) q.at(x, foot + low, Math.max(0, foot + low - y)); king.at(c, top + low, Math.max(0, top + low - y)); }); s.say('Four thousand years, and he still pays no rent.', 3200); await s.play('stare');
+    s.set('stare'); s.quake(.5); const H = (N - 1) * 10 * u + 20 * u; const sinks = (q, x, foot) => q.at(x, Math.min(foot, y), Math.max(0, foot - y));
+    await s.carry(2200, t => { const low = H * t; for (const [q, x, foot] of built) sinks(q, x, foot + low); sinks(king, c, top + low); gate.at(dx - 8 * u, y - 10 * u + low); gate.el.style.clipPath = `inset(0 0 ${low}px)`; }); s.say('Four thousand years, and he still pays no rent.', 3200); await s.play('stare');
   },
   /* click, and it comes down where it is. It also comes down by itself */
   claw: async s => {
