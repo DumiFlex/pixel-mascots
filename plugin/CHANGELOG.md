@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **A gallery for everybody who left a tip.** On the website hangs a picture for each of them, in the order they came, and the very first has a large one with the whole royal court. Only who wants to be seen is in it. **Who left a tip** under About takes you there.
+- **A gallery for everybody who left a tip.** On the website hangs a picture for each of them, in the order they came, and the very first has a large one with the whole royal court. You choose the mascot, its colour, what it wears and where it is. The mascots from the pictures walk about in every room, look at them and take photos of each other. Only who wants to be seen is in it. **Who left a tip** under About takes you there.
 - **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.

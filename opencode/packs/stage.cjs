@@ -324,7 +324,11 @@ function wayTo(s,today){let n=s.day===today?s.n:0,need=PARCELS.each[n];return s.
 max(0,need-s.sec)}}function gather(s,sec,today){return!wayTo(s,today)||s.since||(s.sec+=sec,!wayTo(s,today).ready)?!1:(s.since=today,!0)}function used(s,today,found){let day2=s.since||
 today,n=s.day===day2?s.n:0;return Object.assign(s,{sec:0,since:"",day:s.day>day2?s.day:day2,all:s.all+1,dry:found===null?s.dry:found?0:s.dry+1}),s.day===day2&&(s.n=n+1),!n}var owned=(save,{
 pack,kind:kind2,thing})=>{save.pets[pack.id].bought[keyOf(kind2,thing.id)]=0};function topUp(save,coins){if(save.snail.topped)return 0;let more=Math.ceil(coins*PARCELS.topUp);return save.
-snail.topped=!0,save.purse.made+=more,more}var MAX_THINGS=8,MAX_HELPERS=8,MAX_VOLUME=10,MAX_LEVEL=20,MAX_SNACKS=99,DEFAULTS={on:!0,pets:[],muted:[],places:[],size:"medium",wander:"some",side:"auto",things:3,tidy:5,helpers:4,
+snail.topped=!0,save.purse.made+=more,more}var SLOTS=["neck","head","hand"],pieces=wear=>String(wear||"").split("+"),has=(wear,list3)=>list3.includes(wear)||pieces(wear).some(x=>list3.includes(x)),slotOf=(pack,id3)=>SLOTS.findIndex(
+k=>pack.slots?.[k]?.includes(id3));function fits(pack,wear){let l=pieces(wear);if(!l.every(x=>pack.wear.some(w=>w.id===x)))return!1;if(l.length===1)return!0;let at4=l.map(x=>slotOf(
+pack,x));return!l.includes(pack.wear[0].id)&&at4.every((n,i)=>n>=0&&(!i||n>at4[i-1]))}function putOn(pack,now2,id3){let bare=pack.wear[0].id,slot=slotOf(pack,id3);if(slot<0)return id3;
+let on2=SLOTS.map((_,n)=>pieces(now2).find(x=>x!==bare&&slotOf(pack,x)===n));return on2[slot]=id3===bare||on2[slot]===id3?void 0:id3,on2.filter(Boolean).join("+")||bare}function isOn(pack,now2,id3){
+let l=pieces(now2),slot=slotOf(pack,id3);return l.includes(id3)?!0:id3===pack.wear[0].id&&slot>=0&&l.every(x=>slotOf(pack,x)>=0&&slotOf(pack,x)!==slot)}var MAX_THINGS=8,MAX_HELPERS=8,MAX_VOLUME=10,MAX_LEVEL=20,MAX_SNACKS=99,DEFAULTS={on:!0,pets:[],muted:[],places:[],size:"medium",wander:"some",side:"auto",things:3,tidy:5,helpers:4,
 surprises:"sometimes",sleep:5,quiet:"off",panel:"side",quietTyping:!0,company:!0,snail:!0,quietFrom:"",quietTo:"",bubbles:!0,eyes:!0,through:!1,shake:!1,snacks:!0,hunger:!0,unlocked:!1,
 season:!0,sound:!1,volume:5,ears:"single",updates:!0,post:null,without:[],rival:""},isForeign=x=>typeof x=="string"&&/^[a-z][a-z0-9-]{0,30}:[a-z][a-z0-9-]{0,30}$/.test(x),CHOICES={
 size:["small","compact","medium","large","huge"],wander:["none","little","some","lots"],side:["auto","left","middle","right"],tidy:[1,5,15,0],surprises:["never","rarely","sometimes",
@@ -368,18 +372,13 @@ big:d=>day(d)>=1224&&day(d)<=1226},winter:{on:!0,is:isWinter},spring:{is:d=>[2,3
 d.getMonth())}},isNow=(x,now2=new Date)=>!!SEASONS[x.season]?.is(now2);function gifts(pack,own3,now2=new Date){let l=KINDS.flatMap(k=>pack[k].filter(x=>priceOf(x)&&isNow(x,now2)&&!(keyOf(
 k,x.id)in own3.bought)).map(x=>[k,x]));for(let[k,x]of l)own3.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}function festive(pack,settings,now2=new Date){let other2;for(let s of settings.
 season?Object.keys(SEASONS):[]){let{on:on2,is:is2,big}=SEASONS[s];if(!on2||!is2(now2))continue;let all2=pack.wear.filter(x=>x.season===s&&x.auto!==!1),l=all2.filter(x=>!!pack.slots?.
-full?.includes(x.id)==!!big?.(now2));if(l.length)return l[now2.getDate()%l.length];big&&(other2||=all2[now2.getDate()%all2.length])}return other2}var SLOTS=["neck","head","hand"],pieces=wear=>String(
-wear||"").split("+"),has=(wear,list3)=>list3.includes(wear)||pieces(wear).some(x=>list3.includes(x)),slotOf=(pack,id3)=>SLOTS.findIndex(k=>pack.slots?.[k]?.includes(id3));function fits(pack,wear){
-let l=pieces(wear);if(!l.every(x=>pack.wear.some(w=>w.id===x)))return!1;if(l.length===1)return!0;let at4=l.map(x=>slotOf(pack,x));return!l.includes(pack.wear[0].id)&&at4.every((n,i)=>n>=
-0&&(!i||n>at4[i-1]))}var fitsLater=(pack,wear)=>{let l=pieces(wear),here=l.filter(x=>!isForeign(x)||pack.wear.some(w=>w.id===x));return l.length<=SLOTS.length&&(!here.length||fits(
-pack,here.join("+")))};function putOn(pack,now2,id3){let bare=pack.wear[0].id,slot=slotOf(pack,id3);if(slot<0)return id3;let on2=SLOTS.map((_,n)=>pieces(now2).find(x=>x!==bare&&slotOf(
-pack,x)===n));return on2[slot]=id3===bare||on2[slot]===id3?void 0:id3,on2.filter(Boolean).join("+")||bare}function isOn(pack,now2,id3){let l=pieces(now2),slot=slotOf(pack,id3);return l.
-includes(id3)?!0:id3===pack.wear[0].id&&slot>=0&&l.every(x=>slotOf(pack,x)>=0&&slotOf(pack,x)!==slot)}var BARE_DAYS=45;function wearing(pack,own3,settings,now2=new Date){let auto2=festive(
-pack,settings,now2),open2=id3=>{let x=pack.wear.find(w=>w.id===id3);return!!x&&(x===auto2||bought("wear",x,own3,settings))},here=own3.wear&&pieces(own3.wear).filter(x=>!isForeign(x)||
-pack.wear.some(w=>w.id===x));return here&&!here.length?pack.wear[0].id:here&&fits(pack,here.join("+"))&&here.every(open2)?here.join("+"):((own3.bare?(now2-new Date(`${own3.bare}T00\
-:00`))/864e5:BARE_DAYS)<BARE_DAYS?pack.wear[0]:auto2||pack.wear[0]).id}var coloured=(pack,own3,settings)=>pack.colours.find(x=>x.id===own3.colour&&bought("colours",x,own3,settings))?.
-id||pack.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own3,now2=new Date){let today=dayOf(
-now2),y=new Date(now2);return y.setDate(y.getDate()-1),own3.day===today?!1:(own3.days=own3.day===dayOf(y)?own3.days+1:1,own3.day=today,!0)}var HUNGRY=90,hungry=(own3,settings)=>settings.
+full?.includes(x.id)==!!big?.(now2));if(l.length)return l[now2.getDate()%l.length];big&&(other2||=all2[now2.getDate()%all2.length])}return other2}var fitsLater=(pack,wear)=>{let l=pieces(
+wear),here=l.filter(x=>!isForeign(x)||pack.wear.some(w=>w.id===x));return l.length<=SLOTS.length&&(!here.length||fits(pack,here.join("+")))},BARE_DAYS=45;function wearing(pack,own3,settings,now2=new Date){
+let auto2=festive(pack,settings,now2),open2=id3=>{let x=pack.wear.find(w=>w.id===id3);return!!x&&(x===auto2||bought("wear",x,own3,settings))},here=own3.wear&&pieces(own3.wear).filter(
+x=>!isForeign(x)||pack.wear.some(w=>w.id===x));return here&&!here.length?pack.wear[0].id:here&&fits(pack,here.join("+"))&&here.every(open2)?here.join("+"):((own3.bare?(now2-new Date(
+`${own3.bare}T00:00`))/864e5:BARE_DAYS)<BARE_DAYS?pack.wear[0]:auto2||pack.wear[0]).id}var coloured=(pack,own3,settings)=>pack.colours.find(x=>x.id===own3.colour&&bought("colours",
+x,own3,settings))?.id||pack.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own3,now2=new Date){
+let today=dayOf(now2),y=new Date(now2);return y.setDate(y.getDate()-1),own3.day===today?!1:(own3.days=own3.day===dayOf(y)?own3.days+1:1,own3.day=today,!0)}var HUNGRY=90,hungry=(own3,settings)=>settings.
 hunger&&own3.empty>=HUNGRY,counters=raw=>Object.fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k,v])=>/^[a-z][\w:-]{0,40}$/.test(k)&&count3(v)>0).slice(0,200).
 map(([k,v])=>[k,count3(v)])),BOND=12,FRIENDS=5,RIVALS=-5,pair2=(a,b)=>[a,b].sort().join("|");function visiting(pack,{name:name2,xp,wear,colour:colour3,place:place2,at:at4}={}){let own3=cleanSave(
 {pets:{[pack.id]:{name:name2,xp,wear,colour:colour3,place:place2,at:at4}}},[pack]).pets[pack.id];for(let[kind2,l]of[["wear",pieces(own3.wear)],["colours",[own3.colour]]])for(let id3 of l)

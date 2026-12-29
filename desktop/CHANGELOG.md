@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Thanks, a new part of the book.** Everybody who left a tip and wants to be seen has a picture in it, in the order they came, and the very first has a large one with the whole royal court. New names come by themselves, once a day, together with the question for a new version. The same gallery is on the website.
+- **Thanks, a new part of the book.** Everybody who left a tip and wants to be seen has a picture in it, in the order they came, and the very first has a large one with the whole royal court. The others show the mascot, the colours, the outfit and the background they asked for, in frames from plain wood to gold. New names come by themselves, once a day, together with the question for a new version. The same gallery is on the website.
 - **They stand on the picture frame.** With **A picture frame on the desktop** on, they get up on it, walk along it and sit there, and somebody comes to see it when it is new. Carry it about and they hold on, unless you yank it. It rocks a little when somebody heavy jumps on it, and when you put it away they fall.
 - **And on the panel.** They can get up on its upper edge while it is open, beside the book, and come down when it closes. Both are one place under **Where they may go**.
 - Fixed: whoever was still running out from behind the panel could fall off the floor there.

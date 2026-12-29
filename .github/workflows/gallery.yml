@@ -14,16 +14,18 @@ on:
       name:
         description: The name they chose (up to 24 letters)
         required: true
+      wish:
+        description: "The line from the website, like: nook / harbour / scarf+tophat / pond (empty is anything)"
       github:
         description: Their name on GitHub, if it may link there
-      mascot:
-        description: Who is in the picture
+      frame:
+        description: The frame
         type: choice
-        options: [any, cobble, rollo, bruno, gus, moby, brick, nimbo, nook]
-      place:
-        description: Where
+        options: [as it is, plain, carved, silver, gold]
+      sign:
+        description: On the name tag (heart is every month, star is helped in another way too)
         type: choice
-        options: [any, meadow, beach, city, desert, woods, cabin, seafloor, moon, cave, rainforest, spring, pond, harbour, site, clouds, street]
+        options: [as it is, heart, star]
       on:
         description: The day of the tip, like 29/12/2026 (empty is today)
 

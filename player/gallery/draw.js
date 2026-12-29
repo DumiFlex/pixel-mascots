@@ -1,48 +1,31 @@
 /* The gallery, drawn with the brushes of the backgrounds: frames with a mascot in each, name plates, and the rooms they hang in.
    What is written on the plates isn't in the drawings: a page puts it there as words, and the book in its own small font. */
-import { INK, Picture, mix, tones } from '../backgrounds/brushes.js';
+import { Picture, mix, tones } from '../backgrounds/brushes.js';
 import { SCENES, cut } from '../backgrounds/index.js';
-import { frameOf, mascotOf, placeOf } from './list.js';
+import { LOOKS, frame, sign } from './frames.js';
+import { kingLook, kingOf, lookOf, mascotOf, placeOf } from './list.js';
 
-const GOLD = '#dca33a',
-  FRAMES = ['#b98436', '#8d5a34', '#a9a4b0', '#c9983f'];
+/* a picture that is as large as this has room for everybody in everything they can put on (a test looks) */
+export const WIDE = 80,
+  TALL = 78;
+const LOW = 4; // the ground in it, below their feet
 const long = c => (c.length < 6 ? `#${[...c.slice(1)].map(k => k + k).join('')}` : c);
 
-/* a mascot with its feet at x, y */
-function stand(p, pack, x, y, { pose = 'idle', wear = pack.wear[0].id, dir = -1 } = {}) {
+/* a mascot with its feet at x, y. centred: x is the middle of everything it has on, not of its feet */
+function stand(p, pack, x, y, { pose = 'idle', wear, colour, dir = -1, centred } = {}) {
   if (!pack.anims[pose]) pose = [pack.states.idle].flat(2).find(q => pack.anims[q]);
-  const px = pack.draw(pose, 0, { dir, ...pack.dress(wear, pack.colours[0]?.id) });
-  for (let i = 0; i < pack.W * pack.H; i++)
-    if (px[i]) p.put(x - pack.feet.x + (i % pack.W), y - pack.feet.y + Math.floor(i / pack.W), long(px[i]));
-}
-/* x, y, w, h: the picture in it, b: how wide the wood is */
-function wood(p, x, y, w, h, b, colour) {
-  const [a, , d, e] = tones(colour);
-  for (let i = 0; i < 4; i++) p.rect(x - b + 3 + i, y - b + 4 + i, w + 2 * b, h + 2 * b, '#14081a28');
-  p.part(t => {
-    t.rect(x - b, y - b, w + 2 * b, h + 2 * b, colour);
-    t.rect(x - b, y - b, w + 2 * b, 1, e);
-    t.rect(x - b, y - b, 1, h + 2 * b, d);
-    t.rect(x - b, y + h + b - 1, w + 2 * b, 1, a);
-    t.rect(x + w + b - 1, y - b, 1, h + 2 * b, a);
-    for (let i = -b + 2; i < w + b - 2; i += 4)
-      for (const q of [y - b + 2, y + h + b - 3]) {
-        t.rect(x + i, q, 2, 1, e);
-        t.put(x + i + 2, q, a);
-      }
-    for (let i = -b + 2; i < h + b - 2; i += 4)
-      for (const q of [x - b + 2, x + w + b - 3]) {
-        t.rect(q, y + i, 1, 2, e);
-        t.put(q, y + i + 2, a);
-      }
-    for (const u of [x - b, x + w + b - 5])
-      for (const v of [y - b, y + h + b - 5]) {
-        t.rect(u, v, 5, 5, d);
-        t.rect(u + 1, v + 1, 3, 3, a);
-        t.put(u + 2, v + 2, e);
-      }
-  });
-  p.rect(x - 1, y - 1, w + 2, h + 2, INK);
+  const px = pack.draw(pose, 0, { dir, ...pack.dress(wear || pack.wear[0].id, colour || pack.colours[0]?.id) });
+  let from = x - pack.feet.x;
+  if (centred) {
+    let [a, b] = [pack.W, 0];
+    px.forEach((c, i) => {
+      if (!c) return;
+      a = Math.min(a, i % pack.W);
+      b = Math.max(b, i % pack.W);
+    });
+    from = Math.round(x - (a + b) / 2);
+  }
+  px.forEach((c, i) => c && p.put(from + (i % pack.W), y - pack.feet.y + Math.floor(i / pack.W), long(c)));
 }
 /* cast: [pack, x in the picture, how much further down, look] */
 function picture(p, x, y, w, h, scene, floor, cast) {
@@ -63,19 +46,27 @@ function empty(p, x, y, w, h, k = 1) {
 /* The large one: whoever the very first donor chose is king, and two others are at his court. d: that donor, or nobody yet.
    Without packs only the room in it is there */
 export function painting(p, x, y, w, h, d, packs, b = 9) {
-  wood(p, x, y, w, h, b, GOLD);
+  frame(p, x, y, w, h, 'gold', b);
   if (!d) return empty(p, x, y, w, h, 4);
   const floor = Math.round(h * 0.14),
-    king = packs && (packs.find(q => q.id === d.mascot) || packs.find(q => q.id === 'bruno') || packs[0]),
+    king = packs && kingOf(d, packs),
     court = packs ? ['gus', 'rollo', 'bruno'].map(id => packs.find(q => q.id === id)).filter(q => q && q !== king) : [],
     look = { pose: 'proud', wear: 'court' },
-    at = [king, court[0], court[1]].map((q, i) => q && [q, w / 2 + [0, -0.33, 0.33][i] * w, [0, 3, 4][i], look]);
+    at = [king, court[0], court[1]].map(
+      (q, i) => q && [q, w / 2 + [0, -0.33, 0.33][i] * w, [0, 3, 4][i], i ? look : { ...look, ...kingLook(d, q) }],
+    );
   picture(p, x, y, w, h, 'throne', floor, at.filter(Boolean));
 }
-export function framed(p, x, y, w, h, d, packs, b = 4) {
-  wood(p, x, y, w, h, b, FRAMES[d ? frameOf(d) : 0]);
-  if (!d) return empty(p, x, y, w, h);
-  picture(p, x, y, w, h, placeOf(d, SCENES), Math.round(h * 0.12), packs ? [[mascotOf(d, packs), w / 2, 0]] : []);
+export function framed(p, x, y, w, h, d, packs) {
+  frame(p, x, y, w, h, d?.frame || 'plain');
+  if (!d) return empty(p, x, y, w, h, 2);
+  const pack = packs && mascotOf(d, packs);
+  picture(p, x, y, w, h, placeOf(d, SCENES), LOW, pack ? [[pack, (w - 1) / 2, 0, { ...lookOf(d, pack), centred: true }]] : []);
+}
+/* the tag of a picture, in what its frame is made of */
+export function tag(p, x, y, w, h, d) {
+  plate(p, x, y, w, h, LOOKS[d?.frame || 'plain'].tag);
+  sign(p, x + w - 1, y + 1, d?.sign);
 }
 /* brass with a bevel, and screws when it is large enough */
 export function plate(p, x, y, w, h, colour = '#cfa24a') {
@@ -110,37 +101,39 @@ export function plate(p, x, y, w, h, colour = '#cfa24a') {
 }
 
 /* ---- the rooms on the website ---- */
-export const HIGH = 296,
+export const HIGH = 366,
   FLOOR = HIGH - 58, // where the wall ends
   STAND = FLOOR + 34; // where visitors walk
-const BIG = { w: 176, h: 104, y: 38, b: 9 },
-  SMALL = { w: 54, h: 50, x: 68, y: 88, top: 32 }, // x, y: from one to the next
+const BIG = { w: 208, h: 124, y: 46, b: 9 },
+  SMALL = { w: WIDE, h: TALL, x: 100, y: 124, top: 31 }, // x, y: from one to the next
+  EDGE = 8, // how far a frame goes over its picture, with everything on it
+  BESIDE = 127, // from the middle to the first picture beside the large one
   BRASS = { w: 132, h: 38 },
-  PLATE = { w: 64, h: 15 };
+  PLATE = { w: 72, h: 15 };
 const PAPERS = [
   ['#2f5560', '#2a4c58', '#3b6671'],
   ['#6a3a4c', '#603446', '#7d485c'],
   ['#4a5a38', '#435232', '#5a6c46'],
   ['#474a72', '#404368', '#575a86'],
 ];
-const box = (x, y) => ({ x: Math.round(x), y, w: SMALL.w, h: SMALL.h, plate: { x: Math.round(x + (SMALL.w - PLATE.w) / 2), y: y + SMALL.h + 8, ...PLATE } }); // prettier-ignore
+const box = (x, y) => ({ x: Math.round(x), y, w: SMALL.w, h: SMALL.h, plate: { x: Math.round(x + (SMALL.w - PLATE.w) / 2), y: y + SMALL.h + 11, ...PLATE } }); // prettier-ignore
 /* Which rooms there are when one is w wide, and where in them n pictures hang, one after the other as you read. The first is the large
    one in the middle of the first room. Everybody after it hangs beside it as long as there is room, and then next door */
 export function plan(w, n) {
   const bw = Math.min(BIG.w, w - 26),
-    big = { x: Math.round((w - bw) / 2), y: BIG.y, w: bw, h: BIG.h, large: true, plate: { x: Math.round((w - BRASS.w) / 2), y: BIG.y + BIG.h + 14, ...BRASS } }, // prettier-ignore
-    side = Math.max(0, Math.floor((w / 2 - 112 + SMALL.x - SMALL.w - 6) / SMALL.x)),
+    big = { x: Math.round((w - bw) / 2), y: BIG.y, w: bw, h: BIG.h, large: true, plate: { x: Math.round((w - BRASS.w) / 2), y: BIG.y + BIG.h + 15, ...BRASS } }, // prettier-ignore
+    side = Math.max(0, Math.floor((w / 2 - BESIDE - EDGE - 1 + SMALL.x - SMALL.w) / SMALL.x)),
     left = Math.max(0, n - 1),
     cols = Math.min(side, Math.ceil(left / 4)),
     first = [big];
   for (let i = 0; i < Math.min(left, cols * 4); i++) {
     const row = Math.floor(i / (cols * 2)),
       c = i % (cols * 2),
-      x = c < cols ? w / 2 - 112 - SMALL.w - (cols - 1 - c) * SMALL.x : w / 2 + 112 + (c - cols) * SMALL.x;
+      x = c < cols ? w / 2 - BESIDE - SMALL.w - (cols - 1 - c) * SMALL.x : w / 2 + BESIDE + (c - cols) * SMALL.x;
     first.push(box(x, SMALL.top + row * SMALL.y));
   }
   const rooms = [first],
-    across = Math.max(1, Math.min(9, Math.floor((w - 20 + SMALL.x - SMALL.w) / SMALL.x)));
+    across = Math.max(1, Math.min(9, Math.floor((w - 2 * EDGE - 2 + SMALL.x - SMALL.w) / SMALL.x)));
   for (let k = n - first.length; k > 0; k -= across * 2) {
     const here = Math.min(k, across * 2),
       rows = Math.ceil(here / across);
@@ -150,7 +143,7 @@ export function plan(w, n) {
           many = Math.min(across, here - row * across);
         return box(
           (w - (many * SMALL.x - SMALL.x + SMALL.w)) / 2 + (i % across) * SMALL.x,
-          (rows > 1 ? SMALL.top : SMALL.top + 40) + row * SMALL.y,
+          (rows > 1 ? SMALL.top : SMALL.top + 54) + row * SMALL.y,
         );
       }),
     );
@@ -228,14 +221,17 @@ function bench(p, x, y) {
 export function room(w, nr, spots, donors, packs) {
   const p = walls(w, nr),
     mid = Math.round(w / 2);
-  if (!nr) lamp(p, mid, BIG.y - 20, 150);
+  if (!nr) lamp(p, mid, BIG.y - 27, 170);
   spots.forEach((s, i) => {
     const q = s.plate;
     if (s.large) painting(p, s.x, s.y, s.w, s.h, donors[i], packs, BIG.b);
     else framed(p, s.x, s.y, s.w, s.h, donors[i], packs);
-    plate(p, q.x, q.y, q.w, q.h, s.large ? '#d9a33c' : undefined);
+    if (s.large) {
+      plate(p, q.x, q.y, q.w, q.h, '#d9a33c');
+      sign(p, q.x + q.w - 1, q.y + 1, donors[i]?.sign);
+    } else tag(p, q.x, q.y, q.w, q.h, donors[i]);
   });
   if (nr) bench(p, mid - 33, FLOOR + 20);
-  else rope(p, mid - 92, mid + 92, FLOOR + 16);
+  else rope(p, mid - 108, mid + 108, FLOOR + 16);
   return p;
 }

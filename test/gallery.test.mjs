@@ -7,8 +7,10 @@ import { spreadsOf, thanksPages } from '../desktop/src/pictures/thanks.js';
 import { createThanks } from '../desktop/src/thanks.js';
 import { packs } from '../dist/pixel-mascots.mjs';
 import { SCENES } from '../player/backgrounds/index.js';
-import { framed, painting, plan, room } from '../player/gallery/draw.js';
-import { LIST, LONG, PLACES, add, clean, dayOf, mascotOf, placeOf, remove } from '../player/gallery/list.js';
+import { TALL, WIDE, framed, painting, plan, room } from '../player/gallery/draw.js';
+import { FRAMES, LIST, LONG, PLACES, SIGNS, add, anyLook, clean, dayOf, kingLook, lookOf, mascotOf, placeOf, readWish, remove, wishOf } from '../player/gallery/list.js'; // prettier-ignore
+import { LIKES, Visit, reach, company, likesOf } from '../player/gallery/visit.js';
+import { fits } from '../player/wear.js';
 import { fill } from '../tools/gallery.mjs';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'),
@@ -30,13 +32,31 @@ test('everybody is there in the order they came, however the file is sorted', ()
 test('only what a page can show gets through, whatever is in the file', () => {
   for (const raw of [null, 5, [], {}, { donors: 'x' }, { donors: [null, 3, 'a'] }]) assert.deepEqual(clean(raw), []);
   const one = x => clean({ donors: [x] })[0];
-  assert.deepEqual(one({ name: { a: 1 }, on: 'today', mascot: '../x', place: '<b>', github: 'a/b' }), {
-    name: '',
-    on: '',
-    mascot: '',
-    place: '',
-    link: '',
-  });
+  assert.deepEqual(
+    one({
+      name: { a: 1 },
+      on: 'today',
+      mascot: '../x',
+      colour: 'a b',
+      wear: 'a+b+c+d',
+      place: '<b>',
+      frame: '40 euros',
+      sign: 'x',
+      github: 'a/b',
+    }),
+    {
+      // prettier-ignore
+      name: '',
+      on: '',
+      mascot: '',
+      colour: '',
+      wear: '',
+      place: '',
+      frame: '',
+      sign: '',
+      link: '',
+    },
+  );
   assert.equal(one({ name: ' a\u202e\u0000\n  b\u200b ' }).name, 'a b');
   assert.equal(one({ name: `e${'\u0301'.repeat(40)}` }).name.length <= 3, true);
   assert.equal([...one({ name: '🦆'.repeat(90) }).name].length, LONG);
@@ -56,8 +76,8 @@ test('nobody’s picture changes when somebody else comes or goes', () => {
 });
 
 test('the form puts a new name after everybody who came before', () => {
-  const at = (raw, name, on, more) => fill(raw, { what: 'add', name, on, mascot: 'any', place: 'any', ...more }, '2027-03-01');
-  let raw = at({ donors: [] }, 'Mira', '29/12/2026', { mascot: 'bruno' });
+  const at = (raw, name, on, more) => fill(raw, { what: 'add', name, on, ...more }, '2027-03-01');
+  let raw = at({ donors: [] }, 'Mira', '29/12/2026', { wish: 'bruno / - / - / -' });
   raw = at(raw, 'Late', '');
   raw = at(raw, 'Early', '1.1.2027', { github: 'https://github.com/early/' });
   assert.deepEqual(names(raw), ['Mira', 'Early', 'Late']);
@@ -70,7 +90,7 @@ test('the form puts a new name after everybody who came before', () => {
   assert.equal(new Set(raw.donors.map(d => d.mascot)).size, 3);
   assert.equal(new Set(raw.donors.map(d => d.place)).size, 3);
   /* once more with the same name changes only what was filled in, and nobody moves */
-  const again = at(raw, 'Early', '', { place: 'moon' });
+  const again = at(raw, 'Early', '', { wish: '- / - / - / moon' });
   assert.deepEqual(again.donors[1], { ...raw.donors[1], place: 'moon' });
   assert.deepEqual(names(again), names(raw));
   for (const [name, more] of [
@@ -92,11 +112,153 @@ test('taking somebody off leaves the others where they are, and nobody else beco
   assert.throws(() => add(raw, { name: 'x', on: '' }));
 });
 
-test('the form offers every mascot and every place, and says no names', () => {
+test('the form knows the frames and the signs, and says no names', () => {
   const form = read('.github/workflows/gallery.yml'),
-    offers = [...form.matchAll(/options: \[any, (.+)\]/g)].map(m => m[1].split(', ').sort());
-  assert.deepEqual(offers, [packs.map(p => p.id).sort(), SCENES.filter(s => !/^room:|^throne$/.test(s)).sort()]);
+    offers = [...form.matchAll(/options: \[as it is, (.+)\]/g)].map(m => m[1].split(', '));
+  assert.deepEqual(offers, [FRAMES, SIGNS]);
   assert.ok(!/\$\{\{[^}]*inputs/.test(form), 'what is filled in would be written into the log');
+});
+
+test('a wish from the website goes through the form and comes out as the same picture', () => {
+  const said = 'nook / harbour / scarf+tophat / pond',
+    make = (raw, wish, more) =>
+      fill(raw, { what: 'add', name: 'Mira', wish, frame: 'as it is', sign: 'as it is', ...more }, '2027-01-01'),
+    raw = make({ donors: [] }, said, { frame: 'silver', sign: 'heart' }),
+    [d] = clean(raw),
+    nook = packs.find(p => p.id === 'nook');
+  assert.equal(wishOf(d), said);
+  assert.deepEqual([lookOf(d, nook), d.frame, d.sign], [{ colour: 'harbour', wear: 'scarf+tophat' }, 'silver', 'heart']);
+  /* as somebody would write it by hand, in any order, and by what things are called */
+  assert.equal(wishOf(clean(make({ donors: [] }, 'Nook/Harbour/Top hat + Scarf/Village pond'))[0]), said);
+  /* a larger tip later changes the frame and nothing else */
+  assert.deepEqual(make(raw, '', { frame: 'gold' }).donors, [{ ...raw.donors[0], frame: 'gold' }]);
+  /* another mascot doesn't keep the clothes of the one before */
+  const other = make(raw, 'gus').donors[0];
+  assert.deepEqual([other.mascot, other.wear, other.colour, other.place], ['gus', undefined, undefined, 'pond']);
+  for (const wrong of [
+    'nobody',
+    'nook / pink',
+    'nook / - / fez',
+    'nook / - / tophat+crown',
+    'nook / - / - / throne',
+    '- / blue',
+    'a / b / c / d / e',
+  ])
+    assert.throws(() => make(raw, wrong), Error, wrong);
+});
+
+test('whatever is made up can be worn, is not for the king, and stays the same for the same donor', () => {
+  for (const d of clean({ donors: some(60) })) {
+    const pack = mascotOf(d, packs),
+      look = lookOf(d, pack);
+    /* the wardrobe is in another order once the player runs, and has the things from the snail post */
+    const { slots } = pack,
+      turned = {
+        ...pack,
+        wear: [pack.wear[0], ...pack.wear.slice(1).reverse(), { id: 'some-plugin:hat', name: 'Hat' }],
+        colours: [...pack.colours].reverse(),
+        slots: Object.fromEntries(Object.entries(slots).map(([k, l]) => [k, [...l].reverse().concat('some-plugin:hat')])),
+      };
+    assert.deepEqual(look, lookOf(d, turned));
+    assert.ok(
+      fits(pack, look.wear) && look.wear !== 'court' && pack.colours.some(c => c.id === look.colour),
+      JSON.stringify(look),
+    );
+  }
+  const looks = clean({ donors: some(60) }).map(d => Object.values(lookOf(d, packs[0])).join());
+  assert.ok(new Set(looks).size > 20, 'not everybody looks the same');
+  const moby = packs.find(p => p.id === 'moby');
+  /* an app that doesn't know the mascot they wanted has somebody else, who can't wear the same */
+  assert.ok(fits(moby, lookOf({ name: 'x', on: '', mascot: 'later', colour: 'zz', wear: 'zz' }, moby).wear));
+  assert.deepEqual(kingLook({ mascot: 'moby', colour: 'orca', wear: '' }, moby), { colour: 'orca', wear: 'court' });
+  assert.equal(kingLook({ mascot: 'moby', colour: '', wear: 'viking' }, moby).wear, 'viking');
+});
+
+test('everybody fits into a picture, in everything they can put on', () => {
+  for (const pack of packs) {
+    const pose = [pack.states.idle].flat(2).find(q => pack.anims[q]),
+      size = wear => {
+        const px = pack.draw(pose, 0, { dir: -1, ...pack.dress(wear, pack.colours[0].id) }),
+          x = [],
+          y = [];
+        px.forEach((c, i) => c && (x.push(i % pack.W), y.push(Math.floor(i / pack.W))));
+        return [Math.min(...x), Math.max(...x), Math.min(...y)];
+      },
+      all = Object.fromEntries(pack.wear.map(w => [w.id, size(w.id)])),
+      together = l => [Math.min(...l.map(q => q[0])), Math.max(...l.map(q => q[1])), Math.min(...l.map(q => q[2]))],
+      { neck = [], head = [], hand = [] } = pack.slots || {},
+      most = [neck, head, hand].map(l => (l.length ? together(l.map(x => all[x])) : all[pack.wear[0].id]));
+    for (const [name, [a, b, top]] of [...Object.entries(all), ['a bit of everything', together(most)]]) {
+      assert.ok(b - a + 1 <= WIDE - 2, `${pack.id} in ${name} is ${b - a + 1} wide`);
+      assert.ok(pack.feet.y - top + 1 <= TALL - 4, `${pack.id} in ${name} is ${pack.feet.y - top + 1} high`);
+    }
+  }
+});
+
+/* ---- who walks about in it ---- */
+test('the visitors are those from the pictures, and others only as long as there are too few', () => {
+  const donors = clean({ donors: [{ name: 'Mira', on: '2026-12-29', mascot: 'bruno' }, ...some(20)] }),
+    ids = l => l.map(g => g.id);
+  const l = company({ here: donors.slice(0, 3), all: donors, packs, most: 6 });
+  assert.equal(l.length, 6);
+  assert.deepEqual(
+    l
+      .slice(0, 3)
+      .map(g => g.of)
+      .sort(),
+    ['Mira', 'n0', 'n1'],
+    'first those who hang in this room',
+  );
+  for (const g of l) {
+    const d = donors.find(x => x.name === g.of);
+    assert.equal(g.pack, mascotOf(d, packs).id);
+    if (g.of !== 'Mira') assert.deepEqual({ colour: g.colour, wear: g.wear }, lookOf(d, mascotOf(d, packs)));
+  }
+  assert.equal(l.find(g => g.of === 'Mira').wear, 'court');
+  const next = company({ here: donors.slice(0, 3), all: donors, packs, most: 6, out: new Set(ids(l)) });
+  assert.ok(!ids(next).some(id => ids(l).includes(id)), 'nobody is in two rooms at once');
+  for (const few of [[], donors.slice(0, 1)]) {
+    const all = company({ here: few, all: few, packs, most: 6 });
+    assert.equal(all.length, 6);
+    assert.equal(new Set(ids(all)).size, 6);
+    for (const g of all) assert.ok(/^[a-z]+@[\w-]+$/.test(g.id) && fits(packs.find(p => p.id === g.pack), g.wear), g.id); // prettier-ignore
+  }
+  for (let i = 0; i < 200; i++) for (const p of packs) assert.ok(fits(p, anyLook(p).wear));
+});
+test('what they may do in the gallery is there, and nothing in it digs, fishes or makes anything wet', () => {
+  assert.deepEqual(Object.keys(LIKES).sort(), packs.map(p => p.id).sort());
+  for (const p of packs) {
+    assert.deepEqual(likesOf(p), LIKES[p.id], p.id);
+    assert.ok(p.anims[p.states.quiet[0]] && p.states.homage && p.states.thanks);
+  }
+  assert.ok(!Object.values(LIKES).flat().some(id => /dig|fish|bath|puddle|fire|marsh|shower|soak|nest|ball/.test(id))); // prettier-ignore
+  const own = { ...packs[1], id: 'somebodys-own' };
+  assert.ok(likesOf(own).length > 1, 'a new one has something to do as well');
+});
+test('they go from picture to picture, never two to the same, and nobody does what it does at home', async () => {
+  const went = [],
+    pet = (id, x) => ({ id, x, bound: x, half: 20, key: 'a', busy: '', pack: packs[0], ground: { place: 'room0' }, nextAt: 0, cell: 1, player: { dress: packs[0].dress('none', '') }, range: () => [0, 600], go: (f, why) => went.push([id, why]) }), // prettier-ignore
+    world = { pets: [pet('a', 0), pet('b', 300)], free: () => true, together: {}, still: false, unit: 1 },
+    v = new Visit(world, () => ({ room0: [0, 300, 600].map(x => ({ x, y: 0 })) }), {});
+  v.stop();
+  v.tick();
+  assert.deepEqual(went, [['a', 'gallery'], ['b', 'gallery']]); // prettier-ignore
+  assert.ok(world.pets.every(p => p.nextAt === Infinity));
+  assert.equal(world.pets[0].sees.x !== 300 && world.pets[1].sees.x !== 0, true);
+  assert.equal(world.together.attend(), false);
+  /* and nobody stands where somebody else does or is about to */
+  const [a, b] = world.pets.map(p => v.aims.get(p));
+  assert.ok(Math.abs(a - b) >= 2 * Math.max(...reach(world.pets[0])), `${a} and ${b}`);
+  assert.equal(v.clear(world.pets[0], b), false);
+  /* a floor that is too short for both: it is over at some time, as far apart as it goes */
+  for (const p of world.pets) p.range = () => [0, 30];
+  v.aims.set(world.pets[1], 0);
+  v.look(world.pets[0], [{ x: 0, y: 0 }]);
+  assert.ok(v.aims.get(world.pets[0]) > 20);
+  went.length = 0;
+  world.still = true;
+  v.tick();
+  assert.deepEqual(went, [], 'with less movement asked for they stay where they are');
 });
 
 test('a name is found however it is written, and the first is who came first, not who is first in the file', () => {

@@ -1,5 +1,5 @@
 /* The gallery. Goes on top of top.css and guide.css; hall.js draws the rooms and says how large a drawn pixel is (--u) */
-.hall { min-height: calc(var(--high, 296) * var(--u, 2px)); background: #2a4c58; }
+.hall { position: relative; overflow: clip; min-height: calc(var(--high, 366) * var(--u, 2px)); background: #2a4c58; }
 .room { position: relative; height: calc(var(--high) * var(--u)); overflow: hidden; }
 .room + .room { border-top: calc(var(--u) * 4) solid #17131c; }
 .room > canvas { position: absolute; left: 0; top: 0; }
@@ -23,6 +23,24 @@ a.on:focus-visible { outline: 4px solid #fff0b3; outline-offset: 3px; }
 .told ul { display: grid; gap: 8px; margin-top: 14px; padding-left: 24px; max-width: 44em; }
 .told #off { padding: 12px 16px; background: var(--paper); box-shadow: inset 0 -4px #dcc9a6; }
 .told .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+/* putting your own picture together */
+.wish:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 28px; align-items: start; margin: 18px 0 6px; padding: 20px; max-width: 760px; background: var(--paper); box-shadow: inset 0 -4px #dcc9a6; }
+#mine { display: block; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 16px; }
+.wish label { display: grid; gap: 4px; font-size: 16px; }
+.wish label[hidden] { display: none; }
+.wish :is(select, input) { width: 100%; height: 44px; padding: 0 10px; border: 3px solid var(--ink); border-radius: 0; background: #fff8ea; color: var(--ink); font: 16px 'Atkinson Hyperlegible', system-ui, sans-serif; }
+.wish .line { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; align-items: center; }
+.wish .line > :is(label, #copied) { grid-column: 1 / -1; min-height: 1.3em; }
+.wish button { height: 44px; padding: 0 16px 3px; border: 0; background: var(--gold); color: var(--ink); font: 22px/1 "Jersey 10", ui-monospace, monospace; box-shadow: inset 0 -4px #c99a2a; cursor: pointer; }
+.wish #chance { background: #efe0c0; box-shadow: inset 0 -4px #d3bf9c; }
+@media (max-width: 560px) {
+  .wish:not([hidden]) { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  #mine { justify-self: center; }
+  .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .wish .line { grid-template-columns: 1fr 1fr; }
+  .wish .line input { grid-column: 1 / -1; }
+}
 #loud { min-height: 46px; }
 #loud button { white-space: nowrap; }
 /* the sound switch and its level, as in the workshop */
