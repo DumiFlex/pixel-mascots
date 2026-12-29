@@ -19,8 +19,8 @@ ms:cuts.map((_,i)=>whole(raw.ms?.[i],20,2e3)),still:whole(raw.still,0,cuts.lengt
 {dark:cuts.map((_,i)=>share(raw.dark[i]))},...poses&&{poses},...isSound(raw.sound)&&{sound:raw.sound}}}function isSound(s){let text4=(x,most)=>typeof x=="string"&&x.length<=most&&/^[A-Za-z0-9+/]*={0,2}$/.
 test(x);return!!s&&["aac","opus"].includes(s.kind)&&[s.from,s.rate,s.channels,s.step].every(Number.isInteger)&&s.from>=0&&s.channels>0&&s.channels<3&&text4(s.about,400)&&text4(s.data,
 6e6)&&Array.isArray(s.sizes)&&s.sizes.length>0&&s.sizes.length<2e4&&s.sizes.every(n=>Number.isInteger(n)&&n>0)&&s.sizes.reduce((a,b)=>a+b,0)<=s.data.length*3/4&&Object.keys(s).length===
-8}var PARTS=400,THINGS=3e3,HEAVY=12e6,at=(l,n)=>Array.isArray(l)&&l.length===n&&l.every(Number.isFinite),size=x=>Number.isFinite(x)?Math.min(4e3,Math.max(0,x)):1,short=(x,deep2=0)=>Number.
-isFinite(x)||typeof x=="boolean"||typeof x=="string"&&x.length<=80||deep2<4&&!!x&&typeof x=="object"&&Object.keys(x).length<=40&&Object.values(x).every(v=>short(v,deep2+1)),cleanLook=l=>{
+8}var PARTS=400,THINGS=3e3,HEAVY=12e6,at=(l,n)=>Array.isArray(l)&&l.length===n&&l.every(Number.isFinite),size=x=>Number.isFinite(x)?Math.min(4e3,Math.max(0,x)):1,short=(x,deep3=0)=>Number.
+isFinite(x)||typeof x=="boolean"||typeof x=="string"&&x.length<=80||deep3<4&&!!x&&typeof x=="object"&&Object.keys(x).length<=40&&Object.values(x).every(v=>short(v,deep3+1)),cleanLook=l=>{
 if(!l||typeof l!="object"||!short(l))return null;let all=(x,most=40)=>Array.isArray(x)&&x.length>0&&x.length<=most&&x.every(Array.isArray);return l.shade&&(!all(l.shade.stops)||!["\
 linear","radial","conic"].includes(l.shade.kind))||l.shade?.head!==void 0&&typeof l.shade.head!="string"||l.cut&&!all(l.cut)||l.edge&&!Array.isArray(l.edge)||l.shadows&&!(Array.isArray(
 l.shadows)&&l.shadows.every(s=>Array.isArray(s?.at)))?null:Object.fromEntries(["colour","shade","cut","round","edge","shadows","light"].filter(k=>k in l).map(k=>[k,l[k]]))};function part(p,things){
@@ -301,7 +301,7 @@ ows`);let n=v.findIndex(r=>typeof r!="string"||[...r].length>SIZES.head[0]);retu
 {colours:[map2(colour2,64,KEYS),"A colour for each letter",!0],fits:[map2(one2,40),"The drawing for each mascot",!0]},"a piece"),FIELDS=object2({format:[whole3(1,99),"The version o\
 f this format: 1",!0],id:[id2,"A name no other clothes have. What people wear is kept under it, so don’t change it later",!0],name:[text3(30),"What it is called",!0],about:[text3(
 120),"One line about it"],by:[text3(60),"Who made it"],for:[list3(id2,40,1),"Only for these mascots. Without it: for everybody, those who come later as well"],head:[part2,"What is \
-on the head"],neck:[part2,"What is round the neck"],tones:[some2(3,colour2,"three colours, from dark to light"),"The colours of the body"]},"clothes");var NONE=/^(none|normal|auto|0px|)$/,split=(s,by=",")=>{let l=[""],deep2=0;for(let c of s)c==="("&&deep2++,c===")"&&deep2--,c===by&&!deep2?l.push(""):l[l.length-1]+=c;return l.map(
+on the head"],neck:[part2,"What is round the neck"],tones:[some2(3,colour2,"three colours, from dark to light"),"The colours of the body"]},"clothes");var NONE=/^(none|normal|auto|0px|)$/,split=(s,by=",")=>{let l=[""],deep3=0;for(let c of s)c==="("&&deep3++,c===")"&&deep3--,c===by&&!deep3?l.push(""):l[l.length-1]+=c;return l.map(
 x=>x.trim()).filter(Boolean)},CLEAR=/^(transparent|rgba\([^)]*,\s*0\)|rgb\([^)]*\/\s*0\))$/,HUE=/^(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+)\s*(.*)$/i;function looks(g,px){let len=v=>Math.
 round(parseFloat(v)/px*100)/100,size2=v=>v.endsWith("%")?v:len(v),out={};CLEAR.test(g.backgroundColor)||(out.colour=g.backgroundColor);let is=/^(repeating-)?(linear|radial|conic)-gradient\((.*)\)$/.
 exec(g.backgroundImage||"");if(is){let l=split(is[3]),head2=HUE.test(l[0])&&!/^(to|circle|ellipse|from|at)\b/.test(l[0])?"":l.shift();out.shade={kind:is[2],...is[1]&&{again:!0},...is[2]===
@@ -320,7 +320,7 @@ x.fillStyle=fills(x.createRadialGradient(0,0,0,0,0,a),steps2(stops,a)),x.fillRec
 ft":270}[head2]??(head2?parseFloat(head2):180),r=turn2*Math.PI/180,[dx,dy]=[Math.sin(r),-Math.cos(r)],far=Math.abs(w*dx)+Math.abs(h*dy),l=steps2(stops,far);if(again){let from2=l[0][1],
 once=l.at(-1)[1]-from2;once>0&&(l=Array.from({length:Math.min(200,Math.ceil(1/once))},(_,i)=>l.map(([c,at3])=>[c,at3+i*once])).flat()),l=l.filter(([,at3])=>at3<=1)}x.fillStyle=fills(
 x.createLinearGradient(w/2-dx*far/2,h/2-dy*far/2,w/2+dx*far/2,h/2+dy*far/2),l),x.fillRect(0,0,w,h)}function paintBox(x,w,h,look3){if(!x.fill)return x.fillStyle=look3.colour||"trans\
-parent",x.fillRect(0,0,w,h);let{colour:colour3,shade:shade2,cut:cut2,round:round2,edge,shadows=[],light}=look3,r=round2?Math.min(w/2,h/2,part3(round2,Math.min(w,h))):0,shape=(by=0,dx=0,dy=0)=>{
+parent",x.fillRect(0,0,w,h);let{colour:colour3,shade:shade2,cut:cut2,round:round3,edge,shadows=[],light}=look3,r=round3?Math.min(w/2,h/2,part3(round3,Math.min(w,h))):0,shape=(by=0,dx=0,dy=0)=>{
 let path=new Path2D,size2=[w-2*by,h-2*by];return size2[0]>0&&size2[1]>0&&(r?path.roundRect(by+dx,by+dy,...size2,Math.max(0,r-by)):path.rect(by+dx,by+dy,...size2)),path};if(x.save(),
 light&&(x.globalCompositeOperation="screen"),cut2){x.beginPath();for(let[a,b]of cut2)x.lineTo(part3(a,w),part3(b,h));x.clip()}for(let s of shadows.toReversed())if(!s.inside){let[dx=0,
 dy=0,,wide2=0]=s.at,ring=new Path2D;ring.addPath(shape(-wide2,dx,dy)),ring.addPath(shape()),x.fillStyle=s.colour,x.fill(ring,"evenodd")}x.save(),x.clip(shape()),colour3&&(x.fillStyle=
@@ -331,8 +331,8 @@ px`:v);return`translate${way}(${px.join(",")})`});function place2(style,wide2,ta
 transformOrigin||"0 0").split(" ").map((v,i)=>v.endsWith("%")?parseFloat(v)/100*[wide2,tall][i]:parseFloat(v)||0),e=(m.e+ox-m.a*ox-m.c*oy)/u,f=(m.f+oy-m.b*ox-m.d*oy)/u,even=!m.b&&!m.
 c;return[m.a*k/u,m.b*k/u,m.c*k/u,m.d*k/u,even?Math.round(e):e,even?Math.round(f):f]}function shows(clip2,w,h,k){let l=/^inset\(([^)]*)\)/.exec(clip2||"")?.[1].split(" ").map(v=>parseFloat(
 v)/k||0);if(!l)return null;let[t,r=t,b=t,a=r]=l;return[Math.max(0,a),Math.max(0,t),Math.min(w,w-r),Math.min(h,h-b)]}var keyOf=s=>s.key?{key:s.key.who.map(p=>p.id),...s.key.best&&{best:!0}}:
-{};function goings(w){let open3=w.pets.filter(p=>p.scene?.open),joins=s=>(s.guests||[]).filter(g=>g.here&&!s.crowd?.has(g.pet)).map(g=>g.pet.id);return[...open3.filter(p=>p.scene.secret).
-map(p=>({kind:"egg",id:p.scene.secret.id,by:p.id,run:p.scene,...keyOf(p.scene),with:joins(p.scene)})),...open3.filter(p=>!p.scene.secret&&p.scene.name).map(p=>({kind:"group",id:p.scene.
+{};function goings(w){let open4=w.pets.filter(p=>p.scene?.open),joins=s=>(s.guests||[]).filter(g=>g.here&&!s.crowd?.has(g.pet)).map(g=>g.pet.id);return[...open4.filter(p=>p.scene.secret).
+map(p=>({kind:"egg",id:p.scene.secret.id,by:p.id,run:p.scene,...keyOf(p.scene),with:joins(p.scene)})),...open4.filter(p=>!p.scene.secret&&p.scene.name).map(p=>({kind:"group",id:p.scene.
 name,by:p.id,run:p.scene,...keyOf(p.scene),with:w.pets.filter(q=>q!==p&&q.part===p.scene).map(q=>q.id)}))]}var going=w=>goings(w)[0]||null,shotsOf=(list5,run2)=>list5.flatMap(m=>{if(m.
 on?.run===run2)return[m];let on=m.also?.find(o=>o.run===run2);return on?[{...m,on,said:on.said}]:[]});function middle2(pack3,id3,f,cycles=1){let a=pack3.intro(id3),b=pack3.total(id3,
 cycles)-pack3.outro(id3);return f>=a&&f<b}function under2(w,pet){let s=pet.on&&w.surface(pet.on);if(s)return s.y;let l=w.surfaces().filter(q=>!q.hang&&pet.x>=q.x0&&pet.x<=q.x1&&q.y>=
@@ -404,10 +404,10 @@ more||all2[3]-all2[1]>HIGH+more)||(box3=all2,who2.push(c))}}let names=new Set(wh
 s[1]<HIGH&&(!box3||(s[2]-s[0])*(s[3]-s[1])>(box3[2]-box3[0])*(box3[3]-box3[1]))&&(box3=s)}if(!box3)return null}let far=m.on?NEAR2:3,near=[box3[0]-far,box3[1]-NEAR2*1.5,box3[2]+far,
 box3[3]+12],all=[];for(let p of m.parts){if(p.pet){names.has(p.pet)&&all.push(p);continue}let s=spot(p);if(p.key&&p.key===m.on?.run){all.push(p);continue}if(!s||s[0]>near[2]||s[2]<
 near[0]||s[1]>near[3]||s[3]<near[1])continue;all.push(p);let more=around(box3,s);p.px&&more[2]-more[0]<WIDE&&more[3]-more[1]<HIGH&&(box3=more)}return{parts:all,box:box3,who:who2}}var FACE=9,
-pixelsOf=p=>{let{W:W3,H:H3}=p.pack,px=drawnPart(p);if(!isKept(px))return px;let q=pixels2.get(px);return q||(pixels2.set(px,q=new Uint32Array(W3*H3)),px.fill(q)),q},pixels2=new WeakMap;
-function hidden(parts2,by={}){let top=new Map,all={};for(let p of parts2){if(!p.pet||!p.pack)continue;let{W:W3,H:H3,mouth,feet,body}=p.pack,px=pixelsOf(p),[a,b,c,d,e,f]=p.m,[l,t,r,
-u]=p.clip||[0,0,W3,H3],[ahead,up]=mouth||[body.w*.4,body.h*.5],way=p.shown[2]?.dir===1?1:-1,[mx,my]=[feet.x+way*ahead,feet.y-up-4],n=all[p.pet]||=[0,0,0,0];for(let y=Math.max(0,t|0);y<
-Math.min(H3,u);y++)for(let x=Math.max(0,l|0);x<Math.min(W3,r);x++){if(!px[y*W3+x])continue;let at3=Math.round(a*x+c*y+e+(by[p.pet]||0))*8192+Math.round(b*x+d*y+f),face2=Math.abs(x-
+pixelsOf=p=>{let{W:W8,H:H7}=p.pack,px=drawnPart(p);if(!isKept(px))return px;let q=pixels2.get(px);return q||(pixels2.set(px,q=new Uint32Array(W8*H7)),px.fill(q)),q},pixels2=new WeakMap;
+function hidden(parts2,by={}){let top=new Map,all={};for(let p of parts2){if(!p.pet||!p.pack)continue;let{W:W8,H:H7,mouth,feet,body}=p.pack,px=pixelsOf(p),[a,b,c,d,e,f]=p.m,[l,t,r,
+u]=p.clip||[0,0,W8,H7],[ahead,up]=mouth||[body.w*.4,body.h*.5],way=p.shown[2]?.dir===1?1:-1,[mx,my]=[feet.x+way*ahead,feet.y-up-4],n=all[p.pet]||=[0,0,0,0];for(let y=Math.max(0,t|0);y<
+Math.min(H7,u);y++)for(let x=Math.max(0,l|0);x<Math.min(W8,r);x++){if(!px[y*W8+x])continue;let at3=Math.round(a*x+c*y+e+(by[p.pet]||0))*8192+Math.round(b*x+d*y+f),face2=Math.abs(x-
 mx)<=FACE&&Math.abs(y-my)<=FACE,was=top.get(at3);was&&was[0]!==p.pet&&(all[was[0]][1]++,was[1]&&all[was[0]][3]++),n[0]++,face2&&n[2]++,top.set(at3,[p.pet,face2])}}return Object.fromEntries(
 Object.entries(all).map(([id3,[n,k,f,g]])=>[id3,[k/(n||1),g/(f||1)]]))}var DULL=/^(idle|walk|run|sway|look|roof|stare|sneak)/,ASLEEP=/^(sleep|oneleg|nap|hang-sleep)/;function worth(m,only2){
 let x=frame(m,only2);if(!x)return 0;let[a,b,c,d]=x.box,all=(c-a)*(d-b),seen=new Set;for(let p of x.parts){let s=(p.pack||p.px)&&spot(p);if(s&&s[2]-s[0]<WIDE&&s[3]-s[1]<HIGH)for(let u=s[0]>>
@@ -465,8 +465,8 @@ ceil(ask.measureText(text4).width/z)+4,h=28,base=20,[,big]=make(w*z,h*z);big.fon
 for(let j=0;j<h;j++)for(let i=0;i<w;i++)data[((j*z+z/2)*w*z+i*z+z/2)*4+3]>127&&(x.fillRect(i,j,1,1),left=Math.min(left,i),right=Math.max(right,i));let got={c,left,w:Math.max(0,right-
 left+1),base};return inks.size>200&&inks.clear(),inks.set(text4,got),got}function measure(text4,size2){let[,x]=make(1,1);return x.font=`700 ${size2}px ${SMALLS}`,x.measureText(text4).
 width}var wide=text4=>FOREIGN.test(text4)?measure(text4,TALL):ink(text4).w,ALIGN={left:0,center:.5,right:1};function title(x,text4,a,y,{colour:colour3=DARK,align="left",edge}={}){let k=ink(
-text4),at3=Math.round(a-k.w*ALIGN[align])-k.left,[c,o]=make(k.c.width,k.c.height),put2=(col,dx,dy)=>{o.globalCompositeOperation="copy",o.drawImage(k.c,0,0),o.globalCompositeOperation=
-"source-in",o.fillStyle=col,o.fillRect(0,0,c.width,c.height),x.drawImage(c,at3+dx,Math.round(y)-k.base+dy)};if(edge)for(let i=-1;i<=1;i++)for(let j=-1;j<=2;j++)put2(edge,i,j);put2(
+text4),at3=Math.round(a-k.w*ALIGN[align])-k.left,[c,o]=make(k.c.width,k.c.height),put3=(col,dx,dy)=>{o.globalCompositeOperation="copy",o.drawImage(k.c,0,0),o.globalCompositeOperation=
+"source-in",o.fillStyle=col,o.fillRect(0,0,c.width,c.height),x.drawImage(c,at3+dx,Math.round(y)-k.base+dy)};if(edge)for(let i=-1;i<=1;i++)for(let j=-1;j<=2;j++)put3(edge,i,j);put3(
 colour3,0,0)}function split2(text4,n,long2){let w=text4.split(" ");if(n<2||w.length<2)return[text4];let best2=null;for(let i=1;i<w.length;i++){let l=[w.slice(0,i).join(" "),w.slice(
 i).join(" ")],most=Math.max(...l.map(long2));(!best2||most<best2.most)&&(best2={l,most})}return best2.l}var Print=class{constructor(w,h){[this.c,this.x]=make(w,h),this.w=w,this.h=h,
 this.words=[]}small(text4,x,y,{colour:colour3=DARK,align="left",size:size2=7.4,most,edge}={}){text4&&this.words.push({text:text4,x,y:y-.2,colour:colour3,align,size:size2,most,edge})}title(text4,x,y,{
@@ -535,9 +535,9 @@ wear,scene,of,nr}){let name=new TextEncoder().encode(short2(of)),on=(wear||"").s
 if(!b||b[0]!==VERSION)return null;let n=i=>b[i]<<8|b[i+1],pack3=packs.find(p=>hash(p.id)===n(1));if(!pack3)return null;let on=Array.from({length:PIECES},(_,i)=>n(ON+2*i)).filter(Boolean).
 map(h=>pack3.wear.find(x=>(hash(x.id)||1)===h)?.id).filter(Boolean),name=b.slice(ON+2*PIECES),end=name.indexOf(0),of=new TextDecoder().decode(new Uint8Array(end<0?name:name.slice(0,
 end)));return{pack:pack3.id,colour:b[3]&&pack3.colours?.find(c=>(hash(c.id)&255||1)===b[3])?.id||"",wear:on.join("+"),scene:scenes.find(s=>hash(s)===n(6))||"",of:of.replace(/[^\p{L}\p{M}\p{N} .'’-]/gu,
-"").trim(),nr:n(4)}}function around2(w,h){let nx=Math.ceil((w+2)/LONG2),ny=Math.ceil((h+2)/LONG2),W3=nx*LONG2+2*DEEP2,H3=ny*LONG2+2*DEEP2,along=n=>Array.from({length:n},(_,i)=>DEEP2+
-i*LONG2),cells=[...along(nx).map(x=>[x,0,LONG2,DEEP2]),...along(ny).map(y=>[W3-DEEP2,y,DEEP2,LONG2]),...along(nx).reverse().map(x=>[x,H3-DEEP2,LONG2,DEEP2]),...along(ny).reverse().
-map(y=>[0,y,DEEP2,LONG2])];return{w:W3,h:H3,x:Math.floor((W3-w)/2),y:Math.floor((H3-h)/2),cells}}var mixed=bytes2=>{let r=90;return bytes2.map(b=>b^(r=r*73+41&255)^r>>4)},room2=cells=>Math.
+"").trim(),nr:n(4)}}function around2(w,h){let nx=Math.ceil((w+2)/LONG2),ny=Math.ceil((h+2)/LONG2),W8=nx*LONG2+2*DEEP2,H7=ny*LONG2+2*DEEP2,along=n=>Array.from({length:n},(_,i)=>DEEP2+
+i*LONG2),cells=[...along(nx).map(x=>[x,0,LONG2,DEEP2]),...along(ny).map(y=>[W8-DEEP2,y,DEEP2,LONG2]),...along(nx).reverse().map(x=>[x,H7-DEEP2,LONG2,DEEP2]),...along(ny).reverse().
+map(y=>[0,y,DEEP2,LONG2])];return{w:W8,h:H7,x:Math.floor((W8-w)/2),y:Math.floor((H7-h)/2),cells}}var mixed=bytes2=>{let r=90;return bytes2.map(b=>b^(r=r*73+41&255)^r>>4)},room2=cells=>Math.
 floor(Math.floor(cells.length/2)*3/8);function stripes(visit,cells){let n=room2(cells),bytes2=mixed(guard(written2(visit),n-DATA)),bit=i=>(bytes2[i>>3]||0)>>(i&7)&1;return cells.map(
 (_,i)=>{let q=(i>>1)*3,v=bit(q)|bit(q+1)<<1|bit(q+2)<<2;return i%2?v%3:Math.floor(v/3)})}function found({data,width,height}){for(let[w,h]of SIZES2){let a=around2(w,h);if(Math.abs(width/
 height/(a.w/a.h)-1)>.02)continue;let hue=([x,y,cw,ch])=>{let px=Math.min(width-1,Math.floor((x+cw/2)*width/a.w)),py=Math.min(height-1,Math.floor((y+ch/2)*height/a.h)),i=4*(py*width+
@@ -570,20 +570,20 @@ y*.9+4*long2)%long2/long2;if(kind!=="egg")return v<.12||v>.62&&v<.68?m.c:v<.5?m.
 "season")box(x,"#ffffff29",a,j,14);else for(let q=0;q<26;q++)box(x,`${RAINBOW[Math.floor(q/4)%7]}26`,a+q,j);box(x,"#ffffff29",a+32,j,2)}if(kind==="egg")for(let[a,b]of[[.1,.2],[.88,
 .14],[.8,.62],[.14,.66],[.62,.1]]){let[q,r]=[Math.round(a*w),Math.round(b*h)];box(x,"#ffffff",q,r-2,1,5),box(x,"#ffffff",q-2,r,5,1)}}}function rays(w,h,cy){let[c,x]=make(w,h);for(let j=0;j<
 h;j++)for(let i=0;i<w;i++){let d=Math.hypot(i-w/2,j-cy);if(d>=92)continue;let ray=Math.sin(Math.atan2(j-cy,i-w/2)*10+.6)>.1,v=Math.floor((1-d/92)*5+(ray?1:0))/6;x.globalAlpha=v*(ray?
-.5:.3),box(x,"#ffdf94",i,j)}return c}function card({facts,cut:cut2,look:look3,words:words2}){let{kind}=facts,m=KINDS3[kind],tall=Math.max(0,highOf(cut2)-92),W3=wideOf(cut2)>114?280:
-140,H3=214+tall,p=new Print(W3,H3),{x}=p,w=W3-16,h=108+tall;for(let b=0;b<H3;b++){let k=[3,1,1][Math.min(b,H3-1-b)]||0;box(x,DARK,k,b,W3-2*k,1)}for(let y2=2;y2<H3-2;y2++)for(let a=2;a<
-W3-2;a++){let side=Math.min(a,W3-1-a)-2,end=Math.min(y2,H3-1-y2)-2;side>=5&&end>=5||side+end<2||box(x,shine2(kind,a,y2),a,y2)}let light=mix2(m.c,"#ffffff",.3);box(x,light,5,2,W3-10,
-1),box(x,m.d,5,H3-3,W3-10,1),box(x,light,2,5,1,H3-10),box(x,m.d,W3-3,5,1,H3-10),line(x,DARK,7,7,w+2,H3-14),box(x,m.plate,8,8,w,H3-16),box(x,m.head,8,8,w,19),box(x,mix2(m.head,"#fff\
-fff",.3),8,8,w,1),box(x,m.low,8,27,w,2),box(x,DARK,8,29,w,1);let on={colour:"#ffffff",align:"center",most:w-8};wide(facts.name)>w-8?p.small(facts.name,W3/2,22,{...on,size:11.5}):p.
-title(facts.name,W3/2,24,on);let feet=h-14,behindIt=kind==="egg"&&!look3.stage&&rays(w,h,feet-Math.min(70,8+highOf(cut2)/2)),{under:under4,...at3}=behind(w,h,feet,cut2,look3,6,y2=>behindIt&&
+.5:.3),box(x,"#ffdf94",i,j)}return c}function card({facts,cut:cut2,look:look3,words:words2}){let{kind}=facts,m=KINDS3[kind],tall=Math.max(0,highOf(cut2)-92),W8=wideOf(cut2)>114?280:
+140,H7=214+tall,p=new Print(W8,H7),{x}=p,w=W8-16,h=108+tall;for(let b=0;b<H7;b++){let k=[3,1,1][Math.min(b,H7-1-b)]||0;box(x,DARK,k,b,W8-2*k,1)}for(let y2=2;y2<H7-2;y2++)for(let a=2;a<
+W8-2;a++){let side=Math.min(a,W8-1-a)-2,end=Math.min(y2,H7-1-y2)-2;side>=5&&end>=5||side+end<2||box(x,shine2(kind,a,y2),a,y2)}let light=mix2(m.c,"#ffffff",.3);box(x,light,5,2,W8-10,
+1),box(x,m.d,5,H7-3,W8-10,1),box(x,light,2,5,1,H7-10),box(x,m.d,W8-3,5,1,H7-10),line(x,DARK,7,7,w+2,H7-14),box(x,m.plate,8,8,w,H7-16),box(x,m.head,8,8,w,19),box(x,mix2(m.head,"#fff\
+fff",.3),8,8,w,1),box(x,m.low,8,27,w,2),box(x,DARK,8,29,w,1);let on={colour:"#ffffff",align:"center",most:w-8};wide(facts.name)>w-8?p.small(facts.name,W8/2,22,{...on,size:11.5}):p.
+title(facts.name,W8/2,24,on);let feet=h-14,behindIt=kind==="egg"&&!look3.stage&&rays(w,h,feet-Math.min(70,8+highOf(cut2)/2)),{under:under4,...at3}=behind(w,h,feet,cut2,look3,6,y2=>behindIt&&
 y2.drawImage(behindIt,0,0)),[over4,o]=make(w,h);gloss(o,w,h,kind),p.window(8,30,under4,over4);let y=30+h;box(x,DARK,8,y,w,1),box(x,mix2(m.plate,m.a,.55),8,y+1,w,12),p.small(facts.who,
-W3/2,y+9.6,{align:"center",colour:m.ink,size:8,most:w-10}),y+=24,[["when",`${facts.day}, ${facts.clock}`],["where",facts.where],["wears",facts.wears]].forEach(([k,v],i)=>{if(i)for(let q=15;q<
-W3-15;q+=2)box(x,mix2(m.plate,m.a,.6),q,y-8);p.small(words2[k],15,y,{colour:m.soft}),p.small(v,W3-15,y,{align:"right",colour:m.ink,most:W3-62}),y+=11});let none2=mix2(m.plate,m.a,.45);
-for(let i=0;i<STARS;i++)dots2(x,STAR,i<m.stars?{k:DARK,y:"#ffcf3f"}:{k:none2,y:none2},14+i*9,H3-20);return p.small(words2[kind],53,H3-13,{colour:m.ink}),p.small(facts.nr,W3-14,H3-13,
-{align:"right",colour:m.soft}),{print:p,...at3}}function little({facts,cut:cut2,look:look3}){let m=KINDS3[facts.kind],W3=wideOf(cut2)>112?186:88,p=new Print(W3,132),s=[1,1.5,2,3].find(
-q=>wideOf(cut2)<=(W3-10)*q&&highOf(cut2)<=74*q)||3;box(p.x,DARK,1,0,W3-2,132),box(p.x,DARK,0,1,W3,130);for(let y=1;y<131;y++)for(let a=1;a<W3-1;a++)(a<5||a>W3-6||y<5||y>126)&&box(p.
-x,shine2(facts.kind,a,y,60),a,y);box(p.x,DARK,5,5,W3-10,122),box(p.x,m.plate,6,6,W3-12,120),box(p.x,DARK,6,92,W3-12,1);let at3=behind((W3-12)*s,86*s,Math.round(76*s),cut2,look3);return p.
-window(6,6,at3.under),p.far=s,p.small(facts.name,W3/2,107,{align:"center",colour:m.ink,size:8.6,most:W3-18}),p.small(facts.date,W3/2,119,{align:"center",colour:m.soft,size:7}),{print:p,
+W8/2,y+9.6,{align:"center",colour:m.ink,size:8,most:w-10}),y+=24,[["when",`${facts.day}, ${facts.clock}`],["where",facts.where],["wears",facts.wears]].forEach(([k,v],i)=>{if(i)for(let q=15;q<
+W8-15;q+=2)box(x,mix2(m.plate,m.a,.6),q,y-8);p.small(words2[k],15,y,{colour:m.soft}),p.small(v,W8-15,y,{align:"right",colour:m.ink,most:W8-62}),y+=11});let none2=mix2(m.plate,m.a,.45);
+for(let i=0;i<STARS;i++)dots2(x,STAR,i<m.stars?{k:DARK,y:"#ffcf3f"}:{k:none2,y:none2},14+i*9,H7-20);return p.small(words2[kind],53,H7-13,{colour:m.ink}),p.small(facts.nr,W8-14,H7-13,
+{align:"right",colour:m.soft}),{print:p,...at3}}function little({facts,cut:cut2,look:look3}){let m=KINDS3[facts.kind],W8=wideOf(cut2)>112?186:88,p=new Print(W8,132),s=[1,1.5,2,3].find(
+q=>wideOf(cut2)<=(W8-10)*q&&highOf(cut2)<=74*q)||3;box(p.x,DARK,1,0,W8-2,132),box(p.x,DARK,0,1,W8,130);for(let y=1;y<131;y++)for(let a=1;a<W8-1;a++)(a<5||a>W8-6||y<5||y>126)&&box(p.
+x,shine2(facts.kind,a,y,60),a,y);box(p.x,DARK,5,5,W8-10,122),box(p.x,m.plate,6,6,W8-12,120),box(p.x,DARK,6,92,W8-12,1);let at3=behind((W8-12)*s,86*s,Math.round(76*s),cut2,look3);return p.
+window(6,6,at3.under),p.far=s,p.small(facts.name,W8/2,107,{align:"center",colour:m.ink,size:8.6,most:W8-18}),p.small(facts.date,W8/2,119,{align:"center",colour:m.soft,size:7}),{print:p,
 ...at3}}var FORMATS={postcard,airmail,photo,card};var paper_exports={};__export(paper_exports,{SHEET_OF_PAPER:()=>SHEET_OF_PAPER,inside:()=>inside,paper:()=>paper2,story:()=>story});var ICONS2={egg:["..kkk..",".kwyyk.","kwyyyyk","kryyryk","kyrryrk",".kyyyk.","..kkk.."],heart:[".kk.kk.","kwrkrrk","krrrrrk","krrrrrk",".krrrk.","..krk..","...k..."],time:["..kkk..",
 ".kwkwk.","kwwkwwk","kwwkkwk","kwwwwwk",".kwwwk.","..kkk.."],cam:[".......",".kkk...","kkkkkkk","kwkkkgk","kkgggkk","kkgwgkk","kkkkkkk"],hanger:["..kk...","...k...","..kk...",".kgg\
 k..","kggggk.","kkkkkk.","......."],star:["...k...","..kyk..","kkkykkk","kyyyyyk",".kyyyk.","kyykyyk","kkk.kkk"]},INKS={k:"#2b2433",w:"#ffffff",y:"#ffd45e",r:"#e2495b",g:"#8fb4d8"};var INK2="#2f2a2a",SOFT2="#7b746a",PAPER="#f3efe4",M=13,SHEET_OF_PAPER={w:300,h:338},rule=(p,y,thick=1)=>box(p.x,INK2,M,y,p.w-2*M,thick),sheet3=(w,h,seed2)=>{let p=new Print(w,h),r=dice(
@@ -623,10 +623,10 @@ mid[0],tall:p.mid[1]}:p);function palette(counts,most=255){let at3=c=>[c>>16&255
 b&&(b=v)}b-a>best2[0]&&(best2=[b-a,k])}return{l,long:best2[0],k:best2[1],n:l.reduce((n,x)=>n+x[1],0)}},boxes2=[span([...counts])];for(;boxes2.length<most;){let i=-1,top=0;if(boxes2.
 forEach((b,q)=>{let v=b.long*Math.sqrt(b.n);b.l.length>1&&v>top&&([top,i]=[v,q])}),i<0)break;let{l,k,n}=boxes2[i];l.sort((a,b)=>at3(a[0])[k]-at3(b[0])[k]);let half=0,cut2=0;for(;cut2<
 l.length-1&&half<n/2;)half+=l[cut2++][1];cut2=Math.max(1,cut2),boxes2.splice(i,1,span(l.slice(0,cut2)),span(l.slice(cut2)))}return boxes2.map(({l,n})=>[0,1,2].map(k=>Math.round(l.reduce(
-(s,[c,q])=>s+at3(c)[k]*q,0)/n)))}function pack2(px,bits){let out=[],clear=1<<bits,LEAST=bits+1,size2=LEAST,next=clear+2,hold=0,held=0,codes=new Map,put2=code=>{for(hold|=code<<held,
-held+=size2;held>=8;)out.push(hold&255),hold>>>=8,held-=8};put2(clear);let now2=px[0];for(let i=1;i<px.length;i++){let key=now2<<8|px[i],got=codes.get(key);if(got!==void 0){now2=got;
-continue}put2(now2),next<4096?(next===1<<size2&&size2<12&&size2++,codes.set(key,next++)):(put2(clear),codes=new Map,size2=LEAST,next=clear+2),now2=px[i]}return put2(now2),next===1<<
-size2&&size2<12&&size2++,put2(clear+1),held&&out.push(hold&255),out}var word2=n=>[n&255,n>>8&255],breathe=()=>new Promise(r=>setTimeout(r));async function gif(w,h,next,ms,rest2=breathe){
+(s,[c,q])=>s+at3(c)[k]*q,0)/n)))}function pack2(px,bits){let out=[],clear=1<<bits,LEAST=bits+1,size2=LEAST,next=clear+2,hold=0,held=0,codes=new Map,put3=code=>{for(hold|=code<<held,
+held+=size2;held>=8;)out.push(hold&255),hold>>>=8,held-=8};put3(clear);let now2=px[0];for(let i=1;i<px.length;i++){let key=now2<<8|px[i],got=codes.get(key);if(got!==void 0){now2=got;
+continue}put3(now2),next<4096?(next===1<<size2&&size2<12&&size2++,codes.set(key,next++)):(put3(clear),codes=new Map,size2=LEAST,next=clear+2),now2=px[i]}return put3(now2),next===1<<
+size2&&size2<12&&size2++,put3(clear+1),held&&out.push(hold&255),out}var word2=n=>[n&255,n>>8&255],breathe=()=>new Promise(r=>setTimeout(r));async function gif(w,h,next,ms,rest2=breathe){
 let views=[],counts=new Map;for(let i=0;;i++){let data=await next(i);if(!data)break;await rest2();let px=new Uint32Array(w*h),was=-1,n=0;for(let q=0,o2=0;q<px.length;q++,o2+=4){let c=data[o2]<<
 16|data[o2+1]<<8|data[o2+2];px[q]=c,c===was?n++:(n&&counts.set(was,(counts.get(was)||0)+n),was=c,n=1)}counts.set(was,(counts.get(was)||0)+n),views.push(px)}let colours=palette(counts),
 CLEAR3=colours.length,bits=Math.max(2,Math.ceil(Math.log2(CLEAR3+1))),nearest=new Map,of=c=>{let k=nearest.get(c);if(k!==void 0)return k;let[r,g,b]=[c>>16&255,c>>8&255,c&255],best2=1/0;
@@ -666,12 +666,12 @@ data)}}catch(e){console.error(e)}}return null}var written3=x=>{let s="";for(let 
 from(atob(s),c=>c.charCodeAt(0)),keepSound=s=>s&&{from:s.from||0,kind:s.kind,rate:s.rate,channels:s.channels,step:s.step,about:written3(s.description),sizes:s.l.map(x=>x.length),data:written3(
 bytes(s.l))};function openSound(s){let all=readBack(s.data),at3=0;return{...s,description:readBack(s.about),l:s.sizes.map(n=>all.subarray(at3,at3+=n))}}var CODECS=["avc1.640028","a\
 vc1.4d0028","avc1.42e028"],canFilm=()=>typeof VideoEncoder=="function"&&typeof AudioEncoder=="function";function lead(ms,begins2){let at3=0;if(begins2>6)for(let n of ms)if((at3+n)/
-1e3<=begins2-3)at3+=n;else break;return at3/1e3}async function movie({w,h,draw:draw2,ms,sound}){let[W3,H3]=[w+w%2,h+h%2],base={width:W3,height:H3,bitrate:6e6,framerate:12,avc:{format:"\
-avc"},latencyMode:"quality"},c=new OffscreenCanvas(W3,H3),x=c.getContext("2d"),config=null;for(let hardwareAcceleration of["prefer-software","no-preference"])for(let codec of CODECS){
+1e3<=begins2-3)at3+=n;else break;return at3/1e3}async function movie({w,h,draw:draw2,ms,sound}){let[W8,H7]=[w+w%2,h+h%2],base={width:W8,height:H7,bitrate:6e6,framerate:12,avc:{format:"\
+avc"},latencyMode:"quality"},c=new OffscreenCanvas(W8,H7),x=c.getContext("2d"),config=null;for(let hardwareAcceleration of["prefer-software","no-preference"])for(let codec of CODECS){
 let o={...base,codec,hardwareAcceleration};!config&&(await VideoEncoder.isConfigSupported(o)).supported&&(config=o)}if(!config)throw new Error("no way to make a video here");let{l,
-description}=await packed(VideoEncoder,config,async coder=>{let at3=0;for(let[i,long2]of ms.entries()){x.fillStyle="#2b2638",x.fillRect(0,0,W3,H3),x.drawImage(draw2(i),0,0);let frame3=new VideoFrame(
+description}=await packed(VideoEncoder,config,async coder=>{let at3=0;for(let[i,long2]of ms.entries()){x.fillStyle="#2b2638",x.fillRect(0,0,W8,H7),x.drawImage(draw2(i),0,0);let frame3=new VideoFrame(
 c,{timestamp:at3*1e3,duration:long2*1e3});for(coder.encode(frame3,{keyFrame:i%48===0}),frame3.close(),at3+=long2;coder.encodeQueueSize>4;)await new Promise(r=>setTimeout(r,5))}});if(l.
-length!==ms.length||l.some((f,i)=>i&&f.at<=l[i-1].at))throw new Error("pictures are missing");let s=sound&&openSound(sound);return mp4({picture:{w:W3,h:H3,description,l:l.map((f,i)=>({
+length!==ms.length||l.some((f,i)=>i&&f.at<=l[i-1].at))throw new Error("pictures are missing");let s=sound&&openSound(sound);return mp4({picture:{w:W8,h:H7,description,l:l.map((f,i)=>({
 ...f,long:ms[i]*90}))},sound:s&&{...s,skip:s.kind==="opus"?312:s.step,l:s.l.map(data=>({data,long:s.step}))}})}var show2=(laid,cut2,k,to,ms)=>(ms!==void 0&&laid.at&&(laid.print.hole.under=laid.at(ms,cut2?.on)),develop(laid.print,k,cut2,laid.dx,laid.dy,to));var book_exports={};__export(book_exports,{BOOK:()=>BOOK,FACE:()=>FACE2,GREEN:()=>GREEN,INK:()=>INK3,LEFT:()=>LEFT,PAGE:()=>PAGE,RIGHT:()=>RIGHT,SOFT:()=>SOFT3,TAB:()=>TAB,alone:()=>alone,
 asks:()=>asks,besides:()=>besides,blank:()=>blank,cardPages:()=>cardPages,clip:()=>clip,corners:()=>corners,cover:()=>cover,dayPages:()=>dayPages,doll:()=>doll,drawn:()=>drawn,face:()=>face,
 fold:()=>fold,head:()=>head,label:()=>label,mark:()=>mark2,numbers:()=>numbers,open:()=>open2,paperPages:()=>paperPages,pose:()=>pose,printBook:()=>printBook,ribbon:()=>ribbon,seatsOf:()=>seatsOf,
@@ -682,9 +682,9 @@ wear[0].id,colour3=pack3.colours[0]?.id){pack3.anims[id3]||(id3=[pack3.states.id
 0,0,pack3.W,pack3.H),[a,b,r,d]=[pack3.W,pack3.H,0,0];for(let y=0,i=3;y<pack3.H;y++)for(let x=0;x<pack3.W;x++,i+=4)data[i]>90&&(a=Math.min(a,x),r=Math.max(r,x+1),b=Math.min(b,y),d=y+
 1);return[c,data,[a,b,r,d]]}function pose(pack3,id3,f,wear,part4,colour3){let[c,,box3]=drawn(pack3,id3,f,wear,colour3),[a,b,r,d]=box3;part4&&(a+=Math.round(part4[0]*(r-a)),r=a+Math.
 min(part4[1],r-a),b+=part4[3]||0,d=Math.min(d,b+part4[2]));let[o,x]=make(r-a,d-b);return x.drawImage(c,-a,-b),o}function head(pack3,w,h,wear,colour3){let all=pose(pack3,"idle",0,wear,
-void 0,colour3),{width:W3,height:H3}=all,{data}=all.getContext("2d").getImageData(0,0,W3,H3),of=new Int32Array(W3*H3),best2=[0];for(let i=0,n=0;i<W3*H3;i++){if(of[i]||data[i*4+3]<=
-90)continue;let l=[i];of[i]=++n;for(let q of l)for(let[a2,b2]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){let x2=q%W3+a2,y=Math.floor(q/W3)+b2,k=y*W3+x2;x2<0||y<0||x2>=
-W3||y>=H3||of[k]||data[k*4+3]<=90||(of[k]=n,l.push(k))}l.length>best2.length&&(best2=l)}let xs=best2.map(q=>q%W3),ys=best2.map(q=>Math.floor(q/W3)),[a,b]=[xs,ys].map(l=>l.reduce((m,v)=>Math.
+void 0,colour3),{width:W8,height:H7}=all,{data}=all.getContext("2d").getImageData(0,0,W8,H7),of=new Int32Array(W8*H7),best2=[0];for(let i=0,n=0;i<W8*H7;i++){if(of[i]||data[i*4+3]<=
+90)continue;let l=[i];of[i]=++n;for(let q of l)for(let[a2,b2]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){let x2=q%W8+a2,y=Math.floor(q/W8)+b2,k=y*W8+x2;x2<0||y<0||x2>=
+W8||y>=H7||of[k]||data[k*4+3]<=90||(of[k]=n,l.push(k))}l.length>best2.length&&(best2=l)}let xs=best2.map(q=>q%W8),ys=best2.map(q=>Math.floor(q/W8)),[a,b]=[xs,ys].map(l=>l.reduce((m,v)=>Math.
 min(m,v))),[e,f]=[xs,ys].map(l=>l.reduce((m,v)=>Math.max(m,v))+1),[c,x]=make(Math.min(w,e-a),Math.min(h,f-b));return x.drawImage(all,-a,-b),c}var blank=c=>{let{data}=c.getContext("\
 2d").getImageData(0,0,c.width,c.height),n=0;for(let i=3;i<data.length;i+=4)data[i]>90&&n++;return n>c.width*c.height*.8},flat=(from2,colour3)=>{let[c,x]=make(from2.width,from2.height);
 return x.drawImage(from2,0,0),x.globalCompositeOperation="source-in",box(x,colour3,0,0,c.width,c.height),c},soft=(x,colour3,a,b,w,h,k=1)=>{for(let i=0;i<k;i++)box(x,colour3,a+k-i,b+
@@ -778,12 +778,12 @@ x,GOLD[0],mid-85,b+33,170,48,4),soft(x,GOLD[2],mid-84,b+34,168,46,3),soft(x,GOLD
 name,mid,b+63,{colour:LEATHER[0],align:"center"}),(y=>{for(let i=0;i<70;i++)for(let s of[-1,1])box(x,i%9===8?GOLD[3]:GOLD[1],mid+s*(12+i),y);dots2(x,["...g...","..gwg..",".gwggg.",
 "gwggggg",".ggggg.","..ggg..","...g..."],{g:GOLD[1],w:GOLD[3]},mid-3,y-3)})(b+326),p.small(count,mid,b+350,{colour:GOLD[2],align:"center",size:9.6}),p.small(since,mid,b+364,{colour:"\
 #d8a583",align:"center",size:8.4});for(let y=b+h-4;y<448;y++)for(let i=0;i<9;i++)Math.abs(i-4)>=y-452+9&&box(x,i<1||i>7?"#8d2c35":i<3?"#dc6d73":"#c8414b",a+60+i,y);return p}function windowFor({
-laid,cut:cut2,w,tall,below,foot=0}){let{w:cw,h:ch}=laid.print,down=below?ch+14:0,high=below?down+tall:Math.max(ch,tall),W3=below?36+w:40+cw+20+w,H3=40+high+foot,p=new Print(W3,H3),
-{x}=p,left=below?Math.round((W3-cw)/2):16,top=below?18:16+Math.round((high-ch)/2);layers(p);for(let i=4;i>0;i--)soft(x,"rgba(24,16,40,.07)",2-i/2,i+3,W3-6,H3-8,4);return soft(x,DARK,
-3,2,W3-6,H3-7,4),soft(x,LEATHER[1],4,3,W3-8,H3-9,4),soft(x,LEATHER[3],5,3,W3-10,1,0),soft(x,PAPER2,8,7,W3-16,H3-17,3),p.lies.push({laid,cut:cut2,x:left,y:top}),under3(x,left+1,top+
-1,cw-2,ch-2),{p,x,W:W3,high,down,left,top,c:below?18:cw+40}}function touch(p,{laid,left,top},people,does){let{hole}=laid.print;return people.map(([id3,name,b])=>{let a=Math.max(0,b[0]+
+laid,cut:cut2,w,tall,below,foot=0}){let{w:cw,h:ch}=laid.print,down=below?ch+14:0,high=below?down+tall:Math.max(ch,tall),W8=below?36+w:40+cw+20+w,H7=40+high+foot,p=new Print(W8,H7),
+{x}=p,left=below?Math.round((W8-cw)/2):16,top=below?18:16+Math.round((high-ch)/2);layers(p);for(let i=4;i>0;i--)soft(x,"rgba(24,16,40,.07)",2-i/2,i+3,W8-6,H7-8,4);return soft(x,DARK,
+3,2,W8-6,H7-7,4),soft(x,LEATHER[1],4,3,W8-8,H7-9,4),soft(x,LEATHER[3],5,3,W8-10,1,0),soft(x,PAPER2,8,7,W8-16,H7-17,3),p.lies.push({laid,cut:cut2,x:left,y:top}),under3(x,left+1,top+
+1,cw-2,ch-2),{p,x,W:W8,high,down,left,top,c:below?18:cw+40}}function touch(p,{laid,left,top},people,does){let{hole}=laid.print;return people.map(([id3,name,b])=>{let a=Math.max(0,b[0]+
 laid.dx),u=Math.max(0,b[1]+laid.dy),w=Math.min(hole.w,b[2]+laid.dx)-a,h=Math.min(hole.h,b[3]+laid.dy)-u,at3=[left+hole.x+a,top+hole.y+u,w,h];return w>4&&h>4&&spot2(p,does(id3),...at3,
-name,{lit:[0,0,0,0]}),[id3,at3]})}var cross=(p,W3,down,close)=>{dots2(p.x,["kk...kk",".kk.kk.","..kkk..","..kkk..",".kk.kk.","kk...kk"],{k:SOFT3},W3-26,down+18),spot2(p,close,W3-31,
+name,{lit:[0,0,0,0]}),[id3,at3]})}var cross=(p,W8,down,close)=>{dots2(p.x,["kk...kk",".kk.kk.","..kkk..","..kkk..",".kk.kk.","kk...kk"],{k:SOFT3},W8-26,down+18),spot2(p,close,W8-31,
 down+12,18,18,"close")};function oneOf(p,l,on,does,c,y,w){let wide2=(w-4)/l.length;soft(p.x,SHADE,c-1,y,w-2,20,2),l.forEach(([v,word3],k)=>{let f=Math.round(c+k*wide2),m=Math.floor(
 wide2);v===on&&(soft(p.x,DARK,f,y+1,m,18,2),soft(p.x,"#fffdf7",f+1,y+2,m-2,16,2)),p.small(word3,f+m/2,y+13,{colour:v===on?INK3:SOFT3,align:"center",size:9,most:m-6}),spot2(p,does(v),
 f,y+1,m,18,word3,{on:v===on,lit:[1,1,1,1]})})}function buttons(p,keys,c,y,w){let room3=w-2-6*(keys.length-1),k=c-1;for(let[word3,does,size2,main]of keys){let m=Math.round(room3*size2);
@@ -792,135 +792,287 @@ most:m-8}),spot2(p,does,k,y,m,24,word3,{lit:[1,1,1,2]}),k+=m+6}}var doll=(pack3,
 ,[left,top]]=drawn(pack3,"idle",0,wear,colour3),[ahead,up]=pack3.mouth||[pack3.body.w*.4,pack3.body.h*.5],[o,x]=make(w,h);return box(x,"#fffdf7",0,0,w,h),x.drawImage(all,-Math.max(
 left-3,Math.round(pack3.feet.x-ahead-w*.42)),-Math.min(pack3.feet.y+1-h,Math.max(top-2,Math.round(pack3.feet.y-up-h*.62)))),o}var FACE2=32,beside2=n=>n>6?270:222,besides=n=>Math.min(
 45,Math.floor((beside2(n)+2)/n)),SHELVES=186,shelves=dolls=>dolls.every(d=>d.height<=51)?3:2;function wardrobe({laid,cut:cut2,name,under:wears,people,who:who2,kinds,kind,items,rows,
-pages,hint,keys,close,below}){let{w:cw}=laid.print,w=below?Math.max(270,cw):222,q=windowFor({laid,cut:cut2,w,tall:322,below}),{p,x,W:W3,c,down}=q,each=(w+2)/3,wide2=Math.floor(each)-
-4,tall=SHELVES/rows-4;p.title(name,c,down+33,{colour:INK3,most:w-26,lines:1}),p.small(wears,c,down+48,{colour:SOFT3,size:9,most:w-4}),cross(p,W3,down,close);let at3=touch(p,{laid,...q},
+pages,hint,keys,close,below}){let{w:cw}=laid.print,w=below?Math.max(270,cw):222,q=windowFor({laid,cut:cut2,w,tall:322,below}),{p,x,W:W8,c,down}=q,each=(w+2)/3,wide2=Math.floor(each)-
+4,tall=SHELVES/rows-4;p.title(name,c,down+33,{colour:INK3,most:w-26,lines:1}),p.small(wears,c,down+48,{colour:SOFT3,size:9,most:w-4}),cross(p,W8,down,close);let at3=touch(p,{laid,...q},
 people,id3=>({dress:id3})).find(([id3])=>id3===who2)?.[1];at3&&people.length>1&&dots2(p.top,["kkkkkkkkk","kyyyyyyyk",".kyyyyyk.","..kyyyk..","...kyk...","....k...."],{k:DARK,y:GOLD[2]},
 Math.round(at3[0]+at3[2]/2)-4,Math.max(q.top+laid.print.hole.y+1,at3[1]-8));let y=down+60;kinds.length>1&&oneOf(p,kinds,kind,k=>({kind:k}),c,y,w),y+=28,items.forEach(([id3,word3,picture3,
-on],i)=>{let a=Math.round(c-1+i%3*each),b=y+Math.floor(i/3)*(tall+4),{width:W4,height:H3}=picture3,s=[1,1.5,2].find(n=>W4<=(wide2-2)*n&&H3<=(tall-6)*n)||3;soft(x,DARK,a,b,wide2,tall,
-2),soft(x,on?"#fdeeb8":"#fffdf7",a+1,b+1,wide2-2,tall-2,1),box(x,on?"#f3d98c":SHADE,a+2,b+tall-9,wide2-4,7),p.lies.push({picture:picture3,x:a+Math.round((wide2-W4/s)/2),y:b+tall-5-
-Math.round(H3/s),w:W4/s,h:H3/s}),on&&[GOLD[2],GOLD[1]].forEach((colour3,n)=>line(p.top,colour3,a-n-1,b-n-1,wide2+2+2*n,tall+2+2*n)),spot2(p,{piece:id3},a,b,wide2,tall,word3,{on,lit:[
+on],i)=>{let a=Math.round(c-1+i%3*each),b=y+Math.floor(i/3)*(tall+4),{width:W9,height:H7}=picture3,s=[1,1.5,2].find(n=>W9<=(wide2-2)*n&&H7<=(tall-6)*n)||3;soft(x,DARK,a,b,wide2,tall,
+2),soft(x,on?"#fdeeb8":"#fffdf7",a+1,b+1,wide2-2,tall-2,1),box(x,on?"#f3d98c":SHADE,a+2,b+tall-9,wide2-4,7),p.lies.push({picture:picture3,x:a+Math.round((wide2-W9/s)/2),y:b+tall-5-
+Math.round(H7/s),w:W9/s,h:H7/s}),on&&[GOLD[2],GOLD[1]].forEach((colour3,n)=>line(p.top,colour3,a-n-1,b-n-1,wide2+2+2*n,tall+2+2*n)),spot2(p,{piece:id3},a,b,wide2,tall,word3,{on,lit:[
 1,1,1,1]})}),y+=SHELVES;let[page,many]=pages,side=(by,f,l)=>{let can=by<0?page>0:page<many-1;dots2(x,l,{k:can?INK3:"#d9cbae"},f,y+4),can&&spot2(p,{turn:by},f-7,y-2,19,18,String(page+
 by+1),{lit:[0,0,0,0]})};return hint&&p.small(hint,c,y+10,{colour:SOFT3,size:8.4,most:w-66}),many>1&&(side(-1,c+w-56,["..kk",".kk.","kk..",".kk.","..kk"]),p.small(`${page+1} / ${many}`,
 c+w-30,y+10,{colour:INK3,size:9,align:"center"}),side(1,c+w-9,["kk..",".kk.","..kk",".kk.","kk.."])),buttons(p,keys,c,y+20,w),p}function alone({laid,cut:cut2,name,under:when2,rows,
 keys,more,says,lines:lines2=0,strip:strip2,close,renames,below,people=[]}){let{w:cw}=laid.print,w=below?Math.max(270,cw):beside2(people.length),ROW2=w<270?5:6,tall=([,l,,,faces])=>faces?
 FACE2+18:l[0][2]?13+28*Math.ceil(l.length/ROW2):40,taken=rows.reduce((n2,r2)=>n2+tall(r2),0),asks2=115+taken+12*lines2,win=windowFor({laid,cut:cut2,w,tall:asks2,below,foot:strip2?68:
-0}),{p,x,W:W3,high,down,c}=win,a=16;touch(p,{laid,...win},people,id3=>({dress:id3}));let n=p.title(name,c,down+33,{colour:INK3,most:w-(renames?42:26)});renames&&(dots2(x,[".....kk",
-"....kyk","...kyk.","..kyk..",".kyk...","kwk....","kk....."],{k:SOFT3,y:"#f3c74b",w:"#fffdf7"},W3-46,down+18),p.name={x:c-3,y:down+16,w:w-24,h:22});let y=down+33+(n-1)*14;p.small(when2,
-c,y+15,{colour:SOFT3,size:9,most:w}),cross(p,W3,down,close);let q=y+28;for(let row2 of rows){let[what2,l,on,does,faces]=row2,step2=faces?besides(l.length):45,wide2=step2-3,high2=faces?
+0}),{p,x,W:W8,high,down,c}=win,a=16;touch(p,{laid,...win},people,id3=>({dress:id3}));let n=p.title(name,c,down+33,{colour:INK3,most:w-(renames?42:26)});renames&&(dots2(x,[".....kk",
+"....kyk","...kyk.","..kyk..",".kyk...","kwk....","kk....."],{k:SOFT3,y:"#f3c74b",w:"#fffdf7"},W8-46,down+18),p.name={x:c-3,y:down+16,w:w-24,h:22});let y=down+33+(n-1)*14;p.small(when2,
+c,y+15,{colour:SOFT3,size:9,most:w}),cross(p,W8,down,close);let q=y+28;for(let row2 of rows){let[what2,l,on,does,faces]=row2,step2=faces?besides(l.length):45,wide2=step2-3,high2=faces?
 FACE2:23;if(p.small(what2,c,q+6,{colour:SOFT3,size:8.4}),l[0][2]){p.small(l.find(([v])=>v===on)?.[1]||"",c+w-3,q+6,{colour:INK3,size:8.4,align:"right"}),l.forEach(([v,word3,picture3],k)=>{
 let f=c-1+(faces?k:k%ROW2)*step2,g=q+11+(faces?0:Math.floor(k/ROW2)*28),is=v===on;soft(x,DARK,f,g,wide2,high2+2,1),p.lies.push({picture:picture3,x:f+1,y:g+1,w:wide2-2,h:high2}),is&&
 [GOLD[2],GOLD[1],DARK].forEach((colour3,n2)=>line(p.top,colour3,f-n2+1,g-n2+1,wide2-2+2*n2,high2+2*n2)),spot2(p,does(v),f,g,wide2,high2+2,word3,{on:is,lit:[1,1,1,1]})}),q+=tall(row2);
 continue}oneOf(p,l,on,does,c,q+11,w),q+=tall(row2)}buttons(p,keys,c,q+6,w);let r=q+46;if(says&&says.forEach((l,i)=>p.small(l,c,r+i*12,{colour:SOFT3,size:8.6,most:w})),more){r+=lines2*
 12+10;let RED3="#b3483f",wide2=Math.ceil(measure(more[0],9))+32;soft(x,RED3,c,r-14,wide2,21,3),soft(x,"#fff6ee",c+1,r-13,wide2-2,19,2),dots2(x,["...kkk...","kkkkkkkkk",".........",
 ".kkkkkkk.",".k.k.k.k.",".k.k.k.k.",".k.k.k.k.",".kkkkkkk."],{k:RED3},c+8,r-8),p.small(more[0],c+22,r,{colour:RED3,size:9}),spot2(p,more[1],c,r-14,wide2,21,more[0],{lit:[1,1,1,1]})}
-if(strip2){let top=26+high+6,many=strip2.cuts.length,each=(W3-32)/many,small2=(q2,i)=>{let f2=Math.round(a+i*each),m2=Math.floor(each)-3;box(x,DARK,f2,top,m2,38);let[see,v]=make((m2-
+if(strip2){let top=26+high+6,many=strip2.cuts.length,each=(W8-32)/many,small2=(q2,i)=>{let f2=Math.round(a+i*each),m2=Math.floor(each)-3;box(x,DARK,f2,top,m2,38);let[see,v]=make((m2-
 2)*2,72);v.drawImage(strip2.back,Math.round((see.width-strip2.back.width)/2),0),dim(v,q2,see.width,72),q2&&v.drawImage(q2,Math.round(see.width/2-132),strip2.down),p.lies.push({picture:see,
 x:f2+1,y:top+1,w:m2-2,h:36})};strip2.cuts.forEach(small2),small2(strip2.now,strip2.at);let f=Math.round(a+strip2.at*each),m=Math.floor(each)-3;for(let i=1;i<4;i++)line(p.top,i===3?
-DARK:GOLD[i===1?2:1],f-i,top-i,m+2*i,38+2*i);line(p.top,DARK,f,top,m,38),p.strip={x:a,y:top-3,w:W3-32,h:44,many},p.small(strip2.words[0],a,top+52,{colour:SOFT3,size:8.4}),p.small(strip2.
-words[1],W3/2,top+52,{colour:SOFT3,size:8.4,align:"center"}),p.small(strip2.words[2],W3-19,top+52,{colour:SOFT3,size:8.4,align:"right"})}return p}function asks({laid,cut:cut2,word:word3,
-keys}){let{w:cw,h:ch}=laid.print,W3=Math.max(176,cw+24),H3=ch+66,p=new Print(W3,H3),{x}=p,a=Math.round((W3-cw)/2);layers(p),soft(x,DARK,0,0,W3,H3,3),soft(x,PAPER2,1,1,W3-2,H3-2,2),
-box(x,SHADE,3,H3-3,W3-6,1),p.title(word3,W3/2,20,{colour:INK3,align:"center",most:W3-16,lines:1}),under3(x,a+1,28,cw-2,ch-1),p.lies.push({laid,cut:cut2,x:a,y:27});let room3=Math.min(
-W3-16,184)-8,k=Math.round((W3-room3-8)/2);for(let[text4,does,size2,main]of keys){let m=Math.round(room3*size2),y=H3-31;soft(x,DARK,k,y,m,23,3),soft(x,main?"#d99a2b":SHADE,k+1,y+1,m-
+DARK:GOLD[i===1?2:1],f-i,top-i,m+2*i,38+2*i);line(p.top,DARK,f,top,m,38),p.strip={x:a,y:top-3,w:W8-32,h:44,many},p.small(strip2.words[0],a,top+52,{colour:SOFT3,size:8.4}),p.small(strip2.
+words[1],W8/2,top+52,{colour:SOFT3,size:8.4,align:"center"}),p.small(strip2.words[2],W8-19,top+52,{colour:SOFT3,size:8.4,align:"right"})}return p}function asks({laid,cut:cut2,word:word3,
+keys}){let{w:cw,h:ch}=laid.print,W8=Math.max(176,cw+24),H7=ch+66,p=new Print(W8,H7),{x}=p,a=Math.round((W8-cw)/2);layers(p),soft(x,DARK,0,0,W8,H7,3),soft(x,PAPER2,1,1,W8-2,H7-2,2),
+box(x,SHADE,3,H7-3,W8-6,1),p.title(word3,W8/2,20,{colour:INK3,align:"center",most:W8-16,lines:1}),under3(x,a+1,28,cw-2,ch-1),p.lies.push({laid,cut:cut2,x:a,y:27});let room3=Math.min(
+W8-16,184)-8,k=Math.round((W8-room3-8)/2);for(let[text4,does,size2,main]of keys){let m=Math.round(room3*size2),y=H7-31;soft(x,DARK,k,y,m,23,3),soft(x,main?"#d99a2b":SHADE,k+1,y+1,m-
 2,21,2),soft(x,main?"#f3c74b":"#fffdf7",k+1,y+1,m-2,18,2),p.small(text4,k+m/2,y+14,{colour:INK3,align:"center",size:9.6,most:m-6}),spot2(p,does,k,y,m,23,text4,{lit:[1,1,1,2]}),k+=m+
 4}return p}function*printBook(p,k){let[c,x]=make(p.w*k,p.h*k);x.drawImage(p.c,0,0,p.w*k,p.h*k),yield;for(let{laid,cut:cut2,picture:picture3,x:a,y:b,w,h}of p.lies)x.imageSmoothingEnabled=
 !!picture3&&k%2>0,picture3?x.drawImage(picture3,a*k,b*k,w*k,h*k):x.drawImage(show2(laid,cut2,k)[0],a*k,b*k),yield;x.imageSmoothingEnabled=!1,x.drawImage(p.over,0,0,p.w*k,p.h*k),yield;
-for(let l of[p.words,p.high||[]])write(x,k,l);return c}var write=(x,k,words2)=>words2?.length&&letter(x,words2,k);var W=640,H=344,L="#4b2f22",HEX2=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),noise2=seed2=>{let v=(x,y)=>{let n=Math.imul(x*374761393+y*668265263+seed2*69069,1274126177);return n^=
-n>>>13,n=Math.imul(n,1103515245),((n^n>>>16)>>>0)/4294967296},s=t=>t*t*(3-2*t);return(x,y)=>{let X=Math.floor(x),Y=Math.floor(y),a=s(x-X),b=s(y-Y);return(v(X,Y)*(1-a)+v(X+1,Y)*a)*(1-
-b)+(v(X,Y+1)*(1-a)+v(X+1,Y+1)*a)*b}},steps4=(list5,v,x,y)=>{let t=Math.max(0,Math.min(.9999,v))*(list5.length-1),i=Math.floor(t);return list5[t-i>grain(x,y)?i+1:i]},SPOTS=[[.2,.33],
-[.25,.72],[.49,.47],[.77,.33],[.76,.74]],S=(x,rows,ink2,a,b)=>dots2(x,rows,{k:L,...ink2},Math.round(a-rows[0].length/2),Math.round(b-rows.length));function mount(x,a,b,h,snow=1,c=[
-"#e3c791","#c39a63","#9a7148"]){let r=dice(a*7+b),ridge=0;for(let j=0;j<h;j++){let w=Math.round(j*.92+1);j%3===0&&(ridge=Math.round((r()-.5)*3));for(let i=-w;i<=w;i++){let e=Math.abs(
-i)>=w||j===0,lit=i<ridge+(j%5<2?1:0),top=snow&&j<h*.34+(i*7+20)%3*1.4;box(x,e?L:top?lit?"#fffaf0":"#cfd9e2":lit?i<-w*.55?mix2(c[0],"#fff6d8",.4):c[0]:i>w*.5?c[2]:c[1],a+i,b-h+j)}}}
-function volcano(x,a,b,h=34){for(let i=0;i<5;i++){let R=[4,5,7,6,4][i],X=a+[0,4,9,16,22][i],Y=b-h-[5,10,15,20,22][i];for(let q=-R;q<=R;q++)for(let j=-R;j<=R;j++){let d=Math.hypot(q,
-j);d<R+.3&&box(x,d>R-.8?"#8b7a78":q+j<-R*.5?"#f1e7dd":"#cbbab2",X+q,Y+j)}}for(let j=0;j<h;j++){let w=Math.round(6+j*.8+j*j/120);for(let i=-w;i<=w;i++)box(x,Math.abs(i)>=w?L:i<-w*.5?
-"#8f7f8a":i<0?"#75667a":i<w*.5?"#5e5068":"#4a3d55",a+i,b-h+j)}for(let i=-6;i<=6;i++)for(let j=-2;j<2;j++)Math.abs(i)<7-Math.abs(j)&&box(x,j===-2||Math.abs(i)>5?L:j<0?"#ffd76a":"#ff\
-9a3c",a+i,b-h+j);[[-1,24],[3,17],[-4,13]].forEach(([d,n],q)=>{for(let j=0;j<n;j++){let X=a+d*(1+j/14)+Math.round(1.6*Math.sin(j/3+q));box(x,j>n-3?"#d9452f":"#ff7a35",X,b-h+1+j,2,1),
-j<n-5&&box(x,"#ffcf5a",X,b-h+1+j)}})}function tree(x,a,b,k=0){if(k===1){for(let j=0;j<14;j++){let w=j<5?j*.8+.5:j<10?(j-3)*.85:(j-6)*.9,W3=Math.round(w);for(let i=-W3;i<=W3;i++)box(
-x,Math.abs(i)===W3||j===13?"#27402f":i<0?"#5f9a62":"#3f7a50",a+i,b-17+j)}box(x,L,a-1,b-3,3,3);return}box(x,L,a-1,b-5,3,5),box(x,"#9a6a42",a,b-5,1,4);for(let j=-6;j<=6;j++)for(let i=-6;i<=
-6;i++){let d=Math.hypot(i,j*1.08)+.5*Math.sin(Math.atan2(j,i)*5);d<6&&box(x,d>4.9?"#2c4a2f":i+j<-4?"#b5d27a":i+j<2?"#7fb05a":"#558745",a+i,b-10+j)}}var PALM=["...kkk..kkk....","..k\
-ggGkkGggk...",".kgGkkgGkkGgk..","kgGkkgGgGk.kGk.","kGk.kGkkGgk.kk.",".k.kGk.kkGGk...","....k..kwk.k...","......kwWk.....","......kwk......",".....kwWk......",".....kwk.......","...\
-..kwWk......","....kkwwkk....."],PALMI={g:"#9ccc62",G:"#5b9348",w:"#c99a5e",W:"#94673c"},LIGHT=[".....k.....","....krk....","...krrrk...","..kkkkkkk..","..kYyyyok..","..kYyyyok..",
-".kkkkkkkkk.","...kwwsk...","...kwwsk...","...krrRk...","..kRrrrRk..","..kwwwwsk..","..kwwwwsk..","..krrrrRk..","..krrrrRk..",".kwwwwwssk.",".kwwwwwssk.",".krrrrrRRk.",".krrrkkRRk.",
-"kwwwkddkssk","kwwwkddkssk","kkkkkkkkkkk"],LIGHTI={r:"#dc5240",R:"#a83a30",w:"#fff6e4",s:"#d5c6b0",y:"#ffd95e",Y:"#fff3ae",o:"#f0a63a",d:"#7a4a2c"},HUT=["......kkkkk..k..","....kkr\
-rrrrkkmk.","..kkrrrrrrrrkmk.",".krrrrRrrrRrrrk.","krrRrrrrRrrrrrRk","kkkkkkkkkkkkkkkk",".kwwwwwwwwwwssk.",".kwkkkwwkkkwssk.",".kwkbkwwkdkwssk.",".kwkkkwwkdkwssk.",".kwwwwwwkdkwssk.",
-".kkkkkkkkkkkkkk."],HUTI={r:"#cf6146",R:"#a5452f",w:"#f6e3bd",s:"#d2b98c",b:"#8fd0e0",d:"#8a5530",m:"#b0a79c"},SHIP=["............k..............","...........krrk............","..\
-..........krrrk..........","............k.kk...........","......kkkkkkkkkkkkkk.......",".....kwwwwwwwwwwwwsk.......",".....kwwwwwkkwwwwssk..k....","......kwwwkwwkwwwsk..kwk...","..\
-....kwwwkkkkwwwsk..kwwk..",".....kwwwwkwwkwwwssk.kwwsk.",".....kwwwwwwwwwwwssk.kwwwsk",".....kkkkkkkkkkkkkkkkkkkkkk","............kk........k....","kkk.........kk.......kk....","kb\
-bkkkkkkkkkkkkkkkkkkkbkkkk","kbbbbbbbbbbbbbbbbbbbbbbbbk.",".kByBByBByBByBByBByBBbbbk..",".kBBBBBBBBBBBBBBBBBBBBbk...","..kDDDDDDDDDDDDDDDDDDDk....","...kkkkkkkkkkkkkkkkkkk....."],SHIPI={
-r:"#dc5240",w:"#fff3da",s:"#d8c199",b:"#c98a52",B:"#a4683a",D:"#7a4a2c",y:"#ffd95e"},SNAKE=["....kkkkk.............................","..kkgggggk............................",".kggw\
-kgggGk........kkkkk..............","kgggkkgggGk......kkgggggkk......kkkk..","kgggggggGGk.....kggGGGGGggk....kggGGk.",".kkkkkgggGk....kggGkkkkkGggk..kgGkkgk.",".....kgggGk....kgGk..\
-...kgGk..kgGk.kk.",".....kgggGk...kggGk.....kggGkkggGk....",".....kgggGk...kggGk.....kggGGggGk....."],SNAKEI={g:"#7fc08a",G:"#4b8d6c",w:"#ffffff"},CROSS=[".kkkk......kkkk.","kRrrrk\
-....krrrRk","krrrrrk..krrrrrk",".krrrrrkkrrrrrk.","..krrrrrrrrrrk..","...krrrrrrrrk...","....krrrrrrk....","...krrrrrrrrk...","..krrrrkkrrrrk..",".krrrrk..krrrrk.","krrrrk....krrrr\
-k","krrRk......kRrrk",".kkk........kkk."];function pond(x,a,b,w=26,h=11,hot){for(let j=-h-1;j<=h+1;j++)for(let i=-w-1;i<=w+1;i++){let q=Math.atan2(j*w/h,i),R=1+.08*Math.sin(q*3+1)+
-.05*Math.sin(q*7),d=Math.hypot(i/w,j/h)/R;d<1&&box(x,d>.9?j<0?L:"#6e5236":d>.78&&j<0?hot?"#5a98a4":"#4f88b0":(j+40)%5===0&&(i+j*3+90)%13<5?"#e4f8fb":hot?"#8ed2cd":"#79b9dc",a+i,b+j)}
-if(hot)for(let[i,k]of[[-10,0],[0,2],[11,1]])for(let j=0;j<14;j++)box(x,j>10?"#fdf4dfaa":"#ffffff",a+i+Math.round(2*Math.sin(j/2.4+k)),b-6-j,2,1);else for(let i of[-w+2,-w+5,w-4])box(
-x,"#4f7a3c",a+i,b-10,1,9),box(x,"#8a5530",a+i-0,b-12,1,4),box(x,"#4f7a3c",a+i+2,b-6,1,6)}function compass(x,a,b,R=25){for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){let d=Math.hypot(
-i,j);d<R-5.5&&d>R-7?box(x,L,a+i,b+j):d<=R-7&&box(x,d>R-10?"#f7e8c0":"#ecd3a0",a+i,b+j)}for(let[n,c,e]of[[R*.62,"#c08c55","#8a5c36"],[R,"#d9563f","#8f2f28"]])for(let k=0;k<4;k++)for(let t=0;t<
-n;t++){let w=(n-t)*.24;for(let q=-Math.ceil(w);q<=Math.ceil(w);q++){if(Math.abs(q)>w+.4)continue;let c2=Math.abs(q)>w-.7?L:q<0==k%2>0?c:e,D=n<R?[[1,1],[1,-1],[-1,1],[-1,-1]][k]:[[0,
--1],[1,0],[0,1],[-1,0]][k];n<R?box(x,c2,a+D[0]*(t*.8)+q*.7,b+D[1]*(t*.8)-q*.7*D[0]*D[1],1,1):box(x,c2,a+D[0]*t+(D[0]?0:q),b+D[1]*t+(D[1]?0:q))}}box(x,L,a-2,b-2,5,5),box(x,"#ffd95e",
-a-1,b-1,3,3),title(x,"N",a+1,b-R-3,{colour:L,align:"center"})}function island(name){let[c,x]=make(W,H),n1=noise2(3),n2=noise2(9),r=dice(21),land=(a,b)=>{let X=a/W,Y=b/H,q2=(cx,cy,rx,ry)=>1-
-Math.hypot((X-cx)/rx,(Y-cy)/ry),z=26;return Math.max(q2(.33,.49,.235,.36),q2(.61,.53,.28,.29),q2(.73,.42,.16,.27),q2(.75,.68,.15,.17),q2(.84,.52,.09,.16),q2(.47,.33,.18,.2))+(n1(a/
-z,b/z)-.5)*.42+(n1(a/z*3,b/z*3)-.5)*.13-Math.max(0,q2(.62,.12,.1,.2))*.9>0||q2(.93,.56,.035,.06)+(n1(a/9,b/9)-.5)*.6>0},M2=new Uint8Array(W*H),D=new Int16Array(W*H).fill(999);for(let i=0;i<
-W*H;i++)M2[i]=land(i%W,Math.floor(i/W))?1:0;let l=[];for(let y=0;y<H;y++)for(let a=0;a<W;a++){let i=y*W+a;for(let[p,q2]of[[1,0],[-1,0],[0,1],[0,-1]]){let X=a+p,Y=y+q2;if(X>=0&&Y>=0&&
-X<W&&Y<H&&M2[Y*W+X]!==M2[i]){D[i]=0,l.push(i);break}}}for(let i=0;i<l.length;i++){let a=l[i]%W,y=Math.floor(l[i]/W);for(let[p,q2]of[[1,0],[-1,0],[0,1],[0,-1]]){let X=a+p,Y=y+q2,j=Y*
-W+X;X>=0&&Y>=0&&X<W&&Y<H&&D[j]===999&&(D[j]=D[l[i]]+1,l.push(j))}}let im=x.createImageData(W,H);for(let y=0;y<H;y++)for(let a=0;a<W;a++){let i=y*W+a,d=D[i],v=n2(a/40,y/40),col;M2[i]?
-col=d===0?L:d<3?"#f8e9bd":steps4(["#ecd6a0","#e2cf92","#cfcb86","#b9c47c"],(n2(a/30+9,y/30)-.3)*1.3+d/160,a,y):(col=d===0?"#8a7250":steps4(["#e7efd4","#c4dfd0","#9fcfcb","#8cc2c6",
-"#7fb5bf"],d/46+(v-.5)*.25,a,y),[4,9].includes(d)&&(a+y)%9<6&&(col="#f4f7e4"));let e=Math.min(a,y,W-1-a,H-1-y),s=(1-e/26)*.8+(n2(a/14,y/14+30)-.55)*.55;e<30&&s>grain(a,y)&&(col=mix2(
-col,"#b98a4c",e<5?.55:.33)),r()>.985&&(col=mix2(col,"#8a6238",.22)),im.data.set([...HEX2(col),255],i*4)}x.putImageData(im,0,0);for(let i=0;i<60;i++){let a=Math.floor(12+r()*(W-30)),
-y=Math.floor(12+r()*(H-24));if(!M2[y*W+a]&&D[y*W+a]>13)for(let q2 of[0,6])dots2(x,[".ww...","w..w.."],{w:"#5f9fae"},a+q2,y)}let at3=i=>[Math.round(SPOTS[i][0]*W),Math.round(SPOTS[i][1]*
-H)],way=[at3(0),[.17*W,.5*H],at3(1),[.36*W,.66*H],at3(2),[.6*W,.33*H],at3(3),[.86*W,.55*H],at3(4)],cr=(p0,p1,p2,p3,t)=>.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*
-t**3),far=0,last;for(let i=0;i<way.length-1;i++)for(let t=0;t<1;t+=.002){let q2=[0,1].map(j=>cr((way[i-1]||way[i])[j],way[i][j],way[i+1][j],(way[i+2]||way[i+1])[j],t));last&&(far+=
-Math.hypot(q2[0]-last[0],q2[1]-last[1])),last=q2,far%9<5&&box(x,"#c3392c",q2[0],q2[1]+4,3,2)}let T=[],put2=(y,f)=>T.push([y,f]),q=(a,b)=>[Math.round(a*W),Math.round(b*H)];{let[a,b]=at3(
-0);put2(b,()=>volcano(x,a,b,44));for(let[i,j,s]of[[-34,12,20],[30,16,18],[48,8,14]])put2(b+j,()=>mount(x,a+i,b+j,s,0))}{let[a,b]=at3(1);put2(b,()=>pond(x,a,b,26,10,1));for(let[i,j,
-s]of[[-42,-8,26],[-26,-16,20],[40,-12,18]])put2(b+j,()=>mount(x,a+i,b+j,s))}{let[a,b]=at3(2);put2(b,()=>pond(x,a,b,30,12)),put2(b-16,()=>S(x,HUT,HUTI,a+34,b-14));for(let[i,j]of[[-40,
--8],[-48,2],[-36,14],[44,12],[54,4]])put2(b+j,()=>tree(x,Math.round(a+i),Math.round(b+j)))}{let[a,b]=at3(3);put2(b-8,()=>S(x,LIGHT,LIGHTI,a+14,b-6)),put2(b+8,()=>S(x,HUT,HUTI,a-24,
-b+6));for(let[i,j]of[[40,8],[-46,14],[52,18]])put2(b+j,()=>S(x,PALM,PALMI,a+i,b+j))}{let[a,b]=at3(4);put2(b+7,()=>S(x,CROSS,{r:"#e04a3a",R:"#ff8d78"},a,b+7));for(let[i,j]of[[-34,-16],
-[-44,-6],[-52,4],[-36,6],[-22,-24],[28,-20],[38,-10],[34,4],[-46,16],[22,18]])put2(b+j,()=>tree(x,Math.round(a+i),Math.round(b+j),1))}for(let[a,b,kind,s]of[[.33,.24,2,15],[.37,.27,
-2,20],[.41,.24,2,14],[.34,.5,0],[.32,.54,0],[.355,.55,0],[.44,.74,1],[.46,.77,1],[.425,.78,1],[.6,.62,2,18],[.635,.65,2,24],[.57,.66,2,13],[.66,.27,0],[.64,.3,0],[.13,.6,1],[.15,.64,
-1],[.58,.47,0],[.6,.5,0],[.88,.7,3],[.38,.4,0]]){let[A,B]=q(a,b);put2(B,()=>kind===2?mount(x,A,B,s):kind===3?S(x,PALM,PALMI,A,B):tree(x,A,B,kind))}T.sort((a,b)=>a[0]-b[0]).forEach(
-t=>t[1]()),S(x,SHIP,SHIPI,.06*W,.6*H),S(x,SNAKE,SNAKEI,.42*W,.955*H),compass(x,Math.round(.925*W),Math.round(.17*H)+6,23);for(let[f,v]of[[1/4,1],[1/2,1],[3/4,1],[1/2,0]])for(let i=0;i<
-(v?H:W);i++){let p=Math.round(f*(v?W:H));v?(box(x,"#6b442820",p,i),box(x,"#fffbe440",p+1,i)):(box(x,"#6b442820",i,p),box(x,"#fffbe440",i,p+1))}{let m=Math.round(.36*W),Y=12,t=wide(
-name)+30,a=m-(t>>1);for(let s of[-1,1])for(let j=0;j<17;j++)for(let i=0;i<17;i++)i>11+Math.abs(j-8)*.6||box(x,j===0||j===16||i>9+Math.abs(j-8)*.6?L:"#c98f55",s<0?a-i+3:a+t-4+i,Y+6+
-j);box(x,L,a,Y,t,21),box(x,"#fbeac0",a+1,Y+1,t-2,19),box(x,"#e6c98e",a+1,Y+17,t-2,3),title(x,name,m,Y+16,{colour:L,align:"center"})}return c}function tear(){let n=noise2(17),of=new Int8Array(
-W*H),seeds=[[.19,.22],[.22,.8],[.48,.5],[.8,.22],[.79,.8]],rough=(x,y,a,b)=>(n(x/11+a,y/11)-.5)*15+(n(x/4,y/4+b)-.5)*5;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let e=Math.min(x,y,W-
-1-x,H-1-y),X=x+rough(x,y,0,0),Y=y+rough(x,y,50,60),far=seeds.map(([p,q],i)=>Math.hypot((X-p*W)*(i===2?1.12:1),(Y-q*H)*1.25));of[y*W+x]=e<1+n(x/6,y/6)*4.4?-1:far.indexOf(Math.min(...far))}
-let seen=new Uint8Array(W*H);for(let i=0;i<W*H;i++){if(seen[i]||of[i]<0)continue;let l=[i],beside3=-1;seen[i]=1;for(let q of l)for(let k of[q-1,q+1,q-W,q+W])of[k]!==void 0&&(of[k]!==
-of[i]?beside3=Math.max(beside3,of[k]):seen[k]||l.push(k)&&(seen[k]=1));if(l.length<2e3)for(let q of l)of[q]=beside3}return of}var drawn2=new Map,whole5=null;function mapOf(n,name){
-let key=`${n} ${name}`;if(drawn2.has(key))return drawn2.get(key);whole5?.name!==name&&(whole5={name,of:whole5?.of||tear(),px:island(name).getContext("2d").getImageData(0,0,W,H).data},
-drawn2.clear());let{of,px}=whole5,[c,x]=make(W+4,H+4),im=x.createImageData(W+4,H+4),at3=(a,y)=>{let i=a>=0&&y>=0&&a<W&&y<H?of[y*W+a]:-1;return i<n?i:-1};for(let y=0;y<H+4;y++)for(let a=0;a<
-W+4;a++){let me=at3(a,y),to=(y*(W+4)+a)*4;if(me<0){let d=[1,2,3].find(q=>at3(a-q,y-q)>=0);d&&im.data.set([94,62,30,[0,77,51,31][d]],to);continue}let near=(l,is)=>l.some(([p,q])=>is(
+for(let l of[p.words,p.high||[]])write(x,k,l);return c}var write=(x,k,words2)=>words2?.length&&letter(x,words2,k);var INK4="#4b2f22",L=INK4,noise2=seed2=>{let v=(x,y)=>{let n=Math.imul(x*374761393+y*668265263+seed2*69069,1274126177);return n^=n>>>13,n=Math.imul(n,1103515245),((n^n>>>16)>>>0)/4294967296},
+s=t=>t*t*(3-2*t);return(x,y)=>{let X=Math.floor(x),Y=Math.floor(y),a=s(x-X),b=s(y-Y);return(v(X,Y)*(1-a)+v(X+1,Y)*a)*(1-b)+(v(X,Y+1)*(1-a)+v(X+1,Y+1)*a)*b}},steps4=(list5,v,x,y)=>{
+let t=Math.max(0,Math.min(.9999,v))*(list5.length-1),i=Math.floor(t);return list5[t-i>grain(x,y)?i+1:i]},S=(x,rows,ink2,a,b)=>dots2(x,rows,{k:L,...ink2},Math.round(a-rows[0].length/
+2),Math.round(b-rows.length));function mount(x,a,b,h,snow=1,c=["#e3c791","#c39a63","#9a7148"]){let r=dice(a*7+b),ridge=0;for(let j=0;j<h;j++){let w=Math.round(j*.92+1);j%3===0&&(ridge=
+Math.round((r()-.5)*3));for(let i=-w;i<=w;i++){let e=Math.abs(i)>=w||j===0,lit=i<ridge+(j%5<2?1:0),top=snow&&j<h*.34+(i*7+20)%3*1.4;box(x,e?L:top?lit?"#fffaf0":"#cfd9e2":lit?i<-w*.55?
+mix2(c[0],"#fff6d8",.4):c[0]:i>w*.5?c[2]:c[1],a+i,b-h+j)}}}function volcano(x,a,b,h=34){for(let i=0;i<5;i++){let R=[4,5,7,6,4][i],X=a+[0,4,9,16,22][i],Y=b-h-[5,10,15,20,22][i];for(let q=-R;q<=
+R;q++)for(let j=-R;j<=R;j++){let d=Math.hypot(q,j);d<R+.3&&box(x,d>R-.8?"#8b7a78":q+j<-R*.5?"#f1e7dd":"#cbbab2",X+q,Y+j)}}for(let j=0;j<h;j++){let w=Math.round(6+j*.8+j*j/120);for(let i=-w;i<=
+w;i++)box(x,Math.abs(i)>=w?L:i<-w*.5?"#8f7f8a":i<0?"#75667a":i<w*.5?"#5e5068":"#4a3d55",a+i,b-h+j)}for(let i=-6;i<=6;i++)for(let j=-2;j<2;j++)Math.abs(i)<7-Math.abs(j)&&box(x,j===-2||
+Math.abs(i)>5?L:j<0?"#ffd76a":"#ff9a3c",a+i,b-h+j);[[-1,24],[3,17],[-4,13]].forEach(([d,n],q)=>{for(let j=0;j<n;j++){let X=a+d*(1+j/14)+Math.round(1.6*Math.sin(j/3+q));box(x,j>n-3?
+"#d9452f":"#ff7a35",X,b-h+1+j,2,1),j<n-5&&box(x,"#ffcf5a",X,b-h+1+j)}})}function tree(x,a,b,k=0){if(k===1){for(let j=0;j<14;j++){let w=j<5?j*.8+.5:j<10?(j-3)*.85:(j-6)*.9,W8=Math.round(
+w);for(let i=-W8;i<=W8;i++)box(x,Math.abs(i)===W8||j===13?"#27402f":i<0?"#5f9a62":"#3f7a50",a+i,b-17+j)}box(x,L,a-1,b-3,3,3);return}box(x,L,a-1,b-5,3,5),box(x,"#9a6a42",a,b-5,1,4);
+for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){let d=Math.hypot(i,j*1.08)+.5*Math.sin(Math.atan2(j,i)*5);d<6&&box(x,d>4.9?"#2c4a2f":i+j<-4?"#b5d27a":i+j<2?"#7fb05a":"#558745",a+i,b-10+
+j)}}var PALM=["...kkk..kkk....","..kggGkkGggk...",".kgGkkgGkkGgk..","kgGkkgGgGk.kGk.","kGk.kGkkGgk.kk.",".k.kGk.kkGGk...","....k..kwk.k...","......kwWk.....","......kwk......","...\
+..kwWk......",".....kwk.......",".....kwWk......","....kkwwkk....."],PALMI={g:"#9ccc62",G:"#5b9348",w:"#c99a5e",W:"#94673c"},LIGHT=[".....k.....","....krk....","...krrrk...","..kkk\
+kkkk..","..kYyyyok..","..kYyyyok..",".kkkkkkkkk.","...kwwsk...","...kwwsk...","...krrRk...","..kRrrrRk..","..kwwwwsk..","..kwwwwsk..","..krrrrRk..","..krrrrRk..",".kwwwwwssk.",".kw\
+wwwwssk.",".krrrrrRRk.",".krrrkkRRk.","kwwwkddkssk","kwwwkddkssk","kkkkkkkkkkk"],LIGHTI={r:"#dc5240",R:"#a83a30",w:"#fff6e4",s:"#d5c6b0",y:"#ffd95e",Y:"#fff3ae",o:"#f0a63a",d:"#7a4\
+a2c"},HUT=["......kkkkk..k..","....kkrrrrrkkmk.","..kkrrrrrrrrkmk.",".krrrrRrrrRrrrk.","krrRrrrrRrrrrrRk","kkkkkkkkkkkkkkkk",".kwwwwwwwwwwssk.",".kwkkkwwkkkwssk.",".kwkbkwwkdkwssk.",
+".kwkkkwwkdkwssk.",".kwwwwwwkdkwssk.",".kkkkkkkkkkkkkk."],HUTI={r:"#cf6146",R:"#a5452f",w:"#f6e3bd",s:"#d2b98c",b:"#8fd0e0",d:"#8a5530",m:"#b0a79c"},SHIP=["............k...........\
+...","...........krrk............","............krrrk..........","............k.kk...........","......kkkkkkkkkkkkkk.......",".....kwwwwwwwwwwwwsk.......",".....kwwwwwkkwwwwssk..k.\
+...","......kwwwkwwkwwwsk..kwk...","......kwwwkkkkwwwsk..kwwk..",".....kwwwwkwwkwwwssk.kwwsk.",".....kwwwwwwwwwwwssk.kwwwsk",".....kkkkkkkkkkkkkkkkkkkkkk","............kk........k.\
+...","kkk.........kk.......kk....","kbbkkkkkkkkkkkkkkkkkkkbkkkk","kbbbbbbbbbbbbbbbbbbbbbbbbk.",".kByBByBByBByBByBByBBbbbk..",".kBBBBBBBBBBBBBBBBBBBBbk...","..kDDDDDDDDDDDDDDDDDDDk.\
+...","...kkkkkkkkkkkkkkkkkkk....."],SHIPI={r:"#dc5240",w:"#fff3da",s:"#d8c199",b:"#c98a52",B:"#a4683a",D:"#7a4a2c",y:"#ffd95e"},SNAKE=["....kkkkk.............................","..k\
+kgggggk............................",".kggwkgggGk........kkkkk..............","kgggkkgggGk......kkgggggkk......kkkk..","kgggggggGGk.....kggGGGGGggk....kggGGk.",".kkkkkgggGk....kggG\
+kkkkkGggk..kgGkkgk.",".....kgggGk....kgGk.....kgGk..kgGk.kk.",".....kgggGk...kggGk.....kggGkkggGk....",".....kgggGk...kggGk.....kggGGggGk....."],SNAKEI={g:"#7fc08a",G:"#4b8d6c",w:"\
+#ffffff"},CROSS=[".kkkk......kkkk.","kRrrrk....krrrRk","krrrrrk..krrrrrk",".krrrrrkkrrrrrk.","..krrrrrrrrrrk..","...krrrrrrrrk...","....krrrrrrk....","...krrrrrrrrk...","..krrrrkkr\
+rrrk..",".krrrrk..krrrrk.","krrrrk....krrrrk","krrRk......kRrrk",".kkk........kkk."];function pond(x,a,b,w=26,h=11,hot){for(let j=-h-1;j<=h+1;j++)for(let i=-w-1;i<=w+1;i++){let q=Math.
+atan2(j*w/h,i),R=1+.08*Math.sin(q*3+1)+.05*Math.sin(q*7),d=Math.hypot(i/w,j/h)/R;d<1&&box(x,d>.9?j<0?L:"#6e5236":d>.78&&j<0?hot?"#5a98a4":"#4f88b0":(j+40)%5===0&&(i+j*3+90)%13<5?"#\
+e4f8fb":hot?"#8ed2cd":"#79b9dc",a+i,b+j)}if(hot)for(let[i,k]of[[-10,0],[0,2],[11,1]])for(let j=0;j<14;j++)box(x,j>10?"#fdf4dfaa":"#ffffff",a+i+Math.round(2*Math.sin(j/2.4+k)),b-6-j,
+2,1);else for(let i of[-w+2,-w+5,w-4])box(x,"#4f7a3c",a+i,b-10,1,9),box(x,"#8a5530",a+i-0,b-12,1,4),box(x,"#4f7a3c",a+i+2,b-6,1,6)}function compass(x,a,b,R=25,north=L){for(let j=-R;j<=
+R;j++)for(let i=-R;i<=R;i++){let d=Math.hypot(i,j);d<R-5.5&&d>R-7?box(x,L,a+i,b+j):d<=R-7&&box(x,d>R-10?"#f7e8c0":"#ecd3a0",a+i,b+j)}for(let[n,c,e]of[[R*.62,"#c08c55","#8a5c36"],[R,
+"#d9563f","#8f2f28"]])for(let k=0;k<4;k++)for(let t=0;t<n;t++){let w=(n-t)*.24;for(let q=-Math.ceil(w);q<=Math.ceil(w);q++){if(Math.abs(q)>w+.4)continue;let c2=Math.abs(q)>w-.7?L:q<
+0==k%2>0?c:e,D=n<R?[[1,1],[1,-1],[-1,1],[-1,-1]][k]:[[0,-1],[1,0],[0,1],[-1,0]][k];n<R?box(x,c2,a+D[0]*(t*.8)+q*.7,b+D[1]*(t*.8)-q*.7*D[0]*D[1],1,1):box(x,c2,a+D[0]*t+(D[0]?0:q),b+
+D[1]*t+(D[1]?0:q))}}box(x,L,a-2,b-2,5,5),box(x,"#ffd95e",a-1,b-1,3,3),title(x,"N",a+1,b-R-3,{colour:north,align:"center"})}function stand(x,[w,h],draw2,a,b,ink2=INK4){let[c,y]=make(
+w+2,h+2);y.translate(1,1),draw2((k,...at3)=>k&&box(y,k,...at3),y);let{data}=y.getImageData(0,0,w+2,h+2),is=(i,j)=>i>=0&&j>=0&&i<w+2&&j<h+2&&data[(j*(w+2)+i)*4+3]>200,[l,t]=[Math.round(
+a-w/2)-1,Math.round(b)-h-1];if(ink2)for(let j=0;j<h+2;j++)for(let i=0;i<w+2;i++)!is(i,j)&&(is(i+1,j)||is(i-1,j)||is(i,j+1)||is(i,j-1))&&box(x,ink2,l+i,t+j);x.drawImage(c,l,t)}var round2=(put3,a,b,rx,ry,fn)=>{
+for(let j=Math.floor(b-ry);j<=b+ry;j++)for(let i=Math.floor(a-rx);i<=a+rx;i++){let u=(i-a)/rx,v=(j-b)/ry;u*u+v*v<=1&&put3(typeof fn=="function"?fn(u,v,i,j):fn,i,j)}};var INK5="#1d1420",put2=(x,q,a,y)=>q.px.forEach((k,i)=>k&&box(x,k,a-(q.w>>1)+i%q.w,y-q.h+Math.floor(i/q.w))),open3=(x,a,b)=>{put2(x,OPEN,a,b-BOX.h+1),put2(x,HOARD,a,b-BOX.h+2),put2(
+x,BOX,a,b)};function thawed(){let[c,x]=make(66,54);round2((k,i,j)=>box(x,k,i,j),33,50,31,3.4,(u,v)=>u*u+v*v>.8?"#6fb0d8":v<-.2?"#dff6ff":"#a9dcf2"),open3(x,33,50);let lump=(a,b,w,h,lean2)=>stand(
+x,[w,h],p=>{for(let j=0;j<h;j++){let top=Math.round((1-j/h)**1.4*w*.62);for(let i=0;i<w;i++){let q=lean2<0?w-1-i:i;q>=top&&p(q<top+2?"#ffffff":(i*2+j)%13<2?"#ecfaff":lean2>0==i>w*.5?
+"#8cc8e8":"#b4e0f4",i,j)}}},a,b,"#3f6f9c");lump(9,51,14,24,1),lump(57,51,14,19,-1),lump(20,53,11,8,1),lump(46,53,12,7,-1);for(let i of[20,26,38,44])for(let j=0;j<4+i%5;j++)box(x,j<
+3?"#d8f3ff":"#8cc8e8",i,22+j,j<3?2:1);return[c,33,52]}function coffin(){let[c,x]=make(70,62),shape=j=>j<12?7+Math.sqrt(144-(12-j)**2)*.33:j<20?11+(j-12)*.35:13.6-(j-20)*.14;return stand(
+x,[30,54],p=>{for(let j=0;j<54;j++){let w=Math.round(shape(j));for(let i=-w;i<=w;i++){let rim=Math.abs(i)>w-3||j<3||j>50;p(rim?i<0?"#ffd95e":"#d9952a":Math.abs(i)>w-4||j<4?"#6e3f1c":
+"#34202e",15+i,j)}}},24,60,INK5),HOARD.px.forEach((k,i)=>k&&Math.abs(i%HOARD.w-13.5)<10&&box(x,k,10+i%HOARD.w,51+Math.floor(i/HOARD.w))),box(x,"#ffc93f",14,56,21,2),stand(x,[28,54],
+p=>{for(let j=0;j<54;j++){let w=Math.round(shape(j));for(let i=-w;i<=w;i++){let a=Math.abs(i),k=j%6<3?"#2f6fc4":i<0?"#ffc93f":"#d9952a";j<20&&a<6&&j>4&&(k="#f0b84a"),j>=20&&j<26&&(k=
+j%2?"#e2495b":"#ffd95e"),j>34&&a<2&&(k="#fff0ab"),a===w&&(k=i<0?"#fff0ab":"#a86a1e"),p(k,14+i,j)}}for(let i of[10,16])p("#ffffff",i,10,3,2),p("#22304e",i+1,10,1,2),p("#22304e",i-(i<
+14?1:0),12,4);p("#b9742a",13,15,3),p("#1f4a8f",13,18,3,7);for(let q=0;q<8;q++)p("#f0b84a",6+q,27+(q>>1),2,2),p("#f0b84a",21-q,27+(q>>1),2,2);p("#e2495b",11,1,6,2)},54,61,INK5),[c,35,
+60]}function clam(){let[c,x]=make(66,52);return stand(x,[58,30],p=>round2(p,28.5,29,28.5,29,(u,v)=>{if(v>0)return null;let t=Math.atan2(u,-v),d=Math.hypot(u,v),rib=Math.abs(Math.sin(
+t*5));return d>.86+rib*.14?null:d>.8||rib>.92?"#fff0f4":rib<.25?"#d86a94":u<0?"#ffb3cc":"#f08cb0"}),33,33,INK5),round2((k,i,j)=>box(x,k,i,j),33,33,24,6,(u,v)=>v<0?"#6e2f56":"#a04a7\
+8"),put2(x,HOARD,22,36),put2(x,HOARD,45,37),round2((k,i,j)=>box(x,k,i,j),33,26,9,9,(u,v)=>u*u+v*v>.84?INK5:u<-.25&&v<-.25&&u>-.65?"#ffffff":u+v>.5?"#c3b4dc":u+v>0?"#e6dcf4":"#faf4f\
+f"),stand(x,[58,17],p=>{for(let j=0;j<17;j++)for(let i=0;i<58;i++){let u=(i-28.5)/29,low2=16*Math.sqrt(Math.max(0,1-u*u))+1,top=2.4-2.4*Math.abs(Math.sin(i/58*Math.PI*5));if(j<top||
+j>low2)continue;let rib=Math.abs(Math.sin(Math.atan2(u,(j+9)/20)*5));p(j<top+2?"#fff0f4":rib<.3?"#b85c8c":i<24?"#f0a0c0":"#dc7ca4",i,j)}},33,51,INK5),[c,33,51]}function aloft(){let[
+c,x]=make(64,92);for(let[a,b]of[[15,30],[49,30],[32,22]])for(let t=0;t<1;t+=.02)box(x,"#6b4a3a",32+(a-32)*t,66+(b-60)*t-6);for(let[a,b,l,m,d]of[[15,18,"#ffb0b8","#e2495b","#a82c47"],
+[49,18,"#bfe6ff","#5aa9e6","#3a78b8"],[32,13,"#fff0ab","#ffc93f","#d9952a"]])stand(x,[23,26],p=>{round2(p,11,11,11,11.5,(u,v)=>(u+.4)**2+(v+.45)**2<.07?"#ffffff":u<-.2&&v<.2?l:u+v>
+.75?d:m),p(d,10,22,3,2),p(d,9,24,5,1)},a,b+13,INK5);return open3(x,32,91),[c,32,91]}var W=640,H=344,L2="#1c2b4a",branch=(put3,x,y,way,len,thick,c,r)=>{if(len<2)return;let[a,b]=[x,y];for(let i=0;i<len;i++){a+=Math.sin(way),b-=Math.cos(way);for(let q=0;q<thick;q++)put3(
+q||thick<2?c[1]:c[0],Math.round(a)+q,Math.round(b))}for(let s of[-1,1])branch(put3,a,b,way+s*(.35+r()*.35),len*.68,Math.max(1,thick-1),c,r)},coral=(x,a,b,c,h=24,seed2=a)=>stand(x,[
+h*2,h+4],put3=>branch(put3,h,h+4,0,h*.36,3,c,dice(seed2)),a,b,L2),PINK=["#ffb3c4","#ec5f86"],ORANGE=["#ffd08a","#ff8a3c"],VIOLET=["#dcb8ff","#9a62d8"],brain=(x,a,b,w=13,c=["#ffe08a",
+"#e5a63c","#b9742f"])=>stand(x,[w*2+1,w+1],put3=>round2(put3,w,w,w,w,(u,v,i,j)=>v>0?null:(i+Math.round(2*Math.sin(j/1.5)))%4===0?c[2]:u<-.1?c[0]:c[1]),a,b,L2),kelp=(x,a,b,h,k=0)=>stand(
+x,[13,h],put3=>{for(let j=0;j<h;j++){let i=6+Math.round(2.2*Math.sin(j/5+k));put3("#3f8a52",i,j,2),j%6===0&&put3("#7cc46a",i+2,j,3,2),j%6===3&&put3("#5cab5a",i-3,j,3,2)}},a,b,L2),chimney=(x,a,b,h)=>{
+let r=dice(a);for(let n=0;n<16;n++){let y=b-h-2-n*2.2,R=2+n*.32;round2((k,i,j)=>box(x,k,i,j),a+3*Math.sin(n/2.6),y,R,R,(u,v)=>u+v<-.5?"#8892ad":"#59638a")}stand(x,[h,h],put3=>{for(let j=0;j<
+h;j++){let w=3+j*.34+(j%5<2?1:0);for(let i=Math.round(-w);i<=w;i++)put3(j?r()>.93?"#ff7a35":i<-w*.3?"#8b7a94":i<w*.4?"#64557a":"#473c60":"#ff9a3c",(h>>1)+i,j)}},a,b,L2)},MARBLE=["#\
+f4f6ea","#cfdcd8","#8fb0b8"],column=(put3,i,top,low2)=>{put3(MARBLE[1],i-1,top,7,2);for(let j=top+2;j<low2-2;j++)for(let q=0;q<5;q++)put3(MARBLE[q===1?0:q===4||q===2?2:1],i+q,j);put3(
+MARBLE[1],i-1,low2-2,7,2)},temple=(x,a,b)=>stand(x,[58,40],put3=>{put3("#24436a",6,16,45,20);for(let n=0;n<5;n++)column(put3,5+n*10,n===4?24:15,36);put3(MARBLE[1],1,11,41,4),put3(MARBLE[2],
+1,14,41);for(let j=0;j<11;j++)for(let i=21-j*2;i<=21+j*2;i++)(i<35||j>7)&&put3(j>3&&Math.hypot(i-21,j-7)<2.6?"#3b8fb0":i<21?MARBLE[0]:MARBLE[1],i,j);put3(MARBLE[0],0,36,58,2),put3(
+MARBLE[2],0,38,58,2);for(let[i,j]of[[12,11],[13,12],[13,13],[30,36],[31,37]])put3("#5cab5a",i,j,1,3)},a,b,L2),statue=(x,a,b)=>stand(x,[16,26],put3=>{round2(put3,7,5,4.4,5,u=>u<0?MARBLE[0]:
+MARBLE[1]),put3(MARBLE[2],5,5),put3(MARBLE[2],8,5),put3(MARBLE[1],5,10,5,2);for(let j=12;j<20;j++)put3(MARBLE[j%3?0:1],2,j,11);put3(MARBLE[2],11,12,2,8),put3(MARBLE[1],0,20,16,6),put3(
+MARBLE[2],0,24,16,2),put3("#5cab5a",3,0,5,2)},a,b,L2),WRECK=["......................kk........",".........k............kwk.......","........kwk..........kwk........","........kwk.k\
+........kwk....kk..","......kkkwkkwk......kwk....kbbk.",".....kssskwkk.......kwk...kbbbk.","......ksk.kwk......kwk...kbbbk..",".......k...kwk....kkwkkkkbbbBk..","kkkk.......kwkkkkk\
+bbbbbbbbbBBk..","kbbbkkkkkkkkbbbbbbbbbbbkkbbBk...","kbbbbbbbbbkkbbbkkbbbbbkddkBBk...",".kbbkkbbbkddkbkddkbbbbbkkBBk....",".kBBBBBBBkddkBBkkBBBBBBBBBBk....","..kBkddkBBkkBBBBBBBBkdd\
+dkBk.....","..kBBkkBBBBBBBBBBBBkddkBBBk.....","...kkkkkkkkkkkkkkkkkkkkkkk......"],OCTO=["#ff9a7a","#e8604f","#b33f48"],octopus=(x,a,b)=>stand(x,[44,37],put3=>{for(let n=0;n<6;n++){
+let d=n<3?-1:1,k=n<3?2-n:n-3;for(let t=0;t<1;t+=.03){let i=21+d*(4+k*5*t+3*k*t+4*t),j=18+12*Math.sin(t*2.3)-(t>.75?(t-.75)*18*(k?1:.3):0);put3(OCTO[t<.25?1:k===1?0:1],i,j,3,3),t>.3&&
+k!==1&&put3("#ffd2c0",i+1,j+2)}}round2(put3,21,10,11,10.5,(u,v)=>u<-.35&&v<-.2?"#ffc0a6":u<.45?OCTO[0]:OCTO[1]),put3(OCTO[0],13,14,17,5);for(let i of[15,24])put3("#ffffff",i,11,4,4),
+put3("#2a1a30",i+1,12,2,3);put3(OCTO[2],20,17,3)},a,b,L2),JELLY=(x,a,b,c=["#ffe1f4","#f0a6dc","#c06ab8"])=>{round2((k,i,j)=>k&&box(x,k,i,j),a,b,7,7,(u,v)=>v>.1?null:u*u+v*v>.78?c[0]:
+u<0?c[1]:c[2]);for(let n=-2;n<3;n++)for(let j=1;j<11-Math.abs(n)*2;j++)box(x,c[n%2?2:1],a+n*2.6+Math.sin(j/2+n),b+j)},bubbles=(x,a,b,n,seed2)=>{let r=dice(seed2);for(let i=0;i<n;i++){
+let[q,y,s]=[a+r()*10-5,b-i*7-r()*4,r()>.55?2:1.3];round2((k,i2,j)=>k&&box(x,k,i2,j),q,y,s,s,(u,v)=>u*u+v*v>.4?"#d6f4fb":null)}},FISH=["..kkk..k",".kaaakkk","kwabaaak",".kaaakkk",".\
+.kkk..k"],fish=(x,a,b,c,d,flip)=>S(x,flip?FISH.map(r=>[...r].reverse().join("")):FISH,{k:L2,a:c,b:d,w:"#ffffff"},a,b),ANGLER=[".....kkk...........","....k...k..........","...yy....\
+kkkkk.....","..yyyy.kkdddddkk.k.","...yy.kdddddddddkdk",".....kddwwdddddddDk","....kdddwkdddddDDDk","....kkwkwkwkddDDkDk","....k.......kDDk.k.","....kwkwkwkwDDk....",".....kkddddDk\
+k.....",".......kkkkk......."],ANCHOR=["....kkk....","...kaaak...","...kakak...",".kkkaakkkk.",".kaaaaaaak.",".kkkkakkkk.","....kak....","k...kak...k","kk..kak..kk","kak.kak.kak","\
+kaakkakkaak",".kaaaaaaak.","..kkaaakk..","....kkk...."],deep2={ink:"#6b5a4a",seeds:[61,24,40],ground:["#f3e3b0","#dfd6a6","#b7cba4","#8fbba0"],beach:"#fff3c8",shore:"#3a7f96",sea:[
+"#6cc3cc","#3f9ab8","#2c759f","#225a8a","#1b4473"],foam:"#a2e2e0",wave:"#4b9cbc",old:"#8a7a52",north:"#fbeac0",trail:"#d8322f",spots:[[.13,.68],[.29,.27],[.5,.66],[.67,.32],[.82,.68]],
+seats:[[208,160],[196,270],[296,178],[566,138],[448,262],[574,262]],treasure:clam,way:[0,[.14,.42],1,[.4,.4],2,[.62,.62],3,[.82,.36],4],is(a,b,n){let X=a/W,Y=b/H,q=(cx,cy,rx,ry)=>1-
+Math.hypot((X-cx)/rx,(Y-cy)/ry);return Math.max(q(.17,.62,.15,.33),q(.28,.32,.17,.26),q(.48,.62,.17,.27),q(.65,.36,.17,.27),q(.82,.55,.13,.33),q(.4,.45,.1,.16),q(.74,.5,.1,.18))+(n(
+a/20,b/20)-.5)*.5+(n(a/7,b/7)-.5)*.16>0},under({x,M:M2}){for(let[a,w]of[[60,26],[190,40],[330,24],[430,46],[560,22]])for(let y=0;y<190;y++)for(let i=0;i<w;i++).42-y/460>grain(a+i,y)&&
+box(x,"rgba(226,255,246,.34)",a+i-Math.round(y*.35),y);let r=dice(5);for(let k=0;k<90;k++){let[a,b]=[Math.floor(r()*W),Math.floor(r()*H)];for(let i=0;i<12;i++){let y=b+Math.round(1.4*
+Math.sin(i/2.4));M2[y*W+a+i]&&M2[(y+6)*W+a+i+6]&&M2[(y-6)*W+a+i-6]&&box(x,i%6<3?"#fff6d2":"#a9a878",a+i,y)}}},lay({x,put:put3,at:at3,q}){let[a0,b0]=at3(0),[a1,b1]=at3(1),[a2,b2]=at3(
+2),[a3,b3]=at3(3),[a4,b4]=at3(4);for(let[i,j,h]of[[-30,-6,34],[-10,-14,44],[10,-8,28]])put3(b0+j,()=>chimney(x,a0+i,b0+j,h));put3(b1-4,()=>temple(x,a1-26,b1+2)),put3(b1+14,()=>statue(
+x,a1+28,b1+12));for(let[i,j,c,h]of[[-44,4,PINK,26],[-26,16,ORANGE,20],[38,-14,VIOLET,26],[52,6,PINK,22]])put3(b2+j,()=>coral(x,a2+i,b2+j,c,h));put3(b2-10,()=>brain(x,a2-16,b2-8,11)),
+put3(b2+22,()=>brain(x,a2+22,b2+24,9,["#c8f0b8","#7cc07a","#4b8d6c"])),put3(b3,()=>S(x,WRECK,{k:L2,b:"#b9804e",B:"#7f5234",d:"#22304e",w:"#e0c69a",s:"#fff3da"},a3+4,b3-2)),put3(b4+
+7,()=>S(x,CROSS,{r:"#e8402f",R:"#ff9d88"},a4,b4+7)),put3(b3+26,()=>S(x,ANCHOR,{k:L2,a:"#9fb2c8"},a3+44,b3+26));for(let[a,b,h,k]of[[.36,.42,40,1],[.38,.45,32,3],[.345,.46,28,5],[.79,
+.44,36,0],[.81,.47,26,2],[.9,.56,38,4],[.92,.6,28,1],[.75,.62,30,3],[.09,.5,30,2],[.24,.72,34,0],[.26,.76,24,4],[.57,.42,28,2]]){let[i,j]=q(a,b);put3(j,()=>kelp(x,i,j,h,k))}for(let[
+a,b,c,h]of[[.2,.5,ORANGE,18],[.19,.83,PINK,20],[.74,.48,ORANGE,18],[.43,.42,VIOLET,16]]){let[i,j]=q(a,b);put3(j,()=>coral(x,i,j,c,h))}},loose({x}){octopus(x,398,86),S(x,ANGLER,{k:"\
+#101b34",d:"#5a5f8c",D:"#3c4270",w:"#f4f6ff",y:"#ffe98a"},238,330),JELLY(x,52,40),JELLY(x,82,62,["#e2f6ff","#9fd4f4","#6a9ad8"]),JELLY(x,540,300);for(let f of[[330,60,"#ffc93f","#f\
+f8a3c"],[346,68,"#ffc93f","#ff8a3c"],[326,74,"#ffc93f","#ff8a3c"],[500,40,"#7fd0f0","#3f86b5",1],[518,48,"#7fd0f0","#3f86b5",1],[260,268,"#ff9fb4","#e2495b"],[40,300,"#ffc93f","#ff\
+8a3c",1],[420,322,"#ff9fb4","#e2495b",1]])fish(x,...f);bubbles(x,212,300,6,3),bubbles(x,452,60,6,9),bubbles(x,26,200,7,4)}};var W2=640,H2=344,L3="#33415e",SNOW=["#ffffff","#e3eef8","#b7cfe4","#8fb0cf"],ROCK=["#c3d7e8","#8fadc9","#6485a8"],fir=(x,a,b)=>{for(let j=0;j<15;j++){let w=Math.round(j<5?j*.8+.5:
+j<10?(j-3)*.85:(j-6)*.9);for(let i=-w;i<=w;i++){let cap=(j<4||j>4&&j<7||j>9&&j<12)&&i<w*.6;box(x,Math.abs(i)===w||j===14?L3:cap?SNOW[i>0?1:0]:i<0?"#5b9a8c":"#3b7474",a+i,b-17+j)}}box(
+x,L3,a-1,b-2,3,2)},igloo=(x,a,b)=>stand(x,[34,17],put3=>{for(let j=0;j<17;j++)for(let i=0;i<26;i++){let u=(i-12.5)/13,v=(16.5-j)/16.5;if(u*u+v*v>1)continue;let row2=Math.floor((16-
+j)/4),joint=(16-j)%4===3||(i+row2%2*4)%8===0;put3(joint?SNOW[2]:u<-.3?SNOW[0]:u>.5?"#cbdeee":SNOW[1],i,j)}for(let j=6;j<17;j++)for(let i=19;i<34;i++){let u=(i-26)/7.5,v=(16.5-j)/10.5,
+d=u*u+v*v;d<1&&put3(d<.4?"#26324d":(i+j)%5?SNOW[1]:SNOW[2],i,j)}},a,b,L3),PENGUIN=["..kkk..",".kddwk.",".kdkwoo",".kdwwk.","kddwwwk","kddwwwk","kddwwwk",".kdwwk.",".koook."],penguin=(x,a,b,flip)=>dots2(
+x,flip?PENGUIN.map(r=>[...r].reverse().join("")):PENGUIN,{k:L3,d:"#3d4a68",w:"#ffffff",o:"#ffa53c"},a,b-9),BEAR=["..........................",".................kk.kk....","....kkkk\
+kkkkkk..kwwkwwk...","..kkwwwwwwwwwwkkwwwwwwk...",".kwwwwwwwwwwwwwwwwwkwwkkk.","kwwwwwwwwwwwwwwwwwwwwwwwkk","kwwwwwwwwwwwwwwwwwwwwwwsk.","kwwwwwwwwwwwwwwwwwsskkkk..","kwwwwwwwwwwwww\
+wwwsk.......","kwwwwssssssswwwwwsk.......","kwwwskkkkkkkkwwwwk........","kwwsk.......kwwwsk........","kwwwk.......kwwwwk........",".kkk.........kkkk........."],bear=(x,a,b)=>S(x,BEAR,
+{k:L3,w:"#fffdf6",s:"#cddbe8"},a,b),MAMMOTH=["......hhhhh.........","....hhhhhhhhhhh.....","...hhhhhhhhhhhhhh...","..hhhhhhhhhhhhhhhh..","..hhehhhhhhhhhhhhh..","..hhhhhhhhhhhhhhhhh\
+.","..hhhtthhhhhhhhhhh.h","..hh.ttt.hhhhhhhhh.h","..hh...tthhhhhhhhh..","..hh..tt.hhhhhhhhh..","..hhh....hhh...hhh..","...hh....hhh...hhh..",".........hhh...hhh.."],frozen=(x,a,b)=>stand(
+x,[34,29],put3=>{for(let j=0;j<29;j++)for(let i=0;i<34;i++){let top=j<5-(i%11===3?1:0),side=i>28-(j<5?j-5:0);top&&i+j<5||top&&i<0||side&&i>33-(j<3?3-j:0)||put3(top?"#f2fbff":side?"\
+#7fb4d8":(i*2+j)%17<2?"#d9f1fb":"#a9d6ec",i,j)}MAMMOTH.forEach((r,j)=>[...r].forEach((k,i)=>k!=="."&&put3({h:(i+j)%4?"#8a6a72":"#775863",t:"#fff4dc",e:"#33263a"}[k],5+i,11+j)));for(let[
+i,j,n]of[[3,8,6],[24,14,8]])for(let q=0;q<n;q++)put3("#f2fbff",i+(n-q)/2,j+q)},a,b,L3);function lake(x,a,b,w=40,h=14){for(let j=-h;j<=h;j++)for(let i=-w;i<=w;i++){let q=Math.atan2(
+j*w/h,i),d=Math.hypot(i/w,j/h)/(1+.08*Math.sin(q*3+1)+.05*Math.sin(q*7));d<1&&box(x,d>.93?"#5d86ac":d>.8&&j<0?"#7cb0d4":(i*2+j*3+300)%41<4?"#f2fbff":"#a4d4ea",a+i,b+j)}round2((k,i,j)=>box(
+x,k,i,j),a-14,b+4,7,3,(u,v)=>u*u+v*v>.6?"#f2fbff":"#28486e");for(let i=0;i<13;i++)box(x,L3,a-14+i,b-6-Math.round(i*.35));box(x,"#e8f6ff",a-14,b-5,1,8);for(let[i,j,p,q]of[[12,-4,2,1],
+[18,2,-2,1]])for(let n=0;n<7;n++)box(x,"#5d86ac",a+i+p*n/1.6,b+j+q*(n>>1))}var floe=(x,a,b,w,h=5)=>{for(let j=0;j<h+3;j++)for(let i=-w;i<=w;i++){let e=w-Math.abs(i)-(j<2?(2-j)*3:0)-
+(j>h?2:0)+((i*7+90)%5===0?1:0);e>=0&&box(x,j>=h?"#6fa6cc":e<1?"#c5dff0":(i+j*3+90)%19<3?"#dcecf7":"#ffffff",a+i,b+j)}},berg=(x,a,b,h)=>stand(x,[h*2,h],put3=>{for(let j=0;j<h;j++){let l=h-
+j*.8-(j%5<2?1:0),r=h+j*.62+(j%7<3?2:0);for(let i=Math.round(l);i<=r;i++)put3(i<h+(j%6<3?1:-2)?i<l+3?"#ffffff":"#e6f4fc":"#9ccbe6",i,j)}},a,b,"#4d7ba3"),NARWHAL=["k.................\
+........","kwk.......................",".kwk......................","..kwk...kkkkkkk...........","...kwkkkggggggGkk....kk.kk","....kkgggggggggGGkk.kGkkGk","...kggkggggggggggGGkkGGG\
+k.","...kggggggggggggggGGGGkk..","....kwwwwggggggggGGGkk...."],SLEDGE=["...........kk.......",".kkkkkkkk.kddk......",".krrRkyyk.kddk......",".krrRkyykkkkkkk.....",".kkkkkkkkkkkkkkk\
+k.k.","..k...k...k...k..kk.","kkkkkkkkkkkkkkkkkk.."],ice={ink:L3,seeds:[14,31,8],ground:["#ffffff","#eef5fb","#d9e7f3","#bdd3e6"],beach:"#ffffff",shore:"#3f6f98",sea:["#b9e2ee","#7\
+fbfd8","#559dc4","#3f80ad","#356c99"],foam:"#eaf8fc",wave:"#8cc6de",old:"#c2a57a",trail:"#d8432f",spots:[[.14,.4],[.27,.71],[.46,.33],[.68,.6],[.79,.66]],seats:[[208,112],[100,262],
+[300,186],[560,130],[446,282],[552,240]],treasure:thawed,way:[0,[.17,.6],1,[.38,.6],2,[.58,.36],3,[.76,.42],4],is(a,b,n){let X=a/W2,Y=b/H2,q=(cx,cy,rx,ry)=>1-Math.hypot((X-cx)/rx,(Y-
+cy)/ry);return Math.max(q(.24,.52,.2,.4),q(.47,.42,.24,.27),q(.7,.55,.19,.36),q(.84,.42,.1,.24),q(.44,.72,.12,.1))+(n(a/24,b/24)-.5)*.5+(n(a/8,b/8)-.5)*.16-Math.max(0,q(.545,.86,.08,
+.2))*1.4>0},under({x}){for(let[a,b,w]of[[150,120,20],[130,205,16],[260,185,24],[330,175,18],[420,140,20],[470,250,18],[180,262,18],[540,190,12]])for(let i=0;i<w;i++)box(x,i%7<5?"#a\
+8c4dc":"#ffffff",a+i,b+Math.round(2*Math.sin(i/5)))},lay({x,put:put3,at:at3,q}){let[a0,b0]=at3(0),[a1,b1]=at3(1),[a2,b2]=at3(2),[a3,b3]=at3(3),[a4,b4]=at3(4);for(let[i,j,h]of[[2,-14,
+44],[30,-8,34],[-22,-4,26],[52,-2,22]])put3(b0+j,()=>mount(x,a0+i+14,b0+j,h,1,ROCK));put3(b1,()=>igloo(x,a1-34,b1-12)),put3(b1+14,()=>igloo(x,a1+38,b1+16)),put3(b1+22,()=>S(x,SLEDGE,
+{k:L3,r:"#dc5240",R:"#a83a30",y:"#ffd95e",d:"#a8653a"},a1-24,b1+24)),put3(b2,()=>lake(x,a2,b2-6)),put3(b2+4,()=>penguin(x,a2+24,b2+4,1)),put3(b2+14,()=>(penguin(x,a2+44,b2+16),penguin(
+x,a2+54,b2+13),penguin(x,a2+63,b2+18,1))),put3(b2+34,()=>bear(x,a2+28,b2+40)),put3(b3-6,()=>frozen(x,a3-34,b3+2)),put3(b4+7,()=>S(x,CROSS,{r:"#e04a3a",R:"#ff8d78"},a4,b4+7));for(let[
+a,b,h]of[[.655,.32,24],[.7,.34,32],[.745,.32,20]]){let[i,j]=q(a,b);put3(j,()=>mount(x,i,j,h,1,ROCK))}for(let[a,b]of[[.33,.4],[.31,.45],[.345,.47],[.35,.27],[.38,.245],[.12,.62],[.14,
+.67],[.2,.84],[.42,.74],[.45,.72],[.59,.72],[.61,.77],[.63,.7],[.88,.5],[.9,.44],[.79,.33],[.54,.24]]){let[i,j]=q(a,b);put3(j,()=>fir(x,i,j))}},loose({x}){for(let f of[[38,120,15],
+[70,70,10,4],[44,290,14],[330,312,13],[366,322,9,3],[400,40,12],[470,48,8,3],[596,250,14],[340,30,9,3],[560,300,16]])floe(x,...f);penguin(x,34,121),penguin(x,555,301,1),berg(x,40,72,
+26),berg(x,596,214,24),floe(x,352,268,32,6),S(x,SHIP,SHIPI,352,272),box(x,"#ffffff",338,270,29,3),S(x,NARWHAL,{g:"#8fa9c9",G:"#637fa6",w:"#f4f1e2"},46,332)}};var W3=640,H3=344,L4="#5a2f22",STONE2=["#ffe6a6","#eec06a","#c98a45","#a86a35"],pyramid=(x,a,b,h)=>stand(x,[h*2,h],put3=>{for(let j=0;j<h;j++){let row2=j>>2,w=row2*4+2;for(let i=-w;i<=
+w;i++){if(Math.abs(i)>=h)continue;let lit=i<w*.25,joint=j%4===3||(i+row2%2*4+400)%9===0;put3(j<5?lit?"#fff3b0":"#ffc93f":lit?joint?STONE2[1]:STONE2[0]:joint?STONE2[3]:STONE2[2],h+i,
+j)}}},a,b,L4),CAT=["..k..k..................",".kwkkwk.................",".kbwbwbk................","kbkwwkwbk...............","kbwwwwwbk...............","kbwkkwwbk....kkkkkkkk...",
+"kbbwwwbbkkkkkwwwwwwwwkk.",".kbwwwbwwwwwwwwwwwwwwwsk",".kwwwwwwwwwwwwwwwwwwwssk",".kwwwwwwwwwwwwwwwwwwsssk","kwwwwwwkkkkkwwwwwwwwsssk","kwwwwwwwwwwwkwwwwwwssssk","kkkkkkkkkkkkkkkkk\
+kkkkkkk"],CAMEL=["................kkk..","....kk...kk....kcckk.","...kcck.kcck...kckcck","..kcccckcccck..kccckk",".kcccccccccccckkcck..","kcccccrrrrccccccck...","kkccccryyrccccccck\
+...","k.kcccrrrrcccckkk....","..kccccccccccck......","..kckckkkkkckck......","..kckck...kckck......","..kckck...kckck......","..kckck...kckck......","..kkkkk...kkkkk......"],CAMELI={
+k:L4,c:"#b8743a",r:"#d8432f",y:"#ffd95e"},TENT=["........k........",".......kwk.......","......kwrwk......",".....kwwrrwk.....","....kwwrrrrwk....","...kwwwrrwwrwk...","..kwwwrrkkw\
+wrwk..",".kwwwrrkddkwwrwk.","kwwwwrrkddkwwrrwk","kwwwrrkddddkwwrwk","kkkkkkkkkkkkkkkkk"],CROC=[".....kk....................","..kkkgGkkkkkkkkkkkk........","kkggggggGgGgGgGgGgGkkk..\
+...","kggggggggggggggggggggGkkkk.","kwkwkwkkgggggggggggggggggGk",".k.k.k..kkkkkkkkkkkkkkkkkk."],DHOW=["..........kk.......",".........kwk.......","........kwwk.......",".......kwww\
+k.......","......kwwwwk.......",".....kwwwwsk.......","....kwwwwwsk.......","...kwwwwwssk.......","..kwwwwwwssk.......","..kkkkkkkkkk.....kk","..........k....kkbk","kkkkkkkkkkkkkkk\
+kbbk","kbbbbbbbbbbbbbbbbk.",".kBBBBBBBBBBBBBBk..","..kkkkkkkkkkkkkk..."],obelisk=(x,a,b,h=28)=>stand(x,[9,h],put3=>{for(let j=0;j<h;j++){let w=j<4?j:j>h-4?9:6+(j>h/2?1:0),l=Math.round(
+(9-w)/2);for(let i=0;i<w;i++)put3(j<4?"#ffc93f":i<w/2?STONE2[0]:STONE2[2],l+i,j)}for(let j=7;j<h-6;j+=4)put3("#8a5530",3,j,2,j%8===7?2:1)},a,b,L4),mesa=(x,a,b,w,h)=>stand(x,[w+10,h],
+put3=>{for(let j=0;j<h;j++){let out=Math.round((j/h)**2*5)+(j%6<2?0:1);for(let i=5-out;i<w+5+out;i++){let band=Math.floor((j+Math.sin(i/6)*1.4)/4);put3(j<2?"#ffc98a":i>w*.66+5?["#9\
+c4a34","#87402f"][band%2]:["#e08a52","#c96a40","#d97a48"][band%3],i,j)}}},a,b,L4),CACTUS=["...kk...","..kggk..","..kgGk.k","k.kgGkkgk".slice(0,8),"kgkgGkgk","kggggggk",".kkgGkk.","\
+..kgGk..","..kgGk..","..kkkk.."],BONES=["....kkkk..............","..kkwwwwk..k..k..k....",".kwwwwkwwkkwkkwkkwk...",".kwkkwwwwwwwwwwwwwwkk.",".kwwwwwwkkwkkwkkwkkwwk","..kwkwkk..k..k\
+..k..kk."],sand={ink:L4,seeds:[42,5,77],ground:["#ffe2a0","#f8cf82","#efb966","#e2a052"],beach:"#fff0c2",shore:"#a87a4a",sea:["#d8f0d8","#9fdccb","#68c2be","#4aa7b2","#3f93a6"],foam:"\
+#f6fbe8",wave:"#a8e0d8",old:"#b9743c",trail:"#b3202c",spots:[[.21,.3],[.17,.66],[.44,.64],[.6,.35],[.79,.7]],seats:[[168,146],[66,262],[322,288],[566,132],[412,246],[566,262]],treasure:coffin,
+way:[0,[.13,.48],1,[.3,.82],2,[.5,.42],3,[.76,.42],4],is(a,b,n){let X=a/W3,Y=b/H3,q=(cx,cy,rx,ry)=>1-Math.hypot((X-cx)/rx,(Y-cy)/ry);return!(Math.abs(X-.335-.035*Math.sin(Y*9)-(Y-.5)*
+.1)<.011+Math.max(0,.3-Y)*.06)&&Math.max(q(.3,.5,.29,.45),q(.62,.48,.34,.42),q(.8,.62,.17,.32))+(n(a/30,b/30)-.5)*.34+(n(a/9,b/9)-.5)*.1>0},under({x,M:M2}){let dune=(a,b,w,h)=>{for(let i=0;i<
+w;i++){let t=i/w,y=b-Math.round(Math.sin(t*Math.PI)**1.5*h);for(let j=0;j<h*.9*Math.sin(t*Math.PI);j++){let X=a+i+Math.round(j*.5);M2[(y+j)*W3+X]&&(1-j/h)*1.1>grain(X,y+j)&&box(x,"\
+#cf8a42",X,y+j)}M2[y*W3+a+i]&&box(x,"#fff3c4",a+i,y-1)}};for(let d of[[100,150,60,9],[72,190,44,7],[120,276,60,8],[238,130,62,10],[262,170,48,7],[330,110,40,7],[330,276,60,9],[420,
+250,50,8],[440,190,64,10],[510,200,50,8],[540,160,36,6],[400,300,50,7]])dune(...d);for(let y=20;y<H3-14;y++)for(let a=190;a<250;a++){let i=y*W3+a,near=d=>!M2[i-d]||!M2[i+d];M2[i]&&
+(near(4)||near(9)&&grain(a,y)>.5)&&box(x,near(3)?"#6f9d4c":"#9dbb62",a,y)}},lay({x,put:put3,at:at3,q}){let[a0,b0]=at3(0),[a1,b1]=at3(1),[a2,b2]=at3(2),[a3,b3]=at3(3),[a4,b4]=at3(4);
+for(let[i,j,w,h]of[[-32,-6,24,24],[-4,-12,30,34],[28,-4,20,18]])put3(b0+j,()=>mesa(x,a0+i,b0+j,w,h));put3(b1,()=>S(x,TENT,{k:L4,w:"#fff3da",r:"#d8432f",d:"#6b2c2a"},a1-30,b1-4)),put3(
+b1+6,()=>S(x,TENT,{k:L4,w:"#fff3da",r:"#3f86b5",d:"#23405a"},a1-12,b1+8)),put3(b1+12,()=>S(x,CAMEL,CAMELI,a1+20,b1+14)),put3(b2,()=>pond(x,a2,b2,30,11));for(let[i,j]of[[-36,-2],[-28,
+12],[32,-6],[40,6],[22,16],[-18,-10]])put3(b2+j,()=>S(x,PALM,PALMI,a2+i,b2+j));for(let[i,j,h]of[[-34,-14,30],[8,-10,46],[52,-4,34]])put3(b3+j,()=>pyramid(x,a3+i,b3+j,h));put3(b3+12,
+()=>S(x,CAT,{k:L4,w:STONE2[1],s:STONE2[2],b:"#3f86b5"},a3-24,b3+14)),put3(b4+7,()=>S(x,CROSS,{r:"#d8232f",R:"#ff7d6a"},a4,b4+7)),put3(b4-6,()=>obelisk(x,a4-18,b4-6)),put3(b4-7,()=>obelisk(
+x,a4+18,b4-6));for(let[a,b,what2]of[[.3,.2,0],[.27,.52,0],[.3,.86,1],[.53,.75,1],[.86,.6,1],[.68,.62,1],[.5,.24,1],[.63,.78,2],[.37,.4,0],[.38,.45,0]]){let[i,j]=q(a,b);put3(j,()=>what2===
+1?S(x,CACTUS,{k:L4,g:"#8fbf5a",G:"#5b8f43"},i,j):what2?S(x,BONES,{k:L4,w:"#fff8e4"},i,j):S(x,PALM,PALMI,i,j))}for(let[i,j,f]of[[262,196,0],[286,190,0],[310,186,0]])put3(j+f,()=>S(x,
+CAMEL,CAMELI,i+14,j))},loose({x}){S(x,DHOW,{k:L4,w:"#fff3da",s:"#d8c199",b:"#c98a52",B:"#8a5530"},34,100),S(x,CROC,{k:L4,g:"#8fae5a",G:"#64853f",w:"#ffffff"},262,332),S(x,DHOW,{k:L4,
+w:"#ffd9a0",s:"#e0a860",b:"#c98a52",B:"#8a5530"},606,300),round2((k,i,j)=>box(x,k,i,j),40,40,11,11,(u,v)=>u*u+v*v>.8?"#f0a63a":"#ffd95e");for(let k=0;k<12;k++)for(let n=14;n<19;n++)
+box(x,"#f0a63a",40+Math.cos(k*Math.PI/6)*n,40+Math.sin(k*Math.PI/6)*n,1,1)}};var W4=640;var L5="#4a3a6e",STONE3=["#fff4e6","#e6d3dc","#b59fc2"],ROOF=["#ff8f7a","#dc5240","#a83a48"],castle=(x,a,b)=>stand(x,[64,56],put3=>{let tower=(i,top,w,cone)=>{for(let j=top;j<56;j++)
+for(let q=0;q<w;q++)put3(q<2?STONE3[0]:q>w-3||(j+(q>>2)*3)%9===0?STONE3[2]:STONE3[1],i+q,j);for(let j=0;j<cone;j++){let r=(w/2+2)*(j+1)/cone;for(let q=-Math.floor(r);q<r;q++)put3(q<
+-r*.3?ROOF[0]:q<r*.4?ROOF[1]:ROOF[2],i+w/2+q,top-cone+j)}put3("#5a4a86",i+(w>>1)-1,top+5,2,4)};put3(STONE3[1],8,34,48,22);for(let i=8;i<56;i+=6)put3(STONE3[0],i,31,3,3);tower(24,20,
+14,17),put3("#ffd95e",30,1,5,2),tower(4,30,10,12),tower(50,28,10,12),round2(put3,31,47,5,6,"#6b4a4a"),put3("#6b4a4a",27,47,9,9),put3("#8a6a5a",29,45,1,11),put3("#8a6a5a",33,45,1,11)},
+a,b,L5),mill=(x,a,b)=>{stand(x,[18,26],put3=>{for(let j=6;j<26;j++){let w=5+(j-6)*.18;for(let i=Math.round(9-w);i<=8+w;i++)put3(i<7?"#fffaf0":i>11?"#cdb8d2":"#efe2ea",i,j)}for(let j=0;j<
+7;j++)for(let i=8-j;i<=9+j;i++)i>1&&i<16&&put3(i<8?"#8fb0f0":"#5f80cc",i,j);put3("#7a4a5a",7,20,4,6)},a,b,L5);for(let k=0;k<4;k++)for(let n=1;n<16;n++){let t=.5+k*Math.PI/2,[i,j]=[
+a-1+Math.cos(t)*n,b-19+Math.sin(t)*n];if(box(x,L5,i,j),n>4)for(let q=1;q<5;q++)box(x,q===4||n===15?L5:"#fff4e6",i-Math.sin(t)*q,j+Math.cos(t)*q)}},floating=(x,a,b,w=46)=>{let r=dice(
+4);stand(x,[w*2,44],put3=>{for(let j=0;j<44;j++){let half=j<6?w-(6-j)*1.6:(w-2)*(1-(j-6)/38)**.8+(j%4<2?1:-1);for(let i=Math.round(-half);i<=half;i++)put3(j<5?i<0?"#a8d86a":"#86c05\
+a":j<8?"#5b9348":r()>.9?"#caa0a0":i<-half*.2?"#b98a7a":i<half*.5?"#96686a":"#74505f",w+i,j)}},a,b+40,L5);for(let j=0;j<64;j++)for(let i=0;i<7;i++)(j<34||1-(j-34)/30>grain(a+i,j))&&
+box(x,(i+(j>>2))%3?"#a8def4":"#ffffff",a+w*.45+i,b+j)},balloon=(x,a,b,c)=>stand(x,[25,38],put3=>{round2(put3,12,12,12,12.4,(u,v,i)=>c[Math.floor((Math.asin(Math.max(-1,Math.min(1,u/
+Math.sqrt(1.001-v*v))))/Math.PI+.5)*4.99)%2]);for(let j=0;j<5;j++)put3(c[0],6+j,21+j,13-j*2);put3(L5,9,26,1,6),put3(L5,15,26,1,6),put3("#c98a52",8,32,9,6),put3("#8a5a3a",8,34,9),put3(
+"#8a5a3a",8,37,9)},a,b,L5),airship=(x,a,b)=>stand(x,[66,40],put3=>{for(let[i,j,w,h]of[[54,4,11,6],[54,18,11,6]])put3("#dc5240",i,j,w,h);round2(put3,30,14,30,13.5,(u,v)=>Math.abs(v+
+.06)<.14?"#dc5240":v<-.45?"#fff8e4":v<.35?"#f6dfb4":"#cda884");for(let i of[18,40])put3(L5,i,27,1,5);put3("#c98a52",14,31,32,3);for(let j=0;j<6;j++)put3(j>3?"#7a4a3a":"#a4683a",15+
+j,34+j,30-j*2);for(let i=20;i<40;i+=6)put3("#ffe98a",i,35,3,2)},a,b,L5),rainbow=(x,a,b,R)=>{let C=["#ff7a7a","#ffb45e","#ffe57a","#8fe08a","#7ac4ff","#b48cf0"];for(let j=-R;j<=0;j++)
+for(let i=-R;i<=R;i++){let d=R-Math.hypot(i,j*1.25);d>=0&&d<18&&box(x,C[Math.floor(d/3)]+(j>-14?"88":"dd"),a+i,b+j)}},MOON=(x,a,b)=>{round2((k,i,j)=>k&&box(x,k,i,j),a,b,19,19,(u,v)=>Math.
+hypot(u-.5,v+.25)<.78?null:u*u+v*v>.86?"#ffe9a0":u<-.6?"#fff6cc":"#ffdf80"),box(x,"#b98a4a",a-11,b+1,3,1),box(x,"#b98a4a",a-7,b+7,3,1)},BIRD=["k...k",".k.k.","..k.."],STAR2=["...w.\
+..","...w...","..wyw..","wwyyyww","..wyw..","...w...","...w..."],PUFFS=[[96,190,44],[140,150,50],[70,226,34],[150,216,54],[200,186,48],[116,262,34],[190,250,38],[236,226,34],[300,120,
+34],[336,98,38],[376,116,36],[340,134,34],[330,256,38],[376,238,46],[424,252,40],[380,276,34],[470,150,40],[516,128,46],[560,156,40],[500,176,42],[544,190,40],[470,232,32],[500,250,
+44],[552,244,42],[588,214,30],[520,282,30]],sky={ink:"#8a72ae",seeds:[12,50,18],ground:["#fffdfa","#fbeef2","#ecd8ec","#d2bfe4"],beach:"#ffffff",shore:"#a288c4",sea:["#ffd9b0","#fb\
+b6a6","#dd96b8","#a981c6","#7f74c0"],foam:"#ffe6cc",wave:"#ffe3c8",old:"#c08a62",north:"#fbeac0",trail:"#d8322f",spots:[[.19,.42],[.26,.72],[.53,.32],[.6,.72],[.83,.66]],seats:[[150,
+182],[156,288],[336,154],[474,150],[470,262],[580,246]],treasure:aloft,way:[0,[.14,.58],1,[.4,.62],2,[.52,.52],3,[.78,.4],4],is:(a,b)=>PUFFS.some(([p,q,r])=>Math.hypot(a-p,(b-q)*1.15)<
+r*(b>q+r*.5?.92:1)),under({x,M:M2}){for(let[p,q,r]of[...PUFFS].sort((a,b)=>a[1]-b[1]))for(let t=Math.PI*1.02;t<Math.PI*1.9;t+=.5/r){let[a,b]=[Math.round(p+Math.cos(t)*r*.9),Math.round(
+q+Math.sin(t)*r*.9/1.15)];if(!(!M2[b*W4+a]||!M2[(b-7)*W4+a])){box(x,"#c4aedb",a,b);for(let n=1;n<7;n++)1-n/7>grain(a,b-n)&&box(x,"#dccbe9",a,b-n);box(x,"#ffffff",a,b+1,1,2)}}rainbow(
+x,258,196,92);for(let[a,b]of[[176,192],[341,224]])for(let[i,j,r]of[[-10,4,9],[2,0,11],[12,5,8]])round2((k,u,v)=>box(x,k,u,v),a+i,b+j,r,r*.8,(u,v)=>v<-.2?"#ffffff":"#fbeef2")},lay({
+x,put:put3,at:at3,q}){let[a0,b0]=at3(0),[a1,b1]=at3(1),[a3,b3]=at3(3),[a4,b4]=at3(4);put3(b0-6,()=>castle(x,a0-8,b0-2)),put3(b1+6,()=>mill(x,a1-46,b1+6)),put3(b1-10,()=>mill(x,a1+24,
+b1-6)),put3(b3-4,()=>floating(x,a3+34,b3-26,32)),put3(b3-3,()=>tree(x,a3+18,b3-24)),put3(b3-2,()=>tree(x,a3+30,b3-25)),put3(b4+7,()=>S(x,CROSS,{r:"#e8402f",R:"#ff9d88"},a4,b4+7));for(let[
+a,b]of[[.72,.4],[.87,.55],[.76,.78],[.33,.62],[.13,.7]]){let[i,j]=q(a,b);put3(j,()=>dots2(x,STAR2,{w:"#fff0b0",y:"#ffc93f"},i,j-7))}},loose({x}){let r=dice(77);for(let i=0;i<46;i++)
+box(x,i%3?"#fff3d8":"#ffffff",14+r()*(W4-28),10+r()*90,1,1);MOON(x,44,52),balloon(x,54,150,["#ffc93f","#e2495b"]),balloon(x,436,208,["#7ac4ff","#fff4e6"]),balloon(x,296,318,["#8fe0\
+8a","#fff4e6"]),airship(x,456,70);for(let[a,b]of[[90,120],[102,114],[112,122],[420,160],[600,120],[608,126],[250,300]])dots2(x,BIRD,{k:L5},a,b)}};var W5=640,H4=344,torn={seeds:[3,9,21],ground:["#ecd6a0","#e2cf92","#cfcb86","#b9c47c"],beach:"#f8e9bd",shore:"#8a7250",sea:["#e7efd4","#c4dfd0","#9fcfcb","#8cc2c6","#7fb5bf"],foam:"\
+#f4f7e4",wave:"#5f9fae",spots:[[.2,.33],[.25,.72],[.49,.47],[.77,.33],[.76,.74]],way:[0,[.17,.5],1,[.36,.66],2,[.6,.33],3,[.86,.55],4],is(a,b,n1){let X=a/W5,Y=b/H4,q=(cx,cy,rx,ry)=>1-
+Math.hypot((X-cx)/rx,(Y-cy)/ry),z=26;return Math.max(q(.33,.49,.235,.36),q(.61,.53,.28,.29),q(.73,.42,.16,.27),q(.75,.68,.15,.17),q(.84,.52,.09,.16),q(.47,.33,.18,.2))+(n1(a/z,b/z)-
+.5)*.42+(n1(a/z*3,b/z*3)-.5)*.13-Math.max(0,q(.62,.12,.1,.2))*.9>0||q(.93,.56,.035,.06)+(n1(a/9,b/9)-.5)*.6>0},lay({x,put:put3,at:at3,q}){{let[a,b]=at3(0);put3(b,()=>volcano(x,a,b,
+44));for(let[i,j,s]of[[-34,12,20],[30,16,18],[48,8,14]])put3(b+j,()=>mount(x,a+i,b+j,s,0))}{let[a,b]=at3(1);put3(b,()=>pond(x,a,b,26,10,1));for(let[i,j,s]of[[-42,-8,26],[-26,-16,20],
+[40,-12,18]])put3(b+j,()=>mount(x,a+i,b+j,s))}{let[a,b]=at3(2);put3(b,()=>pond(x,a,b,30,12)),put3(b-16,()=>S(x,HUT,HUTI,a+34,b-14));for(let[i,j]of[[-40,-8],[-48,2],[-36,14],[44,12],
+[54,4]])put3(b+j,()=>tree(x,Math.round(a+i),Math.round(b+j)))}{let[a,b]=at3(3);put3(b-8,()=>S(x,LIGHT,LIGHTI,a+14,b-6)),put3(b+8,()=>S(x,HUT,HUTI,a-24,b+6));for(let[i,j]of[[40,8],[
+-46,14],[52,18]])put3(b+j,()=>S(x,PALM,PALMI,a+i,b+j))}{let[a,b]=at3(4);put3(b+7,()=>S(x,CROSS,{r:"#e04a3a",R:"#ff8d78"},a,b+7));for(let[i,j]of[[-34,-16],[-44,-6],[-52,4],[-36,6],[
+-22,-24],[28,-20],[38,-10],[34,4],[-46,16],[22,18]])put3(b+j,()=>tree(x,Math.round(a+i),Math.round(b+j),1))}for(let[a,b,kind,s]of[[.33,.24,2,15],[.37,.27,2,20],[.41,.24,2,14],[.34,
+.5,0],[.32,.54,0],[.355,.55,0],[.44,.74,1],[.46,.77,1],[.425,.78,1],[.6,.62,2,18],[.635,.65,2,24],[.57,.66,2,13],[.66,.27,0],[.64,.3,0],[.13,.6,1],[.15,.64,1],[.58,.47,0],[.6,.5,0],
+[.88,.7,3],[.38,.4,0]]){let[A,B]=q(a,b);put3(B,()=>kind===2?mount(x,A,B,s):kind===3?S(x,PALM,PALMI,A,B):tree(x,A,B,kind))}},loose({x}){S(x,SHIP,SHIPI,.06*W5,.6*H4),S(x,SNAKE,SNAKEI,
+.42*W5,.955*H4)}},ISLANDS={map:torn,ice,sand,deep:deep2,sky};var W6=640,H5=344,HEX2=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));function island(name,def){let{ink:L6=INK4,spots,old="#b98a4c"}=def,[c,x]=make(W6,H5),n1=noise2(def.seeds[0]),n2=noise2(
+def.seeds[1]),r=dice(def.seeds[2]),land=(a,b)=>def.is(a,b,n1),M2=new Uint8Array(W6*H5),D=new Int16Array(W6*H5).fill(999);for(let i=0;i<W6*H5;i++)M2[i]=land(i%W6,Math.floor(i/W6))?1:
+0;let l=[];for(let y=0;y<H5;y++)for(let a=0;a<W6;a++){let i=y*W6+a;for(let[p,q2]of[[1,0],[-1,0],[0,1],[0,-1]]){let X=a+p,Y=y+q2;if(X>=0&&Y>=0&&X<W6&&Y<H5&&M2[Y*W6+X]!==M2[i]){D[i]=
+0,l.push(i);break}}}for(let i=0;i<l.length;i++){let a=l[i]%W6,y=Math.floor(l[i]/W6);for(let[p,q2]of[[1,0],[-1,0],[0,1],[0,-1]]){let X=a+p,Y=y+q2,j=Y*W6+X;X>=0&&Y>=0&&X<W6&&Y<H5&&D[j]===
+999&&(D[j]=D[l[i]]+1,l.push(j))}}let im=x.createImageData(W6,H5);for(let y=0;y<H5;y++)for(let a=0;a<W6;a++){let i=y*W6+a,d=D[i],v=n2(a/40,y/40),col;M2[i]?col=d===0?L6:d<3?def.beach:
+steps4(def.ground,(n2(a/30+9,y/30)-.3)*1.3+d/160,a,y):(col=d===0?def.shore:steps4(def.sea,d/46+(v-.5)*.25,a,y),[4,9].includes(d)&&(a+y)%9<6&&(col=def.foam));let e=Math.min(a,y,W6-1-
+a,H5-1-y),s=(1-e/26)*.8+(n2(a/14,y/14+30)-.55)*.55;e<30&&s>grain(a,y)&&(col=mix2(col,old,e<5?.55:.33)),r()>.985&&(col=mix2(col,"#8a6238",.22)),im.data.set([...HEX2(col),255],i*4)}x.
+putImageData(im,0,0);for(let i=0;i<60;i++){let a=Math.floor(12+r()*(W6-30)),y=Math.floor(12+r()*(H5-24));if(!M2[y*W6+a]&&D[y*W6+a]>13)for(let q2 of[0,6])dots2(x,[".ww...","w..w.."],
+{w:def.wave},a+q2,y)}def.under?.({x,M:M2,D,r});let at3=i=>[Math.round(spots[i][0]*W6),Math.round(spots[i][1]*H5)],way=def.way.map(w=>typeof w=="number"?at3(w):[w[0]*W6,w[1]*H5]),cr=(p0,p1,p2,p3,t)=>.5*
+(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3),far=0,last;for(let i=0;i<way.length-1;i++)for(let t=0;t<1;t+=.002){let q2=[0,1].map(j=>cr((way[i-1]||way[i])[j],way[i][j],
+way[i+1][j],(way[i+2]||way[i+1])[j],t));last&&(far+=Math.hypot(q2[0]-last[0],q2[1]-last[1])),last=q2,far%9<5&&box(x,def.trail||"#c3392c",q2[0],q2[1]+4,3,2)}let T=[],put3=(y,f)=>T.push(
+[y,f]),q=(a,b)=>[Math.round(a*W6),Math.round(b*H5)];def.lay({x,put:put3,at:at3,q}),T.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]()),def.loose({x}),compass(x,Math.round(.925*W6),Math.round(
+.17*H5)+6,23,def.north);for(let[f,v]of[[1/4,1],[1/2,1],[3/4,1],[1/2,0]])for(let i=0;i<(v?H5:W6);i++){let p=Math.round(f*(v?W6:H5));v?(box(x,"#6b442820",p,i),box(x,"#fffbe440",p+1,i)):
+(box(x,"#6b442820",i,p),box(x,"#fffbe440",i,p+1))}{let m=Math.round(.36*W6),Y=12,t=wide(name)+30,a=m-(t>>1);for(let s of[-1,1])for(let j=0;j<17;j++)for(let i=0;i<17;i++)i>11+Math.abs(
+j-8)*.6||box(x,j===0||j===16||i>9+Math.abs(j-8)*.6?L6:"#c98f55",s<0?a-i+3:a+t-4+i,Y+6+j);box(x,L6,a,Y,t,21),box(x,"#fbeac0",a+1,Y+1,t-2,19),box(x,"#e6c98e",a+1,Y+17,t-2,3),title(x,
+name,m,Y+16,{colour:L6,align:"center"})}return c}function tear(){let n=noise2(17),of=new Int8Array(W6*H5),seeds=[[.19,.22],[.22,.8],[.48,.5],[.8,.22],[.79,.8]],rough=(x,y,a,b)=>(n(
+x/11+a,y/11)-.5)*15+(n(x/4,y/4+b)-.5)*5;for(let y=0;y<H5;y++)for(let x=0;x<W6;x++){let e=Math.min(x,y,W6-1-x,H5-1-y),X=x+rough(x,y,0,0),Y=y+rough(x,y,50,60),far=seeds.map(([p,q],i)=>Math.
+hypot((X-p*W6)*(i===2?1.12:1),(Y-q*H5)*1.25));of[y*W6+x]=e<1+n(x/6,y/6)*4.4?-1:far.indexOf(Math.min(...far))}let seen=new Uint8Array(W6*H5);for(let i=0;i<W6*H5;i++){if(seen[i]||of[i]<
+0)continue;let l=[i],beside3=-1;seen[i]=1;for(let q of l)for(let k of[q-1,q+1,q-W6,q+W6])of[k]!==void 0&&(of[k]!==of[i]?beside3=Math.max(beside3,of[k]):seen[k]||l.push(k)&&(seen[k]=
+1));if(l.length<2e3)for(let q of l)of[q]=beside3}return of}var drawn2=new Map,whole5=null;function mapOf(n,name,id3="map"){let key=`${id3} ${n} ${name}`;if(drawn2.has(key))return drawn2.
+get(key);(whole5?.name!==name||whole5.id!==id3)&&(whole5={id:id3,name,of:whole5?.of||tear(),px:island(name,ISLANDS[id3]).getContext("2d").getImageData(0,0,W6,H5).data},drawn2.clear());
+let{of,px}=whole5,[c,x]=make(W6+4,H5+4),im=x.createImageData(W6+4,H5+4),at3=(a,y)=>{let i=a>=0&&y>=0&&a<W6&&y<H5?of[y*W6+a]:-1;return i<n?i:-1};for(let y=0;y<H5+4;y++)for(let a=0;a<
+W6+4;a++){let me=at3(a,y),to=(y*(W6+4)+a)*4;if(me<0){let d=[1,2,3].find(q=>at3(a-q,y-q)>=0);d&&im.data.set([94,62,30,[0,77,51,31][d]],to);continue}let near=(l,is)=>l.some(([p,q])=>is(
 at3(a+p,y+q))),sides=[[1,0],[0,1],[-1,0],[0,-1]],further=[[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,-1],[1,-1],[-1,1]],colour3=near(sides,i=>i<0)?"#7b5636":near(sides.slice(0,2),i=>i!==me)?
-"#a47b4a":near(further,i=>i<0)||near(sides.slice(2),i=>i!==me)?"#fff5d8":null,from2=(y*W+a)*4;im.data.set(colour3?[...HEX2(colour3),255]:px.subarray(from2,from2+4),to)}return x.putImageData(
-im,0,0),drawn2.set(key,c),c}var AT=[PAGE.x+9,PAGE.y+9],MID2=PAGE.x+PAGE.w,PENCIL="#b9a78a",RED2="#c3392c",SPOTS2=[[212,150],[226,300],[372,226],[572,146],[452,226],[520,288]],SIDES2=SPOTS2.map(([a])=>AT[0]+a<
-MID2?0:1),POSES={cobble:["wave",20],bruno:["dig",88],gus:["stare",18],moby:["stare",20],rollo:["search-glass",31,!0]},DOODLES={bread:["...kkkkkkkkk....","..k.........kk..",".k..k..\
-k..k...k.","k..k..k..k.....k","k.k..k..k......k","k..............k",".k............k.","..kkkkkkkkkkkk.."],ask:["..kkkkk..",".kk...kk.","kk.....kk","kk.....kk",".......kk","......k\
-k.",".....kk..","....kk...","....kk...","....kk...",".........","....kk...","....kk..."],fish:["....kkkk....k","..kk....kk.kk",".k.k......k.k","k..........kk",".k......k.k.k","..kk\
-....kk.kk","....kkkk....k"],fly:[".kk...kk.","k..k.k..k","k...k...k",".kkkkkkk.","...k.k...","..k.k.k..","...kkk..."]},pencil=(x,what2,a,y)=>dots2(x,DOODLES[what2],{k:PENCIL},AT[0]+
-a,AT[1]+y);function outline(x){let[a,b]=AT.map(v=>v+4),[w,h]=[W-8,H-8];for(let i=0;i<w;i++)if(i%6<3)for(let y of[b,b+h-1])box(x,PENCIL,a+i,y);for(let j=0;j<h;j++)if(j%6<3)for(let q of[
-a,a+w-1])box(x,PENCIL,q,b+j)}function bend(x){for(let i=0;i<16;i++)for(let a of[MID2-1-i,MID2+i])box(x,`rgba(96,62,28,${.3*(1-i/16)**2})`,a,PAGE.y,1,PAGE.h);box(x,"rgba(80,50,24,.5\
-)",MID2,PAGE.y,1,PAGE.h)}function sticker(x,c,a,y,fa,fy){let[w,h]=[c.width+6,c.height+6],{data}=c.getContext("2d").getImageData(0,0,c.width,c.height),is=(i,j)=>i>=3&&j>=3&&i<w-3&&j<
-h-3&&data[((j-3)*c.width+i-3)*4+3]>200,[edge,e]=make(w,h),[x0,y0]=[a-fa-3,y-fy-3],[l,t,r,b]=[w,h,0,0];for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(is(i,j)){for(let q=-2;q<=2;q++)box(
-e,"#fffdf7",i+q,j-3+Math.max(1,Math.abs(q)),1,7-2*Math.max(1,Math.abs(q)));[l,t,r,b]=[Math.min(l,i-2),Math.min(t,j-2),Math.max(r,i+3),Math.max(b,j+3)]}let[dark,d]=make(w,h);d.drawImage(
+"#a47b4a":near(further,i=>i<0)||near(sides.slice(2),i=>i!==me)?"#fff5d8":null,from2=(y*W6+a)*4;im.data.set(colour3?[...HEX2(colour3),255]:px.subarray(from2,from2+4),to)}return x.putImageData(
+im,0,0),drawn2.set(key,c),c}var AT=[PAGE.x+9,PAGE.y+9],MID2=PAGE.x+PAGE.w,PENCIL="#b9a78a",RED2="#c3392c",SPOTS=[[212,150],[226,300],[372,226],[572,146],[452,226],[520,288]],SIDES2=SPOTS.map(([a])=>AT[0]+a<MID2?
+0:1),POSES={cobble:["wave",20],bruno:["dig",88],gus:["stare",18],moby:["stare",20],rollo:["search-glass",31,!0]},DOODLES={bread:["...kkkkkkkkk....","..k.........kk..",".k..k..k..k.\
+..k.","k..k..k..k.....k","k.k..k..k......k","k..............k",".k............k.","..kkkkkkkkkkkk.."],ask:["..kkkkk..",".kk...kk.","kk.....kk","kk.....kk",".......kk","......kk.","\
+.....kk..","....kk...","....kk...","....kk...",".........","....kk...","....kk..."],fish:["....kkkk....k","..kk....kk.kk",".k.k......k.k","k..........kk",".k......k.k.k","..kk....k\
+k.kk","....kkkk....k"],fly:[".kk...kk.","k..k.k..k","k...k...k",".kkkkkkk.","...k.k...","..k.k.k..","...kkk..."]},pencil=(x,what2,a,y)=>dots2(x,DOODLES[what2],{k:PENCIL},AT[0]+a,AT[1]+
+y);function outline(x){let[a,b]=AT.map(v=>v+4),[w,h]=[W6-8,H5-8];for(let i=0;i<w;i++)if(i%6<3)for(let y of[b,b+h-1])box(x,PENCIL,a+i,y);for(let j=0;j<h;j++)if(j%6<3)for(let q of[a,
+a+w-1])box(x,PENCIL,q,b+j)}function bend(x){for(let i=0;i<16;i++)for(let a of[MID2-1-i,MID2+i])box(x,`rgba(96,62,28,${.3*(1-i/16)**2})`,a,PAGE.y,1,PAGE.h);box(x,"rgba(80,50,24,.5)",
+MID2,PAGE.y,1,PAGE.h)}function sticker(x,c,a,y,fa,fy){let[w,h]=[c.width+6,c.height+6],{data}=c.getContext("2d").getImageData(0,0,c.width,c.height),is=(i,j)=>i>=3&&j>=3&&i<w-3&&j<h-
+3&&data[((j-3)*c.width+i-3)*4+3]>200,[edge,e]=make(w,h),[x0,y0]=[a-fa-3,y-fy-3],[l,t,r,b]=[w,h,0,0];for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(is(i,j)){for(let q=-2;q<=2;q++)box(e,
+"#fffdf7",i+q,j-3+Math.max(1,Math.abs(q)),1,7-2*Math.max(1,Math.abs(q)));[l,t,r,b]=[Math.min(l,i-2),Math.min(t,j-2),Math.max(r,i+3),Math.max(b,j+3)]}let[dark,d]=make(w,h);d.drawImage(
 edge,0,0),d.globalCompositeOperation="source-in",box(d,"rgba(60,36,16,.38)",0,0,w,h),x.drawImage(dark,x0+2,y0+2),x.drawImage(edge,x0,y0);for(let j=0;j<h;j++)for(let i=0;i<w;i++)is(
 i,j)&&x.drawImage(c,i-3,j-3,1,1,x0+i,y0+j,1,1);return[x0+l,y0+t,r-l,b-t]}function standing(pack3,wear,colour3){let[anim,f,flip]=POSES[pack3.id]||["idle",0],[c]=drawn(pack3,anim,f,wear,
 colour3);if(!flip)return[c,pack3.feet.x,pack3.feet.y];let[o,x]=make(c.width,c.height);return x.scale(-1,1),x.drawImage(c,-c.width,0),[o,c.width-pack3.feet.x,pack3.feet.y]}function chest(){
-let[c,x]=make(BOX.w+8,50),put2=(q,y)=>q.px.forEach((k,i)=>k&&box(x,k,(c.width-q.w>>1)+i%q.w,y-q.h+Math.floor(i/q.w)));return put2(OPEN,50-BOX.h+1),put2(HOARD,50-BOX.h+2),put2(BOX,50),
+let[c,x]=make(BOX.w+8,50),put3=(q,y)=>q.px.forEach((k,i)=>k&&box(x,k,(c.width-q.w>>1)+i%q.w,y-q.h+Math.floor(i/q.w)));return put3(OPEN,50-BOX.h+1),put3(HOARD,50-BOX.h+2),put3(BOX,50),
 [c,c.width>>1,50]}function tag(p,n,day2,a,y,now2){let{x}=p,w=47;under3(x,a,y,w,14,2),soft(x,DARK,a,y,w,14,1),soft(x,now2?"#ffe28a":"#fff9ea",a+1,y+1,w-2,12,1),soft(x,RED2,a+2,y+2,11,
 10,2),p.small(String(n),a+7.5,y+10,{colour:"#ffffff",align:"center",size:8}),p.small(day2,a+30,y+10,{colour:INK3,align:"center",size:8.2})}var paper3=(x,a,y,w,h)=>{under3(x,a,y,w,h),
-soft(x,"#8a6238",a,y,w,h,1),soft(x,"#fffaf0",a+1,y+1,w-2,h-2,1)};function*storyPages({parts:parts2,pieces:pieces3,words:words2,half,news:news2},t){let p=yield*open2("stories",t,half,
-news2),{x}=p,[a,y]=AT,n=parts2.length,whole6=n>=pieces3;if(whole6||(outline(x),n<4&&pencil(x,"ask",516,40)),x.drawImage(mapOf(n,words2.map),a,y),half||bend(x),parts2.forEach(({day:day2,
-pack:pack3,wear,colour:colour3,take:take3,name,fresh},i)=>{let[u,v]=SPOTS2[i],[l,top,w,h]=sticker(x,...((c,fa,fy)=>[c,a+u,y+v,fa,fy])(...pack3?standing(pack3,wear,colour3):chest()));
-tag(p,i+1,day2,a+u-24,y+v+5,i===n-1),take3&&spot2(p,{take:take3},Math.min(l,a+u-24),top,Math.max(w,47),h+22,name),fresh&&label(p,t("book_new"),l+w-22,top-5,30)}),whole6){let q=a+W-
-14-236;paper3(x,q,y+314,236,18),p.small(words2.lines.join(" "),q+236/2,y+326,{colour:INK3,size:9.2,align:"center",most:224})}else{let[q,r]=[a+440,y+(n<4?116:236)];paper3(x,q,r,186,
-88),title(x,words2.title,q+12,r+21,{colour:INK3}),words2.lines.forEach((l,i)=>p.small(l,q+12,r+37+i*13,{colour:INK3,size:9.6,most:164})),p.small(words2.count,q+12,r+79,{colour:SOFT3,
-size:8.4}),n<4&&(pencil(x,"bread",474,262),pencil(x,"fly",590,250),pencil(x,"fish",556,300),p.small(words2.scribble,a+483,y+286,{colour:SOFT3,size:8.4,align:"center"}))}return half&&
-ribbon(p,GREEN),p.first=SIDES2[n-1],p}var little_exports={};__export(little_exports,{book:()=>book,framed:()=>framed});var sheet4=(w,h,draw2)=>{let[c,x]=make(w,h);return draw2((colour3,a,b,m=1,n=1)=>box(x,colour3,a,b,m,n),x),c},book=()=>sheet4(30,36,b=>{b("#c9b48a",26,4,2,28),b("#f3e6c6",26,5,1,26),
+soft(x,"#8a6238",a,y,w,h,1),soft(x,"#fffaf0",a+1,y+1,w-2,h-2,1)};function*storyPages({parts:parts2,pieces:pieces3,words:words2,half,news:news2,id:id3="map"},t){let p=yield*open2("s\
+tories",t,half,news2),{x}=p,[a,y]=AT,n=parts2.length,whole6=n>=pieces3;if(whole6||(outline(x),n<4&&pencil(x,"ask",516,40)),x.drawImage(mapOf(n,words2.map,id3),a,y),half||bend(x),parts2.
+forEach(({day:day2,pack:pack3,wear,colour:colour3,take:take3,name,fresh},i)=>{let[u,v]=(ISLANDS[id3].seats||SPOTS)[i],[l,top,w,h]=sticker(x,...((c,fa,fy)=>[c,a+u,y+v,fa,fy])(...pack3?
+standing(pack3,wear,colour3):ISLANDS[id3].treasure?.()||chest()));tag(p,i+1,day2,a+u-24,y+v+5,i===n-1),take3&&spot2(p,{take:take3},Math.min(l,a+u-24),top,Math.max(w,47),h+22,name),
+fresh&&label(p,t("book_new"),l+w-22,top-5,30)}),whole6){let q=a+W6-14-236;paper3(x,q,y+314,236,18),p.small(words2.lines.join(" "),q+236/2,y+326,{colour:INK3,size:9.2,align:"center",
+most:224})}else{let[q,r]=[a+440,y+(n<4?116:236)];paper3(x,q,r,186,88),title(x,words2.title,q+12,r+21,{colour:INK3}),words2.lines.forEach((l,i)=>p.small(l,q+12,r+37+i*13,{colour:INK3,
+size:9.6,most:164})),p.small(words2.count,q+12,r+79,{colour:SOFT3,size:8.4}),n<4&&(pencil(x,"bread",474,262),pencil(x,"fly",590,250),pencil(x,"fish",556,300),p.small(words2.scribble,
+a+483,y+286,{colour:SOFT3,size:8.4,align:"center"}))}return half&&ribbon(p,GREEN),p.first=SIDES2[n-1],p}var little_exports={};__export(little_exports,{book:()=>book,framed:()=>framed});var sheet4=(w,h,draw2)=>{let[c,x]=make(w,h);return draw2((colour3,a,b,m=1,n=1)=>box(x,colour3,a,b,m,n),x),c},book=()=>sheet4(30,36,b=>{b("#c9b48a",26,4,2,28),b("#f3e6c6",26,5,1,26),
 b(DARK,28,4,1,28),b(DARK,26,3,2),b(DARK,26,32,2),b(DARK,1,2,25,32),b(DARK,2,1,23,34),b("#7d4030",2,2,23,32),b("#96523d",3,2,21),b("#5b2c22",2,32,23,2),b("#5b2c22",2,3,4,30);for(let y of[
 6,14,24])b("#d59a34",2,y,3,2),b("#f5cf6b",2,y,3);for(let i=0;i<5;i++)b(i>3?"#8a5a1c":"#f5cf6b",20+i,2,1,i+1),b(i>3?"#8a5a1c":"#d59a34",20+i,33-i,1,i+1);b("#8a5a1c",8,6,13,6),b("#f5\
 cf6b",8,6,13,5),b("#fdf4df",9,7,11,3),b("#5b2c22",11,8,7),b("#8a5a1c",8,14,14,13),b("#f5cf6b",8,14,14,12),b("#8fc3ee",9,15,12,6),b("#ffffff",11,16,4),b("#e6f0fa",9,20,12,5),b("#e06\
 62f",10,19,2,4),b("#a8683c",13,20,3,3),b("#ffffff",17,19,2,4),b("#6cc24a",19,21,2,2),b("#c8414b",10,34,3,2)}),EDGE=8;function framed(r,cut2,most=200){let[a,b,c]=r.box,w=Math.max(72,
-Math.min(most,c-a+14)),h=Math.max(62,Math.min(130,r.ground-b+22)),feet=h-10,W3=w+2*EDGE,H3=h+2*EDGE;return sheet4(W3,H3+6,(q,x)=>{for(let f of[12,W3-20])q(DARK,f,H3,8,6),q("#8a5a30",
-f+1,H3,6,5);q(DARK,1,0,W3-2,H3),q(DARK,0,1,W3,H3-2),q("#b07a45",1,1,W3-2,H3-2),q("#d59c62",2,1,W3-4,2),q("#d59c62",1,2,2,H3-5),q("#8a5a30",2,H3-4,W3-4,3),q("#8a5a30",W3-4,3,3,H3-5);
-for(let f of[3,W3-5])for(let y of[3,H3-5])q("#f5cf6b",f,y,2,2);q("#f5cf6b",EDGE-2,EDGE-2,w+4,h+4),q("#8a5a1c",EDGE-2,EDGE+h+1,w+4),q(DARK,EDGE-1,EDGE-1,w+2,h+2);let[see,v]=make(w,h);
+Math.min(most,c-a+14)),h=Math.max(62,Math.min(130,r.ground-b+22)),feet=h-10,W8=w+2*EDGE,H7=h+2*EDGE;return sheet4(W8,H7+6,(q,x)=>{for(let f of[12,W8-20])q(DARK,f,H7,8,6),q("#8a5a30",
+f+1,H7,6,5);q(DARK,1,0,W8-2,H7),q(DARK,0,1,W8,H7-2),q("#b07a45",1,1,W8-2,H7-2),q("#d59c62",2,1,W8-4,2),q("#d59c62",1,2,2,H7-5),q("#8a5a30",2,H7-4,W8-4,3),q("#8a5a30",W8-4,3,3,H7-5);
+for(let f of[3,W8-5])for(let y of[3,H7-5])q("#f5cf6b",f,y,2,2);q("#f5cf6b",EDGE-2,EDGE-2,w+4,h+4),q("#8a5a1c",EDGE-2,EDGE+h+1,w+4),q(DARK,EDGE-1,EDGE-1,w+2,h+2);let[see,v]=make(w,h);
 v.drawImage(backdrop({w,h,feet,...lookOf(r),aside:Math.round(w/2-(a+c)/2)}),0,0),dim(v,cut2,w,h),v.drawImage(cut2,Math.round(w/2-(a+c)/2),feet-r.ground);for(let y=0;y<h;y++)box(v,"\
 #ffffff2c",w-16-Math.round(y*.3),y,6,1);x.drawImage(see,EDGE,EDGE)})}var clothes_exports={};__export(clothes_exports,{boxWith:()=>boxWith,change:()=>change,dressed:()=>dressed,instead:()=>instead,parts:()=>parts,places:()=>places,racks:()=>racks,shows:()=>shows2,
 wearing:()=>wearing2,wearsIt:()=>wearsIt,worn:()=>worn});var pieces=wear=>String(wear).split("+"),KINDS5=["head","neck","hand"],kindOf=(pack3,id3)=>KINDS5.find(k=>pack3.slots?.[k]?.includes(id3)),bare=pack3=>pack3.wear[0].id;function racks(pack3,mine,on=""){
@@ -954,24 +1106,24 @@ r.cuts[0],4),first=0,ms=0;for(;r.sound&&ms<r.sound.from&&first<r.cuts.length-1;)
 {w:to[0].width,h:to[0].height,draw:draw2,ms:r.ms.slice(first),sound:r.sound})},strip=(r,cuts,n)=>({cuts:Array.from({length:n},(_,i)=>cuts[Math.round(i/(n-1)*(cuts.length-1))]),back:backdrop(
 {w:150,h:72,feet:62,...lookOf(r)}),down:62-r.ground});function thumbs({list:all,at:at3,only:only2,from:from2,to,n,look:look3}){let list5=apart(moveUp(all,at3),at3),lead2=only2||list5[at3].
 on?.by||list5[at3].crew[0]?.id,where=aim(list5[at3],lead2),down=62-look3.ground,one3=i=>cutOut(list5[i],where,lead2);return{one:one3,cuts:Array.from({length:n},(_,i)=>one3(Math.round(
-from2+i/(n-1)*(to-from2)))),back:backdrop({w:150,h:72,feet:62,...lookOf(look3)}),down}}var OUT=[[334,668],[26,360]],ONE2=BOOK.w-OUT[0][1]+OUT[0][0],BENT=Math.PI*1.4793,SEEN=22,SMALLER=.145;function rest(x){let mid=BOOK.y+BOOK.tall/2,column=(d,colour3,top,tall)=>{let s=1-
+from2+i/(n-1)*(to-from2)))),back:backdrop({w:150,h:72,feet:62,...lookOf(look3)}),down}}var OUT=[[334,668],[26,360]],ONE2=BOOK.w-OUT[0][1]+OUT[0][0],BENT=Math.PI*1.4793,SEEN=22,SMALLER=.145;function rest(x){let mid=BOOK.y+BOOK.tall/2,column2=(d,colour3,top,tall)=>{let s=1-
 SMALLER*d/SEEN,y=Math.round(mid+(top-mid)*s);box(x,colour3,PAGE.x-1-d,y,1,Math.round(mid+(top+tall-mid)*s)-y)};for(let d=0;d<SEEN+3;d++){let v=d/SEEN,paper4=d<2?"#b0946a":mix2("#d3\
-bd93","#efe0bf",Math.min(1,v*1.6));for(let i=5;i>0;i--)column(d,"rgba(24,16,40,.07)",BOOK.y,BOOK.tall+i);if(column(d,DARK,BOOK.y,BOOK.tall),d!==SEEN+2&&(column(d,d>SEEN?"#96523d":"\
-#7d4030",BOOK.y+2,BOOK.tall-4),column(d,"#b06b50",BOOK.y+2,1),!(d>SEEN-4))){for(let i=4;i>0;i--)column(d,i%2?"#a58c62":"#e3d2ac",PAGE.y,PAGE.h+i);column(d,paper4,PAGE.y,PAGE.h)}}}function bend2(x){
-for(let i=0;i<26;i++){let v=(1-i/26)**2;for(let y=0;y<PAGE.h;y++)v>grain(PAGE.x+i,y)*1.15&&box(x,i<1?"#a98a5c":i<3?"#cbb185":i<7?"#e2cfa8":"#f3e6c8",PAGE.x+i,PAGE.y+y)}}function onePage(p,im,k,side,t){
-let[a,b]=OUT[side],[c,x]=make(ONE2*k,BOOK.h*k),piece=(from2,to,w,y,h,at3=y)=>x.drawImage(im,from2*k,y*k,w*k,h*k,to*k,at3*k,w*k,h*k);piece(0,0,ONE2,0,BOOK.y),piece(PAGE.x,PAGE.x,a-PAGE.
-x,BOOK.y,BOOK.h-BOOK.y),piece(b,a,BOOK.w-b,BOOK.y,BOOK.h-BOOK.y),piece(40,PAGE.x,304,BOOK.y,4);for(let y of[BOOK.y,PAGE.y+PAGE.h])piece(60,PAGE.x,30,y,y===BOOK.y?PAGE.y-y:BOOK.h-y);
-side||(piece(b,a,PAGE.x+PAGE.w*2-b,PAGE.y+60,50,PAGE.y),piece(300,a,14,PAGE.y-3,3)),x.save(),x.scale(k,k),rest(x),bend2(x),ribbon({x,top:x},p.ribbon,PAGE.x-8),x.restore();let spots=p.
-spots.filter(s=>(s.y<BOOK.y?s.x<ONE2:s.x+s.w/2<a||s.x+s.w/2>=b)&&!(s.does.turn&&s.fold===(side?-1:1))).map(s=>s.y>=BOOK.y&&s.x+s.w/2>=b?{...s,x:s.x-(b-a)}:s),q={top:x,spots};x.save(),
-x.scale(k,k);let{news:news2}=p,there=news2&&news2[side?"back":"on"]+news2.here.filter(n=>n.side!==side&&!n.guest).length;side?fold(q,-1,PAGE.x,t,there):fold(q,1,PAGE.x+PAGE.w*2-1-(b-
-a),t,there),x.restore(),write(x,k,q.high);let{note}=p;return{picture:c,p:{...p,w:ONE2,spots,note:note&&side?{...note,x:note.x-(b-a)}:void 0}}}var LOOKS={plain:{colour:"#8d5a34",b:4,tag:"#b99a6c"},carved:{colour:"#c0713c",b:5,tag:"#cb8450"},silver:{colour:"#b4b8c8",b:6,tag:"#c3c7d6"},gold:{colour:"#dca33a",b:7,tag:"#e2b04\
+bd93","#efe0bf",Math.min(1,v*1.6));for(let i=5;i>0;i--)column2(d,"rgba(24,16,40,.07)",BOOK.y,BOOK.tall+i);if(column2(d,DARK,BOOK.y,BOOK.tall),d!==SEEN+2&&(column2(d,d>SEEN?"#96523d":
+"#7d4030",BOOK.y+2,BOOK.tall-4),column2(d,"#b06b50",BOOK.y+2,1),!(d>SEEN-4))){for(let i=4;i>0;i--)column2(d,i%2?"#a58c62":"#e3d2ac",PAGE.y,PAGE.h+i);column2(d,paper4,PAGE.y,PAGE.h)}}}
+function bend2(x){for(let i=0;i<26;i++){let v=(1-i/26)**2;for(let y=0;y<PAGE.h;y++)v>grain(PAGE.x+i,y)*1.15&&box(x,i<1?"#a98a5c":i<3?"#cbb185":i<7?"#e2cfa8":"#f3e6c8",PAGE.x+i,PAGE.
+y+y)}}function onePage(p,im,k,side,t){let[a,b]=OUT[side],[c,x]=make(ONE2*k,BOOK.h*k),piece=(from2,to,w,y,h,at3=y)=>x.drawImage(im,from2*k,y*k,w*k,h*k,to*k,at3*k,w*k,h*k);piece(0,0,
+ONE2,0,BOOK.y),piece(PAGE.x,PAGE.x,a-PAGE.x,BOOK.y,BOOK.h-BOOK.y),piece(b,a,BOOK.w-b,BOOK.y,BOOK.h-BOOK.y),piece(40,PAGE.x,304,BOOK.y,4);for(let y of[BOOK.y,PAGE.y+PAGE.h])piece(60,
+PAGE.x,30,y,y===BOOK.y?PAGE.y-y:BOOK.h-y);side||(piece(b,a,PAGE.x+PAGE.w*2-b,PAGE.y+60,50,PAGE.y),piece(300,a,14,PAGE.y-3,3)),x.save(),x.scale(k,k),rest(x),bend2(x),ribbon({x,top:x},
+p.ribbon,PAGE.x-8),x.restore();let spots=p.spots.filter(s=>(s.y<BOOK.y?s.x<ONE2:s.x+s.w/2<a||s.x+s.w/2>=b)&&!(s.does.turn&&s.fold===(side?-1:1))).map(s=>s.y>=BOOK.y&&s.x+s.w/2>=b?{
+...s,x:s.x-(b-a)}:s),q={top:x,spots};x.save(),x.scale(k,k);let{news:news2}=p,there=news2&&news2[side?"back":"on"]+news2.here.filter(n=>n.side!==side&&!n.guest).length;side?fold(q,-1,
+PAGE.x,t,there):fold(q,1,PAGE.x+PAGE.w*2-1-(b-a),t,there),x.restore(),write(x,k,q.high);let{note}=p;return{picture:c,p:{...p,w:ONE2,spots,note:note&&side?{...note,x:note.x-(b-a)}:void 0}}}var LOOKS={plain:{colour:"#8d5a34",b:4,tag:"#b99a6c"},carved:{colour:"#c0713c",b:5,tag:"#cb8450"},silver:{colour:"#b4b8c8",b:6,tag:"#c3c7d6"},gold:{colour:"#dca33a",b:7,tag:"#e2b04\
 1"}},CORNER=[".ooooo...","ohhhmoo..","ohdddmmoo","ohdmddooo","omddo....","omdo.....","oomo.....",".ooo.....","..o......"],SHELL=[".......mmm.......",".....mmhhhmm.....","....mhohoh\
 ohm....","..m.mhohohohm.m..",".mdmmdhohohdmmdm.","mdhdmmdhohdmmdhdm",".mddddmmmmmddddm."],CROWN=[".........h.........","....h...hoh...h....","....oh..ogo..ho....",".....oohhGhhoo..\
 ...","..mm..oggogggo..mm.",".mddm.oooooooo.mddm","mdhhdmdddddddmdhhdm",".mdddmmmmmmmmmdddm.","...mmoooooooomm...."],RUBY="#d8344a",SAPPHIRE="#3a8fe0",paletteOf=(c,gem)=>{let[d,,m,h]=tones(
 c);return{o:c,d,m,h,g:gem,G:gem&&mix(gem,"#ffffff",.5)}},drawn3=(p,rows,x,y,pal,flipX,flipY)=>p.part(t=>rows.forEach((r,j)=>[...r].forEach((q,i)=>pal[q]&&t.put(x+(flipX?r.length-1-
-i:i),y+(flipY?rows.length-1-j:j),pal[q]))));function bars(p,x,y,w,h,b,colour3,{grain:grain2,line:line2}){let[a,,d,e]=tones(colour3),W3=w+2*b,H3=h+2*b;p.part(t=>{t.rect(x-b,y-b,W3,H3,
+i:i),y+(flipY?rows.length-1-j:j),pal[q]))));function bars(p,x,y,w,h,b,colour3,{grain:grain2,line:line2}){let[a,,d,e]=tones(colour3),W8=w+2*b,H7=h+2*b;p.part(t=>{t.rect(x-b,y-b,W8,H7,
 colour3);for(let i=0;i<b;i++){let k=i/(b-1),far=2*(b-i);t.rect(x-b+i,y-b+i,w+far,1,k<.34?e:k<.67?d:colour3),t.rect(x-b+i,y-b+i,1,h+far,k<.34?d:colour3),t.rect(x-b+i,y+h+b-1-i,w+far,
-1,k<.34?a:k<.67?colour3:d),t.rect(x+w+b-1-i,y-b+i,1,h+far,k<.34?a:colour3)}if(grain2)for(let i=0;i<W3;i++)i*37%23<5&&(t.put(x-b+i,y-b+2,a),t.put(x-b+i*5%W3,y+h+2,a));line2&&(t.rect(
+1,k<.34?a:k<.67?colour3:d),t.rect(x+w+b-1-i,y-b+i,1,h+far,k<.34?a:colour3)}if(grain2)for(let i=0;i<W8;i++)i*37%23<5&&(t.put(x-b+i,y-b+2,a),t.put(x-b+i*5%W8,y+h+2,a));line2&&(t.rect(
 x-2,y-2,w+4,1,line2),t.rect(x-2,y+h+1,w+4,1,line2),t.rect(x-2,y-2,1,h+4,line2),t.rect(x+w+1,y-2,1,h+4,line2))})}function beads(p,x,y,w,h,b,colour3){let[a,,,e]=tones(colour3),m=Math.
 floor(b/2),bead=(u,v)=>{p.rect(u,v,2,2,e),p.put(u+1,v+1,a)};for(let i=2;i<w-3;i+=5)for(let v of[y-m-1,y+h+m-1])bead(x+i,v);for(let i=2;i<h-3;i+=5)for(let u of[x-m-1,x+w+m-1])bead(u,
 y+i)}function frame2(p,x,y,w,h,name="plain",b=LOOKS[name].b){let{colour:colour3}=LOOKS[name],rich=Object.keys(LOOKS).indexOf(name),pal=paletteOf(colour3);for(let i=0;i<4;i++)p.rect(
@@ -987,10 +1139,10 @@ w=>w.id).filter(id3=>id3!==COURT&&ours(id3)),pick2=(l,n)=>[...l].sort()[Math.flo
 join("+"):pick2(wearsOf(pack3),dice2());return{colour:pick2(pack3.colours.map(c=>c.id),dice2()),wear}}function lookOf2(d,pack3){let n=0,any=anyLook(pack3,()=>seed(d,`look${n++}`)%1e3/
 1e3),theirs=d.mascot===pack3.id;return{colour:theirs&&pack3.colours.some(c=>c.id===d.colour)?d.colour:any.colour,wear:theirs&&d.wear&&fits(pack3,d.wear)?d.wear:any.wear}}var kingOf=(d,packs)=>packs.
 find(p=>p.id===d.mascot)||packs.find(p=>p.id==="bruno")||packs[0],kingLook=(d,pack3)=>{let theirs=d.mascot===pack3.id;return{colour:theirs&&pack3.colours.some(c=>c.id===d.colour)?d.
-colour:pack3.colours[0].id,wear:theirs&&d.wear&&fits(pack3,d.wear)?d.wear:COURT}};var WIDE2=80,TALL2=78,LOW=4,long=c=>c.length<6?`#${[...c.slice(1)].map(k=>k+k).join("")}`:c;function stand(p,pack3,x,y,{pose:pose2="idle",wear,colour:colour3,dir=-1,centred}={}){pack3.
+colour:pack3.colours[0].id,wear:theirs&&d.wear&&fits(pack3,d.wear)?d.wear:COURT}};var WIDE2=80,TALL2=78,LOW=4,long=c=>c.length<6?`#${[...c.slice(1)].map(k=>k+k).join("")}`:c;function stand2(p,pack3,x,y,{pose:pose2="idle",wear,colour:colour3,dir=-1,centred}={}){pack3.
 anims[pose2]||(pose2=[pack3.states.idle].flat(2).find(q=>pack3.anims[q]));let px=pack3.draw(pose2,0,{dir,...pack3.dress(wear||pack3.wear[0].id,colour3||pack3.colours[0]?.id)}),from2=x-
 pack3.feet.x;if(centred){let[a,b]=[pack3.W,0];px.forEach((c,i)=>{c&&(a=Math.min(a,i%pack3.W),b=Math.max(b,i%pack3.W))}),from2=Math.round(x-(a+b)/2)}px.forEach((c,i)=>c&&p.put(from2+
-i%pack3.W,y-pack3.feet.y+Math.floor(i/pack3.W),long(c)))}function picture2(p,x,y,w,h,scene,floor,cast2){let t=cut(scene,w,h,{feet:h-floor});for(let[pack3,at3,down,look3]of cast2)stand(
+i%pack3.W,y-pack3.feet.y+Math.floor(i/pack3.W),long(c)))}function picture2(p,x,y,w,h,scene,floor,cast2){let t=cut(scene,w,h,{feet:h-floor});for(let[pack3,at3,down,look3]of cast2)stand2(
 t,pack3,Math.round(at3),h-floor+down+1,look3);p.paste(t,x,y);for(let j=0;j<10;j++)p.rect(x,y+j,1,1,"#ffffff30")}var ASKS=[".kkkkk.","kk...kk",".....kk","....kk.","...kk..","...kk..",
 ".......","...kk..","...kk.."];function empty(p,x,y,w,h,k=1){p.rect(x,y,w,h,"#e9dcc0");for(let j=0;j<h;j++)for(let i=0;i<w;i++)(i*7+j*3)%11===0&&p.put(x+i,y+j,"#dccba8");let a=x+Math.
 round((w-7*k)/2),b=y+Math.round((h-9*k)/2);ASKS.forEach((r,j)=>[...r].forEach((c,i)=>c==="k"&&p.rect(a+i*k,b+j*k,k,k,"#a58c62")))}function painting(p,x,y,w,h,d,packs,b=9){if(frame2(
@@ -1001,14 +1153,14 @@ picture2(p,x,y,w,h,placeOf(d,SCENES),LOW,pack3?[[pack3,(w-1)/2,0,{...lookOf2(d,p
 p,x+w-1,y+1,d?.sign)}function plate(p,x,y,w,h,colour3="#cfa24a"){let[a,,d,e]=tones(colour3);if(p.part(t=>{t.rect(x+2,y,w-4,h,colour3),t.rect(x,y+2,w,h-4,colour3),t.rect(x+1,y+1,w-2,
 h-2,colour3),t.rect(x+2,y,w-4,1,e),t.rect(x,y+2,1,h-4,d),t.rect(x+2,y+h-1,w-4,1,a),t.rect(x+w-1,y+2,1,h-4,a);for(let j=3;j<h-3;j++)for(let i=3;i<w-3;i++){let k=(i+j*.8)%70;(k<7||k>
 10&&k<12)&&t.put(x+i,y+j,mix(colour3,"#fff6d0",.35))}}),!(h<25)){for(let[i,j,n,m]of[[4,4,w-8,1],[4,h-5,w-8,1],[4,4,1,h-8],[w-5,4,1,h-8]])p.rect(x+i,y+j,n,m,a);for(let i of[7,w-9])for(let j of[
-7,h-9])p.rect(x+i,y+j,3,3,a),p.put(x+i,y+j,e)}}var HIGH2=366,FLOOR2=HIGH2-58,STAND=FLOOR2+34;var INK4="#4a3a30",SOFT4="#94806a",NAME2="#3a2208",BIG={x:28,y:22,w:236,h:150,b:10},SMALL3={x:9,y:15,right:98,down:117},NINE=9,spreadsOf=n=>1+Math.ceil(Math.max(0,n-NINE)/(2*NINE)),
+7,h-9])p.rect(x+i,y+j,3,3,a),p.put(x+i,y+j,e)}}var HIGH2=366,FLOOR2=HIGH2-58,STAND=FLOOR2+34;var INK6="#4a3a30",SOFT4="#94806a",NAME2="#3a2208",BIG={x:28,y:22,w:236,h:150,b:10},SMALL3={x:9,y:15,right:98,down:117},NINE=9,spreadsOf=n=>1+Math.ceil(Math.max(0,n-NINE)/(2*NINE)),
 from=i=>i?1+NINE+(i-1)*2*NINE:0,named=(p,text4,x,y)=>/[^ -\u024f]/.test(text4)?p.small(text4,x,y,{colour:NAME2,align:"center",size:13,most:134}):p.title(text4,x,y,{colour:NAME2,align:"\
 center",most:134,lines:1});function*thanksPages({donors,packs,i,says,half,news:news2},t){let p=yield*open2("thanks",t,half,news2),top=PAGE.y+6,names=[],lay=(pic,a,b)=>p.x.drawImage(
 pic.onto(make(1,1)[0]),a,b),leads=(d,x,y,w,h,name)=>{names.push(name),d?d.link&&spot2(p,{visit:d.link},x,y,w,h,t("thanks_visit",{name})):spot2(p,{tip:!0},x,y,w,h,`${name} ${t("than\
 ks_tip")}`)},nine=(left,n)=>{let pic=new Picture(304,354);for(let k=0;k<NINE&&n+k<=donors.length;k++){let d=donors[n+k],x=SMALL3.x+k%3*SMALL3.right,y=SMALL3.y+Math.floor(k/3)*SMALL3.
 down,name=d?d.name||t("thanks_somebody"):t("thanks_you");framed2(pic,x,y,WIDE2,TALL2,d,packs),tag2(pic,x-2,y+TALL2+9,84,13,d),p.small(name,left+x+WIDE2/2,top+y+TALL2+13,{colour:NAME2,
 align:"center",size:8.4,most:76}),leads(d,left+x-7,top+y-12,WIDE2+14,TALL2+29,name)}lay(pic,left,top-5)};if(i)nine(LEFT-6,from(i)),nine(RIGHT-3,from(i)+NINE);else{let[d]=donors,pic=new Picture(
-292,248),a=LEFT-4,b=top+42,name=d?d.name||t("thanks_somebody"):says.length?"…":t("thanks_free");p.title(t("thanks_title"),LEFT,PAGE.y+30,{colour:INK4}),p.small(t("thanks_about"),
+292,248),a=LEFT-4,b=top+42,name=d?d.name||t("thanks_somebody"):says.length?"…":t("thanks_free");p.title(t("thanks_title"),LEFT,PAGE.y+30,{colour:INK6}),p.small(t("thanks_about"),
 LEFT,PAGE.y+45,{colour:SOFT4,size:9,most:284}),painting(pic,BIG.x,BIG.y,BIG.w,BIG.h,d,packs,BIG.b),plate(pic,66,196,160,40,"#d9a33c"),lay(pic,a,b),named(p,name,a+146,b+216),p.small(
 d?[t("thanks_first"),d.on&&dayOf2(d.on)].filter(Boolean).join(" · "):says.length?"":t("thanks_first_free"),a+146,b+228,{colour:"#5a3508",align:"center",size:8}),(d||!says.length)&&
 leads(d,a+BIG.x-BIG.b,b+BIG.y-BIG.b,BIG.w+2*BIG.b,224,name),says.forEach((s,k)=>p.small(s,LEFT+142,b+254+k*12,{colour:SOFT4,align:"center",size:9,most:284})),d&&nine(RIGHT-3,1)}return numbers(
@@ -1061,17 +1213,17 @@ l,lead2,STORIES),told2=days.flatMap(([k,v])=>(v.lines||[]).map(([icon2,text4])=>
 often=new Map;for(let m of kept)for(let id3 of m.who)often.set(id3,(often.get(id3)||0)+1);let found2=told2.filter(x=>x[0]==="egg").length;return{nr:monthsOf(book2.moments,dayKey2,now2).
 indexOf(month2)+1,lead:lead2,best:others(l,lead2,4),stories,short:short4,rest:told2.length-short4.length,wear:wear.slice(0,LOOKS2),looks:fresh.length,stars:[...often].sort((a,b)=>b[1]-
 a[1]).slice(0,3),sums:{together:sum("together"),minutes:sum("minutes"),eggs:Math.max(sum("eggs"),found2,kept.filter(m=>m.kind==="egg").length),found:found2,scenes:sum("scenes"),levels:told2.
-filter(x=>x[0]==="star").length,pictures:kept.length},any}}var BIRD="bird",W2=30,H2=24,FEET2=17,INK5="#17131f",BLUE2={"#fff0a0":"#d3f3ff","#ffd04f":"#79c8f5","#e09a2b":"#3c83c4","#f3ba41":"#5aa7e4","#906426":"#2b5a92"},BOX3=["...rkk...","k\
-kkkkkkkk","kllkccccK","kwlkbbbbk","kllkbbbbk","kkkkkkkkk"],KEY2={k:INK5,K:INK5,r:"#ff5f6d",l:"#9fdcff",w:"#ffffff",c:"#8d87ab",b:"#6b6588"};function draw(pack3,f,{fly=!1,up=0}={}){
-let from2=pack3.draw("bird",f,{colour:"brown",fly,shadow:!1}),px=Array(W2*H2).fill(null),put2=(x,y,c)=>{x>=0&&x<W2&&y>=0&&y<H2&&(px[y*W2+x]=c)},has2=[];from2.forEach((c,i)=>c&&has2.
-push([i%pack3.W,Math.floor(i/pack3.W),c]));let left=Math.min(...has2.map(h=>h[0])),low2=Math.max(...has2.map(h=>h[1])),x0=FEET2-8,y0=H2-1-low2;for(let[x,y,c]of has2)put2(x0+x-left,
-y0+y,BLUE2[c]||c);let cx=x0+Math.round(lerp(0,-6,up)),cy=Math.round(lerp(H2-6,H2-12,up)),neck=H2-(fly?9:7);if(up<1)for(let[a,b]of[[1,4],[8,9]])for(let y=neck;y<cy;y++)put2(Math.round(
-lerp(x0+b,cx+a,(y-neck)/Math.max(1,cy-neck))),y,"#d8475c");return BOX3.forEach((row2,y)=>[...row2].forEach((c,x)=>KEY2[c]&&put2(cx+x,cy+y,KEY2[c]))),px}function perch({x,y,half,high,
-x0,x1,top,u}){let side=x-x0>x1-x?-1:1,at3=x+side*(half+58*u);return{x:Math.max(x0+24*u,Math.min(x1-24*u,at3)),y:Math.max(top+(H2+6)*u,y-high-6*u),side}}var Reporter=class{constructor(w,top){
+filter(x=>x[0]==="star").length,pictures:kept.length},any}}var BIRD2="bird",W7=30,H6=24,FEET2=17,INK7="#17131f",BLUE2={"#fff0a0":"#d3f3ff","#ffd04f":"#79c8f5","#e09a2b":"#3c83c4","#f3ba41":"#5aa7e4","#906426":"#2b5a92"},BOX3=["...rkk...","\
+kkkkkkkkk","kllkccccK","kwlkbbbbk","kllkbbbbk","kkkkkkkkk"],KEY2={k:INK7,K:INK7,r:"#ff5f6d",l:"#9fdcff",w:"#ffffff",c:"#8d87ab",b:"#6b6588"};function draw(pack3,f,{fly=!1,up=0}={}){
+let from2=pack3.draw("bird",f,{colour:"brown",fly,shadow:!1}),px=Array(W7*H6).fill(null),put3=(x,y,c)=>{x>=0&&x<W7&&y>=0&&y<H6&&(px[y*W7+x]=c)},has2=[];from2.forEach((c,i)=>c&&has2.
+push([i%pack3.W,Math.floor(i/pack3.W),c]));let left=Math.min(...has2.map(h=>h[0])),low2=Math.max(...has2.map(h=>h[1])),x0=FEET2-8,y0=H6-1-low2;for(let[x,y,c]of has2)put3(x0+x-left,
+y0+y,BLUE2[c]||c);let cx=x0+Math.round(lerp(0,-6,up)),cy=Math.round(lerp(H6-6,H6-12,up)),neck=H6-(fly?9:7);if(up<1)for(let[a,b]of[[1,4],[8,9]])for(let y=neck;y<cy;y++)put3(Math.round(
+lerp(x0+b,cx+a,(y-neck)/Math.max(1,cy-neck))),y,"#d8475c");return BOX3.forEach((row2,y)=>[...row2].forEach((c,x)=>KEY2[c]&&put3(cx+x,cy+y,KEY2[c]))),px}function perch({x,y,half,high,
+x0,x1,top,u}){let side=x-x0>x1-x?-1:1,at3=x+side*(half+58*u);return{x:Math.max(x0+24*u,Math.min(x1-24*u,at3)),y:Math.max(top+(H6+6)*u,y-high-6*u),side}}var Reporter=class{constructor(w,top){
 Object.assign(this,{w,top,dir:-1,up:0,fly:!0}),this.pack=w.packs.find(p=>p.id==="bruno"),this.u=w.unit,this.el=el("canvas","pxm-extra pxm-top pxm-snap",w.layer),this.el.style.width=
-W2*this.u+"px",this.el.style.transformOrigin="50% 100%"}get high(){return 14*this.u}show(t){let f=Math.floor(t/1e3*30)%60,up=Math.round(this.up*4)/4,key=[f,this.fly,up].join();key!==
-this.last&&(this.last=key,paint(this.el,W2,H2,draw(this.pack,f,{fly:this.fly,up})));let bob=this.fly?2*this.u*Math.sin(t/260):0;this.el.style.transform=`translate(${crisp(this.x-(FEET2+
-.5)*this.u)}px,${crisp(this.y-H2*this.u+bob)}px)`+(this.dir>0?" scaleX(-1)":""),this.el.style.transformOrigin=`${(FEET2+.5)/W2*100}% 100%`}face(){let x=this.look?.();x!=null&&Math.
+W7*this.u+"px",this.el.style.transformOrigin="50% 100%"}get high(){return 14*this.u}show(t){let f=Math.floor(t/1e3*30)%60,up=Math.round(this.up*4)/4,key=[f,this.fly,up].join();key!==
+this.last&&(this.last=key,paint(this.el,W7,H6,draw(this.pack,f,{fly:this.fly,up})));let bob=this.fly?2*this.u*Math.sin(t/260):0;this.el.style.transform=`translate(${crisp(this.x-(FEET2+
+.5)*this.u)}px,${crisp(this.y-H6*this.u+bob)}px)`+(this.dir>0?" scaleX(-1)":""),this.el.style.transformOrigin=`${(FEET2+.5)/W7*100}% 100%`}face(){let x=this.look?.();x!=null&&Math.
 abs(x-this.x)>6*this.u&&(this.dir=x>this.x?1:-1)}over(ms,fn=()=>{}){let from2=performance.now();return new Promise((ok,no)=>{let step2=()=>{if(this.w.gone||!this.el.isConnected)return no(
 new Error("gone"));let t=performance.now(),k=ms?Math.min(1,(t-from2)/ms):0,end=fn(k,t);if(!this.off&&!this.holds&&this.face(),this.show(t),k===1||!ms&&end)return ok();requestAnimationFrame(
 step2)};step2()})}async to(x,y,ms,high=12){let[a,b]=[this.x,this.y];this.fly=this.off=!0,Math.abs(x-a)>4&&(this.dir=x>a?1:-1),this.w.sounds.effect("flap",{x,loud:.3}),await this.over(
@@ -1099,7 +1251,7 @@ h},k)=>lit&&{"--lit":`${lit[0]*k}px ${lit[1]*k}px / ${(w-lit[0]-lit[2])*k}px ${(
 ced-motion: reduce)").matches,COLOURS={gus:"#f2a23c",rollo:"#6cc24a",bruno:"#a8683c",cobble:"#e0662f",moby:"#4a6cf0",brick:"#d9775a",nimbo:"#6f7fe8",nook:"#8d8f99",dunk:"#2f8a5c",mop:"\
 #d8743c",lump:"#c9425a",noodle:"#e0a35c"},MORE=["#d98aa8","#5fae9a","#b08ad9","#c9a24a"],image=src=>new Promise((ok,no)=>{let i=new Image;i.onload=()=>ok(i),i.onerror=no,i.src=src}),
 MAIL=["postcard","airmail"];function createAlbum({React,store,desktop,moments,shares,thanks,ours:ours2=[],called=()=>"",news:news2=!1,stills,copies=!0,later:later2,cached=CACHED,t,
-room:room3,changed:changed2=()=>{}}){let h=React?.createElement,takerOf=(id3,first)=>id3===BIRD?t(first?"shot_Bird":"shot_bird"):store.nameOf(id3),book2={moments:[],days:{}},view=null,
+room:room3,changed:changed2=()=>{}}){let h=React?.createElement,takerOf=(id3,first)=>id3===BIRD2?t(first?"shot_Bird":"shot_bird"):store.nameOf(id3),book2={moments:[],days:{}},view=null,
 says="",place3=null,tell=()=>{},films=new Map,edits=0,refresh=async()=>{let n=edits,b=await desktop.book();!b||n!==edits||(book2=b,changed2())},loaded=refresh();async function drawn4(id3){
 if(!films.has(id3)){let f=desktop.film(id3).then(async x=>{if(!x)return x;let cuts=await Promise.all(x.cuts.map(image));return x.dark?.forEach((k,i)=>k&&(cuts[i].dark=k)),x.on?.forEach(
 (k,i)=>cuts[i].on=k),{...x,cuts}});f.catch(()=>films.delete(id3)),films.set(id3,f),films.size>cached&&films.delete(films.keys().next().value)}return films.get(id3).catch(()=>null)}
@@ -1116,9 +1268,9 @@ visit.of,store.pack(visit.pack).name):""}},formOf=(r,as)=>as==="airmail"&&!visit
 r.at)}, ${new Date(r.at).toTimeString().slice(0,5)}`;function drawCover(){let l=kept(),asks2=book2.moments.length,eggs=l.filter(m=>m.kind==="egg").length,none2=asks2?t(asks2>1?"boo\
 k_new_n":"book_new_1",{n:asks2}):t("book_empty"),all=store.met.map(id3=>store.pack(id3)).filter(Boolean);return cover({name:t("book_name"),count:l.length?l.length===1?t("book_count\
 _1"):t("book_count",{n:l.length,eggs}):none2,since:l.length?t("book_since",{day:longDate(Math.min(...l.map(m=>m.at)))}):t("book_hint"),crew:{view(w,hi){let l2=all.map(p=>pose(p,"id\
-le",0,store.wears(p))).sort((a,b)=>b.height-a.height),rows=Math.max(l2.length>2?2:1,Math.ceil(l2.length/5)),each=Math.ceil(l2.length/rows),deep2=rows>1?Math.min(42,42/(rows-1)):0,feet=hi-
+le",0,store.wears(p))).sort((a,b)=>b.height-a.height),rows=Math.max(l2.length>2?2:1,Math.ceil(l2.length/5)),each=Math.ceil(l2.length/rows),deep3=rows>1?Math.min(42,42/(rows-1)):0,feet=hi-
 (rows>1?48:28),c=backdrop({w,h:hi,feet,scene:"meadow",season:seasonAt(new Date)}),x=c.getContext("2d");for(let r=0;r<rows;r++){let row2=l2.slice(r*each,(r+1)*each),y=hi-14-Math.round(
-(rows-1-r)*deep2)-(rows>1?0:14),gap=(w-row2.reduce((n,q)=>n+q.width,0))/(row2.length+1),a=gap+(rows>1?r%2?6:-6:0);for(let q of row2){let left=Math.round(a);x.fillStyle="#2b243333",
+(rows-1-r)*deep3)-(rows>1?0:14),gap=(w-row2.reduce((n,q)=>n+q.width,0))/(row2.length+1),a=gap+(rows>1?r%2?6:-6:0);for(let q of row2){let left=Math.round(a);x.fillStyle="#2b243333",
 x.fillRect(left+Math.round(q.width*.14),y-1,Math.round(q.width*.72),2),x.drawImage(q,left,y-q.height),a+=q.width+gap}}return c}}},t)}let spreads=()=>{let l=daysOf(book2,dayKey,news2?
 Date.now():0);return l.length?l:[{day:dayKey(Date.now()),moments:[]}]},told2=()=>{let{story:s}=store;return s?[...s.parts,...s.end?[s.end]:[]]:[]},partOf=(n,day2)=>kept().findLast(
 m=>m.story===n&&dayKey(m.at)===day2);function drawStories(v){let l=told2();if(!l.length)return null;let n=l.length,{by}=l[n-1],shown=seenOn(v,"stories"),news3=newIn({tab:"stories",
@@ -1238,8 +1390,8 @@ called2);return word3(name?t("savedAs",{file:name}):name===!1?t("savedNot"):"")}
 key=JSON.stringify([v.take,v.paper,m.at,v.at,v.as,v.moving,v.place,m.back,m.name,m.clothes]);if(held?.key===key)return held;let it=held={key,ready:!1};return it.done=(async()=>{let bytes2=await made2(
 v,v.as);if(held!==it)return!1;let[c]=show2(v.laid,v.rec.cuts[v.shots?0:v.at],1),small3=new Uint8Array(await(await new Promise(r=>c.toBlob(r,"image/png"))).arrayBuffer());return held===
 it&&(it.ready=await desktop.hold(bytes2,calledOf(v),small3))})().catch(e=>(console.error(e),held===it&&(held=null),!1)),it},close=()=>go(null);function settle(id3,yes2){yes2?change2(
-id3,{waits:!1}):(edits++,book2={...book2,moments:book2.moments.filter(m=>m.id!==id3)},films.delete(id3),desktop.say("book","remove",id3)),changed2()}let sizeOf2=(w,hi)=>{let{w:W3,h:H3}=room3(),
-d=devicePixelRatio||1,fit=Math.min(W3*d/w,H3*d/hi),k=fit<2?Math.floor(fit*2)/2:Math.floor(fit);return Math.max(1,Math.min(k,Math.round(2*d)))/d};function Rises({of,k,fine}){let ref=React.
+id3,{waits:!1}):(edits++,book2={...book2,moments:book2.moments.filter(m=>m.id!==id3)},films.delete(id3),desktop.say("book","remove",id3)),changed2()}let sizeOf2=(w,hi)=>{let{w:W8,h:H7}=room3(),
+d=devicePixelRatio||1,fit=Math.min(W8*d/w,H7*d/hi),k=fit<2?Math.floor(fit*2)/2:Math.floor(fit);return Math.max(1,Math.min(k,Math.round(2*d)))/d};function Rises({of,k,fine}){let ref=React.
 useRef(null);return React.useLayoutEffect(()=>{let from2=of(fine),c=ref.current;c.width=from2.width,c.height=from2.height,Object.assign(c.style,{width:`${from2.width/fine*k}px`,height:`${from2.
 height/fine*k}px`}),c.getContext("2d").drawImage(from2,0,0)},[of,k,fine]),h("canvas",{ref,"aria-hidden":!0})}function Moving({v,k}){let ref=React.useRef(null);React.useEffect(()=>{
 let r=v.shots?full2(v):v.rec,d=devicePixelRatio||1,c=ref.current;if(!r||!c)return;let i=r.still,ms=0,timer=0,to=show2(v.laid,r.cuts[i],Math.max(1,Math.round(k*d))),x2=c.getContext(
@@ -1273,9 +1425,9 @@ ArrowRight:1}[e.key];if(!(!by||/TEXTAREA|INPUT/.test(e.target.tagName)))return v
 f*(v.to-v.from))},lie=desktop.hold&&v.laid&&!v.dress&&p.lies[0],out=lie&&{x:lie.x,y:lie.y,w:v.laid.print.w,h:v.laid.print.h},pulls=async e=>{if(e.preventDefault(),pulled||v.busy)return;
 let it=hold(v);if(pulled=!0,!it.ready){go({...v},t("makes"));let up=!1,lets=()=>up=!0;addEventListener("pointerup",lets,{once:!0});let ok=await it.done;if(removeEventListener("poin\
 terup",lets),pulled=!1,!view||held!==it||(go({...view},ok?up?t("dragNow"):"":t("copiedNot")),!ok||up))return;pulled=!0}let box3=root.current;box3?.classList.add("pxm-aside"),await new Promise(
-r=>setTimeout(r,30)),await desktop.drag(),pulled=!1,box3?.classList.remove("pxm-aside")},inside2=s=>out&&s.does.dress&&s.x>=out.x&&s.x<out.x+out.w&&s.y>=out.y&&s.y<out.y+out.h,{w:W3,
-h:H3}=room3(),tall=p.h*k;!book3&&!v.tab&&(v.seat||=[(W3+w*k)/2,(H3-tall)/2]);let[right,top]=v.seat||[],shift=v.seat&&{left:Math.round(Math.max(0,right-w*k)-(W3-w*k)/2),top:Math.round(
-Math.min(H3-tall,top)-(H3-tall)/2)},shut=style=>h("button",{type:"button",className:"pxm-shut","aria-label":t("book_close"),style,onClick:()=>does({close:!0})}),at3=s=>({left:s.x*k,
+r=>setTimeout(r,30)),await desktop.drag(),pulled=!1,box3?.classList.remove("pxm-aside")},inside2=s=>out&&s.does.dress&&s.x>=out.x&&s.x<out.x+out.w&&s.y>=out.y&&s.y<out.y+out.h,{w:W8,
+h:H7}=room3(),tall=p.h*k;!book3&&!v.tab&&(v.seat||=[(W8+w*k)/2,(H7-tall)/2]);let[right,top]=v.seat||[],shift=v.seat&&{left:Math.round(Math.max(0,right-w*k)-(W8-w*k)/2),top:Math.round(
+Math.min(H7-tall,top)-(H7-tall)/2)},shut=style=>h("button",{type:"button",className:"pxm-shut","aria-label":t("book_close"),style,onClick:()=>does({close:!0})}),at3=s=>({left:s.x*k,
 top:s.y*k,width:s.w*k,height:s.h*k,...lights(s,k)});return h("div",{ref:root,className:`pxm-book${book3?"":" pxm-one"}`,role:"dialog","aria-label":t(v.shots?"keepNow":"book"),tabIndex:-1,
 onKeyDown:key,style:{width:w*k,height:tall,...shift}},h("div",{className:"pxm-leaf",style:{width:w*k,height:tall}},h("p",{className:"pxm-said",role:"status"},says),p.names&&h("ol",
 {className:"pxm-said"},p.names.map((n,i)=>h("li",{key:i},n))),h("canvas",{ref:sheet5,"aria-hidden":!0,style:{left:0,top:0,width:p.w*k,height:p.h*k}}),v.moving&&done.v===v&&v.laid&&
@@ -1338,7 +1490,7 @@ show(r.by,r.on),p?.go(()=>this.stay(p),"moment")}else r.kind==="group"&&r.id!=="
 hush)}hit(w,now2){this.hits=this.hits.filter(h=>{let{on}=h,key=keyOf2(on),p=on.run.pet;return this.shot.has(key)||[...this.runs.values(),...this.owed].some(r=>r.key===key)?!1:(!h.shots&&
 now2-h.t>=1e3&&(h.shots=this.list().filter(m=>m.t>h.t-1500).map(m=>({...m,on}))),now2-h.t<LANDS||["held","drop","thrown"].includes(p.busy)?!0:(this.owed.push({on,key,r:{},over:now2,
 shots:h.shots||[]}),!1))})}pay(w,now2,hush){this.owed=this.owed.filter(o=>{let{r}=o,p=o.on.run.pet;return r.done||r.shows||this.shot.has(o.key)||!o.shots.length?!!r.shows&&!r.done:
-r.flies||r.who?.scene?.open&&r.who.scene.unseen?!0:hush||w.gone||now2-o.over>LATE||!this.flown(w)?(this.show(BIRD,o.on,{shots:o.shots,r,quiet:!0}),!0):(!this.bird&&!this.waits&&!this.
+r.flies||r.who?.scene?.open&&r.who.scene.unseen?!0:hush||w.gone||now2-o.over>LATE||!this.flown(w)?(this.show(BIRD2,o.on,{shots:o.shots,r,quiet:!0}),!0):(!this.bird&&!this.waits&&!this.
 asking()&&!this.out(w,p)&&this.fly(w,o.on,r,o.shots),!0)})}flown(w){return!!w.packs?.some(q=>q.id==="bruno")}async show(by,on,{not,last,shots:had,who:who2,r={},quiet}={}){let at3=this.
 clock();for(quiet||(this.last=at3),r.shows=this.waits=!0;!last&&!had&&on?.run.open&&this.clock()-at3<MORE2;)await new Promise(r2=>setTimeout(r2,200));this.waits=!1;let now2=on?shotsOf(
 this.list(),on.run):this.list(),shots=(had||(r.shots?.length>now2.length?r.shots:now2)).map(m2=>m2.on?.with?.includes(not)?{...m2,on:{...m2.on,with:m2.on.with.filter(q=>q!==not)}}:
@@ -1353,7 +1505,7 @@ return!on.run.open;let l=shotsOf(this.list(),on.run);return l.length>=shots.leng
 who||castOf(w,on):[p]).filter(q=>!this.out(w,q));return l.length?l.reduce((x,q)=>x+q.x,0)/l.length:null};if(await bird.come(p,castOf(w,on),look3),had?await bird.click():on.run.open&&
 (await bird.click(()=>this.ready(on),()=>!missedIt(on)),await bird.over(0,watch)),shots.length&&this.on()){w.pets.some(q=>!q.gone&&Math.abs(q.x-bird.x)<q.half+16*w.unit)||await bird.
 land(p.gone||p.air||p.roof||p.side?p.ground.y:p.y);let began=this.clock(),quiet=began;await bird.over(0,()=>{let t=this.clock();return p.bubble&&!p.bubble.cloud&&(quiet=t),t-quiet>
-600||t-began>HEARS}),this.show(BIRD,on,{shots,who:()=>bird,r}),await bird.over(0,()=>!this.waits&&!this.asking())}await bird.leave()}catch{}finally{bird.gone(),this.bird=null,r.flies=
+600||t-began>HEARS}),this.show(BIRD2,on,{shots,who:()=>bird,r}),await bird.over(0,()=>!this.waits&&!this.asking())}await bird.leave()}catch{}finally{bird.gone(),this.bird=null,r.flies=
 !1}}together(w){let p=w.pets.find(q=>q.pack.anims.selfie&&!q.busy&&!q.asleep&&!q.air&&!q.roof&&!q.gone);return p?(p.go(async()=>{let s=p.scene=new Scene(p),l=s.invite();l.length&&(s.
 name="selfie",await s._(selfie(s,l,()=>this.show(p.id,going(w),{last:!0}))),s.close(),await this.stay(p))},"moment"),p):!1}};var JERSEY2={em:75,letters:{" ":[16.1,""],"!":[12.1,"m0-40l8 0l0 28l-8 0m0 4l8 0l0 8l-8 0"],'"':[24.1,"m0-40l8 0l0 12l-8 0m12-12l8 0l0 12l-8 0"],"#":[48.2,"m24-20l4 0l0-8l-8 0l0 8l\
 -4 0l0 8l8 0m-24 0l8 0l0-8l4 0l0-8l-4 0l0-4l8 0l0-8l8 0l0 8l8 0l0-8l8 0l0 8l4 0l0 4l-8 0l0 8l-4 0l0 8l4 0l0 4l-8 0l0 8l-8 0l0-8l-8 0l0 8l-8 0l0-8l-4 0"],$:[32.1,"m20-16l-4 0l0 8l4 \
@@ -1805,14 +1957,14 @@ m62 0q-9 0-5-5q-5-5 0-9q0-8 5-5q5-5 9 0q8 0 5 5q5 5 0 8q0 9-5 5q-5 5-8 0m-125 0q
 empty2).split(`
 `)){let l="";for(let word3 of line2.split(" ")){let next=l?`${l} ${word3}`:word3;l&&measure(next,size2)>w?(out.push(l),l=word3):l=next}out.push(l)}g.font=`700 ${size2*fine}px 'Pixe\
 l Mascots Small'`,g.textAlign="left",g.fillStyle=text4?"#5a6fae":"#b9a583",out.slice(0,Math.floor(h/step2)).forEach((l,i)=>g.fillText(l,x*fine,(y+13+i*step2)*fine))}function createFlat({
-album,show:show3,words:words2}){let{flat:flat2}=album,done=null,spots=[],first=0,run2=0,box3=({x,y,w,h})=>({x:x*done.k,y:y*done.k,w:w*done.k,h:h*done.k}),put2=next=>{done=next;let{
+album,show:show3,words:words2}){let{flat:flat2}=album,done=null,spots=[],first=0,run2=0,box3=({x,y,w,h})=>({x:x*done.k,y:y*done.k,w:w*done.k,h:h*done.k}),put3=next=>{done=next;let{
 v,p,k,picture:picture3,fine}=done;if(spots=p.spots.map(s=>({...s,label:s.label==="close"?words2("book_close"):s.label})),p.strip&&v.to>v.from)for(let i=0;i<p.strip.many;i++)spots.push(
 {x:p.strip.x+i*p.strip.w/p.strip.many,y:p.strip.y,w:p.strip.w/p.strip.many,h:p.strip.h,label:`${words2("dragIt")} ${i+1}`,does:{at:v.from+i/(p.strip.many-1)*(v.to-v.from)}});p.note&&
 writes(done,p.note,v.note,words2("book_note")),show3({picture:picture3,fine,k,w:p.w*k,h:p.h*k,book:done.book,spots:spots.map((s,n)=>({...box3(s),n,label:s.label,..."on"in s&&{on:!!s.
 on}})),name:p.name&&{...box3(p.name),text:v.rec?.name||""},note:p.note&&{...box3(p.note),text:v.note||"",day:v.day,letters:p.note.size*k,line:p.note.step*k},says:flat2.says,turns:[
 -1,1].map(by=>done.half&&done.side!==(by>0?1:0)||p.spots.some(s=>s.does.turn===by))}),done.both.news&&flat2.see(v,done.both.news,done.half?done.side:void 0)};async function draw2(){
-let n=++run2,v=flat2.view;if(!v)return done=null,show3(null);try{let next=await flat2.draw(v,done,first);return n!==run2?void 0:next?(next.half&&(first=0),put2(next)):flat2.lost(v)}catch(e){
-return console.error(e),n===run2&&album.close()}}flat2.hear(draw2);function step2(by){if(done){if(done.half&&done.side!==(by>0?1:0))return put2(flat2.turned(done,by>0?1:0));if(done.
+let n=++run2,v=flat2.view;if(!v)return done=null,show3(null);try{let next=await flat2.draw(v,done,first);return n!==run2?void 0:next?(next.half&&(first=0),put3(next)):flat2.lost(v)}catch(e){
+return console.error(e),n===run2&&album.close()}}flat2.hear(draw2);function step2(by){if(done){if(done.half&&done.side!==(by>0?1:0))return put3(flat2.turned(done,by>0?1:0));if(done.
 both.spots.some(s=>s.does.turn===by))return first=by>0?0:1,flat2.does({turn:by})}}return{step:step2,draw:draw2,press(n){let s=spots[n];if(s)return"at"in s.does?flat2.move(done.v,s.
 does.at):s.does.turn?step2(s.does.turn):flat2.does(s.does)},rename(text4){let name=String(text4).trim().slice(0,40);return name&&name!==done?.v.rec?.name?flat2.does({name}):void 0},
 write(day2,text4){flat2.writeDay(day2,{note:String(text4).slice(0,400)}),done?.v.day===day2&&(done.v.note=String(text4).slice(0,400))},close:()=>flat2.does({close:!0})}}var later=draw2=>{let size2=null,sheet5=()=>{let c=draw2();return size2||={width:c.width,height:c.height,dark:c.dark},c};return{get width(){return size2?.width??sheet5().width},get height(){
@@ -1837,14 +1989,14 @@ said2=told2,saidAt=0,send=(head2,body)=>{out.send(wrap({run:run2,...head2},body)
 body)}),lists=new Map,files={async get(at3){let name=nameOf(at3),[{none:none2,version},text4]=await call({do:"get",name});return ID3.test(name)||lists.set(name,version),none2?null:
 {json:async()=>JSON.parse(text4)}},async put(at3,text4){let name=nameOf(at3),[{stale,version}]=await call({do:"put",name,version:ID3.test(name)?void 0:lists.get(name)},text4);if(stale)
 throw Object.assign(new Error("somebody else wrote it"),{stale});ID3.test(name)||lists.set(name,version)},del:at3=>call({do:"del",name:nameOf(at3)}),names:async()=>(await call({do:"\
-names"}))[0].names},pages=0,last="",stand2=createStand({store,t,changed:changed2,keep:createAlbumKeep(files,{film:cleanFlat,locks:null}),async save(bytes2,name){let[{called}]=await call(
+names"}))[0].names},pages=0,last="",stand3=createStand({store,t,changed:changed2,keep:createAlbumKeep(files,{film:cleanFlat,locks:null}),async save(bytes2,name){let[{called}]=await call(
 {do:"save",name},textOf(bytes2));return`Downloads/${called}`},nobody:()=>send({page:null,nobody:!0}),async show(x){let n=++pages;if(!x)return last="",send({page:null});let{picture:picture3,
-w,h,spots,name,note,says,turns}=x,{cw,ch}=stand2.room,columns=Math.max(1,Math.min(255,Math.ceil(w/cw))),rows=Math.max(1,Math.min(255,Math.ceil(h/ch))),rest2=breaks(r=>setTimeout(r)),
+w,h,spots,name,note,says,turns}=x,{cw,ch}=stand3.room,columns=Math.max(1,Math.min(255,Math.ceil(w/cw))),rows=Math.max(1,Math.min(255,Math.ceil(h/ch))),rest2=breaks(r=>setTimeout(r)),
 fine=picture3.width/w,width=Math.max(picture3.width,Math.round(columns*cw*fine)),height=Math.max(picture3.height,Math.round(rows*ch*fine)),px=new Uint32Array(width*height);for(let y=0;y<
 picture3.height;y++)px.set(picture3.px.subarray(y*picture3.width,(y+1)*picture3.width),y*width);await rest2();let text4=textOf(await sheet({width,height,px},rest2));if(n!==pages)return;
 let same2=text4===last;last=text4;let near=({x:a,y:b,w:wide2,h:high,...rest3})=>({...rest3,x:Math.round(a),y:Math.round(b),w:Math.round(wide2),h:Math.round(high)});return send({page:{
-columns,rows,w,h,spots:spots.map(near),name:name?.text,note:note&&[note.day,note.text],says,turns},same:same2},same2?"":text4)}});return stand2.room.cw=8,stand2.room.ch=20,{stand:stand2,
-ask(what2,...x){what2==="open"&&(last=""),stand2.ask(what2,...x)},hear({got,down},now2){if(got&&out.got(got),!down)return;if(told2.includes(down[0])){now2-saidAt>1e3&&(said2=null);
+columns,rows,w,h,spots:spots.map(near),name:name?.text,note:note&&[note.day,note.text],says,turns},same:same2},same2?"":text4)}});return stand3.room.cw=8,stand3.room.ch=20,{stand:stand3,
+ask(what2,...x){what2==="open"&&(last=""),stand3.ask(what2,...x)},hear({got,down},now2){if(got&&out.got(got),!down)return;if(told2.includes(down[0])){now2-saidAt>1e3&&(said2=null);
 return}told2=[...told2,down[0]].slice(-8),wake();let text4=came.take(down);if(text4===null)return;let[head2,body]=unwrap(text4);if(head2.run!==run2)return;let[ok,no]=asked.get(head2.
 re)||[];asked.delete(head2.re),head2.error?no?.(new Error(head2.error)):ok?.([head2,body])},next(now2){let piece=out.next(now2);return!piece&&!(said2!==told2)?null:(said2=told2,saidAt=
 now2,{piece,got:told2})}}}var ID3=/^[0-9a-f]{12}$/,nameOf=at3=>at3.replace(/^book\/|\.json$/g,"");export{createBook};

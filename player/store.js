@@ -73,7 +73,7 @@ import { createAddons } from './addons.js';
 import { due, hatOf, hats, tidyHat } from './birthday.js';
 import { emojisOf, hasEmoji } from './emojis.js';
 import { cleanSnail, gather, owned, pick, topUp, used, wayTo } from './parcels.js';
-import { AWARD, COINS, PARTS, cleanStory, far, nextPart, tell, waitsFor } from './story.js';
+import { COINS, PARTS, awardOf, cleanStory, far, latest, maps, nextPart, tell, waitsFor } from './story.js';
 import { nextAt, treasures } from './treasures.js';
 import { Sounds } from './sound.js';
 import { World } from './world.js';
@@ -207,8 +207,8 @@ export function createMascots({
     /* you have looked at all of it that has been told */
     readStory() {
       const { story } = s.save;
-      if (!story || story.seen === far(story) || !s.writable) return;
-      story.seen = far(story);
+      if (!story || !s.writable || maps(story).every(m => m.seen === far(m))) return;
+      for (const m of maps(story)) m.seen = far(m);
       s.keep();
       s.push();
     },
@@ -740,7 +740,7 @@ export function createMascots({
       return 0;
     },
     get parts() {
-      return s.story.parts;
+      return latest(s.story).parts;
     },
     get coins() {
       return !s.settings.unlocked;
@@ -749,17 +749,20 @@ export function createMascots({
     tell(pet, egg, scene) {
       s.save.story = s.story;
       tell(s.save.story, { by: pet.id, egg, day: dayOf(new Date()) });
-      const end = !!s.save.story.end;
+      const { end, parts } = latest(s.save.story);
       if (end) {
         s.save.purse.found += COINS;
-        s.award(AWARD);
+        s.award(awardOf(s.save.story));
       }
       s.keep();
       s.push();
       s.tell();
-      stories.told?.(end ? PARTS + 1 : s.save.story.parts.length, scene);
+      stories.told?.(end ? PARTS + 1 : parts.length, scene);
     },
-    hat: id => s.pack(id)?.wear.find(x => x.reward === AWARD || x.gift === AWARD)?.id,
+    hat(id) {
+      const award = awardOf(s.story);
+      return s.pack(id)?.wear.find(x => x.reward === award || x.gift === award)?.id;
+    },
     /* a friend's mascot has it on until it goes home */
     wear(pet, outfit) {
       if (!pet.friend) return s.wear(pet.id, outfit);

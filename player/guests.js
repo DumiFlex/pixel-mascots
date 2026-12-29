@@ -676,6 +676,7 @@ const PIECES = {
     lump: () => pirate({ w: 23, h: 14, deep: 2 }),
   },
   'story:fur': {
+    moby: () => furry({ w: 20, side: true }),
     rollo: () => furry({ w: 17, side: true }),
     cobble: () => furry({ w: 30, deep: 3 }),
     bruno: () => furry({ w: 23, deep: 1, side: true }),
@@ -689,6 +690,7 @@ const PIECES = {
     lump: () => furry({ w: 23, deep: -1 }),
   },
   'story:cloth': {
+    moby: () => cloth({ w: 20, side: true }),
     rollo: () => cloth({ w: 17, side: true }),
     cobble: () => cloth({ w: 30, deep: 3 }),
     bruno: () => cloth({ w: 21, deep: 1, fall: 8, side: true }),
@@ -702,6 +704,7 @@ const PIECES = {
     lump: () => cloth({ w: 23, deep: -1 }),
   },
   'story:octo': {
+    moby: () => octo({ w: 22 }),
     rollo: () => octo({ w: 17 }),
     cobble: () => octo({ w: 30, deep: 3 }),
     bruno: () => octo({ w: 23, deep: 1 }),
@@ -715,6 +718,7 @@ const PIECES = {
     lump: () => octo({ w: 23, deep: 0 }),
   },
   'story:flyer': {
+    moby: () => flyer({ w: 20, side: true }),
     rollo: () => flyer({ w: 17, side: true }),
     cobble: () => flyer({ w: 30, deep: 3 }),
     bruno: () => flyer({ w: 23, deep: 1, side: true }),
