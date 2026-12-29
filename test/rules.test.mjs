@@ -346,7 +346,7 @@ test('you start with the one you choose, and the others wait for levels', () => 
   s.choose('rollo');
   assert.deepEqual(
     [s.settings.pets, s.room, s.next],
-    [['rollo', 'gus'].sort((a, b) => ids.indexOf(a) - ids.indexOf(b)), false, { n: 4, of: 7 }],
+    [['gus', 'rollo'], false, { n: 4, of: 7 }],
   );
 });
 test('the panel stays when the last one goes out, and moves on to another one before that', () => {
