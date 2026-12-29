@@ -12,7 +12,7 @@ On GitHub: **Actions › Gallery › Run workflow**, on the branch `main`. Fill 
 - **github**: their name on GitHub, if the picture may lead there.
 - **frame**: plain, carved, silver or gold. A larger tip gets a richer one, and several tips of one person count together. The amount is written down nowhere. Who would rather not have anybody guess gets the plain one.
 - **sign**: something small on the name tag. A heart for somebody who gives every month, a star for somebody who also helped in another way.
-- **on**: the day of the tip, empty is today.
+- **day**: the day of the tip, empty is today.
 
 The same form with **take off** removes a name. It works on a phone too.
 

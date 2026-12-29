@@ -77,7 +77,7 @@ test('nobody’s picture changes when somebody else comes or goes', () => {
 });
 
 test('the form puts a new name after everybody who came before', () => {
-  const at = (raw, name, on, more) => fill(raw, { what: 'add', name, on, ...more }, '2027-03-01');
+  const at = (raw, name, day, more) => fill(raw, { what: 'add', name, day, ...more }, '2027-03-01');
   let raw = at({ donors: [] }, 'Mira', '29/12/2026', { wish: 'bruno / - / - / -' });
   raw = at(raw, 'Late', '');
   raw = at(raw, 'Early', '1.1.2027', { github: 'https://github.com/early/' });
@@ -98,7 +98,7 @@ test('the form puts a new name after everybody who came before', () => {
     ['', {}],
     ['x'.repeat(LONG + 1), {}],
     ['x', { github: 'a b' }],
-    ['x', { on: '31.31.2027' }],
+    ['x', { day: '31.31.2027' }],
   ])
     assert.throws(() => fill(raw, { what: 'add', name, ...more }, '2027-03-01'));
 });
@@ -117,6 +117,9 @@ test('the form knows the frames and the signs, and says no names', () => {
   const form = read('.github/workflows/gallery.yml'),
     offers = [...form.matchAll(/options: \[as it is, (.+)\]/g)].map(m => m[1].split(', '));
   assert.deepEqual(offers, [FRAMES, SIGNS]);
+  /* a plain on, off, yes or no isn't a name in YAML, and GitHub drops such a field without a word */
+  const fields = [...form.split('permissions:')[0].matchAll(/^ {6}(\w+):/gm)].map(m => m[1]);
+  assert.deepEqual(fields, ['what', 'name', 'wish', 'github', 'frame', 'sign', 'day']);
   assert.ok(!/\$\{\{[^}]*inputs/.test(form), 'what is filled in would be written into the log');
 });
 

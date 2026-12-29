@@ -26,7 +26,8 @@ on:
         description: On the name tag (heart is every month, star is helped in another way too)
         type: choice
         options: [as it is, heart, star]
-      on:
+      # not "on": YAML reads that as yes, and GitHub drops it
+      day:
         description: The day of the tip, like 29/12/2026 (empty is today)
 
 permissions:
