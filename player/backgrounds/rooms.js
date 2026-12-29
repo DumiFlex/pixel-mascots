@@ -350,7 +350,7 @@ function bruno(p) {
   p.part(t => t.rect(19, 72, 6, 6, '#f7e6c4'));
   p.ell(21.5, 74.5, 2, 2, '#f2b632');
   for (let i = 0; i < 4; i++) {
-    const x = 107 + i * 6,
+    const x = 109 + i * 6,
       top = 14 + hash(i) * 14;
     p.part(t => {
       t.rect(x, top, 3, 68 - top, '#6fae58');
@@ -375,10 +375,10 @@ function bruno(p) {
       );
     }
   }
-  under(p, 104, 83, 27);
-  p.block(105, 68, 25, 15, '#5a6f86');
-  p.rect(105, 72, 25, 1, '#8fa8bd');
-  p.ell(117, 77, 3, 3, '#8fa8bd');
+  under(p, 106, 83, 27);
+  p.block(107, 68, 25, 15, '#5a6f86');
+  p.rect(107, 72, 25, 1, '#8fa8bd');
+  p.ell(119, 77, 3, 3, '#8fa8bd');
   dim(p, 0.4);
 }
 
