@@ -31,3 +31,8 @@ export function tidy(pack, px) {
       for (const i of p.l) out[i] = null;
   return out;
 }
+/* A mascot as it stands there, for a small picture. `clean` tells the drawing to leave its smoke out, also where that touches a hat;
+   whatever else floats about goes here. id, f and the rest: another moment, and what draw() takes */
+export function still(pack, wear, colour, { id = pack.states.idle[0], f = 0, ...o } = {}) {
+  return tidy(pack, pack.draw(id, f, { ...pack.dress?.(wear, colour), clean: true, ...o }));
+}

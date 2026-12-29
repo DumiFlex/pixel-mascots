@@ -14,6 +14,8 @@
 - Fixed: Salty's hats keep their shape when he tilts, and his woolly hat keeps both ear flaps. The print on Nimbo's box stays on the box when he moves.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 - Fixed: in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
+- Fixed: Nook's smoke no longer shows in small pictures of him, also when it touches a hat.
+- Fixed: the green face in the sidebar has even pixels at every zoom. One eye used to be wider than the other.
 
 ## 1.5.0 — 2026-12-29
 

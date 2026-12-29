@@ -1,11 +1,11 @@
 /* Outfits as buttons with a picture, in the groups that go together: one of each group can be on at a time. */
-import { RARITY, byRarity, paint, rarityOf, tidy } from '../dist/pixel-mascots.mjs';
+import { RARITY, byRarity, paint, rarityOf, still } from '../dist/pixel-mascots.mjs';
 
 const NAMES = { head: 'Head', neck: 'Neck', hand: 'Hand', full: 'Costumes' },
   one = l => l[Math.floor(Math.random() * l.length)];
 /* the mascot in one piece of clothing, without the empty space around him */
 export function portrait(pack, wear, colour = pack.colours?.[0]?.id) {
-  const px = tidy(pack, pack.draw(pack.states.idle[0], 0, pack.dress(wear, colour))),
+  const px = still(pack, wear, colour),
     c = document.createElement('canvas');
   let [x0, x1, y0, y1] = [pack.W, 0, pack.H, 0];
   px.forEach((on, i) => {

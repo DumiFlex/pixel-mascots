@@ -304,12 +304,12 @@ high:.8},full:{is:"fat",every:16,rise:.4},scared:{every:0,high:.25},singing:{is:
 every:12,rise:.7},green:{is:"fat",every:14,c:ILL},out:{every:0},none:{every:0}},LIFE=44,moodAt=(id,g)=>{const m=SMOKE[id];return typeof m=="string"?m:m&&m.findLast(([f])=>g>=f)?.[1]||
 "calm"},chimney=(X,o)=>{const P=X.P,on=smokes(o);if(!on||on.own||!P._)return;const m=MOODS[moodAt(P._.id,P._.g)],n=Math.round(9*P.chim*(typeof m.high=="function"?m.high(P._.g):m.high??
 1));n<1||(part(X.d,l=>rect(l,41,20-n,6,n+1),X.c.s,{tidy:!1}),n>3&&part(X.d,l=>rect(l,40,20-n,8,2),[X.c.f[0],X.c.f[1],X.c.f[1]],{tidy:!1}))},smoking=(d,P,o)=>{const on=smokes(o),now=P.
-_;if(!on||!now||P.chim<.6||Math.abs(P.rot||0)>.3||o.dark)return;const a=A[now.id],L=a.len,rel=now.f-intoOf(a),[px,py]=on.at,from=p=>spot(p,()=>B(p,UX(px),UY(py))),[x0,y0]=from(P),[
-x1,y1]=from({...REST,dx:P.dx});for(let age=LIFE-1;age>=0;age--){const t=rel-age,first=a.once&&t<0&&rel<L,end=a.once&&!first&&t>=L-LIFE,b=first?t:(t%L+L)%L,m=MOODS[first?"calm":moodAt(
-now.id,end&&b<L-LIFE?L-1:b)];if(!m.every)continue;const plain=a.once&&!end,e=plain?m.every:L/Math.max(1,Math.round(L/m.every));if(plain?(b%e+e)%e:b&&Math.floor(b/e)===Math.floor((b-
-1)/e))continue;const k=age/LIFE,c=m.c||GREYS,loose2=clamp(age/8),rise=m.sink?8*arc(clamp(k*1.3))-(k>.4?26*(k-.4):0):age*(m.rise||.6),u=lerp2(x0,x1,loose2)+(m.curl||1.6)*Math.sin(age/
-7+b)*loose2+(m.sink?age*.45:age*.1)+age*(a.speed||0)*.8,v=Math.max(lerp2(y0,y1,loose2)-2-rise,UY(4-OY)),wide2=W-OX-u;if(wide2<6)continue;const r=PUFFS[age<4||age>LIFE-4||wide2<12?"\
-drop":age<9||age>LIFE-9||wide2<18?"dot":m.is];whole(u,v,()=>{const w=r[0].length>>1,X=Math.round(u)-w,Y=Math.round(v)-r.length;still(()=>r.forEach((row,j)=>[...row].forEach((q,i)=>{
+_;if(!on||!now||P.chim<.6||Math.abs(P.rot||0)>.3||o.dark||o.clean)return;const a=A[now.id],L=a.len,rel=now.f-intoOf(a),[px,py]=on.at,from=p=>spot(p,()=>B(p,UX(px),UY(py))),[x0,y0]=from(
+P),[x1,y1]=from({...REST,dx:P.dx});for(let age=LIFE-1;age>=0;age--){const t=rel-age,first=a.once&&t<0&&rel<L,end=a.once&&!first&&t>=L-LIFE,b=first?t:(t%L+L)%L,m=MOODS[first?"calm":
+moodAt(now.id,end&&b<L-LIFE?L-1:b)];if(!m.every)continue;const plain=a.once&&!end,e=plain?m.every:L/Math.max(1,Math.round(L/m.every));if(plain?(b%e+e)%e:b&&Math.floor(b/e)===Math.floor(
+(b-1)/e))continue;const k=age/LIFE,c=m.c||GREYS,loose2=clamp(age/8),rise=m.sink?8*arc(clamp(k*1.3))-(k>.4?26*(k-.4):0):age*(m.rise||.6),u=lerp2(x0,x1,loose2)+(m.curl||1.6)*Math.sin(
+age/7+b)*loose2+(m.sink?age*.45:age*.1)+age*(a.speed||0)*.8,v=Math.max(lerp2(y0,y1,loose2)-2-rise,UY(4-OY)),wide2=W-OX-u;if(wide2<6)continue;const r=PUFFS[age<4||age>LIFE-4||wide2<
+12?"drop":age<9||age>LIFE-9||wide2<18?"dot":m.is];whole(u,v,()=>{const w=r[0].length>>1,X=Math.round(u)-w,Y=Math.round(v)-r.length;still(()=>r.forEach((row,j)=>[...row].forEach((q,i)=>{
 (q==="#"||q==="-")&&raw(d,X+(MIRROR?row.length-1-i:i),Y+j,c[q==="#"?0:1])})))})}};function figure(d,P,o={}){if(Math.abs(P.rot||0)>.3){const t2=layer(),up=30;dress(t2,{...P,dy:P.dy-
 up},{...o,held:void 0,onHead:void 0,behind:void 0});let i=t2.length-1;for(;i>0&&!t2[i];)i--;const deep=Math.floor(i/W)+Math.round(up*.8)-GROUND2;deep>0&&(P.dy-=deep/.8)}const t=layer();
 dress(t,P,o);for(let y=GROUND2+1;y<H;y++)for(let x=0;x<W;x++)t[y*W+x]&&(t[y*W+x]=null,y===GROUND2+1&&t[GROUND2*W+x]&&(t[GROUND2*W+x]=INK));t.forEach((c,i)=>{c&&(d[i]=c)})}function dress(d,P,o={}){

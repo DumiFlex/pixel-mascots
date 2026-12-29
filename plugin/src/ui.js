@@ -3,7 +3,9 @@
      settings.js  the settings               own.js       mascots people add
      about.js     who made them, and tips
      pieces.js    the small parts of all of them */
+import { logoPaths } from '../../player/logo.js';
 import { speaker } from '../../player/speaker.js';
+import { density } from '../../player/util.js';
 import { MAX_LEVEL, MAX_VOLUME, coloured, levelOf, progress, putOn } from '../../player/rules.js';
 import { createAbout } from './about.js';
 import { createPages } from './pages.js';
@@ -553,14 +555,20 @@ export function createUi(React, store, marks, start, more) {
     }, []);
     return h('div', { ref, className: `pxm-mark${id === 'box' ? ' pxm-block' : ''}`, 'aria-hidden': true });
   };
-  /* a little face for the sidebar's list of pages */
-  const Icon = ({ size = 24 }) =>
-    h(
+  /* our logo for the sidebar's list of pages, drawn in pixels of the screen, so it is even at every zoom */
+  const Icon = ({ size = 24 }) => {
+    const [n, set] = React.useState(() => Math.round(size * density()));
+    React.useEffect(() => {
+      const look = () => set(Math.round(size * density()));
+      look();
+      addEventListener('resize', look);
+      return () => removeEventListener('resize', look);
+    }, [size]);
+    return h(
       'svg',
-      { width: size, height: size, viewBox: '0 0 12 12', shapeRendering: 'crispEdges', 'aria-hidden': true },
-      h('path', { fill: '#7cb85c', d: 'M3 2h6v1h1v1h1v5h-1v1H2V9H1V4h1V3h1z' }),
-      h('path', { fill: '#fff', d: 'M3 4h2v3H3zM7 4h2v3H7z' }),
-      h('path', { fill: '#23241f', d: 'M4 5h1v2H4zM8 5h1v2H8z' }),
+      { width: size, height: size, viewBox: `0 0 ${n} ${n}`, shapeRendering: 'crispEdges', 'aria-hidden': true },
+      logoPaths(n).map(([fill, d]) => h('path', { key: fill, fill, d })),
     );
+  };
   return { Layer, Mark, Panel, Dock, Icon, Card };
 }

@@ -41,7 +41,7 @@ div.ledge { height: 24px; }
 /* the windows of all the others */
 .who { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 4px; padding: 20px 0 20px; }
 .who a { flex: 1 0 98px; display: grid; justify-items: center; gap: 8px; font: 23px/1 'Jersey 10', monospace; text-decoration: none; white-space: nowrap; }
-.who img { width: 76px; height: 64px; padding: 6px; object-fit: contain; background: #4c3640; image-rendering: pixelated; }
+.who img { width: 76px; height: 64px; padding: 6px 4px; object-fit: none; background: #4c3640; image-rendering: pixelated; }
 .who span { padding: 3px 8px 6px; background: #d9c39a; box-shadow: 0 0 0 2px #17131c; }
 .who a:hover img, .who [aria-current] img { background: #ffcf73; }
 .who a:not([aria-current]):hover span { background: var(--paper); }
@@ -501,7 +501,7 @@ div.ledge { height: 24px; }
   .next { grid-row: 3; height: 128px; margin-top: 14px; }
   .next span { inset: 8px 8px auto; padding-block: 4px 8px; }
   .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: 16px 0; }
-  .who img { width: 60px; height: 54px; }
+  .who img { width: 60px; height: 54px; padding: 0; object-fit: scale-down; }
   .who a { font-size: 18px; }
   .who span { padding-inline: 4px; }
   .tabs { overflow-x: auto; scrollbar-width: none; }

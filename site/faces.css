@@ -14,7 +14,7 @@
 #who { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 0 100%; }
 #who button { display: flex; align-items: center; gap: 7px; padding: 4px 14px 6px 10px; }
 #who button:first-child { padding-inline: 14px; }
-#who img, .faces header img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+#who img, .faces header img { width: 32px; height: 32px; }
 .how { margin-top: 18px; max-width: 64ch; }
 #list { min-height: 60vh; }
 #list section { margin-top: 34px; }

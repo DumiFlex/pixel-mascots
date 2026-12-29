@@ -1,6 +1,6 @@
 /* The book your moments are kept in: the cover, a page for every day, and pockets for the cards of each mascot. Drawn on the same
    grid as the pictures. A page is a list of what lies on it, from the bottom to the top. */
-import { paint } from '../../../player/index.js';
+import { paint, still } from '../../../player/index.js';
 import { show } from './show.js';
 import { DARK, Print, SMALL, box, dice, dots, grain, line, make, mix } from './grid.js';
 
@@ -27,11 +27,18 @@ export const PAGE = { x: PX, y: PY, w: PW, h: PH };
 export const LEFT = PX + 18,
   RIGHT = MID + 20;
 
-/* a mascot in its own picture, and the box around it. wear: what it has on */
+/* a mascot in its own picture, and the box around it. wear: what it has on. Standing there it has no smoke, which would count as part
+   of it: a stamp cut off at 48 pixels would show Nook's smoke and no face */
 function drawn(pack, id, f, wear = pack.wear[0].id, colour = pack.colours[0]?.id) {
   if (!pack.anims[id]) id = [pack.states.idle].flat(2).find(x => pack.anims[x]);
-  const [c, g] = make(pack.W, pack.H);
-  paint(c, pack.W, pack.H, pack.draw(id, f, { dir: -1, ...pack.dress?.(wear, colour) }));
+  const [c, g] = make(pack.W, pack.H),
+    stands = [pack.states.idle].flat(2).includes(id);
+  paint(
+    c,
+    pack.W,
+    pack.H,
+    stands ? still(pack, wear, colour, { id, f, dir: -1 }) : pack.draw(id, f, { dir: -1, ...pack.dress?.(wear, colour) }),
+  );
   const { data } = g.getImageData(0, 0, pack.W, pack.H);
   let [a, b, r, d] = [pack.W, pack.H, 0, 0];
   for (let y = 0, i = 3; y < pack.H; y++)

@@ -551,7 +551,7 @@ const chimney = (X, o) => {
   part(X.d, l => rect(l, 41, 20 - n, 6, n + 1), X.c.s, { tidy: false }); if (n > 3) part(X.d, l => rect(l, 40, 20 - n, 8, 2), [X.c.f[0], X.c.f[1], X.c.f[1]], { tidy: false });
 };
 const smoking = (d, P, o) => {
-  const on = smokes(o), now = P._; if (!on || !now || P.chim < .6 || Math.abs(P.rot || 0) > .3 || o.dark) return;
+  const on = smokes(o), now = P._; if (!on || !now || P.chim < .6 || Math.abs(P.rot || 0) > .3 || o.dark || o.clean) return;
   const a = A[now.id], L = a.len, rel = now.f - intoOf(a), [px, py] = on.at, from = p => spot(p, () => B(p, UX(px), UY(py))), [x0, y0] = from(P), [x1, y1] = from({ ...REST, dx: P.dx });
   for (let age = LIFE - 1; age >= 0; age--) {
     /* when it came out, and in which mood he was then. What goes round has always been going round */
