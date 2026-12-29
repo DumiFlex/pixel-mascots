@@ -310,11 +310,33 @@ const frame = s => `\x1b[?2026h${s}\x1b[?2026l`;
 
 test('a terminal is asked what it can, and pictures are only for one that says so', async () => {
   const { p, sent } = await terminal('\x1b[?62;4;22c');
-  assert.equal(sent[0], '\x1b[16t\x1b[c');
+  assert.ok(sent[0].endsWith('\x1b[16t\x1b[c'));
   assert.deepEqual(p.cell(), [10, 20]);
   assert.ok(p.ready);
   assert.ok(!(await terminal('\x1b[?62;22c')).p.ready);
   assert.equal(p.hear('a'), false);
+});
+
+test('a terminal nobody knows gets pictures when it says it could show one', async () => {
+  const yes = '\x1b_Gi=7513;OK\x1b\\';
+  const { p, sent, take } = await terminal('\x1b[?62;22;52c'); // Rex, for one
+  assert.ok(sent[0].startsWith('\x1b_Ga=q,') && sent[0].endsWith('\x1b[c'), 'asked first, answered first');
+  assert.ok(!p.ready && !p.told);
+  assert.equal(p.hear(yes), true, 'Pi does not hear of it');
+  assert.ok(p.ready && p.told, 'also when it answers this one last');
+  p.hear('\x1b[?62;22;52c');
+  take();
+  p.put([dot(3, 4, 'a')]);
+  assert.match(take(), /\x1b_Ga=t,/);
+  const no = (await terminal('\x1b_Gi=7513;ENOTSUPPORTED\x1b\\')).p;
+  no.hear('\x1b[?62;22c');
+  assert.ok(!no.ready);
+  const both = await terminal(yes);
+  both.p.hear('\x1b[?62;4c');
+  both.take();
+  both.p.put([dot(3, 4, 'a')]);
+  assert.match(both.take(), /\x1bP0;1/, 'Sixel stays Sixel');
+  assert.ok(!(await terminal('\x1b[?62;22c', { TERM: 'xterm-kitty' })).p.told);
 });
 
 test('Sixel: clear stays clear, and as many colours as a terminal has', () => {

@@ -192,8 +192,15 @@ export function spotFor(p, scene) {
       .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0] || null
   );
 }
-/* s: the stage of whoever takes it. taken(): the moment the button is pressed */
-export async function snap(s, { x, d, at }, taken) {
+/* s: the stage of whoever takes it. taken(): the moment the button is pressed. ready(): is there anything to see yet. scene: what
+   it is a picture of, which may move to the other side of the camera: then he goes round and puts it up there */
+export async function snap(s, spot, taken, { scene, ready = () => true } = {}) {
+  for (let i = 0; spot && s.open; i++) {
+    if (await take(s, spot, taken, ready, i < 2 && scene)) return;
+    spot = spotFor(s.pet, scene);
+  }
+}
+async function take(s, { x, d, at }, taken, ready, scene) {
   const p = s.pet,
     { id } = p,
     u = s.u,
@@ -235,13 +242,27 @@ export async function snap(s, { x, d, at }, taken) {
     else flash(s, at + d * 8 * u, top.y + 4 * u);
     taken();
   };
+  const gone = async () => {
+    await s.wait(300);
+    await s.all(parts.reverse().map((e, i) => s.wait(i * 90).then(() => e.down(300))));
+  };
+  /* what it is about is behind the camera */
+  const past = () => {
+    const l = scene?.open ? scene.key?.who || [scene.pet, ...s.world.pets.filter(q => q.part === scene)] : [];
+    return l.length > 0 && (l.reduce((n, q) => n + q.x, 0) / l.length - at) * d < 0;
+  };
+  await s._(until(p, ready, 120000));
+  if (past()) {
+    await s._(until(p, () => !past(), 1500)); // they may only run to and fro
+    if (past()) return gone();
+  }
   const way = WAYS[id] || (PLAYED[id] ? (z, _, go) => played(z, ...PLAYED[id], go) : pressed);
   await s.wait(200);
   await way(s, top, press);
   press();
   p.loop(p.pick('quiet'));
-  await s.wait(300);
-  await s.all(parts.reverse().map((e, i) => s.wait(i * 90).then(() => e.down(300))));
+  await gone();
+  return true;
 }
 /* somebody holds a phone out in front, and the others come and stand beside it. gone(f): the pictures of it without the phone */
 export async function selfie(s, l, taken) {

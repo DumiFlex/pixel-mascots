@@ -1,7 +1,7 @@
 /* Small things of the book that stand about: the book itself behind the panel, and a frame for a picture on the desktop */
 import { backdrop } from './backdrop.js';
 import { lookOf } from './facts.js';
-import { DARK as D, box, make } from './grid.js';
+import { DARK as D, box, dim, make } from './grid.js';
 
 const sheet = (w, h, draw) => {
   const [c, x] = make(w, h);
@@ -74,6 +74,7 @@ export function framed(r, cut, most = 200) {
     q(D, EDGE - 1, EDGE - 1, w + 2, h + 2);
     const [see, v] = make(w, h);
     v.drawImage(backdrop({ w, h, feet, ...lookOf(r) }), 0, 0);
+    dim(v, cut, w, h);
     v.drawImage(cut, Math.round(w / 2 - (a + c) / 2), feet - r.ground);
     /* the light on the glass */
     for (let y = 0; y < h; y++) box(v, '#ffffff2c', w - 16 - Math.round(y * 0.3), y, 6, 1);

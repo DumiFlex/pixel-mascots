@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs } from '../dist/pixel-mascots.mjs';
 import { NEST } from '../player/odds.js';
-import { NESTS, Nest } from '../player/nest.js';
+import { NESTS, Nest, spite } from '../player/nest.js';
 
 const gus = packs.find(p => p.nest),
   { nest } = gus,
@@ -171,6 +171,27 @@ test('while he is away somebody else sits down in it, and he does something abou
   assert.deepEqual(w.together.pranks, ['squatter']);
   assert.deepEqual(NESTS.squatter.pick(p), [q]);
   assert.equal(NESTS.squatter.pick(q), null, 'nobody else owns it');
+});
+test('rather than leave it to somebody else he takes it apart, and both are in the picture of it', async () => {
+  const w = world(),
+    p = somebody(w, 'gus', 560),
+    q = somebody(w, 'bruno', 500),
+    n = built(w, p),
+    shots = [];
+  Object.assign(p, { walk() {}, act() {} });
+  n.takeApart = () => {};
+  const s = {
+    world: w,
+    u: 1,
+    says() {},
+    react() {},
+    wait() {},
+    _: x => x,
+    shot: (who, front) => shots.push([who, front]),
+    endShot: () => shots.push('end'),
+  };
+  await spite(s, p, { pet: q, do() {} }, 1);
+  assert.deepEqual(shots, [[[p, q], n.front], 'end']);
 });
 test('nobody starts anything about it while it is quiet', () => {
   const w = world(),

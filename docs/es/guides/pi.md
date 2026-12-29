@@ -22,7 +22,7 @@ Luego abre Pi, o escribe `/reload` si ya está abierto. Una ventana pregunta qui
 
 - `/mascots` abre su panel, `/feed` da un bocadito a todas.
 - Con el ratón: haz clic en una, acaríciala, o levántala y déjala en otro sitio. Los tres puntos a su lado abren el panel. Un clic fuera del panel lo cierra, y Escape también.
-- En Kitty, Ghostty, foot y Windows Terminal (1.22 o posterior) son imágenes de verdad, pequeñas y nítidas. Los demás terminales las dibujan con caracteres de bloque, igual que cualquier terminal dentro de tmux. Si ahí se ven demasiado toscas, prueba **Settings › App › Fine blocks**: si ves cuadros vacíos, la fuente aún no los tiene.
+- En Kitty, Ghostty, Rex, foot y Windows Terminal (1.22 o posterior) son imágenes de verdad, pequeñas y nítidas. Los demás terminales las dibujan con caracteres de bloque, igual que cualquier terminal dentro de tmux. Si ahí se ven demasiado toscas, prueba **Settings › App › Fine blocks**: si ves cuadros vacíos, la fuente aún no los tiene.
 - ¿Estorban? **Settings › Sound**, en el panel, tiene un modo silencioso. En Pi no hay sonidos.
 - Mientras trabajas, un caracol cartero trae un hatillo, como mucho dos veces al día: bocaditos, a veces monedas y de vez en cuando algo que ponerse. Haz clic en él y una de ellas lo abre. El caracol lo deja y se va mientras sigues trabajando, y el hatillo te espera.
 - ¿Mejor que no haya nadie? Desactiva **Settings › Mascots › Show mascots** y se irán todas hasta que lo vuelvas a activar. Los niveles y la ropa se quedan.

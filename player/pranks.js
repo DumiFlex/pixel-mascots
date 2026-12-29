@@ -182,6 +182,7 @@ async function flight(s, p, g, legs) {
   }, 16000);
   fled.then(() => (run = false));
   const m = quick(p);
+  s.shotWhile(() => run && p.player.id === m.id && !q.air && Math.abs(q.x - p.x) < beside(p, q, 2), [p, q]);
   while (run && g.here) {
     await s._(after(p, q, m, () => !run || q.air, 1.15));
     if (!run) break;
@@ -261,7 +262,10 @@ export const PRANKS = {
           face(x, p);
           return x.act('unmoved');
         }
+        s.wait(170).then(() => s.shot([p, x])); // up in the air
         await x.fall(-side * 40, -560);
+        await x.wait(300);
+        s.endShot();
         await x.act('waking', { rate: 1.3 });
         face(x, p);
         if (own !== 'stomp') return x.act('scared', { rate: 1.3 });
@@ -335,6 +339,7 @@ export const PRANKS = {
         got = s.play(grab, { item });
       await s.wait(secs(p, grab) * 1000 * (p.pack.grabs ?? 0.45));
       gone = true;
+      s.shot([p, q]);
       sneaky.stop(true); // spotted
       loud();
       await s._(got);
@@ -342,6 +347,7 @@ export const PRANKS = {
       p.item = item;
       await s._(p.stride(p.room(clamp(p.x + side * 80 * u, ...p.range())), { ...p.pack.moves.carry, rate: 2 }));
       p.item = null;
+      s.endShot();
       p.dir = -side;
       after.stop();
       await s._(own ? p.act('gobble', { item }) : p.act('full'));
@@ -381,6 +387,20 @@ export const PRANKS = {
       await s._(p.walk(from, 'run'));
       await s.all(ready);
       await s.wait(300);
+      s.shotWhile(() => p.player.id === m.id, [p]);
+      /* the more of them lie on their backs, the better */
+      const down = q => {
+        const [id, f] = q.player.shown || [];
+        return ['slip', 'faint', 'failed'].includes(id) && f > q.pack.total(id) * 0.2 && f < q.pack.total(id) * 0.7;
+      };
+      let fell = false;
+      s.tick(() => {
+        const q = all.filter(down);
+        if (q.length) s.best([...q, p]);
+        else if (fell) s.endShot();
+        fell = q.length > 0;
+        return true;
+      });
       await s._(p.stride(to, m));
       face(p, l[0].pet);
       p.loop(p.pick('party'));
@@ -421,7 +441,9 @@ export const PRANKS = {
         }),
       );
       await s.all(all);
+      s.shot([p]); // all of them asleep, and he sings on
       await s.wait(2600);
+      s.endShot();
       box.stop();
       /* and they snore, two and two against each other, for as long as they are left alone */
       let beat = 0,
@@ -511,6 +533,7 @@ export const PRANKS = {
         await s.wait(260);
       }
       const top = all[holding.length];
+      s.shot(all.slice(0, holding.length + 1));
       s.burst(mid, floor - tops[holding.length + 1], ['#ffd45e', '#ff5f6d', '#6cc4ec'], 18, 70, s.u * 2);
       if (has(top, 'shout')) top.loop(top.pick('shout'));
       await s.wait(1500);
@@ -520,6 +543,7 @@ export const PRANKS = {
       s.carry(1700, t => (sway = ease(t)));
       await s.wait(1750);
       down = true;
+      s.endShot();
       await s.all(holding);
       for (const p of all) s.world.count(p, 'tower');
       await s.wait(400);
@@ -539,7 +563,7 @@ export const PRANKS = {
   },
   /* somebody has a fire, and everybody sits down with him */
   campfire: {
-    lead: p => !!p.pack.pranks?.campfire,
+    lead: p => !!p.pack.pranks?.campfire && !!p.pack.anims.campfire,
     several: true,
     play: async (s, l) => {
       const p = s.pet,
@@ -559,9 +583,11 @@ export const PRANKS = {
       );
       const kid = s.little({ x: s.inside(p.x + 42 * s.u), watch: () => p.x });
       kid.rise();
+      s.wait(2500).then(() => s.shot([p]));
       await s.play('marshmallow');
       p.loop('campfire');
       await s.wait(6500);
+      s.endShot();
       s.shade(0);
       dim();
       await s.wait(900);

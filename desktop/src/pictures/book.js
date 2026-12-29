@@ -2,7 +2,7 @@
    grid as the pictures. A page is a list of what lies on it, from the bottom to the top. */
 import { paint } from '../../../player/index.js';
 import { show } from './show.js';
-import { DARK, Print, SMALL, box, dice, dots, grain, line, make, mix } from './grid.js';
+import { DARK, Print, SMALL, box, dice, dim, dots, grain, line, make, mix } from './grid.js';
 
 const measure = (x, text, size) => {
   x.font = `700 ${size}px '${SMALL}'`;
@@ -1023,6 +1023,7 @@ export function alone({
       box(x, DARK, f, top, m, 38);
       const [see, v] = make((m - 2) * 2, 72);
       v.drawImage(strip.back, Math.round((see.width - strip.back.width) / 2), 0);
+      dim(v, q, see.width, 72);
       if (q) v.drawImage(q, Math.round(see.width / 2 - 132), strip.down);
       p.lies.push({ picture: see, x: f + 1, y: top + 1, w: m - 2, h: 36 });
     };

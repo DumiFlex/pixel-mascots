@@ -60,6 +60,7 @@ export const RIVALS = {
         await walks(p.x);
         /* does it hold? */
         stands(x);
+        s.best([p, x]); // in the middle of it
         await x.wait(500);
         for (let i = 0; i < 2; i++) {
           await x.over(380, t => {
@@ -70,6 +71,7 @@ export const RIVALS = {
           s.sound('creak', { x: p.x, loud: 0.5 });
         }
         await x.wait(700);
+        s.endShot();
         await walks(p.x - d * end);
         await down(x, s, p.x - d * off);
         x.dir = d;
