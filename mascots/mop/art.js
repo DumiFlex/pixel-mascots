@@ -330,7 +330,7 @@ const pressed = (P, fn) => { if (!P.thin && !P.long) return fn(); const o = M, a
 /* what comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
 const LENT = {}, four = c => [mix(c[0], INK, .3), c[0], c[1], c[2]], tailor = {
   bite: ['eat', 'apple'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
-  head: (id, p) => { if (p) HATS[id] = Object.assign([p.rows, p.x, p.pal, p.h - 1 - p.y], { out: 1 }); else delete HATS[id]; },
+  head: (id, p) => { if (p) { const as = q => Object.assign([q.rows, q.x, q.pal, q.h - 1 - q.y], { out: 1 }); HATS[id] = as(p); if (p.front) HATS[id].front = as(p.front); } else delete HATS[id]; },
   neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
   colour: (id, c) => { if (c) COLOURS[id] = [four(c), SKIN, SNOUT, four(c)]; else delete COLOURS[id]; },
 };

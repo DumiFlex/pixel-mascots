@@ -269,7 +269,7 @@ const pressed = (P, fn) => { if (!P.thin && !P.long) return fn(); const o = M, a
 /* what comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
 const LENT = {}, tailor = {
   bite: ['eat', 'bread'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
-  head: (id, p) => { const f = id + '|front'; if (p) { HATS[f] = [p.rows, p.x, p.pal, p.h - 1 - p.y - 1]; HATS[id] = Object.assign([p.rows, p.x, p.pal, p.h - 1 - p.y], { front: f }); } else { delete HATS[id]; delete HATS[f]; } }, // from the front a row higher, off his eyes
+  head: (id, p) => { const f = id + '|front'; if (p) { const q = p.front || p; HATS[f] = [q.rows, q.x, q.pal, q.h - 1 - q.y - (p.front ? 0 : 1)]; HATS[id] = Object.assign([p.rows, p.x, p.pal, p.h - 1 - p.y], { front: f }); } else { delete HATS[id]; delete HATS[f]; } }, // from the front a row higher, off his eyes
   neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
   colour: (id, c, eye) => { if (c) COLOURS[id] = [c, [mix(c[0], WHITE, .45), mix(c[1], WHITE, .6), mix(c[2], WHITE, .7)], [mix(c[0], INK, .15), mix(c[1], c[0], .5), mix(c[2], c[1], .5)], [mix(c[0], WHITE, .3), mix(c[1], WHITE, .35), mix(c[2], WHITE, .5)], YL, OR, FAR, eye]; else delete COLOURS[id]; },
 };

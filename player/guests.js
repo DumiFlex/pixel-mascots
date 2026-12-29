@@ -5,6 +5,8 @@
    spot that sits on the mascot (docs/other-plugins.md), `front` the same thing for when it looks at you, where that differs.
    They are drawn looking to the left, as the mascots are. What they wear has no outline: every mascot draws its own round what it wears. */
 
+import { STORY_HATS } from './story-hats.js';
+
 /* ---- a small canvas ---- */
 const { round, abs, sqrt, atan2, asin, PI } = Math;
 const sheet = (w, h) => {
@@ -45,6 +47,12 @@ const done = ({ w, h, px }, pin) => {
 const sloped = (p, by) => {
   const s = sheet(p.w, p.h + 12);
   p.px.forEach((c, i) => c && s.put(i % p.w, ((i / p.w) | 0) + 6 + round(((i % p.w) - p.pin[0]) * by), c));
+  // where it steps, a round top is left with a single pixel
+  const at = (x, y) => s.px[y * s.w + x];
+  for (let x = 1; x < s.w - 1; x++) {
+    const y = [...Array(s.h).keys()].find(y => at(x, y));
+    if (y !== undefined && !at(x - 1, y) && !at(x + 1, y)) s.px[y * s.w + x] = null;
+  }
   return done(s, [p.pin[0], p.pin[1] + 6]);
 };
 
@@ -162,166 +170,6 @@ const pirate = ({ w, deep = 0, h = round(w * 0.6), c = FELT }) => {
     y0 = round((h - skull.length) / 2) + (big ? 0 : 1);
   skull.forEach((l, y) => [...l].forEach((k, x) => k !== '.' && s.put(x0 + x, y0 + y, k === 'w' ? c.bone : c.dark)));
   return done(s, [m, h - 1 + band - deep]);
-};
-
-/* ---- from the other maps ---- */
-const FUR = { light: '#f7e6c8', mid: '#e2c59a', dark: '#b8936a', skin: '#8a5638', deep: '#66402c', shine: '#a86f4a' };
-/* a fur hat: a skin cap with a thick brim of fur, and flaps over the ears */
-/* side: whoever is seen from the side has only the one behind, or it would hang in front of his face */
-const furry = ({ w, deep = 0, h = round(w * 0.5), flap = round(w * 0.4), side }) => {
-  const W = w + 8,
-    m = (W - 1) / 2,
-    band = Math.max(4, round(w * 0.24)),
-    s = sheet(W, h + band + flap + 4),
-    half = w / 2 + 1.4,
-    woolly = (x, y, u) => ((x * 5 + y * 3) % 7 === 0 ? FUR.dark : u < -0.25 ? FUR.light : u > 0.6 ? FUR.dark : FUR.mid);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < W; x++) {
-      const u = (x - m) / (half - 1.2),
-        v = 1 - y / h;
-      if (abs(u) ** 2.4 + v ** 2.4 <= 1) s.put(x, y + 1, u < -0.35 && v > 0.3 ? FUR.shine : u > 0.5 ? FUR.deep : FUR.skin);
-    }
-  for (const d of side ? [1] : [-1, 1])
-    for (let y = 0; y < flap; y++)
-      for (let q = 0; q < Math.max(3, round(w * 0.16)); q++)
-        if (y < flap - 1 || q)
-          s.put(m + d * (half + 0.6 - q), h + band - 2 + y, y === flap - 1 || !q ? FUR.light : q === 1 ? FUR.mid : FUR.skin);
-  for (let y = 0; y < band; y++)
-    for (let x = 0; x < W; x++) {
-      const u = (x - m) / (half + 0.8);
-      if (abs(u) <= 1 - (y === 0 || y === band - 1 ? 1.6 / half : 0) + ((x + y) % 3 ? 0 : 0.02))
-        s.put(x, h + y - 1, woolly(x, y, u));
-    }
-  return done(s, [m, h + band - 2 - deep]);
-};
-const NILE = { gold: '#ffc93f', brass: '#d9952a', shine: '#fff0ab', blue: '#2f6fc4', navy: '#1f4a8f', red: '#e2495b' };
-/* a pharaoh's cloth, striped, with a snake at the front */
-const cloth = ({ w, deep = 0, h = round(w * 0.42), fall = round(w * 0.55), side }) => {
-  const W = w + 10,
-    m = (W - 1) / 2,
-    s = sheet(W, h + fall + 8),
-    half = w / 2 + 1,
-    top = 5,
-    stripe = (k, u) => (((k % 4) + 4) % 4 < 2 ? (u > 0.5 ? NILE.brass : NILE.gold) : u > 0.5 ? NILE.navy : NILE.blue);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < W; x++) {
-      const u = (x - m) / half,
-        v = 1 - (y + 0.5) / h;
-      if (abs(u) ** 2.6 + v ** 2.6 <= 1) s.put(x, top + y, stripe(round(y - abs(u) ** 2 * 3), u));
-    }
-  for (const d of side ? [1] : [-1, 1])
-    for (let y = 0; y < fall; y++) {
-      const wide = Math.max(3, round(w * 0.13)) + round((y / fall) * 1.4);
-      for (let q = 0; q < wide; q++)
-        s.put(m + d * (half + 1.4 + (y / fall) * 1.2 - q), top + h - 1 + y, y === fall - 1 ? NILE.brass : stripe(y + 1, d));
-    }
-  for (let x = 0; x < W; x++)
-    if (abs(x - m) <= half)
-      for (let y = 0; y < 2; y++) s.put(x, top + h - 1 + y, y ? NILE.brass : x < m ? NILE.shine : NILE.gold);
-  const n = w > 20 ? 1 : 0;
-  s.fill(m - n, top + h - 5 - n, 2 + n, 5 + n, NILE.gold);
-  s.fill(m - 1 - n, top + h - 7 - n, 3 + n * 2, 3, NILE.gold);
-  s.put(m - n, top + h - 6 - n, NILE.red);
-  s.put(m + 1, top + h - 6 - n, NILE.red);
-  return done(s, [m, top + h - deep]);
-};
-const CORAL = { light: '#ffc0a6', mid: '#ff8f74', dark: '#e0584c', cup: '#ffdccb', eye: '#2a1a30' };
-/* a very small octopus that holds on */
-const octo = ({ w, deep = 0, h = round(w * 0.56) }) => {
-  const W = w + 8,
-    m = (W - 1) / 2,
-    s = sheet(W, h + 12),
-    rx = Math.max(5, w * 0.34),
-    arms = w > 20 ? 6 : 4,
-    thick = w > 20 ? 3 : 2;
-  for (let n = 0; n < arms; n++) {
-    const to = ((n + 0.5) / arms) * 2 - 1,
-      end = to * (w / 2 + 1.5);
-    for (let t = 0; t <= 1; t += 0.02) {
-      const x = to * rx * 0.7 + (end - to * rx * 0.7) * t ** 0.8,
-        y = h - 3 + sqrt(t) * 2 + abs(to) ** 2 * t * t * 4 - (t > 0.8 ? (t - 0.8) * 9 : 0);
-      s.fill(m + x - thick / 2 + 0.5, y, thick, thick, (i, j) =>
-        j === thick - 1 ? (round(x) % 2 ? CORAL.cup : CORAL.dark) : n % 2 ? CORAL.dark : CORAL.mid,
-      );
-    }
-  }
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < W; x++) {
-      const u = (x - m) / rx,
-        v = (y - h * 0.5) / (h * 0.5);
-      if (abs(u) ** 2.3 + abs(v) ** 2.3 <= 1)
-        s.put(x, y, u < -0.3 && v < -0.15 ? CORAL.light : u > 0.55 || v > 0.75 ? CORAL.dark : CORAL.mid);
-    }
-  const e = w > 20 ? 2 : 1,
-    y = round(h * 0.52),
-    q = round(rx * 0.45);
-  for (const d of [-1, 1]) {
-    s.fill(m + d * q - (e - 1) / 2, y, e, e + 1, CORAL.eye);
-    if (e > 1) s.put(m + d * q - (e - 1) / 2, y, '#ffffff');
-  }
-  s.fill(m - 0.5, y + e + 1, 2, 1, CORAL.dark);
-  return done(s, [m, h + 1 - deep]);
-};
-const HIDE = {
-  light: '#c58a56',
-  mid: '#96603a',
-  dark: '#6e4229',
-  seam: '#56321f',
-  rim: '#e9d9a6',
-  brass: '#b98a3c',
-  glass: '#8fdcf5',
-  sky: '#e6fbff',
-  deep: '#4a9fc9',
-};
-/* who flies wears a leather cap, with the goggles pushed up */
-const flyer = ({ w, deep = 0, h = round(w * 0.5), flap = round(w * 0.36), side }) => {
-  const W = w + 6,
-    m = (W - 1) / 2,
-    s = sheet(W, h + flap + 6),
-    half = w / 2 + 0.8;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < W; x++) {
-      const u = (x - m) / half,
-        v = 1 - (y + 0.5) / h;
-      if (abs(u) ** 2.4 + v ** 2.4 <= 1)
-        s.put(x, y, abs(x - m) < 0.6 ? HIDE.seam : u < -0.35 && v > 0.35 ? HIDE.light : u > 0.5 ? HIDE.dark : HIDE.mid);
-    }
-  for (const d of side ? [1] : [-1, 1])
-    for (let y = 0; y < flap; y++)
-      for (let q = 0; q < Math.max(3, round(w * 0.14)); q++)
-        if (y < flap - 1 || q)
-          s.put(
-            m + d * (half + 0.4 - q),
-            h - 1 + y,
-            y === round(flap * 0.6) && q === 1 ? HIDE.rim : d > 0 ? HIDE.dark : HIDE.mid,
-          );
-  const r = Math.max(2.4, w * 0.17),
-    y0 = h - r - 0.5,
-    q = r + (w > 20 ? 1 : 0.4);
-  for (let x = 0; x < W; x++) if (abs(x - m) < half - 0.2) s.fill(x, round(y0), 1, w > 20 ? 2 : 1, HIDE.seam);
-  for (const d of [-1, 1])
-    for (let y = -4 - r; y <= r + 4; y++)
-      for (let x = 0; x < W; x++) {
-        const Y = round(y0 + y),
-          u = x - (m + d * q),
-          v = Y - y0,
-          k = sqrt(u * u + v * v);
-        if (k <= r + 0.5)
-          s.put(
-            x,
-            Y,
-            k > r - 0.7
-              ? u + v < 0
-                ? HIDE.rim
-                : HIDE.brass
-              : u + v < -r * 0.35
-                ? HIDE.sky
-                : u + v > r * 0.6
-                  ? HIDE.deep
-                  : HIDE.glass,
-          );
-      }
-  return done(s, [m, h - deep]);
 };
 
 const BEANIE = ['#2fb457', '#eef3f6'];
@@ -675,62 +523,7 @@ const PIECES = {
     dunk: () => pirate({ w: 16, h: 10, deep: 2 }),
     lump: () => pirate({ w: 23, h: 14, deep: -1 }),
   },
-  'story:fur': {
-    moby: () => furry({ w: 20, side: true }),
-    rollo: () => furry({ w: 17, side: true }),
-    cobble: () => furry({ w: 30, deep: 3 }),
-    bruno: () => furry({ w: 23, deep: 1, side: true }),
-    gus: () => furry({ w: 14, deep: 0, side: true }),
-    brick: () => furry({ w: 32, deep: 3 }),
-    nimbo: () => furry({ w: 31, deep: 6 }),
-    nook: () => furry({ w: 30, deep: 2 }),
-    noodle: () => furry({ w: 13, deep: 1 }),
-    mop: () => furry({ w: 21, deep: 5, side: true }),
-    dunk: () => furry({ w: 16, deep: 2, side: true }),
-    lump: () => furry({ w: 23, deep: -1 }),
-  },
-  'story:cloth': {
-    moby: () => cloth({ w: 20, side: true }),
-    rollo: () => cloth({ w: 17, side: true }),
-    cobble: () => cloth({ w: 30, deep: 3 }),
-    bruno: () => cloth({ w: 21, deep: 1, fall: 8, side: true }),
-    gus: () => cloth({ w: 14, deep: 0, side: true }),
-    brick: () => cloth({ w: 32, deep: 3 }),
-    nimbo: () => cloth({ w: 31, deep: 6 }),
-    nook: () => cloth({ w: 30, deep: 2 }),
-    noodle: () => cloth({ w: 13, deep: 1 }),
-    mop: () => cloth({ w: 21, deep: 5, side: true }),
-    dunk: () => cloth({ w: 16, deep: 2, side: true }),
-    lump: () => cloth({ w: 23, deep: -1 }),
-  },
-  'story:octo': {
-    moby: () => octo({ w: 22 }),
-    rollo: () => octo({ w: 17 }),
-    cobble: () => octo({ w: 30, deep: 3 }),
-    bruno: () => octo({ w: 23, deep: 1 }),
-    gus: () => octo({ w: 14, deep: 1 }),
-    brick: () => octo({ w: 32, deep: 3 }),
-    nimbo: () => octo({ w: 31, deep: 6 }),
-    nook: () => octo({ w: 30, deep: 2 }),
-    noodle: () => octo({ w: 13, deep: 3 }),
-    mop: () => octo({ w: 21, deep: 5 }),
-    dunk: () => octo({ w: 16, deep: 2 }),
-    lump: () => octo({ w: 23, deep: 0 }),
-  },
-  'story:flyer': {
-    moby: () => flyer({ w: 20, side: true }),
-    rollo: () => flyer({ w: 17, side: true }),
-    cobble: () => flyer({ w: 30, deep: 3 }),
-    bruno: () => flyer({ w: 23, deep: 1, side: true }),
-    gus: () => flyer({ w: 14, deep: 0, side: true }),
-    brick: () => flyer({ w: 32, deep: 3 }),
-    nimbo: () => flyer({ w: 31, deep: 6 }),
-    nook: () => flyer({ w: 30, deep: 2 }),
-    noodle: () => flyer({ w: 13, deep: 3 }),
-    mop: () => flyer({ w: 21, deep: 5, side: true }),
-    dunk: () => flyer({ w: 16, deep: 2, side: true }),
-    lump: () => flyer({ w: 23, deep: -1 }),
-  },
+  ...STORY_HATS,
   'comfy-chat:camera': {
     rollo: () =>
       camera({
@@ -953,7 +746,7 @@ export function fitted(thing, mascot) {
       bite = Object.hasOwn(SNACKS, thing) && Object.hasOwn(MOUTH, mascot) && SNACKS[thing],
       p = own ? own() : bite ? rows(bite[MOUTH[mascot]], bite[3]) : null,
       head = /propeller|beret|story:|hat$/.test(thing);
-    made.set(key, p && head && !p.flat && SLOPE[mascot] ? { ...sloped(p, SLOPE[mascot]), front: p } : p);
+    made.set(key, p && head && !p.flat && SLOPE[mascot] ? { ...sloped(p, SLOPE[mascot]), front: p.front || p } : p);
   }
   return made.get(key);
 }

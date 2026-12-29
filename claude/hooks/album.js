@@ -1108,7 +1108,7 @@ q2[1]+4,3,2)}let T=[],put3=(y,f)=>T.push([y,f]),q=(a,b)=>[Math.round(a*W6),Math.
 def.lay({x,put:put3,at:at3,q,dry}),T.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]()),def.loose({x}),compass(x,Math.round(.925*W6),Math.round(.17*H6)+6,23,def.north);for(let[f,v]of[[1/4,1],
 [1/2,1],[3/4,1],[1/2,0]])for(let i=0;i<(v?H6:W6);i++){let p=Math.round(f*(v?W6:H6));v?(box(x,"#6b442820",p,i),box(x,"#fffbe440",p+1,i)):(box(x,"#6b442820",i,p),box(x,"#fffbe440",i,
 p+1))}{let m=Math.round(.36*W6),Y=12,t=wide(name)+30,a=m-(t>>1);for(let s of[-1,1])for(let j=0;j<17;j++)for(let i=0;i<17;i++)i>11+Math.abs(j-8)*.6||box(x,j===0||j===16||i>9+Math.abs(
-j-8)*.6?L6:"#c98f55",s<0?a-i+3:a+t-4+i,Y+6+j);box(x,L6,a,Y,t,21),box(x,"#fbeac0",a+1,Y+1,t-2,19),box(x,"#e6c98e",a+1,Y+17,t-2,3),title(x,name,m,Y+16,{colour:L6,align:"center"})}return c}
+j-8)*.6?L6:"#c98f55",s<0?a-i+3:a+t-4+i,Y+6+j);box(x,L6,a,Y,t,21),box(x,"#fbeac0",a+1,Y+1,t-2,19),box(x,"#e6c98e",a+1,Y+17,t-2,3),title(x,name,m,Y+16,{colour:INK4,align:"center"})}return c}
 function tear(){let n=noise2(17),of=new Int8Array(W6*H6),seeds=[[.19,.22],[.22,.8],[.48,.5],[.8,.22],[.79,.8]],rough=(x,y,a,b)=>(n(x/11+a,y/11)-.5)*15+(n(x/4,y/4+b)-.5)*5;for(let y=0;y<
 H6;y++)for(let x=0;x<W6;x++){let e=Math.min(x,y,W6-1-x,H6-1-y),X=x+rough(x,y,0,0),Y=y+rough(x,y,50,60),far=seeds.map(([p,q],i)=>Math.hypot((X-p*W6)*(i===2?1.12:1),(Y-q*H6)*1.25));of[y*
 W6+x]=e<1+n(x/6,y/6)*4.4?-1:far.indexOf(Math.min(...far))}let seen=new Uint8Array(W6*H6);for(let i=0;i<W6*H6;i++){if(seen[i]||of[i]<0)continue;let l=[i],beside3=-1;seen[i]=1;for(let q of l)

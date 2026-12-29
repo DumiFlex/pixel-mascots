@@ -174,7 +174,7 @@ function island(name, def) {
     box(x, L, a, Y, t, 21);
     box(x, '#fbeac0', a + 1, Y + 1, t - 2, 19);
     box(x, '#e6c98e', a + 1, Y + 17, t - 2, 3);
-    title(x, name, m, Y + 16, { colour: L, align: 'center' });
+    title(x, name, m, Y + 16, { colour: INK, align: 'center' });
   }
   return c;
 }

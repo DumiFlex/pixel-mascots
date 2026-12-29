@@ -90,6 +90,17 @@ In `art.js`, `item` is for things people give him. Everything else that goes on 
 - What comes off him (feathers, crumbs) has the colour you see on him in that costume, lands on the floor and fades there.
 - Nothing is cut off at the edge of the picture, and one pose flows into the next.
 
+**Hats.** A hat has a front, a side and a way it looks when he turns round. Draw them all:
+
+- **From the side** it looks where he looks. The peak, the goggles or the snake are at the front, one flap hangs behind his eye, and what falls down his neck is at the back.
+- **From the front** it is a picture of its own, not the one from the side. It sits in the middle of his head, and what hangs down hangs on both sides, beside his face.
+- **Looking back** he wears it the other way round, so its front stays in front. Letters and a skull stay readable.
+- **It fits his head.** One pixel wider than the head on each side, its lower edge just above his eyes, with no strip of head over it and no gap under it. Flaps are shorter or further out on whoever has his eyes near the side.
+- **It stays on** when he walks, sleeps, falls over and lies on his back. A small pattern is never turned by the computer: draw it leaning, or move it in whole pixels.
+- **An animal on his head** is small and round, with simple eyes, and holds on. It is never made larger to fit a wide head: its arms get longer.
+
+Who is seen from the front only (Salty, Brick, Nimbo, Nook, Lump) needs one picture, and Moby, who never quite turns to you, has the one from the side. `player/story-hats.js` draws one hat for all twelve this way: `side` and `front` with the width of every head, and `OWN` for what somebody needs differently. His `tailor` in `art.js` has to take `front`. `test/hats.test.mjs` looks whether the eyes stay free to every side, whether the hat sits on him, and whether there is a front. Then look yourself, enlarged: to the left, to you, to the right, asleep, dizzy and fallen over.
+
 **Rounds.** The player keeps the pictures of an animation that goes round and shows them again, so from the second round on every round has to be like the one before: `f` in it goes round as well (`sin(f * TAU / 24)`, not `sin(f / 4)`). When something really has to go at a pace of its own, its name goes into `DRIFTS` (an animation) or `LIVELY` (an outfit) in `player/kept.js`, and it is drawn every time. The tests say which.
 
 **Walking.** The foot in the air goes forward, the foot on the ground stays where it is while the body moves on. In the picture that means: on the ground a foot goes _against_ the way he walks. This went wrong more than once, and it looks like walking backwards. It holds for everything that walks, in secrets and small moments too: visitors, small ones, chicken legs. Whoever comes in from the left faces right, and turns round before leaving. Nobody goes somewhere and slides back. The tests count every way of walking a mascot has, and you look at it as well: walk him past something that stands still.

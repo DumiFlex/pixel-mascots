@@ -258,7 +258,7 @@ const hatArt = (d, id, x, y, flip) => { const [rows, c, pal, low] = hatRows(id, 
 /* Pushed over, these would get single pixels sticking out; the others have fine points of their own */
 const SOLID = ['beanie', 'tophat', 'straw', 'glitter', 'rain', 'cap', 'flatcap', 'postie', 'shell'];
 /* Looking back he has his neck on the other side of the hat's own middle, so there it moves a pixel */
-const hatRows = (id, flip, front) => { let [rows, c, pal, low = 0] = HATS[id]; if (front) { c = MID[id] ?? c; if (FRONT[id]) [rows, c, low] = FRONT[id]; } else if (flip) c++; return [rows, c, pal, low]; };
+const hatRows = (id, flip, front) => { let [rows, c, pal, low = 0] = HATS[id]; if (front) { c = MID[id] ?? c; if (FRONT[id]) { let own; [rows, c, low, own] = FRONT[id]; pal = own || pal; } } else if (flip) c++; return [rows, c, pal, low]; };
 /* Leaning by half a step: a drawing this small falls apart when it is turned, so each hat is drawn again, leaning forward and leaning back.
    [rows, the column over the middle of his head, how low] */
 const LEAN = {
@@ -295,7 +295,7 @@ const hatOn = (d, P, id, flip, front) => {
 /* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
 const LENT = {}, tailor = {
   bite: ['eat', 'bread'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
-  head: (id, p) => { if (p) HATS[id] = [p.rows, p.x, p.pal, p.h - 1 - p.y]; else delete HATS[id]; },
+  head: (id, p) => { delete FRONT[id]; if (!p) return void delete HATS[id]; HATS[id] = [p.rows, p.x, p.pal, p.h - 1 - p.y]; const q = p.front; if (q) FRONT[id] = [q.rows, q.x, q.h - 1 - q.y, q.pal]; },
   neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
   colour: (id, c, eye) => { if (c) COLOURS[id] = [c, [mix(c[0], INK, .12), mix(c[1], c[0], .45), mix(c[2], c[1], .5)], mix(c[0], INK, .35), COLOURS.white[3], eye]; else delete COLOURS[id]; },
 };
