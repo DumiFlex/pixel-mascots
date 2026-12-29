@@ -102,6 +102,7 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
   ['get.html', 'Get them'],
   ['emojis.html', 'Emojis'],
   ['make.html', 'Make your own'],
+  ['board.html', 'Pinboard'],
   ['support.html', 'Support'],
 ]
   .map(([to, name]) => `<a href="${to}"${to === here ? ' aria-current="page"' : ''}>${name}</a>`)
