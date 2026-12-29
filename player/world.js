@@ -468,20 +468,25 @@ export class World {
     return this.screens?.()?.length ? Math.max(0, y - this.bottom(x)) : 0;
   }
   /* The part of the layer you can see around this point: all of it, or the screen it is on with the ones that go on to its
-     left and right at this height. `y0` and `y1` are those of the screen itself. Past every screen it is the nearest one */
-  view(x, y) {
-    const all = this.screens?.();
-    if (!all?.length) return { x0: 0, y0: 0, x1: this.layer.clientWidth, y1: this.layer.clientHeight };
-    const off = s => Math.hypot(Math.max(s.x0 - x, x - s.x1, 0), Math.max(s.y0 - y, y - s.y1, 0)),
-      at = all.reduce((a, s) => (off(s) < off(a) ? s : a)),
-      row = all.filter(s => s.y0 < y && s.y1 >= y),
-      v = { x0: at.x0, y0: at.y0, x1: at.x1, y1: at.y1 };
+     left and right at this height. `y0` and `y1` are those of the screen itself. Past every screen it is the nearest one.
+     half: only the ones that show all of something that reaches so far up and down */
+  view(x, y, half = 0) {
+    const v = this.screen(x, y),
+      row = (this.screens?.() || []).filter(s => s.y0 < y - half && s.y1 >= y + half);
     for (let n = 0; n < row.length; n++)
       for (const s of row) {
         if (Math.abs(s.x0 - v.x1) < 2) v.x1 = s.x1;
         if (Math.abs(s.x1 - v.x0) < 2) v.x0 = s.x0;
       }
     return v;
+  }
+  /* the one screen this point is on, or the nearest one. A page is one screen */
+  screen(x, y) {
+    const all = this.screens?.();
+    if (!all?.length) return { x0: 0, y0: 0, x1: this.layer.clientWidth, y1: this.layer.clientHeight };
+    const off = s => Math.hypot(Math.max(s.x0 - x, x - s.x1, 0), Math.max(s.y0 - y, y - s.y1, 0)),
+      { x0, y0, x1, y1 } = all.reduce((a, s) => (off(s) < off(a) ? s : a));
+    return { x0, y0, x1, y1 };
   }
   /* Does it go on past this end, so that you would see somebody there? Then the end is an edge to jump off, not a way out */
   ledge(s, side) {

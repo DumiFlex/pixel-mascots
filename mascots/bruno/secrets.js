@@ -5,15 +5,15 @@ const HIGH = 36;                                                                
 const SCENES = {
   /* word gets round that he is a good place to sit */
   flock: async s => {
-    const p = s.pet, u = s.u, on = s.ground; await s.walk(s.inside(p.x, 80)); s.set('roof'); const x = p.x, k = -p.dir, seats = p.wears === 'plain' ? [[4, 26], [22, 24], [13, 27], [9, 36], [18, 35]] : [[2, 26], [22, 24], [7, 35], [17, 34], [12, 44]], tones = ['sand', 'cocoa', 'slate', 'rose', 'brown']; let off = 0;
-    seats.forEach(async ([a, b], i) => { await s.wait(500 + i * 620); const side = i % 2 ? 1 : -1, from = [side > 0 ? s.w + 40 : -40, 60 + rnd(on.y * .4)], to = [x + k * a * u, on.y - (b + 5) * u], land = .28, gone = side * (260 + rnd(200)), T = 9000 - i * 620; await s.actor('bird', T, t => { const tt = off ? Math.min(1, (performance.now() - off) / 900) : 0; if (off) return { x: to[0] + gone * tt, y: to[1] - 300 * smooth(tt) - 30 * tt, flip: side > 0, fade: tt > .95 ? 0 : 1, o: { fly: 1 } }; const e = Math.min(1, t / land), q = 1 - (1 - e) ** 2; return { x: lerp(from[0], to[0], q), y: lerp(from[1], to[1], q) - 20 * arch(e), flip: side < 0, o: { fly: e < 1 ? 1 : 0 } }; }, { colour: tones[i] }); });
+    const p = s.pet, u = s.u, on = s.ground; await s.walk(s.inside(p.x, 80)); s.set('roof'); const v = s.sky(s.down(.3)), x = p.x, k = -p.dir, seats = p.wears === 'plain' ? [[4, 26], [22, 24], [13, 27], [9, 36], [18, 35]] : [[2, 26], [22, 24], [7, 35], [17, 34], [12, 44]], tones = ['sand', 'cocoa', 'slate', 'rose', 'brown']; let off = 0;
+    seats.forEach(async ([a, b], i) => { await s.wait(500 + i * 620); const side = i % 2 ? 1 : -1, from = [side > 0 ? v.x1 + 40 : v.x0 - 40, s.down(rnd(.4)) + 60], to = [x + k * a * u, on.y - (b + 5) * u], land = .28, gone = side * (260 + rnd(200)), T = 9000 - i * 620; await s.actor('bird', T, t => { const tt = off ? Math.min(1, (performance.now() - off) / 900) : 0; if (off) return { x: to[0] + gone * tt, y: to[1] - 300 * smooth(tt) - 30 * tt, flip: side > 0, fade: tt > .95 ? 0 : 1, o: { fly: 1 } }; const e = Math.min(1, t / land), q = 1 - (1 - e) ** 2; return { x: lerp(from[0], to[0], q), y: lerp(from[1], to[1], q) - 20 * arch(e), flip: side < 0, o: { fly: e < 1 ? 1 : 0 } }; }, { colour: tones[i] }); });
     await s.wait(5600); const n = s.play('sneeze'); await s.wait(1250); off = performance.now(); s.shake(4); await n; await s.play('oops');
   },
   /* the water rises. He does not mind */
   flood: async s => {
-    const p = s.pet, u = s.u; if (s.still) { await s.play('giggle'); return; } const sea = s.water(), top = sea.top; if (p.y < top + 9 * u) await s.jump(s.world.surface('floor'), p.x);
-    s.set('stare'); await s.all([sea.rise(1500)]); s.set('float'); const T = 3800, crew = [0, 1, 2].map(i => s.actor('swim', T, t => ({ x: lerp(-60, s.w + 60 + 52 * u, t) - i * 26 * u, y: top - 5 * u + 1.5 * Math.sin(t * 28 + i), flip: true }), { look: i }));
-    await s.swim(p.x + (p.x > s.w / 2 ? -1 : 1) * 80 * u); await s.all(crew); s.set('stare'); await s.all([sea.drain(1300)]);
+    const p = s.pet, u = s.u; if (s.still) { await s.play('giggle'); return; } const sea = s.water(); if (p.y < sea.basin(p.x, p.y).y - sea.deep + 9 * u) await s.jump(s.world.surface('floor', p.x), p.x); const b = sea.basin(p.x, p.y), top = b.y - sea.deep;
+    s.set('stare'); await s.all([sea.rise(1500)]); s.set('float'); const T = 3800, crew = [0, 1, 2].map(i => s.actor('swim', T, t => ({ x: lerp(b.x0 - 60, b.x1 + 60 + 52 * u, t) - i * 26 * u, cut: [b.x0, b.x1], y: top - 5 * u + 1.5 * Math.sin(t * 28 + i), flip: true }), { look: i }));
+    await s.swim(p.x + -s.wall * 80 * u); await s.all(crew); s.set('stare'); await s.all([sea.drain(1300)]);
   },
   /* it rains yuzus, and one of them is made of gold */
   rain: async s => {
@@ -23,8 +23,8 @@ const SCENES = {
   },
   /* he drives up, and the bird dances until he drives home */
   cruise: async s => {
-    const p = s.pet, u = s.u, on = s.ground, x = p.x; if (s.still || on.x0 > 30 || on.x1 < s.w - 30) { await s.play('pullup'); return; }
-    await s.duck(); s.show(s.w + 90 * u, on.y); p.dir = -1; s.set('cruise'); await s.carry(Math.max(1600, (s.w - x) * 4), t => { p.x = lerp(s.w + 90 * u, x, 1 - (1 - t) ** 2); }); s.land(on, x); await s.play('pullup', { item: 'here' });
+    const p = s.pet, u = s.u, on = s.ground, x = p.x, v = s.sky(on.y - 1), side = on.x1 > v.x1 - 30 ? 1 : on.x0 < v.x0 + 30 ? -1 : 0, end = side > 0 ? v.x1 + 90 * u : v.x0 - 90 * u; if (s.still || !side) { await s.play('pullup'); return; }
+    await s.duck(); s.show(end, on.y); p.dir = -side; s.set('cruise'); await s.carry(Math.max(1600, (Math.abs(end - x) - 90 * u) * 4), t => { p.x = lerp(end, x, 1 - (1 - t) ** 2); }); s.land(on, x); await s.play('pullup', { item: 'here' });
   },
   /* every step shakes the window, and then it is only a little one */
   ripple: async s => { const r = s.play('ripple'); for (const [i, n] of [14, 20, 20, 18, 16, 16, 16].entries()) { await s.wait(n / 16 * 1000); s.shake(i < 5 ? 3 + i : 2); } await r; s.say('He is teething.', 3000); },
