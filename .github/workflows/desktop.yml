@@ -96,7 +96,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm ci --omit=dev
+      # with Electron itself: the chat that pictures are dragged into runs on it
+      - run: npm ci
         working-directory: desktop
       - uses: actions/download-artifact@v8
         with:
