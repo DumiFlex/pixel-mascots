@@ -30,7 +30,7 @@ const worn_ = P => [P.hat, P.rod, P.moai, P.beard].join();
 const frame = (id, f, o = {}) => {
   if (id === 'star-alone') { const d = layer(); ox = OX; oy = OY; ITEMS.star(d, 26, 14, f); return d; }
   const was = o.from, k = was?.P ? o.mix : 1, last = was?.P?._, opts = { ...o, joined: JOIN[last?.id]?.includes(id) }, P = poseAt(id, f, opts);
-  if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (A[last.id].curl && !A[id].curl && k < .8) curl(P, .8 - k); }
+  if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (was.P.ride) P.hy -= (1 - ease(k)) * was.P.ride; if (A[last.id].curl && !A[id].curl) unroll(P, was.P, k); }
   const d = render(P, opts);
   if (k < 1) { if (last.left > 5 && last.id !== id && !opts.joined) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (worn_(was.P) !== worn_(P)) puff(d, k * 5 - 1, 0, 18, 1.2); }
   const c = LAVAS[o.lava] && glowing(P, LAVA[o.lava], new Map(LAVAS[o.lava])); if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
@@ -56,7 +56,7 @@ PIXEL_MASCOTS.cobble = {
   },
   glide: [32, 50],
   mishap: { odds: .05, level: 2, play: MISHAP },
-  moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, broom: { id: 'fly', speed: 3, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: 4.4, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
+  moves: { walk: { id: 'walk', speed: 1.5 }, run: { id: 'run', speed: 3 }, carry: { id: 'carry', speed: 3 }, roll: { id: 'roll', speed: A.roll.speed, level: 2 }, broom: { id: 'fly', speed: 3, level: 2 }, slide: { id: 'slide', speed: A.slide.speed || 3.5, wear: ['santa', 'frost', 'woolly'], ice: true }, boulder: { id: 'boulder', speed: A.boulder.speed, hidden: true }, flee: { id: 'flee', speed: 3, hidden: true } },
   copies: { 'rollo:tower': 'steal-tower', 'gus:golden': 'steal-golden', 'moby:leap': 'steal-leap', 'bruno:surf': 'steal-surf' }, // whose easter egg he has a version of his own of, after he has watched it
   cuts: { play: 'steal-wire', bites: [28, 46, 64], at: [30, 40], word: 'FSSS', burns: true, side: 1, tell: 'relight' }, fishes: { first: ['fish-bite'], item: 'lavafish', at: -34 }, spell: { play: 'cast', f: 15, at: [22, 40], side: -1 }, pranks: { campfire: 3, story: 3, spell: 5 }, insulated: true,      // what he starts with the others
   foods: [{ id: 'ember', name: 'Ember crystal', eat: 'eat' }, { id: 'frost', name: 'Frost crystal', eat: 'eat' }, { id: 'amethyst', name: 'Amethyst', eat: 'eat' }, { id: 'cake', name: 'Slice of cake', eat: 'cake', skip: true, rarity: 'common' }],

@@ -563,7 +563,7 @@ function figure(d, P, o) {
   if ((P.hat || o.outfit) === 'hood' && !o.ball && !o.melt && P.hy < -1) { const u = T + r(P.hy); poly(d, [[14, 32 + T], [14, 29 + u], [18, 24 + u], [34, 24 + u], [39, 29 + u], [39, 32 + T]], ROBE[3]); }
 
   // body
-  if (P.moai) ground(d, t => { const a = oy; oy += r(P.low || 0); moai(t, P.look, o); oy = a; }); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt; if (skin && PAINT[o.full].dome) sunk(d, g, R); const n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0, t: '#ff8f5a' }); } } else if (o.ball) boulder(d, o.ball[0], R, lava, core, o.full); else {
+  if (P.moai) ground(d, t => { const a = oy; oy += r(P.low || 0); moai(t, P.look, o); oy = a; }); else if (o.melt) { molten(d, P, R, lava, core, o.f || 0); const g = sag(P, o.f || 0), low = P.melt; if (skin && PAINT[o.full].dome) sunk(d, g, R); const n = low > .66 || o.eye === 'shut'; for (const [x, s] of [[21, 0], [32, 1]]) { const [u, v] = g.at(x, 31), y = lerp(v, 43, low); if (n) { rect(d, u - 1, y, 3, 1, INK); put(d, u - 2, y + 1, INK); put(d, u + 2, y + 1, INK); } else eye(d, r(u) - 3, r(y) - 3, low > .36 ? 'half' : o.eye, P.lx, P.ly, !!s, R[2]); } const [u, v] = g.at(27, 36); if (n) rect(d, u - 1, lerp(v + 1, 45, low), 3, 1, INK); else { const [mx, my, m] = MOUTH[o.mouth]; art(d, r(u) - 2 + mx, r(v) - 1 + my, m, { k: INK, w: WHITE, r: L0, t: '#ff8f5a' }); } } else if (o.ball) boulder(d, o.ball, R, lava, core, o.full); else {
   const g = by, body = [[15, 24 + T], [37, 24 + T], [41, 30 + T], [41, 36 + g], [36, 42 + g], [28, 44 + g], [19, 43 + g], [12, 38 + g], [11, 30 + T]];
   part(d, t => {
     poly(t, body, R[2]); poly(t, [[12, 28 + T], [16, 27 + T], [15, 36 + g], [18, 43 + g], [12, 38 + g], [11, 31 + T]], R[3]);
@@ -658,15 +658,32 @@ function figure(d, P, o) {
   ox = OX; oy = OY;
 }
 
-/* rolled up: the cracks and the closed eyes go round, the light stays where it is */
-function boulder(d, a, R, lava, core, full) {
-  const X = 26, Y = 34.5, at = (z, b) => [X + Math.cos(a + b) * z, Y + Math.sin(a + b) * z];
-  part(d, t => { ell(t, X, Y, 13, 12.5, R[1]); ell(t, X - 1, Y - 1, 11.5, 11, R[2]); for (const b of [0, 1.7, 3.3, 4.9]) { const [x, y] = at(11, b); rect(t, x - 1, y - 1, 3, 3, R[1]); } line(t, [[X - 9, Y + 1], [X - 8, Y - 5], [X - 5, Y - 8]], R[4]); });
-  if (full === 'moss') for (const [b, z] of [[-1.57, 7.5], [-.7, 4], [-2.5, 4.5], [1.2, 3.5]]) { const [x, y] = at(12 - z / 2, b); ell(d, x, y, z, z * .62, MOSS[1]); ell(d, x - 1, y - 1, z * .6, z * .35, MOSS[2]); }
-  if (full === 'disco' || full === 'beach') for (let y = -12; y < 13; y++) for (let x = -13; x < 14; x++) { const i = (Math.round(Y) + y + oy) * W + X + x + ox, c = d[i], z = Math.hypot(x, y); if (!c || c === INK || z > 12.6) continue; const b = Math.atan2(y, x) - a + TAU * 4, k = Math.floor(b / TAU * 6) % 6;
-    if (full === 'beach') d[i] = z < 3 ? '#ffffff' : ['#f0505e', '#ffffff', '#3f9be0', '#ffd34d', '#ffffff', '#46b874'][k]; else { const u = x * Math.cos(a) + y * Math.sin(a) + 60, v = y * Math.cos(a) - x * Math.sin(a) + 60, n = hash(Math.floor(u / 4) * 7.3 + Math.floor(v / 4) * 3.1); d[i] = u % 4 < 1 || v % 4 < 1 ? '#7480a6' : n > .8 ? '#ffffff' : n > .5 ? mix(c, TILE[Math.floor(n * 40) & 3], .7) : c; } }
-  else for (const b of [.5, 2.4, 4.1]) { line(d, [at(12, b), at(9, b + .15), at(8, b - .2), at(5, b)], lava); put(d, ...at(8, b - .2), core); }
-  for (const s of [-.42, .42]) { const [x, y] = at(6.5, -1.57 + s); rect(d, x - 1, y, 4, 1, INK); put(d, x - 1, y - 1, INK); put(d, x + 2, y - 1, INK); }
+/* How big he is as a ball, half across: as tall as he is with his hat when nothing sits on it, and as wide as he is when
+   his hat rides on top. SMALL is what he is just after he has tucked himself in. */
+const ROUND = { bare: 21.5, hat: 16.4, small: 14.4 };
+/* nothing sits on the ball: no hat, one that is his own moss or a hood, or a costume that is all of him */
+const topless = (hat, full) => !!SKIN[full] || ['none', 'moss', 'hood'].includes(hat);
+/* P as a ball: a hat goes up onto it, and the staff makes room */
+const rolledUp = (P, o) => {
+  const hat = P.hat || o.outfit, bare = topless(hat, o.full), z = P.ball[1] ?? lerp(ROUND.small, bare ? ROUND.bare : ROUND.hat, P.round ?? 1), more = z - 12.5;
+  P.ball = [P.ball[0], z]; P.ride = -.9 * more; P.hy += P.ride; P.s0x -= more; P.s1x -= more;
+};
+/* k from 0 to 1 he turns back from the ball he was in P0: smaller first, then out come the arms and legs */
+const unroll = (P, P0, k) => { if (k < .4 && P0.ball && !P.moai && !P.melt) P.ball = [P0.ball[0], lerp(P0.ball[1], ROUND.small, k / .4)]; else if (k < .8) curl(P, (.8 - k) / (P0.ball ? .5 : 1)); };
+
+/* rolled up: the cracks and the closed eyes go round, the light stays where it is. z is half of how wide he is */
+function boulder(d, [a, z], R, lava, core, full) {
+  const s = z / 12.5, X = 26, Y = 47 - Math.floor(z), at = (q, b) => [X + Math.cos(a + b) * q * s, Y + Math.sin(a + b) * q * s], big = z > 18;
+  part(d, t => {
+    ell(t, X, Y, z, z, R[1]); ell(t, X - s, Y - s, z - 1.5 * s, z - 1.5 * s, R[2]);
+    for (const b of big ? [0, 1.1, 1.7, 2.9, 3.3, 4.9, 5.6] : [0, 1.7, 3.3, 4.9]) { const [x, y] = at(b === 1.1 || b === 2.9 || b === 5.6 ? 6 : 11, b); rect(t, x - 1, y - 1, big ? 4 : 3, 3, R[1]); if (big) rect(t, x - 1, y - 1, 3, 1, R[0]); }
+    for (let i = 0; i <= (big ? 1 : 0); i++) line(t, [[X - 9 * s + i, Y + s], [X - 8 * s + i, Y - 5 * s], [X - 5 * s + i, Y - 8 * s]], R[4 - i]);
+  });
+  if (full === 'moss') for (const [b, q] of [[-1.57, 7.5], [-.7, 4], [-2.5, 4.5], [1.2, 3.5]]) { const [x, y] = at(12 - q / 2, b); ell(d, x, y, q * s, q * s * .62, MOSS[1]); ell(d, x - 1, y - 1, q * s * .6, q * s * .35, MOSS[2]); }
+  if (full === 'disco' || full === 'beach') { const n = Math.ceil(z); for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) { const i = (Math.round(Y) + y + oy) * W + X + x + ox, c = d[i], q = Math.hypot(x, y); if (!c || c === INK || q > z + .1) continue; const b = Math.atan2(y, x) - a + TAU * 4, k = Math.floor(b / TAU * 6) % 6;
+    if (full === 'beach') d[i] = q < 3 * s ? '#ffffff' : ['#f0505e', '#ffffff', '#3f9be0', '#ffd34d', '#ffffff', '#46b874'][k]; else { const u = x * Math.cos(a) + y * Math.sin(a) + 60, v = y * Math.cos(a) - x * Math.sin(a) + 60, h = hash(Math.floor(u / 4) * 7.3 + Math.floor(v / 4) * 3.1); d[i] = u % 4 < 1 || v % 4 < 1 ? '#7480a6' : h > .8 ? '#ffffff' : h > .5 ? mix(c, TILE[Math.floor(h * 40) & 3], .7) : c; } } }
+  else for (const b of [.5, 2.4, 4.1]) { const l = [at(12, b), at(9, b + .15), at(8, b - .2), at(5, b)]; line(d, l, lava); if (big) line(d, [at(8, b - .2), at(7.4, b - .5), at(5.6, b - .6)], lava); put(d, ...at(8, b - .2), core); if (big) put(d, ...at(9, b + .15), core); }
+  const w = big ? 6 : 4; for (const e of [-.42, .42]) { const [x, y] = at(6.5, -1.57 + e); rect(d, x - 1, y, w, 1, INK); put(d, x - 1, y - 1, INK); put(d, x + w - 2, y - 1, INK); if (big) rect(d, x, y + 1, w - 2, 1, INK); }
 }
 /* Going soft. It is the same body all the way: every row of it sinks and spreads, the bottom rows first, and
    whatever is on it (cracks, eyes, cheeks) goes along. Setting again, the top comes up first. */
@@ -1008,7 +1025,9 @@ add('stuffed', 'Peckish', 'Is full and happy', { once: 1, len: 64, pose: f => { 
   fx: (d, f) => { const k = f - 35; if (k >= 0 && k < 22) { const r = 2 + k * .35, x = 32 + k * 1.9, y = 36 - k * .8; for (let i = 0; i < 26; i++) { if (k > 14 && i % 3 < (k - 14) / 3) continue; const a = TAU * i / 26; put(d, x + Math.cos(a) * r, y + Math.sin(a) * r, k < 6 ? L2 : k < 12 ? '#d9d4dc' : '#a9a4b2'); } } } });   // a burp, as a smoke ring
 
 // being a rock
-add('roll', 'Being a rock', 'Rolls along', { curl: 1, speed: TAU * 12.5 / 24, pose: (f, o) => { const s = o.dir || 1, a = TAU * f / 24; return { ball: [a * s], dy: f % 6 < 2 ? -1 : 0, hy: -3 - (f % 12 < 6 ? 1 : 0), tilt: -.8 * s, tipx: -3 * s, tipy: wave(f, 4), ...staff(s < 0 ? -7 : -5, -4 + wave(f, 2)), gem: 1.5 }; }, bg: (d, f, P, o) => { const s = o.dir || 1; for (let i = 0; i < 5; i++) { const k = (f + i * 3) % 15; put(d, 26 - s * (12 + k * 2), 46 - arc(k / 15) * 5, i % 2 ? '#8a8494' : L1); } } });
+/* one turn takes him as far as he is round, so he never slides. With nothing on top he is bigger, and turns less often */
+const rollsBare = o => { const c = clothes(o.outfit || !o.santa ? o : { outfit: 'santa' }); return topless(c.head, c.full); };
+add('roll', 'Being a rock', 'Rolls along', { curl: 1, len: 120, speed: TAU * ROUND.hat * 4 / 120, pose: (f, o) => { const s = o.dir || 1, a = TAU * f * (rollsBare(o) ? 3 : 4) / 120; return { ball: [a * s], dy: f % 6 < 2 ? -1 : 0, hy: -3 - (f % 12 < 6 ? 1 : 0), tilt: -.8 * s, tipx: -3 * s, tipy: wave(f, 4), ...staff(s < 0 ? -7 : -5, -4 + wave(f, 2)), gem: 1.5 }; }, bg: (d, f, P, o) => { const s = o.dir || 1; for (let i = 0; i < 5; i++) { const k = (f + i * 3) % 15; put(d, 26 - s * (12 + k * 2), 46 - arc(k / 15) * 5, i % 2 ? '#8a8494' : L1); } } });
 add('slam', 'Being a rock', 'Shakes the ground', { once: 1, len: 60, pose: f => { const up = ease(ramp(f, 8, 16)), fall = ramp(f, 20, 23) ** 2, hit = f >= 23; return { by: f < 8 ? 2 * ease(ramp(f, 1, 6)) : hit && f < 28 ? 3 : 0, br: f < 8 ? 2 * ease(ramp(f, 1, 6)) : f < 23 ? -1 : f < 28 ? 3 : f < 31 ? 1 : 0, dy: hit ? 0 : -15 * up * (1 - fall), air: f > 9 && !hit ? 1 : 0, hy: f > 20 && f < 25 ? -7 : f < 30 && hit ? 2 : 0, l1x: hit && f < 30 ? -2 : 0, l2x: hit && f < 30 ? 2 : 0, ax: 46, ay: f > 8 && !hit ? 24 : 40, ...staff(-2, f > 8 && !hit ? -4 : 0), eye: f > 6 && f < 30 ? 'cross' : f > 34 ? 'happy' : 'open', mouth: f > 34 ? 'grin' : 'flat', glow: hit ? 2 - ramp(f, 30, 50) : 1.3, gem: hit ? 1.8 - .8 * ramp(f, 30, 50) : 1 }; }, bg: (d, f) => ground(d, t => [[-3, 9], [-10, 14], [-15, 7], [55, 9], [61, 15], [67, 8]].forEach(([x, h], i) => { const s = 23 + (i % 3) * 2, k = snap(ramp(f, s, s + 4)) * (1 - ease(ramp(f, 44, 54))); if (k > .05) hexRock(t, x, FLOOR, 2, f < s + 10 ? L1 : ROCK[4], Math.round(h * k), 1); })), fx: (d, f) => { dust(d, f - 23, 26); embers(d, f, 26, 46, 8, 20, 22, 14, 23, 26); } });
 add('sneeze', 'Being a rock', 'Sneezes sparks', { once: 1, len: 50, pose: f => { const w = f < 20 ? ease(ramp(f, 3, 18)) : 0, out = f >= 20 && f < 26; return { br: out ? 3 : -2 * w - (f > 9 && f < 13 ? -1 : 0), by: out ? 1 : 0, tilt: 1.4 * w - (out ? 1.6 : 0), hy: -2 * w - (f > 19 && f < 34 ? 11 * arc(ramp(f, 19, 34)) : 0), tx: out ? 2 : 0, eye: f > 4 && f < 27 ? 'shut' : f < 32 ? 'wide' : 'open', mouth: out ? 'open' : f < 20 && f > 5 ? 'o' : f < 36 ? 'dot' : 'smile', ax: lerp(43, 37, bump(f, 5, 12, 26, 32)), ay: 39, glow: 1 + w - (out ? 1 : 0), blush: f > 28 ? 2 : 0 }; }, fx: (d, f) => { const k = f - 20; if (k >= 0 && k < 14) for (let i = 0; i < 16; i++) { const a = -.5 + hash(i) * 1.1, z = k * (1.6 + hash(i + 40) * 1.6); const y = 38 + Math.sin(a) * z + k * k * .06; if (y < 47) put(d, 29 + Math.cos(a) * z, y, k > 9 ? L0 : EMBER[i % 4]); } } });
 add('crystals', 'Being a rock', 'Shows the crystals inside', { once: 1, len: 60, pose: f => { const k = bump(f, 5, 12, 44, 52); return { hy: -15 * k, hx: 3 * k, tilt: -1.6 * k, ax: lerp(43, 45, k), ay: lerp(39, 20, k), crown: snap(ramp(f, 9, 18)) * (1 - ramp(f, 42, 46)), eye: f > 16 && f < 44 ? 'happy' : 'open', ly: f < 16 ? -1 : 0, mouth: k > .5 ? 'grin' : 'smile', gem: 1 + .6 * k }; }, under: (d, f) => { if (f > 5 && f < 52) bowl(d, '#54307e'); }, fx: (d, f) => { if (f > 16 && f < 44) [[17, 18, 0], [31, 11, 7], [24, 9, 14]].forEach(([x, y, o]) => { const k = (f + o) % 20; if (k < 8) star(d, x + 1, y, k > 1 && k < 6 ? 2 : 1, '#ead9ff'); }); } });
@@ -1110,7 +1129,7 @@ add('sword', EGG, 'The sword in the stone', { once: 1, len: 150, pose: (f, o = {
     if (f > 50 && f < 138 && !o.taken) { const j = ramp(f, 57, 65), up = snap(ramp(f, 80, 86)), bye = ramp(f, 122, 137); const x = f < 66 ? lerp(60, 33, j) : lerp(33, 60, bye), y = f < 66 ? lerp(47, 20, j) - 12 * arc(j) + 14 * (1 - ease(ramp(f, 51, 57))) : lerp(20, 80, bye * bye) - 10 * arc(bye); ground(d, t => { if (f > 80) blade(t, x - 4, y - 3 - 4 * up, 1); kid(t, x, y, 'spark', f, { face: f < 80 ? -1 : 0, mood: f > 80 ? 'happy' : 0, gear: f > 88 ? 'crown' : null }); }); }
     if (o.puff) { puff(d, f, 9); puff(d, f, 138); } if (f > 88 && !o.taken) { confetti(d, f, 6, 2, 90, L2); confetti(d, f, 56, 0, 96, L1); } } });
 
-add('boulder', EGG, 'The temple of the boulder', { curl: 1, speed: 4.4, pose: (f, o) => ({ hat: 'none', rod: 'none', ball: [f * .34 * (o.dir || 1)], dy: -2 * Math.abs(wave(f, 6)), hold: 2, glow: 1.4 }), bg: (d, f, P, o) => { const s = o.dir || 1; for (let i = 0; i < 6; i++) { const k = (f * 2 + i * 5) % 20; put(d, 26 - s * (10 + k), 46 - arc(k / 20) * (3 + i % 3 * 2), i % 2 ? '#8a8494' : L1); } const x = 26 + s * (34 + 3 * wave(f, 2)); kid(d, x, FLOOR, 'sandy', f * 2, { job: 'walk', hop: 3 * arc((f % 6) / 6), face: f % 24 < 8 ? -s : s, gear: 'fedora' }); if (f % 12 < 6) { put(d, x - s * 6, 34 - f % 12, '#8fd4ee'); put(d, x - s * 8, 37 - f % 12, '#8fd4ee'); } } });
+add('boulder', EGG, 'The temple of the boulder', { curl: 1, len: 120, speed: TAU * ROUND.bare * 4 / 120, pose: (f, o) => ({ hat: 'none', rod: 'none', ball: [TAU * f * 4 / 120 * (o.dir || 1)], dy: -2 * Math.abs(wave(f, 6)), hold: 2, glow: 1.4 }), bg: (d, f, P, o) => { const s = o.dir || 1; for (let i = 0; i < 6; i++) { const k = (f * 2 + i * 5) % 20; put(d, 26 - s * (14 + k), 46 - arc(k / 20) * (3 + i % 3 * 2), i % 2 ? '#8a8494' : L1); } const x = 26 + s * (37 + 3 * wave(f, 2)); kid(d, x, FLOOR, 'sandy', f * 2, { job: 'walk', hop: 3 * arc((f % 6) / 6), face: f % 24 < 8 ? -s : s, gear: 'fedora' }); if (f % 12 < 6) { put(d, x - s * 6, 34 - f % 12, '#8fd4ee'); put(d, x - s * 8, 37 - f % 12, '#8fd4ee'); } } });
 
 const broom = (d, x, f, k = 1) => { const s = f % 12 < 6 ? 1 : 0, y = 47 + 34 * (1 - k); ground(d, t => { part(t, l => { rect(l, x - 1, y - 30, 2, 20, WOOD[2]); rect(l, x - 1, y - 30, 1, 20, WOOD[1]); poly(l, [[x - 3, y - 12], [x + 2, y - 12], [x + 4, y - 4], [x + 4, y - 1 - s], [x + 1, y - 1 - s], [x, y - 4], [x - 2, y - 1 - (1 - s)], [x - 5, y - 1 - (1 - s)], [x - 5, y - 4]], '#d9a94e'); rect(l, x - 3, y - 12, 6, 1, RED[2]); for (const q of [-1, 1]) { line(l, [[x, y - 20], [x + q * 6, y - 17]], WOOD[1]); rect(l, x + q * 7 - 2, y - 15 + (q > 0 ? s : 1 - s), 5, 5, '#7b8fa6'); rect(l, x + q * 7 - 2, y - 15 + (q > 0 ? s : 1 - s), 5, 1, '#6cc4ec'); } }); if (k > .9 && f % 6 < 3) put(t, x + (s ? 7 : -7), y - 18, '#b9ecfb'); }); };
 const lift = (f, a, b) => ease(ramp(f, a, b));
@@ -1415,6 +1434,7 @@ function poseAt(id, f, o = {}) {
   if (o.gaze) GAZE(P, o.gaze);
   const age = f - (a.item ? PULL : 0), left = total(id, n) - 1 - (a.item ? PULL : 0) - f; P._ = { id, g, f, phase, it, k: ease(k), age, left };
   if (a.curl && !o.steady && Math.min(age, left) < CURL) curl(P, Math.min(age, left) / CURL);
+  else if (P.ball && !o.steady) P.round = ease(ramp(Math.min(age, left), CURL - 1, CURL + 6));
   return P;
 }
 /* tucked in, k 0 standing to 1 about to be a ball */
@@ -1429,7 +1449,8 @@ function render(P, o = {}) {
   const hero = id === 'hero' && on.full === 'clay'; o.full = hero || !egg ? on.full : null; if (hero) { P.hat = P.bare = undefined; P.rod = 'none'; P.hold = 0; P.big = true; } if (o.full === 'clay') P.clay = 1; else if (egg && on.full) o.outfit = 'plain';
   if (!egg && on.full && (P.hung || P.plug)) Object.assign(P, { hung: 0, plug: 0, bare: 0, hx: 0, hy: 0 });                     // nothing to take off, until the smoke is there
   if (STUCK.includes(o.full) && phase === 'loop' && !a.under && !OPENS.includes(id)) Object.assign(P, { hy: Math.max(0, P.hy), hx: 0, tilt: 0, tipx: 0, tipy: 0 });
-  if (!P.air && o.shadow !== false) { const w = 15 + P.dy * .5; for (let x = Math.round(26 - w); x <= 26 + w; x++) { put(d, x + P.dx, 48, '#0000004d'); if (Math.abs(x - 26) < w - 2) put(d, x + P.dx, 49, '#0000004d'); } }
+  if (P.ball) rolledUp(P, o);
+  if (!P.air && o.shadow !== false) { const w = 15 + P.dy * .5 + (P.ball ? (P.ball[1] - 12.5) * .4 : 0); for (let x = Math.round(26 - w); x <= 26 + w; x++) { put(d, x + P.dx, 48, '#0000004d'); if (Math.abs(x - 26) < w - 2) put(d, x + P.dx, 49, '#0000004d'); } }
   const size = a.item || o.steady || a.keep && !o.alone ? 1 : Math.min(1, (P._.left + 1) / 6, o.joined || a.held ? 1 : (P._.age + 1) / 6), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); };
   if (phase === 'loop' && a.bg) props(l => a.bg(l, g, P, o)); a.always?.(d, f, P, a.item ? k : fire(id, f, o));
   const tuck = phase === 'loop' && a.held && !o.joined && o.outfit !== 'hood' && g < 5;     // still under his hat
@@ -1471,7 +1492,7 @@ class Mascot {
     if (!this.forever && f >= len) { if (a.hold) f = len - 1; else { const end = this.end; if (end) { end(true); if (this.end || this.last === -1) return; } f = a.once ? len - 1 : f % len; } if (a.hold) this.end?.(true); }
     const o = { ...this.opts, ...this.o }; if (this.lx !== undefined) { o.lx = this.lx; o.ly = this.ly; }
     const P = poseAt(this.id, this.still ? (a.item ? PULL + 20 : a.once ? Math.min(20, a.len - 1) : 20) : f, o);
-    if (this.blend > 0 && this.from && !this.still) { const t = 1 - this.blend / 6; for (const k in REST) P[k] = lerp(this.from[k], P[k], ease(t)); if (this.uncurl && this.blend > 1) curl(P, (this.blend - 1) / 4); this.blend -= 1; }
+    if (this.blend > 0 && this.from && !this.still) { const t = 1 - this.blend / 6; for (const k in REST) P[k] = lerp(this.from[k], P[k], ease(t)); if (this.from.ride) P.hy -= (1 - ease(t)) * this.from.ride; if (this.uncurl) unroll(P, this.from, t); this.blend -= 1; }
     this.pose = P; const d = render(P, o);
     if (this.rest && !this.still) { const { l, n } = this.rest; pieces(d, l[0], n / 6, true); pieces(d, l[1], n / 6); if (--this.rest.n < 1) this.rest = null; }
     if (this.smoke >= 0 && !this.still) { puff(d, this.smoke, 0, 18, 1.2); if (++this.smoke > 9) this.smoke = -1; }                                 // a costume comes off in a puff

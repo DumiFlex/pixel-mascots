@@ -4,6 +4,7 @@
 
 - **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
+- **Salty is as big rolled up as he is standing.** The boulder used to be only half as tall as he is with his hat. With a hat on top the ball is as wide as he is, and it no longer slides while it rolls.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
 - **The camera flashes.** Whenever one of them takes a picture, there is a small burst of light right on the camera, never over the screen.
 - **Gus is an angel now, honest.** A white robe with a golden hem and real wings with golden tips, which lie folded on his back and open when he flies. The halo is a bit crooked, because it rests on two little horns. Legendary, around Halloween.

@@ -189,6 +189,23 @@ test('the boulder is called Salty, and saves still know him as cobble', () => {
   assert.deepEqual([cobble.xp, cobble.name], [900, 'Pebbles']);
 });
 
+test('Salty is as big rolled up as he is standing', () => {
+  const p = packs.find(x => x.id === 'cobble'),
+    middle = p.feet.x,
+    /* how tall he is above the middle of his feet, without the staff and the pebble that runs ahead */
+    tall = (id, f, outfit) => {
+      const d = p.draw(id, f, { outfit, dir: 1, cycles: 1e6 }),
+        ys = d.flatMap((c, i) => (c && c.length < 9 && Math.abs((i % p.W) - middle) < 12 ? [(i / p.W) | 0] : []));
+      return Math.max(...ys) - Math.min(...ys) + 1;
+    };
+  const him = tall('idle', 0, 'plain');
+  for (const f of [20, 50, 90]) {
+    assert.ok(Math.abs(tall('boulder', f, 'plain') - him) < 3, `the boulder at ${f}`);
+    assert.ok(Math.abs(tall('roll', f, 'disco') - him) < 3, `a disco ball at ${f}`);
+    assert.ok(tall('roll', f, 'plain') >= him, `with his hat on at ${f}`);
+  }
+});
+
 test('Salty wears one of each: a hat, something round the neck and a staff', () => {
   const cobble = packs.find(p => p.id === 'cobble'),
     all = ['tophat', 'scarf', 'moon'].reduce((now, id) => putOn(cobble, now, id), 'plain');
