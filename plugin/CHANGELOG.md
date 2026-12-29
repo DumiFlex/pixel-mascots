@@ -13,6 +13,7 @@
 - **37 outfits drawn again,** because they looked plain or messy beside the others. Among them Gus's bee and bat, Rollo's straw hat and skeleton, Salty's beard, moon staff and disco ball, Moby's swim ring and moustache, Bruno's mummy, Brick's clock, candle and nest, Nimbo's owl and brain, and Nook's crown, aerial and witch. What you own stays yours.
 - Fixed: Salty's hats keep their shape when he tilts, and his woolly hat keeps both ear flaps. The print on Nimbo's box stays on the box when he moves.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
+- **Nothing comes out of thin air any more.** Everybody's movements were gone through picture by picture. Gus pulls his megaphone and his laptop out from under the wing again instead of just having them, and puts his sunglasses on with his beak. Rollo's hats, helmet and headphones come from behind his back, Nimbo's things slide out from behind him, Salty's golden glove and diamond come from behind the hat. Bruno's chick fetches what it carries, Brick's bricks and pigeon come from above, and snow, ice and flowers go one by one.
 - Fixed: in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
 - Fixed: Brick and Nook no longer start a campfire. They have no fire, so everybody sat down around nothing.
 

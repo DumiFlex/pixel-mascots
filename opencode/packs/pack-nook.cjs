@@ -893,33 +893,33 @@ says(d,-30,-8,"BEHIND YOU!",say(f,76,118),-1),f>128&&f<156&&bang(d,f%8,34,32,6)}
 f,176,200)),tun=f>104&&f<128,x=f<40?0:f;return{dy:v>.5&&f%12<2?-1.25:0,eye:tun?"wide":f>60&&f<170?"happy":"open",lx:v>.2?f%24<14?-1:1:0,side:0,in:2,light:tun?.4:0,room:v>.02&&!tun?
 t=>{let u=f*1.6;win(t,0,0,12,18,"#a8dcf6");for(let i=0;i<12;i++){let h=5+2.4*Math.sin((i+u*.25)/3.2);win(t,i,10-h,1,14,"#7fb8d8");let g=3+1.6*Math.sin((i+u*.6)/2.4+1);win(t,i,12-g,
 1,14,"#5fbf6a")}for(let i=0;i<2;i++){let p=12-(u*1.5+i*20)%40;win(t,p,2,1,16,"#7a4a2a"),win(t,p-1,3,3,1,"#7a4a2a")}}:void 0}},bg:(d,f)=>{let k=go(f,4,18)*(1-go(f,204,222)),v=f<40?0:
-Math.min(f,188)*3;for(let i=0;i<14;i++){let x=(i*12+v)%168-48;Math.abs(x+3-36)<74*k&&rect(d,x,56,6,2,WOOD[0])}if(rect(d,36-77*k,55,154*k,1,"#c3cae0"),f>34&&f<190)for(let i=0;i<6;i++){
-let t=(f+i*6)%36/36,r=2+5*t;ell(d,40+64*t,4-16*t+2*Math.sin(i*2),r,r*.8,t>.6?"#c9cbe6":"#eef2fb")}},fx:(d,f,P,o)=>{let[cx,cy]=crown(P);if(f>20&&f<204){let k=Math.min(ramp(f,20,28),
-1-ramp(f,196,204)),y=cy-onHat(o);grow(d,k,46,y+1,l=>part(l,m=>{rect(m,43,y-7,7,8),rect(m,41,y-10,11,4)},GREY,{tidy:!1}))}f>24&&f<48&&says(d,-8,22,"CHOO",say(f,24,48)),f>178&&f<208&&
-says2(d,-19,18,"MIND","THE GAP",say(f,178,208))}});let FLOORS=[null,t=>{win(t,0,0,12,18,"#2f6b8a");for(let i=0;i<4;i++)win(t,2+i*3,14-i*5%11,1,1,"#a8dcf6");pic(t,0,6,["rr......rr",
-"r..r..r..r","rr.w..w.rr",".rrkrrkrr.","..rrrrrr..",".rrrkkrrr.","r..rrrr..r","..r.rr.r.."],{r:"#ff6b5a",w:WHITE,k:INK}),win(t,0,16,12,2,"#e3bd80")},t=>{win(t,0,0,12,18,"#2a1c4a"),
-pic(t,1,3,[".wwwwwwww.","wwwwwwwwww","wkkkwwkkkw","wkkkwwkkkw","wwwwkkwwww",".wwwwwwww.",".wkwkwkww.","..wwwwww..","....ww....",".wwwwwwww.","....ww....",".wwwwwwww.","....ww....",
-"..wwwwww..","....ww...."],{w:"#f0eee6",k:INK})},t=>{win(t,0,0,12,18,"#ffc0d0"),pic(t,1,1,[".ww....ww.",".wp....pw.",".wp....pw.",".wp....pw.",".wwwwwwww.","wwwwwwwwww","wwkwwwwkww",
-"wwkwwwwkww","wwwwppwwww",".wwwwwwww.","..wwwwww..",".wwwwwwww.","wwwwwwwwww","wwwwwwwwww","wwwwwwwwww","wwwwwwwwww","wwwwwwwwww"],{w:"#f7f4fc",p:"#ff9dbd",k:INK})}];add("lift",EGG,
-"There are other tenants",{len:224,once:1,keep:1,pose:f=>{let T=[[14,58,1,"B"],[58,100,2,"7"],[100,142,3,"3"],[142,186,0,"1"]],c=T.find(([a,b])=>f>=a&&f<b),door=f<14?go(f,8,14):f>=
-186?1-go(f,186,192):c?1-go(f,c[0]+10,c[0]+16)*(1-go(f,c[1]-7,c[1]-1)):0,show=c&&c[2];return{dy:c&&f<c[0]+9&&f%2?-1.25:0,noarms:f>8&&f<192&&!(c&&!show&&door<.4),eye:f>142&&f<180?"ha\
-lf":"happy",...show?{show:FLOORS[show]}:{},front:t=>{let w=Math.round(6*door);if(w>0)for(let s of[0,1]){let x=s?12-w:0;win(t,x,0,w,18,"#c3cae0"),win(t,s?x:x+w-1,0,1,18,INK),w>3&&win(
-t,s?x+2:x+w-3,8,1,3,"#8a90a8")}},mark:f>6&&f<198?onWall(d=>{rect(d,OPX+1,OPY-6,10,5,"#2b1a1a");let n=c?c[3]:"1";if(!(c&&f<c[0]+9)||f%6<3)for(let i=0;i<1;i++){let x=OPX+5;art(d,x,OPY-
-6,LETTERS[n],{"#":"#ff8b3d"},MIRROR)}}):void 0}},fx:(d,f)=>{for(let[a,t]of[[28,"DING"],[72,"DING"],[114,"DING"]])f>a&&f<a+22&&says(d,-2,-10,t,say(f,a,a+22));f>154&&f<188&&says(d,-2,
--10,"GOING UP?",say(f,154,188))}});let DOORS=[t=>{win(t,0,0,12,18,"#24408c"),star(t,OPX+6,OPY+8,4,"#ffe168"),star(t,OPX+2,OPY+3,1,WHITE),star(t,OPX+10,OPY+14,1,WHITE)},t=>{win(t,0,
-0,12,18,"#a81b2c"),pic(t,2,4,["...gg...","..yyyy..",".yyyyyy.",".yyyyyy.",".yyyyyy.","yyyyyyyy","oooooooo","...kk..."],{g:"#46b06a",y:"#ffd23f",o:"#c98a1b",k:INK})},t=>{win(t,0,0,12,
-18,"#a8dcf6"),pic(t,1,2,["....y.....","....g.....","...ggg....","...rgg....","..ggggg...","....g.....","..ggggy...",".gggggg...",".gbggggg..","....g.....","..gggggg..",".gygggrgg.",
-"gggggggggg","....n.....","....n....."],{y:"#ffd23f",g:"#2c7a4b",r:"#e0303e",b:"#5bb8ff",n:"#7a4a2a"}),win(t,0,16,12,2,WHITE)}];add("advent","In winter","One for every day",{len:208,
-once:1,keep:1,pose:f=>{let T=[[8,50,"1"],[50,92,"9"],[92,134,"17"],[134,196,"24"]],i=T.findIndex(([a,b2])=>f>=a&&f<b2),c=T[i],b=c?keys(f,[c[0],0],[c[0]+5,1],[c[0]+15,1],[c[0]+22,0],
-[c[1]-1,0]):0,shown=c&&i<3&&f>c[0]+4;return{blind:b,noarms:f>10&&f<146,...shown||i>0&&f<=c[0]+4?{show:DOORS[shown?i:i-1]}:{},front:i===3&&f>138?t=>{rect(t,OPX-1,OPY+1,13,4,"#d62f3f"),
-rect(t,OPX,OPY+4,12,2,WHITE)}:void 0,mark:c&&b>.7?onWall(d=>{let w=wide(c[2]);rect(d,OPX+5-(w>>1),OPY+5,w+2,7,"#d8d2d0"),word(d,OPX+6-(w>>1),OPY+6,c[2],"#c21f2b")}):void 0,eye:f>150?
-"happy":"calm",in:0}},bg:(d,f)=>{let k=bump(f,0,14,190,206);for(let i=0;i<16*k;i++){let y=(f*.7+i*13)%88-32;raw(d,-30+i*37%132+2*Math.sin(y/7),y,WHITE)}},fx:(d,f)=>{f>156&&confetti(
-d,f,36,-4,158),f>158&&f<192&&says2(d,0,-20,"IT WAS ME","ALL ALONG",say(f,158,192))}}),add("narnia","In winter","Through the wardrobe",{len:208,once:1,keep:1,pose:f=>{let o=f>24&&f<
-172,k=go(f,10,24),far=bump(f,40,84,110,150);return{side:f>8&&f<28?3*Math.sin(f/2):0,in:o?18:f<28?18*go(f,16,26):18*(1-go(f,172,182)),steady:1,noarms:o,room:f>16&&f<176?t=>{win(t,0,
-0,12,18,"#24406e"),win(t,0,11,12,7,"#e4f0fb");for(let[x,h]of[[0,7],[3,5],[9,8]])for(let j=0;j<h;j++)win(t,x+1-(j%4>>1)-(j>4?1:0),12-h+j,1+(j%4>>1)*2+(j>4?2:0),1,"#1c5a40");win(t,6,
-5,1,9,INK),win(t,5,3,3,3,f%40<36?"#ffe168":"#c98a1b"),win(t,5,2,3,1,INK);for(let i=0;i<6;i++)win(t,(i*5+(f>>3))%12,(f*.4+i*5)%18,1,1,WHITE);if(o){let s=lerp2(1,.35,far),w=Math.max(
-3,Math.round(9*s)),h=Math.round(13*s),x=Math.round(lerp2(1,8,far)),y=Math.round(lerp2(17,14,far))-h;if(win(t,x,y,w,h,(COLOURS[LOOK.colour]||COLOURS.paper).g[1]),f>104&&(win(t,x+1,y+
-Math.round(h*.3),Math.max(1,w*.25),Math.max(1,h*.2),WHITE),win(t,x+w-1-Math.max(1,Math.round(w*.25)),y+Math.round(h*.3),Math.max(1,w*.25),Math.max(1,h*.2),WHITE),w>6))for(let q of[
+Math.min(f,188)*3;for(let i=0;i<14;i++){let x=(i*12+v)%168-48;Math.abs(x+3-36)<74*k&&rect(d,x,56,6,2,WOOD[0])}rect(d,36-77*k,55,154*k,1,"#c3cae0");for(let i=0;i<6;i++){let n=(f+i*6)%
+36,t=n/36;if(f-n<30||f-n>176)continue;let r=2+5*t;ell(d,40+64*t,4-16*t+2*Math.sin(i*2),r,r*.8,t>.6?"#c9cbe6":"#eef2fb")}},fx:(d,f,P,o)=>{let[cx,cy]=crown(P);if(f>20&&f<204){let k=Math.
+min(ramp(f,20,28),1-ramp(f,196,204)),y=cy-onHat(o);grow(d,k,46,y+1,l=>part(l,m=>{rect(m,43,y-7,7,8),rect(m,41,y-10,11,4)},GREY,{tidy:!1}))}f>24&&f<48&&says(d,-8,22,"CHOO",say(f,24,
+48)),f>178&&f<208&&says2(d,-19,18,"MIND","THE GAP",say(f,178,208))}});let FLOORS=[null,t=>{win(t,0,0,12,18,"#2f6b8a");for(let i=0;i<4;i++)win(t,2+i*3,14-i*5%11,1,1,"#a8dcf6");pic(t,
+0,6,["rr......rr","r..r..r..r","rr.w..w.rr",".rrkrrkrr.","..rrrrrr..",".rrrkkrrr.","r..rrrr..r","..r.rr.r.."],{r:"#ff6b5a",w:WHITE,k:INK}),win(t,0,16,12,2,"#e3bd80")},t=>{win(t,0,0,
+12,18,"#2a1c4a"),pic(t,1,3,[".wwwwwwww.","wwwwwwwwww","wkkkwwkkkw","wkkkwwkkkw","wwwwkkwwww",".wwwwwwww.",".wkwkwkww.","..wwwwww..","....ww....",".wwwwwwww.","....ww....",".wwwwwww\
+w.","....ww....","..wwwwww..","....ww...."],{w:"#f0eee6",k:INK})},t=>{win(t,0,0,12,18,"#ffc0d0"),pic(t,1,1,[".ww....ww.",".wp....pw.",".wp....pw.",".wp....pw.",".wwwwwwww.","wwwwww\
+wwww","wwkwwwwkww","wwkwwwwkww","wwwwppwwww",".wwwwwwww.","..wwwwww..",".wwwwwwww.","wwwwwwwwww","wwwwwwwwww","wwwwwwwwww","wwwwwwwwww","wwwwwwwwww"],{w:"#f7f4fc",p:"#ff9dbd",k:INK})}];
+add("lift",EGG,"There are other tenants",{len:224,once:1,keep:1,pose:f=>{let T=[[14,58,1,"B"],[58,100,2,"7"],[100,142,3,"3"],[142,186,0,"1"]],c=T.find(([a,b])=>f>=a&&f<b),door=f<14?
+go(f,8,14):f>=186?1-go(f,186,192):c?1-go(f,c[0]+10,c[0]+16)*(1-go(f,c[1]-7,c[1]-1)):0,show=c&&c[2];return{dy:c&&f<c[0]+9&&f%2?-1.25:0,noarms:f>8&&f<192&&!(c&&!show&&door<.4),eye:f>
+142&&f<180?"half":"happy",...show?{show:FLOORS[show]}:{},front:t=>{let w=Math.round(6*door);if(w>0)for(let s of[0,1]){let x=s?12-w:0;win(t,x,0,w,18,"#c3cae0"),win(t,s?x:x+w-1,0,1,18,
+INK),w>3&&win(t,s?x+2:x+w-3,8,1,3,"#8a90a8")}},mark:f>6&&f<198?onWall(d=>{rect(d,OPX+1,OPY-6,10,5,"#2b1a1a");let n=c?c[3]:"1";if(!(c&&f<c[0]+9)||f%6<3)for(let i=0;i<1;i++){let x=OPX+
+5;art(d,x,OPY-6,LETTERS[n],{"#":"#ff8b3d"},MIRROR)}}):void 0}},fx:(d,f)=>{for(let[a,t]of[[28,"DING"],[72,"DING"],[114,"DING"]])f>a&&f<a+22&&says(d,-2,-10,t,say(f,a,a+22));f>154&&f<
+188&&says(d,-2,-10,"GOING UP?",say(f,154,188))}});let DOORS=[t=>{win(t,0,0,12,18,"#24408c"),star(t,OPX+6,OPY+8,4,"#ffe168"),star(t,OPX+2,OPY+3,1,WHITE),star(t,OPX+10,OPY+14,1,WHITE)},
+t=>{win(t,0,0,12,18,"#a81b2c"),pic(t,2,4,["...gg...","..yyyy..",".yyyyyy.",".yyyyyy.",".yyyyyy.","yyyyyyyy","oooooooo","...kk..."],{g:"#46b06a",y:"#ffd23f",o:"#c98a1b",k:INK})},t=>{
+win(t,0,0,12,18,"#a8dcf6"),pic(t,1,2,["....y.....","....g.....","...ggg....","...rgg....","..ggggg...","....g.....","..ggggy...",".gggggg...",".gbggggg..","....g.....","..gggggg..",
+".gygggrgg.","gggggggggg","....n.....","....n....."],{y:"#ffd23f",g:"#2c7a4b",r:"#e0303e",b:"#5bb8ff",n:"#7a4a2a"}),win(t,0,16,12,2,WHITE)}];add("advent","In winter","One for every\
+ day",{len:208,once:1,keep:1,pose:f=>{let T=[[8,50,"1"],[50,92,"9"],[92,134,"17"],[134,196,"24"]],i=T.findIndex(([a,b2])=>f>=a&&f<b2),c=T[i],b=c?keys(f,[c[0],0],[c[0]+5,1],[c[0]+15,
+1],[c[0]+22,0],[c[1]-1,0]):0,shown=c&&i<3&&f>c[0]+4;return{blind:b,noarms:f>10&&f<146,...shown||i>0&&f<=c[0]+4?{show:DOORS[shown?i:i-1]}:{},front:i===3&&f>138?t=>{rect(t,OPX-1,OPY+
+1,13,4,"#d62f3f"),rect(t,OPX,OPY+4,12,2,WHITE)}:void 0,mark:c&&b>.7?onWall(d=>{let w=wide(c[2]);rect(d,OPX+5-(w>>1),OPY+5,w+2,7,"#d8d2d0"),word(d,OPX+6-(w>>1),OPY+6,c[2],"#c21f2b")}):
+void 0,eye:f>150?"happy":"calm",in:0}},bg:(d,f)=>{let k=bump(f,0,14,190,206);for(let i=0;i<16*k;i++){let y=(f*.7+i*13)%88-32;raw(d,-30+i*37%132+2*Math.sin(y/7),y,WHITE)}},fx:(d,f)=>{
+f>156&&confetti(d,f,36,-4,158),f>158&&f<192&&says2(d,0,-20,"IT WAS ME","ALL ALONG",say(f,158,192))}}),add("narnia","In winter","Through the wardrobe",{len:208,once:1,keep:1,pose:f=>{
+let o=f>24&&f<172,k=go(f,10,24),far=bump(f,40,84,110,150);return{side:f>8&&f<28?3*Math.sin(f/2):0,in:o?18:f<28?18*go(f,16,26):18*(1-go(f,172,182)),steady:1,noarms:o,room:f>16&&f<176?
+t=>{win(t,0,0,12,18,"#24406e"),win(t,0,11,12,7,"#e4f0fb");for(let[x,h]of[[0,7],[3,5],[9,8]])for(let j=0;j<h;j++)win(t,x+1-(j%4>>1)-(j>4?1:0),12-h+j,1+(j%4>>1)*2+(j>4?2:0),1,"#1c5a4\
+0");win(t,6,5,1,9,INK),win(t,5,3,3,3,f%40<36?"#ffe168":"#c98a1b"),win(t,5,2,3,1,INK);for(let i=0;i<6;i++)win(t,(i*5+(f>>3))%12,(f*.4+i*5)%18,1,1,WHITE);if(o){let s=lerp2(1,.35,far),
+w=Math.max(3,Math.round(9*s)),h=Math.round(13*s),x=Math.round(lerp2(1,8,far)),y=Math.round(lerp2(17,14,far))-h;if(win(t,x,y,w,h,(COLOURS[LOOK.colour]||COLOURS.paper).g[1]),f>104&&(win(
+t,x+1,y+Math.round(h*.3),Math.max(1,w*.25),Math.max(1,h*.2),WHITE),win(t,x+w-1-Math.max(1,Math.round(w*.25)),y+Math.round(h*.3),Math.max(1,w*.25),Math.max(1,h*.2),WHITE),w>6))for(let q of[
 x+2,x+w-2])win(t,q,y+Math.round(h*.3)+1,1,1,INK)}}:void 0,front:f>170&&f<200?t=>{let y=OPY+3+18*(1-go(f,172,182));rect(t,OPX,y-2,11,2,WHITE),rect(t,OPX+2,y-3,6,1,WHITE)}:void 0,eye:f>
 178?"happy":"open",lx:0}},fx:(d,f,P)=>{if(f>28&&f<176)for(let i=0;i<5;i++){let t=(f+i*9)%45/45;raw(d,30-26*t,32+20*t+3*Math.sin(t*7+i),WHITE)}let h=5*bump(f,40,120,176,200);if(h>.6)
 for(let x=14;x<50;x++){let y=57-h*Math.sin((x-13)/38*Math.PI);for(let v=Math.round(y);v<58;v++)raw(d,x,v,WHITE)}f>112&&f<144&&says(d,0,-8,"IT IS SNOWING",say(f,112,144))}}),add("tu\
