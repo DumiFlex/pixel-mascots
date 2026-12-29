@@ -3,6 +3,7 @@
 import { BOX, HOARD, OPEN } from '../../../player/story-art.js';
 import { GREEN, INK, PAGE, SOFT, drawn, label, open, ribbon, soft, spot, under } from './book.js';
 import { DARK, box, dots, make, title } from './grid.js';
+import { ISLANDS } from './islands.js';
 import { H, W, mapOf } from './map.js';
 
 const AT = [PAGE.x + 9, PAGE.y + 9], // where the map lies
@@ -137,7 +138,7 @@ const paper = (x, a, y, w, h) => {
 
 /* parts: what has been told, in order, the end as well: { day, pack, wear, colour, take, name, fresh }, take: its picture in the
    book   words: { map, title, lines, count, scribble } */
-export function* storyPages({ parts, pieces, words, half, news }, t) {
+export function* storyPages({ parts, pieces, words, half, news, id = 'map' }, t) {
   const p = yield* open('stories', t, half, news),
     { x } = p,
     [a, y] = AT,
@@ -147,13 +148,15 @@ export function* storyPages({ parts, pieces, words, half, news }, t) {
     outline(x);
     if (n < 4) pencil(x, 'ask', 516, 40);
   }
-  x.drawImage(mapOf(n, words.map), a, y);
+  x.drawImage(mapOf(n, words.map, id), a, y);
   if (!half) bend(x);
   parts.forEach(({ day, pack, wear, colour, take, name, fresh }, i) => {
-    const [u, v] = SPOTS[i],
+    const [u, v] = (ISLANDS[id].seats || SPOTS)[i],
       [l, top, w, h] = sticker(
         x,
-        ...((c, fa, fy) => [c, a + u, y + v, fa, fy])(...(pack ? standing(pack, wear, colour) : chest())),
+        ...((c, fa, fy) => [c, a + u, y + v, fa, fy])(
+          ...(pack ? standing(pack, wear, colour) : ISLANDS[id].treasure?.() || chest()),
+        ),
       );
     tag(p, i + 1, day, a + u - 24, y + v + 5, i === n - 1);
     if (take) spot(p, { take }, Math.min(l, a + u - 24), top, Math.max(w, 47), h + 22, name);

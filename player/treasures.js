@@ -22,7 +22,13 @@ export const TREASURES = [
 ].map(x => ({ kind: 'wear', ...x, reward: `snail-${x.id.replace(':', '-')}` }));
 
 /* and what they are given for something else: the hat in the chest at the end of the story (story.js) */
-export const GIFTS = [{ id: 'story:pirate', name: 'Pirate hat', kind: 'wear', on: 'head', rarity: 'epic', reward: 'story-map' }];
+export const GIFTS = [
+  { id: 'story:pirate', name: 'Pirate hat', kind: 'wear', on: 'head', rarity: 'epic', reward: 'story-map' },
+  { id: 'story:fur', name: 'Fur hat', kind: 'wear', on: 'head', rarity: 'epic', reward: 'story-ice' },
+  { id: 'story:cloth', name: 'Pharaoh’s cloth', kind: 'wear', on: 'head', rarity: 'epic', reward: 'story-sand' },
+  { id: 'story:octo', name: 'Little octopus', kind: 'wear', on: 'head', rarity: 'epic', reward: 'story-deep' },
+  { id: 'story:flyer', name: 'Flying cap', kind: 'wear', on: 'head', rarity: 'epic', reward: 'story-sky' },
+];
 
 const given = new WeakMap(),
   things = new WeakMap(); // the same ones when they come back, with the names they have in another language
