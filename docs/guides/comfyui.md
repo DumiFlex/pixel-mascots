@@ -6,7 +6,7 @@ They live on the canvas of [ComfyUI](https://github.com/Comfy-Org/ComfyUI): on y
 
 <img src="images/comfyui.gif" width="800" alt="ComfyUI while a workflow runs: Rollo walks to the node that is at work and changes colour there, and Bruno makes room for the progress window. When the picture is there, everybody celebrates on the nodes">
 
-You need ComfyUI 0.50 or newer. It works with the classic nodes, with Nodes 2.0 and in app mode.
+You need ComfyUI 0.49 or newer. It works with the classic nodes, with Nodes 2.0 and in app mode.
 
 ## Install
 

@@ -283,8 +283,9 @@ export class World {
         this.pets.splice(this.pets.indexOf(p), 1);
         for (const t of [...this.things.set, ...this.things.meals]) if (t.pet === p) this.things.lift(t, true);
       }
-    for (const pack of this.packs)
-      if (pets.includes(pack.id) && !this.pets.some(p => p.id === pack.id)) {
+    /* in the order they moved in, not the one they are listed in */
+    for (const pack of pets.map(id => this.packs.find(p => p.id === id)))
+      if (pack && !this.pets.some(p => p.id === pack.id)) {
         for (const q of [...this.parting]) if (q.id === pack.id) q.remove(); // it changed its mind
         const p = new Pet(this, pack);
         this.pets.push(p);

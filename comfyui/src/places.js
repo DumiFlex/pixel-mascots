@@ -6,6 +6,8 @@
 const NARROW = 90, // px on the screen: less than that is no place for anybody
   TITLE = 30, // how high the title of a node is, when LiteGraph doesn't say
   BESIDE = 260, // px beside the row of pictures in app mode that are enough for them
+  APART = 8, // px they keep from it
+  TAIL = 22, // px a tail can stick out: so far they stay from where the canvas ends
   BARS = 52, // px: how high the row of toolbars over the canvas is
   NEAR = 140; // px round a mascot in which it matters what it hides
 
@@ -30,10 +32,27 @@ export function edges(l, area, least = NARROW) {
               ].filter(([c, d]) => d > c),
         );
     const best = free.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a), [0, 0]);
-    if (best[1] - best[0] >= least) out.push({ id: n.id, x0: best[0], x1: best[1], y: n.y0, all: [n.x0, n.x1] });
+    if (best[1] - best[0] >= least)
+      out.push({
+        id: n.id,
+        x0: best[0],
+        x1: best[1],
+        y: n.y0,
+        all: [n.x0, n.x1],
+        pad: [n.x0 < area.x0 && best[0] === area.x0 ? TAIL : 0, n.x1 > area.x1 && best[1] === area.x1 ? TAIL : 0],
+      });
   });
   return out;
 }
+/* What is left of the bottom beside the row of pictures: [left, right], null for a side that is narrow. Nothing at all when
+   there is no good place on either side */
+export const beside = (row, area, least = BESIDE) => {
+  const l = [
+    [area.x0, row.x0 - APART],
+    [row.x1 + APART, area.x1],
+  ];
+  return l.some(([a, b]) => b - a > least) ? l.map(([a, b]) => (b - a > least / 2 ? [a, b] : null)) : null;
+};
 /* a node on the screen. `inner` is what it holds, below its title */
 export function onScreen(n, ds, left, top, title = TITLE) {
   const bare = n.title_mode === 1 || n.constructor?.title_mode === 1,
@@ -100,10 +119,12 @@ export function createPlaces({ app, layer, near = () => [] }) {
     return m;
   };
   const floor = mark('floor'),
+    halves = [mark('left'), mark('right')], // in app mode the pictures come in between
     ceiling = mark('ceiling');
   let standing = [],
     all = [], // the box of every node
     keep = [],
+    floors = [floor],
     graph = null,
     mode = '';
 
@@ -147,18 +168,30 @@ export function createPlaces({ app, layer, near = () => [] }) {
       const [left, top, width, height] = at.split(' ');
       Object.assign(layer.style, { left, top, width, height });
     }
-    /* They stand beside that row, or on it when it takes all the room. And a little above the edge of the window, or their feet
-       look cut off */
+    /* They stand to the left and right of that row and never in front of it, or on it when it takes all the room. And a little
+       above the edge of the window, or their feet look cut off */
     const pictures = a.mode === 'app' ? row() : null,
-      beside = !!pictures && Math.max(pictures.x0 - a.x0, a.x1 - pictures.x1) > BESIDE,
-      low = pictures && !beside ? pictures.y0 : a.y1 - 3;
+      sides = pictures && beside(pictures, a),
+      middle = (a.x0 + a.x1) / 2,
+      low = pictures && !sides ? pictures.y0 : a.y1 - 3;
     floor.r = box(a.x0, low, a.x1, low);
+    floors = [floor];
+    /* two halves from the start, so nobody has to come over when the first picture is there */
+    if (a.mode === 'app' && (sides || !pictures))
+      floors = halves.filter((m, i) => {
+        const at = (sides || [
+          [a.x0, middle],
+          [middle, a.x1],
+        ])[i];
+        if (at) m.r = box(at[0], low, at[1], low);
+        return at;
+      });
     ceiling.r = box(a.x0, a.y0, a.x1, a.y0);
     standing = [];
     all = [];
     keep = [];
     const c = app.canvas;
-    if (beside) {
+    if (sides) {
       const m = mark('pictures');
       m.r = pictures;
       all = [pictures];
@@ -179,6 +212,7 @@ export function createPlaces({ app, layer, near = () => [] }) {
       if (!m) marks.set(e.id, (m = mark(e.id)));
       m.r = box(e.x0, e.y, e.x1, e.y);
       m.all = e.all;
+      m.pad = e.pad;
       ids.add(e.id);
       standing.push(m);
     }
@@ -213,7 +247,7 @@ export function createPlaces({ app, layer, near = () => [] }) {
     },
     list: [
       { id: 'nodes', apart: true, elements: () => standing, of: m => ({ x0: m.all[0], x1: m.all[1] }) },
-      { id: 'floor', elements: () => [floor] },
+      { id: 'floor', apart: true, elements: () => floors },
       { id: 'minimap', elements: () => seek('[data-testid=minimap-container]') },
       { id: 'ceiling', hang: true, elements: () => [ceiling] },
     ],

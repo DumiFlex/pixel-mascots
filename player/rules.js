@@ -116,12 +116,12 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
       done: s.post.done === true,
       hid: s.post.hid === true,
     };
-  /* those that are not known are kept, at the end: a custom mascot is still being read when the page opens */
-  if (Array.isArray(s.pets))
-    out.pets = [
-      ...only(s.pets, ids),
-      ...[...new Set(s.pets)].filter(x => typeof x === 'string' && isId(x) && !ids.includes(x)).slice(0, 40),
-    ];
+  /* In the order they moved in: the first one is who goes to work. Those that are not known are kept, at the end: a custom
+     mascot is still being read when the page opens */
+  if (Array.isArray(s.pets)) {
+    const l = [...new Set(s.pets)].filter(x => typeof x === 'string' && isId(x));
+    out.pets = [...l.filter(x => ids.includes(x)), ...l.filter(x => !ids.includes(x)).slice(0, 40)];
+  }
   /* secrets that don't play by themselves any more, 'mascot:secret' */
   if (Array.isArray(s.muted))
     out.muted = [...new Set(s.muted)].filter(k => typeof k === 'string' && /^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0, 2000);

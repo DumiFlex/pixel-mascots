@@ -59,6 +59,8 @@ test('a place that came later starts as the host has it, one switched off stays 
   assert.deepEqual(places({ places: ['box'], knows: ['box'] }, { defaults: { places: ['box'] } }), ['box']);
 });
 test('no mascot at all is a valid choice', () => assert.deepEqual(cleanSettings({ pets: [] }, here).pets, []));
+test('who moved in first is still the first after a reload', () =>
+  assert.deepEqual(cleanSettings({ pets: ['rollo', 'my-own', 'cobble', 'rollo'] }, here).pets, ['rollo', 'cobble', 'my-own']));
 test('quiet hours can run past midnight', () => {
   const at = h => new Date(2026, 0, 5, h),
     s = { quietFrom: '22:00', quietTo: '07:00' };

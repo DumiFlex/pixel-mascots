@@ -6,7 +6,7 @@ Elles vivent sur le canevas de [ComfyUI](https://github.com/Comfy-Org/ComfyUI) :
 
 <img src="../../guides/images/comfyui.gif" width="800" alt="ComfyUI pendant qu'un workflow tourne : Rollo marche jusqu'au nœud qui travaille et y change de couleur, et Bruno fait de la place à la fenêtre de progression. Quand l'image est là, tout le monde fait la fête sur les nœuds">
 
-Il te faut ComfyUI 0.50 ou plus récent. Ça marche avec les nœuds classiques, avec Nodes 2.0 et en mode App.
+Il te faut ComfyUI 0.49 ou plus récent. Ça marche avec les nœuds classiques, avec Nodes 2.0 et en mode App.
 
 ## Installation
 

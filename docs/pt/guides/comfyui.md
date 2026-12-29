@@ -6,7 +6,7 @@ Eles moram na tela de trabalho do [ComfyUI](https://github.com/Comfy-Org/ComfyUI
 
 <img src="../../guides/images/comfyui.gif" width="800" alt="ComfyUI enquanto um workflow roda: Rollo anda até o nó que está trabalhando e muda de cor ali, e Bruno abre espaço para a janela de progresso. Quando a imagem fica pronta, todos comemoram em cima dos nós">
 
-Você precisa do ComfyUI 0.50 ou mais recente. Funciona com os nós clássicos, com o Nodes 2.0 e no modo App.
+Você precisa do ComfyUI 0.49 ou mais recente. Funciona com os nós clássicos, com o Nodes 2.0 e no modo App.
 
 ## Instalação
 

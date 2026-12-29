@@ -6,7 +6,7 @@
 
 <img src="../../guides/images/comfyui.gif" width="800" alt="工作流运行中的 ComfyUI：Rollo 走到正在运行的节点上，在那里变换颜色，Bruno 给进度窗口让位。图片出来后，大家在节点上庆祝">
 
-需要 ComfyUI 0.50 或更新版本。经典节点、Nodes 2.0 和应用模式都可以用。
+需要 ComfyUI 0.49 或更新版本。经典节点、Nodes 2.0 和应用模式都可以用。
 
 ## 安装
 

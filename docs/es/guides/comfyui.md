@@ -6,7 +6,7 @@ Viven en el lienzo de [ComfyUI](https://github.com/Comfy-Org/ComfyUI): sobre tus
 
 <img src="../../guides/images/comfyui.gif" width="800" alt="ComfyUI mientras se ejecuta un flujo de trabajo: Rollo camina hasta el nodo que está trabajando y allí cambia de color, y Bruno deja sitio a la ventana de progreso. Cuando la imagen está lista, todos lo celebran sobre los nodos">
 
-Necesitas ComfyUI 0.50 o más reciente. Funciona con los nodos clásicos, con Nodes 2.0 y en el modo App.
+Necesitas ComfyUI 0.49 o más reciente. Funciona con los nodos clásicos, con Nodes 2.0 y en el modo App.
 
 ## Instalación
 

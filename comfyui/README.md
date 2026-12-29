@@ -12,7 +12,7 @@ In ComfyUI's **Manager**, search for **Pixel Mascots**, or in a terminal:
 comfy node install pixel-mascots
 ```
 
-Then restart ComfyUI and reload the page. It needs ComfyUI 0.50 or newer. The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/comfyui.md) goes through it step by step.
+Then restart ComfyUI and reload the page. It needs ComfyUI 0.49 or newer. The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/comfyui.md) goes through it step by step.
 
 ## Use
 

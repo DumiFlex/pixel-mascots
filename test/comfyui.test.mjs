@@ -18,7 +18,7 @@ const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url)),
     });
     return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
   };
-const { edges, onScreen, pressed, seenAs, createSignals, createKeep, MINE, RUNS, LANGS } = await load(
+const { edges, beside, onScreen, pressed, seenAs, createSignals, createKeep, MINE, RUNS, LANGS } = await load(
   `export * from './comfyui/src/places.js'; export * from './comfyui/src/signals.js'; export * from './comfyui/src/keep.js';
    export * from './comfyui/src/words.js'; export { LANGS } from './plugin/src/lang.js';`,
 );
@@ -29,7 +29,9 @@ const others = JSON.parse(read('comfyui/src/lang.json')),
   tick = () => new Promise(r => setTimeout(r, 0));
 
 test('a node is a place where its upper edge shows', () => {
-  assert.deepEqual(edges([node(1, 100, 200, 400, 300)], screen), [{ id: 1, x0: 100, x1: 400, y: 200, all: [100, 400] }]);
+  assert.deepEqual(edges([node(1, 100, 200, 400, 300)], screen), [
+    { id: 1, x0: 100, x1: 400, y: 200, all: [100, 400], pad: [0, 0] },
+  ]);
   assert.deepEqual(edges([node(1, 100, 200, 150, 300)], screen), [], 'too narrow');
   assert.deepEqual(edges([node(1, 100, -50, 400, 300)], screen), [], 'above the canvas');
   assert.equal(edges([node(1, -100, 200, 400, 300)], screen)[0].x0, 0, 'only as far as the canvas goes');
@@ -45,6 +47,29 @@ test('a node behind another one keeps its widest free part', () => {
     edges([l[0], node(3, 90, 100, 510, 260)], screen).map(e => e.id),
     [3],
   );
+});
+test('where the canvas cuts a node off, they keep room for a tail', () => {
+  const area = { x0: 100, y0: 0, x1: 900, y1: 600 },
+    [a, b] = edges(
+      [
+        { id: 1, x0: 0, y0: 100, x1: 400, y1: 200 },
+        { id: 2, x0: 500, y0: 100, x1: 700, y1: 200 },
+      ],
+      area,
+    );
+  assert.ok(a.pad[0] > 0);
+  assert.deepEqual([a.pad[1], ...b.pad], [0, 0, 0]);
+});
+test('in app mode nobody has a place in front of the finished pictures', () => {
+  const area = { x0: 0, y0: 0, x1: 1200, y1: 800 },
+    clear = (l, row) => l.every(([a, b]) => b <= row.x0 || a >= row.x1);
+  const middle = { x0: 400, x1: 800, y0: 700, y1: 780 },
+    left = { x0: 60, x1: 700, y0: 700, y1: 780 };
+  assert.ok(beside(middle, area).every(Boolean));
+  assert.ok(clear(beside(middle, area), middle));
+  assert.equal(beside(left, area)[0], null);
+  assert.ok(clear([beside(left, area)[1]], left));
+  assert.equal(beside({ ...middle, x0: 50, x1: 1150 }, area), null);
 });
 test('the boxes of nodes follow the zoom', () => {
   const ds = { scale: 0.5, offset: [100, 0] },

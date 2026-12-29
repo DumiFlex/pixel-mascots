@@ -6,7 +6,7 @@ Sie leben auf der Arbeitsfläche von [ComfyUI](https://github.com/Comfy-Org/Comf
 
 <img src="../../guides/images/comfyui.gif" width="800" alt="ComfyUI, während ein Workflow läuft: Rollo geht zu dem Node, der gerade arbeitet, und wechselt dort die Farbe, und Bruno macht dem Fortschrittsfenster Platz. Als das Bild da ist, feiern alle auf den Nodes">
 
-Du brauchst ComfyUI 0.50 oder neuer. Es geht mit den klassischen Nodes, mit Nodes 2.0 und im App-Modus.
+Du brauchst ComfyUI 0.49 oder neuer. Es geht mit den klassischen Nodes, mit Nodes 2.0 und im App-Modus.
 
 ## Installation
 
