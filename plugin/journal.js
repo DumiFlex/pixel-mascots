@@ -37,7 +37,7 @@ function files(dir) {
 
 // desktop/main/moment.js
 var MOST = 1e3;
-var FRAMES = 160;
+var FRAMES = 240;
 var WEEK = 7 * 864e5;
 var LARGE = 4e5;
 var ID = /^[0-9a-f]{12}$/;
@@ -52,7 +52,8 @@ var ICONS = ["egg", "heart", "time", "star"];
 var text = (x, most = 80) => typeof x === "string" ? x.slice(0, most) : "";
 var whole = (x, from, to) => Number.isFinite(x) ? Math.min(to, Math.max(from, Math.round(x))) : from;
 var list = (l, most, one) => Array.isArray(l) ? l.slice(0, most).map(one) : [];
-var boxed = (l) => Array.isArray(l) && l.length === 4 && l.map((x) => whole(x, 0, 264));
+var share = (x) => Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
+var boxed = (l) => Array.isArray(l) && l.length === 4 && l.map((x) => whole(x, 0, 300));
 var cleanClothes = (raw) => Object.fromEntries(
   Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k, v]) => k.length <= 60 && k !== "__proto__" && typeof v === "string" && WEAR.test(v)).slice(0, 20)
 );
@@ -103,6 +104,8 @@ function cleanFilm(raw) {
     cuts,
     ms: cuts.map((_, i) => whole(raw.ms?.[i], 20, 2e3)),
     still: whole(raw.still, 0, cuts.length - 1),
+    ...Array.isArray(raw.dark) && { dark: cuts.map((_, i) => share(raw.dark[i])) },
+    // how dark it was behind them
     ...poses && { poses }
   };
 }
@@ -110,11 +113,25 @@ var PARTS = 400;
 var THINGS = 3e3;
 var HEAVY = 12e6;
 var at = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
+var size = (x) => Number.isFinite(x) ? Math.min(4e3, Math.max(0, x)) : 1;
+var short = (x, deep = 0) => Number.isFinite(x) || typeof x === "boolean" || typeof x === "string" && x.length <= 80 || deep < 4 && !!x && typeof x === "object" && Object.keys(x).length <= 40 && Object.values(x).every((v) => short(v, deep + 1));
+var cleanLook = (l) => {
+  if (!l || typeof l !== "object" || !short(l)) return null;
+  const all = (x, most = 40) => Array.isArray(x) && x.length > 0 && x.length <= most && x.every(Array.isArray);
+  if (l.shade && (!all(l.shade.stops) || !["linear", "radial", "conic"].includes(l.shade.kind))) return null;
+  if (l.shade?.head !== void 0 && typeof l.shade.head !== "string") return null;
+  if (l.cut && !all(l.cut) || l.edge && !Array.isArray(l.edge)) return null;
+  if (l.shadows && !(Array.isArray(l.shadows) && l.shadows.every((s) => Array.isArray(s?.at)))) return null;
+  return Object.fromEntries(
+    ["colour", "shade", "cut", "round", "edge", "shadows", "light"].filter((k) => k in l).map((k) => [k, l[k]])
+  );
+};
 function part(p, things) {
   if (!p || typeof p !== "object" || !at(p.m, 6)) return null;
   const where = {
     m: p.m,
     ...at(p.clip, 4) && { clip: p.clip },
+    ...at(p.within, 4) && { within: p.within },
     ...Number.isFinite(p.fade) && { fade: Math.min(1, Math.max(0, p.fade)) }
   };
   if (typeof p.pet === "string") {
@@ -128,10 +145,20 @@ function part(p, things) {
     };
   }
   if (Number.isInteger(p.thing)) return p.thing >= 0 && p.thing < things ? { thing: p.thing, ...where } : null;
+  if (p.look) {
+    const look = cleanLook(p.look);
+    return look && { look, wide: size(p.wide), tall: size(p.tall), ...where };
+  }
   if (typeof p.colour !== "string") return null;
   const colour = text(p.colour, 60);
   if (typeof p.text === "string")
-    return { text: text(p.text), colour, size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9, ...where };
+    return {
+      text: text(p.text),
+      colour,
+      size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9,
+      ...at(p.mid, 2) && { mid: p.mid },
+      ...where
+    };
   return { colour, wide: whole(p.wide, 1, 600), tall: whole(p.tall, 1, 600), ...where };
 }
 function cleanPoses(raw, n) {

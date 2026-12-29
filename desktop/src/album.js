@@ -83,7 +83,12 @@ export function createAlbum({ React, store, desktop, moments, shares, stills, t,
   /* ---- what is in the book ---- */
   async function drawn(id) {
     if (!films.has(id)) {
-      const f = desktop.film(id).then(async x => x && { ...x, cuts: await Promise.all(x.cuts.map(image)) });
+      const f = desktop.film(id).then(async x => {
+        if (!x) return x;
+        const cuts = await Promise.all(x.cuts.map(image));
+        x.dark?.forEach((k, i) => k && (cuts[i].dark = k));
+        return { ...x, cuts };
+      });
       f.catch(() => films.delete(id));
       films.set(id, f);
       if (films.size > CACHED) films.delete(films.keys().next().value);
@@ -129,7 +134,7 @@ export function createAlbum({ React, store, desktop, moments, shares, stills, t,
     const [what, id] = scene.split(':');
     return id ? t('book_room', { name: store.nameOf(id) }) : t(`back_${what}`);
   };
-  const lay = (r, as) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null });
+  const lay = (r, as, low) => pictures.layOut(r, as, { t, face: as === 'postcard' ? stamped(r.by) : null, low });
   const whenOf = r => `${longDate(r.at)}, ${new Date(r.at).toTimeString().slice(0, 5)}`;
 
   /* ---- the pages ---- */
@@ -239,7 +244,7 @@ export function createAlbum({ React, store, desktop, moments, shares, stills, t,
         waits: m.waits,
         fresh: m.diary || shown.has(m.id),
         wide: wideAsPhoto(m),
-        laid: lay(m, 'photo'),
+        laid: lay(m, 'photo', true),
         cut,
         card: n === 2 && { laid: lay(m, 'card'), cut },
       });
@@ -649,7 +654,7 @@ export function createAlbum({ React, store, desktop, moments, shares, stills, t,
           m = { ...rest, id: newId(), as: v.as, fresh: true, diary: true },
           ok = await desktop.store({ ...m, cuts: cuts.map(c => c.toDataURL()) });
         if (ok) {
-          const { ms, still, poses, ...plain } = m;
+          const { ms, still, poses, dark, ...plain } = m;
           edits++;
           book = { ...book, moments: [...book.moments, plain] };
           changed();
@@ -1122,7 +1127,7 @@ export function createAlbum({ React, store, desktop, moments, shares, stills, t,
       if (!k) return null;
       const r = pictures.take({ list: shots, i: last ? shots.length - 1 : k.at, only: on?.by, store, now: new Date() });
       if (!r) return null;
-      const { cuts, ms, still, poses, ...plain } = {
+      const { cuts, ms, still, poses, dark, ...plain } = {
           ...r,
           id: newId(),
           as: 'photo',
@@ -1132,11 +1137,11 @@ export function createAlbum({ React, store, desktop, moments, shares, stills, t,
           ...(first && { first }),
           taker: by,
         },
-        ok = await desktop.store({ ...plain, ms, still, poses, cuts: cuts.map(c => c.toDataURL()) });
+        ok = await desktop.store({ ...plain, ms, still, poses, dark, cuts: cuts.map(c => c.toDataURL()) });
       if (!ok) return null;
       edits++;
       book = { ...book, moments: [...book.moments, plain] };
-      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses }));
+      films.set(plain.id, Promise.resolve({ cuts, ms, still, poses, dark }));
       const waits = book.moments.filter(m => m.waits && !m.first);
       if (waits.length > WAITING) settle(waits[0].id, false);
       changed();

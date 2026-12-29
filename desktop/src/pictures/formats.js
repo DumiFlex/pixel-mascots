@@ -37,11 +37,13 @@ const paper = (w, h, colour = '#fffdf7', low = '#e9e3d6') => {
 const wideOf = cut => cut.box[2] - cut.box[0],
   highOf = cut => cut.box[3] - cut.box[1];
 
-export function photo({ facts, cut, look }) {
+/* low: as tall as all the others, for a page where every one has its place */
+export function photo({ facts, cut, look, low }) {
   const w = wideOf(cut) > 94 ? (wideOf(cut) > 168 ? 254 : 172) : 98,
-    h = 100,
-    p = paper(w + 18, 140),
-    { under, ...at } = behind(w, h, 88, cut, look),
+    /* somebody on somebody's back needs more paper */
+    h = low ? 100 : Math.max(100, Math.min(236, Math.ceil(cut.ground - cut.box[1]) + 18)),
+    p = paper(w + 18, h + 40),
+    { under, ...at } = behind(w, h, h - 12, cut, look),
     [over, x] = make(w, h);
   /* light on the glass */
   for (let j = 0; j < h; j++) {
@@ -53,8 +55,8 @@ export function photo({ facts, cut, look }) {
   box(p.x, '#c9c2b4', 8, 8, w + 2, 1);
   box(p.x, '#c9c2b4', 8, 8, 1, h + 2);
   p.window(9, 9, under, over);
-  const n = p.title(facts.name, p.w / 2, 125, { align: 'center', colour: '#3b3448', most: w, lines: 1 });
-  p.small(facts.date, p.w / 2, n > 1 ? 137 : 135, { align: 'center', colour: '#9a92a6', size: n > 1 ? 6.4 : 7.4 });
+  const n = p.title(facts.name, p.w / 2, h + 25, { align: 'center', colour: '#3b3448', most: w, lines: 1 });
+  p.small(facts.date, p.w / 2, h + (n > 1 ? 37 : 35), { align: 'center', colour: '#9a92a6', size: n > 1 ? 6.4 : 7.4 });
   return { print: p, ...at };
 }
 

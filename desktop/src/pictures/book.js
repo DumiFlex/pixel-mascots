@@ -3,7 +3,7 @@
 import { paint } from '../../../player/index.js';
 import { month, weekday } from '../dates.js';
 import { show } from './show.js';
-import { DARK, Print, box, dice, dots, grain, line, make, measure, mix } from './grid.js';
+import { DARK, Print, box, dice, dim, dots, grain, line, make, measure, mix } from './grid.js';
 
 const PAPER = '#fdf4df',
   SHADE = '#eddfc1',
@@ -1019,6 +1019,7 @@ export function alone({
       box(x, DARK, f, top, m, 38);
       const [see, v] = make((m - 2) * 2, 72);
       v.drawImage(strip.back, Math.round((see.width - strip.back.width) / 2), 0);
+      dim(v, q, see.width, 72);
       if (q) v.drawImage(q, Math.round(see.width / 2 - 132), strip.down);
       p.lies.push({ picture: see, x: f + 1, y: top + 1, w: m - 2, h: 36 });
     };

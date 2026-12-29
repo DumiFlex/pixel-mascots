@@ -39,6 +39,13 @@ export const box = (x, colour, a, b, w = 1, h = 1) => {
   x.fillStyle = colour;
   x.fillRect(Math.round(a), Math.round(b), w, h);
 };
+/* How dark it is behind them, in the middle of something with a spotlight. It is the same dark as on the screen (player/style.css) */
+export const dim = (x, cut, w, h) => {
+  if (!cut?.dark) return;
+  x.globalAlpha = cut.dark;
+  box(x, '#07060f', 0, 0, w, h);
+  x.globalAlpha = 1;
+};
 export const line = (x, colour, a, b, w, h) => {
   box(x, colour, a, b, w, 1);
   box(x, colour, a, b + h - 1, w, 1);
@@ -160,6 +167,7 @@ export function develop(print, k, cut, dx, dy, to) {
     const see = make(hole.w, hole.h),
       f = k / (print.far || 1); // the window of a small card may look from further away
     see[1].drawImage(hole.under, 0, 0);
+    dim(see[1], cut, hole.w, hole.h);
     if (cut) see[1].drawImage(cut, dx, dy);
     if (hole.over) see[1].drawImage(hole.over, 0, 0);
     x.imageSmoothingEnabled = f % 1 > 0;

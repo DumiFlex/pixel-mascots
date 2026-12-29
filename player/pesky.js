@@ -71,7 +71,9 @@ export const PESKY = {
       g.do(x => ((x.dir = d), x.loop(x.pick('waiting'))));
       await s.wait(900);
       s.say('No.', 1400);
+      s.shot([p, q]);
       await s.wait(1200);
+      s.endShot();
       if (heavy(q) > heavy(p)) {
         /* that one doesn't stop for anybody */
         const far = x0 + d * Math.max(0, room - p.half);
@@ -225,12 +227,14 @@ export const PESKY = {
         return true;
       });
       s.burst(x0 + d * (bank - 10 * u), s.ground.y - 5 * u, ['#ffe168', '#ffffff'], 12, 30 * u, 2 * u);
+      s.shot([p, q], it);
       await s._(done);
       /* and now the rest of it: the same low reach, and it comes along */
       const got = s.play(snip, { rate: 1.3 });
       await s.wait((24 / p.pack.fps(snip) / 1.3) * 1000);
       by = p;
       await s._(got);
+      s.endShot();
       await s._(p.stride(clamp(x0 + d * (lurk + 30 * u), a, b), { ...p.pack.moves.walk, rate: 1.5 }));
       p.dir = -d;
       p.loop(p.idle());
@@ -342,6 +346,7 @@ export const PESKY = {
           s.bit(x, y1, { color: '#c8ecff', size: 1.6 * u, delay: 330, ms: 220, to: [[rnd(-6, 6) * u, -5 * u, 0]] });
       });
       wet = true;
+      s.shotWhile(() => !over && Math.abs(p.x - q.x) < q.half * 0.6, [p, q]);
       const t0 = now(),
         most = likes ? 3600 : 15000;
       await s._(
@@ -426,6 +431,8 @@ export const PESKY = {
       on = false;
       if (!g.here) return;
       if (q.pack.insulated) {
+        s.shot([p, q]);
+        s.wait(900).then(() => s.endShot());
         g.do(x => x.loop(has(x, 'unmoved') ? x.pick('unmoved') : x.pick('quiet')));
         await s._(first);
         await s.wait(700);
@@ -440,6 +447,8 @@ export const PESKY = {
         return;
       }
       s.burst(q.x, q.y - q.high * 0.5, ['#ffe168', '#ffffff'], 18, 48 * u, 2 * u);
+      s.shot([p, q]);
+      s.wait(420).then(() => s.endShot());
       const hurt = g.do(async x => {
         await x.fall(-side * 60, -640);
         await x.act('scared', { rate: 1.3 });
@@ -504,7 +513,9 @@ export const PESKY = {
         });
         await s.jump(s.ground, clamp(mid - side * gap, a, b), { high: q.high + 14 * u });
         side = -side;
+        s.shot([p, q]);
         await innocent(s, p, side, 900);
+        s.endShot();
       }
       if (!g.here) return;
       p.dir = -side;
@@ -551,6 +562,8 @@ export const PESKY = {
         const from = q.x;
         p.dir = d;
         p.loop(p.pack.moves.walk.id, { rate: 1.2 });
+        s.shot([p, q]);
+        s.wait(ms).then(() => s.endShot());
         await s.carry(ms, t => {
           if (!g.here) return;
           q.x = clamp(from + d * way * ease(t), a, b);
