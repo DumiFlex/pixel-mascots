@@ -31,26 +31,55 @@ const top = (base, i, seed = 40, high = 0.8, amp = 0.15) =>
 let snowy = false,
   hat = [];
 export function scene({ w, h, base, box }) {
-  ['#1a1520', '#211824', '#2b1c28', '#3a2129', '#512a27'].forEach((c, i, l) => box(c, 0, base * (i / l.length) ** 1.15, w, h));
-  for (let i = 0; i < w / 5; i++)
-    box(i % 4 ? '#7d6a78' : '#e9d3b0', Math.floor(hash(i) * w), Math.floor(hash(i + 500) * base * 0.62), 1, 1);
-  const row = (wide, high, amp, seed, [face, shade, edge], snow) => {
+  /* the sky, one colour woven into the next, and light from below on its edge */
+  const SKY = ['#120f1c', '#17121f', '#1d1523', '#251926', '#301d29', '#3f232b', '#55292a', '#6e3228'],
+    WEAVE = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < h; y++) {
+    const at = Math.min(1, y / (base * 0.86)) ** 1.25 * (SKY.length - 1),
+      i = Math.min(SKY.length - 2, Math.floor(at));
+    box(SKY[i], 0, y, w, 1);
+    for (let x = 0; x < w; x++) if (WEAVE[(y % 4) * 4 + (x % 4)] / 16 < at - i) box(SKY[i + 1], x, y, 1, 1);
+  }
+  for (let i = 0; i < w / 4; i++) {
+    const x = Math.floor(hash(i) * w),
+      y = Math.floor(hash(i + 500) * base * 0.62);
+    box(i % 4 ? '#7d6a78' : '#e9d3b0', x, y, 1, 1);
+    if (i % 23 === 5) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) box('#8d7a80', x + a, y + b, 1, 1); // prettier-ignore
+  }
+  const row = (wide, high, amp, seed, [face, shade, edge, light, dark], snow) => {
     for (let i = -1; i * wide < w; i++) {
       const x = i * wide,
         y = top(base, i, seed, high, amp),
         cut = Math.round(wide * 0.62);
       box(face, x, y, wide, h);
       box(shade, x + cut, y + 1, wide - cut, h);
-      box(edge, x + 1, y - 1, wide - 2, 2);
+      box(light, x + 1, y + 2, 2, h);
+      box(dark, x + wide - 1, y + 1, 1, h);
+      /* where it broke into blocks when it cooled down */
+      for (let j = y + 9 + hash(i + seed) * 14, n = 0; j < h; j += 13 + hash(i * 7 + n++) * 17) {
+        box(dark, x, j, wide, 1);
+        box(edge, x + 1, j + 1, cut - 1, 1);
+      }
+      for (let j = 0; j < 5; j++)
+        box(j % 2 ? dark : edge, x + 2 + hash(i + j * 9) * (wide - 4), y + 6 + hash(i * 3 + j) * (h - y), 1 + (j % 2), 1);
+      /* the top, seen a little from above */
+      box(dark, x, y - 3, wide, 4);
+      box(edge, x + 1, y - 3, wide - 2, 3);
+      box(light, x + 2, y - 2, wide - 5, 1);
       if (snowy) {
-        box(snow, x, y - 2, wide, 2);
+        box(snow, x, y - 3, wide, 3);
         box(snow, x + 1 + Math.floor(hash(i) * 4), y, Math.floor(wide / 2), 1);
       }
-      if (hash(i + seed * 7) > 0.72) for (let j = 0; j < 9; j++) box('#c23a10', x + 3 + ((j >> 1) % 2), y + 5 + j, 1, 1);
+      if (hash(i + seed * 7) > 0.72)
+        for (let j = 0; j < 11; j++) {
+          const at = x + 3 + ((j >> 1) % 2);
+          box('#7a2a1a', at - 1, y + 5 + j, 3, 1);
+          box(j % 5 === 2 ? '#ffc04d' : '#ff7a33', at, y + 5 + j, 1, 1);
+        }
     }
   };
-  row(9, 0.6, 0.16, 3, ['#46303a', '#3b2831', '#563b42'], '#a9b6cc');
-  row(WIDE, 0.8, 0.15, 40, ['#2f2530', '#261e28', '#433540'], '#dfe9f5');
+  row(9, 0.6, 0.16, 3, ['#46303a', '#3b2831', '#6a4a50', '#533a43', '#2a1b24'], '#a9b6cc');
+  row(WIDE, 0.8, 0.15, 40, ['#352a38', '#2a212e', '#5a4a58', '#43364a', '#19131d'], '#dfe9f5');
   const at = hat.map(([x, y]) => [x * w, y * base]);
   at.forEach(([x, y], i) => {
     const [x1, y1] = at[i + 1] || (at.length === HAT.length ? at[0] : [x, y]),
@@ -69,7 +98,8 @@ export function setup(page) {
   const { stage, me, mascots, say } = page,
     { world } = mascots,
     back = document.getElementById('scene'),
-    floor = () => stage.clientHeight - 74;
+    floor = () => stage.clientHeight - 14,
+    here = () => page.place() === 'columns';
   const sheet = () => {
     const c = document.createElement('canvas');
     c.className = 'weather';
@@ -93,7 +123,7 @@ export function setup(page) {
   let f = 0;
   const flakes = () => {
     const { x, w, h } = clean(snow);
-    if (!snowy) return;
+    if (!snowy || !here()) return;
     f++;
     for (let i = 0; i < w / 4; i++) {
       const big = i % 5 === 0;
@@ -174,7 +204,11 @@ export function setup(page) {
       kind = Math.floor(Math.random() * little.names.length);
     hole.className = 'tenant';
     hole.ariaHidden = 'true';
-    Object.assign(hole.style, { left: `${mid - (little.w * ZOOM) / 2}px`, top: `${y - little.h * ZOOM}px`, height: `${little.h * ZOOM}px` });
+    Object.assign(hole.style, {
+      left: `${mid - (little.w * ZOOM) / 2}px`,
+      top: `${y - little.h * ZOOM}px`,
+      height: `${little.h * ZOOM}px`,
+    });
     c.style.width = `${little.w * ZOOM}px`;
     hole.append(c);
     back.after(hole);
@@ -206,6 +240,7 @@ export function setup(page) {
     before = 0,
     fade = 0;
   back.addEventListener('click', e => {
+    if (!here()) return;
     const b = stage.getBoundingClientRect(),
       x = e.clientX - b.left,
       y = e.clientY - b.top,
@@ -258,7 +293,10 @@ export function setup(page) {
   };
   const more = [
     [/\b(birthday|cake)\b/i, does('cake', ['Happy birthday! I left you the plate.'])],
-    [/\b(christmas|xmas|santa|carols?|holidays?)\b/i, () => (wear('santa'), does('carols', ['Happy holidays from all the pebbles.'])())],
+    [
+      /\b(christmas|xmas|santa|carols?|holidays?)\b/i,
+      () => (wear('santa'), does('carols', ['Happy holidays from all the pebbles.'])()),
+    ],
     [/\b(good ?night|sleep|tired)\b/i, () => me().sleep()],
     [/\b(thanks?|thank you|love|good (boy|rock|wizard))\b/i, does('hearts', ['Now I am warm all the way through.'])],
     [/\b(hi|hello|hey|hallo|hola)\b/i, does('hello', ['Hello! Pull up a rock.'])],

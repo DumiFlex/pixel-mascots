@@ -32,7 +32,7 @@ const mascots = createMascots({
     things: 4,
   },
   places: [
-    { id: 'box', elements: () => [$('box')] },
+    { id: 'box', elements: () => [$('floor')] },
     { id: 'ceiling', hang: true, elements: () => [$('branch')] },
   ],
   quakes: () => stage,
