@@ -82,7 +82,7 @@ test('the first wish of a day comes after a while on screen, and there is only o
   /* nobody minds when nothing comes of it, and nobody asks again */
   await live((WISH.stays - 0.5) * 60000);
   assert.ok(wishes.on);
-  await until(() => ((world.touched = time), !wishes.on), 5 * 60000); // only the time it can be seen counts
+  await until(() => ((world.touched = time), !wishes.on), 20 * 60000); // only the time it can be seen counts, and Gus may sit in his nest for five minutes
   assert.ok(!world.pets[0].bubble);
   odds.t += 5 * 3600;
   await live(10000);
