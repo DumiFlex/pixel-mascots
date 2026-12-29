@@ -130,7 +130,7 @@ id]?.includes(x)))&&!`${o.colour||""}`.includes(":");function round(pack,id,f,cy
 total(id,1);if(!(!(loop2>0)||f<into+loop2||f>=pack.total(id,cycles)-pack.outro(id)-loop2))return into+loop2+(f-into)%loop2}var nameOf=v=>{if(v===null||["string","number","boolean",
 "undefined"].includes(typeof v))return typeof v=="string"?JSON.stringify(v):`${v}`;if(Array.isArray(v)){let l=v.map(nameOf);return l.includes("")?"":`[${l}]`}if(typeof v!="object"||
 Object.getPrototypeOf(v)!==Object.prototype)return"";let s="{";for(let k in v){if(v[k]===void 0)continue;let n=nameOf(v[k]);if(!n)return"";s+=`${k}:${n},`}return s+"}"},watch=room2=>{
-let seen3={asked:!1},l=[];return room2.forEach((v,i)=>Object.defineProperty(l,i,{enumerable:!0,get:()=>(seen3.asked=!0,v)})),[seen3,l]},Kept=class{constructor(w,h,x,y,wide4,inks4,dots3){
+let seen4={asked:!1},l=[];return room2.forEach((v,i)=>Object.defineProperty(l,i,{enumerable:!0,get:()=>(seen4.asked=!0,v)})),[seen4,l]},Kept=class{constructor(w,h,x,y,wide4,inks4,dots3){
 Object.assign(this,{w,h,x,y,wide:wide4,inks:inks4,dots:dots3})}get bytes(){return 120+this.dots.length+this.inks.length*4}fill(q2){let{w,x,y,wide:wide4,inks:inks4,dots:dots3}=this;
 for(let i=0,at4=y*w+x;i<dots3.length;at4+=w)for(let a=0;a<wide4;a++,i++)q2[at4+a]=inks4[dots3[i]]}like(o){let same3=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);return this.
 w===o.w&&this.h===o.h&&this.x===o.x&&this.y===o.y&&this.wide===o.wide&&same3(this.inks,o.inks)&&same3(this.dots,o.dots)}};function keep(px,w,h,ink3){let x0=w,x1=-1,y0=h,y1=-1;for(let y=0,
@@ -141,7 +141,7 @@ at4.set(c,n=inks4.length),inks4.push(ink3(c))}dots3[i]=n}return new Kept(w,h,x0,
 clear(),this.bytes=0}name(pack,id,f,o){let{cycles,room:room2,from,mix:mix6,...look3}=o;if(from||!pack.anims[id])return"";let n=nameOf(look3),at4=n&&calm(pack,look3)?round(pack,id,f,
 cycles):void 0;if(!n)return"";let p=this.ids.get(pack);return p||this.ids.set(pack,p=++this.count),`${p} ${id} ${at4??`${f}!`} ${cycles} ${n}`}get(pack,id,f,o){let name=!o.settled&&
 (o.gaze||o.lx!==void 0)||pack.custom?"":this.name(pack,id,f,o);if(!name)return{drawn:pack.draw(id,f,o)};let kept3=this.find(name);if(kept3===ROOM&&(kept3=this.find(name+=` ${o.room}`)),
-kept3)return{kept:kept3};let[seen3,room2]=o.room?watch(o.room):[],drawn4=pack.draw(id,f,room2?{...o,room:room2}:o);return seen3?.asked&&!name.endsWith(` ${o.room}`)&&(this.put(name,
+kept3)return{kept:kept3};let[seen4,room2]=o.room?watch(o.room):[],drawn4=pack.draw(id,f,room2?{...o,room:room2}:o);return seen4?.asked&&!name.endsWith(` ${o.room}`)&&(this.put(name,
 ROOM),name+=` ${o.room}`),{drawn:drawn4,kept:this.put(name,keep(drawn4,pack.W,pack.H,this.ink))}}find(name){let x=this.named.get(name);if(x)return this.named.delete(name),this.named.
 set(name,x),x}put(name,x){if(x){if(x!==ROOM){let sum4=x.x*31+x.y;for(let i=0;i<x.dots.length;i++)sum4=Math.imul(sum4,31)+x.dots[i]|0;let was=this.alike.get(sum4);was?.like(x)?x=was:
 (x.sum=sum4,x.names=0,this.alike.set(sum4,x),this.bytes+=x.bytes),x.names++}for(this.named.set(name,x),this.bytes+=name.length+120;this.bytes>this.most&&this.named.size>1;){let[old,
@@ -678,7 +678,7 @@ song?.pets.has(pet)||this.muted.has(pet)||pet.hushed)}desk(c){if(this.table?.c==
 (into.gain.value=1/ROOM2,bend.curve=LEAN,into.connect(bend).connect(c.destination)):into.connect(c.destination),this.table={c,into},this.ears(),into}ears(){let into=this.table?.into,
 n=this.world.settings.ears==="single"?1:2;!into||into.channelCount===n||(into.channelCount=n,into.channelCountMode="explicit")}side(pet){let w=this.world.layer?.clientWidth;return w?
 clamp(pet.x/w*2-1,-1,1)*.5:0}lasts(pet){let p=pet.player,left=p.length-(p.on?0:pet.pack.outro(p.id))-p.f;return!pet.gone&&!pet.pack.anims[p.id].once&&left/(pet.pack.fps(p.id)*p.rate)>=
-1}goes({pet,id,seen:seen3}){return pet?.player.id===id&&this.time()-seen3<=500&&this.lasts(pet)}play(pack,name,side=0,{pitch=1,loud=1,ease:ease4=1,pet,scene:scene2}={}){if(!this.on)
+1}goes({pet,id,seen:seen4}){return pet?.player.id===id&&this.time()-seen4<=500&&this.lasts(pet)}play(pack,name,side=0,{pitch=1,loud=1,ease:ease4=1,pet,scene:scene2}={}){if(!this.on)
 return 0;let x=this.samples(pack,name),tune2=x?.duration>TUNE2;tune2||(loud*=ease4);let c=x&&loud>0&&this.wake();if(!c)return 0;let now3=this.tune;if(tune2&&this.song||tune2&&now3&&
 (now3.pet===pet?now3.name===name:!pet?.answers))return 0;if(tune2)this.end();else for(;this.voices.length>=VOICES;)this.fade(this.voices.shift());if(c.state!=="running")for(let v of this.
 voices.splice(0))v.gain.disconnect?.();let from=c.createBufferSource(),gain=c.createGain(),pan=c.createStereoPanner?.(),voice={from,gain,c,packing:!!pet&&this.packing(pet)};return from.
@@ -707,8 +707,8 @@ function nap(w,t){if(!calm2(w,t))return 0;let next=t+100;for(let{player:q2}of w.
 each;on3-due3>1&&(q2.t0+=on3-due3),next=Math.min(next,q2.redraw?t:Math.max(due3,on3))}return next-t>12?next-t:0}function listen(world){if(typeof ResizeObserver>"u")return null;let stir=()=>{
 world.stirred=performance.now(),world.wake()},foreign=e=>{world.layer.contains(e.target)||stir()},dragged=e=>{e.buttons&&stir()},known5=new Set,sizes=new ResizeObserver(l=>{let news=!1;
 for(let{target}of l)known5.has(target)?news=!0:known5.add(target);news&&(world.dozed&&world.step(performance.now()),stir())}),on3=[["scroll",stir],["resize",stir],["transitionrun",
-foreign],["animationstart",foreign],["pointermove",dragged]],how={passive:!0,capture:!0};for(let[name,fn]of on3)addEventListener(name,fn,how);let seen3=new Set;return{see(elements){
-let now3=new Set(elements.filter(e=>e instanceof Element));for(let e of seen3)now3.has(e)||(sizes.unobserve(e),known5.delete(e));for(let e of now3)seen3.has(e)||sizes.observe(e);seen3=
+foreign],["animationstart",foreign],["pointermove",dragged]],how={passive:!0,capture:!0};for(let[name,fn]of on3)addEventListener(name,fn,how);let seen4=new Set;return{see(elements){
+let now3=new Set(elements.filter(e=>e instanceof Element));for(let e of seen4)now3.has(e)||(sizes.unobserve(e),known5.delete(e));for(let e of now3)seen4.has(e)||sizes.observe(e);seen4=
 now3},stop(){for(let[name,fn]of on3)removeEventListener(name,fn,how);sizes.disconnect()}}}var NEAR=360,FULL2=160,TEMPER={speed:5,patience:14},REST3=25,ease2=(dt,speed)=>1-Math.exp(-dt*speed),Gaze=class{constructor(temper){this.temper={...TEMPER,...temper},this.k=this.qk=
 this.x=this.y=this.qx=this.qy=0,this.mid={k:0,x:0,y:0},this.spent=this.rest=0}step(dt,at4,unit){let{speed,patience:patience2}=this.temper,near3=at4&&Math.hypot(at4.dx,at4.dy)<NEAR*
 Math.max(1,unit);this.rest>0?this.rest=Math.max(0,this.rest-dt):near3?(this.spent+=dt,this.spent>patience2&&([this.rest,this.spent]=[REST3,0])):this.spent=Math.max(0,this.spent-dt/
@@ -982,8 +982,8 @@ p.dir*x*p.cell,p.y-y*p.cell]},DOTS=[0,1,-1,2,-2,3,-3,4,-4].map(y=>[y,"#01020"+(y
 if(!floors.has(pack)&&id){let row3=1/0;h.items.floor=(d,x,y)=>row3=Math.round(y),pack.draw(id,pack.total(id)-1,{item:"floor",had:!0,steady:!0,dir:pack.turn==="dir"?1:pack.faces}),floors.
 set(pack,row3)}return floors.get(pack)??1/0},holds=q2=>{let{pack}=q2,h=pack.hands;if(!h)return mouth(q2);grips.has(pack)||grips.set(pack,{});let known5=grips.get(pack),dir=pack.turn===
 "dir"?q2.dir:pack.faces;if(!(dir in known5)){h.items.nothing??=()=>{},h.items.dot??=(d,x,y)=>{let draw3=()=>DOTS.forEach(([v,c])=>h.rect(d,Math.round(x+h.at[0]),Math.round(y+h.at[1])+
-v,1,1,c));h.whole?h.whole(x,y,draw3):draw3()},h.items.dot.grip=h.at;let px=pack.draw(pack.moves.carry.id,0,{item:"dot",had:!0,steady:!0,cycles:1e6,dir}),seen3=DOTS.map(([v,c])=>[v,
-px.indexOf(c)]).find(([,i])=>i>=0);known5[dir]=seen3?[seen3[1]%pack.W+.5-pack.feet.x,pack.feet.y-Math.floor(seen3[1]/pack.W)-.5+seen3[0]]:null}let at4=known5[dir];return at4?[q2.x+
+v,1,1,c));h.whole?h.whole(x,y,draw3):draw3()},h.items.dot.grip=h.at;let px=pack.draw(pack.moves.carry.id,0,{item:"dot",had:!0,steady:!0,cycles:1e6,dir}),seen4=DOTS.map(([v,c])=>[v,
+px.indexOf(c)]).find(([,i])=>i>=0);known5[dir]=seen4?[seen4[1]%pack.W+.5-pack.feet.x,pack.feet.y-Math.floor(seen4[1]/pack.W)-.5+seen4[0]]:null}let at4=known5[dir];return at4?[q2.x+
 (q2.mirrored?-1:1)*at4[0]*q2.cell,q2.y-at4[1]*q2.cell]:mouth(q2)};function bottomOf(q2,item){let{pack}=q2,dir=pack.turn==="dir"?q2.dir:pack.faces,draw3=item2=>pack.draw(pack.moves.
 carry.id,0,{item:item2,had:!0,steady:!0,cycles:1e6,dir}),empty=draw3(lend(pack,"nothing")),t=draw3(item),x0=1/0,x1=-1,y1=-1;return t.forEach((c,i)=>{if(c===empty[i])return;let x=i%
 pack.W;x0=Math.min(x0,x),x1=Math.max(x1,x),y1=Math.floor(i/pack.W)}),x1<0?holds(q2):[q2.x+(q2.mirrored?-1:1)*((x0+x1+1)/2-pack.feet.x)*q2.cell,q2.y-(pack.feet.y-y1-1)*q2.cell]}var spots=new WeakMap;
@@ -1192,9 +1192,9 @@ hands;if(!h)return"";let id=`pail ${a.toFixed(1)} ${full2}`;if(!h.items[id]){let
 Math.max(2,Math.min(HANDLE,Math.floor(grip)-H2)),a*face8,full2),low=Math.max(...dots3.map(([,j])=>j));h.items[id]=(d,x,y)=>{let u=Math.round(x+h.at[0])+hx,ground=floorOf(p.pack)-low,
 v=Math.round(y)>=ground+low?ground:Math.min(Math.round(y+h.at[1])+hy,ground),draw3=()=>dots3.forEach(([i,j,c])=>h.rect(d,u+i,v+j,1,1,c));h.whole?h.whole(x,y,draw3):draw3()},h.items[id].
 grip=h.at}return id},PAIL=(()=>{let dots3=drawn3(2,0,!1),W5=13,top=Math.min(...dots3.map(([,y])=>y)),high2=Math.max(...dots3.map(([,y])=>y))-top+1,px=new Array(W5*high2).fill(null);
-for(let[x,y,c]of dots3)Math.abs(x)<7&&(px[(y-top)*W5+x+6]=c);return{w:W5,h:high2,px}})();var INK6="#05030c",EYES="#ff5a2e",HOT="#ffc15a";function outline(pack,id,f,dress){let{W:W5,H:H5}=pack,px=pack.draw(id,f,{...dress,shadow:!1}),seen3=new Uint8Array(W5*H5),best=[];for(let i=0;i<
-W5*H5;i++){if(!px[i]||seen3[i])continue;let piece2=[i];seen3[i]=1;for(let n=0;n<piece2.length;n++){let x=piece2[n]%W5,y=(piece2[n]-x)/W5;for(let[a,b]of[[x-1,y],[x+1,y],[x,y-1],[x,y+
-1]]){let j=b*W5+a;a<0||b<0||a>=W5||b>=H5||!px[j]||seen3[j]||(seen3[j]=1,piece2.push(j))}}piece2.length>best.length&&(best=piece2)}let xs=best.map(i=>i%W5),ys=best.map(i=>Math.floor(
+for(let[x,y,c]of dots3)Math.abs(x)<7&&(px[(y-top)*W5+x+6]=c);return{w:W5,h:high2,px}})();var INK6="#05030c",EYES="#ff5a2e",HOT="#ffc15a";function outline(pack,id,f,dress){let{W:W5,H:H5}=pack,px=pack.draw(id,f,{...dress,shadow:!1}),seen4=new Uint8Array(W5*H5),best=[];for(let i=0;i<
+W5*H5;i++){if(!px[i]||seen4[i])continue;let piece2=[i];seen4[i]=1;for(let n=0;n<piece2.length;n++){let x=piece2[n]%W5,y=(piece2[n]-x)/W5;for(let[a,b]of[[x-1,y],[x+1,y],[x,y-1],[x,y+
+1]]){let j=b*W5+a;a<0||b<0||a>=W5||b>=H5||!px[j]||seen4[j]||(seen4[j]=1,piece2.push(j))}}piece2.length>best.length&&(best=piece2)}let xs=best.map(i=>i%W5),ys=best.map(i=>Math.floor(
 i/W5)),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,h=Math.max(...ys)-y0+1,on3=new Uint8Array(w*h);best.forEach((_,n)=>on3[(ys[n]-y0)*w+xs[n]-x0]=1);let out=new Set,
 todo=[],open=(x,y)=>{let i=y*w+x;x<0||y<0||x>=w||y>=h||on3[i]||out.has(i)||(out.add(i),todo.push([x,y]))};for(let x=0;x<w;x++)open(x,0),open(x,h-1);for(let y=0;y<h;y++)open(0,y),open(
 w-1,y);for(let[x,y]of todo)open(x-1,y),open(x+1,y),open(x,y-1),open(x,y+1);for(let i=0;i<w*h;i++)out.has(i)||(on3[i]=1);return{w,h,on:on3,foot:pack.feet.x-x0}}var face2=(x,y,open)=>{
@@ -1242,8 +1242,8 @@ steam=(s,x,y)=>s.bit(x,y,{color:one(["#ffffffcc","#dfe6f0cc"]),size:rnd3(3,6)*s.
 s.u,-14*s.u,1],[rnd3(-18,18)*s.u,-34*s.u,0]]}),headOf=p=>pieces(p.wears).find(x=>p.pack.slots?.head?.includes(x))||(p.pack.bald?p.pack.wear[0].id:null),hatsOf=p=>(p.pack.slots?.head||
 []).filter(x=>!x.includes(":")&&x!==p.pack.bald&&x!==p.pack.wear[0].id),single=p=>!p.pack.slots?.full?.includes(p.wears)||p.wears===p.pack.wear[0].id,without=(p,wears)=>{let hat=headOf(
 {pack:p.pack,wears}),off=putOn(p.pack,wears,p.pack.bald||hat),hand2=p.pack.brings?.[hat];return hand2&&!pieces(wears).some(x=>p.pack.slots.hand?.includes(x))?putOn(p.pack,off,hand2):
-off},biggest=(W5,on3)=>{let best=[],seen3=new Set;return on3.forEach((x,i)=>{if(!x||seen3.has(i))return;let l=[i];seen3.add(i);for(let k of l)for(let d of[-W5-1,-W5,1-W5,-1,1,W5-1,
-W5,W5+1])on3[k+d]&&!seen3.has(k+d)&&(seen3.add(k+d),l.push(k+d));l.length>best.length&&(best=l)}),best},hatPic=(p,on3,off)=>{let P=p.pack,id=P.states.idle[0],a=P.draw(id,0,{...P.dress(
+off},biggest=(W5,on3)=>{let best=[],seen4=new Set;return on3.forEach((x,i)=>{if(!x||seen4.has(i))return;let l=[i];seen4.add(i);for(let k of l)for(let d of[-W5-1,-W5,1-W5,-1,1,W5-1,
+W5,W5+1])on3[k+d]&&!seen4.has(k+d)&&(seen4.add(k+d),l.push(k+d));l.length>best.length&&(best=l)}),best},hatPic=(p,on3,off)=>{let P=p.pack,id=P.states.idle[0],a=P.draw(id,0,{...P.dress(
 on3,p.colour),shadow:!1}),b=P.draw(id,0,{...P.dress(off,p.colour),shadow:!1}),hits=biggest(P.W,a.map((c,i)=>!!c&&c!==b[i])).map(i=>[i%P.W,Math.floor(i/P.W)]);if(!hits.length)return null;
 let all=new Set(hits.map(([x,y])=>y*P.W+x)),xs=hits.map(q2=>q2[0]),ys=hits.map(q2=>q2[1]),[x0,x1,y0,y1]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],w=x1-x0+1;
 return{...pic(w,y1-y0+1,(x,y)=>{let i=(y0+y)*P.W+x0+x;return all.has(i)?a[i]:null}),dx:x0+w/2-P.feet.x,dy:P.feet.y-y1-1}},facing=p=>p.pack.turn==="flip"?p.dir*p.pack.faces:1,crown=p=>{
@@ -2458,34 +2458,34 @@ stride(to,chased?item?{...carry2,rate:2}:run2||m:m),item&&p.loop(carry2.id,{item
 key,t.x=down2?p.x+p.dir*p.laid(t.pet.pack===p.pack?t.thing.id:"gift"):x,t.alt=down2?0:Math.max(1,p.y-y-t.h*this.world.unit/2),t.v=0,t.drawn&&(p.player.opts.item===t.drawn&&(p.player.
 opts={...p.player.opts,item:"nothing"},p.player.redraw=!0),p.item===t.drawn&&(p.item=null),!down2&&lies(p.pack,t.thing.id)&&!this.world.still&&t.c.animate?.([{rotate:p.dir*90+"deg"},
 {rotate:"0deg"}],{duration:220,easing:"ease-in"}),t.drawn="")}};var RISE=150,LONG=48,hump=(x,high2)=>Math.round(high2*(.5+.5*Math.sin(x/LONG*2*Math.PI)*.7+.15*Math.sin(x/LONG*6*Math.PI))),DEPTHS=["#7cc4ee6e","#5aa6e472","#3f86d478","#2f6bbe80",
-"#25549f88"],Water=class{constructor(world,star){Object.assign(this,{world,star,swims:new Map,line:world.layer.clientHeight,open:!0,t:0,way:null}),this.parts=["pxm-back","pxm-front"].
-map(c=>el("canvas",`pxm-extra ${c}`,world.layer)),this.bits=new Set,this.draw()}get high(){return this.world.layer.clientHeight}get top(){let u=this.world.unit;return this.high-clamp(
-this.high*.28,24*u,74*u)}draw(){let u=this.world.unit,w=Math.ceil(this.world.layer.clientWidth/u)+LONG*2,h=Math.ceil((this.high-this.top)/u)+10;this.size=[this.world.layer.clientWidth,
-this.high,u].join(),this.parts.forEach((c,back3)=>{let front=back3===1;c.width=w,c.height=front?h:8,c.style.width=w*u+"px";let g=c.getContext("2d"),dot=(x,y,color,a=1,b=1)=>{g.fillStyle=
-color,g.fillRect(x,y,a,b)};for(let x=0;x<w;x++){let y=5-hump(front?x:x+LONG/2,front?4:5);if(!front){dot(x,y,"#c9ecfb99"),dot(x,y+1,"#6fb3e688",1,7-y);continue}dot(x,y,"#e9f9ffee"),
-dot(x,y+1,"#a5dcf6b0");for(let q2=y+2;q2<h;q2++){let at4=(q2-y)/(h-8)*DEPTHS.length,fray=[0,.5,.75,.25][x%2+2*(q2%2)];dot(x,q2,DEPTHS[clamp(Math.floor(at4+(fray-.4)*.45),0,DEPTHS.length-
-1)])}[9,10,11,30,31].includes(x%LONG)&&dot(x,y+5+(x%LONG>20?4:0),"#d6f3ff66")}})}to(line2,ms){return new Promise(ok=>{this.way?.ok(),this.way={from:this.line,to:line2,t0:now(),ms:this.
-world.still?1:ms,ok}})}rise(ms=2800){return this.to(this.top,ms)}async drain(ms=2400){this.ebbs=!0,await this.to(this.high+8*this.world.unit,ms),this.end()}end(){if(this.open){this.
-open=!1,this.way?.ok();for(let e of[...this.parts,...this.bits])e.remove();this.world.water===this&&(this.world.water=null);for(let p of[...this.swims.keys()])this.dry(p)}}has(p){return this.
-swims.has(p)}holds(p){return this.open&&!!this.swims.get(p)?.up}how(p){return{id:p.pack.swim?.sinks?"":p.pack.moves.walk.id,deep:p.pack.body.h*.2,...p.pack.swim}}floor(p,at4){let w=this.
-world;return w.surface(at4.key)||w.surface("floor")}join(p){let how=this.how(p),at4={key:p.key,how,up:!how.sinks,bob:Math.random()*6,way:Math.random()<.5?-1:1,next:0};this.swims.set(
-p,at4),p!==this.star&&this.swim(p,at4,!0),at4.up&&(p.air=!0,p.on="")}swim(p,at4,first){p.go(async()=>{first&&at4.how.say&&p.say(at4.how.say,null,3200),p.loop(at4.how.sinks?at4.how.
-id||p.pick("quiet"):at4.how.id,{shadow:!!at4.how.sinks}),await p.every(()=>!this.swims.has(p));let after2=at4.how.after||"tickle";await(p.pack.states[after2]?p.act(after2):p.play(after2)),
-await p.back()},"swim")}dry(p){let at4=this.swims.get(p);this.swims.delete(p),at4?.up&&p.air&&!p.held&&p.land(this.floor(p,at4),p.x)}step(dt){let w=this.world,u=w.unit;if(this.t+=dt,
-this.size!==[w.layer.clientWidth,this.high,u].join()&&(this.draw(),this.way&&!this.ebbs?this.way.to=this.top:this.way||(this.line=this.top)),this.way){let{from,to,t0,ms,ok}=this.way,
-k=Math.min(1,(now()-t0)/ms);this.line=lerp(from,to,ease(k)),k===1&&(this.way=null,ok())}if(this.open){this.parts.forEach((c,front)=>{let run2=this.t*(front?11:-7)%LONG-LONG;c.style.
-transform=`translate(${crisp((front?run2:run2+LONG/2-LONG/2)*u)}px,${crisp(this.line-(front?5:7)*u)}px)`});for(let p of[...w.pets])this.carry(p,dt,u);for(let p of this.swims.keys())
-w.pets.includes(p)||this.swims.delete(p);for(let t of w.things.set){let s=!t.by&&w.surface(t.surface);s&&s.y-this.line>5*u&&(t.alt=Math.max(t.alt>0&&t.alt<1?1:t.alt,Math.min(s.y-this.
-line-5*u,t.alt+RISE*u*dt)),t.v=0)}for(let l of w.littles){let s=w.surface(l.surface),up=s?s.y-this.line-6*u:0;l.leaving||up<=0&&!l.wet||(l.wet=up>0,l.lift=Math.max(0,Math.min(up+Math.
-sin(this.t*3+l.x)*u,l.lift+RISE*u*dt)),l.wet||(l.lift=0))}}}carry(p,dt,u){let at4=this.swims.get(p);if(!at4){if(p.held||p.air||p.gone||p.silent||p.sink||p.side||p.roof||!p.on)return;
-let{sinks,deep}=this.how(p);p.y-this.line>(sinks?p.pack.body.h*.6:deep)*p.cell&&this.join(p);return}if(p.held||p.gone||p.side){this.swims.delete(p);return}let s=this.floor(p,at4);if(at4.
-how.sinks){if(p.y-this.line<p.pack.body.h*.5*p.cell)return this.dry(p);this.t>at4.next&&(at4.next=this.t+.25+Math.random()*.9,this.bubble(p.x+(Math.random()-.5)*p.half,p.y-p.pack.body.
-h*p.cell*.55,u))}else{let bob=Math.sin(this.t*2.6+at4.bob)*1.4*u,want=this.line+at4.how.deep*p.cell+bob;if(p.y=p.y>want?Math.max(want,p.y-RISE*u*dt):Math.min(want,s.y),this.line+at4.
-how.deep*p.cell>=s.y)return this.dry(p);if(p.busy==="swim"&&p.player.id===at4.how.id){let[a,b]=p.range(s);(p.x<=a+2||p.x>=b-2)&&(at4.way=p.x<=a+2?1:-1);for(let q2 of this.swims.keys())
-q2!==p&&this.swims.get(q2).up&&Math.abs(q2.x-p.x)<(p.half+q2.half)*1.15&&(at4.way=Math.sign(p.x-q2.x)||at4.way);p.dir=at4.way,p.x=clamp(p.x+at4.way*13*u*dt,a,b)}}!p.busy&&p!==this.
-star&&this.swim(p,at4)}bubble(x,y,u){let e=el("div","pxm-extra",this.world.layer),size2=(Math.random()<.4?3:2)*u,far=Math.max(0,y-this.line-3*u);e.style.cssText=`width:${size2}px;h\
-eight:${size2}px;box-sizing:border-box;border:${u}px solid #e6f8ff;background:#9fd8f566`,this.bits.add(e),e.animate([0,.25,.5,.75,1].map((k,i)=>({transform:`translate(${crisp(x+(i%
-2?2:-2)*u)}px,${crisp(y-far*k)}px)`})),{duration:500+far*7,easing:"linear"}).onfinish=()=>{this.bits.delete(e),e.remove()}}};var WATCHES={notice:["meet","!"],warn:["hello","$!"],ouch:["scared"],blame:["snubbed","Again?"],gotcha:["meet","Aha!"],laugh:["tickle"]},Scene=class{constructor(pet){this.pet=pet,this.
+"#25549f88"],HEX=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,"0")),PIECE=LONG*10,seen2=new WeakMap;var Water=class{constructor(world,star){Object.assign(this,{world,star,swims:new Map,line:world.layer.clientHeight,open:!0,t:0,way:null}),this.parts=["pxm-back","pxm-front"].map(c=>el(
+"canvas",`pxm-extra ${c}`,world.layer)),this.bits=new Set,this.draw()}get high(){return this.world.layer.clientHeight}get top(){let u=this.world.unit;return this.high-clamp(this.high*
+.28,24*u,74*u)}draw(){let u=this.world.unit,w=Math.ceil(this.world.layer.clientWidth/u)+LONG*2,h=Math.ceil((this.high-this.top)/u)+10;this.size=[this.world.layer.clientWidth,this.high,
+u].join(),this.parts.forEach((c,back3)=>{let front=back3===1;c.width=w,c.height=front?h:8,seen2.set(c,null),c.style.width=w*u+"px";let g=c.getContext("2d"),dot=(x,y,color,a=1,b=1)=>{
+g.fillStyle=color,g.fillRect(x,y,a,b)};for(let x=0;x<w;x++){let y=5-hump(front?x:x+LONG/2,front?4:5);if(!front){dot(x,y,"#c9ecfb99"),dot(x,y+1,"#6fb3e688",1,7-y);continue}dot(x,y,"\
+#e9f9ffee"),dot(x,y+1,"#a5dcf6b0");for(let q2=y+2;q2<h;q2++){let at4=(q2-y)/(h-8)*DEPTHS.length,fray=[0,.5,.75,.25][x%2+2*(q2%2)];dot(x,q2,DEPTHS[clamp(Math.floor(at4+(fray-.4)*.45),
+0,DEPTHS.length-1)])}[9,10,11,30,31].includes(x%LONG)&&dot(x,y+5+(x%LONG>20?4:0),"#d6f3ff66")}})}to(line2,ms){return new Promise(ok=>{this.way?.ok(),this.way={from:this.line,to:line2,
+t0:now(),ms:this.world.still?1:ms,ok}})}rise(ms=2800){return this.to(this.top,ms)}async drain(ms=2400){this.ebbs=!0,await this.to(this.high+8*this.world.unit,ms),this.end()}end(){if(this.
+open){this.open=!1,this.way?.ok();for(let e of[...this.parts,...this.bits])e.remove();this.world.water===this&&(this.world.water=null);for(let p of[...this.swims.keys()])this.dry(p)}}has(p){
+return this.swims.has(p)}holds(p){return this.open&&!!this.swims.get(p)?.up}how(p){return{id:p.pack.swim?.sinks?"":p.pack.moves.walk.id,deep:p.pack.body.h*.2,...p.pack.swim}}floor(p,at4){
+let w=this.world;return w.surface(at4.key)||w.surface("floor")}join(p){let how=this.how(p),at4={key:p.key,how,up:!how.sinks,bob:Math.random()*6,way:Math.random()<.5?-1:1,next:0};this.
+swims.set(p,at4),p!==this.star&&this.swim(p,at4,!0),at4.up&&(p.air=!0,p.on="")}swim(p,at4,first){p.go(async()=>{first&&at4.how.say&&p.say(at4.how.say,null,3200),p.loop(at4.how.sinks?
+at4.how.id||p.pick("quiet"):at4.how.id,{shadow:!!at4.how.sinks}),await p.every(()=>!this.swims.has(p));let after2=at4.how.after||"tickle";await(p.pack.states[after2]?p.act(after2):
+p.play(after2)),await p.back()},"swim")}dry(p){let at4=this.swims.get(p);this.swims.delete(p),at4?.up&&p.air&&!p.held&&p.land(this.floor(p,at4),p.x)}step(dt){let w=this.world,u=w.unit;
+if(this.t+=dt,this.size!==[w.layer.clientWidth,this.high,u].join()&&(this.draw(),this.way&&!this.ebbs?this.way.to=this.top:this.way||(this.line=this.top)),this.way){let{from,to,t0,
+ms,ok}=this.way,k=Math.min(1,(now()-t0)/ms);this.line=lerp(from,to,ease(k)),k===1&&(this.way=null,ok())}if(this.open){this.parts.forEach((c,front)=>{let run2=this.t*(front?11:-7)%LONG-
+LONG;c.style.transform=`translate(${crisp((front?run2:run2+LONG/2-LONG/2)*u)}px,${crisp(this.line-(front?5:7)*u)}px)`});for(let p of[...w.pets])this.carry(p,dt,u);for(let p of this.
+swims.keys())w.pets.includes(p)||this.swims.delete(p);for(let t of w.things.set){let s=!t.by&&w.surface(t.surface);s&&s.y-this.line>5*u&&(t.alt=Math.max(t.alt>0&&t.alt<1?1:t.alt,Math.
+min(s.y-this.line-5*u,t.alt+RISE*u*dt)),t.v=0)}for(let l of w.littles){let s=w.surface(l.surface),up=s?s.y-this.line-6*u:0;l.leaving||up<=0&&!l.wet||(l.wet=up>0,l.lift=Math.max(0,Math.
+min(up+Math.sin(this.t*3+l.x)*u,l.lift+RISE*u*dt)),l.wet||(l.lift=0))}}}carry(p,dt,u){let at4=this.swims.get(p);if(!at4){if(p.held||p.air||p.gone||p.silent||p.sink||p.side||p.roof||
+!p.on)return;let{sinks,deep}=this.how(p);p.y-this.line>(sinks?p.pack.body.h*.6:deep)*p.cell&&this.join(p);return}if(p.held||p.gone||p.side){this.swims.delete(p);return}let s=this.floor(
+p,at4);if(at4.how.sinks){if(p.y-this.line<p.pack.body.h*.5*p.cell)return this.dry(p);this.t>at4.next&&(at4.next=this.t+.25+Math.random()*.9,this.bubble(p.x+(Math.random()-.5)*p.half,
+p.y-p.pack.body.h*p.cell*.55,u))}else{let bob=Math.sin(this.t*2.6+at4.bob)*1.4*u,want=this.line+at4.how.deep*p.cell+bob;if(p.y=p.y>want?Math.max(want,p.y-RISE*u*dt):Math.min(want,s.
+y),this.line+at4.how.deep*p.cell>=s.y)return this.dry(p);if(p.busy==="swim"&&p.player.id===at4.how.id){let[a,b]=p.range(s);(p.x<=a+2||p.x>=b-2)&&(at4.way=p.x<=a+2?1:-1);for(let q2 of this.
+swims.keys())q2!==p&&this.swims.get(q2).up&&Math.abs(q2.x-p.x)<(p.half+q2.half)*1.15&&(at4.way=Math.sign(p.x-q2.x)||at4.way);p.dir=at4.way,p.x=clamp(p.x+at4.way*13*u*dt,a,b)}}!p.busy&&
+p!==this.star&&this.swim(p,at4)}bubble(x,y,u){let e=el("div","pxm-extra",this.world.layer),size2=(Math.random()<.4?3:2)*u,far=Math.max(0,y-this.line-3*u);e.style.cssText=`width:${size2}\
+px;height:${size2}px;box-sizing:border-box;border:${u}px solid #e6f8ff;background:#9fd8f566`,this.bits.add(e),e.animate([0,.25,.5,.75,1].map((k,i)=>({transform:`translate(${crisp(x+
+(i%2?2:-2)*u)}px,${crisp(y-far*k)}px)`})),{duration:500+far*7,easing:"linear"}).onfinish=()=>{this.bits.delete(e),e.remove()}}};var WATCHES={notice:["meet","!"],warn:["hello","$!"],ouch:["scared"],blame:["snubbed","Again?"],gotcha:["meet","Aha!"],laugh:["tickle"]},Scene=class{constructor(pet){this.pet=pet,this.
 world=pet.world,this.run=pet.run,this.open=!0,this.parts=new Set,this.extras=new Set,this.guests=[],this.crowd=new Set,this.kept=null,this.thief=null,this.eyes=()=>pet.x,this.apart=
 null,this.key=null,this.risks=[],this.steps=new Set,this.timers=new Set}get still(){return this.world.still}get u(){return this.world.unit}get w(){return this.world.layer.clientWidth}get h(){
 return this.world.layer.clientHeight}get ground(){return this.pet.ground}shot(who=[],...things2){this.key={who:[who].flat().filter(Boolean),things:things2.flat().filter(Boolean).map(
@@ -2904,7 +2904,7 @@ scene._(s.play(this.scene))),q2.shake?.dizzy&&!up&&await q2.shake.after(),await 
 e.key===" ")&&(e.preventDefault(),w.menu(this,!0))},h.oncontextmenu=e=>{e.preventDefault(),w.menu(this)},this.more.onclick=()=>w.menu(this)}tap(){let w=this.world;if(this.asking){w.
 answer();return}if(clearTimeout(this.tapT),this.taps++,this.tapT=setTimeout(()=>{this.taps=0},900),w.count(this,"tap"),this.air||this.busy==="secret"||this.busy==="moment"||this.busy===
 "tap"&&this.taps<4)return;let woke=this.asleep;woke&&w.count(this,"wake"),!(this.taps>=4&&w.manners.dub(this))&&this.go(async()=>{await this.act(woke?"waking":this.taps>=4?"tickle":
-"tap"),await this.back()},"tap")}step(t,dt,look3){let seen3=this.looks?.();seen3&&(look3=seen3);let minds=this.world.company?.look(this,dt),eyes=look3&&this.busy!=="mind"&&!this.asleep&&
+"tap"),await this.back()},"tap")}step(t,dt,look3){let seen4=this.looks?.();seen4&&(look3=seen4);let minds=this.world.company?.look(this,dt),eyes=look3&&this.busy!=="mind"&&!this.asleep&&
 this.pack.gaze?.eyes?{lx:clamp((look3.x-this.x)/160,-1.4,1.4)*(this.pack.turn==="flip"&&this.flip?-1:1),ly:clamp((look3.y-this.y+this.pack.body.h*this.cell*.6)/160,-1,1)}:void 0,flip=this.
 swung(t,this.mirrored),gaze=this.watch(dt,look3);flip!==this.flip&&(this.player.redraw=!0),this.flip=flip,!this.part||this.part.open||this.busy!=="group"?this.late=0:t-(this.late||=
 t)>9e3&&this.go(()=>this.back());let n=this.player.step(t,{...eyes,gaze:gaze&&gaze.view(flip),...minds,flip,room:this.margins}),from=this.x+this.behind(t),strode=!1;if(this.moves.length){
@@ -2930,13 +2930,13 @@ ing"&&!this.held&&!this.air&&(roof2||!p.states.over)?.55:0;this.low=(this.low??p
 max(ease(this.sink),this.low),off=sink*(roof2?p.H-feet.y:feet.y)*c*(this.low===sink&&sink?p.body.h/feet.y:1),flip=this.flip,side=this.side,edge4=side&&(side>0?this.ground.x1:this.ground.
 x0),deep=this.air&&!this.held&&!this.pulled?w.behind(this.x,this.y):0,hide=this.gone||w.mode()==="hidden",thin=this.turning?this.turning.thin:1,lag=this.lag=this.behind(w.last),at4=this.
 x+lag;dt>0&&(this.going=Math.hypot(at4-(this.was?.[0]??at4),this.y-(this.was?.[1]??this.y))/dt),this.was=[at4,this.y];let key=[this.close,crisp(at4),crisp(this.y),c,this.high,hide,
-flip,off,deep,roof2,side,edge4,flat,lane,this.row,over5,thin].join();if(key!==this.drawn){this.drawn=key,w.stirred=now();let s=this.canvas.style,h=this.hit.style,bw=p.body.w*c,seen3=over5?
-p.body.h*c*.5:off,bh=Math.max(0,this.high-seen3),top=roof2?this.y:this.y-bh;this.root.style.visibility=hide?"hidden":"",this.root.style.zIndex=this.row||"",s.width=p.W*c+"px",s.height=
+flip,off,deep,roof2,side,edge4,flat,lane,this.row,over5,thin].join();if(key!==this.drawn){this.drawn=key,w.stirred=now();let s=this.canvas.style,h=this.hit.style,bw=p.body.w*c,seen4=over5?
+p.body.h*c*.5:off,bh=Math.max(0,this.high-seen4),top=roof2?this.y:this.y-bh;this.root.style.visibility=hide?"hidden":"",this.root.style.zIndex=this.row||"",s.width=p.W*c+"px",s.height=
 p.H*c+"px",s.transform=`translate(${crisp(at4-feet.x*c)}px,${crisp(this.y-feet.y*c+(roof2?-off:off)+lane)}px)${flip?` translateX(${2*feet.x*c}px) scaleX(-1)`:""}${thin===1?"":` tra\
 nslateX(${feet.x*c}px) scaleX(${thin}) translateX(${-feet.x*c}px)`}${flat===1?"":` translate(${feet.x*c}px,${feet.y*c}px) scale(${1+(1-flat)*.45},${flat}) translate(${-feet.x*c}px,${-feet.
 y*c}px)`}`,s.clipPath=roof2&&off>=1?`inset(${feet.y*c+off}px -40px -40px)`:cutAt({left:at4-(flip?p.W-feet.x:feet.x)*c,wide:p.W*c,side,edge:edge4,flip,low:off+deep<1?0:Math.max(0,(p.
 H-feet.y)*c+off+deep)});let x0=side<0?Math.max(at4-bw/2,edge4):at4-bw/2,x1=side>0?Math.min(at4+bw/2,edge4):at4+bw/2;h.width=Math.max(0,x1-x0)+"px",h.height=Math.max(14,bh)+"px",h.transform=
-`translate(${crisp(x0)}px,${crisp(top)}px)`,this.close&&this.dots(seen3,lane)}this.bubble&&this.silent?this.hush():this.bubble&&this.placeBubble()}get rim(){let{dress}=this.player,
+`translate(${crisp(x0)}px,${crisp(top)}px)`,this.close&&this.dots(seen4,lane)}this.bubble&&this.silent?this.hush():this.bubble&&this.placeBubble()}get rim(){let{dress}=this.player,
 p=this.pack,roof2=this.roof&&!!p.hang;if(this.rims?.dress!==dress||this.rims.roof!==roof2){let far=new Array(p.W).fill(0),feet=roof2?p.hang.feet:p.feet;for(let id of roof2?[p.hang.
 states.idle[0]]:[p.states.idle[0],p.moves.walk.id])for(let f=0;f<Math.min(p.total(id),96);f+=3)p.draw(id,f,dress).forEach((on3,i)=>{if(!on3)return;let x=i%p.W,y=(i-x)/p.W;far[x]=Math.
 max(far[x],roof2?y-feet.y+1:feet.y-y)});this.rims={dress,roof:roof2,far,x:feet.x}}return this.rims}dots(off,lane){let c=this.cell,{roof:roof2,far,x:mid}=this.rim,v=this.view,size2=2*
@@ -2948,8 +2948,8 @@ some((n,i)=>n&&Math.abs(turned2*(i-mid)*c-(x+s.side*out-this.x))<r+2);)out+=c;e.
 ,${crisp(y-box2/2)}px)`}leave(){if(this.world.still||this.world.mode()!=="off"||this.gone||this.dead||document.hidden)return this.remove();this.hush(),this.status="idle",this.parting=
 !0,this.hit.style.pointerEvents="none",this.go(async()=>{await this.down();let{nest}=this.world;nest.owner===this&&nest.key===this.on?await nest.takeApart(this):await nest.out(this),
 this.has("goodbye")&&Math.random()<.5?await this.act("goodbye"):await this.exit(),this.remove()},"leave")}remove(){this.world.parting.delete(this),this.dead=!0,this.run++,this.moves=
-[],this.scene?.close(!0),this.hush(),this.root.remove()}};var LINE="#2b1b33",NEAR3=[-2,-1,0,1,2];function islands(px,W5){let near3=NEAR3.flatMap(y=>NEAR3.map(x=>y*W5+x)),seen3=new Set,out=[];return px.forEach((c,i)=>{if(!c||seen3.has(i))return;
-let l=[],next=[i];for(seen3.add(i);next.length;){let j=next.pop();l.push(j);for(let d of near3)px[j+d]&&!seen3.has(j+d)&&(seen3.add(j+d),next.push(j+d))}out.push(l)}),out.sort((a,b)=>b.
+[],this.scene?.close(!0),this.hush(),this.root.remove()}};var LINE="#2b1b33",NEAR3=[-2,-1,0,1,2];function islands(px,W5){let near3=NEAR3.flatMap(y=>NEAR3.map(x=>y*W5+x)),seen4=new Set,out=[];return px.forEach((c,i)=>{if(!c||seen4.has(i))return;
+let l=[],next=[i];for(seen4.add(i);next.length;){let j=next.pop();l.push(j);for(let d of near3)px[j+d]&&!seen4.has(j+d)&&(seen4.add(j+d),next.push(j+d))}out.push(l)}),out.sort((a,b)=>b.
 length-a.length)}function change(pack,wear,colour){let id=pack.states.idle[0],draw3=w=>pack.draw(id,0,{...pack.dress(w,colour),shadow:!1,steady:!0,nobird:1,dir:pack.faces}),bare=draw3(
 pack.wear[0].id);return draw3(wear).map((c,i)=>c&&c!==bare[i]?c:null)}function worn(pack,wear){let{W:W5,feet}=pack,px=change(pack,wear,pack.colours[0]?.id||""),l=islands(px,W5),small=l[0].
 length<40,held2=pack.slots?.hand?.includes(wear),top=x=>Math.floor(Math.min(...x)/W5),main=small?l[0]:l.filter(x=>x.length>30).sort((x,y)=>top(x)-top(y))[0],keep2=new Set(small||held2?
@@ -4528,7 +4528,7 @@ o,make2(id,f,o));let{into,out,loop:loop2}=round5(id),{cycles,...look3}=o,end=pac
 loop2:f,few=runs4(o)?thrift.every:!o.steady&&rough2.get(id)||1,at4=now3-now3%few,key;try{key=`${pack.id} ${id} ${at4} ${middle2?"":cycles} ${JSON.stringify(look3,plain)}`}catch{return keep2(
 id,o,make2(id,f,o))}let px=drawer.get(key);if(px)drawer.delete(key);else{if(waits(id,o))return had.px;px=make2(id,f-(now3-at4),o)}return drawer.set(key,px),drawer.size>700&&drawer.
 delete(drawer.keys().next().value),keep2(id,o,px)}}}var KEY="claude-pixel-mascots",store=null,stop=null,props2={},cell2={w:7.15,h:16},stale=!0,menuAt=0,focus="",box=null,tell=x=>{box={...box,...x,kept:x.kept||box?.kept?{...box?.kept,
-...x.kept}:void 0}},NOTES3="https://github.com/DumiFlex/pixel-mascots/releases",offered="",seen2={moment:0,ask:0,state:""},known4=[],alike=(q2,r)=>Math.abs(q2.left-r.left)<12&&Math.
+...x.kept}:void 0}},NOTES3="https://github.com/DumiFlex/pixel-mascots/releases",offered="",seen3={moment:0,ask:0,state:""},known4=[],alike=(q2,r)=>Math.abs(q2.left-r.left)<12&&Math.
 abs(q2.right-r.right)<24;function drift(talk){let ways2=new Map;for(let q2 of known4)if(q2.kind==="chat"){for(let r of talk)if(alike(q2,r)){let d=Math.round((r.top-q2.top)/4)*4;ways2.
 set(d,(ways2.get(d)||0)+1)}}return[...ways2].sort((a,b)=>b[1]-a[1]||Math.abs(a[0])-Math.abs(b[0]))[0]?.[0]||0}var ledge=(kind,r,by=0)=>{let off=q2=>Math.abs(q2.top+by-r.top),e=known4.
 filter(q2=>!q2.used&&q2.kind===kind&&(kind==="box"||alike(q2,r)&&off(q2)<24)).sort((p,q2)=>off(p)-off(q2))[0];return e||(e={kind,get isConnected(){return this.used},contains:q2=>q2===
@@ -4548,19 +4548,19 @@ includes("floor")&&(kept3.settings={...kept3.settings,places:["box",...kept3.set
 `${KEY}.${k}`,JSON.stringify(kept3[k]));setDensity(2),store=createMascots({packs:packs.map(reuse),key:KEY,t:say,starter:!props2.all,snail:{runsOn:120},still:()=>surface.isMotionReduced,
 onOpen:()=>{},onPanel:(id,tab)=>(tell({panel:[id,tab||"care"]}),!0),quakes:()=>null,naps:()=>!1,glides:!1,places:[{id:"box",elements:()=>under.filter(e=>e.kind==="box")},{id:"floor"},
 {id:"chat",high:!0,elements:()=>under.filter(e=>e.kind==="chat")}],defaults:{places:["box","chat"],size:"medium",...props2.defaults}}),cupboard.onWrite=(k,v)=>{if(stale=!0,coming.length)
-return;let what=k.slice(KEY.length+1),now3=JSON.parse(v);tell({kept:{[what]:now3}})};for(let[n]of props2.moments||[])seen2.moment=Math.max(seen2.moment,n);for(let[n]of props2.asks||
-[])seen2.ask=Math.max(seen2.ask,n);seen2.news=props2.news?.[0]||0,seen2.typed=props2.typed||0,stop=store.mount(layer),store.world?.sounds.touch(),store.version=props2.version,store.
+return;let what=k.slice(KEY.length+1),now3=JSON.parse(v);tell({kept:{[what]:now3}})};for(let[n]of props2.moments||[])seen3.moment=Math.max(seen3.moment,n);for(let[n]of props2.asks||
+[])seen3.ask=Math.max(seen3.ask,n);seen3.news=props2.news?.[0]||0,seen3.typed=props2.typed||0,stop=store.mount(layer),store.world?.sounds.touch(),store.version=props2.version,store.
 asks="GitHub",store.subscribe(()=>stale=!0)}var ASKS={feed:(id,food)=>store.pet(id)?.feed(food),trick:id=>store.pet(id)?.trick(),secret:(id,what)=>store.pet(id)?.secret(what),fetch:id=>store.
 pet(id)?.fetch(),act:(id,what)=>store.pet(id)?.special(what),ball:id=>store.world.ball(store.pet(id)),scene:(name,id)=>store.world.together.start(name,store.pet(id)),hello:id=>store.
 hello(id),home:()=>store.goHome(),set:change2=>change2.on?store.set({on:!0,pets:oneByOne(store.settings.pets)}):store.set(change2),choose:id=>store.choose(id),mute:(id,what,off)=>store.
 mute(id,what,off),buy:(id,kind,what)=>store.buy(id,kind,what),put:(id,piece2)=>store.putOn(id,piece2),colour:(id,colour)=>store.colour(id,colour),restart:id=>store.restart(id==="al\
 l"?void 0:id),reset:()=>store.reset(),dismiss:()=>store.dismiss(),thank:()=>store.thank()},AGAIN5=3e3,askedAt=0;function others2(t){if(coming.length)return;let[n,{save,settings}={}]=props2.
-news||[0];if(n>(seen2.news||0)){if(seen2.news=n,settings&&store.receive("settings",settings.on&&!store.settings.on?{...settings,pets:oneByOne(settings.pets)}:settings),save){store.
+news||[0];if(n>(seen3.news||0)){if(seen3.news=n,settings&&store.receive("settings",settings.on&&!store.settings.on?{...settings,pets:oneByOne(settings.pets)}:settings),save){store.
 receive("save",save);let now3=JSON.parse(JSON.stringify(store.save));plain2(now3)!==plain2(save)&&tell({kept:{save:now3}})}stale=!0}t-askedAt<AGAIN5||(askedAt=t,tell({again:!0}))}var plain2=v=>JSON.
 stringify(v,(_,x)=>x&&typeof x=="object"&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:1)):x);function hear(){let{state,moments=[],asks=[]}=props2,
-s=JSON.stringify(state||null);state&&s!==seen2.state&&(JSON.parse(seen2.state||"{}").state==="idle"&&(store.world.touched=performance.now()),seen2.state=s,store.world.onState(state)),
-props2.typed>seen2.typed&&store.world.types("box"),seen2.typed=props2.typed||0;let fresh=props2.newer?.version||"";fresh!==offered&&(offered=fresh,store.offer(fresh?{version:fresh,
-notes:NOTES3}:null));for(let[n,kind]of moments)n>seen2.moment&&(seen2.moment=n,store.world.onMoment(kind));for(let[n,what,...args]of asks)n>seen2.ask&&(seen2.ask=n,ASKS[what]?.(...args),
+s=JSON.stringify(state||null);state&&s!==seen3.state&&(JSON.parse(seen3.state||"{}").state==="idle"&&(store.world.touched=performance.now()),seen3.state=s,store.world.onState(state)),
+props2.typed>seen3.typed&&store.world.types("box"),seen3.typed=props2.typed||0;let fresh=props2.newer?.version||"";fresh!==offered&&(offered=fresh,store.offer(fresh?{version:fresh,
+notes:NOTES3}:null));for(let[n,kind]of moments)n>seen3.moment&&(seen3.moment=n,store.world.onMoment(kind));for(let[n,what,...args]of asks)n>seen3.ask&&(seen3.ask=n,ASKS[what]?.(...args),
 stale=!0)}var sent=new Map,drawing4=!1;function draws(t){let list=(props2.wants||[]).filter(w=>!(t-sent.get(w)<1e3));if(!list.length||box)return;let pictures={},t0=performance.now(),
 size2=0;for(let name of list){if(name.startsWith("land ")){if(drawing4||size2)continue;drawing4=!0,sent.set(name,t),scenery(name).then(p2=>tell({pictures:{...box?.pictures,[name]:p2}})).
 catch(()=>{}).finally(()=>drawing4=!1);continue}let p=picture4(packs,name);if(size2+=p[2].length,pictures[name]=p,sent.set(name,t),size2>4e4||performance.now()-t0>12)break}size2&&tell(

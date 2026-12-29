@@ -18,7 +18,9 @@
 - **Light and effects are in.** When a scene makes it dark, puts somebody in a spotlight, floods the room or lets lights go round, the picture and the film have it too.
 - **Films show all of it,** from the first moment of a scene to its last.
 - **Whoever joins in belongs to it.** When Bruno walks over Brick's bridge, he is in the picture, in its text and in the list of who was there.
+- **Nobody stands behind somebody else.** With all of them out there isn't room for everybody side by side. Whoever fits is in the picture with their whole face, and the text names the others too. A tower of them fits from top to bottom.
 - Fixed: in some pictures everybody stood below the ground or hung in the air above it, when they were on a window or in the middle of a jump.
+- Fixed: Brick and Nook no longer start a campfire. They have no fire, so everybody sat down around nothing.
 
 ## 0.3.0
 

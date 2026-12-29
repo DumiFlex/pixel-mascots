@@ -586,7 +586,7 @@ const GAMES = {
   fish: 'steals a fish',
   lullaby: 'sings somebody to sleep',
   tower: 'they stand on each other',
-  campfire: 'lights a fire',
+  campfire: 'lights a fire, with an animation `campfire`',
   fountain: 'plays in the water',
   bath: 'takes a bath with somebody',
   ride: 'gives them a ride',
@@ -596,7 +596,7 @@ const GAMES = {
   block: 'stands in the way, with an animation `block`',
   unplug: 'cuts a cable, with an animation `snip`',
 };
-const NEEDS = { soak: 'pour', block: 'block', unplug: 'snip' };
+const NEEDS = { soak: 'pour', block: 'block', unplug: 'snip', campfire: 'campfire' };
 const EVENTS = {
   done: 'an answer is finished',
   failed: 'something went wrong',

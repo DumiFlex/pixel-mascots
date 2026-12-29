@@ -404,7 +404,8 @@ export function apart(list, i) {
       return { id, x: id === BLOCK ? (a + b) / 2 : c.x, a, b };
     })
     .sort((p, q) => p.x - q.x);
-  let by = null;
+  let by = null,
+    most = null; // when there is no room for that: whoever then stands too far out isn't in it, which is better than behind another
   for (const much of CLEAR) {
     /* from the left to the right, each only as far as it has to go */
     const goes = { [l[0].id]: 0 };
@@ -415,11 +416,14 @@ export function apart(list, i) {
       while (goes[id] < WIDE && over(there, goes, much).length) goes[id] += 2;
     }
     const wide = Math.max(...l.map(c => c.b + goes[c.id])) - Math.min(...l.map(c => c.a + goes[c.id]));
-    by = goes;
-    if (wide <= WIDE) break;
-    by = null;
+    if (wide <= WIDE) {
+      by = goes;
+      break;
+    }
+    most = goes;
   }
-  if (!by) return list;
+  if (!by && m.on.key?.length > 1) return list;
+  by ||= most;
   const mid = Math.round((Math.min(...Object.values(by)) + Math.max(...Object.values(by))) / 2);
   for (const id in by) by[id] -= mid;
   if (BLOCK in by) for (const id of m.on.key) by[id] = by[BLOCK];

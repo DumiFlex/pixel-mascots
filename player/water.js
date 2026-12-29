@@ -22,7 +22,10 @@ export const waterOn = c => {
   if (is === null) {
     const w = Math.min(PIECE, c.width),
       d = c.getContext('2d').getImageData(0, 0, w, c.height).data,
-      px = Array.from({ length: w * c.height }, (_, i) => d[i * 4 + 3] && '#' + [0, 1, 2, 3].map(k => HEX[d[i * 4 + k]]).join(''));
+      px = Array.from(
+        { length: w * c.height },
+        (_, i) => d[i * 4 + 3] && '#' + [0, 1, 2, 3].map(k => HEX[d[i * 4 + k]]).join(''),
+      );
     seen.set(c, { w, h: c.height, px, long: LONG });
   }
   return seen.get(c);
