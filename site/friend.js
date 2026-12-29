@@ -1,16 +1,16 @@
 /* The page around any mascot from the player: which one is in <body data-mascot>. What is different
    about each of them (what he says, what is behind him) is in friends.js. */
 import { achievementsOf, createMascots, css, icon as badge, ids, packOf, paint, secretsOf } from '../dist/parts/player.mjs';
-import { doorsTo, neighbours, place, redraw as scene } from './place.js?v=136';
-import { FRIENDS } from './friends.js?v=136';
-import { chatgpt } from './chatgpt.js?v=136';
-import { emojis } from './emojis.js?v=136';
-import { picture } from './films.js?v=136';
-import { gallery } from './gallery.js?v=136';
-import { byKind, pieces } from './kinds.mjs?v=136';
-import { sameLevel, sounds } from './sounds.js?v=136';
-import { tabs } from './tabs.js?v=136';
-import { wardrobe } from './wardrobe.js?v=136';
+import { doorsTo, neighbours, place, redraw as scene } from './place.js?v=137';
+import { FRIENDS } from './friends.js?v=137';
+import { chatgpt } from './chatgpt.js?v=137';
+import { emojis } from './emojis.js?v=137';
+import { picture } from './films.js?v=137';
+import { gallery } from './gallery.js?v=137';
+import { byKind, pieces } from './kinds.mjs?v=137';
+import { sameLevel, sounds } from './sounds.js?v=137';
+import { tabs } from './tabs.js?v=137';
+import { wardrobe } from './wardrobe.js?v=137';
 
 const $ = id => document.getElementById(id);
 const id = document.body.dataset.mascot;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.1
+
 - Fixed: a race with friends has the same winner on every screen, also when one of the computers is busy.
 
 ## 0.5.0

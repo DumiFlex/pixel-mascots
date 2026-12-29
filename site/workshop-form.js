@@ -3,7 +3,7 @@
    forms({ make, press, show, state, picture }) gives form(schema, value, change) → an element.
    `value` is changed in place, change() is called after every change. picture(name, done) opens the editor for a small one. */
 import { STATES, schema } from '../dist/parts/player.mjs';
-import { titleOf } from './workshop-draw.js?v=136';
+import { titleOf } from './workshop-draw.js?v=137';
 
 export const SCHEMA = schema();
 const STEPS = Object.fromEntries(SCHEMA.$defs.steps.items.oneOf.map(s => [s.properties.do.const, s]));

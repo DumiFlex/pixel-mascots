@@ -1,16 +1,16 @@
 /* dress.html: a hat, something for the neck or colours for the mascots that are there already. You draw it on one of them, the
    others get theirs from that (dress-work.mjs), and every size can be touched up. All of it is worn at once on the stage. */
 import { createMascots, css, lined, lookAtClothes, open, packs, pixels, wornAs, written as pretty, zip } from '../dist/parts/all.mjs';
-import { REPO, bytes as fetched, clothes as hanging } from './board-list.mjs?v=136';
-import { FOR, IDEAS } from './dress-ideas.mjs?v=136';
-import { FRAME, closest, drawn, empty, picture, read, troubles, written } from './dress-work.mjs?v=136';
-import { outside } from './outside.js?v=136';
-import { mix } from './pixels.mjs?v=136';
-import { sameLevel, sounds } from './sounds.js?v=136';
-import { portrait } from './wardrobe.js?v=136';
-import { backOf, clearBack, enlarged, fewer, fit, trim } from './workshop-cut.mjs?v=136';
-import { INKS, TOOLS, pad } from './workshop-pad.js?v=136';
-import { blank, bounds, cut, hex, isEmpty, lay } from './workshop-sheet.mjs?v=136';
+import { REPO, bytes as fetched, clothes as hanging } from './board-list.mjs?v=137';
+import { FOR, IDEAS } from './dress-ideas.mjs?v=137';
+import { FRAME, closest, drawn, empty, picture, read, troubles, written } from './dress-work.mjs?v=137';
+import { outside } from './outside.js?v=137';
+import { mix } from './pixels.mjs?v=137';
+import { sameLevel, sounds } from './sounds.js?v=137';
+import { portrait } from './wardrobe.js?v=137';
+import { backOf, clearBack, enlarged, fewer, fit, trim } from './workshop-cut.mjs?v=137';
+import { INKS, TOOLS, pad } from './workshop-pad.js?v=137';
+import { blank, bounds, cut, hex, isEmpty, lay } from './workshop-sheet.mjs?v=137';
 
 const $ = id => document.getElementById(id),
   make = (tag, props = {}, ...kids) => {

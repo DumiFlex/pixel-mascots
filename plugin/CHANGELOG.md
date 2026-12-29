@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Nothing new in DeepSeek Harness: this version keeps the plugin in step with the desktop app, where a race with friends now has the same winner on every screen.
+
 ## 1.7.0 — 2026-12-29
 
 - Fixed: the propeller cap on Rollo and Bruno, and Bruno's paper hat, no longer have a stray pixel sticking out of the top.
