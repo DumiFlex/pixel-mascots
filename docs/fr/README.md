@@ -146,6 +146,7 @@ Il y a aussi des autocollants, 128 x 128 pixels, 22 par mascotte. Les pages les 
 | [`opencode/`](../../opencode) | Le plugin pour OpenCode, pour l'app de bureau et le terminal                                                                                                       |
 | [`pi/`](../../pi)             | L'extension pour Pi, pour le terminal                                                                                                                              |
 | [`desktop/`](../../desktop)   | L'app pour le bureau Windows                                                                                                                                       |
+| [`relay/`](../../relay)       | Le petit serveur par lequel les mascottes des amis se rendent visite                                                                                               |
 | [`docs/`](..)                 | [Guides](guides/README.md) pour chaque endroit où elles vivent, [la règle pour nos mascottes](../MASCOTS.md) (en anglais), et comment se passent les versions      |
 | [`starter/`](../../starter)   | Une mascotte faite d'images pour commencer la tienne, et tous les champs du format                                                                                 |
 | [`dist/`](../../dist)         | Le lecteur et toutes les mascottes dans un seul fichier, produit par `npm run build`                                                                               |

@@ -146,6 +146,7 @@
 | [`opencode/`](../../opencode) | OpenCode 插件，用于桌面应用和终端                                                                                                      |
 | [`pi/`](../../pi)             | Pi 扩展，用于终端                                                                                                                      |
 | [`desktop/`](../../desktop)   | Windows 桌面应用                                                                                                                       |
+| [`relay/`](../../relay)       | 一个小型服务器，朋友们的吉祥物通过它互相串门                                                                                           |
 | [`docs/`](..)                 | 它们居住的每个地方的 [指南](guides/README.md)，[吉祥物的标准](../MASCOTS.md)（英文），以及版本如何发布                                 |
 | [`starter/`](../../starter)   | 一只由图片做成的吉祥物，可以从它开始做自己的，还有格式的所有字段                                                                       |
 | [`dist/`](../../dist)         | 播放器和所有吉祥物合成的一个文件，由 `npm run build` 生成                                                                              |

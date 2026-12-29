@@ -146,6 +146,7 @@ Du brauchst nur [`mascots/cobble/art.js`](../../mascots/cobble/art.js).
 | [`opencode/`](../../opencode) | Das Plugin für OpenCode, für die Desktop-App und das Terminal                                                                                                          |
 | [`pi/`](../../pi)             | Die Erweiterung für Pi, für das Terminal                                                                                                                               |
 | [`desktop/`](../../desktop)   | Die App für den Windows-Desktop                                                                                                                                        |
+| [`relay/`](../../relay)       | Der kleine Server, über den sich die Maskottchen von Freunden besuchen                                                                                                 |
 | [`docs/`](..)                 | [Anleitungen](guides/README.md) für jeden Ort, an dem sie leben, [der Standard für unsere Maskottchen](../MASCOTS.md) (Englisch), und wie Releases ablaufen            |
 | [`starter/`](../../starter)   | Ein Maskottchen aus Bildern, mit dem du dein eigenes anfangen kannst, und jedes Feld des Formats                                                                       |
 | [`dist/`](../../dist)         | Der Player und alle Maskottchen in einer Datei, erzeugt mit `npm run build`                                                                                            |

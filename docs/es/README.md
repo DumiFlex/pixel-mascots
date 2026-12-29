@@ -146,6 +146,7 @@ Solo necesitas [`mascots/cobble/art.js`](../../mascots/cobble/art.js).
 | [`opencode/`](../../opencode) | El plugin para OpenCode, para la app de escritorio y el terminal                                                                                                  |
 | [`pi/`](../../pi)             | La extensión para Pi, para el terminal                                                                                                                            |
 | [`desktop/`](../../desktop)   | La app para el escritorio de Windows                                                                                                                              |
+| [`relay/`](../../relay)       | El pequeño servidor por el que las mascotas de los amigos se visitan                                                                                              |
 | [`docs/`](..)                 | [Guías](guides/README.md) para cada lugar donde viven, [la norma de nuestras mascotas](../MASCOTS.md) (en inglés), y cómo funcionan las versiones                 |
 | [`starter/`](../../starter)   | Una mascota hecha de imágenes para empezar la tuya, y todos los campos del formato                                                                                |
 | [`dist/`](../../dist)         | El reproductor y todas las mascotas en un solo archivo, creado con `npm run build`                                                                                |
