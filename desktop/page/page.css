@@ -291,6 +291,10 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   top: 0;
   left: 0;
 }
+/* what stands up is larger than the book */
+.pxm-book.pxm-turns {
+  overflow: visible;
+}
 .pxm-turns canvas:not(.pxm-over),
 .pxm-opens .pxm-shut {
   visibility: hidden;

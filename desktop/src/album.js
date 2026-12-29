@@ -22,7 +22,7 @@ import {
   wardrobe,
 } from './pictures/book.js';
 import { ONE, onePage } from './pictures/one.js';
-import { swingOpen, turnOne, turnPage } from './pictures/turn.js';
+import { roomOf, swingOne, swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
 import { BIRD } from './reporter.js';
@@ -31,8 +31,8 @@ import { cardsOf, daysOf, wideAsPhoto } from './shelves.js';
 const CACHED = 40, // moments whose pictures are at hand
   WAITING = 20, // pictures without an answer; the oldest makes room
   THUMBS = 10,
-  TURNS = 420, // ms for a page to go over
-  OPENS = 560,
+  TURNS = 560, // ms for a page to go over
+  OPENS = 700,
   RISES = 260;
 /* where a button lights up, see spot() in pictures/book.js */
 const lights = ({ lit, w, h }, k) =>
@@ -763,17 +763,24 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         page = x => x.v.tab && x.v.tab !== 'cover',
         opens = a.v.tab === 'cover' && page(b),
         turns = page(a) && page(b) && (a.v.tab !== b.v.tab || a.v.who !== b.v.who || a.v.i !== b.v.i || a.side !== b.side);
-      if (!c || !b.half !== !a.half || (opens && b.half) || calm() || !(opens || turns) || a.picture.height !== b.picture.height)
-        return undefined;
+      if (!c || (!opens && (!b.half !== !a.half || a.fine !== b.fine)) || calm() || !(opens || turns)) return undefined;
       const fine = b.picture.width / b.p.w,
         x = c.getContext('2d'),
+        room = roomOf(b.half),
+        shut = { im: a.picture, h: a.p.h, k: a.fine },
         dir =
           a.v.tab === b.v.tab && a.v.who === b.v.who ? Math.sign(b.v.i - a.v.i || b.side - a.side) : b.v.tab === 'days' ? -1 : 1,
         ms = opens ? OPENS : TURNS,
         start = performance.now();
       let id = 0;
-      c.width = b.picture.width;
-      c.height = b.picture.height;
+      c.width = b.picture.width + 2 * room.x * fine;
+      c.height = b.picture.height + 2 * room.y * fine;
+      Object.assign(c.style, {
+        left: `${-room.x * b.k}px`,
+        top: `${-room.y * b.k}px`,
+        width: `${(b.p.w + 2 * room.x) * b.k}px`,
+        height: `${(b.p.h + 2 * room.y) * b.k}px`,
+      });
       root.current.classList.add('pxm-turns');
       root.current.classList.toggle('pxm-opens', opens);
       const end = () => {
@@ -785,10 +792,11 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         const q = (performance.now() - start) / ms;
         if (q >= 1) return end();
         x.imageSmoothingEnabled = false;
-        const e = q * q * (3 - 2 * q);
-        if (opens) swingOpen(x, fine, a.picture, b.picture, e);
-        else if (b.half) turnOne(x, fine, a.picture, b.picture, e, dir);
-        else turnPage(x, fine, a.picture, b.picture, e, dir);
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.clearRect(0, 0, c.width, c.height);
+        x.translate(room.x * fine, room.y * fine);
+        if (opens) (b.half ? swingOne : swingOpen)(x, fine, shut, b.picture, q * q * (3 - 2 * q));
+        else (b.half ? turnOne : turnPage)(x, fine, a.picture, b.picture, q, dir);
         id = requestAnimationFrame(step);
         return undefined;
       };
@@ -912,7 +920,6 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
           'aria-hidden': true,
           width: 0,
           height: 0,
-          style: { width: p.w * k, height: p.h * k },
         }),
         p.spots.map((s, i) =>
           h('button', {
