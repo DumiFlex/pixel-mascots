@@ -180,14 +180,20 @@ try {
         if (!from) return { plays: false, took: false };
         const plays = await page.run(() => pixelMascots.life.play('pointer'));
         const took = await until(async () => Math.abs((await spotted()).x - from.x) > 60, 16000);
-        /* how far he is pulled off his way, and how long until he lets go */
+        /* how far he is pulled off his way, and how long until he lets go: from the first real pull, not from when it was asked
+           for, which a slow Mac takes half a second to get to */
         await page.run(() => {
           const { life } = pixelMascots,
             { freed, tugged } = life;
           window.fight = { far: 0, freed: 0 };
-          life.tugged = p => ((fight.far = Math.max(fight.far, Math.hypot(p.x, p.y))), tugged(p));
-          life.freed = () => ((fight.freed = performance.now() - fight.since), freed());
           fight.since = performance.now();
+          life.tugged = p => {
+            const far = Math.hypot(p.x, p.y);
+            if (far > 24 && fight.far <= 24) fight.since = performance.now();
+            fight.far = Math.max(fight.far, far);
+            tugged(p);
+          };
+          life.freed = () => ((fight.freed = performance.now() - fight.since), freed());
           fight.end = () => Object.assign(life, { freed, tugged });
         });
         if (pull) {
