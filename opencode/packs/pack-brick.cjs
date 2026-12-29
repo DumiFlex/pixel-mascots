@@ -1031,10 +1031,10 @@ let p=s.pet,u=s.u,on=s.ground,y=on.y,W=on.x1-on.x0,side=s.side(60*u);s.shade(.55
 box(0,0,46*u,H*1.15,`background:linear-gradient(${c}aa,${c}00);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;mix-blend-mode:screen;opacity:0;transition:opa\
 city .4s`);return b.el.classList.add("pxm-back"),b}),t0=performance.now();s.tick(t=>(beams.forEach((b,i)=>{b.el.style.opacity=lit&&Math.floor((t-t0)/480+i)%4!==3?1:0,b.el.style.transform=
 `translate(${on.x0+(i+.5)/4*W-23*u}px,${y-H}px) rotate(${.5*Math.sin((t-t0)/700+i*1.7)}rad)`}),!0));let guests=s.invite(),n=Math.max(2,Math.min(7,Math.floor(W/(46*u)))),small=[];for(let i=0;i<
-n;i++){let x=on.x0+(i+.5)/n*W;Math.abs(x-p.x)>38*u&&!guests.some(g=>Math.abs(g.pet.x-x)<g.pet.half+12*u)&&small.push(s.little({x,look:i}))}s.each(guests,x=>x.loop(x.pick("party"))),
-s.all(small.map(async(l,i)=>{await s.wait(i*160),await s._(l.rise()),l.set("happy")})),await s.play("rave"),lit=!1,s.shade(.3),s.each(guests,x=>x.loop(x.idle()));let last=small.sort(
-(a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];for(let l of small)l!==last&&l.set("resting");if(!last)return s.play("sulk");s.set("stare"),p.dir=last.x<p.x?-1:1;let spot=s.box(last.
-x-24*u,y-70*u,48*u,70*u,"background:linear-gradient(#fff6c800,#fff6c866);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)");await s.wait(1300);for(let l of small)l!==last&&(l.duck(),
+n;i++){let x=on.x0+(i+.5)/n*W;Math.abs(x-p.x)>38*u&&!guests.some(g=>Math.abs(g.pet.x-x)<g.pet.half+12*u)&&small.push(s.little({x,look:i,watch:()=>p.x}))}s.each(guests,x=>x.loop(x.pick(
+"party"))),s.all(small.map(async(l,i)=>{await s.wait(i*160),await s._(l.rise()),l.set("happy")})),await s.play("rave"),lit=!1,s.shade(.3),s.each(guests,x=>x.loop(x.idle()));let last=small.
+sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];for(let l of small)l!==last&&l.set("resting");if(!last)return s.play("sulk");s.set("stare"),p.dir=last.x<p.x?-1:1;let spot=s.box(
+last.x-24*u,y-70*u,48*u,70*u,"background:linear-gradient(#fff6c800,#fff6c866);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)");await s.wait(1300);for(let l of small)l!==last&&(l.duck(),
 await s.wait(140));s.say("The music has stopped.",2300),await s.wait(2500),s.say("He has not noticed.",2e3),await s.wait(1900),s.say("Fine. One more.",2e3),s.shade(0),spot.away(400),
 await s.play("dance")},dominos:async s=>{let p=s.pet,u=s.u,on=s.ground,y=on.y,from=p.x>(on.x0+on.x1)/2?-1:1,start=from<0?on.x0:on.x1,gap=17*u,pic=thing("domino"),row=[],d=-from;p.dir=
 -d,s.set("stare");let near=p.x+from*(p.half+5*u),n=Math.min(26,Math.max(3,Math.floor((Math.abs(near-start)-8*u)/gap))),first=near+from*(n-1)*gap,after=Math.min(22,Math.max(0,Math.floor(

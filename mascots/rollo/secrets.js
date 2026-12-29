@@ -89,7 +89,7 @@ const SCENES = {
   /* lights out, mirror ball down */
   disco: async s => {
     const p = s.pet, u = s.u, on = s.ground; await s.walk((on.x0 + on.x1) / 2); s.shade(.42); const x = p.x, y = Math.max(0, on.y - 105 * u), T = 9000, ball = s.actor('egg-disco', T, t => ({ x, y: y - 50 * u + 60 * u * Math.min(1, t * 9, (1 - t) * 9), fade: Math.min(1, t * 20, (1 - t) * 20) }));
-    s.every(90, () => { const a = rnd(FROM); s.bit(x, y + 12 * u, { color: one(KINDS), size: 7, to: [[Math.cos(a) * 420, Math.sin(a) * 420, .1]], ms: 2200 }); }); [-120, -76, 76, 120].forEach((d, i) => { const l = s.little({ look: i, x: p.x + d }); if (l.x < on.x0 + 16 || l.x > on.x1 - 16) { l.remove(); return; } l.dir = -Math.sign(d); l.rise().then(() => l.set('groove')); });
+    s.every(90, () => { const a = rnd(FROM); s.bit(x, y + 12 * u, { color: one(KINDS), size: 7, to: [[Math.cos(a) * 420, Math.sin(a) * 420, .1]], ms: 2200 }); }); [-120, -76, 76, 120].forEach((d, i) => { const l = s.little({ look: i, x: p.x + d, watch: () => p.x }); if (l.x < on.x0 + 16 || l.x > on.x1 - 16) { l.remove(); return; } l.rise().then(() => l.set('groove')); });
     await loopFor(s, 'groove', 2); await s.play('done-flip'); await ball;
   },
   /* two of them take a paper plane */

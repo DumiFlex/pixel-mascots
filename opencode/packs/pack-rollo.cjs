@@ -918,8 +918,8 @@ walk(s.inside(p.x,150)),p.dir=-1;let act=s.play("egg-magic",{cycles:2});await s.
 9*u,await s._(l.rise()),await s._(l.jump(s.inside(x-34-i*Math.min(40,room/5)),0,26)),l.dir=1,l.play("done-cheer",2),await s.wait(250)}await act,await s.play("stuck-shrug")},disco:async s=>{
 let p=s.pet,u=s.u,on=s.ground;await s.walk((on.x0+on.x1)/2),s.shade(.42);let x=p.x,y=Math.max(0,on.y-105*u),T=9e3,ball=s.actor("egg-disco",T,t=>({x,y:y-50*u+60*u*Math.min(1,t*9,(1-
 t)*9),fade:Math.min(1,t*20,(1-t)*20)}));s.every(90,()=>{let a2=rnd(FROM);s.bit(x,y+12*u,{color:one(KINDS),size:7,to:[[Math.cos(a2)*420,Math.sin(a2)*420,.1]],ms:2200})}),[-120,-76,76,
-120].forEach((d,i)=>{let l=s.little({look:i,x:p.x+d});if(l.x<on.x0+16||l.x>on.x1-16){l.remove();return}l.dir=-Math.sign(d),l.rise().then(()=>l.set("groove"))}),await loopFor(s,"gro\
-ove",2),await s.play("done-flip"),await ball},plane:async s=>{s.set(s.pet.roof?"hang":"look");let z=s.u/2,T=4200,at=t=>({x:s.w+110-(s.w+260)*t,y:s.h*.34+Math.sin(t*8.5)*70}),ride=(i,dx)=>s.
+120].forEach((d,i)=>{let l=s.little({look:i,x:p.x+d,watch:()=>p.x});if(l.x<on.x0+16||l.x>on.x1-16){l.remove();return}l.rise().then(()=>l.set("groove"))}),await loopFor(s,"groove",2),
+await s.play("done-flip"),await ball},plane:async s=>{s.set(s.pet.roof?"hang":"look");let z=s.u/2,T=4200,at=t=>({x:s.w+110-(s.w+260)*t,y:s.h*.34+Math.sin(t*8.5)*70}),ride=(i,dx)=>s.
 actor("jump",T,t=>{let q=at(t);return{x:q.x+dx*z,y:q.y-6*s.u}},{tint:TINTS[i]},.5);await s.all([ride(0,2),ride(2,34),s.actor("egg-plane",T,at)])},bubble:async s=>{let p=s.pet,u=s.u,
 roof=s.over(),x=p.x,y0=p.y,top=roof.y+50*u;await s.play("gum"),s.show(x,y0),s.set("egg-bubble"),await s.carry(Math.max(900,(y0-top)/(2*u*12)*1e3),t=>{p.y=lerp(y0,top,t),p.x=x+18*Math.
 sin(t*9)*Math.min(1,t*4)});let cx2=p.x,cy2=p.y-24*u;for(let i=0;i<22;i++){let a2=FROM*i/22;s.bit(cx2+Math.cos(a2)*25*u,cy2+Math.sin(a2)*23*u,{color:["#8fe3ff","#f7a8d8","#fff"][i%3],

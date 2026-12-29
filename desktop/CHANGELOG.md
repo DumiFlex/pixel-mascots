@@ -10,6 +10,7 @@
 - Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
 - Fixed: some easter eggs were written down in the book without a picture, although it was the first time. Goose meets wall and the other ones you get by throwing somebody were never taken, nor was a second one on the other screen at the same time, one that was over quickly, or one that happened while the panel was open or the timer ran. Each of them gets its picture now, and a first one stays in the book until you keep or discard it. Those you found without a picture get one the next time they happen.
 - Fixed: when you pull a window away in one short yank, whoever stands on it falls off every time. Now and then they held on.
+- Fixed: in football the referee and the little one looked away from the game. They keep their eyes on the ball now. In a race the referee looks at whoever is in front, and the little ones at a party, by the campfire and in a few easter eggs look at what is going on.
 
 ## 0.2.0
 

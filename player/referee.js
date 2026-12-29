@@ -1,7 +1,7 @@
 /* The referee: Bruno's little bird, with a striped shirt and a whistle. It comes to a race or to football even when Bruno isn't
    there, watches from above, and shows a card to whoever cheats. The second yellow one is a red one, and with a red one you sit
    the rest of it out. Next time you are welcome again. */
-import { clamp, one } from './rules.js';
+import { clamp, one, towards } from './rules.js';
 import { paint } from './animator.js';
 import { el, ease, hill, lerp } from './util.js';
 
@@ -68,12 +68,15 @@ const picture = (pack, f, { fly, card, up = 0, blow }) => {
 };
 
 export class Referee {
-  constructor(s, pack) {
+  /* watch: gives the x it keeps looking at from its post */
+  constructor(s, pack, watch) {
     this.s = s;
     this.pack = pack;
     this.cell = s.u;
     this.o = { fly: 1 };
     this.dir = -1;
+    this.watch = watch;
+    this.busy = 0; // flying or showing a card, so it doesn't look there
     this.el = el('canvas', 'pxm-extra pxm-top', s.world.layer);
     this.el.style.width = W * this.cell + 'px';
     s.parts.add(this.el);
@@ -84,6 +87,7 @@ export class Referee {
     let last = '';
     s.steps.add(t => {
       if (this.gone) return false;
+      if (this.watch && !this.busy) this.dir = towards(this.watch(), this.x, this.dir, 8 * s.u);
       const f = Math.floor((t / 1000) * 30),
         o = this.o,
         key = JSON.stringify([o.fly ? f % 12 : 0, o]) + (o.blow ? f : '');
@@ -110,11 +114,13 @@ export class Referee {
       far = Math.hypot(x - a, y - b);
     this.o = { fly: 1 };
     if (Math.abs(x - a) > 4) this.dir = x > a ? 1 : -1;
+    this.busy++;
     await s.carry(ms ?? clamp(far * 2.2, 260, 1100), t => {
       const k = ease(t);
       this.x = lerp(a, x, k);
       this.y = lerp(b, y, k) - Math.min(40, far * 0.12) * hill(t);
     });
+    this.busy--;
   }
   /* to the place it watches from: from his back, or from the nearer side */
   async come(x, y) {
@@ -140,6 +146,7 @@ export class Referee {
     if (red) book.delete(p.id);
     else book.set(p.id, 1);
     await this.whistle();
+    this.busy++;
     tell(p, async x => {
       x.dir = side;
       x.loop(x.pick('quiet'));
@@ -160,6 +167,7 @@ export class Referee {
     await s.carry(180, t => (this.o = { fly: 1, card, up: Math.ceil((1 - t) * 5) / 5 }));
     await upset;
     await this.fly(...this.post);
+    this.busy--;
     return red;
   }
   async leave() {
@@ -178,7 +186,7 @@ export const cheater = (all, s) =>
 /* how somebody looks who has to sit it out */
 export const sulks = p => ['sulk', 'grumpy'].find(id => p.pack.anims[id]) || p.pick('quiet');
 /* null when there is no bird to be had */
-export const referee = s => {
+export const referee = (s, watch) => {
   const pack = s.world.packs.find(p => p.id === 'bruno');
-  return pack && !s.still ? new Referee(s, pack) : null;
+  return pack && !s.still ? new Referee(s, pack, watch) : null;
 };

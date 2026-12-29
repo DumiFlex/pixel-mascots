@@ -1207,12 +1207,14 @@ export const PLAYS = {
         ),
       );
       await s._(ready); // nobody shoots at an empty goal
-      const kid = s.little({ x: s.inside((line + spot) / 2) });
-      kid.rise();
       const ball = s.prop({ w: BALL_SIZE, h: BALL_SIZE, px: BALL }, spot, y, 'pxm-front');
       ball.up();
       ball.el.style.transformOrigin = '50% 50%';
-      const bird = referee(s),
+      /* the small ones never take their eyes off the ball */
+      const watch = ball.where,
+        kid = s.little({ x: s.inside((line + spot) / 2), watch });
+      kid.rise();
+      const bird = referee(s, watch),
         cheat = cheater(team.slice(0, 3), s);
       if (bird) await bird.come((right ? x1 : x0) - d * 15 * u, y - net.h * u);
       let goals = 0,
@@ -1700,7 +1702,7 @@ export const PLAYS = {
         x = lerp(p.x, there, k);
         open = Math.max(0, 1 - 3 * t);
       });
-      const kid = s.little({ x: there });
+      const kid = s.little({ x: there, watch: () => p.x });
       kid.rise().then(() => kid.alive && kid.set('happy'));
       dark.away(400);
       await s._(p.act('tickle'));

@@ -106,7 +106,7 @@ export const GROUP = {
     });
     const kids = [-1, 1].map(k => {
       const at = k < 0 ? Math.min(...all.map(p => p.x - p.half)) : Math.max(...all.map(p => p.x + p.half));
-      return s.little({ x: s.inside(at + k * 14 * s.u) });
+      return s.little({ x: s.inside(at + k * 14 * s.u), watch: () => s.pet.x });
     });
     for (const k of kids) k.rise().then(() => k.alive && k.set('happy'));
     s.every(700, () => {
@@ -184,9 +184,10 @@ export const GROUP = {
         }),
       ),
     );
-    const bird = referee(s),
-      cheat = cheater(all, s);
     let out = null; // with a red card
+    /* it looks at them while they wait, and after whoever is in front when they run */
+    const bird = referee(s, () => d * Math.max(...all.filter(q => q !== out).map(q => d * q.x))),
+      cheat = cheater(all, s);
     if (bird) await bird.come(from + d * 34 * u, s.ground.y - all[0].high * 1.15 - 10 * u);
     for (const n of ['3', '2', '1']) {
       if (n === '1' && cheat) {
