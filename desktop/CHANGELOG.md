@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A small menu at the three dots.** The three dots beside a mascot, or a right-click on it, now open a small card right there: **Photo**, **Snack**, **Outfit**, **Book**, **Quiet** and **Send away**. **Open the panel** at the bottom takes you to everything else. Enter opens it too, and the arrow keys walk through it.
+- **A photo right away.** **Photo** in that menu takes a picture of this one mascot as it stands there, in what it wears. **Share** (on Windows), **Copy** or **Keep** it straight from the little window over its head.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge, on the other screen too: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - **The book opens and turns like a book.** A page lifts towards you, with its edge first, swings over the middle and comes down on the other side. It used to look as if it folded inwards. Where the book shows one page at a time it opens with its cover too now, which it did not do at all, and its left side is the fold now, with the other half bent back, so it looks like half of an open book. A page goes over to the left and lies down there.
 - **The book shows where something new is.** A small red number on the book behind the panel, on its tabs and on the corner of the page leads to every picture and card you haven't seen yet. It goes away once you have looked at that page.

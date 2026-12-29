@@ -18,7 +18,7 @@ Um sie ohne Installation auszuprobieren, nimm stattdessen die Zip-Datei, entpack
 
 ## Erste Schritte
 
-- Klicke auf ein Maskottchen, um es zu kitzeln, zieh es irgendwohin, Rechtsklick öffnet sein Panel. Das Symbol neben der Uhr öffnet es auch. In seinem Menü schickst du alle weg und holst sie zurück.
+- Klicke auf ein Maskottchen, um es zu kitzeln, zieh es irgendwohin, Rechtsklick oder die drei Punkte daneben öffnen ein kleines Menü: ein Foto, das du gleich kopieren oder teilen kannst, ein Snack, ein Outfit, das Buch, Ruhe und sein Panel. Das Symbol neben der Uhr öffnet es auch. In seinem Menü schickst du alle weg und holst sie zurück.
 - **Settings › Places** sagt für jedes Programm unter **Programs**, ob sie auf seinen Fenstern stehen dürfen. DeepSeek Harness ist von Anfang an ausgenommen, weil es eigene Maskottchen haben kann.
 - Dort stehen auch die Bildschirme, die sie benutzen dürfen. **Settings › App** hat, ob sie mit Windows starten.
 - Wenn etwas den Bildschirm füllt, ein Spiel oder ein Film, gehen sie weg und kommen danach zurück.
