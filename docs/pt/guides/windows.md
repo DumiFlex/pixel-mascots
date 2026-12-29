@@ -36,7 +36,7 @@ Para experimentar sem instalar, escolha o arquivo zip, descompacte e abra o **Pi
 
 Quando há uma versão nova, um deles traz um pacote para você, e o painel mostra uma linha sobre ela. O botão para ligar e desligar isso fica em **Settings › App**.
 
-**Download**, no painel, baixa a versão nova. Execute, e ela substitui a antiga. Para isso o app pergunta ao GitHub uma vez por dia; nada sobre você é enviado. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
+**Download**, no painel, baixa a versão nova. Execute, e ela substitui a antiga. Para isso o app pergunta ao GitHub uma vez por dia, também pelos nomes da galeria do livro; nada sobre você é enviado. Para remover, desinstale **Pixel Mascots** nas configurações do Windows. Níveis e roupas ficam em `%APPDATA%\Pixel Mascots`; apague essa pasta se não quiser mais.
 
 ## Se algo não estiver certo
 

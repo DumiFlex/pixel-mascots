@@ -38,7 +38,7 @@ No Linux, cada área de trabalho deixa um app saber mais ou menos coisas. As con
 
 ## Atualizar e remover
 
-Quando há uma versão nova, um deles traz um pacote para você, e **Download**, no painel, baixa a versão. Instale o novo `.deb`, ou troque o AppImage antigo pelo novo. Para isso o app pergunta ao GitHub uma vez por dia; nada sobre você é enviado. Para remover, execute `sudo apt remove pixel-mascots`, ou apague o AppImage. Níveis e roupas ficam em `~/.config/Pixel Mascots`; apague essa pasta se não quiser mais.
+Quando há uma versão nova, um deles traz um pacote para você, e **Download**, no painel, baixa a versão. Instale o novo `.deb`, ou troque o AppImage antigo pelo novo. Para isso o app pergunta ao GitHub uma vez por dia, também pelos nomes da galeria do livro; nada sobre você é enviado. Para remover, execute `sudo apt remove pixel-mascots`, ou apague o AppImage. Níveis e roupas ficam em `~/.config/Pixel Mascots`; apague essa pasta se não quiser mais.
 
 ## Se algo não estiver certo
 

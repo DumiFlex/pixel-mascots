@@ -17,6 +17,9 @@ export const WORDS = {
   shakeHelp: 'Drop Salty, Brick or Moby on a window to see it. A maximised window stays where it is',
   ownHere: 'Kept in this app only. Save it as a file to use it somewhere else.',
 
+  updatesHelp:
+    'Once a day {who} is asked for the newest version, and for the names in the gallery of the book. Nothing about you is sent.',
+
   sApps: 'Programs',
   appsHelp: 'Switch one off, and nobody stands on its windows or in front of them.',
   appOn: 'on its edges',
@@ -155,6 +158,18 @@ export const WORDS = {
   friendsN: '{n} friends',
   book_days: 'Days',
   book_cards: 'Cards',
+  book_thanks: 'Thanks',
+  thanks_title: 'The gallery',
+  thanks_about: 'Everybody who left a tip, in the order they came.',
+  thanks_first: 'The very first',
+  thanks_free: 'Still free',
+  thanks_first_free: 'For the very first',
+  thanks_somebody: 'Somebody',
+  thanks_you: 'You?',
+  thanks_tip: 'Leave a tip, and your picture hangs here.',
+  thanks_visit: '{name}, on GitHub',
+  thanks_soon: 'The names come from GitHub, once a day. They aren’t here yet.',
+  thanks_off: 'The names come with the question for new versions, and that is switched off under Settings, App.',
   book_new: 'new',
   book_rest: 'Everyday and together',
   mon_0: 'January',

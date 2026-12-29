@@ -55,6 +55,8 @@ th { font: 400 23px/1 "Jersey 10", monospace; background: #e9d9ba; }
 .help { padding-block: 40px 68px; display: grid; gap: 44px; }
 .help ul.ways { display: grid; gap: 12px; margin-top: 18px; padding-left: 24px; max-width: 46em; }
 .help .ways a { color: #8f2721; }
+.seen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; }
+.seen p { margin-top: 10px; max-width: 36em; }
 
 @media (max-width: 1000px) {
   .place { grid-template-columns: 180px minmax(0, 1fr); }

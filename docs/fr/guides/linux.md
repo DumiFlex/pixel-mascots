@@ -38,7 +38,7 @@ Sous Linux, chaque bureau laisse une app en savoir plus ou moins. Les réglages 
 
 ## Mettre à jour et supprimer
 
-Quand il y a une nouvelle version, l’une d’elles t’apporte un colis, et **Download** dans le panneau la télécharge. Installe le nouveau `.deb`, ou remplace l’ancien AppImage par le nouveau. Pour cela, l’app interroge GitHub une fois par jour ; rien n’est envoyé sur toi. Pour la supprimer, lance `sudo apt remove pixel-mascots`, ou supprime l’AppImage. Niveaux et vêtements restent dans `~/.config/Pixel Mascots` ; supprime ce dossier si tu n’en veux plus.
+Quand il y a une nouvelle version, l’une d’elles t’apporte un colis, et **Download** dans le panneau la télécharge. Installe le nouveau `.deb`, ou remplace l’ancien AppImage par le nouveau. Pour cela, l’app interroge GitHub une fois par jour, aussi pour les noms de la galerie du livre ; rien n’est envoyé sur toi. Pour la supprimer, lance `sudo apt remove pixel-mascots`, ou supprime l’AppImage. Niveaux et vêtements restent dans `~/.config/Pixel Mascots` ; supprime ce dossier si tu n’en veux plus.
 
 ## Si quelque chose cloche
 

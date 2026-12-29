@@ -22,10 +22,12 @@ import {
   wardrobe,
 } from './pictures/book.js';
 import { ONE, onePage } from './pictures/one.js';
+import { spreadsOf, thanksPages } from './pictures/thanks.js';
 import { roomOf, swingOne, swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
 import { dayKey, spelled } from './diary.js';
 import { BIRD } from './reporter.js';
+import { LINKS, signed } from '../../plugin/src/tips.js';
 import { cardsOf, daysOf, newsOf, wideAsPhoto } from './shelves.js';
 
 const CACHED = 40, // moments whose pictures are at hand
@@ -39,6 +41,7 @@ const lights = ({ lit, w, h }, k) =>
   lit && {
     '--lit': `${lit[0] * k}px ${lit[1] * k}px / ${(w - lit[0] - lit[2]) * k}px ${(h - lit[1] - lit[3]) * k}px`,
   };
+const TABS = ['days', 'cards', 'thanks']; // in the order they lie in it
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLOURS = {
   gus: '#f2a23c',
@@ -59,8 +62,8 @@ const image = src =>
     i.src = src;
   });
 
-/* room(): { w, h } of the screen it is on   moments: the last seconds (moments.js) */
-export function createAlbum({ React, store, desktop, moments, shares, t, room, changed = () => {} }) {
+/* room(): { w, h } of the screen it is on   moments: the last seconds (moments.js)   thanks: who left a tip (thanks.js) */
+export function createAlbum({ React, store, desktop, moments, shares, thanks, t, room, changed = () => {} }) {
   const h = React.createElement;
   const takerOf = (id, first) => (id === BIRD ? t(first ? 'shot_Bird' : 'shot_bird') : store.nameOf(id));
   let book = { moments: [], days: {} },
@@ -318,6 +321,24 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         turns: [i > 0, i < all.length - 1],
         half: narrow(),
         news: newIn({ tab: 'cards', who: who.id, i }),
+      },
+      t,
+    );
+  }
+  /* everybody who left a tip */
+  function drawThanks(v) {
+    const { donors, known } = thanks,
+      i = Math.max(0, Math.min(spreadsOf(donors.length) - 1, v.i || 0));
+    v.i = i;
+    thanks.look();
+    return thanksPages(
+      {
+        donors,
+        packs: signed(store.packs),
+        i,
+        says: known ? [] : wrap(t(store.settings.updates ? 'thanks_soon' : 'thanks_off')),
+        half: narrow(),
+        news: newIn({ tab: 'thanks', i }),
       },
       t,
     );
@@ -585,6 +606,11 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
     const v = view;
     if (!v) return;
     if ('tab' in what) return go({ tab: what.tab });
+    if (what.visit || what.tip) {
+      /* the browser would open behind the book */
+      window.open(what.visit || `${LINKS[0][1]}support.html`);
+      return leaves ? leaves() : close();
+    }
     if ('who' in what) return go({ tab: 'cards', who: what.who });
     if (v.dress) {
       if (what.close || what.dressed) return go({ ...v, dress: null, page: 0, moving: v.moved });
@@ -795,7 +821,9 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
               ? await drawCards(v)
               : v.tab === 'days'
                 ? await drawDays(v)
-                : drawCover();
+                : v.tab === 'thanks'
+                  ? drawThanks(v)
+                  : drawCover();
         if (n !== run.current) return;
         if (!p) return go(v.back || null);
         v.print = p;
@@ -851,8 +879,8 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         x = c.getContext('2d'),
         room = roomOf(b.half),
         shut = { im: a.picture, h: a.p.h, k: a.fine },
-        dir =
-          a.v.tab === b.v.tab && a.v.who === b.v.who ? Math.sign(b.v.i - a.v.i || b.side - a.side) : b.v.tab === 'days' ? -1 : 1,
+        [here, there] = [a, b].map(x => TABS.indexOf(x.v.tab)),
+        dir = here === there ? (a.v.who === b.v.who ? Math.sign(b.v.i - a.v.i || b.side - a.side) : 1) : Math.sign(there - here),
         ms = opens ? OPENS : TURNS,
         start = performance.now();
       let id = 0;
@@ -988,7 +1016,13 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       h(
         'div',
         { className: 'pxm-leaf', style: { width: w * k, height: tall } },
-        h('p', { className: 'pxm-said', role: 'status' }, says), // the page is a picture, so this is for who listens to it
+        h('p', { className: 'pxm-said', role: 'status' }, says),
+        p.names &&
+          h(
+            'ol',
+            { className: 'pxm-said' },
+            p.names.map((n, i) => h('li', { key: i }, n)),
+          ), // the page is a picture, so this is for who listens to it
         h('canvas', { ref: sheet, 'aria-hidden': true, style: { left: 0, top: 0, width: p.w * k, height: p.h * k } }),
         v.moving && done.v === v && v.laid && h(Moving, { v, k }),
         out &&
@@ -1016,7 +1050,8 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
               'aria-label': s.label === 'close' ? t('book_close') : s.label,
               'data-fold': s.fold,
               'aria-pressed': 'on' in s ? !!s.on : undefined,
-              title: s.does.take || s.does.who || s.does.piece || s.does.dress ? s.label : undefined,
+              title:
+                s.does.take || s.does.who || s.does.piece || s.does.dress || s.does.visit || s.does.tip ? s.label : undefined,
               style: at(s),
               className: s.rise ? 'pxm-rises' : undefined,
               ...(inside(s) && { draggable: true, onPointerEnter: () => hold(v), onDragStart: pulls }),
@@ -1194,6 +1229,8 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       Object.assign(c.style, { width: `${c.width * k}px`, height: `${c.height * k}px` });
       return c;
     },
+    /* there are new names */
+    thanked: () => view?.tab === 'thanks' && go({ ...view }),
     /* the closed book first, unless you ask for a page */
     show: (tab, from) => {
       place = from;

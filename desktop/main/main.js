@@ -30,6 +30,7 @@ import { choose, cleanOwn, files, staysOff } from './files.js';
 import { cleanEar, createEar } from './ear.js';
 import { createHooks } from './hooks.js';
 import { journal } from './journal.js';
+import { gallery } from './gallery.js';
 import { newest } from './newest.js';
 import { fileName, kindOf } from './pictures.js';
 import { around, name, survey } from './places.js';
@@ -661,6 +662,8 @@ async function start() {
         )
       : null,
   );
+  /* who is in the gallery of the book. The same once a day, with the same switch */
+  ipcMain.handle('gallery', e => (e.sender === overlay?.webContents ? gallery((...a) => net.fetch(...a)) : null));
   /* the programs that are open, and the ones you have chosen something for */
   const icons = new Map();
   ipcMain.handle('programs', async e => {

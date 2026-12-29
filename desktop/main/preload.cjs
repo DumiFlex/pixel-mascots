@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('desktop', {
   begin: () => ipcRenderer.invoke('begin'),
   programs: () => ipcRenderer.invoke('programs'),
   newest: () => ipcRenderer.invoke('newest'),
+  gallery: () => ipcRenderer.invoke('gallery'),
   take: () => ipcRenderer.invoke('take'),
   book: () => ipcRenderer.invoke('book'),
   film: id => ipcRenderer.invoke('film', id),

@@ -187,8 +187,14 @@ function layers(p) {
 }
 /* lit: the part of it that lights up when it is pointed at, [left, top, right, bottom] in from its edges. Not over an outline, and
    not beside what is drawn there. fold: the side the corner of a page is folded on */
-const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
+export const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w, h, label, ...more });
 
+/* what is on the tabs at its side */
+const TABS = {
+  days: ['.w...w.', 'wwwwwww', 'w.....w', 'w.w.w.w', 'w.....w', 'w.w.w.w', 'wwwwwww'],
+  cards: ['..wwwww', '..w...w', 'wwwww.w', 'w...w.w', 'w...w.w', 'w...www', 'wwwww..'],
+  thanks: ['.ww.ww.', 'wwwwwww', 'wwwwwww', 'wwwwwww', '.wwwww.', '..www..', '...w...'],
+};
 /* ---- the open book, with nothing on it yet ---- */
 /* half: only one page is seen at a time, and each of them gets its own fold then (one.js) */
 export function open(tab, t, half, news) {
@@ -198,21 +204,17 @@ export function open(tab, t, half, news) {
   p.news = news;
   /* its shadow on whatever is behind it */
   for (let i = 5; i > 0; i--) soft(x, 'rgba(24,16,40,.07)', BX - 2, BY + i + 3, BW + 4, BH + 1, 3);
-  ['days', 'cards'].forEach((k, i) => {
+  ['days', 'cards', 'thanks'].forEach((k, i) => {
     const on = k === tab,
       y = BY + 26 + i * 50,
       w = on ? 34 : 27,
-      c = ['#d9534a', '#4f83cc'][i];
+      c = ['#d9534a', '#4f83cc', '#c98a2b'][i];
     soft(x, DARK, BX + BW - 6, y, w + 6, 40, 2);
     soft(x, c, BX + BW - 6, y + 1, w + 5, 38, 2);
     box(x, mix(c, '#ffffff', 0.4), BX + BW, y + 1, w - 3, 1);
     box(x, mix(c, '#000000', 0.25), BX + BW, y + 38, w - 3, 1);
     for (let q = 0; q < 5; q++) box(x, `rgba(20,10,20,${0.3 - q * 0.05})`, BX + BW + q, y + 1, 1, 38);
-    const icon =
-      k === 'days'
-        ? ['.w...w.', 'wwwwwww', 'w.....w', 'w.w.w.w', 'w.....w', 'w.w.w.w', 'wwwwwww']
-        : ['..wwwww', '..w...w', 'wwwww.w', 'w...w.w', 'w...w.w', 'w...www', 'wwwww..'];
-    dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
+    dots(x, TABS[k], { w: '#ffffff' }, BX + BW + (on ? 12 : 9), y + 8);
     spot(p, { tab: k }, BX + BW, y, w, 40, told(t, t(`book_${k}`), news?.[k]), { on, lit: [0, 1, 1, 1] });
     p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
     mark(p, BX + BW + w - 7, y + 3, news?.[k]);
@@ -498,12 +500,12 @@ export function dayPages(day, t) {
   if (day.sits) p.top.drawImage(day.sits, LEFT + 190, BY + 3 - day.sits.height);
   return p;
 }
-const numbers = (p, n) => {
+export const numbers = (p, n) => {
   p.small(String(n), PX + 18, PY + PH - 5, { colour: SOFT, size: 8 });
   p.small(String(n + 1), PX + PW * 2 - 18, PY + PH - 5, { colour: SOFT, size: 8, align: 'right' });
 };
 /* the corners you turn the pages with. [back, on]: whether there is one before and after it */
-function turn(p, [back, on] = [], t, news) {
+export function turn(p, [back, on] = [], t, news) {
   if (back) fold(p, -1, PX, t, news?.back);
   if (on) fold(p, 1, PX + PW * 2 - 1, t, news?.on);
 }

@@ -38,7 +38,7 @@ En Linux, cada escritorio deja que una app sepa más o menos cosas. Los ajustes 
 
 ## Actualizar y quitar
 
-Cuando hay una versión nueva, una de ellas te trae un paquete, y **Download**, en el panel, la descarga. Instala el nuevo `.deb`, o cambia el AppImage viejo por el nuevo. Para eso la app pregunta a GitHub una vez al día; no se envía nada sobre ti. Para quitarla, ejecuta `sudo apt remove pixel-mascots` o borra el AppImage. Los niveles y la ropa se quedan en `~/.config/Pixel Mascots`; borra esa carpeta si ya no los quieres.
+Cuando hay una versión nueva, una de ellas te trae un paquete, y **Download**, en el panel, la descarga. Instala el nuevo `.deb`, o cambia el AppImage viejo por el nuevo. Para eso la app pregunta a GitHub una vez al día, también por los nombres de la galería del libro; no se envía nada sobre ti. Para quitarla, ejecuta `sudo apt remove pixel-mascots` o borra el AppImage. Los niveles y la ropa se quedan en `~/.config/Pixel Mascots`; borra esa carpeta si ya no los quieres.
 
 ## Si algo va mal
 

@@ -36,7 +36,7 @@ Pour les essayer sans installer, prends plutôt le fichier zip, décompresse-le 
 
 Quand il y a une nouvelle version, l'une d'elles t'apporte un colis, et le panneau l'indique sur une ligne. L'interrupteur est sous **Settings › App**.
 
-**Download** dans le panneau télécharge la nouvelle version. Lance-la, et elle remplace l'ancienne. Pour cela, l'app interroge GitHub une fois par jour ; rien n'est envoyé sur toi. Pour la supprimer, désinstalle **Pixel Mascots** dans les paramètres de Windows. Niveaux et vêtements restent dans `%APPDATA%\Pixel Mascots` ; supprime ce dossier si tu n'en veux plus.
+**Download** dans le panneau télécharge la nouvelle version. Lance-la, et elle remplace l'ancienne. Pour cela, l'app interroge GitHub une fois par jour, aussi pour les noms de la galerie du livre ; rien n'est envoyé sur toi. Pour la supprimer, désinstalle **Pixel Mascots** dans les paramètres de Windows. Niveaux et vêtements restent dans `%APPDATA%\Pixel Mascots` ; supprime ce dossier si tu n'en veux plus.
 
 ## Si quelque chose cloche
 

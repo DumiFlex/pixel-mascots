@@ -38,7 +38,7 @@
 
 ## 更新和移除
 
-有新版本时，它们中的一只会给你送来一个包裹，面板里的 **Download** 会下载它。安装新的 `.deb`，或用新的 AppImage 替换旧的。为此，应用每天向 GitHub 查询一次；不会发送任何关于你的信息。要移除，运行 `sudo apt remove pixel-mascots`，或删除 AppImage。等级和衣服会留在 `~/.config/Pixel Mascots`；不想要了就删除那个文件夹。
+有新版本时，它们中的一只会给你送来一个包裹，面板里的 **Download** 会下载它。安装新的 `.deb`，或用新的 AppImage 替换旧的。为此，应用每天向 GitHub 查询一次，也会获取书里画廊的名字；不会发送任何关于你的信息。要移除，运行 `sudo apt remove pixel-mascots`，或删除 AppImage。等级和衣服会留在 `~/.config/Pixel Mascots`；不想要了就删除那个文件夹。
 
 ## 如果有问题
 

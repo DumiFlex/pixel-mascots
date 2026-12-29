@@ -1,0 +1,42 @@
+/* The gallery. Goes on top of top.css and guide.css; hall.js draws the rooms and says how large a drawn pixel is (--u) */
+.hall { min-height: calc(var(--high, 296) * var(--u, 2px)); background: #2a4c58; }
+.room { position: relative; height: calc(var(--high) * var(--u)); overflow: hidden; }
+.room + .room { border-top: calc(var(--u) * 4) solid #17131c; }
+.room > canvas { position: absolute; left: 0; top: 0; }
+.room ol { margin: 0; padding: 0; list-style: none; }
+.on { position: absolute; display: block; color: #3a2208; text-align: center; text-decoration: none; }
+.plate { position: absolute; display: grid; align-content: center; padding: 0 calc(var(--u) * 3) calc(var(--u) * 1); text-shadow: 0 1px #f3d590; }
+.plate b { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 calc(var(--u) * 11)/1.05 "Jersey 10", monospace; }
+.plate small { display: block; white-space: nowrap; font: 400 calc(var(--u) * 9.5)/1 "Jersey 10", monospace; }
+.large .plate { padding-inline: calc(var(--u) * 11); color: #4a2a08; text-shadow: 0 2px #fff0b3; }
+.large .plate b { font-size: calc(var(--u) * 16); }
+a.on:hover .plate b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a.on:focus-visible { outline: 4px solid #fff0b3; outline-offset: 3px; }
+.floor { position: absolute; inset: calc(var(--stand) * var(--u)) 24px auto; height: 14px; }
+#visitors { position: absolute; inset: 0; z-index: 2; pointer-events: none; --pxm-bg: #fff8ea; --pxm-text: #2a2030; --pxm-text-soft: #5c4f60; --pxm-line: #dcc9a6; --pxm-accent: #ffd45e; --pxm-font: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+.skirting { height: 14px; background: #b4a8a2; box-shadow: inset 0 -4px #4a3f46; }
+.told { display: grid; gap: 34px; padding-block: 34px 62px; }
+.told header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
+.told header p { margin-top: 10px; max-width: 44em; }
+.told section p { margin-top: 10px; max-width: 44em; }
+.told section a { color: #8f2721; }
+.told ul { display: grid; gap: 8px; margin-top: 14px; padding-left: 24px; max-width: 44em; }
+.told #off { padding: 12px 16px; background: var(--paper); box-shadow: inset 0 -4px #dcc9a6; }
+.told .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+#loud { min-height: 46px; }
+#loud button { white-space: nowrap; }
+/* the sound switch and its level, as in the workshop */
+.sound { display: flex; gap: 6px; height: 46px; }
+.level { position: relative; width: 124px; background: var(--paper); box-shadow: inset 0 -4px #d3bf9c; }
+.level:has(:focus-visible) { outline: 3px solid var(--red); outline-offset: 3px; }
+.level span { position: absolute; inset: 0 9px 13px 15px; display: flex; align-items: flex-end; gap: 3px; }
+.level i { width: 7px; height: 20px; background: #d9c7a4; }
+.level i:nth-child(-n + 7) { height: 15px; } .level i:nth-child(-n + 4) { height: 10px; } .level i:first-child { height: 6px; }
+.level i.on { background: var(--red); }
+/* the real slider lies on top and can't be seen. Its thumb is 20px, so each step of it is right over a bar */
+.level input { position: absolute; inset: 0 auto 0 0; width: 120px; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; appearance: none; }
+.level input::-webkit-slider-thumb { appearance: none; width: 20px; height: 46px; }
+.level input::-moz-range-thumb { width: 20px; height: 46px; border: 0; }
+.sound .loud { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 12px 3px; border: 0; background: var(--gold); color: var(--ink); font: 22px/1 "Jersey 10", ui-monospace, monospace; box-shadow: inset 0 -4px #c99a2a; cursor: pointer; }
+.sound .loud svg { width: 28px; height: 22px; }
+.sound .loud.on { background: var(--paper); box-shadow: inset 0 -4px #d3bf9c; }

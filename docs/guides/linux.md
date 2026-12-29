@@ -38,7 +38,7 @@ Linux desktops differ in how much an app may know, and the settings only offer w
 
 ## Update and remove
 
-When there is a new version, one of them brings you a parcel, and **Download** in the panel gets it. Install the new `.deb`, or put the new AppImage in the place of the old one. For that the app asks GitHub once a day; nothing about you is sent. To remove it, run `sudo apt remove pixel-mascots`, or delete the AppImage. Levels and clothes stay in `~/.config/Pixel Mascots`; delete that folder if you don’t want them anymore.
+When there is a new version, one of them brings you a parcel, and **Download** in the panel gets it. Install the new `.deb`, or put the new AppImage in the place of the old one. For that the app asks GitHub once a day, and for the names in the gallery of the book too; nothing about you is sent. To remove it, run `sudo apt remove pixel-mascots`, or delete the AppImage. Levels and clothes stay in `~/.config/Pixel Mascots`; delete that folder if you don’t want them anymore.
 
 ## If something is off
 

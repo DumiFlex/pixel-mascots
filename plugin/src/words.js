@@ -242,6 +242,7 @@ export const WORDS = {
   tipped: 'I left a tip',
   tipThanks: 'Thank you! We put on our finest: a royal costume for each of us, under Outfits.',
   website: 'Website',
+  gallery: 'Who left a tip',
   problem: 'Report a problem',
   impressum: 'Impressum',
   sOwn: 'Your own mascots',

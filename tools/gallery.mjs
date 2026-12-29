@@ -1,0 +1,39 @@
+/* Puts a name on the list behind the gallery, or takes one off: .github/workflows/gallery.yml runs it with what was filled in on GitHub.
+     node tools/gallery.mjs FILE FORM     FORM: a file with { inputs: { what, name, github, mascot, place, on } }
+   It never says a name, because what runs on GitHub can be read by everybody. */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { OWN } from '../player/backgrounds/list.js';
+import { PLACES, add, clean, nameOf, rarest, remove } from '../player/gallery/list.js';
+
+/* what the form gives, as the list wants it. today: like 2026-12-29 */
+export function fill(raw, { what, name = '', github = '', mascot = '', place = '', on = '' }, today) {
+  /* who doesn't mind gets what the fewest have, and keeps it. Somebody who is on it already stays as they are */
+  const l = raw.donors,
+    there = l.some(d => nameOf(d?.name) === nameOf(name)),
+    one = (v, key, all) => (v && v !== 'any' ? v : there ? '' : rarest(l, key, all)),
+    day = on
+      .trim()
+      .replace(/^(\d\d?)[/.](\d\d?)[/.](\d{4})$/, (_, d, m, y) => [y, m.padStart(2, '0'), d.padStart(2, '0')].join('-'));
+  if (what === 'take off') return remove(raw, name);
+  return add(raw, {
+    name,
+    github: github.trim().replace(/^(https:\/\/github\.com\/|@)/, '').replace(/\/$/, ''), // prettier-ignore
+    mascot: one(mascot, 'mascot', Object.keys(OWN)),
+    place: one(place, 'place', PLACES),
+    on: day || today,
+  });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [file, form] = process.argv.slice(2);
+  try {
+    const was = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { donors: [] },
+      is = fill(was, JSON.parse(readFileSync(form, 'utf8')).inputs, new Date().toISOString().slice(0, 10));
+    /* one donor in a line, so it is easy to change by hand as well */
+    writeFileSync(file, `{\n  "donors": [\n${is.donors.map(d => `    ${JSON.stringify(d)}`).join(',\n')}\n  ]\n}\n`);
+    console.log(`Done: ${clean(is).length} on the list.`);
+  } catch (e) {
+    console.error(`Nothing was changed: ${e.message}.`);
+    process.exit(1);
+  }
+}

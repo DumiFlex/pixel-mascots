@@ -163,6 +163,23 @@ try {
   await press('Close');
   check('and back to the cards', !!(await until(async () => (await has('Cards')) && !(await has('Meadow')), 10000)));
 
+  /* who left a tip. The names are made up here, so nobody has to be asked */
+  await page.run(() =>
+    pixelMascots.thanks.put({
+      donors: [{ name: 'Mira', on: '2026-12-29' }, ...Array.from({ length: 11 }, (_, i) => ({ name: `n${i}` }))],
+    }),
+  );
+  await press('Thanks');
+  check(
+    'the gallery',
+    !!(await until(() => page.run(() => /Mira/.test(document.querySelector('.pxm-book ol')?.textContent)), 10000)),
+  );
+  await shot('5-thanks');
+  await press('Turn the page');
+  check('and the last frame is free', !!(await until(() => has('You? Leave a tip, and your picture hangs here'), 10000)));
+  await press('Cards');
+  await until(() => has('The crane kick'), 10000);
+
   /* the backup, and back to it after the book was emptied */
   check('a backup', typeof (await page.run(() => desktop.backup())) === 'string', saved('.mascots'));
   fs.renameSync(path.join(into, saved('.mascots')[0]), path.join(into, 'back.mascots'));
