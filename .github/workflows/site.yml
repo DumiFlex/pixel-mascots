@@ -1,7 +1,8 @@
 name: Site
 
-# Puts the website on GitHub Pages whenever main changes. tools/site.mjs gives the
-# pages in site/pages/ their addresses.
+# The website's old address, dumiflex.github.io/pixel-mascots, whenever main changes. The website itself is at
+# mascots.dumiflex.dev (website.yml). While that answers, the pages here only send people there. Should it be gone,
+# run this by hand and the whole website is here again.
 
 on:
   push:
@@ -34,6 +35,12 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node tools/site.mjs "$RUNNER_TEMP/website"
+      - run: |
+          if curl -fsS --retry 3 --max-time 20 https://mascots.dumiflex.dev/moved.html | grep -q 'Moving in'; then
+            node tools/forward.mjs "$RUNNER_TEMP/website"
+          else
+            echo "::warning::mascots.dumiflex.dev doesn't answer, so the whole website stays here"
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

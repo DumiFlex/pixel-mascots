@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="八只吉祥物排成一排。Rollo 吊着钢丝下来拿饼干，Brick 剪断钢丝，Gus 背了黑锅，还吃掉了饼干。一块大石头从大多数伙伴身上滚过，最后大家拍了一张合影。"></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="../../site/banner.gif" width="100%" alt="八只吉祥物排成一排。Rollo 吊着钢丝下来拿饼干，Brick 剪断钢丝，Gus 背了黑锅，还吃掉了饼干。一块大石头从大多数伙伴身上滚过，最后大家拍了一张合影。"></a>
 
 # 像素吉祥物
 
@@ -16,7 +16,7 @@
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-来看看活生生的 **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**、**[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**、**[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**、**[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**、**[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**、**[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**、**[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)**和**[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)**，或者 **[大家一起](https://dumiflex.github.io/pixel-mascots/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
+来看看活生生的 **[Salty](https://mascots.dumiflex.dev/salty.html)**、**[Rollo](https://mascots.dumiflex.dev/rollo.html)**、**[Bruno](https://mascots.dumiflex.dev/bruno.html)**、**[Gus](https://mascots.dumiflex.dev/gus.html)**、**[Moby](https://mascots.dumiflex.dev/moby.html)**、**[Brick](https://mascots.dumiflex.dev/brick.html)**、**[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**和**[Nook](https://mascots.dumiflex.dev/nook.html)**，或者 **[大家一起](https://mascots.dumiflex.dev/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
 
 ## 它们住在哪里
 
@@ -102,7 +102,7 @@
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus 在 Morel（入门文件里的蘑菇）上弹跳"></p>
 
-画至少两个动画，写下它会什么，它就能和大家一起生活：**[做一只自己的](https://dumiflex.github.io/pixel-mascots/make.html)**。不用编程。入门文件在 [`starter/`](../../starter)，那里也有 [所有字段](../../starter/FORMAT.md)。Codex 宠物和 Aseprite 的图表也能用。可以把它挂到 **[公告板](https://dumiflex.github.io/pixel-mascots/board.html)** 上给大家看，也可以把别人做的带回家。
+画至少两个动画，写下它会什么，它就能和大家一起生活：**[做一只自己的](https://mascots.dumiflex.dev/make.html)**。不用编程。入门文件在 [`starter/`](../../starter)，那里也有 [所有字段](../../starter/FORMAT.md)。Codex 宠物和 Aseprite 的图表也能用。可以把它挂到 **[公告板](https://mascots.dumiflex.dev/board.html)** 上给大家看，也可以把别人做的带回家。
 
 ## 表情
 

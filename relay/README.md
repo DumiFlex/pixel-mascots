@@ -14,13 +14,17 @@ It keeps nothing. Who is there is only in its memory, and gone when it stops. It
 
 ## Putting it on a server
 
-With Portainer: **Stacks**, **Add stack**, **Repository**, this repository's address, the branch `refs/heads/main` and the compose path `relay/docker-compose.yml`. Then let your proxy hand a name of your own on to port 8787, with WebSockets allowed and a certificate. `https://<your name>/health` says `ok` when it works.
+The stack holds two containers: the [website](../site/server), which also hands `/v1` and `/health` on to the relay, and the relay behind it.
 
-| Variable  | What it does                                                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| `PORT`    | The port on your server, 8787 if you don't say                                                           |
-| `PROXIES` | How many proxies of your own stand in front of it, 1 if you don't say. With 0 it takes the address as is |
-| `TAG`     | Which image: `latest`, or `dev` for what isn't released yet                                              |
+With Portainer: **Stacks**, **Add stack**, **Repository**, this repository's address, the branch `refs/heads/main` and the compose path `relay/docker-compose.yml`. Then let your proxy hand a name of your own on to port 8787, with WebSockets allowed and a certificate. `https://<your name>/health` says `ok` when the relay works, and `node site/server/try.mjs https://<your name>` looks at the rest.
+
+After a release, **Pull and redeploy** the stack: the website is in its image, so it doesn't change by itself.
+
+| Variable  | What it does                                                                                                                              |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`    | The port on your server, 8787 if you don't say                                                                                            |
+| `PROXIES` | How many proxies stand in front of the relay, 2 if you don't say: the website and one of yours. Behind Cloudflare's proxy as well it is 3 |
+| `TAG`     | Which images: `latest`, or `dev` for what isn't released yet                                                                              |
 
 ## Working on it
 

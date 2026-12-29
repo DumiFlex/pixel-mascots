@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="../../site/banner.gif" width="100%" alt="Las ocho mascotas en fila. Rollo baja por un cable a por una galleta, Brick corta el cable, a Gus le echan la culpa y se come la galleta. Una roca pasa rodando por encima de casi todos, y al final hay una foto de grupo."></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="../../site/banner.gif" width="100%" alt="Las ocho mascotas en fila. Rollo baja por un cable a por una galleta, Brick corta el cable, a Gus le echan la culpa y se come la galleta. Una roca pasa rodando por encima de casi todos, y al final hay una foto de grupo."></a>
 
 # Mascotas de píxeles
 
@@ -16,7 +16,7 @@ Pequeñas mascotas vivas, dibujadas con código. Sin imágenes, sin bibliotecas.
 <a href="guides/linux.md" title="Linux"><img src="../icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-Mira a **[Salty](https://dumiflex.github.io/pixel-mascots/salty.html)**, **[Rollo](https://dumiflex.github.io/pixel-mascots/rollo.html)**, **[Bruno](https://dumiflex.github.io/pixel-mascots/bruno.html)**, **[Gus](https://dumiflex.github.io/pixel-mascots/gus.html)**, **[Moby](https://dumiflex.github.io/pixel-mascots/moby.html)**, **[Brick](https://dumiflex.github.io/pixel-mascots/brick.html)**, **[Nimbo](https://dumiflex.github.io/pixel-mascots/nimbo.html)** y **[Nook](https://dumiflex.github.io/pixel-mascots/nook.html)** en vivo, o a **[todos a la vez](https://dumiflex.github.io/pixel-mascots/together.html)**: haz clic, lánzalos, envía un mensaje, haz clic en lo que te traen, o déjalos en paz y mira.
+Mira a **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)** y **[Nook](https://mascots.dumiflex.dev/nook.html)** en vivo, o a **[todos a la vez](https://mascots.dumiflex.dev/together.html)**: haz clic, lánzalos, envía un mensaje, haz clic en lo que te traen, o déjalos en paz y mira.
 
 ## Dónde viven
 
@@ -102,7 +102,7 @@ Hay 139 animaciones, cada una también como GIF en [`mascots/nook/gifs/`](../../
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus rebota sobre Morel, una seta del archivo inicial"></p>
 
-Dibuja al menos dos animaciones, escribe lo que sabe hacer, y vivirá con las demás: **[haz la tuya](https://dumiflex.github.io/pixel-mascots/make.html)**. Sin programar. El punto de partida está en [`starter/`](../../starter), con [todos los campos](../../starter/FORMAT.md). También sirven los pets de Codex y las hojas de Aseprite. Enséñala a todos en **[el tablón](https://dumiflex.github.io/pixel-mascots/board.html)**, o llévate una que haya hecho otra persona.
+Dibuja al menos dos animaciones, escribe lo que sabe hacer, y vivirá con las demás: **[haz la tuya](https://mascots.dumiflex.dev/make.html)**. Sin programar. El punto de partida está en [`starter/`](../../starter), con [todos los campos](../../starter/FORMAT.md). También sirven los pets de Codex y las hojas de Aseprite. Enséñala a todos en **[el tablón](https://mascots.dumiflex.dev/board.html)**, o llévate una que haya hecho otra persona.
 
 ## Emojis
 

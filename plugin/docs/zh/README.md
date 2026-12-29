@@ -1,4 +1,4 @@
-<a href="https://dumiflex.github.io/pixel-mascots/together.html"><img src="https://dumiflex.github.io/pixel-mascots/site/banner.gif" width="100%" alt="八只吉祥物排成一排，正打着坏主意"></a>
+<a href="https://mascots.dumiflex.dev/together.html"><img src="https://mascots.dumiflex.dev/site/banner.gif" width="100%" alt="八只吉祥物排成一排，正打着坏主意"></a>
 
 # DeepSeek Harness 的像素吉祥物
 
@@ -23,20 +23,20 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # 桌面应用版
 
 需要 DSH 0.2.2 或更高版本。有新版本时，一只吉祥物会送来一个包裹，面板会带你去 **插件** 页面。遇到困难？[指南](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/deepseek-harness.md) 里有每一步。
 
-<img src="https://dumiflex.github.io/pixel-mascots/docs/guides/images/deepseek-harness.gif" width="800" alt="DeepSeek Harness 消息框上的 Moby：发送问题时它扑通落下来，写回答时喷水，写完就唱歌">
+<img src="https://mascots.dumiflex.dev/docs/guides/images/deepseek-harness.gif" width="800" alt="DeepSeek Harness 消息框上的 Moby：发送问题时它扑通落下来，写回答时喷水，写完就唱歌">
 
 ## 谁会搬进来
 
-|                                                                                        |                                                                  |                                                           |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/cobble.svg" width="40" alt=""> | [**Salty**](https://dumiflex.github.io/pixel-mascots/salty.html) | 一块戴着大帽子的小石头                                    |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://dumiflex.github.io/pixel-mascots/rollo.html) | 一只还会挂在标题栏上的变色龙                              |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://dumiflex.github.io/pixel-mascots/bruno.html) | 一只水豚，和包揽所有活儿的小鸟                            |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/gus.svg" width="40" alt="">    | [**Gus**](https://dumiflex.github.io/pixel-mascots/gus.html)     | 一只爱拿别人东西的鹅                                      |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/moby.svg" width="40" alt="">   | [**Moby**](https://dumiflex.github.io/pixel-mascots/moby.html)   | 我们版本的 DeepSeek：一只小鲸鱼，你弄丢的东西大多被他吞了 |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/brick.svg" width="40" alt="">  | [**Brick**](https://dumiflex.github.io/pixel-mascots/brick.html) | 我们版本的 Claude：一小块黏土                             |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://dumiflex.github.io/pixel-mascots/nimbo.html) | 我们版本的 ChatGPT：一朵屏幕上有脸的云                    |
-| <img src="https://dumiflex.github.io/pixel-mascots/site/nook.svg" width="40" alt="">   | [**Nook**](https://dumiflex.github.io/pixel-mascots/nook.html)   | 我们版本的 OpenCode：一座小房子，而且有人在家             |
+|                                                                            |                                                      |                                                           |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
+| <img src="https://mascots.dumiflex.dev/site/cobble.svg" width="40" alt=""> | [**Salty**](https://mascots.dumiflex.dev/salty.html) | 一块戴着大帽子的小石头                                    |
+| <img src="https://mascots.dumiflex.dev/site/rollo.svg" width="40" alt="">  | [**Rollo**](https://mascots.dumiflex.dev/rollo.html) | 一只还会挂在标题栏上的变色龙                              |
+| <img src="https://mascots.dumiflex.dev/site/bruno.svg" width="40" alt="">  | [**Bruno**](https://mascots.dumiflex.dev/bruno.html) | 一只水豚，和包揽所有活儿的小鸟                            |
+| <img src="https://mascots.dumiflex.dev/site/gus.svg" width="40" alt="">    | [**Gus**](https://mascots.dumiflex.dev/gus.html)     | 一只爱拿别人东西的鹅                                      |
+| <img src="https://mascots.dumiflex.dev/site/moby.svg" width="40" alt="">   | [**Moby**](https://mascots.dumiflex.dev/moby.html)   | 我们版本的 DeepSeek：一只小鲸鱼，你弄丢的东西大多被他吞了 |
+| <img src="https://mascots.dumiflex.dev/site/brick.svg" width="40" alt="">  | [**Brick**](https://mascots.dumiflex.dev/brick.html) | 我们版本的 Claude：一小块黏土                             |
+| <img src="https://mascots.dumiflex.dev/site/nimbo.svg" width="40" alt="">  | [**Nimbo**](https://mascots.dumiflex.dev/nimbo.html) | 我们版本的 ChatGPT：一朵屏幕上有脸的云                    |
+| <img src="https://mascots.dumiflex.dev/site/nook.svg" width="40" alt="">   | [**Nook**](https://mascots.dumiflex.dev/nook.html)   | 我们版本的 OpenCode：一座小房子，而且有人在家             |
 
 第一只由你来选。它升级后，其他伙伴会陆续搬来，也可以在设置里让大家一次到齐。
 
@@ -46,7 +46,7 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # 桌面应用版
 - **有它们在很好玩。** 喂它们、扔它们、给它们打扮，看看它们会对彼此做什么。
 - **有很多东西等你发现。** 每只吉祥物都有自己的秘密和成就。
 - **它们不碍事。** 你打字时它们不动，会从按钮前让开，还有安静模式。声音点一下就能关掉。
-- **可以添加你自己的。** 用几张图片就能 [做一只](https://dumiflex.github.io/pixel-mascots/make.html)，不用编程。
+- **可以添加你自己的。** 用几张图片就能 [做一只](https://mascots.dumiflex.dev/make.html)，不用编程。
 
 ## 怎么用
 
@@ -72,7 +72,7 @@ dsh plugin --profile desktop add dsh-pixel-mascots  # 桌面应用版
 - **季节。** 新年、情人节、春天、复活节、夏天、秋天、万圣节、圣诞节和冬天，都会给每只带来能穿的东西。到了季节就免费，而且永久归它们，也可以提前买。节日期间它们会自己戴上小东西，每天不同，到了当天就穿上整套。
 - **搬进来。** 第一只吉祥物由你来选。其他的会随着已有吉祥物升级而来，也可以花 5 枚金币提前请来。有一个设置能立刻全部开放。
 - **发现。** 每只吉祥物都有自己的秘密和成就。已经找到的秘密可以关掉，这样只有你点它时才会播放。
-- **你自己的。** 在设置里，_添加宠物_ 可以接收吉祥物文件、Codex 宠物或 Aseprite 的图表。搬进来之前你就能看到它怎么动，出了问题也会告诉你是哪里不对。开始只要两个动画，再用一份步骤列表就能给它彩蛋、特殊动作以及和别人的场景。它也会看你的指针，还可以有十种现成声音中的一种、配合画面的音效和一件乐队乐器。[做一只](https://dumiflex.github.io/pixel-mascots/make.html)：不用编程。
+- **你自己的。** 在设置里，_添加宠物_ 可以接收吉祥物文件、Codex 宠物或 Aseprite 的图表。搬进来之前你就能看到它怎么动，出了问题也会告诉你是哪里不对。开始只要两个动画，再用一份步骤列表就能给它彩蛋、特殊动作以及和别人的场景。它也会看你的指针，还可以有十种现成声音中的一种、配合画面的音效和一件乐队乐器。[做一只](https://mascots.dumiflex.dev/make.html)：不用编程。
 - **来自其他插件。** Hardware Monitor、Comfy Chat 和 Clean Paste 会带来帽子、零食、把戏和可以站的地方，吉祥物也会对它们作出反应：显卡发烫时它们会流汗。标签会说明东西来自哪里，每个插件都有一个开关。[用在你自己的插件里](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/other-plugins.md)。
 - **声音。** 一开始就开着，音量一半：Gus 嘎嘎叫，Moby 唱歌，Bruno 的小鸟啾啾叫，就像老式掌机一样。选一只吉祥物，它会打招呼。面板顶部的喇叭可以关掉声音，下面的滑块调节音量。声音两耳相同。想让声音从它们所在的一侧传来，就在设置里选立体声。每个动画都有音效，彩蛋有自己的曲子，它们在一起时还会唱圣诞颂歌，每只都有自己的嗓音和声部。你打字时、安静模式下或页面隐藏时，不会有声音。
 - **安静。** 让它们坐着不动、只从边缘探头，或者藏起来，可以一直如此，也可以只在两个时间点之间。默认情况下，你打字时它们不动。
@@ -93,7 +93,7 @@ Gus、Moby、Brick 和 Nimbo 会飞到你的消息和侧边栏的卡片上，Rol
 
 ## 更多
 
-[更新内容](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英文） · [看看活生生的它们](https://dumiflex.github.io/pixel-mascots/together.html) · [Claude、ChatGPT、OpenCode 和 Windows 上的吉祥物](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/README.md) · [报告问题](https://github.com/DumiFlex/pixel-mascots/issues)
+[更新内容](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)（英文） · [看看活生生的它们](https://mascots.dumiflex.dev/together.html) · [Claude、ChatGPT、OpenCode 和 Windows 上的吉祥物](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/README.md) · [报告问题](https://github.com/DumiFlex/pixel-mascots/issues)
 
 想从仓库运行，请克隆仓库并添加 `plugin` 文件夹：`dsh plugin --profile web add path/to/pixel-mascots/plugin`。
 

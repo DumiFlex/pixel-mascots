@@ -176,7 +176,8 @@ async function start() {
     overlay.setContentProtection(own.private);
     const { webContents: page } = overlay;
     page.setWindowOpenHandler(({ url }) => {
-      if (/^https:\/\/(dumiflex\.github\.io|github\.com)\//.test(url) || TIP.test(url)) shell.openExternal(url);
+      if (/^https:\/\/(mascots\.dumiflex\.dev|dumiflex\.github\.io|github\.com)\//.test(url) || TIP.test(url))
+        shell.openExternal(url);
       return { action: 'deny' };
     });
     page.on('will-navigate', e => e.preventDefault());

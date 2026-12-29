@@ -14,4 +14,4 @@
 
 В каждом месте свои маскоты. Уровни, монеты и одежда между ними не переносятся.
 
-Свой маскот работает в DeepSeek Harness: [сделай его](https://dumiflex.github.io/pixel-mascots/make.html).
+Свой маскот работает в DeepSeek Harness: [сделай его](https://mascots.dumiflex.dev/make.html).

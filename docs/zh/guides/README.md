@@ -14,4 +14,4 @@
 
 每个地方都有各自的吉祥物。等级、金币和衣服不会互通。
 
-你自己的吉祥物可以用在 DeepSeek Harness 里：[做一只](https://dumiflex.github.io/pixel-mascots/make.html)。
+你自己的吉祥物可以用在 DeepSeek Harness 里：[做一只](https://mascots.dumiflex.dev/make.html)。

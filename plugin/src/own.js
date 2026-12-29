@@ -1,5 +1,5 @@
 /* Mascots people add themselves: what is here, and a place to drop a new one. */
-const GUIDE = 'https://dumiflex.github.io/pixel-mascots/make.html';
+const GUIDE = 'https://mascots.dumiflex.dev/make.html';
 export function createOwn({ React, h, t, useStore, Portrait, Alive }) {
   /* what is wrong with a file, and where in it */
   const Problems = ({ list }) =>

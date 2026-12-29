@@ -14,4 +14,4 @@ So bekommst du die Maskottchen, eine Anleitung für jeden Ort, an dem sie leben 
 
 Jeder Ort hat seine eigenen Maskottchen. Level, Münzen und Kleidung wandern nicht mit.
 
-Ein eigenes Maskottchen funktioniert in DeepSeek Harness: [mach eines](https://dumiflex.github.io/pixel-mascots/make.html).
+Ein eigenes Maskottchen funktioniert in DeepSeek Harness: [mach eines](https://mascots.dumiflex.dev/make.html).

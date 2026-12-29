@@ -90,7 +90,7 @@ Outfits, colours, snacks and tricks are for everybody. With `for: ['gus', 'moby'
 
 **Costumes and colours** need a mascot that can be dyed. One without that gets what can be seen on it.
 
-**Mascots** are made with the [mascot maker](https://dumiflex.github.io/pixel-mascots/make.html). If one with the same id lives there already, yours stays out.
+**Mascots** are made with the [mascot maker](https://mascots.dumiflex.dev/make.html). If one with the same id lives there already, yours stays out.
 
 ## Pictures
 
