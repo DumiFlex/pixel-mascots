@@ -50,6 +50,11 @@ function drawing(runs) {
   }
   return px;
 }
+/* only the drawing, without the medal round it, or null */
+export function emblem(pack, id) {
+  const found = find(pack, id);
+  return found ? { w: ART, h: ART, px: drawing(found.slice(found.indexOf(' ') + 1).replace(/^\*/, '')) } : null;
+}
 export function badge(pack, id, metal = true) {
   const found = find(pack, id) || ICONS.unknown.unknown,
     at = found.indexOf(' '),

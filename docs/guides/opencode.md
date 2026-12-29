@@ -41,6 +41,7 @@ Then close OpenCode and start it again. The desktop app asks once whether to ena
 - In the terminal they are real pictures where it can show them (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 or newer), and block characters everywhere else.
 - In the way? **Settings › Sound** in the panel has a quiet mode.
 - While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, on its back too, and one of them opens it. The snail puts it down and leaves again while you go on working, and the bundle waits for you. You can pick the snail up and put it somewhere else, like the mascots. **Settings › Progress** says how far away the next one is and what can be in it. Every so often a bundle has something you can't buy, such as a beret or a propeller cap, in the right size for each of them.
+- Now and then one of them would like something: a picture with a friend, a snack, its hat on. A small cloud over its head shows what. Click it, and it happens and brings a coin. It is one wish a day, and when you do nothing it goes away by itself. The switch is **Wish for something now and then** in the settings.
 - Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 
 ## Update and remove

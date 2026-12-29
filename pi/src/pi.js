@@ -118,6 +118,7 @@ function start(ctx, tui) {
     letters: letters(),
     density: 1,
     still: () => false,
+    clouds: false,
     screens: () =>
       deep().map(q => {
         const [w, h] = grain();

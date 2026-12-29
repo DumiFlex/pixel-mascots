@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Little wishes.** Now and then one of them would like something: a picture with a friend, a dance, a snack, its hat on, or just five quiet minutes. A small cloud over its head shows what, and the pointer on it tells you in words. Click it, and it happens and brings a coin. Doing it yourself counts too. It is one wish a day for all of them together, only for what they have already, and when you do nothing it goes away by itself. The switch is **Wish for something now and then**, under **Settings**.
+- Fixed: the story by the fire stopped at once when neither Bruno nor Brick was listening.
 - **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
 - **More to eat.** Every mascot has seven things on the menu now. New are a geode, coal and a block of salt for Salty, grapes, a banana and a lollipop for Rollo, a lettuce, a pumpkin and dango for Bruno, somebody's sandwich, a doughnut and chips for Gus, and bubble tea for Moby. Everything is eaten in its own way.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.

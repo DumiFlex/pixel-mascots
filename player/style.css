@@ -270,6 +270,21 @@
   vertical-align: middle;
   image-rendering: pixelated;
 }
+/* what somebody wishes for, in a cloud of pixels */
+.pxm-layer .pxm-wish {
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: pxm-in 0.3s ease-out;
+}
+.pxm-layer .pxm-wish canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.pxm-layer .pxm-wish:hover {
+  filter: brightness(1.04) drop-shadow(0 2px 4px rgb(0 0 0 / 0.25));
+}
 /* the name of what lies around, in a small bubble of its own */
 .pxm-layer .pxm-tag {
   z-index: 7;

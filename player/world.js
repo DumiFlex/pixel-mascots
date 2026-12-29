@@ -22,6 +22,7 @@ import { Odds } from './odds.js';
 import { order } from './order.js';
 import { Nest } from './nest.js';
 import { Post } from './post.js';
+import { Wishes } from './wishes.js';
 
 const STEP = 28, // px between two cards they just step over
   LIFT = 6; // px a card may rise or grow under the pointer
@@ -77,6 +78,7 @@ export class World {
     parcels = null,
     naps = null,
     glides = true,
+    clouds = true,
   }) {
     Object.assign(this, {
       layer,
@@ -100,6 +102,7 @@ export class World {
       avoid,
       naps, // for a host that calls wake() itself for whatever moves: () => how many ms before a frame it has to be asked for one, or false for no naps
       glides, // false: the host lets them glide from one place to the next by itself
+      clouds, // false: what somebody wishes for is said in words, where a picture in a cloud would be too coarse
       stirred: now(),
       pets: [],
       parting: new Set(), // switched off, and on their way out
@@ -135,6 +138,7 @@ export class World {
     this.manners = new Manners(this);
     this.sounds = new Sounds(this);
     this.company = new Company(this);
+    this.wishes = new Wishes(this);
     this.offs = [];
     const on = (name, fn, o) => {
         addEventListener(name, fn, o);
@@ -324,7 +328,10 @@ export class World {
   }
   /* asked: you clicked something, so you are done typing */
   calm(asked) {
-    return this.mode() !== 'off' || (!asked && this.settings.quietTyping && now() - this.typed < 2500);
+    return (
+      this.mode() !== 'off' ||
+      (!asked && (now() < this.wishes.hushed || (this.settings.quietTyping && now() - this.typed < 2500)))
+    );
   }
   /* ---- places, measured once per screen frame ---- */
   surfaces() {
@@ -677,6 +684,7 @@ export class World {
     const bring = (tries = 0) => {
       if (this.gone || p.dead) return;
       if (this.still || this.mode() !== 'off' || tries > 40) this.news(p, text, 'looks', coinIcon);
+      else if (now() < this.wishes.hushed) setTimeout(() => bring(tries), 1500);
       else if (p.held || p.air || p.silent || p.status !== 'idle' || (p.busy && p.busy !== 'sleep'))
         setTimeout(() => bring(tries + 1), 1500);
       else p.coin(text);
@@ -693,6 +701,7 @@ export class World {
   count(p, what) {
     p.own.n[what] = (p.own.n[what] || 0) + 1;
     this.check(p);
+    this.wishes?.saw(p, what);
   }
   most(p, what, n) {
     if (n > (p.own.n[what] || 0)) {
@@ -925,6 +934,7 @@ export class World {
     this.ask();
     this.safely(() => this.post.step(t));
     this.safely(() => this.snailpost.think(t));
+    this.safely(() => this.wishes.think(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
     if (hidden !== this.layer.classList.contains('pxm-hidden')) {

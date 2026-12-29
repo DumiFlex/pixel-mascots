@@ -1092,22 +1092,22 @@ dress).slice(1),"#ffd166"],16,60,5),s.say("You can keep it. I have hundreds.",4e
 await s.play("honk")},space:async s=>{s.say("Houston, honk.",3500),await s.play("dizzy"),await s.play("proud")},clutch:async s=>{let p=s.pet,u=s.u;await s.play("golden");let l=s.little(
 {look:rnd(5)|0,x:s.inside(p.x-p.dir*26*u),below:!0});l.dir=p.dir,await s._(l.rise()),await s._(l.play("happy",2)),await s.play("hearts")}},{kit,COLOURS:FEATHERS,W:PIC_W,H:PIC_H,OX:LEFT,
 OY:TOP,FLOOR:GROUND,FPS:RATE,A:ANIM}=PIXEL_MASCOTS.gus,own=PIXEL_MASCOTS.gus,{lerp}=kit,SNOWY=["winter","santa","beanie"],LOOKS=own.SLOTS,SOLO={feather:(f,o)=>{let l=kit.layer();return kit.
-feather(l,36,25,0,o),l}},KIDS=["yellow","grey","gold","pink","blue"];Object.assign(own,{about:"A goose. He knows what he did",inspiredBy:"Desktop Goose and Untitled Goose Game",feet:{
-x:38+LEFT,y:GROUND+1+TOP},body:{seat:5,w:38,h:36,over:8,reach:30},turn:"flip",faces:-1,anims:kit.infoOf(),draw:(id,f,o)=>SOLO[id]?SOLO[id](f,o):kit.frame(id,f,o),intro:kit.introOf,
-outro:kit.outroOf,undo:!0,stands:id=>ANIM[id]?.at&&38-ANIM[id].at[0],fps:id=>ANIM[id]?.fps||RATE,gaze:{speed:9,patience:12},peeks:.26,states:{idle:["idle","idle","sway","roof","sta\
-re"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],over:["over"],moment:["jump","drink","preen","yawn","flap","butterfly","puddle","sneeze","honk","nest","ball","oneleg","gu\
-m","loud","selfie"],thinking:["think","ponder","pace"],writing:["work","rush","scribe"],tool:["read","dig","mend"],subagents:["scribe","pace","loud"],calling:["honk"],thanks:["prou\
-d"],compacting:["load","nest"],waiting:["honk","loud","wave","ask","knock"],done:["party","dance","proud"],failed:["tantrum","dizzy","faint","sulk"],asleep:["sleep","oneleg"],waking:[
-"wake","stretch"],tap:["hearts","nuzzle","ruffle"],tickle:["ruffle","snap"],hungry:["hungry","tummy","wilt","beg"],full:["full"],kick:["flap"],growing:["grow"],hello:["wave"],coin:[
-"coin"],meet:["honk","wave","nuzzle","dance"],give:["give"],take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:["croon"],listen:["tunes"],
-nod:["nod"],mind:["mind"],types:["types"],well:["well"],ready:["mic-wait"],early:["early"],mic:["mic"],micdrop:["micdrop"],scared:["scared"],snatch:["snatch"],gobble:["gobble"],burn:[
-"burn"],slip:["slip"],sing:["sing"],dine:["dine"],homage:["homage"],faint:["ko"],revive:["getup"],shout:["honk"],snubbed:["sulk"],leap:["leap"],party:["cheer"],hero:["hero"],takeoff:[
-"takeoff"],touchdown:["touchdown"]},cheats:!0,plugs:{id:"loud",x:41,y:14,hits:30,out:59},glide:[44,60],pace:{id:"pace",speed:ANIM.pace.speed},moves:Object.fromEntries([["walk"],["r\
-un"],["flee",{hidden:!0}],["chase",{hidden:!0}],["carry"],["sneak"],["fly",{level:2}],["glide",{hidden:!0}],["mine",{hidden:!0}],["skate",{wear:SNOWY,ice:!0}]].map(([k,more])=>[k,{
-id:k,speed:ANIM[k].speed,...more}])),foods:[{id:"bread",name:"Bread",eat:"eat"},{id:"corn",name:"Corn cob",eat:"eat-corn"},{id:"grass",name:"Grass",eat:"eat-grass"},{id:"sandwich",
-name:"Somebody's sandwich",eat:"eat-sandwich"},{id:"donut",name:"Doughnut",eat:"eat-donut"},{id:"fish",name:"Fish",eat:"eat-fish",rarity:"common"},{id:"chips",name:"Chips",eat:"eat\
--chips",rarity:"uncommon"}].map(f=>({...f,skip:!0})),things:[{id:"shoe",name:"Somebody's shoe",use:"boots",quick:!0},{id:"note",name:"A note",use:"letter",quick:!0,says:!0},{id:"fe\
-ather",name:"Feather",use:"plume",quick:!0},{id:"egg",name:"An egg",gives:"friend"},{id:"gift",name:"Present",use:"party",gives:"snack"},{id:"book",name:"Book",use:"story",quick:!0},
+feather(l,36,25,0,o),l}},KIDS=["yellow","grey","gold","pink","blue"];Object.assign(own,{wish:{act:"honk",pic:"honk-25"},about:"A goose. He knows what he did",inspiredBy:"Desktop Go\
+ose and Untitled Goose Game",feet:{x:38+LEFT,y:GROUND+1+TOP},body:{seat:5,w:38,h:36,over:8,reach:30},turn:"flip",faces:-1,anims:kit.infoOf(),draw:(id,f,o)=>SOLO[id]?SOLO[id](f,o):kit.
+frame(id,f,o),intro:kit.introOf,outro:kit.outroOf,undo:!0,stands:id=>ANIM[id]?.at&&38-ANIM[id].at[0],fps:id=>ANIM[id]?.fps||RATE,gaze:{speed:9,patience:12},peeks:.26,states:{idle:[
+"idle","idle","sway","roof","stare"],quiet:["quiet","roof"],bedtime:["off"],peek:["peek"],over:["over"],moment:["jump","drink","preen","yawn","flap","butterfly","puddle","sneeze","\
+honk","nest","ball","oneleg","gum","loud","selfie"],thinking:["think","ponder","pace"],writing:["work","rush","scribe"],tool:["read","dig","mend"],subagents:["scribe","pace","loud"],
+calling:["honk"],thanks:["proud"],compacting:["load","nest"],waiting:["honk","loud","wave","ask","knock"],done:["party","dance","proud"],failed:["tantrum","dizzy","faint","sulk"],asleep:[
+"sleep","oneleg"],waking:["wake","stretch"],tap:["hearts","nuzzle","ruffle"],tickle:["ruffle","snap"],hungry:["hungry","tummy","wilt","beg"],full:["full"],kick:["flap"],growing:["g\
+row"],hello:["wave"],coin:["coin"],meet:["honk","wave","nuzzle","dance"],give:["give"],take:["take"],drag:["drag"],shaken:["shaken"],woozy:["woozy"],air:["fall"],land:["land"],music:[
+"croon"],listen:["tunes"],nod:["nod"],mind:["mind"],types:["types"],well:["well"],ready:["mic-wait"],early:["early"],mic:["mic"],micdrop:["micdrop"],scared:["scared"],snatch:["snat\
+ch"],gobble:["gobble"],burn:["burn"],slip:["slip"],sing:["sing"],dine:["dine"],homage:["homage"],faint:["ko"],revive:["getup"],shout:["honk"],snubbed:["sulk"],leap:["leap"],party:[
+"cheer"],hero:["hero"],takeoff:["takeoff"],touchdown:["touchdown"]},cheats:!0,plugs:{id:"loud",x:41,y:14,hits:30,out:59},glide:[44,60],pace:{id:"pace",speed:ANIM.pace.speed},moves:Object.
+fromEntries([["walk"],["run"],["flee",{hidden:!0}],["chase",{hidden:!0}],["carry"],["sneak"],["fly",{level:2}],["glide",{hidden:!0}],["mine",{hidden:!0}],["skate",{wear:SNOWY,ice:!0}]].
+map(([k,more])=>[k,{id:k,speed:ANIM[k].speed,...more}])),foods:[{id:"bread",name:"Bread",eat:"eat"},{id:"corn",name:"Corn cob",eat:"eat-corn"},{id:"grass",name:"Grass",eat:"eat-gra\
+ss"},{id:"sandwich",name:"Somebody's sandwich",eat:"eat-sandwich"},{id:"donut",name:"Doughnut",eat:"eat-donut"},{id:"fish",name:"Fish",eat:"eat-fish",rarity:"common"},{id:"chips",name:"\
+Chips",eat:"eat-chips",rarity:"uncommon"}].map(f=>({...f,skip:!0})),things:[{id:"shoe",name:"Somebody's shoe",use:"boots",quick:!0},{id:"note",name:"A note",use:"letter",quick:!0,says:!0},
+{id:"feather",name:"Feather",use:"plume",quick:!0},{id:"egg",name:"An egg",gives:"friend"},{id:"gift",name:"Present",use:"party",gives:"snack"},{id:"book",name:"Book",use:"story",quick:!0},
 {id:"puddle",name:"Bucket of water",use:"bucket",quick:!0},{id:"key",name:"Your key",use:"bury",quick:!0},{id:"ball",name:"Ball",use:"ball",quick:!0}],thing:(id,o)=>kit.as(o,()=>kit.
 crop(l=>kit.ITEMS[id](l,30,50))),lifts:{run:3,at:18},blamed:!0,pranks:{chase:4,wake:3,fish:3,hat:3},loves:["rain"],grabs:.34,copies:{"cobble:sword":"steal-sword","rollo:magic":"ste\
 al-magic","moby:orchestra":"steal-opera","bruno:zen":"steal-zen"},nest:{...kit.NEST,build:"nest",sits:["nest","brood"],apart:"unnest",torn:kit.torn,pic:kit.nestPic,left:kit.nestLeft,

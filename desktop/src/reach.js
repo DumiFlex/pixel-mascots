@@ -2,7 +2,7 @@
    goes to what lies behind. Asking where the pointer is, and only then saying so, would come too late for the first click,
    and most desktops there don't tell anyway. */
 const PARTS =
-    '#mascots .pxm-hit, #mascots .pxm-near .pxm-more, #mascots .pxm-thing, #mascots .pxm-ball, #mascots canvas.pxm-little, #mascots .pxm-press, #mascots button.pxm-say, #panel > *, #book > *, #shot > *, #quick > *, #hung > *, #peek > *, .pxm-asks',
+    '#mascots .pxm-hit, #mascots .pxm-near .pxm-more, #mascots .pxm-thing, #mascots .pxm-ball, #mascots canvas.pxm-little, #mascots .pxm-press, #mascots button.pxm-say, #mascots .pxm-wish, #panel > *, #book > *, #shot > *, #quick > *, #hung > *, #peek > *, .pxm-asks',
   ROOM = 3; // px around each, so the pointer can go from one to the next
 export function boxesOf(rects, { w, h }) {
   const l = rects

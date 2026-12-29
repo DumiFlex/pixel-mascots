@@ -5,6 +5,7 @@ const { lerp } = kit, SNOWY = ['winter', 'santa', 'beanie'], LOOKS = own.SLOTS;
 const SOLO = { feather: (f, o) => { const l = kit.layer(); kit.feather(l, 36, 25, 0, o); return l; } };
 const KIDS = ['yellow', 'grey', 'gold', 'pink', 'blue'];
 Object.assign(own, {
+  wish: { act: 'honk', pic: 'honk-25' }, // what only he wishes for
   about: 'A goose. He knows what he did', inspiredBy: 'Desktop Goose and Untitled Goose Game', feet: { x: 38 + LEFT, y: GROUND + 1 + TOP }, body: { seat: 5, w: 38, h: 36, over: 8, reach: 30 }, turn: 'flip', faces: -1,
   anims: kit.infoOf(), draw: (id, f, o) => (SOLO[id] ? SOLO[id](f, o) : kit.frame(id, f, o)), intro: kit.introOf, outro: kit.outroOf, undo: true, stands: id => ANIM[id]?.at && 38 - ANIM[id].at[0], fps: id => ANIM[id]?.fps || RATE,
   gaze: { speed: 9, patience: 12 }, // how it looks at the pointer, see player/gaze.js

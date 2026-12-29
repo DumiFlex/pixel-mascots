@@ -64,7 +64,7 @@ const WORDS = Object.fromEntries(
       'forgetDo',
     ],
     ...['surprisesOften', 'things', 'thingsHelp', 'tidy', 'sleep', 'never', 'bubbles', 'eyes', 'company', 'helpers'],
-    ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'snail', 'unlocked', 'unlockedHelp'],
+    ...['sound', 'ears', 'earsHelp', 'quiet', 'season', 'earn', 'hunger', 'wishes', 'snail', 'unlocked', 'unlockedHelp'],
     ...['backs', 'backHelp', 'backLook', 'backStop', 'sealed', 'sealedTip', 'sealedGo'],
     ...['whatsNew', 'update', 'dismiss', 'updates'],
     ...[
@@ -137,6 +137,7 @@ export function menuOf(s, pet) {
         'snail',
         'snacks',
         'hunger',
+        'wishes',
         'season',
         'unlocked',
         'sound',

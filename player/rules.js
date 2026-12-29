@@ -35,6 +35,7 @@ export const DEFAULTS = {
   shake: false,
   snacks: true,
   hunger: true,
+  wishes: true, // now and then one of them wishes for something, see wishes.js
   unlocked: false,
   season: true,
   sound: false,
@@ -70,6 +71,7 @@ const SWITCHES = [
   'shake',
   'snacks',
   'hunger',
+  'wishes',
   'season',
   'unlocked',
   'sound',
@@ -387,6 +389,7 @@ export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
      pace: { t: seconds on screen, due, rare, past }, from odds.js, once something happened by itself,
      snail: how far the snail post is, from parcels.js, where there is one,
      purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, trips: { <background>: paid }, day, lucky: found by luck that day },
+     wish: { day, had: whether somebody has wished for something that day }, from wishes.js,
      away: the same as pets, for mascots that are not here right now,
      pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, back: '' for its own place or another background, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], medals: { <achievement>: { step, at } }, n: { <counter>: n }, day, days } } } */
 const counters = raw =>
@@ -437,6 +440,7 @@ export function cleanSave(raw, packs) {
     out = { v: 1, met: [], anew: count(s.anew), pets: {}, away: {}, purse: cleanPurse(s.purse), bonds: bonds(s.bonds) };
   if (s.pace) out.pace = cleanPace(s.pace);
   if (s.snail) out.snail = cleanSnail(s.snail);
+  if (isDay(s.wish?.day)) out.wish = { day: s.wish.day, had: s.wish.had === true };
   out.awards = Array.isArray(s.awards) ? [...new Set(s.awards.filter(isAward))].slice(0, 40) : [];
 
   for (const p of packs) {
@@ -543,6 +547,8 @@ export function mergeSaves(a, b, packs) {
   if (other.snail && (!out.snail || other.anew > out.anew))
     out.snail = { ...other.snail, topped: other.snail.topped || !!out.snail?.topped };
   else if (other.snail && other.anew === out.anew) out.snail = mergeSnail(out.snail, other.snail);
+  if (other.wish && !(out.wish?.day > other.wish.day))
+    out.wish = { day: other.wish.day, had: other.wish.had || (out.wish?.day === other.wish.day && out.wish.had) };
   if (out.pace && other.pace) out.pace = mergePace(out.pace, other.pace);
   else if (other.pace) out.pace = other.pace;
   out.anew = Math.max(out.anew, other.anew);

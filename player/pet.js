@@ -1770,6 +1770,7 @@ export class Pet {
       const stage = (this.scene = new Scene(this));
       if (typeof a.play === 'function') await stage._(a.play(stage));
       else await this.play(a.play);
+      this.world.wishes?.saw(this, `act:${id}`);
     });
     this.asked = true;
   }
@@ -2292,8 +2293,9 @@ export class Pet {
     b.style.transform = `translate(${Math.round(p.x + (this.lag || 0))}px,${Math.round(p.y)}px)`;
     /* who says it */
     const over = !this.beside && !this.ground.hang && p.y + h < this.y - this.high && this.x > p.x && this.x < p.x + w;
-    b.classList.toggle('pxm-tail', over);
-    if (over) {
+    if (b.cloud) b.lead(over ? this.x - p.x : null);
+    else b.classList.toggle('pxm-tail', over);
+    if (over && !b.cloud) {
       b.style.setProperty('--at', `${Math.round(clamp(this.x - p.x, 14, w - 14))}px`);
       b.style.setProperty('--far', `${Math.round(from - p.y) + 7}px`);
     }

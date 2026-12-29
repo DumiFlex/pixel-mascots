@@ -39,8 +39,10 @@
 </div>
 <script type="module">
   import { createMascots, css, packs } from '../../dist/pixel-mascots.mjs';
+  import { say } from '../../plugin/src/words.js';
+  /* settings: what is different from the ones below. words: they say what they say in the plugin */
   const $ = id => document.getElementById(id),
-    { cast, at = {}, wear, ledge } = window.TAKE;
+    { cast, at = {}, wear, ledge, settings, words } = window.TAKE;
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
   /* something shorter than the screen to stand on, like a message box: its [left, right, bottom, height] */
   if (ledge) {
@@ -60,17 +62,19 @@
       sleep: 0,
       snacks: false,
       hunger: false,
+      wishes: false,
       season: false,
       things: 0,
       unlocked: true,
       eyes: false,
       sound: true,
+      ...settings,
     },
     places: [
       { id: 'ground', elements: () => [$('ground')] },
       { id: 'top', hang: true, elements: () => [$('top')] },
     ],
-    t: () => '',
+    t: words ? say : () => '',
   });
   for (const id of cast)
     Object.assign(mascots.save.pets[id], { at: at[id] ?? (cast.indexOf(id) + 0.5) / cast.length, place: 'ground' });
@@ -80,22 +84,53 @@
   }
   mascots.mount($('layer'));
   mascots.world.sounds.touch();
+  /* a pointer that comes in from the side and goes where it is told */
+  const pointer = from => {
+    const hand = document.body.appendChild(document.createElement('div'));
+    let at = from;
+    hand.innerHTML =
+      '<svg width="13" height="20" viewBox="0 0 13 20" style="position:fixed;left:0;top:0;overflow:visible;z-index:99;pointer-events:none"><path d="M0 0v17l4-4 3 7 3-1-3-7h6z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg>';
+    const put = (x, y) => {
+      hand.firstChild.style.translate = `${x}px ${y}px`;
+      const on = document.elementFromPoint(x, y) || document;
+      on.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true }));
+    };
+    return to => {
+      const [a, b] = [at, to];
+      at = to;
+      for (let i = 0; i <= 20; i++) setTimeout(() => put(...a.map((n, j) => b[j] + (n - b[j]) * (1 - i / 20) ** 2)), i * 30);
+      return () => put(...to);
+    };
+  };
   /* somebody strokes it: a pointer comes in, and clicks four times */
   const stroke = id => {
     const p = mascots.pet(id),
-      hand = document.body.appendChild(document.createElement('div')),
-      from = [p.x + 130, 20],
-      to = [p.x + 26, p.y - p.high * 0.6];
-    hand.innerHTML =
-      '<svg width="13" height="20" viewBox="0 0 13 20" style="position:fixed;left:0;top:0;overflow:visible"><path d="M0 0v17l4-4 3 7 3-1-3-7h6z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg>';
-    const move = k => {
-      const [x, y] = from.map((n, i) => n + (to[i] - n) * k);
-      hand.firstChild.style.translate = `${x}px ${y}px`;
-      document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true }));
-    };
-    for (let i = 0; i <= 20; i++) setTimeout(() => move(1 - (1 - i / 20) ** 2), i * 30);
+      rest = pointer([p.x + 130, 20])([p.x + 26, p.y - p.high * 0.6]);
     for (let i = 0; i < 4; i++) setTimeout(() => p.tap(), 800 + i * 280);
-    for (let i = 0; i <= 200; i++) setTimeout(() => move(1), 700 + i * 50);
+    for (let i = 0; i <= 200; i++) setTimeout(rest, 700 + i * 50);
   };
-  window.film = { mascots, world: mascots.world, pet: id => mascots.pet(id), stroke };
+  /* it wishes for that, somebody reads what it is and clicks */
+  const wish = (id, what) => {
+    const { wishes } = mascots.world,
+      { bought } = mascots.save.pets[id];
+    for (const x of mascots.pack(id).wear.slice(1, 6)) bought[`wear:${x.id}`] = 1;
+    wishes.start(mascots.pet(id), what);
+    const wait = setInterval(() => {
+      const el = wishes.on?.el;
+      mascots.world.touched = performance.now();
+      if (!el) return;
+      clearInterval(wait);
+      setTimeout(() => {
+        const r = el.getBoundingClientRect(),
+          go = pointer([r.right + 170, r.top + 60]),
+          rest = go([r.left + r.width * 0.6, r.top + r.height * 0.4]);
+        for (let i = 0; i < 40; i++) setTimeout(rest, 700 + i * 50);
+        setTimeout(() => {
+          el.click();
+          setTimeout(() => go([r.right + 170, r.top + 60]), 300);
+        }, 2700);
+      }, 1200);
+    }, 100);
+  };
+  window.film = { mascots, world: mascots.world, pet: id => mascots.pet(id), stroke, wish };
 </script>

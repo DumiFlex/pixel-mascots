@@ -102,6 +102,7 @@ In `art.js`, `item` is for things people give him. Everything else that goes on 
 | Food, things            | 7 dishes, 8 things. Each does something, and he eats what he was given                                                                                                                                                                |
 | Achievements            | 8 of his own, each with a drawn medal (`tools/badges.mjs`)                                                                                                                                                                            |
 | Special moves           | 4 or more in `acts.js`                                                                                                                                                                                                                |
+| A wish of his own       | `wish` in the pack: what he would like now and then, with the picture for the cloud over his head                                                                                                                                     |
 | His temper              | `gaze` (how he looks at the pointer), `shake` with `shaken` and `woozy`, `swim`, `slip`, `watches`, `onlooker`, `pranks`, `crowd`                                                                                                     |
 | His little ones         | They help as subagents and come along in scenes                                                                                                                                                                                       |
 | Emojis                  | 22, in `tools/emojis/<id>.js`                                                                                                                                                                                                         |
@@ -113,7 +114,7 @@ Give rarities by what the others have: the same thing is equally rare for all of
 - He leaves by the side. Down only when there is no side. Off an edge he jumps, or flies if he can.
 - He is calm. How often things happen by themselves is in `player/odds.js`, for all of them alike. Don't add to it.
 - Words are in speech bubbles that cover no face and no other bubble. Only noises stand there as loose letters.
-- He never suffers and never begs. Hungry moments are jokes.
+- He never suffers and never begs. Hungry moments are jokes, and nobody minds when a wish isn't granted.
 - A scene that is cut short lets everybody in it go.
 - An action that has to be watched closes the panel it was started from.
 

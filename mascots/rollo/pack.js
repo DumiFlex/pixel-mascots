@@ -43,7 +43,7 @@ Object.assign(R, {
     { id: 'court', name: 'Court jester', rarity: 'legendary', reward: 'tip' }],
   hands: { items: R.ITEMS, rect: R.rect, at: [0, 0], hook: [8, -1] }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   gloved: [16.5, 13.5], // where the glove is on his hand at the start of `steal-snap`
-  mouth: [15, 12], tongue: { open: 'egg-lick', at: [15, 12], colour: '#ff6f91' }, pranks: { tongue: 3 },
+  mouth: [15, 12], tongue: { open: 'egg-lick', at: [15, 12], colour: '#ff6f91' }, pranks: { tongue: 3 }, wish: { colour: true, pic: 'colours' },
   swim: { id: 'drag-paddle', deep: 7 },                                                              // when the page is under water (player/water.js)
   watches: { notice: ['look', '!'], warn: ['wait-hop'], ouch: ['hide'], blame: ['stuck-shrug', 'Again?'], gotcha: ['wait-sign'], laugh: ['tickle-giggle'] }, // what it does while others are on stage
   onlooker: { wakes: 0.4, nosy: 0.6, shy: 0.7, own: ['long-coffee', 'dice', 'snack'] }, // while others are on stage: his eyes are there at once, the rest of him isn't so sure

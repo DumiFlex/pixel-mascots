@@ -454,6 +454,7 @@ export class Together {
       this.bond(lead, q, n);
       if (n < 0) this.tricked(lead);
     }
+    for (const q of [lead, ...pets]) this.world.wishes?.saw(q, `scene:${id}`);
   }
   /* it has played a trick on somebody, and they won't forget */
   tricked(p) {
@@ -544,9 +545,10 @@ export class Together {
   asleep(lead) {
     return this.world.pets.filter(p => p !== lead && p.asleep && !p.roof && !p.held && p.key === lead.key);
   }
-  play(id, lead, asked = false) {
+  /* who: the one it is about, where a scene is for two */
+  play(id, lead, asked = false, who = null) {
     if (id === 'steal') return this.steal(lead, asked);
-    if (this.scene(id)) return this.prank(id, lead, asked);
+    if (this.scene(id)) return this.prank(id, lead, asked, who);
     if (!GROUP[id] || this.world.still || !lead) return;
     lead.go(async () => {
       await lead.down();
@@ -572,18 +574,18 @@ export class Together {
     this.play(id, GROUP[id] || (this.scene(id) && this.ready(id, lead, true)) ? lead : null, true);
   }
   /* one of the scenes in pranks.js: somebody has something in mind with somebody else */
-  prank(id, lead, asked = false) {
+  prank(id, lead, asked = false, who = null) {
     lead ||= one(this.world.pets.filter(p => this.ready(id, p, asked)));
     if (!lead || this.world.still || !this.ready(id, lead, asked)) return;
     lead.go(async () => {
       await lead.down();
       lead.cast = lead;
-      await this.act(id, (lead.scene = new Scene(lead)), asked);
+      await this.act(id, (lead.scene = new Scene(lead)), asked, who);
       lead.scene?.close();
       await lead.settle();
     }, 'group');
   }
-  async act(id, s, asked) {
+  async act(id, s, asked, wanted) {
     const make = this.scene(id);
     s.asked = asked;
     s.name = id;
@@ -595,7 +597,11 @@ export class Together {
     if (!l.length) return;
     /* friends for the nice ones, rivals for the others */
     const n = make.mood ?? MOODS[id] ?? 0,
-      who = make.several ? s.invite(asked) : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
+      who = make.several
+        ? s.invite(asked)
+        : l.includes(wanted)
+          ? wanted
+          : pickBy(l, q => Math.max(1, 6 + Math.sign(n) * this.mood(s.pet, q)));
     await s._(Promise.race([make.play(s, who), s.wait(make.longest ?? LONGEST)]));
     this.after(id, s.pet, make.several ? who.map(g => g.pet).filter(q => !make.with || make.with(q, s.pet)) : [who]);
   }

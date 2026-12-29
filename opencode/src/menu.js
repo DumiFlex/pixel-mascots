@@ -140,6 +140,7 @@ export function menuOf(s, pet) {
         'shake',
         'snacks',
         'hunger',
+        'wishes',
         'season',
         'unlocked',
         'sound',

@@ -41,6 +41,7 @@ Feche o OpenCode e abra de novo. O app para computador pergunta uma vez se deve 
 - No terminal são imagens de verdade onde ele consegue mostrá-las (Kitty, Ghostty, WezTerm, foot, Windows Terminal 1.22 ou mais recente), e caracteres de bloco nos outros.
 - Atrapalhando? **Settings › Sound**, no painel, tem um modo silencioso.
 - Enquanto você trabalha, um caracol carteiro traz uma trouxinha, no máximo duas vezes por dia: petiscos, às vezes moedas e de vez em quando algo para vestir. Clique nela, mesmo quando ainda está nas costas dele, e um deles abre. O caracol a deixa no chão e vai embora enquanto você continua trabalhando, e a trouxinha espera por você. Dá para pegar o caracol e colocar em outro lugar, como os mascotes. **Settings › Progress** diz quanto falta para a próxima e o que pode vir nela. Algumas trouxinhas trazem algo que não se compra, como uma boina ou um boné de hélice, no tamanho certo para cada um.
+- De vez em quando um deles quer alguma coisa: uma foto com alguém, um petisco, o chapéu na cabeça. Uma nuvenzinha sobre a cabeça mostra o quê. Clique ali: acontece e traz uma moeda. É um desejo por dia e, se você não fizer nada, ele some sozinho. O botão nas configurações é **Fazer um pedido de vez em quando**.
 - Prefere não ver ninguém? Desligue **Settings › Mascots › Show mascots** e todos vão embora até você ligar de novo. Os níveis e as roupas ficam.
 
 ## Atualizar e remover

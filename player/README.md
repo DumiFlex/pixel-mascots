@@ -89,6 +89,7 @@ They stay out of the way: a mascot in front of a button walks aside, and turns s
 | `visitor.js`              | Another mascot who comes by for a scene                         |
 | `nap.js`                  | No step between two pictures while nobody moves                 |
 | `tag.js`                  | The name of a thing on the ground, when the pointer rests on it |
+| `wishes.js`, `cloud.js`   | What one of them would like today, and the cloud that shows it  |
 | `parcels.js`              | The snail post in numbers: how often, and what is in it         |
 | `post.js`                 | A new version: when to ask for it, and the parcel               |
 | `snail.js`, `finds.js`    | The snail, its bundle, and things lying by themselves           |

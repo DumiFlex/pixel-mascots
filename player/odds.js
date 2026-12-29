@@ -35,6 +35,10 @@ export const WAKE = { minutes: 15, chance: 0.6 };
 /* one mascot is hungry in front of you no more often than this */
 export const HUNGER = 12;
 
+/* One of them wishes for something (wishes.js), once a day at most: so many minutes on screen after the day began, for so many
+   minutes unless you do it, and the quiet that can be wished for */
+export const WISH = { after: [20, 45], stays: 4, quiet: 5 };
+
 /* While you type, in seconds: after `least` it counts as typing. Until they settle down beside you, how long you have to be at it before one of them types along
    for the first time and until the next one does, and how long that lasts. It stops when you have stopped for `stops`, and
    you are done after `pause`. A stretch of `long` gets a nod, one in `nods` at most */
@@ -73,8 +77,8 @@ export const NEST = {
   spite: 0.15, // and how often rather than leaving it to somebody else
 };
 
-/* the last ones are not picked again: easter eggs of one mascot, things they do together */
-const AGAIN = { egg: 8, scene: 6 };
+/* the last ones are not picked again: easter eggs of one mascot, things they do together, wishes */
+const AGAIN = { egg: 8, scene: 6, wish: 6 };
 const KEPT = 60;
 
 export const HOUR = 3600;
@@ -86,7 +90,7 @@ export function cleanPace(raw) {
     times = (o, ids) => Object.fromEntries(ids.filter(k => isTime(o?.[k])).map(k => [k, Math.round(o[k])]));
   return {
     t: isTime(r.t) ? Math.round(r.t) : 0,
-    due: times(r.due, ['egg', 'scene', 'steal']),
+    due: times(r.due, ['egg', 'scene', 'steal', 'wish']),
     rare: times(r.rare, Object.keys(RARE)),
     past: (Array.isArray(r.past) ? r.past : []).filter(x => typeof x === 'string' && x.length < 80).slice(-KEPT),
   };
@@ -139,6 +143,11 @@ export class Odds {
     due[id] ??= Math.round(this.t + gap * (0.3 + this.rnd() * 0.7));
     due[id] = Math.min(due[id], Math.round(this.t + gap * 1.5));
     return this.t >= due[id] && (id === 'steal' || this.t >= this.quiet);
+  }
+  /* a new day: its wish comes a while after they are first seen */
+  dawn() {
+    const [a, b] = WISH.after;
+    this.pace.due.wish = Math.round(this.t + (a + this.rnd() * (b - a)) * 60);
   }
   /* it happens: the next one is a gap away, and nothing big comes right after it. asked: by hand, so the clock doesn't mind */
   took(id, what, asked) {

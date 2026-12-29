@@ -14,7 +14,7 @@ export class Tag {
   }
   /* what is there to be named; a thing in somebody's mouth or hands is still that thing */
   all() {
-    const { things, toy, nest } = this.world;
+    const { things, toy, nest, wishes } = this.world;
     return [
       ...things.set,
       ...things.coins,
@@ -22,6 +22,7 @@ export class Tag {
       ...(things.mail ? [things.mail] : []),
       ...(toy ? [toy] : []),
       ...(nest?.on ? [nest] : []),
+      ...(wishes?.on?.el?.cloud ? [wishes.on] : []),
     ];
   }
   /* what the host has no words for is left out */
@@ -33,15 +34,17 @@ export class Tag {
     const w = this.world;
     if (t === w.nest) return [w.line(t.def.name), ...t.tips((k, v) => this.word(k, v))].filter(Boolean).join('\n');
     const [name, more] =
-      t === w.toy
-        ? [this.word('ball'), this.word('ballTip')]
-        : w.things.coins.has(t)
-          ? [this.word('coin'), this.word('coinTip')]
-          : t.thing.keeper
-            ? [t.thing.name, t.thing.keeper.tip()]
-            : t === w.things.mail
-              ? [t.thing.name, this.word('parcelTip')]
-              : [t.thing.name, !w.things.meals.has(t) && this.word('thingTip', { name: t.pet.name })];
+      t === w.wishes?.on
+        ? [t.words, this.word('wishTip')]
+        : t === w.toy
+          ? [this.word('ball'), this.word('ballTip')]
+          : w.things.coins.has(t)
+            ? [this.word('coin'), this.word('coinTip')]
+            : t.thing.keeper
+              ? [t.thing.name, t.thing.keeper.tip()]
+              : t === w.things.mail
+                ? [t.thing.name, this.word('parcelTip')]
+                : [t.thing.name, !w.things.meals.has(t) && this.word('thingTip', { name: t.pet.name })];
     return [name, more].filter(Boolean).join('\n');
   }
   box(t) {
@@ -86,7 +89,7 @@ export class Tag {
       q.held === true ||
       q.falls ||
       q.on === false ||
-      !q.el.isConnected ||
+      !q.el?.isConnected ||
       q.el.style.visibility === 'hidden' ||
       !this.under(q)
     )

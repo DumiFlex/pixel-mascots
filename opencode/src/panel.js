@@ -1053,6 +1053,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         choice('tidy', t('tidy'), minutes),
         choice('sleep', t('sleep'), minutes),
         tick('hunger', t('hunger')),
+        tick('wishes', t('wishes')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         tick('company', t('company')),

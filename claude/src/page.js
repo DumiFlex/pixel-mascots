@@ -218,7 +218,16 @@ class Paint {
 }
 
 /* ---- elements ---- */
-const LEVELS = { 'pxm-front': 5, 'pxm-back': 0, 'pxm-top': 3, 'pxm-behind': 1, 'pxm-among': 2, 'pxm-shade': 0, 'pxm-say': 6 },
+const LEVELS = {
+    'pxm-front': 5,
+    'pxm-back': 0,
+    'pxm-top': 3,
+    'pxm-behind': 1,
+    'pxm-among': 2,
+    'pxm-shade': 0,
+    'pxm-say': 6,
+    'pxm-wish': 6,
+  },
   FIRST = { 'pxm-pet': 2, 'pxm-thing': 4, 'pxm-ball': 4, 'pxm-little': 4, 'pxm-extra': 4 };
 const camel = k => (k.startsWith('--') ? k : k.replace(/-(\w)/g, (_, x) => x.toUpperCase()));
 class Style {
@@ -528,7 +537,7 @@ export const localStorage = {
 
 /* ---- the hand: what the pointer does, given to what is under it ---- */
 const hand = { on: null, pressed: null };
-const SOLID = ['pxm-hit', 'pxm-more', 'pxm-thing', 'pxm-coin', 'pxm-ball', 'pxm-little', 'pxm-press'];
+const SOLID = ['pxm-wish', 'pxm-hit', 'pxm-more', 'pxm-thing', 'pxm-coin', 'pxm-ball', 'pxm-little', 'pxm-press'];
 function touches(e, x, y) {
   if (e.style.pointerEvents === 'none' || e.style.visibility === 'hidden') return false;
   if (e.names.has('pxm-more') && !e.parentElement.names.has('pxm-near')) return false;

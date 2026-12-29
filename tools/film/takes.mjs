@@ -127,6 +127,25 @@ export const TAKES = {
   },
   listen: { cast: LINE, seconds: 34, start: together('listen') },
   band: { cast: LINE, seconds: 34, start: together('band') },
+  /* little wishes: a cloud, the pointer on it, a click, and the coin at the end: --height 320. Before it there is the coin of the day */
+  ...Object.fromEntries(
+    [
+      ['photo', 'bruno', 'photo', 33],
+      ['wear', 'cobble', 'wear', 14],
+      ['snack', 'moby', 'feed', 22],
+      ['bath', 'bruno', 'bruno', 28],
+    ].map(([id, who, wish, seconds]) => [
+      `wish-${id}`,
+      {
+        cast: id === 'photo' ? ['bruno', 'gus'] : ['rollo', who, 'gus'],
+        settings: { wishes: true, unlocked: false },
+        words: true,
+        before: 9,
+        seconds,
+        start: `film.wish('${who}', '${wish}')`,
+      },
+    ]),
+  ),
   /* only this one was made for the film. It has nothing behind it, to be laid over the others */
   title: { page: 'title.html', clear: true, cast: [], before: 0.1, seconds: 1.2, start: `document.body.className = 'go'` },
 };

@@ -236,6 +236,7 @@ export function createSettings(kit) {
         pick('tidy', t('tidy'), minutesOr),
         pick('sleep', t('sleep'), minutesOr),
         tick('hunger', t('hunger')),
+        tick('wishes', t('wishes')),
         tick('bubbles', t('bubbles')),
         tick('eyes', t('eyes')),
         kit.types !== false && tick('company', t('company')),

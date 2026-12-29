@@ -39,6 +39,7 @@ Starte dann eine neue Sitzung im Code-Tab. Eine schon offene Sitzung bekommt sie
 - Nimm eines mit der Maus hoch und lass es los, oder wirf es.
 - Der Ton ist aus, bis du ihn unter **Settings › Sound** einschaltest.
 - Während du arbeitest, bringt eine Postschnecke ein Bündel, höchstens zweimal am Tag: Snacks, manchmal Münzen und ab und zu etwas zum Anziehen. Klick es an, auch auf ihrem Rücken, und eins von ihnen macht es auf. Die Schnecke legt es ab und geht wieder, während du weiterarbeitest, und das Bündel wartet auf dich. Die Schnecke kannst du hochnehmen und woanders absetzen, wie die Maskottchen. **Settings › Progress** sagt, wie weit das nächste noch weg ist und was drin sein kann. In manchen Bündeln steckt etwas, das man nicht kaufen kann, zum Beispiel eine Baskenmütze oder eine Propellermütze, für jedes von ihnen in der passenden Größe.
+- Ab und zu hätte eins von ihnen gern etwas: ein Bild mit einem Freund, einen Snack, den Hut auf dem Kopf. Eine kleine Wolke über seinem Kopf zeigt, was. Klick sie an, dann passiert es und bringt eine Münze. Es ist ein Wunsch am Tag, und wenn du nichts tust, geht er von selbst weg. Der Schalter in den Einstellungen heißt **Sich ab und zu etwas wünschen**.
 - Lieber gar niemand? Schalte **Settings › Mascots › Show mascots** aus, dann gehen alle weg, bis du es wieder einschaltest. Level und Kleidung bleiben.
 
 ## Aktualisieren und entfernen

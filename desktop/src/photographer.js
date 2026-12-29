@@ -270,7 +270,7 @@ export class Photographer {
         let quiet = began;
         await bird.over(0, () => {
           const t = this.clock();
-          if (p.bubble) quiet = t;
+          if (p.bubble && !p.bubble.cloud) quiet = t; // a wish stays for minutes
           return t - quiet > 600 || t - began > HEARS;
         });
         this.show(BIRD, on, { shots, who: () => bird, r });

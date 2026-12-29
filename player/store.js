@@ -83,6 +83,7 @@ export function createMascots({
   heard,
   naps,
   glides,
+  clouds,
   snail = null,
   starter = false,
   cast = [],
@@ -491,6 +492,7 @@ export function createMascots({
         mail,
         naps,
         glides,
+        clouds,
         parcels,
       }));
       today();
@@ -555,6 +557,7 @@ export function createMascots({
         s.save.purse = next.purse;
         if (next.pace) s.save.pace = next.pace;
         if (next.snail) s.save.snail = next.snail;
+        if (next.wish) s.save.wish = next.wish;
         s.save.away = next.away;
         fit();
       }

@@ -71,6 +71,7 @@ PIXEL_MASCOTS.pip = {
   secrets,
   achievements,
   sayings,
+  wish, // optional, see below
   little,
 };
 ```
@@ -185,6 +186,16 @@ PIXEL_MASCOTS.gus.sounds = {
 - Every animation needs a sound in `cues` or `soft`. One that is silent on purpose is named in `QUIET` in `test/sound.test.mjs`; the tests fail for any other
 - No footsteps: walking, running, carrying and pacing make no step sound, for anybody. It gets annoying within minutes. Running may have a voice (a honk, a grunt), which is heard once when it sets off by itself. Feet are only heard in a story: `sneak` (silent outside of a scene), `flee`, or a gag of its own
 - Leave out what goes on for long, such as working
+
+### `wish`
+
+What it would like now and then that nobody else would ([`player/wishes.js`](../player/wishes.js)), shown in a cloud over its head. `pic` is the drawing of one of its achievements. One of these:
+
+| `wish`                                        | It wishes for                                            |
+| --------------------------------------------- | -------------------------------------------------------- |
+| `{ act: 'bath', pic: 'baths-10' }`            | one of its `acts`, called what that is called            |
+| `{ scene: 'tower', words: 'wishTower', pic }` | a scene only it can start, with words from the word list |
+| `{ colour: true, pic }`                       | another one of the colours it has                        |
 
 ### `secrets`
 

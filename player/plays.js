@@ -1685,8 +1685,8 @@ export const PLAYS = {
         left = (p.x - p.view.x0) / u,
         max = Math.max(1.2, Math.min(3, (y - p.view.y0 - 10) / (shape.h * u))),
         lean = clamp(shape.foot * max - left, 0, 24), // near the edge of the page it leans in, and none of its face is cut off
-        size = room(shape, max, lean + SWAY),
-        wall = { ...size, px: cast(shape, size, { size: 1 }) },
+        area = room(shape, max, lean + SWAY),
+        wall = { ...area, px: cast(shape, area, { size: 1 }) },
         dark = s.prop(wall, p.x, y, 'pxm-back');
       let big = 1,
         open = 0,
@@ -1698,7 +1698,7 @@ export const PLAYS = {
         if (t - drawn < 66) return true; // as often as the others are drawn, or its edge would swim
         drawn = t;
         const k = (big - 1) / Math.max(0.1, max - 1);
-        paint(dark.el, size.w, size.h, cast(shape, size, { size: big, lean: k * (lean + SWAY * Math.sin(t / 620)), open }));
+        paint(dark.el, area.w, area.h, cast(shape, area, { size: big, lean: k * (lean + SWAY * Math.sin(t / 620)), open }));
         return true;
       });
       st.opacity = 0;

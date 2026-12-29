@@ -519,6 +519,7 @@ export function createPanel({ ctx, player, stage, pixels, look: drawnAs, own, se
           pick('sleep', t('sleep'), minutes),
           section(
             tick('hunger', t('hunger')),
+            tick('wishes', t('wishes')),
             tick('bubbles', t('bubbles')),
             tick('eyes', t('eyes')),
             tick('company', t('company')),

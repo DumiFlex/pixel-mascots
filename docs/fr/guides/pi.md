@@ -25,6 +25,7 @@ Lance ensuite Pi, ou tape `/reload` s'il est déjà ouvert. Une fenêtre demande
 - Dans Kitty, Ghostty, Rex, foot et Windows Terminal (1.22 ou plus récent), ce sont de vraies images, petites et nettes. Les autres terminaux les dessinent avec des caractères pleins, comme tout terminal dans tmux. Si elles y sont trop grossières, essaie **Settings › App › Fine blocks** : si tu vois des cases vides, la police ne les a pas encore.
 - Elles gênent ? **Settings › Sound** dans le panneau a un mode calme. Il n'y a pas de sons dans Pi.
 - Pendant que tu travailles, un escargot facteur apporte un baluchon, deux fois par jour au plus : des friandises, parfois des pièces et de temps en temps de quoi s'habiller. Clique dessus et l'une d'elles l'ouvre. L'escargot le dépose et repart pendant que tu continues à travailler, et le baluchon t'attend.
+- De temps en temps, l'une d'elles a envie de quelque chose : une photo à deux, une friandise, son chapeau sur la tête. Elle le dit dans une bulle. Clique dessus : le souhait se réalise et rapporte une pièce. C'est un souhait par jour, et si tu ne fais rien il s'en va tout seul. L'interrupteur des réglages s'appelle **Faire un vœu de temps en temps**.
 - Tu préfères ne voir personne ? Désactive **Settings › Mascots › Show mascots** et elles partent toutes jusqu'à ce que tu le réactives. Les niveaux et les tenues restent.
 
 ## Mettre à jour et supprimer
