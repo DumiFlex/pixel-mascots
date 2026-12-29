@@ -11,7 +11,7 @@ import ru from './lang/ru.json';
 import zh from './lang/zh.json';
 import { speak } from './words.js';
 
-const LANGS = { zh, ja, es, fr, de, ru, pt };
+export const LANGS = { zh, ja, es, fr, de, ru, pt };
 
 /* everything in a pack that people get to read, as [where it is, its key] */
 export function* readable(p) {

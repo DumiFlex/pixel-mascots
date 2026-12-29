@@ -9,6 +9,7 @@ So bekommst du die Maskottchen, eine Anleitung für jeden Ort, an dem sie leben 
 - [ChatGPT](chatgpt.md), ein schwebendes Pet für die Desktop-App
 - [OpenCode](opencode.md), ein Plugin für die Desktop-App und das Terminal
 - [Pi](pi.md), eine Erweiterung für das Terminal
+- [ComfyUI](comfyui.md), eine Erweiterung für die Arbeitsfläche und den App-Modus
 - [Windows](windows.md), eine App für den Desktop selbst
 - [Linux](linux.md), eine App für den Desktop selbst
 

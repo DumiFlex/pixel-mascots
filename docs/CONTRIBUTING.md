@@ -21,18 +21,19 @@ A new mascot, or a new animation for an old one, follows [the standard for our m
 
 The panel is the same in every place the mascots live. [panel.md](panel.md) says what is where.
 
-Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own. The five setup guides on the website are built from `docs/guides/*.md` by `npm run build`, so change the guide.
+Leave the version in `plugin/package.json` and the `?v=` numbers in the pages alone, they are raised for a release. To see the pages, run `npm start`. They are in `site/pages/`, and their addresses have no folder: `site/pages/rollo.html` is `/rollo.html`. `dev` has no website of its own. The setup guides on the website are built from `docs/guides/*.md` by `npm run build`, so change the guide.
 
 ## Languages
 
 The DeepSeek Harness plugin speaks every language DSH offers: `en`, `zh`, `ja`, `es`, `fr`, `de`, `ru` and `pt` (Brazilian). English is written in the code, the others belong in the same pull request. `test/languages.test.mjs` fails when something is missing, left over or lost a placeholder.
 
-| What                                             | Where                                                                                                                                 |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Words of the panel and the settings              | English in `plugin/src/words.js`, the others under `words` in `plugin/src/lang/<language>.json`, with the same keys in the same order |
-| Names, hints and speech bubbles of the mascots   | English in the mascots and the player, the others under `texts` in the same file, by their English text. `#` stands for a number      |
-| Name, description and text on DSH's Plugins page | `plugin/locale/<language>.json`, `plugin/docs/DETAIL.md` and `plugin/docs/<language>/DETAIL.md`                                       |
-| READMEs and guides                               | `docs/<language>/README.md`, `docs/<language>/guides/` and `plugin/docs/<language>/README.md`                                         |
+| What                                             | Where                                                                                                                                        |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Words of the panel and the settings              | English in `plugin/src/words.js`, the others under `words` in `plugin/src/lang/<language>.json`, with the same keys in the same order        |
+| Names, hints and speech bubbles of the mascots   | English in the mascots and the player, the others under `texts` in the same file, by their English text. `#` stands for a number             |
+| What is said differently in ComfyUI              | English in `comfyui/src/words.js`, the others in `comfyui/src/lang.json`. ComfyUI's own settings and commands: `comfyui/locales/<language>/` |
+| Name, description and text on DSH's Plugins page | `plugin/locale/<language>.json`, `plugin/docs/DETAIL.md` and `plugin/docs/<language>/DETAIL.md`                                              |
+| READMEs and guides                               | `docs/<language>/README.md`, `docs/<language>/guides/` and `plugin/docs/<language>/README.md`                                                |
 
 A mascot says something with `say()`, which looks it up. Mascots people add keep their own words. The names of the eight, words drawn into a picture, messages for people who make a mascot file, the changelog and this page stay English, and so do the website, the desktop app, OpenCode and Pi for now.
 
@@ -45,7 +46,7 @@ A mascot says something with `say()`, which looks it up. Mascots people add keep
 3. Pull request from `dev` into `main`, merged with a merge commit. [site.yml](../.github/workflows/site.yml) puts the website online.
 4. [npm.yml](../.github/workflows/npm.yml) does the rest: version, tag, GitHub release, and the package on npm, where a maintainer approves it.
 
-The app for Windows and Linux has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The extension for Pi has its own in `pi/package.json`, and [pi-release.yml](../.github/workflows/pi-release.yml) does the same with it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
+The app for Windows and Linux has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The extension for Pi has its own in `pi/package.json`, and [pi-release.yml](../.github/workflows/pi-release.yml) does the same with it. The extension for ComfyUI has its own in `comfyui/pyproject.toml`, and [comfyui-release.yml](../.github/workflows/comfyui-release.yml) builds it and puts it in the Comfy Registry, where the Manager finds it. It is the only built part that isn't kept in the repository: `node comfyui/build.mjs` writes it to `comfyui/web/`, and with the folder `comfyui` linked into ComfyUI's `custom_nodes` you can try it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
 
 The website can't go out alone while `dev` has a `feat` or `fix` for the plugin: its new version then waits for notes, or is released too. Leave a release pull request open to hold the plugin back.
 

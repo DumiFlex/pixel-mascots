@@ -1,0 +1,16 @@
+{
+  "PixelMascots_Show": {
+    "name": "Mostrar mascotes",
+    "tooltip": "Desligado é desligado: ninguém é desenhado e nada deles roda. Níveis e roupas ficam."
+  },
+  "PixelMascots_Follow": {
+    "name": "Um deles vai até o nó que está trabalhando"
+  },
+  "PixelMascots_Button": {
+    "name": "Botão na barra lateral",
+    "tooltip": "Todo o resto fica atrás dele: comida, roupas, níveis e aonde eles podem ir."
+  },
+  "PixelMascots_Letter": {
+    "name": "Uma carta deles"
+  }
+}

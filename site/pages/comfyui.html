@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The mascots in ComfyUI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to get the pixel mascots in ComfyUI, step by step: install, first steps, update, remove, and what to do when something is off.">
+<link rel="icon" href="site/logo.png?v=133"><meta property="og:title" content="The mascots in ComfyUI"><meta property="og:description" content="How to get the pixel mascots in ComfyUI, step by step: install, first steps, update, remove, and what to do when something is off."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
+<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=133">
+<link rel="stylesheet" href="site/top.css?v=133"><link rel="stylesheet" href="site/guide.css?v=133"><link rel="modulepreload" href="site/guide.js?v=133"><link rel="modulepreload" href="site/outside.js?v=133"><link rel="modulepreload" href="site/rooms.js?v=133"><link rel="modulepreload" href="site/pixels.mjs?v=133"></head>
+<body>
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b><a href="./#house">Meet them</a><a href="get.html" aria-current="page">Get them</a><a href="emojis.html">Emojis</a><a href="make.html">Make your own</a><a href="board.html">Pinboard</a><a href="support.html">Support</a></div></nav>
+<!-- Built by tools/guides.mjs from docs/guides/comfyui.md -->
+<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>The mascots in ComfyUI</h1><p>They live on the canvas of <a href="https://github.com/Comfy-Org/ComfyUI">ComfyUI</a>: on your nodes, along the bottom, on the minimap and under the tabs. They go along when you move a node, and watch your workflows run. There are no nodes to add and nothing to wire up.</p><div class="do"><a class="main" href="#install">Install</a></div></div><span class="door"><canvas data-id="comfyui" data-colour="#8a4f9e" aria-hidden="true"></canvas><img src="docs/icons/comfyui.svg" alt=""></span></div></header>
+<div class="in guide"><nav class="doors" aria-label="Other places"><b>All the places</b><a href="deepseek-harness.html">DeepSeek Harness</a><a href="claude.html">Claude</a><a href="opencode.html">OpenCode</a><a href="pi.html">Pi</a><a href="comfyui.html" aria-current="page">ComfyUI</a><a href="chatgpt.html">ChatGPT</a><a href="windows.html">Windows</a><a href="linux.html">Linux</a></nav>
+<main class="words">
+<img loading="lazy" src="docs/guides/images/comfyui.gif" width="800" alt="ComfyUI while a workflow runs: Rollo walks to the node that is at work and changes colour there, and Bruno makes room for the progress window. When the picture is there, everybody celebrates on the nodes"><p>You need ComfyUI 0.50 or newer. It works with the classic nodes, with Nodes 2.0 and in app mode.</p>
+<h2 id="install">Install</h2>
+<ol>
+<li>In ComfyUI, open the <strong>Manager</strong> and search for <strong>Pixel Mascots</strong>.</li>
+<li>Click <strong>Install</strong>, then restart ComfyUI and reload the page.</li>
+</ol>
+<p>Or in a terminal:</p>
+<div class="code"><pre><code>comfy node install pixel-mascots</code></pre></div>
+<p>Then restart ComfyUI. A window asks who moves in.</p>
+<h2 id="first-steps">First steps</h2>
+<ul>
+<li>The button <strong>Mascots</strong> in the sidebar opens their panel: snacks, tricks, outfits, what they found, settings.</li>
+<li>Click one, stroke it, or pick it up and put it down on another node. The three dots beside it open the panel too.</li>
+<li>When a workflow runs, the first of them walks to the node that is at work. They celebrate a finished run, and one that failed gets to them too.</li>
+<li>Zoomed out so far that the nodes are tiny? Then they wait at the bottom of the canvas.</li>
+<li>In the way? They step aside for the toolbar of a node and let you click through to what is behind them while you drag. <strong>Settings › Places</strong> turns places off, and <strong>Settings › Sound</strong> has a quiet mode.</li>
+<li>Rather nobody at all? Turn off <strong>Show mascots</strong> in ComfyUI&#39;s settings, under <strong>Pixel Mascots</strong>, and nothing of them runs any more. Levels and clothes stay.</li>
+</ul>
+<p>The mascots in the manager of Wildcard Pipeline are a crew of their own. You can have both.</p>
+<h2 id="update-and-remove">Update and remove</h2>
+<p>Both are in the <strong>Manager</strong>, at <strong>Pixel Mascots</strong>. Restart ComfyUI afterwards.</p>
+<p>Levels, clothes and mascots of your own stay in ComfyUI&#39;s folder, in <code>user/default/pixel-mascots</code>, in case you want them back.</p>
+<h2 id="if-something-is-off">If something is off</h2>
+<ul>
+<li><strong>Nobody is there:</strong> look whether <strong>Show mascots</strong> is on in ComfyUI&#39;s settings, under <strong>Pixel Mascots</strong>. After an update, reload the page with Ctrl+F5.</li>
+<li><strong>The button in the sidebar is missing:</strong> it has a switch of its own in the same place. Without it, the command <strong>Pixel Mascots: open their panel</strong> opens the panel.</li>
+<li><strong>They stand still:</strong> your system asks programs for less motion, or quiet mode is on.</li>
+<li><strong>Something else?</strong> <a href="https://github.com/DumiFlex/pixel-mascots/issues">Tell us</a>.</li>
+</ul>
+<p>More about it is in <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/comfyui/README.md">its README</a>. The mascots are fan-made and not affiliated with Comfy Org.</p>
+<p class="tongues">In other languages: <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/zh/guides/comfyui.md">中文</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ja/guides/comfyui.md">日本語</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/es/guides/comfyui.md">Español</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/fr/guides/comfyui.md">Français</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/de/guides/comfyui.md">Deutsch</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/ru/guides/comfyui.md">Русский</a> · <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/pt/guides/comfyui.md">Português</a></p>
+</main></div>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/guide.js?v=133"></script></body></html>

@@ -9,6 +9,7 @@ Comment avoir les mascottes, un guide pour chaque endroit où elles peuvent vivr
 - [ChatGPT](chatgpt.md), un pet flottant pour l'app de bureau
 - [OpenCode](opencode.md), un plugin pour l'app de bureau et le terminal
 - [Pi](pi.md), une extension pour le terminal
+- [ComfyUI](comfyui.md), une extension pour le canevas et le mode App
 - [Windows](windows.md), une app pour le bureau lui-même
 - [Linux](linux.md), une app pour le bureau lui-même
 

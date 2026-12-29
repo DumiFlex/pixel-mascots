@@ -9,6 +9,7 @@
 - [ChatGPT](chatgpt.md)、デスクトップアプリに浮かぶペット
 - [OpenCode](opencode.md)、デスクトップアプリとターミナル用のプラグイン
 - [Pi](pi.md)、ターミナル用の拡張機能
+- [ComfyUI](comfyui.md)、キャンバスとアプリモード用の拡張機能
 - [Windows](windows.md)、デスクトップそのもののためのアプリ
 - [Linux](linux.md)、デスクトップそのもののためのアプリ
 

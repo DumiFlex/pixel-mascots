@@ -1,8 +1,9 @@
 /* Where the mascots people add are kept, and how they get back into the store.
 
-   createShelf({ store, name, url, taken })
+   createShelf({ store, name, url, host })
      name   of the database in this browser
      url    where the host keeps files (see plugin/files.js); left out, or not there: this browser keeps them
+     host   or the host's own way to keep them: { names(), get(name), put(name, bytes), del(name) }
    gives { start, stop, look, keep, remove, save, list }. `store.shelf` is that object, so the panel finds it. */
 import { open } from './open.js';
 
@@ -57,9 +58,8 @@ function folder(url) {
   };
 }
 
-export function createShelf({ store, name, url }) {
+export function createShelf({ store, name, url, host = url && folder(url) }) {
   const own = drawer(name),
-    host = url && folder(url),
     built = store.packs.filter(p => !p.custom).map(p => p.id),
     /* id: { file, bytes, where } */
     here = new Map();

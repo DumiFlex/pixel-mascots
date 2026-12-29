@@ -1,0 +1,69 @@
+name: comfyui-release
+
+# Puts the extension for ComfyUI in the Comfy Registry, where ComfyUI's Manager finds it. When main gets another version in
+# comfyui/pyproject.toml, this tests it, builds it and publishes it. There is no approval after that. 0.0.0 means: not out yet.
+
+on:
+  push:
+    branches: [main]
+    paths: [comfyui/pyproject.toml]
+  # "Run workflow" on main tries again when publishing failed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comfyui-release
+  cancel-in-progress: false
+
+jobs:
+  registry:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        name: Is this version in the Registry already?
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' comfyui/pyproject.toml)
+          if [ "$version" = 0.0.0 ]; then
+            echo "Version 0.0.0 isn't published." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          code=$(curl -sS -o versions.json -w '%{http_code}' https://api.comfy.org/nodes/pixel-mascots/versions)
+          if [ "$code" = 404 ]; then echo '[]' > versions.json; elif [ "$code" != 200 ]; then echo "The Registry answers $code"; exit 1; fi
+          if jq -e --arg v "$version" 'any(.[]; .version == $v)' versions.json > /dev/null; then
+            echo "$version is in the Registry already." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+          rm -f versions.json
+      - if: steps.look.outputs.new == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: steps.look.outputs.new == 'true'
+        run: npm ci
+      # The same checks as CI, on the commit that ships
+      - if: steps.look.outputs.new == 'true'
+        run: npm run lint && npm test
+      # comfyui/web isn't in the repository. `includes` in pyproject.toml puts it in the package all the same
+      - if: steps.look.outputs.new == 'true'
+        run: |
+          node comfyui/build.mjs
+          test -s comfyui/web/pixel-mascots.js && test -s comfyui/web/lib/mascots.mjs
+      - if: steps.look.outputs.new == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - if: steps.look.outputs.new == 'true'
+        working-directory: comfyui
+        env:
+          TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
+          pip install comfy-cli
+          comfy --skip-prompt --no-enable-telemetry node publish --token "$TOKEN"
+          echo "Published. The Registry looks at it before the Manager shows it." >> "$GITHUB_STEP_SUMMARY"
