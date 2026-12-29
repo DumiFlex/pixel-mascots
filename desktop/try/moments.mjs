@@ -176,7 +176,7 @@ try {
   );
   await shot('5-thanks');
   await press('Turn the page');
-  check('and the last frame is free', !!(await until(() => has('You? Leave a tip, and your picture hangs here'), 10000)));
+  check('and the last frame is free', !!(await until(() => has('You? Leave a tip, and your picture hangs here.'), 10000)));
   await press('Cards');
   await until(() => has('The crane kick'), 10000);
 
