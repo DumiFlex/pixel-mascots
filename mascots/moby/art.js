@@ -174,7 +174,7 @@ const OUTFITS = ['plain', ...SLOTS.neck, ...SLOTS.head, ...SLOTS.full], wears = 
 /* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */
 const LENT = {}, tailor = {
   bite: ['eat', 'shrimp'], // what he plays with a snack from outside, and what is drawn in it that it stands in for
-  head: (id, p) => { if (p) { HATS[id] = [p.rows, p.pal, p.x, p.h - 1 - p.y]; TALL[id] = p.y; } else { delete HATS[id]; delete TALL[id]; } },
+  head: (id, p) => { if (p) { const as = q => [q.rows, q.pal, q.x, q.h - 1 - q.y]; HATS[id] = as(p); if (p.front) { HATS[id].front = as(p.front); HATS[id].back = [p.rows.map(r => [...r].reverse().join('')), p.pal, p.rows[0].length - 1 - p.x, p.h - 1 - p.y]; } TALL[id] = p.y; } else { delete HATS[id]; delete TALL[id]; } },
   neck: (id, p) => { if (p) LENT[id] = p; else delete LENT[id]; },
   colour: (id, c, eye) => { if (c) COLOURS[id] = [c, [mix(c[2], WHITE, .55), '#ffffff'], [mix(c[0], INK, .15), mix(c[1], c[0], .5)], c[2], eye]; else delete COLOURS[id]; },
 };
@@ -450,7 +450,7 @@ function figure(d, P, o = {}) {
     if (on.includes('meadow')) meadow(d, P, f, hat || o.colour === 'narwhal');
     if (on.includes('firework')) sparkler(d, fq, f);
     const horn = o.colour === 'narwhal' && !on.some(k => SUITS[k]);                   // a hat makes room for the horn
-    if (hat) { const [x, y0] = B(P, 33 - 1.5 * P.face + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = HATS[hat], low = 2 + (g[3] || 0), put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + low, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + low, g[0], g[1]); else still(put2); }
+    if (hat) { const own = HATS[hat], view = own.front && P.face < .24 ? P.face < -.6 ? own.back : own.front : own, [x, y0] = B(P, (P.face > .42 ? 33 - 1.5 * P.face : 34.7 - 5.6 * P.face) + (horn ? 9 - 3.6 * clamp(P.face / .42) : 0), 29.6), y = Math.abs(P.rot) < .02 ? seat(s, x, y0) : seatTilted(s, x, y0), h = P.hat * 24, [u, v] = at(x, y - h), g = view, low = 2 + (g[3] || 0), put2 = () => inked(d, u - (g[2] ?? 6), v - g[0].length + low, g[0], g[1]); if (M[0] < .85) inked(d, x - (g[2] ?? 6), y - h - g[0].length + low, g[0], g[1]); else still(put2); }
     if (horn) tusk(d, P);
     const down = at(...swing(P, 62.8, 43))[1] < FLOOR - 1, lean = Math.atan2(M[1], M[0]);                            // his tail is above the ground, however far he tips over
     const rest = ([x, y], w, h) => { const a = lean + P.tail * DEG, over = down ? at(x, y)[1] + h * Math.abs(Math.cos(a)) + w * Math.abs(Math.sin(a)) - FLOOR + 1 : 0; return over > 0 ? [x - Math.min(over, 9) * Math.sin(lean), y - Math.min(over, 9) * Math.cos(lean)] : [x, y]; };     // what he wears on his tail lies on the floor, not in it

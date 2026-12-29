@@ -20,7 +20,7 @@ const BLINK = {
   noodle: [33, 47, 55],
 };
 /* those who are seen from the side, and from the front while they look at you */
-const TURNS = ['rollo', 'bruno', 'gus', 'mop', 'dunk'];
+const TURNS = ['rollo', 'bruno', 'gus', 'mop', 'dunk', 'moby'];
 const HATS = [...Object.keys(STORY_HATS), 'story:pirate'];
 
 for (const p of packs) {
@@ -33,7 +33,7 @@ for (const p of packs) {
     test(`${p.name} sees something under every hat, wherever he looks`, () => {
       const [f, top, end] = BLINK[p.id],
         wrong = [];
-      for (const x of [-1, 0, 1]) {
+      for (const x of [-1, -0.5, 0, 0.5, 1]) {
         const [open, shut] = [draw(null, f - 1, x), draw(null, f, x)],
           eyes = open.flatMap((c, i) => (c !== shut[i] && i >= top * p.W && i < (end + 1) * p.W ? [i] : []));
         assert.ok(eyes.length > 3, `he blinks in picture ${f}, looking to ${x}`);
@@ -50,7 +50,7 @@ for (const p of packs) {
     const { W, H } = p,
       wrong = [];
     for (const hat of HATS)
-      for (const x of [-1, 0, 1]) {
+      for (const x of [-1, -0.5, 0, 0.5, 1]) {
         const d = draw(hat, 0, x),
           bare = draw(null, 0, x),
           seen = new Set(),

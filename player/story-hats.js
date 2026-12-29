@@ -302,7 +302,7 @@ const flying = ({
 
 /* who wears it how: the head from the front and from the side. Who has only one of them always shows it */
 const HEADS = {
-  moby: { side: { w: 21, deep: 2, aside: 0 } },
+  moby: { side: { w: 21, deep: 2 }, front: { w: 21, deep: 2 } },
   rollo: { side: { w: 17 }, front: { w: 17 } },
   cobble: { front: { w: 27, deep: 3 } },
   bruno: { side: { w: 21, deep: 1 }, front: { w: 21, deep: 1 } },
@@ -319,7 +319,7 @@ const HEADS = {
 const OWN = {
   fur: {
     bruno: { side: { w: 22, ear: 0.42 } },
-    moby: { side: { ear: 0.38, long: 5 } },
+    moby: { side: { ear: 0.38, long: 5 }, front: { long: 4 } },
     rollo: { side: { ear: 0.4, deep: 1 } },
     brick: { front: { w: 32, out: 1.5, wide: 2, long: 6 } },
     dunk: { side: { ear: 0.34 }, front: { deep: 0 } },
@@ -328,7 +328,7 @@ const OWN = {
   cloth: {
     gus: { side: { deep: 1, back: 1 }, front: { deep: 1, out: 1, long: 3 } },
     bruno: { side: { back: 2, long: 7 }, front: { out: 1, long: 5 } },
-    moby: { side: { back: 2, long: 5 } },
+    moby: { side: { back: 2, long: 5 }, front: { long: 4 } },
     brick: { front: { w: 32, out: 2, long: 8, e: 1.6 } },
     nimbo: { front: { out: 2, long: 9 } },
     noodle: { front: { out: 1, long: 4 } },
@@ -344,7 +344,7 @@ const OWN = {
   },
   flyer: {
     bruno: { side: { w: 22, ear: 0.42 } },
-    moby: { side: { ear: 0.36, long: 4 } },
+    moby: { side: { ear: 0.36, long: 4 }, front: { long: 3 } },
     rollo: { side: { ear: 0.4, deep: 1 } },
     brick: { front: { w: 32, out: 1.5, wide: 2, long: 6 } },
     nimbo: { front: { out: 1 } },

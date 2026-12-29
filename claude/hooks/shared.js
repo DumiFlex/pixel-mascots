@@ -255,18 +255,18 @@ s.dot(round2(m),-long+1,RIM.b)};if(side2||ears.forEach(hang),s.part(dome(half2,h
 Math.sqrt(max(0,1-(y2/h)**2)));dome(half2-1.5,h-1,2.5)(x,y2)&&s.dot(x,y2,y2%2?STITCH:HIDE[2])}s.part((x,y2)=>y2>=0&&y2<(w>19?2:1)&&abs(x)<=half2+.4,WOOL,{look:(x,y2)=>WOOL[y2?0:(x%
 3+3)%3?1:2]}),side2&&ears.forEach(hang);let y=y0+floor(lens/2);for(let x=-round2(half2);x<=half2;x++)dome(half2,h,2.5)(x,y)&&(s.dot(x,y,STITCH),lens>5&&s.dot(x,y-1,STITCH));if(side2){
 let x=round2(-half2*.62-lens/2+1);s.rows(L.map(r=>r.slice(lens>>1)),RIM,x-1,y0),s.rows(L,RIM,x+2,y0),ears.forEach(m=>s.dot(round2(m),1,RIM.b))}else s.rows(L,RIM,-lens,y0),s.rows(L,
-RIM,1,y0),s.dot(0,y,RIM.B);return s},HEADS={moby:{side:{w:21,deep:2,aside:0}},rollo:{side:{w:17},front:{w:17}},cobble:{front:{w:27,deep:3}},bruno:{side:{w:21,deep:1},front:{w:21,deep:1}},
-gus:{side:{w:11,deep:0},front:{w:11,deep:0}},brick:{front:{w:33,deep:3}},nimbo:{front:{w:29,deep:6}},nook:{front:{w:31,deep:2}},noodle:{front:{w:15,deep:1}},mop:{side:{w:19,deep:5},
-front:{w:19,deep:5}},dunk:{side:{w:14,deep:2},front:{w:14,deep:2}},lump:{front:{w:23,deep:-1}}},OWN2={fur:{bruno:{side:{w:22,ear:.42}},moby:{side:{ear:.38,long:5}},rollo:{side:{ear:.4,
-deep:1}},brick:{front:{w:32,out:1.5,wide:2,long:6}},dunk:{side:{ear:.34},front:{deep:0}},gus:{side:{ear:.44,deep:1},front:{deep:1}}},cloth:{gus:{side:{deep:1,back:1},front:{deep:1,
-out:1,long:3}},bruno:{side:{back:2,long:7},front:{out:1,long:5}},moby:{side:{back:2,long:5}},brick:{front:{w:32,out:2,long:8,e:1.6}},nimbo:{front:{out:2,long:9}},noodle:{front:{out:1,
-long:4}},dunk:{front:{deep:0}},mop:{front:{out:1}}},octo:{rollo:{side:{deep:0,mid:-1.5,drape:1},front:{deep:0,mid:-1.5,drape:1}},brick:{front:{deep:0,mid:-2}},lump:{front:{deep:-3,
-mid:-2}},dunk:{side:{deep:0,mid:-1.5,drape:1},front:{deep:0,mid:-1.5,drape:1}},gus:{side:{deep:1,mid:-1.5,drape:1},front:{deep:1,mid:-1.5,drape:1}}},flyer:{bruno:{side:{w:22,ear:.42}},
-moby:{side:{ear:.36,long:4}},rollo:{side:{ear:.4,deep:1}},brick:{front:{w:32,out:1.5,wide:2,long:6}},nimbo:{front:{out:1}},noodle:{front:{out:1,long:3}},dunk:{side:{ear:.34},front:{
-deep:0}},gus:{side:{ear:.44,deep:1},front:{deep:1,out:1,long:2}}}},DRAW={fur:furHat,cloth,octo:octopus,flyer:flying};function storyHat(hat3,who){let views=HEADS[who],sew=view=>{if(!views[view])
-return null;let o={...views[view],...OWN2[hat3]?.[who]?.[view]};return DRAW[hat3]({...o,side:view==="side"}).done(o.deep,o.aside)},[side2,front3]=[sew("side"),sew("front")];return side2&&
-front3?{...side2,front:front3}:side2||front3}var STORY_HATS=Object.fromEntries(Object.keys(DRAW).map(hat3=>[`story:${hat3}`,Object.fromEntries(Object.keys(HEADS).map(who=>[who,()=>storyHat(
-hat3,who)]))]));var{round:round3,abs:abs2,sqrt,atan2:atan22,asin,PI:PI2}=Math,sheet=(w,h)=>{let px=new Array(w*h).fill(null),put3=(x,y,c)=>{x=round3(x),y=round3(y),c!==void 0&&x>=0&&y>=0&&x<w&&y<h&&
+RIM,1,y0),s.dot(0,y,RIM.B);return s},HEADS={moby:{side:{w:21,deep:2},front:{w:21,deep:2}},rollo:{side:{w:17},front:{w:17}},cobble:{front:{w:27,deep:3}},bruno:{side:{w:21,deep:1},front:{
+w:21,deep:1}},gus:{side:{w:11,deep:0},front:{w:11,deep:0}},brick:{front:{w:33,deep:3}},nimbo:{front:{w:29,deep:6}},nook:{front:{w:31,deep:2}},noodle:{front:{w:15,deep:1}},mop:{side:{
+w:19,deep:5},front:{w:19,deep:5}},dunk:{side:{w:14,deep:2},front:{w:14,deep:2}},lump:{front:{w:23,deep:-1}}},OWN2={fur:{bruno:{side:{w:22,ear:.42}},moby:{side:{ear:.38,long:5},front:{
+long:4}},rollo:{side:{ear:.4,deep:1}},brick:{front:{w:32,out:1.5,wide:2,long:6}},dunk:{side:{ear:.34},front:{deep:0}},gus:{side:{ear:.44,deep:1},front:{deep:1}}},cloth:{gus:{side:{
+deep:1,back:1},front:{deep:1,out:1,long:3}},bruno:{side:{back:2,long:7},front:{out:1,long:5}},moby:{side:{back:2,long:5},front:{long:4}},brick:{front:{w:32,out:2,long:8,e:1.6}},nimbo:{
+front:{out:2,long:9}},noodle:{front:{out:1,long:4}},dunk:{front:{deep:0}},mop:{front:{out:1}}},octo:{rollo:{side:{deep:0,mid:-1.5,drape:1},front:{deep:0,mid:-1.5,drape:1}},brick:{front:{
+deep:0,mid:-2}},lump:{front:{deep:-3,mid:-2}},dunk:{side:{deep:0,mid:-1.5,drape:1},front:{deep:0,mid:-1.5,drape:1}},gus:{side:{deep:1,mid:-1.5,drape:1},front:{deep:1,mid:-1.5,drape:1}}},
+flyer:{bruno:{side:{w:22,ear:.42}},moby:{side:{ear:.36,long:4},front:{long:3}},rollo:{side:{ear:.4,deep:1}},brick:{front:{w:32,out:1.5,wide:2,long:6}},nimbo:{front:{out:1}},noodle:{
+front:{out:1,long:3}},dunk:{side:{ear:.34},front:{deep:0}},gus:{side:{ear:.44,deep:1},front:{deep:1,out:1,long:2}}}},DRAW={fur:furHat,cloth,octo:octopus,flyer:flying};function storyHat(hat3,who){
+let views=HEADS[who],sew=view=>{if(!views[view])return null;let o={...views[view],...OWN2[hat3]?.[who]?.[view]};return DRAW[hat3]({...o,side:view==="side"}).done(o.deep,o.aside)},[
+side2,front3]=[sew("side"),sew("front")];return side2&&front3?{...side2,front:front3}:side2||front3}var STORY_HATS=Object.fromEntries(Object.keys(DRAW).map(hat3=>[`story:${hat3}`,Object.
+fromEntries(Object.keys(HEADS).map(who=>[who,()=>storyHat(hat3,who)]))]));var{round:round3,abs:abs2,sqrt,atan2:atan22,asin,PI:PI2}=Math,sheet=(w,h)=>{let px=new Array(w*h).fill(null),put3=(x,y,c)=>{x=round3(x),y=round3(y),c!==void 0&&x>=0&&y>=0&&x<w&&y<h&&
 (px[y*w+x]=c)};return{w,h,px,put:put3,fill:(x,y,a,b,fn)=>{for(let j=0;j<b;j++)for(let i=0;i<a;i++){let c=typeof fn=="function"?fn(i,j):fn;c&&put3(x+i,y+j,c)}},line:(x0,y0,x1,y1,c,thick=1)=>{
 let n=Math.max(abs2(x1-x0),abs2(y1-y0),1);for(let i=0;i<=n;i++)for(let k=0;k<thick;k++)put3(x0+(x1-x0)*i/n+k,y0+(y1-y0)*i/n,c)}}},done=({w,h,px},pin)=>{let[x0,y0,x1,y1]=[w,h,0,0];px.
 forEach((c,i)=>{if(!c)return;let x=i%w,y=i/w|0;[x0,y0,x1,y1]=[Math.min(x0,x),Math.min(y0,y),Math.max(x1,x),Math.max(y1,y)]});let out2=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)
