@@ -18,7 +18,7 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
   };
   /* over whoever asks, but never beyond the screen */
   const seat = () => {
-    const p = store.world?.pets.find(q => q.id === now.by && !q.gone),
+    const p = now.who?.() || store.world?.pets.find(q => q.id === now.by && !q.gone),
       { card } = now,
       at = p ? { x: p.x, y: p.y, top: p.y - p.high } : now.at,
       s = at && desk.screenAt(at.x, at.y);
@@ -52,12 +52,14 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
       return missed;
     },
     hide,
-    /* x: { by, shots, on, last } from photographer.js */
+    /* x: { by, shots, on, last, who, first, quiet } from photographer.js. who(): where it stands, when it is none of them.
+       quiet: it only goes into the book. Gives the picture, or null when there was nothing to see */
     async show(x) {
-      pending = true;
+      if (!x.quiet) pending = true;
+      let m = null;
       try {
-        const m = await album.shoot(x);
-        if (!m || !asks() || !closed()) return;
+        m = await album.shoot(x);
+        if (!m || x.quiet || !asks() || !closed()) return m;
         hide();
         const card = await album.card(m, x.by, Math.max(1, Math.round(store.world.unit)), what => {
           missed = 0;
@@ -65,13 +67,14 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
           album.answer(m.id, what);
         });
         root.append(card);
-        now = { m, by: x.by, card, left: LONG, last: clock() };
+        now = { m, by: x.by, who: x.who, card, left: LONG, last: clock() };
         step();
       } catch (e) {
         console.error(e); // no picture this time
       } finally {
-        pending = false;
+        if (!x.quiet) pending = false;
       }
+      return m;
     },
   };
 }

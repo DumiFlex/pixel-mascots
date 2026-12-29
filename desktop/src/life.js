@@ -5,6 +5,7 @@ import { BALL, BALL_SIZE } from '../../player/things.js';
 import { clamp, one } from '../../player/rules.js';
 import { hears } from '../../player/beat.js';
 import { hill, lerp, now } from '../../player/util.js';
+import { createTunes } from './tunes.js';
 
 const MINUTE = 60000,
   PULL = 2300, // px a second: faster than this and they can't hold on
@@ -14,6 +15,11 @@ const MINUTE = 60000,
   COMPANY = 25; // minutes at the computer that are worth a snack
 const ball = { w: BALL_SIZE, h: BALL_SIZE, px: BALL };
 const between = (a, b) => a + Math.random() * (b - a);
+const mixed = l =>
+  l
+    .map(x => [Math.random(), x])
+    .sort((a, b) => a[0] - b[0])
+    .map(x => x[1]);
 /* late enough for bed */
 export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 6;
 
@@ -26,17 +32,15 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
   const world = () => store.world,
     free = p => p.status === 'idle' && !p.busy && !p.held && !p.air && !p.silent && !p.roof && !p.asleep,
     ready = () => world() && !hush() && !world().gone && !world().still && world().mode() === 'off' && !world().calm(),
-    may = x => own()[x] !== false;
+    may = x => own()[x] !== false,
+    tunes = createTunes();
   let next = now() + between(1.5, 4) * MINUTE,
     visited = now(),
     stole = now() + between(6, 15) * MINUTE, // when Gus wants the pointer next
     idle = 0,
     company = 0,
-    music = false,
     silent = -Infinity, // when the music stopped
-    heard = 0, // when they listen to it next
-    geared = 0, // and when with their things
-    session = null, // the last time they did: until when, and who was there
+    session = null, // the last time they listened to it: until when, who was asked, and who was there
     late = '',
     battery = null,
     low = false;
@@ -401,46 +405,40 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
   }, 200);
 
   /* ---- music ---- */
-  /* For a while they nod along where they stand, all to the same beat. Now and then they come together and take out what
+  /* For a moment they nod along where they stand, all to the same beat. Now and then they come together and take out what
      they hear their music with: a scene of the player when there are several, and whoever is alone does it by itself.
-     asked: you pressed the button, with or without music */
-  function listen(asked, gear = asked) {
+     asked: you pressed the button, with or without music. How often, how long and how many of them: tunes.js */
+  function listen(asked, { gear = asked, ms = 14000, count = Infinity } = {}) {
     const w = world(),
-      l = w.pets.filter(p => free(p) && p.has('nod')),
-      ms = asked ? 14000 : gear ? between(20000, 34000) : between(20000, 40000),
-      on = () => asked || music || now() - silent < 800, // the moment between two songs doesn't count
+      able = w.pets.filter(p => free(p) && p.has('nod')),
+      l = count < able.length ? mixed(able).slice(0, count) : able,
+      on = () => asked || tunes.kind || now() - silent < 800, // the moment between two songs doesn't count
       left = new Set(l);
-    if (!l.length) return false;
-    w.hears = music;
-    session = { on, until: now() + ms, had: new Set(l) };
-    if (gear)
+    if (!l.length) return;
+    w.hears = !!tunes.kind;
+    session = { on, until: now() + ms, had: new Set(l), all: count >= able.length };
+    if (gear && l.length === able.length)
       for (const lead of l) {
         const near = l.filter(p => left.has(p) && (asked || p.key === lead.key));
         if (!left.has(lead) || near.length < 2) continue;
         w.together.play('listen', lead, asked);
         if (lead.busy === 'group') for (const p of near) left.delete(p);
       }
-    for (const p of left) p.go(() => hears(p, ms, { gear, on }).then(() => p.back()));
-    return true;
+    /* taking things out and putting them away needs its time too */
+    for (const p of left) p.go(() => hears(p, gear ? ms + 6000 : ms, { gear, on }).then(() => p.back()));
   }
-  /* whoever was busy when they began nods along as soon as it can */
+  /* whoever was busy when all of them began nods along as soon as it can */
   function join(t) {
-    if (!session || !session.on() || session.until - t < 6000) return;
+    if (!session?.all || !session.on() || session.until - t < 6000) return;
     for (const p of world().pets) {
       if (!free(p) || !p.has('nod') || session.had.has(p)) continue;
       session.had.add(p);
       p.go(() => hears(p, session.until - t, { on: session.on }).then(() => p.back()));
     }
   }
-  /* with their things every few minutes, just nodding in between, and nothing at all for a moment after each */
   function enjoy(t) {
-    /* somebody is in the middle of something: the others wait a little, so that all of them begin together */
-    const soon = world().pets.some(p => p.has('nod') && !free(p) && !p.asleep && !p.held && !p.silent);
-    if (soon && t < heard + 12000) return;
-    const gear = t > geared;
-    if (!listen(false, gear)) return;
-    if (gear) geared = t + between(3, 6) * MINUTE;
-    heard = t + between(45000, 90000) + (gear ? 20000 : 0);
+    const n = world().pets.filter(p => free(p) && p.has('nod')).length;
+    if (n) listen(false, tunes.take(t, n));
   }
 
   /* ---- the battery ---- */
@@ -469,7 +467,7 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
     const t = now(),
       w = world(),
       { wander } = store.settings;
-    if (music && may('music') && idle < 600 && t > heard) enjoy(t);
+    if (may('music') && idle < 600 && tunes.due(t)) enjoy(t);
     join(t);
     const g = own().pointer && own().can.pointer && !desk.now?.game && wander !== 'none' && t > stole && goose();
     /* you are there, but the pointer rests */
@@ -496,10 +494,9 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
       if (Math.random() < 0.6) setTimeout(() => ready() && visit(edges[0].win), 1200);
     },
     music(on) {
-      if (on && !music) heard = Math.max(now() + 2500, Math.min(heard, now() + 15000)); // a few seconds in, not right away
-      if (!on && music) silent = now();
-      music = on;
-      if (world()) world().hears = on;
+      if (!on && tunes.kind) silent = now();
+      tunes.set(on, now());
+      if (world()) world().hears = !!on;
     },
     /* seconds since you last did anything, once a second */
     idle(s) {

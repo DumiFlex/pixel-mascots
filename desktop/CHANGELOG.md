@@ -6,10 +6,14 @@
 - The snail no longer stands about while you work. It keeps going while you type, focus or have it quiet, puts the bundle down and leaves. The bundle waits until you click it, and one of them folds the cloth up afterwards. When the edge it lies on goes, it falls onto the next one.
 - Click the snail while it still has the bundle on its back, and it puts it down right there for somebody to open.
 - You can pick the snail up like a mascot and put it down somewhere else. It hides in its shell and holds on to the bundle. When it has a long way home, it slides there in its shell.
+- **They don't get stuck on your music.** They join in for a moment when it starts, and then go back to their own life. After that one or two of them listen along every few minutes, and seldom all together. When something plays in a browser or a video player they stay calmer still: a glance at the start, then one of them every half hour or so. A pause or an advert no longer starts it all over again.
+- **A bird takes the picture when nobody else can.** With only one of them out, nobody was there to take a picture of its easter eggs. Now a small blue bird with a camera round its neck comes flying once an easter egg has begun, takes the picture from above, sits down beside them when it is over and asks whether you want it. The bird isn't in the picture.
 - **Dress them in the book.** Click somebody in a picture, or their face under **What they wear**, and pick from everything they own: they put it on in the picture itself, in every pose. **As it was** brings back what they really wore. It works for pictures taken from now on; older ones don’t remember how everybody stood.
 - Fixed: switching to another mascot in the panel could stop the picture at the top, now and then. And one button under **Everybody** had no proper name: it is **Visit the small house**.
 - Fixed: with two screens the book opened on the one further to the left, wherever the panel was. It comes where the panel is now, and so does the window for a picture you keep. Opened from the tray, it comes where your pointer is.
 - Fixed: the button that sends everybody back home in **Settings** was called “Remove”. It says **Everybody back home** again.
+- Fixed: some easter eggs were written down in the book without a picture, although it was the first time. Goose meets wall and the other ones you get by throwing somebody were never taken, nor was a second one on the other screen at the same time, one that was over quickly, or one that happened while the panel was open or the timer ran. Each of them gets its picture now, and a first one stays in the book until you keep or discard it. Those you found without a picture get one the next time they happen.
+- Fixed: when you pull a window away in one short yank, whoever stands on it falls off every time. Now and then they held on.
 
 ## 0.2.0
 

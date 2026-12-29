@@ -40,21 +40,31 @@ function shows(clip, w, h, k) {
   return [Math.max(0, a), Math.max(0, t), Math.min(w, w - r), Math.min(h, h - b)];
 }
 
-/* What somebody is in the middle of: an easter egg, something they do together, or null */
-export function going(w) {
-  for (const p of w.pets)
-    if (p.scene?.open && p.scene.secret) return { kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene };
-  for (const p of w.pets)
-    if (p.scene?.open && p.scene.name)
-      return {
+/* What they are in the middle of: easter eggs first, then what several do together. On two screens it can be more than one */
+export function goings(w) {
+  const open = w.pets.filter(p => p.scene?.open);
+  return [
+    ...open.filter(p => p.scene.secret).map(p => ({ kind: 'egg', id: p.scene.secret.id, by: p.id, run: p.scene })),
+    ...open
+      .filter(p => !p.scene.secret && p.scene.name)
+      .map(p => ({
         kind: 'group',
         id: p.scene.name,
         by: p.id,
         run: p.scene,
         with: w.pets.filter(q => q !== p && q.part === p.scene).map(q => q.id),
-      };
-  return null;
+      })),
+  ];
 }
+/* the first of them, or null */
+export const going = w => goings(w)[0] || null;
+/* the pictures of one of them, as if nothing else had been going on */
+export const shotsOf = (list, run) =>
+  list.flatMap(m => {
+    if (m.on?.run === run) return [m];
+    const on = m.also?.find(o => o.run === run);
+    return on ? [{ ...m, on, said: on.said }] : [];
+  });
 /* where in its animation a mascot is: taking something out or putting it away is no moment to keep */
 export function middle(pack, id, f, cycles = 1) {
   const a = pack.intro(id),
@@ -65,7 +75,7 @@ export function middle(pack, id, f, cycles = 1) {
 /* everything on the layer as it is now */
 export function look(w, now) {
   const u = w.unit,
-    on = going(w),
+    [on = null, ...also] = goings(w),
     pets = new Map(w.pets.map(p => [p.root, p])),
     parts = [],
     crew = [],
@@ -153,11 +163,11 @@ export function look(w, now) {
       });
   }
   /* what is said in it. Never what somebody only passes on to you: that may be private */
-  if (on)
-    for (const p of [on.run.pet, ...w.pets])
-      if (!said && p?.bubble && !p.bubble.own && !p.asking && p.bubble.tagName === 'DIV') said = p.bubble.textContent;
+  const says = p => (p?.bubble && !p.bubble.own && !p.asking && p.bubble.tagName === 'DIV' ? p.bubble.textContent : '');
+  if (on) for (const p of [on.run.pet, ...(also.length ? [] : w.pets)]) said ||= says(p);
+  for (const o of also) o.said = says(o.run.pet);
   parts.sort((a, b) => a.z - b.z);
-  return { t: now, on, parts, crew, said };
+  return { t: now, on, ...(also.length && { also }), parts, crew, said };
 }
 
 /* The last seconds. While something special goes on, all of it stays, from its beginning */
@@ -180,8 +190,10 @@ export class Moments {
     /* while they only stand about, one now and then is enough */
     if (last && !busy && !last.busy && now - last.t < EVERY * 4) return;
     this.list.push({ ...look(w, now), busy });
-    const run = this.list.at(-1).on?.run || this.list.findLast(x => x.on && now - x.t < BACK)?.on.run,
-      first = run && this.list.find(x => x.on?.run === run)?.t;
-    this.list = this.list.filter(x => now - x.t < BACK || (run && x.t >= first && now - x.t < LONG));
+    const runs = x => [x.on, ...(x.also || [])].flatMap(o => o?.run || []),
+      here = runs(this.list.at(-1)),
+      late = here.length ? here : runs(this.list.findLast(x => x.on && now - x.t < BACK) || {}),
+      first = this.list.find(x => runs(x).some(r => late.includes(r)))?.t ?? Infinity;
+    this.list = this.list.filter(x => now - x.t < BACK || (x.t >= first && now - x.t < LONG));
   }
 }
