@@ -872,7 +872,7 @@ function paintRollo(id, frame, o) {
   }
   if (hat && tumbles) { // it rides on top of the ball; on his back he lies on it
     const k = P.ball !== undefined ? 1 : P.roll || 0, from = P.onBack ? [41, 33] : [hx, hy], hop = P.ball !== undefined && !(SUIT?.hat && SUIT.hat === o.hat) ? [0, 1, 2, 1][((P.ball % 4) + 4) % 4] : 0;
-    putHat(d, hat.s, from[0] + (34 - from[0]) * k + (P.dx || 0), from[1] + (33 - from[1]) * k - hop + (P.dy || 0) + (hat.sink || 0) * k, 0, f, 0, 0);
+    putHat(d, hat.s, from[0] + (34 - from[0]) * k + (P.dx || 0), from[1] + (35 - from[1]) * k - hop + (P.dy || 0) + (hat.sink || 0) * k, 0, f, 0, 0);
   }
   P.head = [hx + Math.round(P.dx || 0), (P.hang ? 54 - hy : hy) + Math.round(P.dy || 0)];
   if (P.fade) { const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = P.front ? Math.min(Math.hypot(x - hx - 9, y - hy + 3), Math.hypot(x - hx + 9, y - hy + 3)) <= 5.2 : Math.hypot(x - hx, y - hy + 1) <= 4.4; if (e && P.bare) d[y * W + x] = P.bare[y * W + x]; if (e ? P.lid && y < hy - 5 + P.lid * 3.3 : P.fade * 1.7 - (1 - x / W) * .7 > (B[(y % 4) * 4 + x % 4] + .5) / 16) d[y * W + x] = null; } }
