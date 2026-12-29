@@ -91,3 +91,12 @@ jobs:
           TOKEN: ${{ secrets.RELEASE_TOKEN }}
           VERSION: ${{ steps.look.outputs.out }}
         run: sh comfyui/mirror.sh "$RUNNER_TEMP/node.zip" "$VERSION" "https://x-access-token:$TOKEN@github.com/DumiFlex/ComfyUI-Pixel-Mascots.git"
+      - if: steps.look.outputs.out
+        name: And a release there
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_REPO: DumiFlex/ComfyUI-Pixel-Mascots
+          TAG: v${{ steps.look.outputs.out }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes "The same files as in the Comfy Registry. [What's new](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/CHANGELOG.md)"
