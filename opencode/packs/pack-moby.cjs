@@ -966,35 +966,35 @@ id:"bones",name:"Skeleton",season:"halloween",rarity:"epic"},{id:"rocket",name:"
 valentine",rarity:"uncommon"},{id:"tulip",name:"Giant tulip",season:"spring",rarity:"common"},{id:"bunny",name:"Bunny ears",season:"easter",rarity:"uncommon"},{id:"sunhat",name:"St\
 raw hat with a cocktail umbrella",season:"summer",rarity:"uncommon"},{id:"umbrella",name:"Autumn umbrella",season:"autumn",rarity:"common"},{id:"witch",name:"Witch hat",season:"hal\
 loween",rarity:"rare"},{id:"ginger",name:"Gingerbread",season:"christmas",rarity:"legendary"},{id:"postie",name:"Star postie",rarity:"legendary",reward:"shared"},{id:"court",name:"\
-Admiral",rarity:"legendary",reward:"tip"},{id:"giant",name:"Big green smasher",rarity:"legendary"},{id:"sub",name:"Yellow submarine",rarity:"epic"}],colours:[{id:"blue",name:"Blue"},
-{id:"orca",name:"Orca",rarity:"common"},{id:"beluga",name:"Beluga",rarity:"common"},{id:"coral",name:"Coral",rarity:"uncommon"},{id:"narwhal",name:"Narwhal",rarity:"uncommon"},{id:"\
-mint",name:"Lagoon",rarity:"rare"},{id:"abyss",name:"Deep sea",rarity:"rare"}].map(c=>({swatch:SKINS[c.id][0][1],...c})),costume:"giant",hands:{items:kit.ITEMS,rect:kit.rect,at:[1,
--5],hook:[4,1]},mouth:[19,8],swim:{id:"walk",deep:9,say:"Finally."},watches:{notice:["wave","!"],warn:["slap","$!"],ouch:["scared"],blame:["ponder"],gotcha:["bubbles","Ohhh!"],laugh:[
-"spout"]},onlooker:{wakes:1,nosy:.55,shy:.3,own:["itch","bubbles"]},crowd:{angry:"scared",kaiju:"scared",petunia:"scared",probe:"scared",orchestra:"dance",rainbow:"dance",fluent:"l\
-augh",balloon:"laugh"},shake:{from:"mouth",out:["shell","bottle","boat","duck","starfish","anchor"]},slots:LOOKS,slotNames:{neck:"Face and tail"},dress:(outfit,colour)=>({outfit,colour}),
-secrets:[{id:"dick",name:"Call him Ishmael",hint:"Somebody has been looking for him for years"},{id:"ship",name:"So that is where it went",hint:"He has eaten something large"},{id:"\
-jonah",name:"Somebody lives in there",hint:"There is a light on"},{id:"petunia",name:"Oh no, not again",hint:"He gets to think about life, briefly"},{id:"leap",name:"Free at last",
-hint:"One big jump, one small friend"},{id:"birds",name:"Over capacity",hint:"Too many people came at once"},{id:"balloon",name:"Too much air",hint:"He holds his breath for too lon\
-g"},{id:"rainbow",name:"A song you cannot get rid of",hint:"It was everywhere in 2011"},{id:"caught",name:"It was this big",hint:"He went fishing"},{id:"orchestra",name:"The deepes\
-t voice",hint:"A great evening at the opera"},{id:"lonely",name:"Somebody answers",hint:"He sings every night, to nobody",play:SCENES.lonely},{id:"angry",name:"You would not like h\
-im hungry",hint:"Somebody took the last shrimp",play:SCENES.angry},{id:"containers",name:"It works on his back",hint:"Somebody needed a place to stack things"},{id:"blocks",name:"T\
-he long one",hint:"He is waiting for one special piece"},{id:"kaiju",name:"Big in the city",hint:"People run, and one helicopter comes"},{id:"fluent",name:"Somebody speaks whale",hint:"\
-A small fish with a big accent"},{id:"letter",name:"He used to be a lamp",hint:"It happens right before the film"},{id:"crane",name:"One move",hint:"An old master taught him to sta\
-nd on one leg. He has none"},{id:"busstop",name:"The night bus is late",hint:"It rains, and he is not waiting alone"},{id:"noodle",name:"One noodle for two",hint:"A dinner by candl\
-elight, without the candle"},{id:"dune",name:"Walk without rhythm",hint:"Something moves under the sand"},{id:"probe",name:"The call was for him",hint:"Something up there waits for\
- an answer",play:SCENES.probe},{id:"sky",name:"The night whales fly",hint:"It happens once a year, when nobody looks",play:SCENES.sky},{id:"pop",name:"Every last bubble",hint:"Do n\
-ot let one of them get away",play:SCENES.pop,byHand:!0},{id:"wall",name:"Whale meets glass",hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",
-name:"The sea above the sea",hint:"Throw him straight up, out of sight",on:"space",play:SCENES.space},{id:"frozen",name:"It was colder than he thought",hint:"He needs something war\
-m to wear",wear:SNOWY},{id:"snowwhale",name:"A whale made of snow",hint:"Dress him for a whole day in the snow",wear:SNOWY},{id:"lookout",name:"Land in sight",hint:"The admiral is \
-looking for an island",wear:["court"],reward:"tip"}],copies:{"rollo:magic":"steal-magic","gus:ballet":"steal-ballet","bruno:bow":"steal-bow","rollo:chomp":"steal-chomp"},achievements:[
-{id:"spout-25",name:"Thar he blows",how:"See his fountain 25 times",when:{count:"anim:spout",of:25}},{id:"krill-10",name:"Only 40 million to go",how:"Give him 10 bowls of krill",when:{
-count:"feed:krill",of:10}},{id:"bottles-5",name:"Pen pals",how:"Give him 5 bottles",when:{count:"item:bottle",of:5}},{id:"clams-5",name:"A whole pod",how:"Open 5 clams",when:{count:"\
-item:clam",of:5}},{id:"hats",name:"A hat for every wave",how:"Try on every hat",when:{each:LOOKS.head.filter(c=>!["rocket","tulip","bunny","sunhat","umbrella","witch"].includes(c)).
-map(c=>"wear:"+c)}},{id:"bath",name:"Bath time",how:"Give him the duck, the boat and the ball",when:{each:["item:duck","item:boat","item:ball"]}},{id:"thrown",name:"Not a flying fi\
-sh",how:"Throw him into the glass and into space",when:{secretsOf:["wall","space"]}},{id:"inside",name:"What is in there?",how:"Find out what he has swallowed",when:{secretsOf:["sh\
-ip","jonah"]}},{id:"kinds",name:"Seven seas",how:"Try on all of his colours",when:{each:["blue","orca","beluga","coral","narwhal","mint","abyss"].map(c=>"colour:"+c)}}],post:["Your\
- parcel. I did not swallow it. It was hard."],sayings:["It says: send shrimp.","I ate it. By accident.","It is your own message. You wrote it on Tuesday.","Dear whale, please give \
-the boat back.","It is empty. That is also an answer.","I looked into it, deeply. It is deep."],little:{names:KIDS,w:32,h:22,feet:{x:16,y:21},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state===
+Admiral",rarity:"legendary",reward:"tip"},{id:"giant",name:"Whale smash!",rarity:"legendary"},{id:"sub",name:"Yellow submarine",rarity:"epic"}],colours:[{id:"blue",name:"Blue"},{id:"\
+orca",name:"Orca",rarity:"common"},{id:"beluga",name:"Beluga",rarity:"common"},{id:"coral",name:"Coral",rarity:"uncommon"},{id:"narwhal",name:"Narwhal",rarity:"uncommon"},{id:"mint",
+name:"Lagoon",rarity:"rare"},{id:"abyss",name:"Deep sea",rarity:"rare"}].map(c=>({swatch:SKINS[c.id][0][1],...c})),costume:"giant",hands:{items:kit.ITEMS,rect:kit.rect,at:[1,-5],hook:[
+4,1]},mouth:[19,8],swim:{id:"walk",deep:9,say:"Finally."},watches:{notice:["wave","!"],warn:["slap","$!"],ouch:["scared"],blame:["ponder"],gotcha:["bubbles","Ohhh!"],laugh:["spout"]},
+onlooker:{wakes:1,nosy:.55,shy:.3,own:["itch","bubbles"]},crowd:{angry:"scared",kaiju:"scared",petunia:"scared",probe:"scared",orchestra:"dance",rainbow:"dance",fluent:"laugh",balloon:"\
+laugh"},shake:{from:"mouth",out:["shell","bottle","boat","duck","starfish","anchor"]},slots:LOOKS,slotNames:{neck:"Face and tail"},dress:(outfit,colour)=>({outfit,colour}),secrets:[
+{id:"dick",name:"Call him Ishmael",hint:"Somebody has been looking for him for years"},{id:"ship",name:"So that is where it went",hint:"He has eaten something large"},{id:"jonah",name:"\
+Somebody lives in there",hint:"There is a light on"},{id:"petunia",name:"Oh no, not again",hint:"He gets to think about life, briefly"},{id:"leap",name:"Free at last",hint:"One big\
+ jump, one small friend"},{id:"birds",name:"Over capacity",hint:"Too many people came at once"},{id:"balloon",name:"Too much air",hint:"He holds his breath for too long"},{id:"rain\
+bow",name:"A song you cannot get rid of",hint:"It was everywhere in 2011"},{id:"caught",name:"It was this big",hint:"He went fishing"},{id:"orchestra",name:"The deepest voice",hint:"\
+A great evening at the opera"},{id:"lonely",name:"Somebody answers",hint:"He sings every night, to nobody",play:SCENES.lonely},{id:"angry",name:"You would not like him hungry",hint:"\
+Somebody took the last shrimp",play:SCENES.angry},{id:"containers",name:"It works on his back",hint:"Somebody needed a place to stack things"},{id:"blocks",name:"The long one",hint:"\
+He is waiting for one special piece"},{id:"kaiju",name:"Big in the city",hint:"People run, and one helicopter comes"},{id:"fluent",name:"Somebody speaks whale",hint:"A small fish w\
+ith a big accent"},{id:"letter",name:"He used to be a lamp",hint:"It happens right before the film"},{id:"crane",name:"One move",hint:"An old master taught him to stand on one leg.\
+ He has none"},{id:"busstop",name:"The night bus is late",hint:"It rains, and he is not waiting alone"},{id:"noodle",name:"One noodle for two",hint:"A dinner by candlelight, withou\
+t the candle"},{id:"dune",name:"Walk without rhythm",hint:"Something moves under the sand"},{id:"probe",name:"The call was for him",hint:"Something up there waits for an answer",play:SCENES.
+probe},{id:"sky",name:"The night whales fly",hint:"It happens once a year, when nobody looks",play:SCENES.sky},{id:"pop",name:"Every last bubble",hint:"Do not let one of them get a\
+way",play:SCENES.pop,byHand:!0},{id:"wall",name:"Whale meets glass",hint:"Throw him at the side of the window, hard",on:"wall",play:SCENES.wall},{id:"space",name:"The sea above the\
+ sea",hint:"Throw him straight up, out of sight",on:"space",play:SCENES.space},{id:"frozen",name:"It was colder than he thought",hint:"He needs something warm to wear",wear:SNOWY},
+{id:"snowwhale",name:"A whale made of snow",hint:"Dress him for a whole day in the snow",wear:SNOWY},{id:"lookout",name:"Land in sight",hint:"The admiral is looking for an island",
+wear:["court"],reward:"tip"}],copies:{"rollo:magic":"steal-magic","gus:ballet":"steal-ballet","bruno:bow":"steal-bow","rollo:chomp":"steal-chomp"},achievements:[{id:"spout-25",name:"\
+Thar he blows",how:"See his fountain 25 times",when:{count:"anim:spout",of:25}},{id:"krill-10",name:"Only 40 million to go",how:"Give him 10 bowls of krill",when:{count:"feed:krill",
+of:10}},{id:"bottles-5",name:"Pen pals",how:"Give him 5 bottles",when:{count:"item:bottle",of:5}},{id:"clams-5",name:"A whole pod",how:"Open 5 clams",when:{count:"item:clam",of:5}},
+{id:"hats",name:"A hat for every wave",how:"Try on every hat",when:{each:LOOKS.head.filter(c=>!["rocket","tulip","bunny","sunhat","umbrella","witch"].includes(c)).map(c=>"wear:"+c)}},
+{id:"bath",name:"Bath time",how:"Give him the duck, the boat and the ball",when:{each:["item:duck","item:boat","item:ball"]}},{id:"thrown",name:"Not a flying fish",how:"Throw him i\
+nto the glass and into space",when:{secretsOf:["wall","space"]}},{id:"inside",name:"What is in there?",how:"Find out what he has swallowed",when:{secretsOf:["ship","jonah"]}},{id:"\
+kinds",name:"Seven seas",how:"Try on all of his colours",when:{each:["blue","orca","beluga","coral","narwhal","mint","abyss"].map(c=>"colour:"+c)}}],post:["Your parcel. I did not s\
+wallow it. It was hard."],sayings:["It says: send shrimp.","I ate it. By accident.","It is your own message. You wrote it on Tuesday.","Dear whale, please give the boat back.","It \
+is empty. That is also an answer.","I looked into it, deeply. It is deep."],little:{names:KIDS,w:32,h:22,feet:{x:16,y:21},gap:22,scale:1,speed:20,fps:RATE,total:(i,state)=>state===
 "happy"?24:48,draw:(i,state,f,{dir,like}={})=>({...kit.as(like,()=>kit.picture(32,22,l=>{let air=state==="jumping",glad=state==="happy"||state==="done";kit.baby(l,1,0,f,{kind:i%5,walk:state===
 "walking"||air,open:glad&&f%12<7,up:state==="happy"?Math.round(2*Math.abs(Math.sin(f/3))):0,jet:glad?kit.clamp(Math.sin(f/24*Math.PI)*1.6):0}),state==="working"&&kit.task(l,i,-9,0,
 f)})),flip:dir>0})}}),PIXEL_MASCOTS.moby.acts=[{id:"spout",name:"There he blows",play:"spout"},{id:"dive",name:"Belly flop",play:async s=>{let p=s.pet,on=s.ground,y=p.y,x=p.x,high=Math.

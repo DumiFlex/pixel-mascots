@@ -61,7 +61,8 @@ main { position: relative; overflow: hidden; }
 .room .floor { position: absolute; left: 0; right: 0; top: calc(var(--u) * 95); height: 1px; }
 .plate { position: absolute; left: 0; right: 0; top: calc(100% + var(--u) * 3); height: calc(var(--u) * 12); display: flex; align-items: center; justify-content: center; font: clamp(20px, calc(var(--u) * 14), 40px)/1 "Jersey 10", monospace; color: #33202c; text-decoration: none; }
 .plate::after { content: ''; position: absolute; inset: -8px 10%; }
-.plate:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.plate span { flex: none; padding: 1px 12px 5px; background: #fff7e6; box-shadow: inset 0 -3px #d3bf9c, 0 0 0 var(--u) #17131c; font-size: clamp(19px, calc(var(--u) * 12), 34px); }
+.plate:hover span { background: #ffd45e; box-shadow: inset 0 -3px #c99a2e, 0 0 0 var(--u) #17131c; }
 
 #street { position: relative; padding: calc(var(--u) * 14) calc(var(--u) * 14) 0; }
 #front { position: absolute; left: 0; top: 0; }

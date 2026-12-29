@@ -1123,13 +1123,13 @@ Flamingo on one leg",rarity:"uncommon",season:"summer"},{id:"owl",name:"Sleepy o
 halloween"},{id:"lantern",name:"Paper lantern",rarity:"epic",season:"newyear"},{id:"floss",name:"Candy floss",rarity:"epic",season:"valentine"},{id:"rainbow",name:"End of the rainb\
 ow",rarity:"epic",season:"spring"},{id:"bush",name:"Bush with hidden eggs",rarity:"epic",season:"easter"},{id:"scoop",name:"Scoop of ice cream",rarity:"epic",season:"summer"},{id:"\
 gale",name:"Autumn gale",rarity:"epic",season:"autumn"},{id:"brain",name:"All brain, no jar",rarity:"epic",season:"halloween"},{id:"beard",name:"Father Christmas",rarity:"legendary",
-season:"christmas"},{id:"afro",name:"King of disco",rarity:"epic"},{id:"boxed",name:"Still in the box",rarity:"epic"},{id:"thunder",name:"Hero of lightning",rarity:"legendary"},{id:"\
-postie",name:"Star postie",rarity:"legendary",reward:"shared"},{id:"court",name:"Minstrel",rarity:"legendary",reward:"tip"}],colours:[{id:"sky",name:"Sky"},{id:"fair",name:"Fair we\
-ather",rarity:"common"},{id:"storm",name:"Storm",rarity:"common"},{id:"dusk",name:"Dusk",rarity:"uncommon"},{id:"mint",name:"Mint",rarity:"uncommon"},{id:"lilac",name:"Lilac",rarity:"\
-rare"},{id:"terminal",name:"Terminal",rarity:"epic"}].map(c=>({swatch:SKINS[c.id].skin[1],...c})),costume:"thunder",hands:{items:kit.ITEMS,rect:kit.rect,at:[0,-1],hook:[0,2],up:!0,
-whole:kit.whole,cell:kit.cell},mouth:[5,14],swim:{id:"walk",deep:12,say:"I made this."},watches:{notice:["ping"],warn:["wave","$!"],ouch:["scared","Need help?"],blame:["think","Rea\
-lly?"],gotcha:["tick","Case closed."],laugh:["fluff"]},onlooker:{wakes:.3,nosy:.8,shy:.5,own:["signal","fluff"]},crowd:{twister:"scared",zeus:"scared",thumbs:"scared",bsod:"laugh",
-sheep:"laugh",clocktower:"scared",hamster:"laugh",strawberry:"laugh",goblins:"scared",chart:"laugh"},shake:{bits:["#8fd6ff","#5b9bec","#ffffff"],after:"drizzle"},slots:LOOKS,slotNames:{
+season:"christmas"},{id:"afro",name:"King of disco",rarity:"epic"},{id:"boxed",name:"Still in the box",rarity:"epic"},{id:"thunder",name:"The magic word is please",rarity:"legendar\
+y"},{id:"postie",name:"Star postie",rarity:"legendary",reward:"shared"},{id:"court",name:"Minstrel",rarity:"legendary",reward:"tip"}],colours:[{id:"sky",name:"Sky"},{id:"fair",name:"\
+Fair weather",rarity:"common"},{id:"storm",name:"Storm",rarity:"common"},{id:"dusk",name:"Dusk",rarity:"uncommon"},{id:"mint",name:"Mint",rarity:"uncommon"},{id:"lilac",name:"Lilac",
+rarity:"rare"},{id:"terminal",name:"Terminal",rarity:"epic"}].map(c=>({swatch:SKINS[c.id].skin[1],...c})),costume:"thunder",hands:{items:kit.ITEMS,rect:kit.rect,at:[0,-1],hook:[0,2],
+up:!0,whole:kit.whole,cell:kit.cell},mouth:[5,14],swim:{id:"walk",deep:12,say:"I made this."},watches:{notice:["ping"],warn:["wave","$!"],ouch:["scared","Need help?"],blame:["think",
+"Really?"],gotcha:["tick","Case closed."],laugh:["fluff"]},onlooker:{wakes:.3,nosy:.8,shy:.5,own:["signal","fluff"]},crowd:{twister:"scared",zeus:"scared",thumbs:"scared",bsod:"lau\
+gh",sheep:"laugh",clocktower:"scared",hamster:"laugh",strawberry:"laugh",goblins:"scared",chart:"laugh"},shake:{bits:["#8fd6ff","#5b9bec","#ffffff"],after:"drizzle"},slots:LOOKS,slotNames:{
 neck:"Face and front"},dress:(outfit,colour)=>({outfit,colour}),secrets:[{id:"clip",name:"It only wants to help",hint:"It looks like you are looking for a secret"},{id:"bsod",name:"\
 The oldest colour of trouble",hint:"Have you tried turning him off and on again?",play:SCENES.bsod},{id:"dialup",name:"Get off the phone",hint:"A song from before the internet was \
 quiet"},{id:"captcha",name:"A very personal question",hint:"He has to prove that he is not one"},{id:"hal",name:"The calmest voice on board",hint:"There is a door he would rather n\
