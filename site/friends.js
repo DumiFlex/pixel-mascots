@@ -1,5 +1,5 @@
 /* What each mascot's page says and does. The page itself is friend.js and works the same for all of them. */
-import { setup as knock } from './columns.js?v=135';
+import { setup as knock } from './columns.js?v=136';
 
 export const FRIENDS = {
   cobble: {

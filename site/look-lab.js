@@ -1,6 +1,6 @@
 /* The eyes in the workshop on make.html, under Fit: click where its eyes are, choose drawings for where the pointer can be, and try it with the
    real one. Everything is written into the file at once. */
-import { eyeAt } from './eyes.mjs?v=135';
+import { eyeAt } from './eyes.mjs?v=136';
 import { Gaze, paint, written } from '../dist/parts/player.mjs';
 
 const WAYS = { ahead: 'In front of it', up: 'Above it', down: 'Below it', behind: 'Behind it' },

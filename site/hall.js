@@ -1,8 +1,8 @@
 /* The gallery: everybody who left a tip and chose a name, in the order they came. Who that is comes from player/gallery/list.js,
    and the rooms from draw.js beside it. A few mascots have come to look at the pictures. */
-import { HIGH, STAND, plan, room } from '../player/gallery/draw.js?v=135';
-import { LIST, clean, dayOf } from '../player/gallery/list.js?v=135';
-import { Visit, company } from '../player/gallery/visit.js?v=135';
+import { HIGH, STAND, plan, room } from '../player/gallery/draw.js?v=136';
+import { LIST, clean, dayOf } from '../player/gallery/list.js?v=136';
+import { Visit, company } from '../player/gallery/visit.js?v=136';
 
 const $ = id => document.getElementById(id),
   make = (tag, props = {}, ...kids) => {
@@ -126,9 +126,9 @@ new ResizeObserver(() => Math.ceil(hall.clientWidth / u) !== wide && draw()).obs
 /* ---- who is in the pictures, and who looks at them ---- */
 const player = await import('../dist/parts/all.mjs');
 packs = player.packs;
-import('./wish.js?v=135').then(m => m.wish(packs, player.backgrounds.NAMES, u));
+import('./wish.js?v=136').then(m => m.wish(packs, player.backgrounds.NAMES, u));
 await draw();
-const { sameLevel, sounds } = await import('./sounds.js?v=135');
+const { sameLevel, sounds } = await import('./sounds.js?v=136');
 document.head.append(make('style', { textContent: player.css }));
 /* Every room is a place of its own, and only the ones you can see have somebody in them */
 const ROOMS = Array.from({ length: 501 }, (_, i) => `room${i}`),

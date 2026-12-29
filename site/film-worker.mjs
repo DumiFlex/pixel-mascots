@@ -1,5 +1,5 @@
 /* Draws beside the page, so that it goes on scrolling and the mascots on it go on moving */
-import { drawn } from './film-draw.mjs?v=135';
+import { drawn } from './film-draw.mjs?v=136';
 
 onmessage = async ({ data: { n, of } }) => {
   try {

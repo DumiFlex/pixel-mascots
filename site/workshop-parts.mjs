@@ -1,6 +1,6 @@
 /* A mascot put together from parts: a body, ears, a face, arms, feet, a tail and three colours. It is drawn anew for every
    pose, so each animation has pictures of its own. draw(choice, pose) gives one picture, parts(choice) all that a mascot needs. */
-import { Picture, mix } from './pixels.mjs?v=135';
+import { Picture, mix } from './pixels.mjs?v=136';
 
 export const CELL = [72, 72];
 const MID = 36,

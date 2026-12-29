@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the propeller cap on Rollo and Bruno, and Bruno's paper hat, no longer have a stray pixel sticking out of the top.
+
 ## 1.6.0 — 2026-12-29
 
 - New: Noodle, our take on ComfyUI: a fennec. Fan-made, and not affiliated with Comfy Org. He is mostly ears, hears everything, and would rather lie down. He plays the harp, digs, builds sandcastles and now and then hunts a wire, and some days the end of his tail hasn't finished loading. He has 29 secrets, 47 looks (one is his duvet, and he stays in it), dunes and a room of his own, and three scenes with the others: he wires everybody up as a workflow, shares his tail as a pillow, and hears you coming.

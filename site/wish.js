@@ -1,7 +1,7 @@
 /* Putting your own picture for the gallery together. What comes out is one line for the message with a tip, and the form on GitHub reads
    it again (player/gallery/list.js has both ways). */
-import { TALL, WIDE, framed } from '../player/gallery/draw.js?v=135';
-import { PLACES, anyLook, ours, wearsOf, wishOf } from '../player/gallery/list.js?v=135';
+import { TALL, WIDE, framed } from '../player/gallery/draw.js?v=136';
+import { PLACES, anyLook, ours, wearsOf, wishOf } from '../player/gallery/list.js?v=136';
 import { Picture } from '../player/backgrounds/brushes.js';
 
 const $ = id => document.getElementById(id),

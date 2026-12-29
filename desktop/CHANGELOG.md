@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0
+
 - **Four more maps.** Two weeks after a treasure is found, a piece of another map turns up: a frozen one, a sandy one, a sunken one and one of the clouds. Each has its own island in the book, its own treasure, found in its own way, and a hat for everybody. You turn the pages under **Stories** to go from one map to the next.
 
 ## 0.4.0
