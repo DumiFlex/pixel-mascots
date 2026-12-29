@@ -10,7 +10,7 @@ Nobody pushes to either of them, and neither is ever deleted.
 ## A change
 
 1. Branch off `dev`: `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…` or `chore/…`.
-2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js`, those in `opencode/` and `claude/hooks/` and the others it writes).
+2. Change the sources, then `npm run build` and commit the built files too (`dist/`, `plugin/client.js`, those in `opencode/`, `pi/` and `claude/hooks/` and the others it writes).
 3. If people who use the plugin will notice it, say so in their words under `## Unreleased` at the top of [plugin/CHANGELOG.md](../plugin/CHANGELOG.md).
 4. `npm run lint && npm test`, then a pull request into `dev`. Its title is a [Conventional Commit](https://www.conventionalcommits.org) (`feat: …`, `fix: …`), because it becomes the commit.
 5. When `check` and `pr-title` are green, squash-merge it.
@@ -34,7 +34,7 @@ The DeepSeek Harness plugin speaks every language DSH offers: `en`, `zh`, `ja`, 
 | Name, description and text on DSH's Plugins page | `plugin/locale/<language>.json`, `plugin/docs/DETAIL.md` and `plugin/docs/<language>/DETAIL.md`                                       |
 | READMEs and guides                               | `docs/<language>/README.md`, `docs/<language>/guides/` and `plugin/docs/<language>/README.md`                                         |
 
-A mascot says something with `say()`, which looks it up. Mascots people add keep their own words. The names of the eight, words drawn into a picture, messages for people who make a mascot file, the changelog and this page stay English, and so do the website, the desktop app and OpenCode for now.
+A mascot says something with `say()`, which looks it up. Mascots people add keep their own words. The names of the eight, words drawn into a picture, messages for people who make a mascot file, the changelog and this page stay English, and so do the website, the desktop app, OpenCode and Pi for now.
 
 ## A release
 
@@ -45,8 +45,8 @@ A mascot says something with `say()`, which looks it up. Mascots people add keep
 3. Pull request from `dev` into `main`, merged with a merge commit. [site.yml](../.github/workflows/site.yml) puts the website online.
 4. [npm.yml](../.github/workflows/npm.yml) does the rest: version, tag, GitHub release, and the package on npm, where a maintainer approves it.
 
-The app for Windows and Linux has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
+The app for Windows and Linux has its own version in `desktop/package.json`. When `main` holds a new one, [desktop-release.yml](../.github/workflows/desktop-release.yml) puts it on GitHub ([its README](../desktop/README.md)). The OpenCode plugin has its own in `opencode/package.json`, and the same one in `opencode/gui/plugin.toml`. When `main` gets a new one, [opencode-release.yml](../.github/workflows/opencode-release.yml) stages the package on npm, where a maintainer approves it. The extension for Pi has its own in `pi/package.json`, and [pi-release.yml](../.github/workflows/pi-release.yml) does the same with it. The Claude Code plugin has no version: whatever is in `claude/` on `main` is what people get ([its README](../claude/README.md)).
 
 The website can't go out alone while `dev` has a `feat` or `fix` for the plugin: its new version then waits for notes, or is released too. Leave a release pull request open to hold the plugin back.
 
-`npm.yml` and `opencode-release.yml` must keep their file names: npm accepts each package from its own file only.
+`npm.yml`, `opencode-release.yml` and `pi-release.yml` must keep their file names: npm accepts each package from its own file only.

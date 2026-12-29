@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The snail post is there much sooner. The snail used to crawl for as long as you had to work for its bundle, 15 minutes and more. Now it only comes when the bundle is ready, moves more than twice as fast and is there within seconds, however wide the screen is.
+- The snail no longer stands about while you work. It keeps going while you type, focus or have it quiet, puts the bundle down and leaves. The bundle waits until you click it, and one of them folds the cloth up afterwards. When the edge it lies on goes, it falls onto the next one.
+- Click the snail while it still has the bundle on its back, and it puts it down right there for somebody to open.
+- You can pick the snail up like a mascot and put it down somewhere else. It hides in its shell and holds on to the bundle. When it has a long way home, it slides there in its shell.
 - **They don't get stuck on your music.** They join in for a moment when it starts, and then go back to their own life. After that one or two of them listen along every few minutes, and seldom all together. When something plays in a browser or a video player they stay calmer still: a glance at the start, then one of them every half hour or so. A pause or an advert no longer starts it all over again.
 - **A bird takes the picture when nobody else can.** With only one of them out, nobody was there to take a picture of its easter eggs. Now a small blue bird with a camera round its neck comes flying once an easter egg has begun, takes the picture from above, sits down beside them when it is over and asks whether you want it. The bird isn't in the picture.
 - **Dress them in the book.** Click somebody in a picture, or their face under **What they wear**, and pick from everything they own: they put it on in the picture itself, in every pose. **As it was** brings back what they really wore. It works for pictures taken from now on; older ones don’t remember how everybody stood.

@@ -1,0 +1,47 @@
+{
+  "name": "pi-pixel-mascots",
+  "version": "0.1.0",
+  "description": "Pixel mascots that live on Pi's message box. They show what Pi is doing, bring you things, eat, grow and play.",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "mascot",
+    "pixel-art",
+    "desktop-pet",
+    "tui"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DumiFlex/pixel-mascots.git",
+    "directory": "pi"
+  },
+  "homepage": "https://dumiflex.github.io/pixel-mascots/",
+  "bugs": {
+    "url": "https://github.com/DumiFlex/pixel-mascots/issues"
+  },
+  "pi": {
+    "extensions": [
+      "./index.mjs"
+    ]
+  },
+  "scripts": {
+    "prepack": "node build.mjs --pack"
+  },
+  "files": [
+    "index.mjs",
+    "packs",
+    "NOTICE.md",
+    "FONT-LICENSE.txt"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "author": "DumiFlex (https://github.com/DumiFlex)",
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -31,7 +31,7 @@ Start DSH anew afterwards.
 - Right-click it, or press the three dots beside it, for its panel: snacks, outfits, what you have found, and the settings.
 - When a chat needs you, a mascot says so. Click it to open that chat.
 - The others move in as yours gain levels. **Settings** in the panel can open everything right away.
-- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, and one of them opens it. **Settings › Progress** says how far away the next one is and what can be in it. Every so often a bundle has something you can't buy, such as a beret or a propeller cap, in the right size for each of them.
+- While you work, a post snail brings a bundle, at most twice a day: snacks, sometimes coins, and now and then something to wear. Click it, on its back too, and one of them opens it. The snail puts it down and leaves again while you go on working, and the bundle waits for you. You can pick the snail up and put it somewhere else, like the mascots. **Settings › Progress** says how far away the next one is and what can be in it. Every so often a bundle has something you can't buy, such as a beret or a propeller cap, in the right size for each of them.
 
 Too much going on? The moon at the top of the panel makes them quiet, the loudspeaker turns the sounds off. Rather nobody at all? Turn off **Settings › Mascots › Show mascots**, and they all leave until you switch it on again. Levels and clothes stay.
 

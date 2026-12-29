@@ -1,7 +1,7 @@
 /* The snail post in the built app, on a real Windows:
      node desktop/try/parcel.mjs "…/Pixel Mascots.exe" pictures
-   The snail comes with a bundle that has something legendary in it, the bundle is clicked, and somebody opens it. No windows of
-   its own and not your pointer: the click goes to the app's page, and the pictures show that page and nothing of your screen.
+   The snail comes with a bundle that has something legendary in it, is picked up and put down somewhere else, the bundle is
+   clicked, and somebody opens it. No windows of its own and not your pointer: the click goes to the app's page, and the pictures show that page and nothing of your screen.
    Takes about a minute, and goes on while you work. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,14 +68,66 @@ try {
     const shot = await page.send('Page.captureScreenshot', { format: 'png', clip });
     fs.writeFileSync(path.join(out, `parcel-${String(shots++).padStart(2, '0')}-${name}.png`), shot.result.data, 'base64');
   };
-  check('the snail is on its way', !!(await until(async () => (await state()).state === 'way', 15000)));
+  check('the snail is on its way', !!(await until(async () => (await state()).state === 'way', 30000)));
+  const came = Date.now();
+  await until(
+    () =>
+      page.run(() => {
+        const { snail } = pixelMascots.store.world.snailpost;
+        return !!snail && snail.x < snail.ground.x1 - 20;
+      }),
+    15000,
+  );
   await picture('way');
+
+  /* the pointer of the page only: yours stays where it is */
+  const mouse = (type, x, y, buttons = 1) =>
+      page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 }),
+    back = () =>
+      page.run(() => {
+        const q = pixelMascots.store.world.snailpost.snail,
+          r = q.el.getBoundingClientRect(),
+          x = r.left + r.width / 2,
+          y = r.bottom - r.height * 0.3;
+        return { x, y, at: q.x, unit: pixelMascots.store.world.unit, on: q.el.contains(document.elementFromPoint(x, y)) };
+      });
+  const q = await back();
+  check('nothing lies over the snail', q.on);
+  await mouse('mouseMoved', q.x, q.y, 0);
+  await wait(150);
+  await mouse('mousePressed', q.x, q.y);
+  for (let i = 1; i <= 12; i++) {
+    await mouse('mouseMoved', q.x - i * 25, q.y - Math.min(i, 6) * 25);
+    await wait(30);
+  }
+  check('you can pick it up', await page.run(() => pixelMascots.store.world.snailpost.held));
+  await wait(600);
+  await picture('held');
+  await mouse('mouseReleased', q.x - 300, q.y - 150, 0);
+  await wait(1200);
+  const put = await back();
+  check('and put it down somewhere else', Math.abs(q.at - 300 - put.at) < 20 * put.unit, { from: q.at, to: put.at });
   const here = await until(async () => {
+    await page.run(() => pixelMascots.store.world.types());
     const { state: s, busy } = await state();
     return s === 'here' && !busy;
   }, 60000);
   check('it puts the bundle down', !!here, await state());
+  console.log(`from coming in to the bundle on the ground: ${((Date.now() - came) / 1000).toFixed(1)} s, with being carried`);
   await picture('here');
+
+  /* and off it goes, while somebody types all the time. The bundle stays */
+  const left = Date.now(),
+    alone = () =>
+      page.run(() => {
+        const { world } = pixelMascots.store,
+          q = world.snailpost;
+        world.types();
+        return !q.snail && !q.off && q.state === 'here' && !!q.bundle;
+      });
+  check('the snail leaves by itself while you type', !!(await until(alone, 30000)), await state());
+  console.log(`from the bundle on the ground to an empty edge: ${((Date.now() - left) / 1000).toFixed(1)} s`);
+  await picture('left');
 
   /* a click where the bundle is: the page has to take it, and nothing may lie over it */
   const at = await page.run(() => {
@@ -116,8 +168,8 @@ try {
   }
   const got = await page.run(() => window.got && { snacks: got.snacks.length, coins: got.coins, find: got.find?.thing.id });
   check('there is something legendary in it, and the coin of the day', !!got?.find && got.coins === 1 && got.snacks > 0, got);
-  check('the snail goes home', !!(await until(async () => (await state()).state !== 'here', 30000)), await state());
-  await wait(4000);
+  const gone = () => page.run(() => !pixelMascots.store.world.snailpost.all.length);
+  check('somebody tidies the cloth away', !!(await until(gone, 40000)), await state());
   await picture('home');
 
   /* what the panel says about it */

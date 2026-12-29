@@ -1,6 +1,7 @@
-/* The snail post. While you work a snail crawls along the ground with a bundle on its back (parcels.js says how far it has come),
-   and goes into its shell when you take a break. Arrived, it heaves the bundle down; one of them pulls the string, the cloth falls
-   open, and what is in it comes out one by one. The rarer the find, the more they make of it. Then it takes the cloth home. */
+/* The snail post. When you have worked for long enough (parcels.js) a snail comes in with a bundle on its back, only a few steps,
+   heaves it down and goes home, whatever you are at: the bundle lies there until it is opened. A click takes it from its back wherever it is, and you can pick the snail up and put it somewhere else, as
+   you can the mascots. One of them pulls the string, the cloth falls open, and what is in it comes out one by one. The rarer the
+   find, the more they make of it. The cloth goes home with the snail if it is still there, or else one of them folds it up. */
 import { COIN } from './coin.js';
 import { findOf } from './finds.js';
 import { lend, wayOf } from './hands.js';
@@ -12,8 +13,12 @@ import { NEVER, crisp, cutAt, ease, el, hill, lerp, now } from './util.js';
 import { paint } from './animator.js';
 
 const STEP = 8, // drawn pixels it gets on with every step
-  CRAWL = 1150, // ms for one of them
-  REST = 60000, // ms since you last did something: it goes into its shell
+  CRAWL = 500, // ms for one of them
+  WAY = 100, // drawn pixels it comes in at most: it is there within seconds, however wide the screen is
+  FAR = 150, // further than this from the edge it doesn't crawl home, but goes into its shell and slides
+  FALL = 2600, // how fast it gets faster when it is let go of, in screen pixels a second, every second
+  STAYS = 1500, // ms it stands beside its bundle before it goes home
+  HANGS = 500, // ms something is still to be seen when what it was on is gone, until it falls
   FIRST = 5000, // ms the page is open before it sets out
   THROW = 62, // drawn pixels from the middle of the snail to where the bundle comes down
   ON_BACK = 23, // how high the bundle is on its back
@@ -62,15 +67,52 @@ const TURNS = [9, 7, 3, 1, 3, 7].map(w => ({
 /* Something that stands there for longer than one scene: the snail, the bundle, its string. pic() is asked whenever `look` has
    changed; x is its middle, `lift` how high above the ground, both in screen pixels */
 class Lying {
-  constructor(world, { surface, x, look = {}, pic, mid, press, name, z = 1 }) {
+  constructor(world, { surface, x, look = {}, pic, mid, press, carry, name, z = 1 }) {
     Object.assign(this, { world, surface, x, look, pic, mid, lift: 0, side: 0, sink: 0, flip: false, seen: '', moves: [] });
+    this.y = null; // where its feet are while it is in the air
+    this.low = null; // where its feet were last, and when
+    this.stood = 0;
     this.el = el(press ? 'button' : 'div', press ? 'pxm-parcel pxm-press' : 'pxm-parcel', world.layer);
     this.c = el('canvas', 'pxm-art', this.el);
     this.el.style.zIndex = z;
     this.c.style.transformOrigin = '50% 50%'; // for looking the other way
     if (!press) return;
     this.el.ariaLabel = name;
-    this.el.onclick = press;
+    this.el.onclick = () => {
+      if (!this.dragged) press();
+    };
+    if (carry) this.carried(carry);
+  }
+  /* it is dragged about. carry: { can() may it be picked up now, up(), move(x, y), down() } */
+  carried(carry) {
+    const b = this.el;
+    let d = null;
+    b.classList.add('pxm-carry');
+    b.onpointerdown = e => {
+      if (e.button) return;
+      this.dragged = false;
+      d = { x: e.clientX, y: e.clientY };
+      b.setPointerCapture(e.pointerId);
+    };
+    b.onpointermove = e => {
+      if (!d) return;
+      const x = e.clientX - d.x,
+        y = e.clientY - d.y;
+      if (!d.go) {
+        if (Math.hypot(x, y) <= 6 || !this.ground || !carry.can()) return;
+        Object.assign(d, { go: true, ox: this.x, oy: this.y ?? this.ground.y });
+        this.dragged = true;
+        carry.up();
+      }
+      carry.move(d.ox + x, d.oy + y);
+    };
+    b.onpointerup = b.onpointercancel = () => {
+      const q = d;
+      d = null;
+      if (!q?.go) return;
+      carry.down();
+      setTimeout(() => (this.dragged = false)); // the click that comes with letting go is none
+    };
   }
   get ground() {
     return this.world.surface(this.surface);
@@ -101,18 +143,20 @@ class Lying {
     const { w, h } = this.at,
       mid = this.flip ? w - 1 - this.mid : this.mid,
       left = this.x - (mid + 0.5) * u,
-      low = ease(this.sink) * h * u;
-    this.el.style.visibility = s && this.sink < 1 ? '' : 'hidden';
-    if (!s) return;
+      low = ease(this.sink) * h * u,
+      y = this.y ?? s?.y ?? (t - this.stood < HANGS ? (this.low ?? undefined) : undefined);
+    if (s) Object.assign(this, { low: s.y, stood: t });
+    this.el.style.visibility = y !== undefined && this.sink < 1 ? '' : 'hidden';
+    if (y === undefined) return;
     this.c.style.width = w * u + 'px';
     this.c.style.transform = this.flip ? 'scaleX(-1)' : '';
-    this.el.style.transform = `translate(${crisp(left)}px,${crisp(s.y - (h - 1) * u - this.lift + low)}px)`;
+    this.el.style.transform = `translate(${crisp(left)}px,${crisp(y - (h - 1) * u - this.lift + low)}px)`;
     this.c.style.clipPath = cutAt({
       left,
       flip: this.flip,
       wide: w * u,
       side: this.side,
-      edge: this.side > 0 ? s.x1 : s.x0,
+      edge: this.side > 0 ? s?.x1 : s?.x0,
       low: low && low + u,
     });
   }
@@ -124,7 +168,7 @@ class Lying {
 }
 
 export class SnailPost {
-  /* box, from the store, or null where the snail doesn't come: { runsOn, due() how far it is (wayTo in parcels.js) or null, gather(sec)
+  /* box, from the store, or null where the snail doesn't come: { runsOn, due() how far the next one is (wayTo in parcels.js) or null, gather(sec)
      so many active seconds more, open(who) what is in it, theirs from now on, look(find) what they look like in it or null, hush() nobody is to begin anything by himself now,
      wear(find) } */
   constructor(world, box) {
@@ -141,7 +185,15 @@ export class SnailPost {
       had: 0,
       waited: 0,
       wish: 0,
+      held: false, // you have it in your hand
+      asked: false, // you want the bundle now
       trial: null,
+      way: -1, // the side of the snail its bundle was put down on
+      stays: 0,
+      folds: 0, // until when somebody is at the cloth
+      lay: 0, // since when it lies there
+      opener: null,
+      off: null, // the snail on its way home while its bundle still lies here: a snail post of its own, with nothing to bring
     });
   }
   get on() {
@@ -167,22 +219,46 @@ export class SnailPost {
   }
   /* everything of it that stands there */
   get all() {
+    return [...this.here, ...(this.off?.here || [])];
+  }
+  get here() {
     return [this.snail, this.inside, this.bundle, this.string].filter(Boolean);
   }
   get moving() {
-    return this.busy || !!this.opens || this.all.some(q => q.moves.length);
+    return this.acts || !!this.off?.acts;
+  }
+  get acts() {
+    return this.busy || this.held || !!this.opens || this.here.some(q => q.moves.length);
   }
   clear() {
-    for (const q of this.all) q.remove();
-    Object.assign(this, { snail: null, inside: null, bundle: null, string: null, state: '', busy: false, opens: null });
+    this.off?.clear();
+    this.off = null;
+    this.empty();
+  }
+  /* all but the snail that is on its way home */
+  empty() {
+    for (const q of this.here) q.remove();
+    Object.assign(this, {
+      snail: null,
+      inside: null,
+      bundle: null,
+      string: null,
+      state: '',
+      busy: false,
+      opens: null,
+      held: false,
+      asked: false,
+    });
     this.trial?.q.tryOn(null);
     this.trial = null;
-    this.waited = this.wish = 0;
+    this.waited = this.wish = this.folds = this.lay = 0;
+    this.opener = null;
+    this.way = -1;
     this.round++; // whatever still waits for something is no longer about anything
   }
   slide(key, to) {
     for (const q of this.all) if (q.surface === key) q.x = to(q.x, 0);
-    if (this.route?.key === key) Object.assign(this.route, { from: to(this.route.from, 0), to: to(this.route.to, 0) });
+    for (const p of [this, this.off]) if (p?.route?.key === key) p.route.to = to(p.route.to, 0);
   }
   step(t) {
     for (const q of this.all) q.step(t);
@@ -195,6 +271,15 @@ export class SnailPost {
     await this._(fn());
     this.busy = false;
   }
+  /* what it is doing just now is over, right where it is */
+  stop() {
+    const q = this.snail;
+    this.round++;
+    this.busy = false;
+    q.moves = [];
+    q.sink = 0;
+    q.look = { ...q.look, s: 0, sway: 0, sag: 0 };
+  }
   wait(ms) {
     return this._(new Promise(ok => setTimeout(ok, this.world.still ? 0 : ms)));
   }
@@ -203,61 +288,75 @@ export class SnailPost {
     const w = this.world;
     if (this.trial) this.tried(t);
     if (!this.on || w.empty) {
-      if (this.snail || this.bundle) this.clear();
+      if (this.all.length) this.clear();
       return;
     }
+    if (this.off && !this.off.snail) this.off = null;
     this.count(t);
     /* somebody took it by the collar in the middle of it: what was in it is theirs all the same */
     if (this.opens && (this.opens.pet.dead || this.opens.pet.run !== this.opens.run)) return this.hurry();
-    if (this.moving || !w.pets.length || t - w.born < FIRST) return;
+    if (this.acts || !w.pets.length || t - w.born < FIRST) return;
     const due = this.box.due();
-    if (this.snail && !this.snail.ground) {
+    if (!this.here.length) {
+      if (due?.ready && !this.off) this.enter();
+      return;
+    }
+    if (!(this.snail || this.bundle).ground) {
+      if (!this.snail && this.state === 'here') return this.fall();
       this.lost ||= t;
-      if (t - this.lost > 3000) this.clear(); // what it was on is gone. It sets out again somewhere else
+      if (t - this.lost > 3000) this.empty(); // what it was on is gone. It sets out again somewhere else
       return;
     }
     this.lost = 0;
-    if (!this.snail) {
-      if (due) this.enter(due);
-      return;
-    }
-    if (this.state === 'way') this.crawl(t, due);
+    if (this.state === 'way') this.crawl(due);
+    else if (this.state === 'cloth') this.tidy(t);
     else if (this.state === 'here') {
+      if (this.asked) {
+        this.asked = false;
+        return this.open(true);
+      }
       if (this.wish && (t > this.wish || w.pets.some(p => p.pack.hands && w.free(p, true)))) return this.open(true);
       if (!due?.ready)
         this.run(() => this.home()); // it was opened in another window
       else if (!w.calm() && !this.box.hush() && this.waited > PARCELS.alone) this.open();
-      else this.rest(t);
+      else if (this.snail && t > this.stays) this.leave();
+      else if (this.snail) this.rest(t);
     }
   }
-  /* where it goes: from the right, because one of them only takes things from the left, to about the middle */
-  enter(due) {
+  /* where it goes: from the right, because one of them only takes things from the left, and no further than it has to */
+  enter() {
     const w = this.world,
       l = w.standing(w.pets[0]).filter(s => !s.hang && !s.high && s.x1 - s.x0 > 190 * w.unit),
       s = l.find(q => q.key === w.pets[0].key) || l[0];
     if (!s) return;
     const u = w.unit,
       out = w.exits(s, 1);
-    this.route = {
-      key: s.key,
-      from: out ? s.x1 + 30 * u : s.x1 - 30 * u,
-      to: Math.min(s.x1 - 40 * u, Math.max(s.x0 + this.needs(), lerp(s.x0, s.x1, 0.52))),
-      out,
-    };
-    const been = due.k > 0.06;
-    this.snail = new Lying(w, {
-      surface: s.key,
-      x: been ? this.spot(due.k) : this.route.from,
-      look: { load: 'bundle', q: been ? 1 : 0, eyes: been ? 'shut' : 'open', cap: been ? 4 : 0 },
-      pic: snail,
-      mid: SNAIL.x,
-      z: 0,
-    });
-    this.snail.flip = true;
-    this.tucked = been;
+    const from = out ? s.x1 + 26 * u : s.x1 - 30 * u,
+      middle = Math.max(s.x0 + this.needs(), lerp(s.x0, s.x1, 0.52));
+    this.route = { key: s.key, to: Math.min(s.x1 - 40 * u, Math.max(middle, s.x1 - WAY * u)), out };
+    const mine = () => (this.off?.snail === q ? this.off : this), // on its way home it is no longer about the bundle
+      q = new Lying(w, {
+        surface: s.key,
+        x: from,
+        look: { load: 'bundle', q: 0, eyes: 'open', cap: 0 },
+        pic: snail,
+        mid: SNAIL.x,
+        press: () => mine().take(),
+        carry: {
+          can: () => mine().loose,
+          up: () => mine().lift(),
+          move: (x, y) => mine().move(x, y),
+          down: () => mine().drop(),
+        },
+        name: w.t('snailParcel'),
+        z: 3, // in front of everybody, so that you get hold of it
+      });
+    this.snail = q;
+    q.flip = true;
+    this.tucked = false;
     this.state = 'way';
     this.edges();
-    if (out || been) return;
+    if (out) return;
     this.snail.sink = 1;
     this.run(() => this._(this.snail.over(900, k => (this.snail.sink = 1 - k))));
   }
@@ -271,12 +370,11 @@ export class SnailPost {
     const id = p.pack.hands && p.pack.states.take?.[0];
     if (!id) return p.lays;
     lend(p.pack, ITEM, PULL, true);
-    return Math.abs(wayOf(p.pack, id, 0, ITEM, this.snail?.flip === false ? -1 : 1)?.[0] || p.lays / p.cell) * p.cell;
-  }
-  spot(k) {
-    const { from, to } = this.route,
-      step = STEP * this.world.unit;
-    return from - Math.round(((from - to) * k) / step) * step;
+    return (
+      Math.abs(
+        wayOf(p.pack, id, 0, ITEM, this.snail && !this.bundle ? (this.snail.flip ? 1 : -1) : -this.way)?.[0] || p.lays / p.cell,
+      ) * p.cell
+    );
   }
   /* it comes in and leaves by the side of what it is on */
   edges() {
@@ -285,20 +383,14 @@ export class SnailPost {
       far = SNAIL.w * this.world.unit;
     q.side = !s || !this.route.out ? 0 : q.x + far > s.x1 ? 1 : q.x - far < s.x0 ? -1 : 0;
   }
-  crawl(t, due) {
+  crawl(due) {
     const w = this.world,
       q = this.snail;
-    if (!due) return this.run(() => this.home());
-    const away = t - w.touched > REST && !this.active(t);
-    if (away !== !!this.tucked) return this.run(() => this.tuck(away));
-    if (away) return;
-    if (q.x - this.spot(due.k) > 4 * w.unit) return this.run(() => this.steps(1, due.k - this.at_(q) > 0.05 ? 1.7 : 1));
-    if (due.ready && w.mode() === 'off' && !w.calm() && !this.box.hush()) return this.run(() => this.unload());
-    this.rest(t);
-  }
-  at_(q) {
-    const { from, to } = this.route;
-    return (from - q.x) / (from - to || 1);
+    if (!due?.ready) return this.run(() => this.home()); // it was opened in another window
+    if (this.asked) return this.run(() => this.unload());
+    if (q.x - this.route.to > 4 * w.unit)
+      return this.run(() => this.steps(Math.min(4, Math.ceil((q.x - this.route.to) / (STEP * w.unit)))));
+    this.run(() => this.unload());
   }
   /* it blinks, and has a look round */
   rest(t) {
@@ -333,23 +425,124 @@ export class SnailPost {
     }
     q.look = { ...q.look, s: 0, sway: 0 };
   }
-  /* into its shell, or out of it again */
-  async tuck(into) {
-    const q = this.snail,
-      set = o => (q.look = { ...q.look, ...o });
-    this.tucked = into;
-    if (into) {
-      set({ eyes: 'shut' });
-      await this.wait(220);
-      for (const [k, ms] of [[0.2, 110], [0.35, 100], [0.65, 160], [1, 500]]) await this.pose({ q: k, eyes: 'open' }, ms); // prettier-ignore
-      await this.pose({ eyes: 'shut' }, 300);
-      await this.pose({ cap: 2 }, 160);
-      set({ cap: 4 });
-      return;
-    }
+  /* out of its shell again */
+  async wakes() {
+    this.tucked = false;
     await this.pose({ cap: 0, peek: 1, eyes: 'open' }, 420);
     await this.pose({ look: 1 }, 260);
     for (const [k, ms] of [[0.65, 130], [0.35, 130], [0.2, 110], [0, 60]]) await this.pose({ q: k, look: 0, peek: 0 }, ms); // prettier-ignore
+  }
+  /* halfway into its shell, and out again on the other side */
+  async turn() {
+    const q = this.snail;
+    for (const [k, ms] of [[0.2, 90], [0.35, 90]]) await this.pose({ q: k }, ms); // prettier-ignore
+    q.flip = !q.flip;
+    await this.pose({ q: 0.2 }, 90);
+    q.look = { ...q.look, q: 0 };
+  }
+  /* ---- your hand ---- */
+  /* A click on it: the bundle comes down at once, wherever it is, and one of them opens it */
+  take() {
+    const w = this.world;
+    w.touched = now();
+    if (this.held) return;
+    if (this.state === 'here') return this.open(true);
+    if (this.state !== 'way' || this.asked) return;
+    this.asked = true;
+    if (this.bundle || !this.box.due()?.ready || this.snail.y !== null) return; // it is coming down already, or it is still falling
+    this.stop();
+    this.run(() => this.unload());
+  }
+  /* You can pick it up unless somebody is at its bundle, or it is just throwing or folding that */
+  get loose() {
+    return !this.opens && (this.state === 'here' ? !this.busy : !this.bundle);
+  }
+  /* It goes into its shell, and takes the bundle with it when that has been put down already */
+  lift() {
+    const w = this.world,
+      q = this.snail,
+      b = this.bundle,
+      y = q.y ?? q.ground.y;
+    this.stop();
+    Object.assign(this, { held: true, tucked: true });
+    Object.assign(q, { y, side: 0 });
+    q.el.classList.add('pxm-held');
+    q.el.style.zIndex = 5;
+    w.sounds.effect('hop', { x: q.x, loud: 0.4, pitch: 1.2 });
+    if (b) {
+      this.state = 'way';
+      this.wish = 0;
+      const from = b.x;
+      b.el.style.pointerEvents = 'none';
+      b.look = { flat: 0, sway: 0, ears: 0, string: 0 };
+      b.over(150, k => {
+        b.x = lerp(from, q.x, k);
+        b.lift = (b.ground.y - q.y + ON_BACK * w.unit) * k;
+        if (k === 1) this.pack();
+      });
+    }
+    this.run(async () => {
+      for (const [k, ms] of [[0.35, 50], [0.65, 60]]) await this.pose({ q: k, eyes: 'wide', look: 0 }, ms); // prettier-ignore
+      await this.pose({ q: 1, eyes: 'open', cap: 4 }, 500);
+      await this.pose({ cap: 0, peek: 1 }, 0);
+    });
+  }
+  /* the bundle is on its back again */
+  pack() {
+    if (!this.bundle) return;
+    this.bundle.remove();
+    this.bundle = null;
+    this.snail.look = { ...this.snail.look, load: 'bundle' };
+  }
+  move(x, y) {
+    const q = this.snail;
+    if (!this.held) return;
+    q.look = { ...q.look, sway: Math.abs(x - q.x) > 2 ? Math.sign(q.x - x) * (q.flip ? -1 : 1) : 0 };
+    Object.assign(q, { x, y });
+    this.world.wake();
+  }
+  /* what is under it, or whatever is nearest when that is nothing */
+  under(x, y) {
+    const w = this.world,
+      l = w.standing(w.pets[0]).filter(s => !s.hang && s.x1 - s.x0 > 60 * w.unit),
+      off = s => Math.max(s.x0 - x, x - s.x1, 0);
+    return (
+      l.filter(s => !off(s) && s.y >= y - 3).sort((a, b) => a.y - b.y)[0] ||
+      l.sort((a, b) => off(a) - off(b) || Math.abs(a.y - y) - Math.abs(b.y - y))[0]
+    );
+  }
+  drop() {
+    const w = this.world,
+      q = this.snail,
+      u = w.unit;
+    if (!this.held) return;
+    w.touched = now();
+    this.stop();
+    this.pack();
+    this.held = false;
+    q.el.classList.remove('pxm-held');
+    q.el.style.zIndex = this.state === 'home' ? 0 : 3;
+    const s = this.under(q.x, q.y);
+    if (!s) return this.clear();
+    q.surface = s.key;
+    const from = { x: q.x, y: q.y },
+      x = clamp(q.x, s.x0 + 24 * u, Math.max(s.x0 + 24 * u, s.x1 - 24 * u)),
+      high = Math.max(0, s.y - q.y);
+    this.route = { key: s.key, to: x, out: w.exits(s, 1) };
+    this.run(async () => {
+      await this._(
+        q.over(Math.max(80, Math.sqrt((2 * high) / FALL) * 1000), k => {
+          q.x = lerp(from.x, x, Math.min(1, k * 1.5));
+          q.y = lerp(from.y, q.ground?.y ?? s.y, high ? k * k : k);
+        }),
+      );
+      q.y = null;
+      w.sounds.effect(high > 60 ? 'bundle' : 'step', { x: q.x, loud: 0.5 });
+      if (high > 60) this.dust(q.x, 7);
+      for (const [sag, ms] of [[3, 60], [2, 60], [-1, 70], [0, 60]]) await this.pose({ sag, cap: 0, peek: 0, q: 1 }, ms); // prettier-ignore
+      await this.wakes();
+      if (this.state === 'home') await this.home();
+    });
   }
   pose(o, ms) {
     this.snail.look = { ...this.snail.look, ...o };
@@ -360,11 +553,15 @@ export class SnailPost {
     const w = this.world,
       q = this.snail,
       u = w.unit,
-      way = q.flip ? -1 : 1,
-      x = q.x + way * THROW * u,
-      look = { flat: 0, sway: 0, ears: 0, string: 0 };
+      look = { flat: 0, sway: 0, ears: 0, string: 0 },
+      room = way => (way < 0 ? q.x - q.ground.x0 : q.ground.x1 - q.x);
     w.sounds.effect('snailbell', { x: q.x, loud: 0.6 });
-    await this.pose({ eyes: 'glad' }, 520);
+    if (this.tucked) await this.wakes();
+    await this.pose({ eyes: 'glad' }, this.asked ? 160 : 520);
+    /* you put it where there is no room in front of it */
+    if (room(q.flip ? -1 : 1) < this.needs() && room(q.flip ? 1 : -1) > room(q.flip ? -1 : 1)) await this.turn();
+    const way = (this.way = q.flip ? -1 : 1),
+      x = clamp(q.x + way * THROW * u, q.ground.x0 + 16 * u, q.ground.x1 - 16 * u);
     await this.room(x, way);
     /* down, further down, and up with it */
     await this.pose({ eyes: 'open', sag: 1, sway: -1 }, 110);
@@ -400,10 +597,47 @@ export class SnailPost {
     }
     b.look = { ...look, string: way };
     this.state = 'here';
-    await this.pose({ eyes: 'glad' }, 700);
+    if (!this.asked) await this.pose({ eyes: 'glad' }, 700);
+    this.stays = now() + STAYS;
     q.look = { ...q.look, eyes: 'open', look: 1 };
     const p = w.pets.filter(r => w.free(r) && r.key === q.surface).sort((a, c) => Math.abs(a.x - x) - Math.abs(c.x - x))[0];
-    if (p && !p.busy) p.say(w.t('snailHere'), null, 2600);
+    if (p && !p.busy && !this.asked) p.say(w.t('snailHere'), null, 2600);
+  }
+  /* Its work is done, and it goes home. The bundle stays */
+  leave() {
+    const off = new SnailPost(this.world, null),
+      { snail, route, tucked } = this;
+    Object.assign(off, { snail, route: { ...route }, tucked });
+    this.snail = null;
+    this.off = off;
+    off.run(() => off.home());
+  }
+  /* what the bundle lay on is gone: down it goes, onto what is under it */
+  fall() {
+    const w = this.world,
+      b = this.bundle,
+      u = w.unit,
+      y = b.low ?? 0,
+      s = this.under(b.x, y);
+    if (!s) return; // there is nothing at all, over a film for example
+    const from = b.x,
+      x = clamp(b.x, s.x0 + 16 * u, Math.max(s.x0 + 16 * u, s.x1 - 16 * u)),
+      high = Math.max(0, s.y - y);
+    b.surface = s.key;
+    b.y = y;
+    this.run(async () => {
+      await this._(
+        b.over(Math.max(80, Math.sqrt((2 * high) / FALL) * 1000), k => {
+          b.x = lerp(from, x, Math.min(1, k * 1.5));
+          b.y = lerp(y, b.ground?.y ?? s.y, high ? k * k : k);
+        }),
+      );
+      b.y = null;
+      w.sounds.effect('bundle', { x, loud: 0.6 });
+      this.dust(x, 7);
+      const { look } = b;
+      for (const [flat, ms] of [[4, 60], [1, 50], [-2, 70], [0, 0]]) { b.look = { ...look, flat }; await this.wait(ms); } // prettier-ignore
+    });
   }
   /* whoever stands where it is going to land makes room, and looks at it from there */
   async room(x, way) {
@@ -440,7 +674,7 @@ export class SnailPost {
   }
   /* a little dust on either side of where something came down */
   dust(x, n = 8) {
-    const s = this.snail.ground,
+    const s = (this.bundle || this.snail).ground,
       w = this.world,
       u = w.unit;
     if (!s || w.still) return;
@@ -468,7 +702,8 @@ export class SnailPost {
     if (this.state !== 'here' || (this.busy && !this.opens)) return;
     if (this.opens) return this.hurry();
     const near = (p, q) => Math.abs(p.x - b.x) - Math.abs(q.x - b.x),
-      room = b.x - STRING_END * w.unit - (b.ground?.x0 ?? b.x),
+      { x0 = b.x, x1 = b.x } = b.ground || {},
+      room = (this.way < 0 ? b.x - x0 : x1 - b.x) - STRING_END * w.unit,
       /* With no hands he can only look on, and with no room to pull he would stand in the middle of it */
       able = w.pets.filter(
         p =>
@@ -493,6 +728,7 @@ export class SnailPost {
       p = l.find(q => q.pack === pack) || l.find(q => q.key === b.surface) || l[0];
       return p || w.pets.find(q => q.pack === pack) || w.pets[0];
     });
+    this.opener = p;
     this.opens = { loot, pet: loot.pet, run: 0, given: false };
     if (!p || w.still) return this.hurry();
     p.go(async () => {
@@ -512,7 +748,7 @@ export class SnailPost {
   /* it stands so that the end of the string is where its drawing picks it up */
   async meet(p) {
     const b = this.bundle,
-      way = this.snail.flip ? -1 : 1,
+      { way } = this,
       x = b.x + way * STRING_END * this.world.unit;
     return p.approach({ surface: b.surface, x, live: true }, this.far(p), way);
   }
@@ -529,7 +765,7 @@ export class SnailPost {
       base = s.ground.y + u,
       take = p.pack.states.take[0],
       tie = o => (b.look = { flat: 0, sway: 0, ears: 0, string: 0, ...o }),
-      eyes = o => (q.look = { ...q.look, load: '', ...o });
+      eyes = o => q && (q.look = { ...q.look, load: '', ...o });
     eyes({ eyes: 'open', look: 1 });
     p.hush();
     p.dir = -way;
@@ -952,7 +1188,7 @@ export class SnailPost {
       const { surface, x } = this.bundle;
       this.string = new Lying(w, {
         surface,
-        x: x + (this.snail?.flip ? -34 : 34) * w.unit,
+        x: x + this.way * 34 * w.unit,
         pic: () => STRING,
         mid: STRING.w >> 1,
       });
@@ -1021,8 +1257,15 @@ export class SnailPost {
       q = this.snail,
       b = this.bundle,
       u = w.unit;
+    this.asked = false;
+    if (!q) {
+      this.state = 'cloth';
+      return;
+    }
     this.state = 'home';
-    if (this.tucked) await this.tuck(false);
+    q.el.style.zIndex = 0;
+    q.el.ariaLabel = w.t('snail');
+    if (this.tucked) await this.wakes();
     if (b) {
       const way = q.flip ? -1 : 1;
       b.lift = 0;
@@ -1030,23 +1273,7 @@ export class SnailPost {
       await this.wait(350);
       q.look = { ...q.look, eyes: 'open', look: 1 };
       await this.steps(1, 1.8);
-      this.inside?.remove();
-      this.inside = null;
-      /* the cloth, with the string round it */
-      for (const folds of [1, 2]) {
-        w.sounds.effect('page', { x: b.x, loud: 0.35, pitch: 0.9 + folds * 0.15 });
-        b.look = { folds };
-        await this.wait(150);
-      }
-      const { string } = this;
-      if (string) {
-        const from = string.x;
-        await this._(string.over(240, k => ((string.x = lerp(from, b.x, k)), (string.lift = 14 * u * hill(k) + 5 * u * k)))); // prettier-ignore
-        string.remove();
-        this.string = null;
-      }
-      b.look = { folds: 3 };
-      await this.wait(140);
+      await this.wrap();
       q.look = { ...q.look, sag: 1 };
       const from = b.x;
       w.sounds.effect('hop', { x: b.x, loud: 0.4 });
@@ -1065,21 +1292,100 @@ export class SnailPost {
     q.look = { ...q.look, eyes: 'open', look: 0 };
     /* and out */
     const s = q.ground;
-    if (!s) return this.clear();
+    if (!s) return this.empty();
     const side = w.exits(s, 1) || !w.exits(s, -1) ? 1 : -1; // back to where it came from
     if (side > 0 === q.flip) {
-      for (const [k, ms] of [[0.2, 90], [0.35, 90]]) await this.pose({ q: k }, ms); // prettier-ignore
-      q.flip = !q.flip;
-      await this.pose({ q: 0.2 }, 90);
-      q.look = { ...q.look, q: 0 };
+      await this.turn();
     }
     this.route.out = w.exits(s, side);
     const gone = () =>
       side > 0
         ? q.x > (q.ground?.x1 ?? -1) + 34 * u * (this.route.out ? 1 : -1)
         : q.x < (q.ground?.x0 ?? 1e9) - 34 * u * (this.route.out ? 1 : -1);
-    while (!gone()) await this.steps(1, 1.9);
+    if ((side > 0 ? s.x1 - q.x : q.x - s.x0) > FAR * u) await this.slideOff(side);
+    while (!gone()) await this.steps(1, 1.3);
     if (!this.route.out) await this._(q.over(700, k => (q.sink = k)));
-    this.clear();
+    this.empty();
+  }
+  /* the cloth is folded, with the string round it */
+  async wrap() {
+    const w = this.world,
+      b = this.bundle,
+      u = w.unit;
+    this.inside?.remove();
+    this.inside = null;
+    /* the cloth, with the string round it */
+    for (const folds of [1, 2]) {
+      w.sounds.effect('page', { x: b.x, loud: 0.35, pitch: 0.9 + folds * 0.15 });
+      b.look = { folds };
+      await this.wait(150);
+    }
+    const { string } = this;
+    if (string) {
+      const from = string.x;
+      await this._(string.over(240, k => ((string.x = lerp(from, b.x, k)), (string.lift = 14 * u * hill(k) + 5 * u * k)))); // prettier-ignore
+      string.remove();
+      this.string = null;
+    }
+    b.look = { folds: 3 };
+    await this.wait(140);
+  }
+  /* the snail has left already: whoever opened it, or else whoever is free, folds the cloth up and puts it behind his back, where they keep their things */
+  tidy(t) {
+    const w = this.world,
+      b = this.bundle,
+      l = w.pets.filter(p => w.free(p) && (!p.busy || p.busy === 'act') && w.reach(p).some(s => s.key === b.surface)),
+      near = l.sort((a, c) => (a.key !== b.surface) - (c.key !== b.surface) || Math.abs(a.x - b.x) - Math.abs(c.x - b.x))[0];
+    b.el.style.pointerEvents = 'none';
+    if (w.still) return this.empty();
+    this.lay ||= t;
+    /* he is still glad about it: that is not for long */
+    if (this.opener && !l.includes(this.opener) && !this.opener.dead && t - this.lay < 6000) return;
+    const p = l.includes(this.opener) ? this.opener : near;
+    if (!p || this.folds > t) return;
+    this.folds = t + 12000; // if he is taken away from it, somebody else does it
+    p.go(async () => {
+      if (
+        !(await p.approach({ surface: b.surface, x: b.x, live: true }, p.half + 28 * w.unit, Math.sign(p.x - b.x))) ||
+        this.bundle !== b
+      )
+        return;
+      p.loop(p.pick('quiet'));
+      this.run(() => this.fold(p));
+      await p.wait(1300);
+      this.folds = 0;
+    }, 'moment');
+  }
+  async fold(p) {
+    const w = this.world,
+      b = this.bundle,
+      u = w.unit;
+    await this.wrap();
+    const { x, y } = { x: b.x, y: b.ground?.y ?? p.y };
+    w.sounds.effect('hop', { x, loud: 0.4 });
+    await this._(
+      b.over(480, k => {
+        const e = ease(k);
+        b.x = lerp(x, p.x, e);
+        b.lift = lerp(0, y - p.y + p.pack.body.h * p.cell * 0.3, e) + 26 * u * hill(k);
+        if (k > 0.62) b.el.style.zIndex = 0;
+      }),
+    );
+    this.empty();
+  }
+  /* a long way home: into its shell, and off it goes like a stone on ice */
+  async slideOff(side) {
+    const q = this.snail,
+      u = this.world.unit,
+      { x } = q,
+      end = () => (side > 0 ? (q.ground?.x1 ?? x) : (q.ground?.x0 ?? x)) + side * 36 * u * (this.route.out ? 1 : -1);
+    for (const [k, ms] of [[0.35, 70], [0.65, 80], [1, 160]]) await this.pose({ q: k }, ms); // prettier-ignore
+    this.world.sounds.effect('whoosh', { x, loud: 0.4, pitch: 0.8 });
+    await this._(
+      q.over(clamp((Math.abs(end() - x) / u) * 5, 900, 2600), k => {
+        q.x = lerp(x, end(), k * k);
+        this.edges();
+      }),
+    );
   }
 }
