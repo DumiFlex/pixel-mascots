@@ -3150,35 +3150,36 @@ still||!w.ready(id3,this.pet,!0)?!1:(this.pet.cast=this.pet,await this._(w.act(i
 l.length&&(await this.gather(l),await this._(GROUP[id3](this,l)))}danger(x,half){if(this.still)return()=>{};let off2=this.world.together.danger({from:this.pet,surface:this.pet.key,
 x,half});return this.risks.push(off2),off2}water(){return this.world.water?.end(),this.sea=this.world.water=new Water(this.world,this.pet)}swim(x,speed=30){let p=this.pet,a=p.x,{x0,
 x1}=this.sea?this.sea.basin(p.x,p.y):{x0:0,x1:this.w},b=clamp(x,x0+p.half,Math.max(x0+p.half,x1-p.half));return p.dir=b<a?-1:1,this.set(p.pack.swim?.id||p.pack.moves.walk.id,{shadow:!1}),
-this.carry(Math.abs(b-a)/(speed*this.u)*1e3,t=>{p.x=lerp(a,b,t)})}actor(id3,ms,path,{onclick,...o}={},scale=1){if(this.still)return this.wait(200);let pack=this.pet.pack,c=el("canv\
-as","pxm-extra",this.world.layer),k=cellOf(this.u,scale),W5=pack.W*k,H5=pack.H*k,t0=now(),last="";c.style.width=W5+"px",this.parts.add(c);let hit=!1,at4=null;return onclick&&(c.classList.
-add("pxm-press"),c.onclick=()=>{hit=onclick(at4)}),this._(new Promise(ok=>{this.steps.add(t=>{let q2=Math.min(1,(t-t0)/ms),p=at4=path(q2),f=Math.floor((t-t0)/1e3*pack.fps(id3)),key=f+
-JSON.stringify(p.o||0),z=p.size||1,s=c.style;if(key!==last&&(last=key,paint(c,pack.W,pack.H,pack.draw(id3,f,{shadow:!1,cycles:1e6,...o,...p.o}))),s.transformOrigin="50% 50%",s.transform=
-`translate(${crisp(p.x-W5/2)}px,${crisp(p.y-H5/2)}px) rotate(${p.turn||0}rad) scale(${p.flip?-z:z},${z})`,s.opacity=p.fade??1,p.cut){let a=Math.max(0,p.cut[0]-p.x+W5/2),b=Math.max(
-0,p.x+W5/2-p.cut[1]);p.flip&&([a,b]=[b,a]),s.clipPath=`inset(0 ${b}px 0 ${a}px)`}return q2<1&&!hit?!0:(this.drop(c,0),ok(),!1)})}))}among(e,owner,behind){let l=[owner].flat(),thief=l.
-find(p=>p===this.thief),top=thief?thief.root:l.map(p=>p.root).reduce((a,b)=>a.compareDocumentPosition(b)&4?b:a);e.classList.add(thief?"pxm-top":"pxm-among"),top[behind?"before":"af\
-ter"](e)}prop(pic2,x,y,cls="",{of,behind,cell:cell2}={}){let c=el("canvas","pxm-extra "+cls,this.world.layer),k=cell2||this.u;paint(c,pic2.w,pic2.h,pic2.px),of&&this.among(c,of,behind),
-c.style.width=pic2.w*k+"px",this.parts.add(c);let last=[x,y],at4=(a,b,low=0,turn2=0,size2=1)=>{last=[a,b],c.style.transform=`translate(${crisp(a-pic2.w*k/2)}px,${crisp(b-pic2.h*k+low)}\
-px)`+(turn2||size2!==1?` rotate(${turn2}rad) scale(${size2})`:""),c.style.transformOrigin="50% 50%",c.style.clipPath=low?`inset(0 0 ${low}px)`:""};at4(x,y);let h=pic2.h*k,away2=(ms=200)=>this.
-drop(c,ms);return{el:c,at:at4,h,where:()=>last[0],away:away2,show:px=>paint(c,pic2.w,pic2.h,px),up:(ms=320)=>this.carry(ms,t=>at4(...last,h*(1-ease(t)))),down:(ms=320)=>this.carry(
-ms,t=>at4(...last,h*ease(t))).then(()=>away2(0))}}box(x,y,w,h,css){let e=el("div","pxm-extra",this.world.layer);e.style.cssText=`width:${w}px;height:${h}px;${css}`,this.parts.add(e);
-let at4=(a,b)=>{e.style.transform=`translate(${crisp(a)}px,${crisp(b)}px)`};return at4(x,y),{el:e,at:at4,away:(ms=200)=>this.drop(e,ms)}}glow(x,y,k=1){let u=this.u*k,e=this.box(x-210*
-u,y-190*u,420*u,200*u,"").el;return e.classList.add("pxm-back"),e.style.background="radial-gradient(ellipse 50% 95% at 50% 96%, #ffb05c70, #ff8a3d38 45%, #ff7a3000 72%)",e.style.opacity=
-0,e.style.transition="opacity .9s",e.offsetWidth,e.style.opacity=1,()=>{e.style.opacity=0}}line(color,thick,ends,of,edge3=""){let e=el("div","pxm-extra",this.world.layer);e.style.cssText=
-`height:${thick}px;background:${color};transform-origin:0 50%${edge3&&`;box-shadow:0 ${thick}px ${edge3},0 -${thick}px ${edge3}`}`,this.parts.add(e),of&&this.among(e,of);let step3=()=>{
-let p=ends();if(!p)return this.drop(e,0),!1;let[a,b,c,d]=p;return e.style.width=Math.hypot(c-a,d-b)+"px",e.style.transform=`translate(${a}px,${b-thick/2}px) rotate(${Math.atan2(d-b,
-c-a)}rad)`,!0};return step3()&&this.steps.add(step3),e}bit(x,y,{color="#fff",size:size2=6,to=[[0,40,0]],ms=700,delay=0,text:text4,easing="linear"}={}){if(this.still)return;let e=el(
-"div",text4?"pxm-extra pxm-shout":"pxm-extra",this.world.layer);text4?(e.textContent=text4,e.style.color=color,e.style.fontSize=size2+"px"):(e.style.width=e.style.height=size2+"px",
-e.style.background=color);let low=text4?1/0:Math.max(0,this.floor(x,y)-size2/2-y),at4=(dx,dy)=>`translate(${crisp(x+dx-(text4?0:size2/2))}px,${crisp(y+Math.min(dy,low)-(text4?0:size2/
-2))}px)${text4?" translateX(-50%)":""}`;this.parts.add(e),delay&&(e.style.opacity=0),e.animate([{transform:at4(0,0),opacity:1},...to.map(([dx,dy,o=1])=>({transform:at4(dx,dy),opacity:o}))],
-{duration:ms,delay,easing,fill:"both"}).onfinish=()=>this.drop(e,0)}burst(x,y,colors,n=20,far=90,size2=6){this.world.sounds.effect("pop",{x,loud:Math.min(1,.4+n/50)});for(let i=0;i<
-n;i++){let a=Math.random()*7,v=far*(.4+Math.random()*.6);this.bit(x,y,{color:one(colors),size:size2,to:[[Math.cos(a)*v,Math.sin(a)*v-far*.4],[Math.cos(a)*v*1.2,Math.sin(a)*v+far*.7,
-0]],ms:700+Math.random()*500})}}shade(k=.4){this.dark||(this.dark=el("div","pxm-extra pxm-shade",this.world.layer),this.parts.add(this.dark),this.dark.offsetWidth),this.dark.style.
-opacity=k}shake(px=5){this.world.sounds.effect(px>6?"boom":"thump",{loud:.8}),this.still||this.world.layer.animate([0,px,-px/2,px/3,0].map(y=>({transform:`translateY(${y}px)`})),{duration:240})}tick(fn2){
-this.steps.add(fn2)}drop(e,ms=200){if(this.parts.delete(e),!ms||this.still){e.remove();return}e.style.transition=`opacity ${ms}ms`,e.style.opacity=0,setTimeout(()=>e.remove(),ms)}step(t){
-for(let f of[...this.steps])f(t)||this.steps.delete(f)}close(cut4=!1){if(this.open){this.open=!1,cut4&&this.world.sounds.cut(this),this.sea?.open&&!this.sea.ebbs&&this.sea.drain(900);
-for(let t of this.timers)clearInterval(t);this.steps.clear();for(let e of[...this.parts])this.drop(e,e===this.dark?600:180);for(let g of this.guests)g.free(cut4);for(let off2 of this.
-risks)off2();for(let l of this.extras)l.alive&&l.leave()}}};var SWING=14,QUICK=330,STARTS=3,DIZZY=7,LOOSE=[9,24],rnd8=(a,b)=>a+Math.random()*(b-a),Shake=class{constructor(pet){this.pet=pet,this.row=0,this.n=0,this.on=!1,this.last=0}move(x,y){
+this.carry(Math.abs(b-a)/(speed*this.u)*1e3,t=>{p.x=lerp(a,b,t)})}actor(id3,ms,path,{onclick,near:near3=0,...o}={},scale=1){if(this.still)return this.wait(200);let pack=this.pet.pack,
+c=el("canvas","pxm-extra",this.world.layer),k=cellOf(this.u,scale),W5=pack.W*k,H5=pack.H*k,t0=now(),last="";c.style.width=W5+"px",this.parts.add(c);let hit=!1,at4=null,by=null;return onclick&&
+(c.classList.add("pxm-press"),c.onclick=()=>{hit=onclick(at4)}),this._(new Promise(ok=>{this.steps.add(t=>{let q2=Math.min(1,(t-t0)/ms),p=at4=path(q2),f=Math.floor((t-t0)/1e3*pack.
+fps(id3)),key=f+JSON.stringify(p.o||0),z=p.size||1,s=c.style;if(key!==last&&(last=key,paint(c,pack.W,pack.H,pack.draw(id3,f,{shadow:!1,cycles:1e6,...o,...p.o}))),s.transformOrigin=
+"50% 50%",s.transform=`translate(${crisp(p.x-W5/2)}px,${crisp(p.y-H5/2)}px) rotate(${p.turn||0}rad) scale(${p.flip?-z:z},${z})`,s.opacity=p.fade??1,p.cut){let a=Math.max(0,p.cut[0]-
+p.x+W5/2),b=Math.max(0,p.x+W5/2-p.cut[1]);p.flip&&([a,b]=[b,a]),s.clipPath=`inset(0 ${b}px 0 ${a}px)`}let on2=q2<1&&!hit,is2=on2&&near3&&p.x>0&&p.x<this.w&&Math.abs(p.x-this.pet.x)<
+near3*this.u;return is2&&!this.key&&(this.shot(this.pet,c),by=this.key),!is2&&by&&(this.key===by&&this.endShot(),by=null),on2?!0:(this.drop(c,0),ok(),!1)})}))}among(e,owner,behind){
+let l=[owner].flat(),thief=l.find(p=>p===this.thief),top=thief?thief.root:l.map(p=>p.root).reduce((a,b)=>a.compareDocumentPosition(b)&4?b:a);e.classList.add(thief?"pxm-top":"pxm-am\
+ong"),top[behind?"before":"after"](e)}prop(pic2,x,y,cls="",{of,behind,cell:cell2}={}){let c=el("canvas","pxm-extra "+cls,this.world.layer),k=cell2||this.u;paint(c,pic2.w,pic2.h,pic2.
+px),of&&this.among(c,of,behind),c.style.width=pic2.w*k+"px",this.parts.add(c);let last=[x,y],at4=(a,b,low=0,turn2=0,size2=1)=>{last=[a,b],c.style.transform=`translate(${crisp(a-pic2.
+w*k/2)}px,${crisp(b-pic2.h*k+low)}px)`+(turn2||size2!==1?` rotate(${turn2}rad) scale(${size2})`:""),c.style.transformOrigin="50% 50%",c.style.clipPath=low?`inset(0 0 ${low}px)`:""};
+at4(x,y);let h=pic2.h*k,away2=(ms=200)=>this.drop(c,ms);return{el:c,at:at4,h,where:()=>last[0],away:away2,show:px=>paint(c,pic2.w,pic2.h,px),up:(ms=320)=>this.carry(ms,t=>at4(...last,
+h*(1-ease(t)))),down:(ms=320)=>this.carry(ms,t=>at4(...last,h*ease(t))).then(()=>away2(0))}}box(x,y,w,h,css){let e=el("div","pxm-extra",this.world.layer);e.style.cssText=`width:${w}\
+px;height:${h}px;${css}`,this.parts.add(e);let at4=(a,b)=>{e.style.transform=`translate(${crisp(a)}px,${crisp(b)}px)`};return at4(x,y),{el:e,at:at4,away:(ms=200)=>this.drop(e,ms)}}glow(x,y,k=1){
+let u=this.u*k,e=this.box(x-210*u,y-190*u,420*u,200*u,"").el;return e.classList.add("pxm-back"),e.style.background="radial-gradient(ellipse 50% 95% at 50% 96%, #ffb05c70, #ff8a3d38\
+ 45%, #ff7a3000 72%)",e.style.opacity=0,e.style.transition="opacity .9s",e.offsetWidth,e.style.opacity=1,()=>{e.style.opacity=0}}line(color,thick,ends,of,edge3=""){let e=el("div","\
+pxm-extra",this.world.layer);e.style.cssText=`height:${thick}px;background:${color};transform-origin:0 50%${edge3&&`;box-shadow:0 ${thick}px ${edge3},0 -${thick}px ${edge3}`}`,this.
+parts.add(e),of&&this.among(e,of);let step3=()=>{let p=ends();if(!p)return this.drop(e,0),!1;let[a,b,c,d]=p;return e.style.width=Math.hypot(c-a,d-b)+"px",e.style.transform=`transla\
+te(${a}px,${b-thick/2}px) rotate(${Math.atan2(d-b,c-a)}rad)`,!0};return step3()&&this.steps.add(step3),e}bit(x,y,{color="#fff",size:size2=6,to=[[0,40,0]],ms=700,delay=0,text:text4,
+easing="linear"}={}){if(this.still)return;let e=el("div",text4?"pxm-extra pxm-shout":"pxm-extra",this.world.layer);text4?(e.textContent=text4,e.style.color=color,e.style.fontSize=size2+
+"px"):(e.style.width=e.style.height=size2+"px",e.style.background=color);let low=text4?1/0:Math.max(0,this.floor(x,y)-size2/2-y),at4=(dx,dy)=>`translate(${crisp(x+dx-(text4?0:size2/
+2))}px,${crisp(y+Math.min(dy,low)-(text4?0:size2/2))}px)${text4?" translateX(-50%)":""}`;this.parts.add(e),delay&&(e.style.opacity=0),e.animate([{transform:at4(0,0),opacity:1},...to.
+map(([dx,dy,o=1])=>({transform:at4(dx,dy),opacity:o}))],{duration:ms,delay,easing,fill:"both"}).onfinish=()=>this.drop(e,0)}burst(x,y,colors,n=20,far=90,size2=6){this.world.sounds.
+effect("pop",{x,loud:Math.min(1,.4+n/50)});for(let i=0;i<n;i++){let a=Math.random()*7,v=far*(.4+Math.random()*.6);this.bit(x,y,{color:one(colors),size:size2,to:[[Math.cos(a)*v,Math.
+sin(a)*v-far*.4],[Math.cos(a)*v*1.2,Math.sin(a)*v+far*.7,0]],ms:700+Math.random()*500})}}shade(k=.4){this.dark||(this.dark=el("div","pxm-extra pxm-shade",this.world.layer),this.parts.
+add(this.dark),this.dark.offsetWidth),this.dark.style.opacity=k}shake(px=5){this.world.sounds.effect(px>6?"boom":"thump",{loud:.8}),this.still||this.world.layer.animate([0,px,-px/2,
+px/3,0].map(y=>({transform:`translateY(${y}px)`})),{duration:240})}tick(fn2){this.steps.add(fn2)}drop(e,ms=200){if(this.parts.delete(e),!ms||this.still){e.remove();return}e.style.transition=
+`opacity ${ms}ms`,e.style.opacity=0,setTimeout(()=>e.remove(),ms)}step(t){for(let f of[...this.steps])f(t)||this.steps.delete(f)}close(cut4=!1){if(this.open){this.open=!1,cut4&&this.
+world.sounds.cut(this),this.sea?.open&&!this.sea.ebbs&&this.sea.drain(900);for(let t of this.timers)clearInterval(t);this.steps.clear();for(let e of[...this.parts])this.drop(e,e===
+this.dark?600:180);for(let g of this.guests)g.free(cut4);for(let off2 of this.risks)off2();for(let l of this.extras)l.alive&&l.leave()}}};var SWING=14,QUICK=330,STARTS=3,DIZZY=7,LOOSE=[9,24],rnd8=(a,b)=>a+Math.random()*(b-a),Shake=class{constructor(pet){this.pet=pet,this.row=0,this.n=0,this.on=!1,this.last=0}move(x,y){
 let p=this.far||={x,y},d=[x-p.x,y-p.y],long=Math.hypot(...d);if(long<(this.way?6:SWING))return;let to=[d[0]/long,d[1]/long];if((this.way?to[0]*this.way[0]+to[1]*this.way[1]:1)>-.4)
 this.far={x,y};else if(long>SWING)this.far={x,y},this.turn();else return;this.way=to}turn(){let t=now();if(this.row=t-this.last<QUICK?this.row+1:1,this.last=t,this.row<STARTS)return;
 let{pet}=this,how=pet.pack.shake||{};this.n++,this.on||(this.on=!0,pet.loop(pet.pick(pet.has("shaken")?"shaken":"drag"),pet.has("shaken")?{}:{rate:1.8}),this.n===1&&(this.loot=pet.

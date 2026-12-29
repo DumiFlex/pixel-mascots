@@ -94,7 +94,7 @@ const SCENES = {
   },
   /* two of them take a paper plane */
   plane: async s => {
-    s.set(s.pet.roof ? 'hang' : 'look'); const z = s.u / 2, T = 4200, high = s.down(.36), v = s.sky(high), at = t => ({ x: lerp(v.x1 + 110, v.x0 - 150, t), y: high + Math.sin(t * 8.5) * 70 }), ride = (i, dx) => s.actor('jump', T, t => { const q = at(t); return { x: q.x + dx * z, y: q.y - 6 * s.u }; }, { tint: TINTS[i] }, .5); await s.all([ride(0, 2), ride(2, 34), s.actor('egg-plane', T, at)]);
+    s.set(s.pet.roof ? 'hang' : 'look'); const z = s.u / 2, T = 4200, high = s.down(.36), v = s.sky(high), at = t => ({ x: lerp(v.x1 + 110, v.x0 - 150, t), y: high + Math.sin(t * 8.5) * 70 }), ride = (i, dx) => s.actor('jump', T, t => { const q = at(t); return { x: q.x + dx * z, y: q.y - 6 * s.u }; }, { tint: TINTS[i] }, .5); await s.all([ride(0, 2), ride(2, 34), s.actor('egg-plane', T, at, { near: 45 })]);
   },
   /* a soap bubble carries him up, and pops */
   bubble: async s => {

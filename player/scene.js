@@ -504,8 +504,9 @@ export class Scene {
       p.x = lerp(a, b, t);
     });
   }
-  /* A drawing of the pack's own that follows a path: path(t) gives { x, y, turn, flip, size, fade, o, cut: [left, right] }, x and y its middle. */
-  actor(id, ms, path, { onclick, ...o } = {}, scale = 1) {
+  /* A drawing of the pack's own that follows a path: path(t) gives { x, y, turn, flip, size, fade, o, cut: [left, right] }, x and y its middle.
+     near: it is what the scene is about, so the picture is taken while it is no further than that from the mascot, see shot() */
+  actor(id, ms, path, { onclick, near = 0, ...o } = {}, scale = 1) {
     if (this.still) return this.wait(200);
     const pack = this.pet.pack,
       c = el('canvas', 'pxm-extra', this.world.layer),
@@ -517,7 +518,8 @@ export class Scene {
     c.style.width = W + 'px';
     this.parts.add(c);
     let hit = false,
-      at = null;
+      at = null,
+      by = null;
     if (onclick) {
       c.classList.add('pxm-press');
       c.onclick = () => {
@@ -546,7 +548,17 @@ export class Scene {
             if (p.flip) [a, b] = [b, a];
             s.clipPath = `inset(0 ${b}px 0 ${a}px)`;
           }
-          if (q < 1 && !hit) return true;
+          const on = q < 1 && !hit,
+            is = on && near && p.x > 0 && p.x < this.w && Math.abs(p.x - this.pet.x) < near * this.u;
+          if (is && !this.key) {
+            this.shot(this.pet, c);
+            by = this.key;
+          }
+          if (!is && by) {
+            if (this.key === by) this.endShot();
+            by = null;
+          }
+          if (on) return true;
           this.drop(c, 0);
           ok();
           return false;

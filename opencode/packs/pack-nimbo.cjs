@@ -1067,13 +1067,13 @@ on2=!0,m=[.33,.66].map(k=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]),pts=[a,[m[0][0]
 ...pts[i+1]]:null);s.shake(5),s.burst(...b,["#ffd84d","#ffffff"],18,60,2*u);let hit=s.play("zap");await s.wait(260),on2=!1,await hit,s.say("Promoted.",2400),l[2].set("happy"),await s.
 play("bow")},popups:async s=>{let p=s.pet,u=s.u,on=s.ground,n=7,all=[],places=[3,0,5,1,6,2,4],hits=0,S=s.screen;p.dir=-s.wall,await s.play("error"),s.say("I only clicked on one thi\
 ng.",3e3),s.set("scared");for(let i=0;i<n;i++){let x=S.x0+34*u+(places[i]+.3+rnd(.4))/n*Math.max(1,S.x1-S.x0-68*u),y=Math.max(S.y0+24*u,on.y-(62+i%3*38+rnd(14))*u);all.push(s.actor(
-"popup"+i%4,6500,t=>({x,y,size:Math.min(1,.3+t*12),fade:Math.min(1,(1-t)*10)}),{onclick:at=>(hits++,s.burst(at.x,at.y,["#ffffff","#5bb8ff","#ffd84d"],8,34,4),!0)})),await s.wait(380)}
-if(await s.all(all),hits<n){s.say(hits?`${hits} of ${n}. I have a new toolbar now.`:"I have won eleven telephones.",3500),await s.play("sulk");return}s.found(),s.say("All closed. Y\
-ou are my firewall.",4e3),await s.play("proud")},corner:async s=>{let p=s.pet,u=s.u,on=s.ground,C=p.pack.colours.map(c=>c.id),T=7600,S=s.screen;await s.play("takeoff"),s.shade(.5);
-let L=S.x1-S.x0-2*p.half,H=Math.max(1,on.y-S.y0-p.high-4),x0=p.x-S.x0-p.half,y0=0,turns=-1,look=n=>{n!==turns&&(turns=n,s.set("fly",n?{colour:C[n%C.length]}:void 0))};s.show(p.x,p.
-y),look(0);let left=x0>L/2,X=t=>fold(left?lerp(x0,2*L,t):lerp(x0,-L*2,t),L),Y=t=>fold(lerp(y0,3*H,t),H),last=X(0);await s.carry(T,t=>{let x=X(t);p.dir=x<last?-1:x>last?1:p.dir,last=
-x,p.x=S.x0+p.half+x,p.y=on.y-Y(t),look(Math.floor(lerp(0,2.99,t))+(t>.5?1:0))}),s.shake(5),s.burst(p.x,p.y-p.high/2,["#ff5d73","#ffd84d","#5de08a","#5bb8ff"],40,140,3*u),s.say("The\
- corner!",2600),await s.wait(700),s.shade(0);let y=p.y,a=p.x,b=s.inside(a,p.half+6);await s.carry(1500,t=>{p.y=lerp(y,on.y,smooth(t)),p.x=lerp(a,b,smooth(t))}),s.land(on,b),await s.
+"popup"+i%4,6500,t=>({x,y,size:Math.min(1,.3+t*12),fade:Math.min(1,(1-t)*10)}),{near:80,onclick:at=>(hits++,s.burst(at.x,at.y,["#ffffff","#5bb8ff","#ffd84d"],8,34,4),!0)})),await s.
+wait(380)}if(await s.all(all),hits<n){s.say(hits?`${hits} of ${n}. I have a new toolbar now.`:"I have won eleven telephones.",3500),await s.play("sulk");return}s.found(),s.say("All\
+ closed. You are my firewall.",4e3),await s.play("proud")},corner:async s=>{let p=s.pet,u=s.u,on=s.ground,C=p.pack.colours.map(c=>c.id),T=7600,S=s.screen;await s.play("takeoff"),s.
+shade(.5);let L=S.x1-S.x0-2*p.half,H=Math.max(1,on.y-S.y0-p.high-4),x0=p.x-S.x0-p.half,y0=0,turns=-1,look=n=>{n!==turns&&(turns=n,s.set("fly",n?{colour:C[n%C.length]}:void 0))};s.show(
+p.x,p.y),look(0);let left=x0>L/2,X=t=>fold(left?lerp(x0,2*L,t):lerp(x0,-L*2,t),L),Y=t=>fold(lerp(y0,3*H,t),H),last=X(0);await s.carry(T,t=>{let x=X(t);p.dir=x<last?-1:x>last?1:p.dir,
+last=x,p.x=S.x0+p.half+x,p.y=on.y-Y(t),look(Math.floor(lerp(0,2.99,t))+(t>.5?1:0))}),s.shake(5),s.burst(p.x,p.y-p.high/2,["#ff5d73","#ffd84d","#5de08a","#5bb8ff"],40,140,3*u),s.say(
+"The corner!",2600),await s.wait(700),s.shade(0);let y=p.y,a=p.x,b=s.inside(a,p.half+6);await s.carry(1500,t=>{p.y=lerp(y,on.y,smooth(t)),p.x=lerp(a,b,smooth(t))}),s.land(on,b),await s.
 play("touchdown"),await s.play("proud")},rival:async s=>{let p=s.pet,u=s.u,here=other(s,"brick"),g=here||await s.visit("brick");if(!g){s.set("stare"),await s.wait(900),s.say("He is\
  offline. Typical.",3500),await s.play("sulk");return}let q=g.pet;here&&await s.gather([g],20),p.dir=q.x<p.x?-1:1;let both=(a,b)=>s.all([s.play(a),g.do(x=>x.play(b))]);s.set("stare"),
 g.do(x=>x.loop("stare")),await s.wait(1100),s.say("Nice corners.",1700),await s.wait(1300),g.do(async x=>{x.say("Nice weather.",null,1700)}),await s.wait(1700),await both("rainon",

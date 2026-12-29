@@ -942,10 +942,10 @@ y0,on.y-105*u),T=9e3,ball=s.actor("egg-disco",T,t=>({x,y:y-50*u+60*u*Math.min(1,
 KINDS),size:7,to:[[Math.cos(a2)*420,Math.sin(a2)*420,.1]],ms:2200})}),[-120,-76,76,120].forEach((d,i)=>{const l=s.little({look:i,x:p.x+d,watch:()=>p.x});if(l.x<on.x0+16||l.x>on.x1-
 16){l.remove();return}l.rise().then(()=>l.set("groove"))}),await loopFor(s,"groove",2),await s.play("done-flip"),await ball},plane:async s=>{s.set(s.pet.roof?"hang":"look");const z=s.
 u/2,T=4200,high=s.down(.36),v=s.sky(high),at=t=>({x:lerp(v.x1+110,v.x0-150,t),y:high+Math.sin(t*8.5)*70}),ride=(i,dx)=>s.actor("jump",T,t=>{const q=at(t);return{x:q.x+dx*z,y:q.y-6*
-s.u}},{tint:TINTS[i]},.5);await s.all([ride(0,2),ride(2,34),s.actor("egg-plane",T,at)])},bubble:async s=>{const p=s.pet,u=s.u,roof=s.over(),x=p.x,y0=p.y,top=roof.y+50*u;await s.play(
-"gum"),s.show(x,y0),s.set("egg-bubble"),await s.carry(Math.max(900,(y0-top)/(2*u*12)*1e3),t=>{p.y=lerp(y0,top,t),p.x=x+18*Math.sin(t*9)*Math.min(1,t*4)});const cx2=p.x,cy2=p.y-24*u;
-for(let i=0;i<22;i++){const a2=FROM*i/22;s.bit(cx2+Math.cos(a2)*25*u,cy2+Math.sin(a2)*23*u,{color:["#8fe3ff","#f7a8d8","#fff"][i%3],size:5,to:[[Math.cos(a2)*46,Math.sin(a2)*46+30,0]],
-ms:520})}s.land(roof,cx2),await s.play("hang-front")},sleigh:s=>away(s,async on=>{const u=s.u,z=u/2,gap=62*z,T=5200,y0=Math.max(s.screen.y0+110,s.down(.3)),v=s.sky(y0),line=(t,i)=>{
+s.u}},{tint:TINTS[i]},.5);await s.all([ride(0,2),ride(2,34),s.actor("egg-plane",T,at,{near:45})])},bubble:async s=>{const p=s.pet,u=s.u,roof=s.over(),x=p.x,y0=p.y,top=roof.y+50*u;await s.
+play("gum"),s.show(x,y0),s.set("egg-bubble"),await s.carry(Math.max(900,(y0-top)/(2*u*12)*1e3),t=>{p.y=lerp(y0,top,t),p.x=x+18*Math.sin(t*9)*Math.min(1,t*4)});const cx2=p.x,cy2=p.y-
+24*u;for(let i=0;i<22;i++){const a2=FROM*i/22;s.bit(cx2+Math.cos(a2)*25*u,cy2+Math.sin(a2)*23*u,{color:["#8fe3ff","#f7a8d8","#fff"][i%3],size:5,to:[[Math.cos(a2)*46,Math.sin(a2)*46+
+30,0]],ms:520})}s.land(roof,cx2),await s.play("hang-front")},sleigh:s=>away(s,async on=>{const u=s.u,z=u/2,gap=62*z,T=5200,y0=Math.max(s.screen.y0+110,s.down(.3)),v=s.sky(y0),line=(t,i)=>{
 const x=lerp(v.x1+60,v.x0-360,t)+i*gap;return{x,y:y0+22*Math.sin(x/90)}},at=t=>{const p=line(t,3.55);return{x:p.x,y:p.y-6}};let n=0,now_=0;s.line("#c98a3a",u,()=>{const p=at(now_),
 q=line(now_,0);return now_>.99?null:[q.x,q.y+4*z,p.x-22*u,p.y+12*u]}),await s.all([...[1,0,2].map((c,i)=>s.actor("egg-rein",T,t=>line(t,i),{tint:TINTS[c],nose:i===0},.5)),s.actor("\
 egg-sleigh",T,t=>{now_=t;const p=at(t);return t*46>n&&(n++,s.bit(p.x+26*u+rnd(20),p.y+18*u+rnd(12),{color:n%3?"#ffc94d":"#fff",size:4,to:[[rnd(30),50+rnd(60),0]],ms:1300})),p})])}),
