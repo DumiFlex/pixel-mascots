@@ -314,9 +314,12 @@
       solo: { 0: 'solo' },
       melt: { 24: 'bubbles', 42: 'bubbles', 59: 'bubbles', 74: 'bubbles', 91: 'chip' },
       scarves: { 8: 'magicshow', 10: 'rustle', 40: 'rustle', 80: 'pop', 87: 'laugh' },
+      'eat-geode': { 15: 'knock', 25: 'crack', 29: 'twinkle', 52: 'chip', 62: 'munch', 72: 'munch', 92: 'gem', 116: 'laugh' },
+      'eat-coal': { 12: 'whoosh', 26: 'whoosh', 31: 'fire', 46: 'munch', 56: 'munch', 66: 'munch', 84: 'steam', 99: 'laugh' },
+      'eat-salt': { 14: 'slurp', 27: 'slurp', 40: 'slurp', 47: 'wah', 66: 'munch', 75: 'munch', 86: 'laugh' },
       cake: { 13: 'fanfare', 38: 'munch', 52: 'munch', 64: 'laugh' },
       guess: { 26: 'magic', 53: 'bell', 78: 'laugh' },
-      pass: { 3: 'whoosh', 32: 'roar', 36: 'monster', 50: 'thud', 72: 'crumble', 90: 'steam', 104: 'whoosh', 115: 'hello' },
+      pass: { 3: 'whoosh', 32: 'roar', 36: 'monster', 50: 'thud', 57: 'crumble', 79: 'whoosh', 90: 'steam', 104: 'whoosh', 115: 'hello' },
       champ: {
         3: 'rustle',
         10: 'pop',
