@@ -1,19 +1,19 @@
 /* The workshop on make.html: a mascot lies on the bench, and everything here changes it. site/workshop-*.js have a step each;
    this file holds the mascot, keeps it, undoes, and shows it alive on the stage beside the bench. */
 import { PICS, createMascots, css, open, packs, tables } from '../dist/pixel-mascots.mjs';
-import { outside } from './outside.js?v=132';
-import { sameLevel, sounds } from './sounds.js?v=132';
-import { soundLab } from './sound-lab.js?v=132';
-import { portrait } from './wardrobe.js?v=132';
-import { begin } from './workshop-begin.js?v=132';
-import { draw } from './workshop-draw.js?v=132';
-import { fit } from './workshop-fit.js?v=132';
-import { home, idOf } from './workshop-home.js?v=132';
-import { ART } from './workshop-ideas.mjs?v=132';
-import { fresh, forget, keep, kept } from './workshop-keep.mjs?v=132';
-import { FIRST, parts } from './workshop-parts.mjs?v=132';
-import { Work, bounds, cut } from './workshop-sheet.mjs?v=132';
-import { teach } from './workshop-teach.js?v=132';
+import { outside } from './outside.js?v=133';
+import { sameLevel, sounds } from './sounds.js?v=133';
+import { soundLab } from './sound-lab.js?v=133';
+import { portrait } from './wardrobe.js?v=133';
+import { begin } from './workshop-begin.js?v=133';
+import { draw } from './workshop-draw.js?v=133';
+import { fit } from './workshop-fit.js?v=133';
+import { home, idOf } from './workshop-home.js?v=133';
+import { ART } from './workshop-ideas.mjs?v=133';
+import { fresh, forget, keep, kept } from './workshop-keep.mjs?v=133';
+import { FIRST, parts } from './workshop-parts.mjs?v=133';
+import { Work, bounds, cut } from './workshop-sheet.mjs?v=133';
+import { teach } from './workshop-teach.js?v=133';
 
 const $ = id => document.getElementById(id),
   make = (tag, props = {}, ...kids) => {
