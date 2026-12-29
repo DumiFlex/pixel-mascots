@@ -1028,20 +1028,29 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
       return plain;
     },
     /* the question that goes with it, as something to put on the screen. k: how large a pixel is */
-    async card(m, by, k, does) {
+    /* asked: you wanted this picture yourself, so it can go out right from here */
+    async card(m, by, k, does, asked) {
       const f = await film(m.id),
         d = window.devicePixelRatio || 1,
         name = takerOf(by, true),
-        word = t(m.who.includes(by) ? (m.of === 'selfie' ? 'shot_self' : 'shot_us') : 'shot_took', { name }),
+        word = asked
+          ? t('shot_now', { name })
+          : t(m.who.includes(by) ? (m.of === 'selfie' ? 'shot_self' : 'shot_us') : 'shot_took', { name }),
         p = asks({
           laid: lay(m, 'photo'),
           cut: f.cuts[stillOf(m, f)],
           word,
-          keys: [
-            [t('shot_share'), 'share', 0.42, true],
-            [t('shot_keep'), 'yes', 0.3],
-            [t('shot_no'), 'no', 0.28],
-          ],
+          keys: asked
+            ? [
+                ...(shares ? [[t('shot_share'), 'send', 0.4, true]] : []),
+                [t('copy'), 'copy', shares ? 0.3 : 0.5, !shares],
+                [t('shot_keep'), 'yes', shares ? 0.3 : 0.5],
+              ]
+            : [
+                [t('shot_share'), 'share', 0.42, true],
+                [t('shot_keep'), 'yes', 0.3],
+                [t('shot_no'), 'no', 0.28],
+              ],
         }),
         e = document.createElement('div'),
         c = printBook(p, Math.max(1, Math.round(k * d)));
@@ -1063,6 +1072,16 @@ export function createAlbum({ React, store, desktop, moments, shares, t, room, c
         }),
       );
       return e;
+    },
+    /* Out of the app with it: into the clipboard, or to Windows' share window over x, y. Gives whether that worked */
+    async out(id, what, x, y) {
+      const m = book.moments.find(q => q.id === id),
+        f = m && (await drawn(id));
+      if (!f) return false;
+      const rec = { ...m, ...f, still: stillOf(m, f) },
+        bytes = await made({ rec, moving: false }, m.as),
+        called = calledOf({ rec });
+      return what === 'copy' ? desktop.copy(bytes, called) : desktop.share(bytes, called, x, y);
     },
     answer(id, what) {
       if (what === 'share') go({ take: id, as: 'photo', moving: false });

@@ -23,6 +23,7 @@ import * as pictures from './pictures/index.js';
 import { Photographer } from './photographer.js';
 import { print, sheet } from './print.js';
 import { createPeek } from './peek.js';
+import { createQuick } from './quick.js';
 import { reach } from './reach.js';
 import { extra } from './settings.js';
 import { timePage } from './time.js';
@@ -52,7 +53,7 @@ window.cancelAnimationFrame = id => (id < 0 ? never(-id) : clearTimeout(id));
 async function begin() {
   const kept = await desktop.begin(),
     layer = $('mascots'),
-    desk = createDesk({ layer, marks: $('desk'), over: [$('shot'), $('hung')] }),
+    desk = createDesk({ layer, marks: $('desk'), over: [$('shot'), $('quick'), $('hung')] }),
     { can } = kept.own;
   if (can.linux) Object.assign(WORDS, LINUX);
   if (!can.windows) Object.assign(WORDS, NO_WINDOWS);
@@ -60,7 +61,8 @@ async function begin() {
     life = null,
     time = null, // the focus timer and the reminders, see main/timer.js
     tools = [], // what the coding tools are at, see main/tools.js
-    locked = false;
+    locked = false,
+    quick = null; // what the three dots open
   const style = document.createElement('style');
   style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${small}) format('woff2')}${css}${look}`;
   document.head.prepend(style);
@@ -69,6 +71,7 @@ async function begin() {
     packs,
     key: 'pixel-mascots-desktop',
     t: say,
+    onMenu: (id, keys) => !open && !!quick?.show(id, keys),
     starter: true,
     places: desk.places.filter(p => can.windows || p.id !== 'windows'),
     screens: desk.screens,
@@ -397,7 +400,23 @@ async function begin() {
   });
   desktop.on('snap', () => album.open || snap());
   moments.start();
-  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe });
+  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe, t: say });
+  quick = createQuick({
+    root: $('quick'),
+    desk,
+    store,
+    t: say,
+    pointer: () => at,
+    does: {
+      photo: p => {
+        store.world.sounds.effect('camera', { x: p.x, asked: true });
+        quick.flash(p);
+        asked.show({ by: p.id, shots: [...moments.list], on: { by: p.id }, last: true, asked: true });
+      },
+      book: () => openBook('days'),
+      panel: (id, tab) => store.show(id, tab),
+    },
+  });
   const hung = createHung({
     root: $('hung'),
     desk,
@@ -433,6 +452,7 @@ async function begin() {
     photographer,
     asked,
     hung,
+    quick,
     diary,
     get life() {
       return life;
