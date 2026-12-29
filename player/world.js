@@ -64,10 +64,12 @@ export class World {
     onSave = () => {},
     onLevel = () => {},
     onPanel = () => {},
+    onMenu = () => false,
     onOpen = () => {},
     homeSide = () => 'right',
     still,
     quakes = () => layer,
+    lands = () => {},
     screens,
     heard,
     avoid = () => [],
@@ -88,9 +90,11 @@ export class World {
       onSave,
       onLevel,
       onPanel,
+      onMenu,
       onOpen,
       homeSide,
       quakes,
+      lands,
       screens,
       heard,
       avoid,
@@ -789,6 +793,7 @@ export class World {
      shakes only when you want it */
   quake(from, force = 1, asked = false, on = from.key) {
     if (this.still) return;
+    this.lands({ on, force });
     if (this.settings.shake) {
       const px = 1.5 + 10.5 * force;
       this.quakes({ on, force })?.animate(
@@ -841,6 +846,10 @@ export class World {
         await p.back();
       }, 'thrown');
     }
+  }
+  /* you want something from this one: the host's own quick menu, or else the panel. keys: asked with the keyboard */
+  menu(p, keys = false) {
+    if (!this.onMenu(p.id, keys)) this.onPanel(p.id);
   }
   /* two of them walk up to each other and have a moment */
   meet() {

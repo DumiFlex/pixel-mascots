@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The pinboard: pixel mascots people made</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pixel mascots other people made in the workshop, with a photo of each. Have a look at one, and take it home for free.">
+<link rel="icon" href="site/logo.png?v=133"><meta property="og:title" content="The pinboard: pixel mascots people made"><meta property="og:description" content="Pixel mascots other people made in the workshop, with a photo of each. Have a look at one, and take it home for free."><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://dumiflex.github.io/pixel-mascots/site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A house with eight rooms and a pixel mascot in each of them">
+<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=133">
+<link rel="stylesheet" href="site/top.css?v=133"><link rel="stylesheet" href="site/guide.css?v=133"><link rel="stylesheet" href="site/board.css?v=133"><link rel="modulepreload" href="site/board.js?v=133"><link rel="modulepreload" href="site/board-list.mjs?v=133"><link rel="modulepreload" href="site/guide.js?v=133"><link rel="modulepreload" href="dist/pixel-mascots.mjs"></head>
+<body class="pins">
+<nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b><a href="./#house">Meet them</a><a href="get.html">Get them</a><a href="emojis.html">Emojis</a><a href="make.html">Make your own</a><a href="board.html" aria-current="page">Pinboard</a><a href="support.html">Support</a></div></nav>
+<header class="sky"><canvas class="view" aria-hidden="true"></canvas><div class="in"><div><h1>The pinboard</h1><p>Mascots other people made in the workshop, with a photo of each. Take one down to have a closer look.</p></div><div><a class="main" href="make.html#home">Put yours here</a></div></div></header>
+<main class="in">
+<section id="all" aria-label="All of them">
+<div id="bar"><div id="kinds" role="group" aria-label="What they are"></div><span id="count" role="status"></span><input id="find" type="search" autocomplete="off" aria-label="Find a name or a maker" placeholder="Name or maker"></div>
+<p class="note" id="off" hidden>The photos can’t be reached right now. Try again in a moment.</p>
+<p class="note" id="none" hidden>Nobody here is called that.</p>
+<div id="board" class="waiting"><div id="photos"></div><button type="button" class="main" id="more" hidden>Show more</button></div>
+</section>
+<section id="one" aria-label="One of them" hidden>
+<a class="main quiet" id="back" href="#">← All of them</a>
+<div class="paper"><div id="stage"><canvas id="scene" aria-hidden="true"></canvas><div class="floor" id="floor"></div><div id="layer"></div></div>
+<div class="told"><h2 id="name"></h2><p id="by"></p><p id="about"></p><p id="has"></p><p id="trouble" role="alert" hidden></p>
+<div class="do"><button type="button" class="main" id="take">Take it home</button><a class="main quiet" id="open" href="make.html">Open in the workshop</a></div>
+<details><summary>Where it can live</summary><ul><li><a href="deepseek-harness.html">DeepSeek Harness</a> and the app for <a href="windows.html">Windows</a> and <a href="linux.html">Linux</a>: open the mascots’ Settings and press <b>Add a mascot</b>.</li><li>ComfyUI, with Wildcard Pipeline: <b>Settings &gt; Mascots</b>, under Your own mascots.</li><li>ChatGPT: open it in the workshop, and under <b>Take it home</b> download the pet.</li></ul></details>
+<p class="small">You may use it, change it and share it, as long as you say who made it (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). <a id="wrong" href="https://github.com/DumiFlex/pixel-mascots-board/issues">Something wrong with it?</a></p></div>
+<div id="deck"></div></div>
+</section>
+</main>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<script type="module" src="site/board.js?v=133"></script><script type="module" src="site/guide.js?v=133"></script></body></html>

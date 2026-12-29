@@ -102,7 +102,7 @@ São 139 animações, cada uma também em GIF em [`mascots/nook/gifs/`](../../ma
 
 <p><img src="../../starter/trampoline.gif" width="420" alt="Gus pulando em Morel, um cogumelo do arquivo inicial"></p>
 
-Desenhe pelo menos duas animações, escreva o que ele sabe fazer, e ele vive com os outros: **[faça o seu](https://dumiflex.github.io/pixel-mascots/make.html)**. Sem programar. O ponto de partida está em [`starter/`](../../starter), com [todos os campos](../../starter/FORMAT.md). Pets do Codex e folhas do Aseprite também funcionam.
+Desenhe pelo menos duas animações, escreva o que ele sabe fazer, e ele vive com os outros: **[faça o seu](https://dumiflex.github.io/pixel-mascots/make.html)**. Sem programar. O ponto de partida está em [`starter/`](../../starter), com [todos os campos](../../starter/FORMAT.md). Pets do Codex e folhas do Aseprite também funcionam. Mostre-o a todos no **[mural](https://dumiflex.github.io/pixel-mascots/board.html)**, ou leve para casa um que outra pessoa fez.
 
 ## Emojis
 
@@ -146,6 +146,7 @@ Há também figurinhas, de 128 x 128 pixels, 22 para cada mascote. As páginas t
 | [`opencode/`](../../opencode) | O plugin para o OpenCode, para o app de computador e o terminal                                                                                            |
 | [`pi/`](../../pi)             | A extensão para o Pi, para o terminal                                                                                                                      |
 | [`desktop/`](../../desktop)   | O app para a área de trabalho do Windows                                                                                                                   |
+| [`relay/`](../../relay)       | O pequeno servidor pelo qual os mascotes dos amigos se visitam                                                                                             |
 | [`docs/`](..)                 | [Guias](guides/README.md) para cada lugar onde eles vivem, [o padrão dos nossos mascotes](../MASCOTS.md) (em inglês), e como funcionam os lançamentos      |
 | [`starter/`](../../starter)   | Um mascote feito de imagens para começar o seu, e todos os campos do formato                                                                               |
 | [`dist/`](../../dist)         | O player e todos os mascotes em um só arquivo, criado por `npm run build`                                                                                  |

@@ -48,10 +48,10 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
   /* ---- on a window that moves ---- */
   const rides = new WeakMap();
   function ride(moved) {
-    if (!may('windows')) return;
     for (const l of moved)
       for (const p of world()?.pets || []) {
         if (p.held || p.air || p.gone || p.sink || p.busy === 'thrown' || desk.under(p) !== l) continue;
+        if (l.win && !may('windows')) continue;
         const t = now(),
           r = rides.get(p)?.line === l && t - rides.get(p).t < 600 ? rides.get(p) : { line: l, turns: [], dir: 0 },
           v = Math.hypot(l.vx, l.vy),
@@ -203,13 +203,13 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
       { lead: p },
     );
   }
-  /* a window that has just opened: somebody goes and has a look */
-  function visit(win) {
+  /* a window that has just opened, or something else that is new: somebody goes and has a look */
+  function visit(it) {
     const w = world(),
       l = w.pets.filter(free).flatMap(p =>
         w
           .reach(p)
-          .filter(s => desk.lineOf(s.el)?.win === win && s.key !== p.on && s.x1 - s.x0 > p.half * 3)
+          .filter(s => it(desk.lineOf(s.el)) && s.key !== p.on && s.x1 - s.x0 > p.half * 3 && w.roomy(p, s))
           .map(s => [Math.hypot(clamp(p.x, s.x0, s.x1) - p.x, s.y - p.y), p, s]),
       );
     if (!l.length) return false;
@@ -491,8 +491,10 @@ export function createLife({ front = () => null, store, desk, own, say, desktop,
     opened(edges) {
       if (!ready() || !may('windows') || store.settings.wander === 'none' || now() - visited < MINUTE || !edges.length) return;
       visited = now();
-      if (Math.random() < 0.6) setTimeout(() => ready() && visit(edges[0].win), 1200);
+      if (Math.random() < 0.6) setTimeout(() => ready() && visit(l => l?.win === edges[0].win), 1200);
     },
+    /* one of our own things, by its key in desk.js */
+    look: key => ready() && store.settings.wander !== 'none' && visit(l => l?.key === key),
     music(on) {
       if (!on && tunes.kind) silent = now();
       tunes.set(on, now());

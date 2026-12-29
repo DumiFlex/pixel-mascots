@@ -1,0 +1,14 @@
+# The stack for Portainer. Nothing is stored, so there is no volume and nothing to back up.
+services:
+  relay:
+    image: ghcr.io/dumiflex/pixel-mascots-relay:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - '${PORT:-8787}:8787'
+    environment:
+      # how many proxies of your own stand in front of it
+      PROXIES: ${PROXIES:-1}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 128m

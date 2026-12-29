@@ -5,7 +5,16 @@ const LONG = 20000, // ms until it goes
 
 /* root: where it goes, as large as the layer   desk: desk.js   closed(): nothing else is open
    asks(): may it come up at all */
-export function createAsked({ root, desk, store, album, closed, asks = () => true, clock = () => performance.now() }) {
+export function createAsked({
+  root,
+  desk,
+  store,
+  album,
+  closed,
+  t = k => k,
+  asks = () => true,
+  clock = () => performance.now(),
+}) {
   let now = null, // { m, by, card, left, last }
     pending = false,
     missed = 0; // how many in a row you didn't answer
@@ -20,7 +29,12 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
   const seat = () => {
     const p = now.who?.() || store.world?.pets.find(q => q.id === now.by && !q.gone),
       { card } = now,
-      at = p ? { x: p.x, y: p.y, top: p.y - p.high } : now.at,
+      s0 = desk.screens()[0]?.work,
+      /* whoever took it may just have gone in somewhere: then it comes where the others are */
+      q =
+        p ||
+        (!now.at && (store.world?.pets.find(q => now.m.who.includes(q.id) && !q.gone) || store.world?.pets.find(q => !q.gone))),
+      at = q ? { x: q.x, y: q.y, top: q.y - q.high } : now.at || (s0 && { x: (s0.x0 + s0.x1) / 2, y: s0.y1, top: s0.y1 }),
       s = at && desk.screenAt(at.x, at.y);
     if (!s) return false;
     now.at = at;
@@ -52,20 +66,39 @@ export function createAsked({ root, desk, store, album, closed, asks = () => tru
       return missed;
     },
     hide,
-    /* x: { by, shots, on, last, who, first, quiet } from photographer.js. who(): where it stands, when it is none of them.
+    /* x: { by, shots, on, last, who, first, quiet } from photographer.js, or asked: you wanted it yourself. who(): where it stands,
+       when it is none of them.
        quiet: it only goes into the book. Gives the picture, or null when there was nothing to see */
     async show(x) {
       if (!x.quiet) pending = true;
       let m = null;
       try {
         m = await album.shoot(x);
-        if (!m || x.quiet || !asks() || !closed()) return m;
+        if (!m || x.quiet || (!x.asked && !asks())) return m;
+        /* with the panel open there is no room for it: it comes when that is closed, if you don't take too long */
+        for (const from = clock(); !closed() && clock() - from < LONG * 3;) await new Promise(r => setTimeout(r, 250));
+        if (!closed() || (!x.asked && !asks())) return m;
         hide();
-        const card = await album.card(m, x.by, Math.max(1, Math.round(store.world.unit)), what => {
-          missed = 0;
-          hide();
-          album.answer(m.id, what);
-        });
+        const send = async (what, card) => {
+          const r = card.getBoundingClientRect(),
+            ok = await album.out(m.id, what, r.left + r.width / 2, r.top + r.height / 2).catch(e => (console.error(e), false)),
+            p = store.pet(x.by),
+            word = !ok ? (what === 'copy' ? 'copiedNot' : 'shareNot') : what === 'copy' ? 'shot_copied' : '';
+          if (what === 'copy' || !ok) hide();
+          if (word) p?.say(t(word));
+        };
+        const card = await album.card(
+          m,
+          x.by,
+          Math.max(1, Math.round(store.world.unit)),
+          what => {
+            missed = 0;
+            if (['copy', 'send'].includes(what)) return send(what, card);
+            hide();
+            return album.answer(m.id, what);
+          },
+          x.asked,
+        );
         root.append(card);
         now = { m, by: x.by, who: x.who, card, left: LONG, last: clock() };
         step();

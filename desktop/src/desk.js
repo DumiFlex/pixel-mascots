@@ -1,13 +1,17 @@
 /* The desktop as the player sees it: an element for every edge somebody can stand on or hang from, moved along with the
-   real windows. Positions come from the main process, in pixels of the layer. */
-const ON = 600; // px a second: less than this isn't the rest of a quick move
+   real windows. Positions come from the main process, in pixels of the layer. What we put on the desktop ourselves, the picture
+   frame and the panel, says where it is by itself: see `stand`. */
+const ON = 600, // px a second: less than this isn't the rest of a quick move
+  TOP = 40; // so close to the top of a screen there is no room for anybody, as in main/places.js
 export function createDesk({ layer, marks, over = [] }) {
   const lines = new Map(), // key: { el, kind, ...edge }
-    byEl = new WeakMap();
+    byEl = new WeakMap(),
+    ours = new Set(); // the keys of our own things
   let desk = null,
     since = 0, // ms between the last two looks at the windows
     panel = null; // where the panel is: nobody stands behind it
-  const line = (key, kind, e) => {
+  /* gap: ms since the look before, when that was no look at the windows */
+  const line = (key, kind, e, gap = since) => {
     let l = lines.get(key);
     if (!l) {
       l = { key, kind, el: marks.appendChild(document.createElement('i')), vx: 0, vy: 0, at: 0, born: performance.now() };
@@ -25,7 +29,7 @@ export function createDesk({ layer, marks, over = [] }) {
         same = Math.abs(b - a - (d - c)) < 2,
         /* it stood still until the look before this one, so it is at least this fast. A window that only jumps somewhere else
            doesn't go on, and that is no speed: it counts from the second look on */
-        s = fresh ? dt : Math.max(8, Math.min(200, since || 200)) / 1000,
+        s = fresh ? dt : Math.max(8, Math.min(200, gap || 200)) / 1000,
         vx = same ? (a - c) / s : 0,
         vy = (e.y - l.y) / s;
       if (fresh) {
@@ -77,6 +81,7 @@ export function createDesk({ layer, marks, over = [] }) {
         }),
         ...d.ceilings.map(f => line(f.key, 'ceiling', f)),
         ...d.edges.map(e => line(e.key, 'windows', e)),
+        ...ours,
       ]);
       for (const [k, l] of lines)
         if (!keys.has(k)) {
@@ -93,16 +98,32 @@ export function createDesk({ layer, marks, over = [] }) {
       panel = rect;
       if (desk) this.take(desk);
     },
+    /* Something of ours they can stand on: { x0, x1, y } of its upper edge, or nothing when it isn't there any more. Gives the
+       edge, to see whether it moved */
+    stand(key, e) {
+      const s = e && this.screenAt((e.x0 + e.x1) / 2, e.y);
+      if (s && e.y - s.y0 >= TOP) {
+        const l = lines.get(key);
+        if (l && l.x0 === e.x0 && l.x1 === e.x1 && l.y === e.y) return Object.assign(l, { moved: false });
+        ours.add(key);
+        line(key, 'things', { ...e, all: [e.x0, e.x1] }, 16);
+        return lines.get(key);
+      }
+      ours.delete(key);
+      lines.get(key)?.el.remove();
+      lines.delete(key);
+      return null;
+    },
     screens: () => desk?.screens || [],
     /* the screen this point is on, or the nearest */
     screenAt(x, y) {
       const off = s => Math.hypot(Math.max(s.x0 - x, x - s.x1, 0), Math.max(s.y0 - y, y - s.y1, 0));
       return this.screens().reduce((a, s) => (!a || off(s) < off(a) ? s : a), null);
     },
-    /* what this mascot stands on, when that is a window */
+    /* what this mascot stands on, when that is a window or something of ours: it can move */
     under(pet) {
       const l = byEl.get(pet.world.surface(pet.on)?.el);
-      return l?.kind === 'windows' ? l : null;
+      return ['windows', 'things'].includes(l?.kind) ? l : null;
     },
     lineOf: el => byEl.get(el),
     places: [
@@ -113,6 +134,7 @@ export function createDesk({ layer, marks, over = [] }) {
         elements: () => of('windows'),
         of: whole,
       },
+      { id: 'things', apart: true, elements: () => of('things') },
       { id: 'ceiling', hang: true, elements: () => of('ceiling') },
     ],
   };

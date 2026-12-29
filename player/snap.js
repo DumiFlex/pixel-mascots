@@ -63,7 +63,8 @@ const PLAYED = {
 /* how far behind the camera it stands, in drawn pixels in front of its feet. side: the only one it can turn to */
 const GAPS = { gus: 44, moby: 48, cobble: 46, bruno: 46, nook: 36, nimbo: 0, rollo: 50, brick: 34 },
   SIDES = { cobble: -1 },
-  OWN = 34; // how far off somebody with a camera of his own stays
+  OWN = 34, // how far off somebody with a camera of his own stays
+  HELD = [34, 15]; // where he holds it then: how far in front of him and how high
 
 const played = async (s, id, f, press) => {
   const p = s.pet,
@@ -230,7 +231,8 @@ export async function snap(s, { x, d, at }, taken) {
     if (done || !s.open) return;
     done = true;
     s.sound('camera');
-    if (!own) flash(s, at + d * 8 * u, top.y + 4 * u);
+    if (own) flash(s, p.x + d * HELD[0] * p.cell, p.y - HELD[1] * p.cell);
+    else flash(s, at + d * 8 * u, top.y + 4 * u);
     taken();
   };
   const way = WAYS[id] || (PLAYED[id] ? (z, _, go) => played(z, ...PLAYED[id], go) : pressed);
