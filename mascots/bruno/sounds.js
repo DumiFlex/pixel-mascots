@@ -308,7 +308,7 @@
       soak: { 3: 'bubbles', 20: 'bubbles', 39: 'purr', 60: 'bubbles', 80: 'bubbles' },
       yuzus: { 20: 'pop', 21: 'tiptoe', 68: 'pop', 121: 'tweet', 127: 'alarm', 133: 'splash', 150: 'hm' },
       ride: { 21: 'hop', 35: 'hm', 50: 'squeak', 74: 'hop', 86: 'squeak', 98: 'hop' },
-      boom: { 8: 'showdown', 32: 'boom', 60: 'crackle', 72: 'crumble', 100: 'hm', 116: 'hm' },
+      boom: { 8: 'showdown', 54: 'boom', 66: 'crackle', 78: 'crumble', 100: 'hm', 116: 'hm' },
       fine: { 10: 'fire', 26: 'hm', 44: 'crackle', 63: 'sip', 88: 'fire', 110: 'crackle', 122: 'hm', 135: 'tweet' },
       bow: { 6: 'waves', 12: 'romance', 77: 'wind', 116: 'splash' },
       cub: { 11: 'savanna', 60: 'song', 114: 'hm' },

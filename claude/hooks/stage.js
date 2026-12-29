@@ -1167,7 +1167,7 @@ if(!pet)return;let far=Math.abs(pet.x-this.x),reach3=pet.half+this.r;if(far>reac
 1),[a,b]=[P.W,0];for(let n=0;n<looks3;n++){let px=P.draw(id,P.total(id,2)-P.outro(id)+Math.round(round5*n/looks3),{...dress,cycles:3});for(let i=0;i<px.length;i++)px[i]&&(a=Math.min(
 a,i%P.W),b=Math.max(b,i%P.W+1))}let r=a<b?[P.feet.x-a,b-P.feet.x]:[P.body.w/2,P.body.w/2];return seen.set(dress,{...seen.get(dress),[id]:r}),r}var BAR=.5*4e3,late=p=>p.mirrored?BAR/2:0,mod=(a,b)=>(a%b+b)%b,times2=(p,id)=>{let P=p.pack,fps=P.fps(id)/1e3,round5=(P.total(id,2)-P.total(id,1))/fps;return{into:P.intro(id)/fps,out:P.
 outro(id)/fps,round:round5,fits:round5>0&&mod(round5+1,BAR)<2}};function nod(p){let id=p.pick(p.has("nod")?"nod":"quiet"),{round:round5,fits:fits2}=times2(p,id);if(p.loop(id),!fits2)
-return;let at4=mod(now()-late(p),round5);p.player.t0=now()-at4,p.player.f=Math.floor(at4/1e3*p.pack.fps(id))-1}async function listen2(p,from,until3,on3=()=>!0){let id=p.pick("liste\
+return;let t=now(),at4=mod(t-late(p),round5);p.player.t0=t-at4,p.player.f=Math.floor(at4/1e3*p.pack.fps(id))-1}async function listen2(p,from,until3,on3=()=>!0){let id=p.pick("liste\
 n"),{into,out,round:round5}=times2(p,id),first=from+into-late(p),start2=from+mod(-first,BAR);if(await p.wait(Math.max(0,start2-now())),!on3())return;p.seen(id);let over5=!1,cycles=Math.
 max(1,Math.round((until3-start2-into-out)/round5)),done2=p.player.play(id,{dir:p.dir,cycles}).then(()=>over5=!0);for(p.player.t0=Math.min(now(),start2);!over5;)if(await Promise.race(
 [done2,p.wait(200)]),!over5&&!on3())return p.away()}var others=(w,all,key)=>[...w.pets.filter(q=>!all.includes(q)&&!q.gone&&!q.air&&q.key===key),...(w.snailpost?.all||[]).filter(q=>q.surface===key&&q.at).map(q=>({bound:q.x,wide:q.at.

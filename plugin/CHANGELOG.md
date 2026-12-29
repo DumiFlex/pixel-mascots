@@ -14,6 +14,7 @@
 - Fixed: Salty's hats keep their shape when he tilts, and his woolly hat keeps both ear flaps. The print on Nimbo's box stays on the box when he moves.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 - **Nothing comes out of thin air any more.** Everybody's movements were gone through picture by picture. Gus pulls his megaphone and his laptop out from under the wing again instead of just having them, and puts his sunglasses on with his beak. Rollo's hats, helmet and headphones come from behind his back, Nimbo's things slide out from behind him, Salty's golden glove and diamond come from behind the hat. Bruno's chick fetches what it carries, Brick's bricks and pigeon come from above, and snow, ice and flowers go one by one.
+- **Better drawn easter eggs.** 18 of them got new drawings. Salty's monster is a grumpy lump with big teeth, who hangs on to the edge before it slips. Gus shoots at pigs with balloons, Moby is lifted in a cloth by four proper birds, Brick turns to bronze all over and lives in a round igloo, and Nook's wolf looks like a wolf.
 - Fixed: in wide views, pieces of a window or a sliding door no longer turn up on the wrong side of the wall. This was in the rooms of Rollo, Bruno, Gus, Nimbo and Nook.
 
 ## 1.5.0 — 2026-12-29

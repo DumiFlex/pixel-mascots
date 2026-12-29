@@ -23,8 +23,9 @@ export function nod(p) {
     { round, fits } = times(p, id);
   p.loop(id);
   if (!fits) return;
-  const at = mod(now() - late(p), round);
-  p.player.t0 = now() - at;
+  const t = now(), // read once: the clock must not go on between the two lines
+    at = mod(t - late(p), round);
+  p.player.t0 = t - at;
   p.player.f = Math.floor((at / 1000) * p.pack.fps(id)) - 1; // what it has missed is not heard now
 }
 /* Takes its things out, listens and puts them away again, all in time. from: not before then, until: about when it is over.

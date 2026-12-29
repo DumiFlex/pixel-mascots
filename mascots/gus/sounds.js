@@ -451,7 +451,7 @@
       crate: { 7: 'rustle', 17: 'thump', 20: 'tiptoe', 76: 'pop', 97: 'honk' },
       ballet: { 8: 'musicbox', 86: 'glad' },
       wingman: { 20: 'engine', 21: 'montage', 59: 'whoosh', 72: 'whoosh', 112: 'glad' },
-      sling: { 17: 'creak', 37: 'boing', 41: 'yelp', 66: 'whoosh', 82: 'boom', 88: 'crumble' },
+      sling: { 17: 'creak', 37: 'boing', 41: 'yelp', 57: 'pop', 61: 'pop', 66: 'whoosh', 82: 'boom', 88: 'crumble' },
       mirror: { 9: 'mutter', 40: 'accordion', 41: 'twinkle', 96: 'honk' },
       knife: { 15: 'saber', 18: 'spy', 98: 'hiss' },
       reeds: { 1: 'rustle', 14: 'rustle', 28: 'mutter', 40: 'glad', 50: 'rustle', 68: 'rustle' },
