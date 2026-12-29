@@ -46,6 +46,7 @@ Object.assign(R, {
   mouth: [15, 12], tongue: { open: 'egg-lick', at: [15, 12], colour: '#ff6f91' }, pranks: { tongue: 3 },
   swim: { id: 'drag-paddle', deep: 7 },                                                              // when the page is under water (player/water.js)
   watches: { notice: ['look', '!'], warn: ['wait-hop'], ouch: ['hide'], blame: ['stuck-shrug', 'Again?'], gotcha: ['wait-sign'], laugh: ['tickle-giggle'] }, // what it does while others are on stage
+  games: { hand: 'copies', glad: 'done-cheer', bite: [15, 7, 5] }, // when it plays with you, see mascots/README.md
   onlooker: { wakes: 0.4, nosy: 0.6, shy: 0.7, own: ['long-coffee', 'dice', 'snack'] }, // while others are on stage: his eyes are there at once, the rest of him isn't so sure
   crowd: { ghost: 'scared', shark: 'scared', giant: 'scared', 'hat-tentacle': 'scared', 'hat-snake': 'scared', disco: 'dance', yarn: 'laugh', snowballs: 'laugh', lick: 'laugh', pipe: 'laugh', eyes: 'scared' }, // how the others take his easter eggs
   shake: { flicker: true, after: ['stuck-shrug'] }, // held and shaken: what flies off, and what he thinks of it afterwards

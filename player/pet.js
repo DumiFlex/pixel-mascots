@@ -2423,6 +2423,7 @@ export class Pet {
       this.taps = 0;
     }, 900);
     w.count(this, 'tap');
+    if (w.games.has(this)) return; // it is playing with you already
     if (this.air || this.busy === 'secret' || this.busy === 'moment' || (this.busy === 'tap' && this.taps < 4)) return;
     const woke = this.asleep;
     if (woke) w.count(this, 'wake');

@@ -30,6 +30,7 @@ En Linux, cada escritorio deja que una app sepa más o menos cosas. Los ajustes 
 ## Primeros pasos
 
 - Haz clic en una mascota para hacerle cosquillas, arrástrala adonde quieras, haz clic derecho o pulsa los tres puntos a su lado para un pequeño menú: una foto que puedes copiar al momento, un snack, un atuendo, el libro, silencio y su panel.
+- **Play** en ese menú empieza un pequeño juego con esa mascota, allí mismo en tu escritorio y solo con el ratón: piedra, papel o tijera, atrapar snacks o recuperar tu llave mientras no mira. Cada uno dura menos de un minuto. Ganar da experiencia, y la primera victoria del día también un snack. Un clic en cualquier otro sitio lo termina. Cuando tengas un momento tranquilo, puede que una te invite a jugar. En GNOME con Wayland solo hay piedra, papel o tijera, porque allí nadie le dice a la aplicación dónde está el puntero.
 - Si tu escritorio muestra iconos junto al reloj, uno de ellos también abre el panel, y su menú las manda a todas fuera. Si no hay ninguno, abre **Pixel Mascots** otra vez y aparecerá el panel.
 - **Settings › Places** tiene las pantallas que pueden usar y, donde pueden subirse a las ventanas, una opción para cada programa. **Settings › App** dice si arrancan al iniciar sesión.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después. En GNOME con Wayland solo lo notan con algunos programas: con los demás, desactívalas mientras tanto con **Settings › Mascots › Show mascots**.

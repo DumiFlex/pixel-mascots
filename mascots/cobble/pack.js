@@ -79,6 +79,7 @@ PIXEL_MASCOTS.cobble = {
   mouth: [5, 15], bald: 'none', hot: true,                                                   // for the scenes with the others: where his mouth is, what he wears without a hat, and that water boils around him
   swim: { sinks: true, after: 'sneeze', say: 'Rocks do not float.' },                                // when the page is under water (player/water.js)
   watches: { notice: ['tap-foot', '!'], warn: ['wave', '$?!'], ouch: ['hatslip'], blame: ['grumpy', 'Typical.'], gotcha: ['tap-foot', 'I knew it.'], laugh: ['giggle'] }, // what it does while others are on stage
+  games: { hand: 'turns', glad: 'dance', bite: [0, 11, 7] }, // when it plays with you, see mascots/README.md
   onlooker: { wakes: 0.8, nosy: 0.3, shy: 0.1, own: ['cairn', 'chip', 'relight', 'firefly'] }, // while others are on stage: he has seen better
   crowd: { lava: 'scared', green: 'scared', rps: 'laugh', press: 'scared', moai: 'laugh', space: 'scared', dragon: 'scared', giant: 'scared', melt: 'scared', chase: 'laugh', party: 'dance', joke: 'laugh', broom: 'laugh', snowball: 'laugh' }, // how the others take his easter eggs
   shake: { bits: o => ['#6d6a7a', '#8a8494', '#4a4756', LAVA[o.lava] ? turned(L1, LAVA[o.lava]) : L1], after: ['grumpy', 'relight'] }, // held and shaken: what flies off, and what he thinks of it afterwards

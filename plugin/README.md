@@ -51,7 +51,7 @@ You choose the first one. The others follow as it gains levels, or all at once w
 ## Use it
 
 - **Click** a mascot to say hello, **drag** it to put it somewhere else, or throw it.
-- **Right-click** it, or press the three dots beside it, for its panel: snacks, outfits, finds and settings.
+- **Right-click** it, or press the three dots beside it, for its panel: snacks, outfits, small games, finds and settings.
 - In the panel, the moon makes them quiet, the loudspeaker is the sound, and the plus lets somebody new in.
 
 It works on its own and next to the Claude Code Style plugin.

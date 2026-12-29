@@ -30,6 +30,7 @@ Linux desktops differ in how much an app may know, and the settings only offer w
 ## First steps
 
 - Click a mascot to tickle it, drag it anywhere, right-click it or press the three dots beside it for a small menu: a photo you can copy right away, a snack, an outfit, the book, quiet for now, and its panel.
+- **Play** in that menu starts a small game with this mascot, right there on your desktop and only with the mouse: rock, paper, scissors, catching snacks, or getting your key back while it looks away. Each takes less than a minute. A win brings experience, the first one of the day a snack too. A click anywhere else ends it. When you have a quiet moment, one of them may ask you for a game. On GNOME under Wayland there is only rock, paper, scissors, because nobody tells the app there where the pointer is.
 - If your desktop shows icons by the clock, one of them opens the panel too, and its menu sends everybody away. Where there is none, start **Pixel Mascots** again to open the panel.
 - **Settings › Places** has the screens they may use and, where they can stand on windows, a choice for each program. **Settings › App** has whether they start when you log in.
 - When something fills the screen, a game or a film, they leave it and come back afterwards. On GNOME under Wayland they only notice some programs: for the others, switch them off meanwhile with **Settings › Mascots › Show mascots**.

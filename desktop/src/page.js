@@ -76,6 +76,8 @@ async function begin() {
     t: say,
     onMenu: (id, keys) => !open && !!quick?.show(id, keys),
     starter: true,
+    points: !can.blind, // nobody says where the pointer is there, so no games that follow it
+    invites: () => !open && !locked && !focus.on && !quick?.open && !desk.now?.full,
     places: desk.places.filter(p => can.windows || p.id !== 'windows'),
     screens: desk.screens,
     snail: { runsOn: 30, hush: () => focus.on },
@@ -410,7 +412,15 @@ async function begin() {
     store.world?.wake();
     if (open) frame();
   });
-  desktop.on('front', r => (front = r ?? undefined));
+  desktop.on('front', r => {
+    front = r ?? undefined;
+    /* you went to another window: that is a click somewhere else, only that nobody tells us of those */
+    const { on } = store.world?.games || {},
+      at = r && JSON.stringify(r);
+    if (!on || !at) return;
+    on.front ??= at;
+    if (on.front !== at) store.world.games.stop();
+  });
   desktop.on('idle', s => life?.idle(s));
   desktop.on('music', on => {
     playing = on;

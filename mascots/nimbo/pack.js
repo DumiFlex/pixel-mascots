@@ -45,6 +45,7 @@ Object.assign(own, {
   hands: { items: kit.ITEMS, rect: kit.rect, at: [0, -1], hook: [0, 2], up: true, whole: kit.whole, cell: kit.cell }, // what he can carry, how a thing is drawn, and where his grip is from the spot his things are drawn at
   mouth: [5, 14], swim: { id: 'walk', deep: 12, say: 'I made this.' },
   watches: { notice: ['ping'], warn: ['wave', '$!'], ouch: ['scared', 'Need help?'], blame: ['think', 'Really?'], gotcha: ['tick', 'Case closed.'], laugh: ['fluff'] }, // what it does while others are on stage
+  games: { hand: 'counts', bite: [0, 15, 8] }, // when it plays with you, see mascots/README.md
   onlooker: { wakes: 0.3, nosy: 0.8, shy: 0.5, own: ['signal', 'fluff'] }, // while others are on stage: he wants to help, from not too near
   crowd: { twister: 'scared', zeus: 'scared', thumbs: 'scared', bsod: 'laugh', sheep: 'laugh', clocktower: 'scared', hamster: 'laugh', strawberry: 'laugh', goblins: 'scared', chart: 'laugh' }, // how the others take his easter eggs
   shake: { bits: ['#8fd6ff', '#5b9bec', '#ffffff'], after: 'drizzle' },

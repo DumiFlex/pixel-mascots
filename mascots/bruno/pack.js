@@ -40,6 +40,7 @@ Object.assign(own, {
   mouth: [22, 19],
   swim: { id: 'float', deep: 9 },                                                                    // when the page is under water (player/water.js)
   watches: { notice: ['chirp'], warn: ['chirp', 'Hey!'], ouch: ['oops'], blame: ['stare', 'Hm.'], gotcha: ['butterfly', 'Oh.'], laugh: ['giggle'] }, // what it does while others are on stage
+  games: { hand: 'stays', bite: [20, 8, 7] }, // when it plays with you, see mascots/README.md
   onlooker: { wakes: 1.5, nosy: 0.2, shy: 0, own: ['preen', 'scratch', 'leaf', 'yawn'] }, // while others are on stage: it would take more than that
   crowd: { ripple: 'scared', boom: 'scared', fine: 'scared', duel: 'scared', flood: 'scared', wig: 'laugh', cub: 'laugh', space: 'scared' }, // how the others take his easter eggs
   slots: LOOKS,

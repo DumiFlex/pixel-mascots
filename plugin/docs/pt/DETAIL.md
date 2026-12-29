@@ -17,7 +17,7 @@ Comece com um, acabe com todos de uma vez.
 
 - **Situação.** Eles pensam, escrevem e usam ferramentas junto com a resposta. Os subagentes aparecem como pequenos ajudantes. Quando um chat precisa de você, um mascote avisa, e clicar nele abre esse chat.
 - **Cuidados.** Respostas prontas rendem petiscos. Alimentar e brincar dá experiência. Ninguém passa fome e nada nunca se perde.
-- **Brincar.** Arremesse, faça cócegas, passe a bola. O que eles trazem faz alguma coisa quando você clica.
+- **Brincar.** Arremesse, faça cócegas, passe a bola. O que eles trazem faz alguma coisa quando você clica. Ou jogue com um deles: pedra, papel e tesoura, pegar petiscos ou recuperar sua chave enquanto ele olha para o outro lado.
 - **Juntos.** Eles fazem festas, apostam corrida, se vestem de heróis, fogem da pedra do Salty, roubam a cena uns dos outros e às vezes um peixe.
 - **Moedas e estações.** Os níveis trazem moedas para roupas, cores e petiscos, e o correio caracol também, que passa até duas vezes por dia enquanto você trabalha. Cada estação tem suas próprias roupas, grátis quando ela chega.
 - **Achados.** Cada mascote tem seus próprios segredos e conquistas. As conquistas são medalhas: a maioria começa no bronze e segue para prata e ouro.

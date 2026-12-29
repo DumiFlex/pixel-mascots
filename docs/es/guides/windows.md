@@ -19,6 +19,7 @@ Para probarlas sin instalar, elige el archivo zip, descomprímelo y abre **Pixel
 ## Primeros pasos
 
 - Haz clic en una mascota para hacerle cosquillas, arrástrala adonde quieras, haz clic derecho o pulsa los tres puntos a su lado para un pequeño menú: una foto que puedes copiar o compartir al momento, un snack, un atuendo, el libro, silencio y su panel. El icono junto al reloj también abre el panel. En su menú las mandas a todas fuera y las traes de vuelta.
+- **Play** en ese menú empieza un pequeño juego con esa mascota, allí mismo en tu escritorio y solo con el ratón: piedra, papel o tijera, atrapar snacks o recuperar tu llave mientras no mira. Cada uno dura menos de un minuto. Ganar da experiencia, y la primera victoria del día también un snack. Un clic en cualquier otro sitio lo termina. Cuando tengas un momento tranquilo, puede que una te invite a jugar.
 - **Settings › Places** dice de cada programa, en **Programs**, si pueden estar sobre sus ventanas. DeepSeek Harness queda fuera desde el principio, porque puede tener sus propias mascotas.
 - Allí están también las pantallas que pueden usar. **Settings › App** dice si arrancan con Windows.
 - Cuando algo llena la pantalla, un juego o una película, se van y vuelven después.

@@ -19,6 +19,7 @@ To try them without installing, take the zip file instead, unpack it and start *
 ## First steps
 
 - Click a mascot to tickle it, drag it anywhere, right-click it or press the three dots beside it for a small menu: a photo you can copy or share right away, a snack, an outfit, the book, quiet for now, and its panel. The icon by the clock opens the panel too, and its menu sends everybody away until you bring them back.
+- **Play** in that menu starts a small game with this mascot, right there on your desktop and only with the mouse: rock, paper, scissors, catching snacks, or getting your key back while it looks away. Each takes less than a minute. A win brings experience, the first one of the day a snack too. A click anywhere else ends it. When you have a quiet moment, one of them may ask you for a game.
 - **Settings › Places** has the screens they may use, and says for each program, under **Programs**, whether they may stand on its windows. DeepSeek Harness is left out from the start, because it can have mascots of its own.
 - **Settings › App** has whether they start with Windows.
 - When something fills the screen, a game or a film, they leave it and come back afterwards.

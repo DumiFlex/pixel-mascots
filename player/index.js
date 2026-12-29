@@ -6,6 +6,7 @@ export { onCanvas, paint, sharp } from './animator.js';
 export { tidy } from './tidy.js';
 export { achievementsFor, achievementsOf, medalDay, secretsOf } from './book.js';
 export { COIN, coinIcon } from './coin.js';
+export { DIE, pictureOf } from './games.js';
 export { badge, hasIcon, icon } from './icons.js';
 export {
   CHOICES,

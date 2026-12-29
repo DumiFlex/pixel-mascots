@@ -23,6 +23,7 @@ export const GAP = {
   egg: { never: Infinity, rarely: 45, sometimes: 15, often: 5 }, // the setting "surprises"
   scene: 10, // something they do together
   steal: 90, // somebody walks into an easter egg
+  game: 120, // somebody asks you for a small game (games.js), where the host lets them
 };
 /* the setting "wander" makes that longer or shorter */
 const BUSY = { none: 1.5, little: 1.5, some: 1, lots: 0.25 };
@@ -86,7 +87,7 @@ export function cleanPace(raw) {
     times = (o, ids) => Object.fromEntries(ids.filter(k => isTime(o?.[k])).map(k => [k, Math.round(o[k])]));
   return {
     t: isTime(r.t) ? Math.round(r.t) : 0,
-    due: times(r.due, ['egg', 'scene', 'steal']),
+    due: times(r.due, ['egg', 'scene', 'steal', 'game']),
     rare: times(r.rare, Object.keys(RARE)),
     past: (Array.isArray(r.past) ? r.past : []).filter(x => typeof x === 'string' && x.length < 80).slice(-KEPT),
   };

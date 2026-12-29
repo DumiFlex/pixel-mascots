@@ -191,6 +191,38 @@ export function createPages(kit) {
     );
   }
 
+  /* the small games you play with it, see player/games.js */
+  function Games({ pack }) {
+    const s = useStore(),
+      pet = s.pet(pack.id),
+      list = (pet && s.world?.games.list(pet)) || [];
+    if (!list.length) return null;
+    return h(
+      'section',
+      null,
+      h('div', { className: 'pxm-title' }, h('h3', null, t('game')), h('small', null, t('gameHelp'))),
+      h(
+        'div',
+        { className: 'pxm-row' },
+        list.map(id =>
+          h(
+            'button',
+            {
+              key: id,
+              type: 'button',
+              disabled: !free(s, pack),
+              onClick: () => {
+                s.world.games.start(id, pet);
+                kit.acted?.(pack.id);
+              },
+            },
+            t(`game_${id}`),
+          ),
+        ),
+      ),
+    );
+  }
+
   function Care({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
@@ -245,6 +277,7 @@ export function createPages(kit) {
           t('stats', { fed: count('feed'), played: count('play'), days: own.days || 1 }),
         ),
       ),
+      h(Games, { pack }),
       h(Together, { pack }),
       kit.extra?.care && h(kit.extra.care, { off: !s.writable }),
     );

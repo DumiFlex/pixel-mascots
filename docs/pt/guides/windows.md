@@ -19,6 +19,7 @@ Para experimentar sem instalar, escolha o arquivo zip, descompacte e abra o **Pi
 ## Primeiros passos
 
 - Clique em um mascote para fazer cócegas, arraste para qualquer lugar, clique com o botão direito ou nos três pontos ao lado para um pequeno menu: uma foto que você pode copiar ou compartilhar na hora, um petisco, uma roupa, o livro, silêncio e o painel. O ícone ao lado do relógio também abre o painel. No menu dele você manda todos embora e chama de volta.
+- **Play**, nesse menu, começa um joguinho com esse mascote, ali mesmo na área de trabalho e só com o mouse: pedra, papel e tesoura, pegar petiscos ou recuperar sua chave enquanto ele olha para o outro lado. Cada um dura menos de um minuto. Ganhar dá experiência, e a primeira vitória do dia também um petisco. Um clique em qualquer outro lugar termina o jogo. Quando você tiver um momento tranquilo, um deles pode chamar você para jogar.
 - **Settings › Places** diz, para cada programa em **Programs**, se eles podem ficar nas janelas dele. O DeepSeek Harness fica de fora desde o início, porque pode ter seus próprios mascotes.
 - As telas que eles podem usar também ficam lá. **Settings › App** diz se começam junto com o Windows.
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois.

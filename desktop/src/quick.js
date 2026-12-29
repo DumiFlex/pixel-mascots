@@ -1,7 +1,7 @@
 /* The small card the three dots and a right-click open: what you do most, and the way to the whole panel. It stays where it came
    up, never takes the keyboard by itself, and goes when you click somewhere else or the pointer has been away for a moment. */
 import { bought } from '../../player/rules.js';
-import { paint } from '../../player/index.js';
+import { DIE, paint, pictureOf } from '../../player/index.js';
 
 const GAP = 8, // px that stay free at the edge of the screen
   FAR = 90, // px from the card and the mascot: that far the pointer is away
@@ -179,21 +179,22 @@ export function createQuick({ root, desk, store, does, pointer, t, clock = () =>
     add(head, 'span', '', [t('atLevel', { n: p.level }), p.peckish && t('quick_hungry')].filter(Boolean).join(' · '));
     const grid = add(e, 'div', 'pxm-tiles'),
       ink = getComputedStyle(e).color,
-      button = (to, fn) => {
+      button = (to, fn, stays = false) => {
         const b = add(to, 'button', '');
         b.type = 'button';
         b.setAttribute('role', 'menuitem');
         b.onclick = () => {
-          hide(true);
+          if (!stays) hide(true);
           fn();
         };
         return b;
       },
-      tile = (word, pic, fn, n) => {
-        const b = button(grid, fn);
+      tile = (word, pic, fn, n, stays) => {
+        const b = button(grid, fn, stays);
         b.append(drawn(pic, pic.w > 14 ? 1.5 : 2.5));
         add(b, 'span', '', t(word));
         if (n) add(b, 'em', '', n);
+        return b;
       };
     tile('quick_photo', iconOf('photo', ink), () => does.photo(p));
     tile(
@@ -206,6 +207,40 @@ export function createQuick({ root, desk, store, does, pointer, t, clock = () =>
       },
       left,
     );
+    /* the games come in the place of all this, in a card of the same size */
+    const { games } = store.world,
+      list = games.list(p);
+    if (list.length)
+      tile(
+        'quick_play',
+        DIE,
+        () => {
+          e.style.height = `${e.offsetHeight}px`;
+          e.classList.add('pxm-games');
+          grid.replaceChildren();
+          for (const id of list) {
+            const b = button(grid, () => games.start(id, p)),
+              pic = pictureOf(id, pack);
+            add(b, 'i', '').append(drawn(pic, pic.w > 14 ? 1.5 : 2.5));
+            const text = add(b, 'span', '');
+            add(text, 'b', '', t(`game_${id}`));
+            add(text, 'small', '', t(`quick_${id}`));
+          }
+          foot.className = 'pxm-whole pxm-back';
+          foot.textContent = t('quick_back');
+          foot.onclick = () => {
+            const n = make(p);
+            n.style.translate = e.style.translate;
+            n.style.animation = 'none';
+            e.replaceWith(n);
+            now.card = n;
+            n.querySelector(now.keys ? '.pxm-play' : 'button')?.focus({ preventScroll: true });
+          };
+          if (now.keys) grid.querySelector('button').focus();
+        },
+        0,
+        true,
+      ).className = 'pxm-play';
     tile('quick_looks', iconOf('looks', ink), () => does.panel(p.id, 'looks'));
     tile('quick_book', iconOf('book', ink), () => does.book());
     tile(calm ? 'quick_loud' : 'quick_quiet', iconOf(calm ? 'loud' : 'quiet', ink), () =>

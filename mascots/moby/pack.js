@@ -38,6 +38,7 @@ Object.assign(own, {
   mouth: [19, 8],
   swim: { id: 'walk', deep: 9, say: 'Finally.' },                                                    // when the page is under water (player/water.js)
   watches: { notice: ['wave', '!'], warn: ['slap', '$!'], ouch: ['scared'], blame: ['ponder'], gotcha: ['bubbles', 'Ohhh!'], laugh: ['spout'] }, // what it does while others are on stage
+  games: { hand: 'late', bite: [16, 6, 7] }, // when it plays with you, see mascots/README.md
   onlooker: { wakes: 1, nosy: 0.55, shy: 0.3, own: ['itch', 'bubbles'] }, // while others are on stage
   crowd: { angry: 'scared', kaiju: 'scared', petunia: 'scared', probe: 'scared', orchestra: 'dance', rainbow: 'dance', fluent: 'laugh', balloon: 'laugh' }, // how the others take his easter eggs
   shake: { from: 'mouth', out: ['shell', 'bottle', 'boat', 'duck', 'starfish', 'anchor'] }, // held and shaken: what flies off, and what he thinks of it afterwards

@@ -19,6 +19,7 @@ Pour les essayer sans installer, prends plutôt le fichier zip, décompresse-le 
 ## Premiers pas
 
 - Clique sur une mascotte pour la chatouiller, fais-la glisser où tu veux, fais un clic droit ou clique sur les trois points à côté pour un petit menu : une photo à copier ou à partager tout de suite, un en-cas, une tenue, le livre, le calme et son panneau. L'icône près de l'horloge ouvre aussi le panneau. Son menu les fait toutes partir, puis revenir.
+- **Play**, dans ce menu, lance un petit jeu avec cette mascotte, là, sur ton bureau et seulement avec la souris : pierre, feuille, ciseaux, attraper des en-cas ou reprendre ta clé pendant qu’elle regarde ailleurs. Chacun dure moins d’une minute. Gagner donne de l’expérience, et la première victoire du jour un en-cas en plus. Un clic n’importe où ailleurs l’arrête. Quand tu as un moment calme, l’une d’elles peut te proposer une partie.
 - **Settings › Places** dit pour chaque programme, sous **Programs**, si elles peuvent se tenir sur ses fenêtres. DeepSeek Harness est exclu dès le début, car il peut avoir ses propres mascottes.
 - Les écrans qu'elles peuvent utiliser y sont aussi. **Settings › App** dit si elles démarrent avec Windows.
 - Quand quelque chose remplit l'écran, un jeu ou un film, elles le quittent et reviennent après.

@@ -17,7 +17,7 @@ Start with one, end up with all of them at once.
 
 - **Status.** They think, write and use tools along with the answer. Subagents show up as little helpers. When a chat needs you, a mascot says so, and clicking it opens that chat.
 - **Care.** Finished answers earn snacks. Feeding and playing gives experience. Nobody starves and nothing is ever lost.
-- **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it.
+- **Play.** Throw them, tickle them, pass the ball. What they bring you does something when you click it. Or play a small game with one of them: rock, paper, scissors, catch the snack, or get your key back while it looks away.
 - **Together.** They throw parties, race, dress up as heroes, run from Salty's boulder, steal each other's show and sometimes a fish.
 - **Coins and seasons.** Levels bring coins for outfits, colours and snacks, and so does the snail post, which comes by up to twice a day while you work. Every season has clothes of its own, free once it is here.
 - **Finds.** Every mascot has its own secrets and achievements. Achievements are medals: most start in bronze and go on to silver and gold.

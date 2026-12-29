@@ -30,6 +30,7 @@ Unter Linux darf eine App je nach Desktop unterschiedlich viel wissen. Die Einst
 ## Erste Schritte
 
 - Klicke auf ein Maskottchen, um es zu kitzeln, zieh es irgendwohin, Rechtsklick oder die drei Punkte daneben öffnen ein kleines Menü: ein Foto, das du gleich kopieren kannst, ein Snack, ein Outfit, das Buch, Ruhe und sein Panel.
+- **Play** in diesem Menü startet ein kleines Spiel mit diesem Maskottchen, direkt auf deinem Desktop und nur mit der Maus: Schere, Stein, Papier, Snacks fangen oder dir deinen Schlüssel zurückholen, während es wegschaut. Jedes dauert weniger als eine Minute. Ein Sieg bringt Erfahrung, der erste am Tag auch einen Snack. Ein Klick irgendwo anders beendet es. Wenn du gerade nichts tust, fragt dich vielleicht auch eins von ihnen. Unter GNOME mit Wayland gibt es nur Schere, Stein, Papier, weil der App dort niemand sagt, wo der Mauszeiger ist.
 - Zeigt dein Desktop Symbole neben der Uhr, öffnet eins davon auch das Panel, und sein Menü schickt alle weg. Gibt es dort keins, starte **Pixel Mascots** noch einmal, dann öffnet sich das Panel.
 - **Settings › Places** hat die Bildschirme, die sie benutzen dürfen, und, wo sie auf Fenstern stehen können, eine Wahl für jedes Programm. **Settings › App** hat, ob sie beim Anmelden starten.
 - Wenn etwas den Bildschirm füllt, ein Spiel oder ein Film, gehen sie weg und kommen danach zurück. Unter GNOME mit Wayland merken sie das nur bei manchen Programmen: Schalte sie bei den anderen so lange mit **Settings › Mascots › Show mascots** aus.

@@ -21,6 +21,8 @@
                    A host where that can't be noticed calls store.world.wake() then, and says here how many ms it takes there
                    from asking for a frame to getting one, or false for a step in every frame
      glides        false: walking, they are only moved with every new drawing, for a host that fills in the way itself
+     points, invites()  the small games, see games.js: false where nobody says where the pointer is, and may somebody ask you for
+               one by itself now. Without it nobody asks
      version, asks   what runs here, and who is asked for a newer one, for the settings; both are up to the host
      offer(news)  there is a newer version of what they live in: { version, notes, update, key } or null. notes is an address,
                update() starts it, and without a version `key` names it. newer: that, with `hid` when you closed the line about
@@ -76,6 +78,8 @@ export function createMascots({
   onOpen,
   onPanel,
   onMenu,
+  points,
+  invites,
   still,
   quakes,
   lands,
@@ -483,6 +487,8 @@ export function createMascots({
           if (!onPanel?.(id, tab)) s.show(id, tab);
         },
         onMenu,
+        points,
+        invites,
         quakes,
         lands,
         screens,

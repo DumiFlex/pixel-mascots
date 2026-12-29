@@ -164,7 +164,7 @@ export function carriedAlong(x, was, is, half = 0) {
 /* ---- levels ---- */
 /* the first TOOLS steps of an answer count, so hundreds of them don't make a grown-up overnight */
 export const TOOLS = 4;
-export const XP = { done: 6, tool: 1, helper: 2, fed: 3, play: 2, secret: 5, thing: 2, badge: 8 };
+export const XP = { done: 6, tool: 1, helper: 2, fed: 3, play: 2, game: 6, secret: 5, thing: 2, badge: 8 };
 export const levelXp = level => 15 * (level - 1) ** 2;
 export const levelOf = xp => Math.min(MAX_LEVEL, 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 15)));
 export const progress = xp => {
@@ -386,7 +386,7 @@ export const hungry = (own, settings) => settings.hunger && own.empty >= HUNGRY;
    { v, awards: [what was earned on the page they live on, for good], met: [ids of those who moved in], anew: how often everything was started over,
      pace: { t: seconds on screen, due, rare, past }, from odds.js, once something happened by itself,
      snail: how far the snail post is, from parcels.js, where there is one,
-     purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, trips: { <background>: paid }, day, lucky: found by luck that day },
+     purse: { found: coins found, made: coins to make up for a mascot that started over, rooms: { <id>: paid }, trips: { <background>: paid }, day, lucky: found by luck that day, won: the last day a small game brought a snack },
      away: the same as pets, for mascots that are not here right now,
      pets: { <id>: { name, xp, bought: { 'wear:<id>': paid }, wear, colour, back: '' for its own place or another background, snacks: { <food>: n }, empty, place, at, secrets: [ids], badges: [ids], medals: { <achievement>: { step, at } }, n: { <counter>: n }, day, days } } } */
 const counters = raw =>
@@ -430,6 +430,7 @@ const cleanPurse = raw => {
     trips: paid(p.trips, isId),
     day: isDay(p.day) ? p.day : '',
     lucky: count(p.lucky),
+    won: isDay(p.won) ? p.won : '',
   };
 };
 export function cleanSave(raw, packs) {
@@ -538,6 +539,7 @@ export function mergeSaves(a, b, packs) {
       trips: { ...d.trips, ...c.trips },
       day: late.day,
       lucky: c.day === d.day ? Math.max(c.lucky, d.lucky) : late.lucky,
+      won: c.won >= d.won ? c.won : d.won,
     };
   }
   if (other.snail && (!out.snail || other.anew > out.anew))

@@ -773,6 +773,36 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
 .pxm-whole::after {
   content: '›';
 }
+/* the games, one under the other */
+.pxm-games {
+  display: flex;
+  flex-direction: column;
+}
+.pxm-games .pxm-tiles {
+  flex: 1;
+  grid-template-columns: 1fr;
+}
+.pxm-games .pxm-tiles button {
+  grid-template: none / 52px 1fr;
+  height: auto;
+  padding: 6px 12px 6px 6px;
+  text-align: left;
+}
+.pxm-games .pxm-tiles button > span {
+  display: grid;
+  justify-self: start;
+}
+.pxm-games small {
+  color: var(--pxm-dim);
+}
+.pxm-quick .pxm-back {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pxm-back::after {
+  content: '‹';
+}
 @media (prefers-reduced-motion: reduce) {
   .pxm-quick {
     animation: none;

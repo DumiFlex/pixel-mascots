@@ -30,6 +30,7 @@ No Linux, cada área de trabalho deixa um app saber mais ou menos coisas. As con
 ## Primeiros passos
 
 - Clique em um mascote para fazer cócegas, arraste para qualquer lugar, clique com o botão direito ou nos três pontos ao lado para um pequeno menu: uma foto que você pode copiar na hora, um petisco, uma roupa, o livro, silêncio e o painel.
+- **Play**, nesse menu, começa um joguinho com esse mascote, ali mesmo na área de trabalho e só com o mouse: pedra, papel e tesoura, pegar petiscos ou recuperar sua chave enquanto ele olha para o outro lado. Cada um dura menos de um minuto. Ganhar dá experiência, e a primeira vitória do dia também um petisco. Um clique em qualquer outro lugar termina o jogo. Quando você tiver um momento tranquilo, um deles pode chamar você para jogar. No GNOME com Wayland só há pedra, papel e tesoura, porque lá ninguém diz ao aplicativo onde está o ponteiro.
 - Se a sua área de trabalho mostra ícones ao lado do relógio, um deles também abre o painel, e o menu dele manda todos embora. Se não houver nenhum, abra o **Pixel Mascots** de novo para ver o painel.
 - **Settings › Places** tem as telas que eles podem usar e, onde podem ficar em cima das janelas, uma opção para cada programa. **Settings › App** diz se começam quando você entra na sessão.
 - Quando algo ocupa a tela toda, um jogo ou um filme, eles saem e voltam depois. No GNOME com Wayland eles só percebem isso com alguns programas: com os outros, desligue-os enquanto isso em **Settings › Mascots › Show mascots**.

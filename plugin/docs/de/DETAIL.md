@@ -17,7 +17,7 @@ Fang mit einem an, am Ende sind alle auf einmal da.
 
 - **Status.** Sie denken, schreiben und benutzen Werkzeuge im Takt der Antwort. Subagenten erscheinen als kleine Helfer. Wenn ein Chat dich braucht, sagt es dir ein Maskottchen, und ein Klick darauf öffnet diesen Chat.
 - **Pflege.** Fertige Antworten bringen Snacks. Füttern und Spielen gibt Erfahrung. Niemand verhungert, und nichts geht je verloren.
-- **Spielen.** Wirf sie, kitzle sie, spiel ihnen den Ball zu. Was sie dir bringen, tut etwas, wenn du darauf klickst.
+- **Spielen.** Wirf sie, kitzle sie, spiel ihnen den Ball zu. Was sie dir bringen, tut etwas, wenn du darauf klickst. Oder spiel ein kleines Spiel mit einem von ihnen: Schere, Stein, Papier, Snacks fangen oder dir deinen Schlüssel zurückholen, während es wegschaut.
 - **Zusammen.** Sie feiern Partys, laufen um die Wette, verkleiden sich als Helden, rennen vor Saltys Felsbrocken weg, stehlen einander die Show und manchmal einen Fisch.
 - **Münzen und Saison.** Level bringen Münzen für Outfits, Farben und Snacks, und die Schneckenpost auch, die bis zu zweimal am Tag kommt, während du arbeitest. Jede Saison hat eigene Kleidung, kostenlos, sobald sie da ist.
 - **Funde.** Jedes Maskottchen hat eigene Geheimnisse und Erfolge. Die Erfolge sind Medaillen: Die meisten beginnen mit Bronze und gehen mit Silber und Gold weiter.

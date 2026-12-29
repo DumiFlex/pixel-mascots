@@ -270,6 +270,101 @@
   vertical-align: middle;
   image-rendering: pixelated;
 }
+/* the small games: the sign that keeps the score, and what you can show */
+.pxm-layer .pxm-score,
+.pxm-layer .pxm-hand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  display: flex;
+  animation: pxm-in 0.16s ease-out;
+}
+/* what comes down passes in front of the sign */
+.pxm-layer .pxm-falls {
+  z-index: 8;
+}
+.pxm-layer .pxm-score {
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: #1b1f2e;
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.25);
+}
+.pxm-layer .pxm-score.pxm-watch {
+  background: #a3322a;
+}
+.pxm-layer .pxm-score button {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  line-height: 1;
+  color: inherit;
+  background: rgb(255 255 255 / 0.16);
+}
+.pxm-layer .pxm-score button:hover {
+  background: rgb(255 255 255 / 0.32);
+}
+.pxm-layer .pxm-hand {
+  gap: 8px;
+}
+.pxm-layer .pxm-hand button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.12),
+    0 3px 10px rgb(0 0 0 / 0.2);
+  transition: opacity 0.15s;
+}
+.pxm-layer .pxm-hand.pxm-on button {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pxm-layer .pxm-hand:not(.pxm-on) button:not(.pxm-mine) {
+  opacity: 0.55;
+}
+.pxm-layer .pxm-hand.pxm-on button:hover,
+.pxm-layer .pxm-hand button.pxm-mine {
+  background: #e6ebff;
+  box-shadow:
+    0 0 0 3px #4d6bfe,
+    0 3px 10px rgb(0 0 0 / 0.2);
+}
+.pxm-layer .pxm-hand button[data-is='won'] {
+  background: #dff5e3;
+  box-shadow: 0 0 0 3px #2f9e52;
+}
+.pxm-layer .pxm-hand button[data-is='lost'] {
+  background: #ffe3df;
+  box-shadow: 0 0 0 3px #d1493c;
+}
+.pxm-layer .pxm-score button:focus-visible,
+.pxm-layer .pxm-hand button:focus-visible {
+  outline: 2px solid var(--pxm-accent, #4d6bfe);
+  outline-offset: 2px;
+}
+.pxm-hand canvas {
+  image-rendering: pixelated;
+}
+.pxm-layer .pxm-plays .pxm-more {
+  display: none;
+}
 /* the name of what lies around, in a small bubble of its own */
 .pxm-layer .pxm-tag {
   z-index: 7;

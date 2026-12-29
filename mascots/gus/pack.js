@@ -45,6 +45,7 @@ Object.assign(own, {
   mouth: [21, 32],
   swim: { id: 'walk', deep: 9 },                                                                     // when the page is under water (player/water.js)
   watches: { notice: ['flap', '!'], warn: ['honk'], ouch: ['ruffle'], blame: ['stare', 'Not me!'], gotcha: ['proud', 'Ha!'], laugh: ['party'] }, // what it does while others are on stage
+  games: { hand: 'late', cheats: true, glad: 'sniggers', sad: 'sulk', bite: [24, 17, 7] }, // when it plays with you, see mascots/README.md
   onlooker: { wakes: 0.2, nosy: 0.95, shy: 0.35, own: ['preen', 'oneleg'] }, // while others are on stage: first there, and as close as it gets
   crowd: { kong: 'scared', scream: 'scared', knife: 'scared', roll: 'dance', flappy: 'laugh', wall: 'laugh', sling: 'laugh', crate: 'scared', choir: 'dance' }, // how the others take his easter eggs
   recalls: { odds: .5, lines: ['Oh. Right. Wings.', 'I can FLY?', 'Meant to do that.', 'Nearly forgot.'] },    // thrown, he sometimes remembers what the wings are for

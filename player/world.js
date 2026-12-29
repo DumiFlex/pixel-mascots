@@ -22,6 +22,7 @@ import { Odds } from './odds.js';
 import { order } from './order.js';
 import { Nest } from './nest.js';
 import { Post } from './post.js';
+import { Games } from './games.js';
 
 const STEP = 28, // px between two cards they just step over
   LIFT = 6; // px a card may rise or grow under the pointer
@@ -77,6 +78,8 @@ export class World {
     parcels = null,
     naps = null,
     glides = true,
+    points = true,
+    invites,
   }) {
     Object.assign(this, {
       layer,
@@ -99,6 +102,7 @@ export class World {
       heard,
       avoid,
       naps, // for a host that calls wake() itself for whatever moves: () => how many ms before a frame it has to be asked for one, or false for no naps
+      points, // false: nobody says where the pointer is while it is on something else, so no games that follow it
       glides, // false: the host lets them glide from one place to the next by itself
       stirred: now(),
       pets: [],
@@ -135,6 +139,7 @@ export class World {
     this.manners = new Manners(this);
     this.sounds = new Sounds(this);
     this.company = new Company(this);
+    this.games = new Games(this, invites); // invites: () => may one of them ask you for a game by itself now
     this.offs = [];
     const on = (name, fn, o) => {
         addEventListener(name, fn, o);
@@ -164,6 +169,7 @@ export class World {
       e => {
         touch();
         this.tag.press();
+        this.games.press(e);
         const b = layer.getBoundingClientRect(); // a tap on what one of them says sends it away; what is under it gets the tap as well
         for (const p of this.pets) {
           const s = p.bubble && !p.asking && p.said;
@@ -922,6 +928,7 @@ export class World {
     for (const p of this.pets) this.safely(() => p.think(t), p);
     this.safely(() => this.manners.step());
     this.safely(() => this.company.step(t));
+    this.safely(() => this.games.think());
     this.ask();
     this.safely(() => this.post.step(t));
     this.safely(() => this.snailpost.think(t));
