@@ -11,6 +11,8 @@ import { BOX, HOARD, OPEN } from './story-art.js';
 import { BALLOONS, BLOCKS, CLAMS, COFFIN, FACE, FLYING, PUDDLE, SHARDS, SHUT } from './treasure-art.js';
 import { ease, hill, lerp } from './util.js';
 
+/* what p says to the last thing the spade hits */
+const SAYS = { hard: 'Clonk?', ice: 'Clink?', nothing: 'Nothing here?' };
 const COLD = ['#ffffff', '#d3f0fc', '#8cc8e8'],
   WET = ['#dff6ff', '#8fd3f0', '#ffffff'],
   DUST = ['#f8dfa0', '#ecc67e', '#dfae5e'];
@@ -52,7 +54,7 @@ function map(o) {
   return {
     ...box,
     knock: 'knock',
-    says: 'Clonk?',
+    says: SAYS.hard,
     async come() {
       await rise(s, box.shut(), 1100);
       await s.wait(500);
@@ -69,7 +71,7 @@ function ice(o) {
   return {
     ...box,
     knock: 'clink',
-    says: 'Clink?',
+    says: SAYS.ice,
     half: 24,
     async break() {
       const block = put(BLOCKS[0]);
@@ -120,7 +122,7 @@ function sand({ s, p, u, x, y, put, spray, others }) {
   let lid, coffin;
   return {
     knock: 'knock',
-    says: 'Clonk?',
+    says: SAYS.hard,
     half: 28,
     high: 40,
     from: 22,
@@ -176,7 +178,7 @@ function deep({ s, p, u, x, y, put, others }) {
   };
   return {
     knock: 'knock',
-    says: 'Clonk?',
+    says: SAYS.hard,
     half: 30,
     high: 44,
     from: 22,
@@ -227,7 +229,7 @@ function sky(o) {
   const sway = k => 7 * u * Math.sin(k * Math.PI * 3) * (1 - k);
   return {
     ...box,
-    says: 'Nothing here?',
+    says: SAYS.nothing,
     async come() {
       await s.wait(600);
       s.sound('wind', { loud: 0.6 });
