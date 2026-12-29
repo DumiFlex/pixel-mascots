@@ -877,6 +877,8 @@ add('think', 'Thinking', 'Thinks out loud', { pose: f => ({ ...breathe(f), side:
 add('rounds', 'Thinking', 'Walks up and down in there', { len: 96, pose: f => { const s = f < 48 ? lerp(-13, 13, f / 48) : lerp(13, -13, (f - 48) / 48); return { side: clamp(s, -11, 11), steady: 1, in: f % 8 < 4 ? 0 : 1, face: 0, noarms: 1, lean: -.62 * clamp(s, -11, 11), by: 1, lx: f < 48 ? 1 : -1, ly: 1, eye: 'half' }; } });
 /* the lamp in there, on its wire */
 const hanging = a => t => { const x = Math.round(6 + 3 * Math.sin(a)); for (let j = 0; j < 2; j++) win(t, Math.round(lerp(6, x, j / 2)), j, 1, 1, INK); win(t, x - 2, 2, 5, 1, '#8c1f2b'); win(t, x - 1, 3, 3, 1, '#fffbe6'); };
+/* in a street of his own kind, see player/doubles.js. lit: whether his light is on */
+add('evening', 'With the others', 'Has his light on in the evening', { len: 96, pose: (f, o = {}) => ({ ...breathe(f), light: o.lit === false ? 0 : 1, in: o.lit === false ? 3 : 0, side: 0, eye: o.lit === false ? 'shut' : f > 40 && f < 44 ? 'shut' : 'calm', lx: 1, ly: 0 }) });
 add('lamp', 'Thinking', 'Has the light on late', { len: 96, pose: f => { const z = [30, 34, 70].some(s => f >= s && f < s + 2); return { light: z ? .2 : .8, in: 5, side: 0, lx: f % 48 < 24 ? -1 : 1, ly: 1, eye: 'half', room: hanging(.9 * wave(f, 1)) }; }, fx: (d, f) => { for (let i = 0; i < 2; i++) { const a = f * .13 + i * 3; raw(d, 36 + 13 * Math.cos(a * 1.7), 18 + 6 * Math.sin(a * 2.3), '#ffe9a0'); } } });
 
 // writing the answer

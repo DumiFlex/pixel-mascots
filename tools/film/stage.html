@@ -40,7 +40,7 @@
 <script type="module">
   import { createMascots, css, packs } from '../../dist/pixel-mascots.mjs';
   const $ = id => document.getElementById(id),
-    { cast, at = {}, wear, ledge } = window.TAKE;
+    { cast, at = {}, wear, ledge, friends = [] } = window.TAKE;
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
   /* something shorter than the screen to stand on, like a message box: its [left, right, bottom, height] */
   if (ledge) {
@@ -79,6 +79,8 @@
     for (const id of cast) mascots.wear(id, wear[id] || wear);
   }
   mascots.mount($('layer'));
+  /* the others of its kind, who are visiting: [{ id, pack, colour, wear, at }] */
+  for (const { id, pack, ...how } of friends) mascots.world.welcome(id, pack, { place: 'ground', ...how });
   mascots.world.sounds.touch();
   /* somebody strokes it: a pointer comes in, and clicks four times */
   const stroke = id => {

@@ -6,6 +6,7 @@ import { ease, el, hill, lerp, now, row } from './util.js';
 import { middle, outside, showOf, wide, shows } from './order.js';
 import { Scene } from './scene.js';
 import { borrow, holds, lies, mouth } from './hands.js';
+import { DOUBLES } from './doubles.js';
 import { PRANKS, Ice, aside } from './pranks.js';
 import { Onlooker, brave, temperOf } from './crowd.js';
 import { WAKE } from './odds.js';
@@ -151,7 +152,8 @@ export const GROUP = {
          front than the one before */
       all = [p0, ...l.map(g => g.pet)].sort((a, b) => b.high - a.high),
       n = all.length,
-      step = clamp(Math.min(s.ground.y * 0.26, s.ground.y - all[0].high * 1.3) / n, 0, 8 * u),
+      tall = s.ground.y - s.screen.y0,
+      step = clamp(Math.min(tall * 0.26, tall - all[0].high * 1.3) / n, 0, 8 * u),
       runs = q => q.pack.moves.run || q.pack.moves.walk,
       /* its nose while it runs, that is what counts at both lines */
       nose = new Map(all.map(q => [q, ((q.dir = d), q.front(runs(q).id, 0))])),
@@ -314,7 +316,7 @@ export const GROUP = {
 };
 
 /* everything somebody has in mind with somebody else */
-const SCENES = { ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...COURT, ...DRAGON, ...NESTS };
+const SCENES = { ...DOUBLES, ...PRANKS, ...PLAYS, ...PESKY, ...MISCHIEF, ...HOUSECALLS, ...COURT, ...DRAGON, ...NESTS };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
   anyone: () => true,
@@ -435,7 +437,7 @@ export class Together {
     return bondOf(this.world.save, pair(p.id, q.id));
   }
   bond(p, q, n) {
-    if (!n || p === q) return;
+    if (!n || p === q || p.friend || q.friend) return;
     const w = this.world,
       k = pair(p.id, q.id),
       was = bondOf(w.save, k),
@@ -525,13 +527,14 @@ export class Together {
     if ((make?.whole || WHOLE.includes(id)) && !asked && this.world.pets.some(p => p.air || BUSY.includes(p.busy))) return false;
     if (!make) return !!GROUP[id] && !!lead && this.others(lead, asked).length > 0;
     const l = lead ? [lead] : this.world.pets;
-    return l.some(p => !p.held && make.lead(p) && this.partners(id, p, asked).length > 0);
+    return l.some(p => !p.held && make.lead(p) && this.partners(id, p, asked).length > (make.few || 2) - 2);
   }
   /* do these mascots have what it takes for it? For a button, whatever they are doing now */
   possible(id, ids) {
     if (id === 'steal') return ids.length > 1;
-    const make = this.scene(id),
-      l = this.world.packs.filter(p => ids.includes(p.id)).map(pack => ({ pack }));
+    const make = this.scene(id);
+    if (make.few) return this.world.pets.filter(p => ids.includes(p.id) && make.lead(p)).length >= make.few;
+    const l = this.world.packs.filter(p => ids.includes(p.id)).map(pack => ({ pack }));
     return l.some(p => make.lead(p) && l.some(q => q !== p && (!make.with || make.with(q, p))));
   }
   partners(id, lead, asked) {
@@ -828,7 +831,7 @@ export class Together {
         );
       if (mood > RIVALS && Math.random() < 0.3) this.bond(q, p, 1);
       /* and then it shows how it would have done it */
-      const own = q.pack.copies?.[`${p.id}:${stage.secret?.id}`];
+      const own = q.pack.copies?.[`${p.pack.id}:${stage.secret?.id}`];
       if (own && Math.random() < TRY) await q.play(own);
       await q.back();
     }, 'watch');
@@ -847,7 +850,7 @@ export class Together {
       : [];
     return own.concat(
       Object.entries(TWISTS).flatMap(([id, t]) =>
-        (t.for ? t.for.includes(`${p.id}:${egg.id}`) : drawn)
+        (t.for ? t.for.includes(`${p.pack.id}:${egg.id}`) : drawn)
           ? l.filter(q => !t.by || t.by(q)).map(q => ({ id, egg, by: q, often: t.for ? 1 : 0.1 }))
           : [],
       ),

@@ -397,7 +397,7 @@ export const RIVALS = {
   hydrants: {
     nice: true,
     for: ['nimbo:captcha'],
-    by: q => q.id === 'brick',
+    by: q => q.pack.id === 'brick',
     play: async (s, g, id) => {
       const p = s.pet,
         q = g.pet,

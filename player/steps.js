@@ -20,7 +20,7 @@ export function runner({ pics, mixed, has }) {
     if (!is) return true;
     if (is.level && pet.level < is.level) return false;
     if (is.wears && !wears(pet.wears, [is.wears])) return false;
-    if (is.here && !w.pets.some(p => p.id === is.here && p !== pet && !p.gone)) return false;
+    if (is.here && !w.pets.some(p => p.pack.id === is.here && p !== pet && !p.gone)) return false;
     if (is.mood) {
       const tie = q ? w.together.tie(pet.id, q.id) || 'neither' : '';
       if (tie !== is.mood) return false;
@@ -191,7 +191,7 @@ export function runner({ pics, mixed, has }) {
                   ? from(q, 'middle')
                   : x.at === 'up'
                     ? [p.x, p.y - p.high - far]
-                    : [clamp(p.x + p.dir * far * 1.6, 8, s.w - 8), p.y];
+                    : [clamp(p.x + p.dir * far * 1.6, p.view.x0 + 8, p.view.x1 - 8), p.y];
               tell(a, z => z.play(z.pick('kick'), { rate: 1.6 }));
               await s.wait(200);
               const it = s.prop(pic, x0, y0);

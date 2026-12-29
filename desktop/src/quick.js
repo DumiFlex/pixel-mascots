@@ -258,6 +258,7 @@ export function createQuick({ root, desk, store, does, pointer, t, clock = () =>
     show(id, keys = false) {
       const p = store.pet(id),
         same = now?.p === p;
+      if (p?.friend) return false; // what you can do with a visitor comes with the visits
       hide();
       if (same) return true;
       const s = p && desk.screenAt(p.x, p.y);

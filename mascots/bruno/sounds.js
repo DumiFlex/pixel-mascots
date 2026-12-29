@@ -314,6 +314,7 @@
       cub: { 11: 'savanna', 60: 'song', 114: 'hm' },
       zen: { 8: 'gong', 12: 'dojo', 66: 'purr', 103: 'bell' },
       wig: { 33: 'romance', 84: 'wind', 101: 'hm' },
+      standoff: { 5: 'showdown', 36: 'wind', 62: 'tick', 84: 'tick', 106: 'hm', 120: 'thump', 130: 'yawn', 144: 'thump', 192: 'snore', 244: 'alarm', 270: 'tweet' },
       duel: { 5: 'showdown', 36: 'wind', 44: 'creak', 60: 'tick', 100: 'tick', 116: 'pop', 121: 'thump', 158: 'tweet' },
       sub: { 22: 'alarm', 29: 'splash', 48: 'bubbles', 49: 'spy', 80: 'bell', 110: 'bell', 136: 'splash' },
       flake: { 12: 'twinkle', 51: 'sneeze' },

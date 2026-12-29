@@ -81,7 +81,7 @@ export class Referee {
     this.el.style.width = W * this.cell + 'px';
     s.parts.add(this.el);
     /* the one on Bruno is this one: while it works, he has nobody on his back */
-    this.home = s.world.pets.find(p => p.id === 'bruno' && p.on === s.pet.key) || null;
+    this.home = s.world.pets.find(p => p.pack.id === 'bruno' && p.on === s.pet.key) || null;
     if (this.home) this.lone(true);
     s.risks.push(() => this.home && this.lone(false));
     let last = '';
@@ -125,7 +125,8 @@ export class Referee {
   /* to the place it watches from: from his back, or from the nearer side */
   async come(x, y) {
     const { s, home } = this;
-    this.x = home ? home.x : x < s.w / 2 ? -40 : s.w + 40;
+    const { x0, x1 } = s.sky(y);
+    this.x = home ? home.x : x < (x0 + x1) / 2 ? x0 - 40 : x1 + 40;
     this.y = home ? home.y - home.high * 0.8 : y - 60;
     this.post = [x, y];
     await this.fly(x, y);
@@ -141,7 +142,7 @@ export class Referee {
       book = s.world.together.book,
       red = (book.get(p.id) || 0) > 0,
       card = red ? 'red' : 'yellow',
-      side = p.x > s.w / 2 ? -1 : 1,
+      side = p.x > (p.view.x0 + p.view.x1) / 2 ? -1 : 1,
       sound = (name, o) => s.world.sounds.effect(name, { x: p.x, scene: s, ...o });
     if (red) book.delete(p.id);
     else book.set(p.id, 1);
@@ -160,7 +161,7 @@ export class Referee {
     if (p.pack.sounds?.make?.protest) setTimeout(() => s.open && s.world.sounds.cue(p, 'protest'), red ? 1100 : 550);
     if (red) setTimeout(() => s.open && s.world.sounds.effect('boo', { loud: 0.5, scene: s }), 700);
     /* it lives on Bruno, so he gets his card with a kiss */
-    const kind = p.id === 'bruno';
+    const kind = p.pack.id === 'bruno';
     if (kind) s.burst(p.x, p.y - p.high, ['#ff7d9c', '#ffb3c4'], 10, 40 * s.u, 2 * s.u);
     const upset = tell(p, x => x.act(kind ? 'tap' : 'failed', { rate: 1.4 }), 4000);
     await s.wait(1500);
@@ -173,7 +174,10 @@ export class Referee {
   async leave() {
     const { s, home } = this;
     if (home) await this.fly(home.x, home.y - home.high * 0.75);
-    else await this.fly(this.x < s.w / 2 ? -60 : s.w + 60, this.y - 60, 900);
+    else {
+      const { x0, x1 } = s.sky(this.y);
+      await this.fly(this.x < (x0 + x1) / 2 ? x0 - 60 : x1 + 60, this.y - 60, 900);
+    }
     if (home) this.lone(false);
     this.home = null;
     this.gone = true;

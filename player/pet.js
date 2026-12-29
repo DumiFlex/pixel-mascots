@@ -28,11 +28,13 @@ const BESIDE = 1.1;
 /* how far in front of it the coin comes to rest in its `coin` animation, in drawn pixels */
 const COIN_AT = 34.5;
 export class Pet {
-  constructor(world, pack) {
+  /* friend: for one that is only visiting, see welcome() in world.js. Its id is its own then, so what a mascot is goes by pack.id */
+  constructor(world, pack, friend = null) {
     Object.assign(this, {
       world,
       pack,
-      id: pack.id,
+      friend,
+      id: friend?.id || pack.id,
       x: 0,
       y: 0,
       dir: 1,
@@ -79,7 +81,7 @@ export class Pet {
     this.arrive();
   }
   get own() {
-    return this.world.save.pets[this.id];
+    return this.friend?.own || this.world.save.pets[this.id];
   }
   get name() {
     return this.own.name || this.pack.name;
@@ -359,6 +361,7 @@ export class Pet {
   async recover() {
     this.size = this.flat = 1;
     this.lane = this.row = 0;
+    this.player.bare = null;
     this.under = false;
     if (this.air && !this.world.water?.holds(this)) await this.fall();
     if (this.gone) {
@@ -527,7 +530,7 @@ export class Pet {
   }
   /* a mascot of your own can be gone from the list while the last of it is still falling */
   seen(id) {
-    if (this.world.watched[this.id]?.has(id)) this.world.count(this, 'anim:' + id);
+    if (this.world.watched[this.pack.id]?.has(id)) this.world.count(this, 'anim:' + id);
   }
   /* ---- getting about ---- */
   async walk(x, kind) {
@@ -1125,7 +1128,7 @@ export class Pet {
   /* how much air there is below its feet */
   above() {
     const l = this.world.standing(this).filter(s => !s.hang && this.x >= s.x0 && this.x <= s.x1 && s.y >= this.y);
-    return Math.min(this.world.layer.clientHeight, ...l.map(s => s.y)) - this.y;
+    return Math.min(this.world.bottom(this.x), ...l.map(s => s.y)) - this.y;
   }
   /* Oh, right: wings. It brakes with everything it has, and then flies on as if that had been the plan */
   async remember(vx, vy) {
@@ -1711,7 +1714,7 @@ export class Pet {
   /* ---- secrets ---- */
   /* switched off: found once, and from then on only when you ask for it */
   muted(id) {
-    return this.own.secrets.includes(id) && this.world.settings.muted.includes(`${this.id}:${id}`);
+    return this.own.secrets.includes(id) && this.world.settings.muted.includes(`${this.pack.id}:${id}`);
   }
   /* what came with a costume is only played in it, also when somebody asks for it */
   dressed(s) {
