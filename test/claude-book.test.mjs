@@ -7,6 +7,8 @@ import { inbox, outbox, unwrap, wrap } from '../claude/src/mail.js';
 import { shelf } from '../claude/src/shelf.js';
 import { cleanFlat, pack, unpack } from '../desktop/src/flat/film.js';
 import { png } from '../desktop/src/flat/png.js';
+import { sheet } from '../desktop/src/flat/sheet.js';
+import { Pen } from '../desktop/src/flat/pen.js';
 import { deflate, inflate } from '../desktop/src/flat/zip.js';
 
 test('whoever is given $ outside register.js is a function declaration: Claude Code refuses the mod otherwise', () => {
@@ -103,6 +105,16 @@ test('a saved picture goes to Downloads, never over another one, and its name ca
   await assert.rejects(shelf($, 'save', 'x.exe', 'AAAA'), /not a picture/);
 });
 
+test('both files of the mod can be loaded, whichever comes first', async () => {
+  for (const f of ['stage', 'album']) {
+    const { spawnSync } = await import('node:child_process'),
+      url = new URL(`../claude/hooks/${f}.js`, import.meta.url).href,
+      r = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(url)})`], {
+        encoding: 'utf8',
+      });
+    assert.equal(r.status, 0, r.stderr);
+  }
+});
 /* A mod has only what Claude Code gives it, and node has more, so nothing else here would notice */
 test('the mod asks for nothing that Claude Code doesn’t have', () => {
   for (const f of ['album', 'shared', 'stage'])
@@ -148,6 +160,71 @@ test('a picture is a PNG of its size', async () => {
     v = new DataView(b.buffer);
   assert.deepEqual([...b.subarray(1, 4)], [80, 78, 71]);
   assert.deepEqual([v.getUint32(16), v.getUint32(20)], [3, 2]);
+});
+
+/* the pixels of a file whose rows are all told as they are */
+const plain = b => {
+  const v = new DataView(b.buffer),
+    [w, h] = [v.getUint32(16), v.getUint32(20)],
+    raw = inflateSync(b.subarray(41, 41 + v.getUint32(33))),
+    px = new Uint32Array(w * h),
+    all = new Uint8Array(px.buffer);
+  for (let y = 0; y < h; y++) {
+    assert.equal(raw[y * (w * 4 + 1)], 0);
+    all.set(raw.subarray(y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1)), y * w * 4);
+  }
+  return px;
+};
+test('a page drawn for Claude is the same PNG, however it repeats itself', async () => {
+  let n = 11;
+  const dice = k => (n = (n * 48271) % 2147483647) % k;
+  for (const [w, h, kinds] of [
+    [1, 1, 1],
+    [90, 40, 3],
+    [66, 30, 900],
+    [9000, 5, 4], // rows so long that the one above is out of reach
+  ]) {
+    const px = new Uint32Array(w * h);
+    for (let y = 0; y < h; y++)
+      if (y % 3 && dice(5)) px.copyWithin(y * w, (y - 1) * w, y * w);
+      else
+        for (let x = 0; x < w;)
+          for (let v = (dice(kinds) * 0x01234567) >>> 0, k = 1 + dice(70); k-- && x < w;) px[y * w + x++] = v;
+    assert.deepEqual(plain(await sheet({ width: w, height: h, px })), px, `${w} by ${h}`);
+  }
+});
+test('the quick ways to draw give what the slow one gives', () => {
+  let n = 5;
+  const dice = k => (n = (n * 48271) % 2147483647) % k,
+    canvas = (w, h) => ({
+      width: w,
+      height: h,
+      turn: 0,
+      px: Uint32Array.from({ length: w * h }, () => [0, 0xff102030, 0x80405060][dice(3)]),
+    });
+  for (let i = 0; i < 60; i++) {
+    const from = canvas(9, 7),
+      a = canvas(40, 30),
+      b = { ...a, px: a.px.slice() },
+      size = [9, 18, 13, 27][dice(4)],
+      at = [dice(30) - 8, dice(24) - 6],
+      pens = [a, b].map(c => new Pen(c));
+    pens[1].lay = function (room, px, cols, line) {
+      this.put(room, (p, q) => px[line(q) + cols[p - room[0]]]);
+    };
+    pens[1].tint = function (room, v) {
+      this.put(room, () => v);
+    };
+    for (const p of pens) {
+      p.imageSmoothingEnabled = false;
+      p.drawImage(from, ...at, size, size);
+      p.fillStyle = '#ff000080';
+      p.fillRect(at[1], at[0], 11, 9);
+      p.fillStyle = '#00ff00';
+      p.fillRect(at[1] + 3, at[0] + 3, 4, 3);
+    }
+    assert.deepEqual(a.px, b.px);
+  }
 });
 
 test('no file of the mod is over 1 MB: Claude Code would not load it', () => {

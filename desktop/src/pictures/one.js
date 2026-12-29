@@ -82,7 +82,7 @@ export function onePage(p, im, k, side, t) {
   if (side) fold(q, -1, PAGE.x, t, there);
   else fold(q, 1, PAGE.x + PAGE.w * 2 - 1 - (b - a), t, there);
   x.restore();
-  write(x, { w: ONE, h: BOOK.h }, k, q.high);
+  write(x, k, q.high);
   const { note } = p;
   return { picture: c, p: { ...p, w: ONE, spots, note: note && side ? { ...note, x: note.x - (b - a) } : undefined } };
 }

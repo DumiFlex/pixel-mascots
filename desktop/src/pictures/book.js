@@ -3,7 +3,7 @@
 import { paint } from '../../../player/index.js';
 import { month, weekday } from '../dates.js';
 import { show } from './show.js';
-import { DARK, Print, box, dice, dim, dots, grain, line, make, measure, mix } from './grid.js';
+import { DARK, Print, box, dice, dim, dots, grain, letter, line, make, measure, mix } from './grid.js';
 
 const PAPER = '#fdf4df',
   SHADE = '#eddfc1',
@@ -187,7 +187,15 @@ const spot = (p, does, x, y, w, h, label, more) => p.spots.push({ does, x, y, w,
 
 /* ---- the open book, with nothing on it yet ---- */
 /* half: only one page is seen at a time, and each of them gets its own fold then (one.js) */
-export function open(tab, t, half, news) {
+/* A page takes a while where there is no browser. So these stop now and then, and whoever draws there gives the others a turn
+   (album.js); `whole` goes on until it is done */
+export const whole = steps => {
+  let q;
+  do q = steps.next();
+  while (!q.done);
+  return q.value;
+};
+export function* open(tab, t, half, news) {
   const p = new Print(BOOK.w, BOOK.h),
     { x } = p;
   layers(p);
@@ -213,7 +221,9 @@ export function open(tab, t, half, news) {
     p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
     mark(p, BX + BW + w - 7, y + 3, news?.[k]);
   });
+  yield;
   leather(x, BX, BY, BW, BH);
+  yield;
   for (const [a, b, i, j] of [
     [BX + 2, BY + 2, 1, 1],
     [BX + BW - 3, BY + 2, -1, 1],
@@ -231,7 +241,9 @@ export function open(tab, t, half, news) {
   for (let i = 0; i < 900; i++)
     box(x, r() > 0.5 ? '#f8ebcf' : '#fffaeb', PX + r() * (PW * 2 - 2), PY + r() * (PH - 1), r() > 0.7 ? 2 : 1, 1);
   /* it bends down towards the middle, and is a little darker at the edges */
-  for (let y = 0; y < PH; y++)
+  yield;
+  for (let y = 0; y < PH; y++) {
+    if (y % 100 === 99) yield;
     for (let i = 0; i < 30; i++) {
       const v = (1 - i / 30) ** 2;
       for (const a of half ? [] : [MID - 1 - i, MID + i])
@@ -239,6 +251,7 @@ export function open(tab, t, half, news) {
       if (i < 10)
         for (const a of [PX + i, PX + PW * 2 - 1 - i]) if ((1 - i / 10) * 0.55 > grain(a, y)) box(x, '#f3e5c5', a, PY + y);
     }
+  }
   if (half) return p;
   for (let y = 0; y < PH; y += 1) box(x, '#a98a5c', MID, PY + y);
   for (let i = 0; i < 4; i++) {
@@ -418,10 +431,11 @@ const SCATTER = {
 };
 /* day: { at, under, page, season, feet, sits, lines, note, moments: [{ id, name, wide, laid, cut, card: { laid, cut } }] }
    first: no page of this day lies before this one, so what happened and what you wrote is here */
-export function dayPages(day, t) {
-  const p = open('days', t, day.half, day.news),
+export function* dayPages(day, t) {
+  const p = yield* open('days', t, day.half, day.news),
     { x } = p,
     d = new Date(day.at);
+  yield;
   /* the leaf of a calendar */
   under(x, LEFT, PY + 13, 38, 42);
   soft(x, DARK, LEFT - 1, PY + 12, 40, 44, 2);
@@ -457,6 +471,7 @@ export function dayPages(day, t) {
   });
   for (let i = 0; day.first && i < 6; i++) for (let a = 0; a < 284; a += 3) box(x, RULE, LEFT + 2 + a, y + 4 + i * 17, 2, 1);
   steps(p, day.feet, LEFT + 112, y + 5 * 17 + 13, 11);
+  yield;
   /* the other page. A wide one lies across it, else the second one is a card and lies beside the others */
   const wide = rest[0]?.wide,
     [one, two, three] = wide ? [rest[0], null, rest[1]] : rest;
@@ -473,6 +488,7 @@ export function dayPages(day, t) {
     stick(three, three, RIGHT + 14, PY + 190);
     tape(p, RIGHT + 14 + 38, PY + 185, 40, 'stripes');
   }
+  yield;
   /* what you wrote takes the room that is left */
   const top = PY + (two ? 80 + two.card.laid.print.h : wide || one ? 214 : 60),
     from = three || two ? RIGHT + 146 : RIGHT + 4,
@@ -582,12 +598,12 @@ const risen = (m, w, n) => k => {
   mark(p, w - 9, 6, n);
   const [o, g] = make(c.width * k, c.height * k);
   g.drawImage(c, 0, 0, o.width, o.height);
-  write(g, { w, h: c.height }, k, p.high || []);
+  write(g, k, p.high);
   return o;
 };
 /* slots, kept: the six pockets of each page: { id, name, laid, cut, fresh }, { shape, hint, nr } or nothing */
-export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t) {
-  const p = open('cards', t, half, news);
+export function* cardPages({ who, crew, slots, kept, page, turns, half, news }, t) {
+  const p = yield* open('cards', t, half, news);
   const { x } = p;
   /* one tab for each of them, with its head */
   const y = BY - TAB.h - 2,
@@ -607,6 +623,7 @@ export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t
       ...(seen < w ? { rise: risen(m, w, n) } : { lit: [1, 5, 1, 0] }),
     });
   });
+  yield;
   /* behind the book */
   const book = make(BOOK.w, BOOK.h);
   book[1].drawImage(p.c, 0, 0);
@@ -614,6 +631,7 @@ export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t
   x.drawImage(tabs[0], 0, 0);
   x.drawImage(book[0], 0, 0);
 
+  yield;
   /* who they are of */
   soft(x, DARK, LEFT - 1, PY + 6, 50, 49, 4);
   soft(x, GOLD[1], LEFT, PY + 7, 48, 47, 4);
@@ -633,9 +651,10 @@ export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t
     if (i < who.got) (box(x, '#ffffffaa', a, PY + 40, b - a, 2), box(x, '#00000022', a, PY + 46, b - a, 1));
   }
   const place = (side, i) => [(side ? RIGHT + 4 : LEFT) + (i % 3) * 98, PY + 63 + Math.floor(i / 3) * 144];
-  const fill = (side, l) => {
+  const fill = function* (side, l) {
     let i = 0;
     for (const s of l) {
+      yield;
       const [a, b] = place(side, i),
         w = s?.laid ? s.laid.print.w : 88;
       pocket(p, a, b, w);
@@ -661,10 +680,10 @@ export function cardPages({ who, crew, slots, kept, page, turns, half, news }, t
       i += w > 100 ? 2 : 1;
     }
   };
-  fill(0, slots);
+  yield* fill(0, slots);
   p.title(t('book_rest'), RIGHT + 4, PY + 29, { colour: INK });
   p.small(who.rest, RIGHT + 4, PY + 45, { colour: SOFT, size: 9 });
-  fill(1, kept);
+  yield* fill(1, kept);
   numbers(p, page);
   turn(p, turns, t, news);
   crew.forEach((m, i) => mark(p, seats[i].a + seats[i].seen - 5, y + 2, m.id !== who.id && news?.of(m.id)));
@@ -1068,23 +1087,21 @@ export function asks({ laid, cut, word, keys }) {
 }
 
 /* all of it at k times the size */
-export function printBook(p, k) {
+export function* printBook(p, k) {
   const [c, x] = make(p.w * k, p.h * k);
   x.drawImage(p.c, 0, 0, p.w * k, p.h * k);
+  yield;
   for (const { laid, cut, picture, x: a, y: b, w, h } of p.lies) {
     x.imageSmoothingEnabled = !!picture && k % 2 > 0; // the small ones look from further away
     if (picture) x.drawImage(picture, a * k, b * k, w * k, h * k);
     else x.drawImage(show(laid, cut, k)[0], a * k, b * k);
+    yield;
   }
   x.imageSmoothingEnabled = false;
   x.drawImage(p.over, 0, 0, p.w * k, p.h * k);
-  for (const l of [p.words, p.high || []]) write(x, p, k, l);
+  yield;
+  for (const l of [p.words, p.high || []]) write(x, k, l);
   return c;
 }
 /* words over a picture that is k times the size of p */
-export function write(x, { w, h }, k, words) {
-  if (!words?.length) return;
-  const q = new Print(w, h);
-  q.words = words;
-  x.drawImage(show({ print: q }, null, k)[0], 0, 0);
-}
+export const write = (x, k, words) => words?.length && letter(x, words, k);

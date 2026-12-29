@@ -1,5 +1,5 @@
 /* What the book of moments asks of a page besides elements and a canvas, for the pages of the places that have none
-   (claude/src/page.js, opencode/src/page.js) */
+   (claude/src/page.js, opencode/src/page.js). Only those import it: they need it to be there before anything else is */
 import { png } from './png.js';
 
 /* A picture that is loaded. In there a canvas is its own address, so there is nothing to load */
@@ -21,35 +21,9 @@ export class Picture {
     return this.from.px;
   }
 }
-/* A sheet that is drawn when somebody looks at it, and then forgotten again: there may be hundreds of them */
-export const later = draw => {
-  let size = null;
-  const sheet = () => {
-    const c = draw();
-    size ||= { width: c.width, height: c.height, dark: c.dark };
-    return c;
-  };
-  return {
-    get width() {
-      return size?.width ?? sheet().width;
-    },
-    get height() {
-      return size?.height ?? sheet().height;
-    },
-    get dark() {
-      return size ? size.dark : sheet().dark;
-    },
-    get px() {
-      return sheet().px;
-    },
-    toDataURL() {
-      return this;
-    },
-  };
-};
 /* what a Blob is asked for here. A mod of Claude has none */
-export const blobOf = async c => {
-  const b = await png(c);
+export const blobOf = async (c, rest) => {
+  const b = await png(c, rest);
   return { type: 'image/png', arrayBuffer: async () => b.buffer };
 };
 /* what is on it, as a word */

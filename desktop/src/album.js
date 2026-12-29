@@ -18,10 +18,12 @@ import {
   head,
   pose,
   printBook,
+  whole,
   shelves,
   wardrobe,
 } from './pictures/book.js';
 import { ONE, onePage } from './pictures/one.js';
+import { breaks } from './flat/breaks.js';
 import { roomOf, swingOne, swingOpen, turnOne, turnPage } from './pictures/turn.js';
 import { seasonAt } from './pictures/backdrop.js';
 import { longDate } from './dates.js';
@@ -253,6 +255,7 @@ export function createAlbum({
     for (const [n, m] of l.entries()) {
       const f = await film(m.id);
       if (!f) continue;
+      await pause?.();
       const cut = f.cuts[stillOf(m, f)];
       stuck.push({
         id: m.id,
@@ -265,30 +268,33 @@ export function createAlbum({
         card: n === 2 && { laid: lay(m, 'card'), cut },
       });
     }
+    await pause?.();
     const often = l.map(m => m.by).sort((a, b) => l.filter(m => m.by === b).length - l.filter(m => m.by === a).length)[0],
       pack = store.pack(often || store.met[0]);
     v.i = i;
     v.day = day;
     v.note = kept?.note || '';
     v.first = first;
-    return dayPages(
-      {
-        at,
-        under: `${longDate(at)}, ${t(`in_${seasonAt(at)}`)}`,
-        page: i * 2 + 1,
-        half: narrow(),
-        season: seasonAt(at),
-        feet: often,
-        moments: stuck,
-        lines: first
-          ? [...(kept?.lines || []), ...(kept?.minutes ? [['time', t('book_worked', { time: spelled(kept.minutes, t) })]] : [])]
-          : [],
-        sits: pack && pose(pack, 'idle', 4, store.wears(pack)),
-        first,
-        turns: [i > 0, i < all.length - 1],
-        news: newIn({ tab: 'days', i }),
-      },
-      t,
+    return drawnBy(
+      dayPages(
+        {
+          at,
+          under: `${longDate(at)}, ${t(`in_${seasonAt(at)}`)}`,
+          page: i * 2 + 1,
+          half: narrow(),
+          season: seasonAt(at),
+          feet: often,
+          moments: stuck,
+          lines: first
+            ? [...(kept?.lines || []), ...(kept?.minutes ? [['time', t('book_worked', { time: spelled(kept.minutes, t) })]] : [])]
+            : [],
+          sits: pack && pose(pack, 'idle', 4, store.wears(pack)),
+          first,
+          turns: [i > 0, i < all.length - 1],
+          news: newIn({ tab: 'days', i }),
+        },
+        t,
+      ),
     );
   }
   async function drawCards(v) {
@@ -330,41 +336,47 @@ export function createAlbum({
     };
     const slots = await Promise.all(eggs.map(s => s && (s.m ? card(s.m) : shape(s)))),
       others = await Promise.all(rest.map(m => m && card(m)));
-    return cardPages(
-      {
-        who: {
-          ...who,
-          got,
-          all: pack.secrets.length,
-          count: t('book_eggs', { n: got, all: pack.secrets.length }),
-          rest: t(more > 1 ? 'book_more' : `book_more_${more}`, { n: more, name: who.name }),
+    return drawnBy(
+      cardPages(
+        {
+          who: {
+            ...who,
+            got,
+            all: pack.secrets.length,
+            count: t('book_eggs', { n: got, all: pack.secrets.length }),
+            rest: t(more > 1 ? 'book_more' : `book_more_${more}`, { n: more, name: who.name }),
+          },
+          crew,
+          slots,
+          kept: others,
+          page: i * 2 + 1,
+          turns: [i > 0, i < all.length - 1],
+          half: narrow(),
+          news: newIn({ tab: 'cards', who: who.id, i }),
         },
-        crew,
-        slots,
-        kept: others,
-        page: i * 2 + 1,
-        turns: [i > 0, i < all.length - 1],
-        half: narrow(),
-        news: newIn({ tab: 'cards', who: who.id, i }),
-      },
-      t,
+        t,
+      ),
     );
   }
+  let pause = null; // see drawnBy
   const AS = ['postcard', 'photo', 'card'];
   /* only what is yours. Where it can have been: at home with anybody who is in it, on the meadow, and wherever a trip was paid for */
   const small = new Map();
-  const placesOf = r => {
+  const placesOf = async r => {
     const all = r.who.filter(id => store.pack(id)).flatMap(id => store.backs(id).filter(x => x.open)),
       order = ['place', 'room', 'meadow', 'trip', 'reward'],
       scenes = [...all].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(x => x.scene),
       { season, dark } = pictures.lookOf(r);
-    return [...new Set(scenes)].map(scene => {
+    const out = [];
+    for (const scene of new Set(scenes)) {
       const key = [scene, season, dark].join();
       if (!small.has(key)) small.set(key, pictures.backdrop({ w: 80, h: 46, feet: 41, scene, season, dark }));
-      return [scene, placeOf(scene), small.get(key)];
-    });
+      out.push([scene, placeOf(scene), small.get(key)]);
+      await pause?.();
+    }
+    return out;
   };
-  const choices = (v, r) => [
+  const choices = async (v, r) => [
     [t('book_as'), AS.map(a => [a, t(`as_${a}`)]), v.as, as => ({ as })],
     [
       t('book_picture'),
@@ -375,7 +387,7 @@ export function createAlbum({
       v.moving,
       moving => ({ moving }),
     ],
-    [t('book_where'), placesOf(r), pictures.lookOf(r).scene, place => ({ place })],
+    [t('book_where'), await placesOf(r), pictures.lookOf(r).scene, place => ({ place })],
   ];
   const wrap = text => {
     const out = [''];
@@ -516,7 +528,7 @@ export function createAlbum({
       name: m.name,
       under: `${m.names[0]}${m.names.length > 1 ? ` +${m.names.length - 1}` : ''}, ${whenOf(m)}`,
       rows: [
-        ...choices(v, m),
+        ...(await choices(v, m)),
         ...(people.length
           ? [
               [
@@ -548,14 +560,17 @@ export function createAlbum({
     });
   }
   /* the window that keeps one: v.shots are the last seconds as they were when you pressed */
-  function drawKeep(v) {
+  async function drawKeep(v) {
     const r = (v.rec = v.recs[v.at] ||= pictures.take({ list: v.shots, i: v.at, only: v.only, store, now: v.now, film: false }));
     if (!r) return null;
     if (v.place) r.back = v.place;
+    await pause?.();
     v.laid = lay(r, v.as);
+    await pause?.();
     if (!v.thumbs || v.where !== r.back) {
       v.where = r.back;
       v.thumbs = pictures.thumbs({ list: v.shots, at: v.at, only: v.only, from: v.from, to: v.to, n: THUMBS, look: r });
+      await pause?.();
     }
     const quiet = v.as === 'card' ? t(`keep_${r.kind}`) : '',
       word = says || quiet;
@@ -565,7 +580,7 @@ export function createAlbum({
       cut: r.cuts[r.still],
       name: t('keepNow'),
       under: `${r.names[0]}${r.names.length > 1 ? ` +${r.names.length - 1}` : ''}, ${whenOf(r)}`,
-      rows: choices(v, r),
+      rows: await choices(v, r),
       keys: [
         v.kept ? [t('book_open'), { open: true }, keep, true] : [t('keepIn'), { keep: true }, keep, true],
         ...sends(1 - keep, false, v.moving),
@@ -583,6 +598,15 @@ export function createAlbum({
     });
   }
 
+  /* steps: how a page is drawn, bit by bit. Only a place without a browser takes a break in between */
+  const drawnBy = async steps => {
+    if (!pause) return whole(steps);
+    for (;;) {
+      const { done, value } = steps.next();
+      if (done) return value;
+      await pause();
+    }
+  };
   const drawAny = v =>
     v.shots
       ? drawKeep(v)
@@ -795,17 +819,21 @@ export function createAlbum({
   const turned = (all, side) => ({ ...all, side, ...onePage(all.both, all.whole, all.fine, side, t) });
   /* one picture and what can be done with it: side by side, or one below the other where that comes out larger */
   /* what can be done comes beside the picture, or below it where it is larger that way or would hang over the side */
-  const fits = (draw, it) => {
-    const [beside, below] = [draw(it), draw({ ...it, below: true })],
+  const fits = async (draw, it) => {
+    await pause?.();
+    const beside = draw(it);
+    await pause?.();
+    const below = draw({ ...it, below: true }),
       [a, b] = [beside, below].map(p => sizeOf(p.w, p.h));
     return b > a || (b === a && beside.w * a > room().w) ? below : beside;
   };
   /* what comes on the screen. b: what is there now   first: which page comes first where both don't fit: 0 left, 1 right */
-  const printed = (v, p, b, first) => {
+  const printed = function* (v, p, b, first) {
     const half = p.w === BOOK.w && narrow(),
       k = sizeOf(half ? ONE : p.w, p.h),
       fine = Math.ceil(k * (window.devicePixelRatio || 1)),
-      all = { v, p, k, half, fine, book: p.w === BOOK.w, both: p, picture: printBook(p, fine) };
+      all = { v, p, k, half, fine, book: p.w === BOOK.w, both: p, picture: yield* printBook(p, fine) };
+    yield;
     if (!half) return all;
     /* a day begins on the left one and so do the easter eggs. What was only changed stays where it is */
     const same = b?.half && b.v.tab === v.tab && b.v.who === v.who && b.v.i === v.i;
@@ -843,7 +871,7 @@ export function createAlbum({
         if (n !== run.current) return;
         if (!p) return go(v.back || null);
         v.print = p;
-        const all = printed(v, p, was.current, first.current);
+        const all = whole(printed(v, p, was.current, first.current));
         set(all);
         if (all.half) first.current = 0;
       })().catch(e => {
@@ -1126,9 +1154,10 @@ export function createAlbum({
       /* b: what is on the screen now. Gives null when there is nothing to draw */
       async draw(v, b, first) {
         await Promise.all([loaded, pictures.ready()]);
+        pause = breaks(r => setTimeout(r));
         const p = await drawAny(v);
-        await new Promise(r => setTimeout(r)); // a place like that may only be busy for so long at once
-        return p && printed(v, (v.print = p), b, first);
+        await pause();
+        return p && drawnBy(printed(v, (v.print = p), b, first));
       },
       does,
       move,
@@ -1220,7 +1249,7 @@ export function createAlbum({
               ],
         }),
         e = document.createElement('div'),
-        c = printBook(p, Math.max(1, Math.round(k * d)));
+        c = whole(printBook(p, Math.max(1, Math.round(k * d))));
       e.className = 'pxm-asked';
       e.setAttribute('role', 'dialog');
       e.setAttribute('aria-label', word);

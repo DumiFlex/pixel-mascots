@@ -5,6 +5,7 @@
    changed and the others are in use. build.mjs puts what is exported here in the place of the globals instead, in the
    player too (`inject`). */
 import { Picture, blobOf, looksOf, mark, matrices } from '../../desktop/src/flat/page.js';
+import { breaks } from '../../desktop/src/flat/breaks.js';
 import { ONE, Pen, times } from '../../desktop/src/flat/pen.js';
 
 /* ---- the clock: run(now) does what is due ---- */
@@ -264,7 +265,10 @@ export class Element {
     return mark(this);
   }
   toBlob(fn) {
-    blobOf(this).then(fn, () => fn(null));
+    blobOf(
+      this,
+      breaks(r => setTimeout(r)),
+    ).then(fn, () => fn(null));
   }
   /* ---- the tree ---- */
   put(e, i) {

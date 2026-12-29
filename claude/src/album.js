@@ -4,10 +4,11 @@
 import { createAlbumKeep } from '../../desktop/main/folder.js';
 import { createAlbum } from '../../desktop/src/album.js';
 import { createDiary } from '../../desktop/src/diary.js';
+import { breaks } from '../../desktop/src/flat/breaks.js';
 import { createFlat } from '../../desktop/src/flat/book.js';
 import { cleanFlat, pack, textOf, unpack } from '../../desktop/src/flat/film.js';
-import { later } from '../../desktop/src/flat/page.js';
-import { png } from '../../desktop/src/flat/png.js';
+import { later } from '../../desktop/src/flat/later.js';
+import { sheet } from '../../desktop/src/flat/sheet.js';
 import { Moments } from '../../desktop/src/moments.js';
 import { Photographer } from '../../desktop/src/photographer.js';
 import { inbox, outbox, unwrap, wrap } from './mail.js';
@@ -109,12 +110,14 @@ export function createBook({ store, t, changed, wake }) {
         columns = Math.max(1, Math.min(255, Math.ceil(w / room.cw))),
         rows = Math.max(1, Math.min(255, Math.ceil(h / room.ch)));
       /* The panel counts in cells and puts a picture in the middle of them. So this one ends where a cell ends */
-      const c = document.createElement('canvas'),
-        fine = picture.width / w;
-      c.width = Math.round(columns * room.cw * fine);
-      c.height = Math.round(rows * room.ch * fine);
-      c.getContext('2d').drawImage(picture, 0, 0);
-      const text = textOf(await png(c));
+      const rest = breaks(r => setTimeout(r)),
+        fine = picture.width / w,
+        width = Math.max(picture.width, Math.round(columns * room.cw * fine)),
+        height = Math.max(picture.height, Math.round(rows * room.ch * fine)),
+        px = new Uint32Array(width * height);
+      for (let y = 0; y < picture.height; y++) px.set(picture.px.subarray(y * picture.width, (y + 1) * picture.width), y * width);
+      await rest();
+      const text = textOf(await sheet({ width, height, px }, rest));
       if (n !== pages) return undefined;
       const same = text === last;
       last = text;

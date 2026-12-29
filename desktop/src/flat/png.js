@@ -50,13 +50,22 @@ export const joined = parts => {
   }
   return out;
 };
-export async function png({ width: w, height: h, px }) {
+/* how every such file begins. kind: 2 without anything see-through, 3 with a list of colours, 6 with all of it */
+export const begin = (w, h, kind) => {
+  const head = new DataView(new ArrayBuffer(13));
+  head.setUint32(0, w);
+  head.setUint32(4, h);
+  head.setUint8(8, 8);
+  head.setUint8(9, kind);
+  return joined([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', new Uint8Array(head.buffer))]);
+};
+/* rest: gives the others a turn */
+export async function png({ width: w, height: h, px }, rest = async () => {}) {
   const few = counted(px),
     each = few ? 1 : 4,
     from = few ? few.out : new Uint8Array(px.buffer, px.byteOffset, px.length * 4),
     line = 1 + w * each,
-    raw = new Uint8Array(line * h),
-    head = new DataView(new ArrayBuffer(13));
+    raw = new Uint8Array(line * h);
   for (let y = 0; y < h; y++) {
     const at = y * line,
       row = from.subarray(y * w * each, (y + 1) * w * each);
@@ -67,11 +76,8 @@ export async function png({ width: w, height: h, px }) {
     if (same) raw[at] = 2;
     else raw.set(row, at + 1);
   }
-  head.setUint32(0, w);
-  head.setUint32(4, h);
-  head.setUint8(8, 8);
-  head.setUint8(9, few ? 3 : 6);
-  const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', new Uint8Array(head.buffer))];
+  await rest();
+  const parts = [begin(w, h, few ? 3 : 6)];
   if (few) {
     parts.push(chunk('PLTE', Uint8Array.from(few.colours.flatMap(c => [c & 255, (c >>> 8) & 255, (c >>> 16) & 255]))));
     parts.push(
@@ -81,6 +87,6 @@ export async function png({ width: w, height: h, px }) {
       ),
     );
   }
-  parts.push(chunk('IDAT', await deflate(raw)), chunk('IEND', new Uint8Array()));
+  parts.push(chunk('IDAT', await deflate(raw, rest)), chunk('IEND', new Uint8Array()));
   return joined(parts);
 }

@@ -223,8 +223,15 @@ export class Pen {
   }
   /* where a box is on the canvas, in whole pixels: [left, top, right, bottom] */
   room(x, y, w, h) {
-    const { m } = this,
-      xs = [m[0] * x + m[2] * y, m[0] * (x + w) + m[2] * y, m[0] * x + m[2] * (y + h), m[0] * (x + w) + m[2] * (y + h)],
+    const { m } = this;
+    if (!m[1] && !m[2] && m[0] > 0 && m[3] > 0)
+      return [
+        Math.round(m[0] * x + m[4] - 1e-6),
+        Math.round(m[3] * y + m[5] - 1e-6),
+        Math.round(m[0] * (x + w) + m[4] - 1e-6),
+        Math.round(m[3] * (y + h) + m[5] - 1e-6),
+      ];
+    const xs = [m[0] * x + m[2] * y, m[0] * (x + w) + m[2] * y, m[0] * x + m[2] * (y + h), m[0] * (x + w) + m[2] * (y + h)],
       ys = [m[1] * x + m[3] * y, m[1] * (x + w) + m[3] * y, m[1] * x + m[3] * (y + h), m[1] * (x + w) + m[3] * (y + h)];
     return [Math.min(...xs) + m[4], Math.min(...ys) + m[5], Math.max(...xs) + m[4], Math.max(...ys) + m[5]].map(v =>
       Math.round(v - 1e-6),
@@ -242,6 +249,50 @@ export class Pen {
     if (op === 'copy') return v => v;
     if (op === 'source-in') return (v, to) => faint(v, (to >>> 24) / 255);
     return over;
+  }
+  /* Most of a page is one of these three, and where nobody makes them quick a call for each pixel takes seconds. The same colour
+     everywhere, see-through */
+  tint(room, v) {
+    const { width: w, px } = this.canvas,
+      [a, b, r, d] = this.seen(room);
+    let was = 0,
+      now = v;
+    if (v >>> 24)
+      for (let y = b; y < d; y++)
+        for (let i = y * w + a, end = y * w + r; i < end; i++) {
+          if (px[i] !== was) now = over(v, (was = px[i]));
+          px[i] = now;
+        }
+    this.canvas.turn++;
+  }
+  /* a picture whose pixels stay whole. cols: which of its columns each one is, line(y): where its row begins */
+  lay(room, from, cols, line) {
+    const { width: w, px } = this.canvas,
+      [a, b, r, d] = this.seen(room),
+      left = room[0],
+      many = r - a;
+    let was = -1,
+      whole = false; // the row above has nothing of what was there before, so when it comes again it can be copied
+    if (many > 0)
+      for (let y = b; y < d; y++) {
+        const row = line(y),
+          at = y * w + a;
+        if (row === was && whole) {
+          px.copyWithin(at, at - w, at - w + many);
+          continue;
+        }
+        was = row;
+        whole = true;
+        for (let i = 0, c = a - left; i < many; i++, c++) {
+          const v = from[row + cols[c]];
+          if (v >= 0xff000000) px[at + i] = v;
+          else {
+            whole = false;
+            if (v > 0xffffff) px[at + i] = over(v, px[at + i]);
+          }
+        }
+      }
+    this.canvas.turn++;
   }
   /* what(x, y): the colour of a pixel of the canvas */
   put(room, what) {
@@ -276,7 +327,8 @@ export class Pen {
     const v = faint(ink(this.fillStyle), this.globalAlpha);
     if (this.m[1] || this.m[2]) return this.turned(x, y, w, h, () => v);
     const room = this.room(x, y, w, h);
-    if (v >>> 24 === 255 && this.globalCompositeOperation === 'source-over') {
+    if (this.globalCompositeOperation === 'source-over') {
+      if (v < 0xff000000) return this.tint(room, v);
       const { canvas: c } = this,
         [a, b, r, d] = this.seen(room);
       if (r > a) for (let j = b; j < d; j++) c.px.fill(v, j * c.width + a, j * c.width + r);
@@ -312,13 +364,15 @@ export class Pen {
           k,
         ),
       );
-    const cols = Array.from({ length: Math.max(0, c - a) }, (_, i) => Math.min(W - 1, Math.floor(x0 + (i + 0.5) * kx)));
+    const cols = Int32Array.from({ length: Math.max(0, c - a) }, (_, i) => Math.min(W - 1, Math.floor(x0 + (i + 0.5) * kx))),
+      begins = q => Math.min(H - 1, Math.floor(y0 + (q - b + 0.5) * ky)) * W;
+    if (k === 1 && this.globalCompositeOperation === 'source-over') return this.lay(room, px, cols, begins);
     let row = -1,
       line = 0;
     return this.put(room, (p, q) => {
       if (q !== row) {
         row = q;
-        line = Math.min(H - 1, Math.floor(y0 + (q - b + 0.5) * ky)) * W;
+        line = begins(q);
       }
       const v = px[line + cols[p - a]];
       return k === 1 ? v : faint(v, k);
@@ -358,6 +412,14 @@ export class Pen {
     const { size, font } = this.type;
     return { width: ([...String(text)].reduce((n, c) => n + font.letters[known(font, c)][0], 0) * size) / font.em };
   }
+  letter({ w, h, a: covers }, x, y, v) {
+    const { width: W, px } = this.canvas,
+      [a, b, r, d] = this.seen([x, y, x + w, y + h]);
+    for (let q = b; q < d; q++)
+      for (let p = a, i = (q - y) * w + a - x, to = q * W + a; p < r; p++, i++, to++)
+        if (covers[i]) px[to] = over(faint(v, covers[i] / 255), px[to]);
+    this.canvas.turn++;
+  }
   words(text, x, y, colour, fat = 0) {
     const { font, size } = this.type,
       { m } = this,
@@ -377,7 +439,8 @@ export class Pen {
         [ix, iy] = [Math.floor(qx), Math.floor(qy)],
         g = stamp(font, c, s, qx - ix, qy - iy, fat * k),
         [a, b] = [ix + g.x, iy + g.y];
-      if (g.w) this.put([a, b, a + g.w, b + g.h], (p, q) => faint(v, g.a[(q - b) * g.w + p - a] / 255));
+      if (g.w && this.globalCompositeOperation === 'source-over') this.letter(g, a, b, v);
+      else if (g.w) this.put([a, b, a + g.w, b + g.h], (p, q) => faint(v, g.a[(q - b) * g.w + p - a] / 255));
       along += (font.letters[c][0] * size) / font.em;
     }
   }

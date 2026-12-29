@@ -173,13 +173,46 @@ function write(out, what, far, n, last) {
   }
   out.put(A[256], a[256]);
 }
+/* Bytes and pieces that were there before, one after the other, and at the end all of it pressed. Whoever finds the pieces
+   (deflate below, sheet.js) asks after each of them whether it is `full`, and then has it write that part down */
+export class Pieces {
+  constructor(room) {
+    this.out = new Bits(room);
+    this.what = new Uint16Array(PART + 300);
+    this.far = new Uint16Array(PART + 300);
+    this.n = 0;
+    this.out.put(0x78, 8);
+    this.out.put(0x9c, 8);
+  }
+  get full() {
+    return this.n >= PART;
+  }
+  byte(v) {
+    this.what[this.n++] = v;
+  }
+  /* long: 3 to 258 */
+  again(long, far) {
+    this.what[this.n] = 256 + long;
+    this.far[this.n++] = far;
+  }
+  part(last = false) {
+    write(this.out, this.what, this.far, this.n, last);
+    this.n = 0;
+  }
+  /* sum: of all bytes, as in `sum` above */
+  end(sum) {
+    const { out } = this;
+    this.part(true);
+    if (out.k) out.put(0, 8 - out.k);
+    for (const by of [24, 16, 8, 0]) out.put((sum >>> by) & 255, 8);
+    return out.a.slice(0, out.n);
+  }
+}
 /* rest: gives the others a turn */
 export async function deflate(l, rest = async () => {}) {
-  const out = new Bits(1024 + (l.length >> 2)),
+  const out = new Pieces(1024 + (l.length >> 2)),
     heads = new Int32Array(1 << 15).fill(-1),
     before = new Int32Array(WINDOW),
-    what = new Uint16Array(PART),
-    far = new Uint16Array(PART),
     keep = i => {
       if (i + 2 >= l.length) return -1;
       const k = ((l[i] << 10) ^ (l[i + 1] << 5) ^ l[i + 2]) & 32767,
@@ -188,8 +221,6 @@ export async function deflate(l, rest = async () => {}) {
       heads[k] = i;
       return was;
     };
-  out.put(0x78, 8);
-  out.put(0x9c, 8);
   let n = 0;
   for (let i = 0; i < l.length;) {
     let at = keep(i),
@@ -210,23 +241,18 @@ export async function deflate(l, rest = async () => {}) {
       at = next;
     }
     if (from) {
-      what[n] = 256 + most;
-      far[n++] = from;
+      out.again(most, from);
       /* inside of a long piece of the same nobody looks for anything */
       for (let k = 1; k < most; k++) keep(i + k);
       i += most;
-    } else what[n++] = l[i++];
-    if (n === PART && i < l.length) {
-      write(out, what, far, n, false);
-      n = 0;
+    } else out.byte(l[i++]);
+    if (out.full) {
+      out.part();
       await rest();
-    }
+    } else if (!(++n & 1023)) await rest();
   }
-  write(out, what, far, n, true);
-  if (out.k) out.put(0, 8 - out.k);
-  const s = sum(l);
-  for (const by of [24, 16, 8, 0]) out.put((s >>> by) & 255, 8);
-  return out.a.slice(0, out.n);
+  await rest();
+  return out.end(sum(l));
 }
 
 /* ---- and back ---- */

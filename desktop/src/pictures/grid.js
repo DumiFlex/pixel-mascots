@@ -156,6 +156,25 @@ export class Print {
     this.hole = { x, y, w: under.width, h: under.height, under, over };
   }
 }
+/* small words on a picture that is k times the size */
+export function letter(x, words, k) {
+  x.textBaseline = 'alphabetic';
+  for (const w of words) {
+    x.textAlign = w.align;
+    let { size } = w;
+    x.font = `700 ${size * k}px ${SMALLS}`;
+    const is = x.measureText(w.text).width / k;
+    if (w.most && is > w.most) x.font = `700 ${(size *= w.most / is) * k}px ${SMALLS}`;
+    if (w.edge) {
+      x.strokeStyle = w.edge;
+      x.lineWidth = 2 * k;
+      x.lineJoin = 'round';
+      x.strokeText(w.text, w.x * k, w.y * k);
+    }
+    x.fillStyle = w.colour;
+    x.fillText(w.text, w.x * k, w.y * k);
+  }
+}
 /* All of it at k times the size. cut: the mascots themselves, dx, dy: where they go in the window. to: draw on this
    again */
 export function develop(print, k, cut, dx, dy, to) {
@@ -173,21 +192,6 @@ export function develop(print, k, cut, dx, dy, to) {
     x.imageSmoothingEnabled = f % 1 > 0;
     x.drawImage(see[0], hole.x * k, hole.y * k, hole.w * f, hole.h * f);
   }
-  x.textBaseline = 'alphabetic';
-  for (const w of print.words) {
-    x.textAlign = w.align;
-    let { size } = w;
-    x.font = `700 ${size * k}px ${SMALLS}`;
-    const is = x.measureText(w.text).width / k;
-    if (w.most && is > w.most) x.font = `700 ${(size *= w.most / is) * k}px ${SMALLS}`;
-    if (w.edge) {
-      x.strokeStyle = w.edge;
-      x.lineWidth = 2 * k;
-      x.lineJoin = 'round';
-      x.strokeText(w.text, w.x * k, w.y * k);
-    }
-    x.fillStyle = w.colour;
-    x.fillText(w.text, w.x * k, w.y * k);
-  }
+  letter(x, print.words, k);
   return [c, x];
 }
