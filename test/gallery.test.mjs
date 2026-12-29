@@ -99,6 +99,18 @@ test('the form offers every mascot and every place, and says no names', () => {
   assert.ok(!/\$\{\{[^}]*inputs/.test(form), 'what is filled in would be written into the log');
 });
 
+test('a name is found however it is written, and the first is who came first, not who is first in the file', () => {
+  const l = {
+    donors: [
+      { name: 'Tom', on: '2027-01-03' },
+      { name: 'Mira', on: '2026-12-29' },
+    ],
+  };
+  assert.deepEqual(names(remove(l, 'mira')), ['', 'Tom']);
+  assert.deepEqual(names(remove(l, ' TOM ')), ['Mira']);
+  assert.deepEqual(names(add(l, { name: 'MIRA', on: '2027-05-05' })), ['MIRA', 'Tom']);
+});
+
 test('every picture hangs in a room of its own size, beside the others, as you read', () => {
   for (const w of [214, 240, 260, 384, 512, 640, 960, 1280])
     for (const n of [1, 2, 3, 6, 13, 14, 40]) {

@@ -33,6 +33,8 @@ export const rarest = (donors, key, all) =>
   });
 const matching = (x, like) => (typeof x === 'string' && like.test(x) ? x : '');
 /* { name, on, mascot, place, link }, each of them '' when it isn't there or isn't right */
+/* Tom and tom are the same one */
+export const same = (a, b) => nameOf(a).toLowerCase() === nameOf(b).toLowerCase();
 const cleanOne = x => ({
   name: nameOf(x.name),
   on: matching(x.on, DAY),
@@ -90,7 +92,7 @@ export function add(raw, { name, github = '', mascot = '', place = '', on }) {
   if ([...String(name).trim()].length > LONG) throw new Error(`the name is longer than ${LONG} letters`);
   if (!DAY.test(on)) throw new Error('the day has to look like 2026-12-29');
   if (github && !USER.test(github)) throw new Error('that is no name on GitHub (only the name, not the address)');
-  const at = l.findIndex(x => nameOf(x?.name) === d.name);
+  const at = l.findIndex(x => same(x?.name, d.name));
   /* somebody who is on it already keeps their place, only what is new about them changes */
   if (at >= 0) return { donors: l.map((x, i) => (i === at ? { ...x, ...d, on: x.on || on } : x)) };
   const after = l.findLastIndex(x => !(x?.on > on)) + 1;
@@ -99,7 +101,8 @@ export function add(raw, { name, github = '', mascot = '', place = '', on }) {
 /* The very first keeps the place in the middle without a name, or the second one would hang there as the very first */
 export function remove(raw, name) {
   const l = Array.isArray(raw?.donors) ? raw.donors : [],
-    at = l.findIndex(x => nameOf(x?.name) === nameOf(name));
+    at = l.findIndex(x => same(x?.name, name));
   if (!nameOf(name) || at < 0) throw new Error('nobody on the list is called that');
-  return { donors: at ? l.filter((_, i) => i !== at) : [{ on: l[0].on }, ...l.slice(1)] };
+  const first = same(clean(raw)[0].name, name);
+  return { donors: first ? l.map((x, i) => (i === at ? { on: x.on } : x)) : l.filter((_, i) => i !== at) };
 }

@@ -4,13 +4,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { OWN } from '../player/backgrounds/list.js';
-import { PLACES, add, clean, nameOf, rarest, remove } from '../player/gallery/list.js';
+import { PLACES, add, clean, rarest, remove, same } from '../player/gallery/list.js';
 
 /* what the form gives, as the list wants it. today: like 2026-12-29 */
 export function fill(raw, { what, name = '', github = '', mascot = '', place = '', on = '' }, today) {
   /* who doesn't mind gets what the fewest have, and keeps it. Somebody who is on it already stays as they are */
   const l = raw.donors,
-    there = l.some(d => nameOf(d?.name) === nameOf(name)),
+    there = l.some(d => same(d?.name, name)),
     one = (v, key, all) => (v && v !== 'any' ? v : there ? '' : rarest(l, key, all)),
     day = on
       .trim()
