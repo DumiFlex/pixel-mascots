@@ -8897,27 +8897,27 @@ b,o[2]*a2,o[3]*b,GLASS+(o[4]-GLASS)*a2,43+(o[5]-43)*b],TILT=P.rot;try{fn2()}fina
 ff"],fan2=(d,w,X2,Y)=>{let k=clamp2(w),more=Math.max(0,w-1)*-30,N4=7,[u,v]=at3(X2,Y);for(let[long,wide4,tones3,tip3]of[[1,2.3,QUILL,5],[.56,2,FLUFF,0]]){let whose=layer(),length=[],
 all=part3(d,l=>{for(let i=N4-1;i>=0;i--){let t=i/(N4-1),a2=(lerp3(lerp3(-13,13,t),lerp3(-98,-6,t),k)+more)*DEG,c=Math.cos(a2),z=Math.sin(a2),L2=length[i]=lerp3(lerp3(27,14,t**1.3),
 lerp3(27,15,t),k)*long,q=(r2,b)=>[X2+c*r2-z*b,Y+z*r2+c*b],one2=layer();blob(one2,[[X2,Y],q(L2*.5,wide4),q(L2,wide4*.7),q(L2+1.4,0),q(L2,-wide4*.7),q(L2*.5,-wide4)]),one2.forEach((on2,j)=>{
-on2&&(l[j]=1,whose[j]=i+1)})}},tones3,{n:1,tidy:!1}),was=d.slice();whose.forEach((i,j)=>{if(!i||!all[j]||was[j]===INK13)return;if([1,104,-104].some(m=>whose[j+m]&&whose[j+m]<i)){d[j]=
-"#9fb0dc";return}let far=Math.hypot(j%104-16-u,(j/104|0)-20-v)-length[i-1];tip3&&far>-tip3&&(d[j]=GOLD4[far>-2?2:1])})}},albe=(d,P)=>{let v=clamp2(P.vx*-1,-3,3),air=P.dy<-3||P.noshadow?
-clamp2(Math.abs(P.wing)):0,over4=clamp2(-Math.cos(P.rot)*1.4),low=y=>{let t=lerp3(y,45.6+(y-46)*.3,over4);return P.rot||P.dy>0?t:Math.min(t,54.6-P.by)},s=part3(d,l=>blob(l,[[24,40.6+
-P.sq],[31,39+P.sq],[41,37.6+P.sq],[48,37.4+P.sq],[53,40+P.tail*.5],[56+v+air,low(46)],[59+v+air*2,low(51.6)],[40+v,low(52-air)],[22+v+air*2,low(51.6-air*2)],[21.6,45]]),ROBE,{n:2}),
-hem={};s.forEach((on2,i)=>{on2&&(hem[i%104]=i)});for(let i of Object.values(hem))for(let q of[1,2])s[i-q*104]&&d[i-q*104]!==INK13&&(d[i-q*104]=GOLD4[q-1]);for(let x of[31,39,47])line3(
-d,x+v*.4,low(47),x+v,low(48.6),ROBE[0])};HATS.angel=[[".........hhhh..",".....hhhhyyyyo.","..hhhy.....yyo.",".hyy.......yyo.",".yyo.....yyyo..",".yyoyyyyyyoo...","..yyyooo....R..",
-".Rr........rR..",".Rr........rR..",".rrr......rrr..","..rrr....rrr..."],6,{y:GOLD4[1],h:GOLD4[2],o:GOLD4[0],r:"#c4283a",R:"#ff7a6a"},1],SUITS.angel={trunk:1,c:[null,null,null,null],
-wings:fan2,on(d,P,dye,body){body(()=>albe(d,P))},over(d,P){throat2(P,P2=>choker(d,P2,GOLD4,.4))}};function figure(d,P,o={}){P.dx=Math.round(P.dx),P.dy=Math.round(P.dy),P.hx=Math.round(
-P.hx),P.hy=Math.round(P.hy),P.by=Math.round(P.by);let f=o.f||0,on2=wears(o),own4=COLOURS3[o.colour]||COLOURS3.white,suit=SUITS[on2.find(k=>SUITS[k])],[BODY3,WING,LINE4,ORANGE]=[0,1,
-2,3].map(i=>suit?.c[i]||own4[i]),wet=on2.includes("rain"),low=v=>P.rot||P.dy>0?v:Math.min(v,55-P.dy),hem=P.rot||P.dy?4*fold(P):Math.max(0,P.by-1.4);suit?.sheet&&P.face<.2&&P.hx>2.5&&
-P.hy>2&&(P.hy=Math.round(P.hy-Math.min(7,P.hx*.55))),pressed(P,()=>inFrame(P.dx,P.dy,P.rot,38,43,()=>{for(let[x,u,v]of[[41,P.l1x,P.l1y],[33,P.l2x,P.l2y]])firm(P,x+u,54+v,()=>{let[hx,
-hy]=hips(P,x+1,47),X2=x+u,Y=54+Math.round(v);if(hy>52&&v>-2){part3(d,l=>rect(l,X2-4,Y,7,2),wet?RUBBER:ORANGE);return}if(wet){boot(d,hx,hy,X2,Y,P.toe*(v<-.5?1:0),ORANGE);return}part3(
-d,l=>{line3(l,hx-.6,hy,X2,Y-1,1,2);let t=P.toe*(v<-.5?1:0);blob(l,[[X2-4.4,Y+.4+t],[X2+.6,Y-1],[X2+2.6,Y],[X2+2.6,Y+1.9],[X2-5,Y+1.9+t]])},ORANGE)});let body=fn2=>inFrame(0,P.by,P.
-lean*DEG,39,47,fn2),w=P.wing,far=P.far||w;far>.15&&suit?.wings?body(()=>suit.wings(d,far,38,41)):far>.15&&body(()=>part3(d,l=>blob(l,raised(far,40,41.4,.84)),[WING[0],mix6(WING[0],
-WING[1],.55),WING[1]])),suit?.back&&body(()=>suit.back(d,P,o)),suit?.behind?.(d,P),o.behind?.(d),on2.includes("vampire")&&throat2(P,P2=>collar(d,P2));let bee=on2.includes("bee");bee&&
-body(()=>part3(d,l=>poly(l,[[53,34+P.tail],[60,35.4+P.tail],[53,39+P.tail]]),[INK13],{tidy:!1}));let shape=part3(d,l=>{body(()=>blob(l,[[23,42+P.sq],[30,40.6+P.sq],[38,38.4+P.sq],[
-46,37.8+P.sq],[55+(P.tail?-1:0),34+P.tail],[54,41.6],[48,47.6],[38,50],[28,49.4],[22.6,46]])),curve(l,neck(P),10,6.6),ell(l,24+P.hx,27+P.hy,4.7,4.3),suit?.sheet&&sheet3(l,P,body,low)},
-BODY3,{n:2}),lies2=P.face<.2&&P.hx>2.5&&P.hy>2,top=lies2?headOn(P,suit?.sheet):null,naked=suit?.trunk&&top?d.slice():null;if(suit?.on?.(d,P,(fn2,ramps)=>{let t=layer();fn2(t),shape.
-forEach((c,i)=>{if(c&&t[i]&&!(suit.trunk&&top?.[i])){let n=BODY3.indexOf(d[i]);n>=0&&(d[i]=ramps[t[i]][n])}})},body),naked&&uncover(d,naked,top),bee){let t=layer();body(()=>{poly(t,
-[[25,37],[60,28],[60,56],[20,56],[20,44]],1);for(let x of[31,42,53])poly(t,[[x,26],[x+5,26],[x+4,58],[x-1,58]],2)}),shape.forEach((c,i)=>{if(c&&t[i]&&!(top?.[i]>1)){let n=Math.max(
-0,BODY3.indexOf(d[i]));d[i]=t[i]>1&&!top?.[i]?["#1c1a2c","#2f2b45","#4d4868"][n]:GOLD4[n]}})}on2.includes("bat")&&cape(d,P,low),P.tuck>.6&&!suit?.sheet&&head(d,P,o,ORANGE);let bare=top&&
+on2&&(l[j]=1,whose[j]=i+1)})}},tones3,{n:1,tidy:!1}),was=d.slice();whose.forEach((i,j)=>{if(!i||!all[j]||was[j]===INK13)return;let far=Math.hypot(j%104-16-u,(j/104|0)-20-v)-length[i-
+1];if((tip3||far>-4)&&[1,104,-104].some(m=>whose[j+m]&&whose[j+m]<i)){d[j]="#9fb0dc";return}tip3&&far>-tip3&&(d[j]=GOLD4[far>-2?2:1])})}},albe=(d,P)=>{let v=clamp2(P.vx*-1,-3,3),air=P.
+dy<-3||P.noshadow?clamp2(Math.abs(P.wing)):0,over4=clamp2(-Math.cos(P.rot)*1.4),low=y=>{let t=lerp3(y,45.6+(y-46)*.3,over4);return P.rot||P.dy>0?t:Math.min(t,54.6-P.by)},s=part3(d,
+l=>blob(l,[[24,40.6+P.sq],[31,39+P.sq],[41,37.6+P.sq],[48,37.4+P.sq],[53,40+P.tail*.5],[56+v+air,low(46)],[59+v+air*2,low(51.6)],[40+v,low(52-air)],[22+v+air*2,low(51.6-air*2)],[21.6,
+45]]),ROBE,{n:2}),hem={};s.forEach((on2,i)=>{on2&&(hem[i%104]=i)});for(let i of Object.values(hem))for(let q of[1,2])s[i-q*104]&&d[i-q*104]!==INK13&&(d[i-q*104]=GOLD4[q-1]);for(let x of[
+31,39,47])line3(d,x+v*.4,low(47),x+v,low(48.6),ROBE[0])};HATS.angel=[[".........hhhh..",".....hhhhyyyyo.","..hhhy.....yyo.",".hyy.......yyo.",".yyo.....yyyo..",".yyoyyyyyyoo...",".\
+.yyyooo....R..",".Rr........rR..",".Rr........rR..",".rrr......rrr..","..rrr....rrr..."],6,{y:GOLD4[1],h:GOLD4[2],o:GOLD4[0],r:"#c4283a",R:"#ff7a6a"},1],SUITS.angel={trunk:1,c:[null,
+null,null,null],wings:fan2,on(d,P,dye,body){body(()=>albe(d,P))},over(d,P){throat2(P,P2=>choker(d,P2,GOLD4,.4))}};function figure(d,P,o={}){P.dx=Math.round(P.dx),P.dy=Math.round(P.
+dy),P.hx=Math.round(P.hx),P.hy=Math.round(P.hy),P.by=Math.round(P.by);let f=o.f||0,on2=wears(o),own4=COLOURS3[o.colour]||COLOURS3.white,suit=SUITS[on2.find(k=>SUITS[k])],[BODY3,WING,
+LINE4,ORANGE]=[0,1,2,3].map(i=>suit?.c[i]||own4[i]),wet=on2.includes("rain"),low=v=>P.rot||P.dy>0?v:Math.min(v,55-P.dy),hem=P.rot||P.dy?4*fold(P):Math.max(0,P.by-1.4);suit?.sheet&&
+P.face<.2&&P.hx>2.5&&P.hy>2&&(P.hy=Math.round(P.hy-Math.min(7,P.hx*.55))),pressed(P,()=>inFrame(P.dx,P.dy,P.rot,38,43,()=>{for(let[x,u,v]of[[41,P.l1x,P.l1y],[33,P.l2x,P.l2y]])firm(
+P,x+u,54+v,()=>{let[hx,hy]=hips(P,x+1,47),X2=x+u,Y=54+Math.round(v);if(hy>52&&v>-2){part3(d,l=>rect(l,X2-4,Y,7,2),wet?RUBBER:ORANGE);return}if(wet){boot(d,hx,hy,X2,Y,P.toe*(v<-.5?1:
+0),ORANGE);return}part3(d,l=>{line3(l,hx-.6,hy,X2,Y-1,1,2);let t=P.toe*(v<-.5?1:0);blob(l,[[X2-4.4,Y+.4+t],[X2+.6,Y-1],[X2+2.6,Y],[X2+2.6,Y+1.9],[X2-5,Y+1.9+t]])},ORANGE)});let body=fn2=>inFrame(
+0,P.by,P.lean*DEG,39,47,fn2),w=P.wing,far=P.far||w;far>.15&&suit?.wings?body(()=>suit.wings(d,far,38,41)):far>.15&&body(()=>part3(d,l=>blob(l,raised(far,40,41.4,.84)),[WING[0],mix6(
+WING[0],WING[1],.55),WING[1]])),suit?.back&&body(()=>suit.back(d,P,o)),suit?.behind?.(d,P),o.behind?.(d),on2.includes("vampire")&&throat2(P,P2=>collar(d,P2));let bee=on2.includes("\
+bee");bee&&body(()=>part3(d,l=>poly(l,[[53,34+P.tail],[60,35.4+P.tail],[53,39+P.tail]]),[INK13],{tidy:!1}));let shape=part3(d,l=>{body(()=>blob(l,[[23,42+P.sq],[30,40.6+P.sq],[38,38.4+
+P.sq],[46,37.8+P.sq],[55+(P.tail?-1:0),34+P.tail],[54,41.6],[48,47.6],[38,50],[28,49.4],[22.6,46]])),curve(l,neck(P),10,6.6),ell(l,24+P.hx,27+P.hy,4.7,4.3),suit?.sheet&&sheet3(l,P,
+body,low)},BODY3,{n:2}),lies2=P.face<.2&&P.hx>2.5&&P.hy>2,top=lies2?headOn(P,suit?.sheet):null,naked=suit?.trunk&&top?d.slice():null;if(suit?.on?.(d,P,(fn2,ramps)=>{let t=layer();fn2(
+t),shape.forEach((c,i)=>{if(c&&t[i]&&!(suit.trunk&&top?.[i])){let n=BODY3.indexOf(d[i]);n>=0&&(d[i]=ramps[t[i]][n])}})},body),naked&&uncover(d,naked,top),bee){let t=layer();body(()=>{
+poly(t,[[25,37],[60,28],[60,56],[20,56],[20,44]],1);for(let x of[31,42,53])poly(t,[[x,26],[x+5,26],[x+4,58],[x-1,58]],2)}),shape.forEach((c,i)=>{if(c&&t[i]&&!(top?.[i]>1)){let n=Math.
+max(0,BODY3.indexOf(d[i]));d[i]=t[i]>1&&!top?.[i]?["#1c1a2c","#2f2b45","#4d4868"][n]:GOLD4[n]}})}on2.includes("bat")&&cape(d,P,low),P.tuck>.6&&!suit?.sheet&&head(d,P,o,ORANGE);let bare=top&&
 P.tuck<=.6?d.slice():null;if(on2.includes("vampire")&&Math.abs(P.wing)>=.12&&body(()=>mantle(d,{...P,by:0},hem)),suit?.sheet){let bare2=d.slice();if(suit.marks?suit.marks(d,P,body,
 o):sheetMarks(d,P,body,low),shape.forEach((c,i)=>{c||(d[i]=bare2[i])}),w>=.12&&body(()=>part3(d,l=>blob(l,raised(w)),WING)),top)for(let i=0;i<top.length;i++)shape[i]&&(top[i]>1?d[i]=
 bare2[i]:!top[i]&&(top[i-1]>1||top[i-104]>1)&&(d[i]=INK13))}else suit?.wings?body(()=>suit.wings(d,Math.abs(w)<.12?0:w,34,42+P.sq)):(body(()=>{suit?.ride&&suit.ride(d,P,o);let fold2=Math.

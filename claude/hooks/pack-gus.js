@@ -225,8 +225,8 @@ GLASS+(o[4]-GLASS)*a,43+(o[5]-43)*b],TILT=P.rot;try{fn()}finally{M=o}},firm=(P,x
 const k=clamp(w),more=Math.max(0,w-1)*-30,N=7,[u,v]=at(X,Y);for(const[long,wide2,tones2,tip2]of[[1,2.3,QUILL,5],[.56,2,FLUFF,0]]){const whose=layer(),length=[],all=part(d,l=>{for(let i=N-
 1;i>=0;i--){const t=i/(N-1),a=(lerp2(lerp2(-13,13,t),lerp2(-98,-6,t),k)+more)*DEG,c=Math.cos(a),z=Math.sin(a),L=length[i]=lerp2(lerp2(27,14,t**1.3),lerp2(27,15,t),k)*long,q=(r,b)=>[
 X+c*r-z*b,Y+z*r+c*b],one=layer();blob(one,[[X,Y],q(L*.5,wide2),q(L,wide2*.7),q(L+1.4,0),q(L,-wide2*.7),q(L*.5,-wide2)]),one.forEach((on,j)=>{on&&(l[j]=1,whose[j]=i+1)})}},tones2,{n:1,
-tidy:!1}),was=d.slice();whose.forEach((i,j)=>{if(!i||!all[j]||was[j]===INK)return;if([1,104,-104].some(m=>whose[j+m]&&whose[j+m]<i)){d[j]="#9fb0dc";return}const far=Math.hypot(j%104-
-16-u,(j/104|0)-20-v)-length[i-1];tip2&&far>-tip2&&(d[j]=GOLD[far>-2?2:1])})}},albe=(d,P)=>{const v=clamp(P.vx*-1,-3,3),air=P.dy<-3||P.noshadow?clamp(Math.abs(P.wing)):0,over=clamp(
+tidy:!1}),was=d.slice();whose.forEach((i,j)=>{if(!i||!all[j]||was[j]===INK)return;const far=Math.hypot(j%104-16-u,(j/104|0)-20-v)-length[i-1];if((tip2||far>-4)&&[1,104,-104].some(m=>whose[j+
+m]&&whose[j+m]<i)){d[j]="#9fb0dc";return}tip2&&far>-tip2&&(d[j]=GOLD[far>-2?2:1])})}},albe=(d,P)=>{const v=clamp(P.vx*-1,-3,3),air=P.dy<-3||P.noshadow?clamp(Math.abs(P.wing)):0,over=clamp(
 -Math.cos(P.rot)*1.4),low=y=>{const t=lerp2(y,45.6+(y-46)*.3,over);return P.rot||P.dy>0?t:Math.min(t,54.6-P.by)},s=part(d,l=>blob(l,[[24,40.6+P.sq],[31,39+P.sq],[41,37.6+P.sq],[48,
 37.4+P.sq],[53,40+P.tail*.5],[56+v+air,low(46)],[59+v+air*2,low(51.6)],[40+v,low(52-air)],[22+v+air*2,low(51.6-air*2)],[21.6,45]]),ROBE,{n:2}),hem={};s.forEach((on,i)=>{on&&(hem[i%
 104]=i)});for(const i of Object.values(hem))for(const q of[1,2])s[i-q*104]&&d[i-q*104]!==INK&&(d[i-q*104]=GOLD[q-1]);for(const x of[31,39,47])line(d,x+v*.4,low(47),x+v,low(48.6),ROBE[0])};

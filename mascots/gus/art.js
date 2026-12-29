@@ -367,8 +367,9 @@ const fan = (d, w, X, Y) => {
       const t = i / (N - 1), a = (lerp(lerp(-13, 13, t), lerp(-98, -6, t), k) + more) * DEG, c = Math.cos(a), z = Math.sin(a), L = length[i] = lerp(lerp(27, 14, t ** 1.3), lerp(27, 15, t), k) * long, q = (r, b) => [X + c * r - z * b, Y + z * r + c * b], one = layer();
       blob(one, [[X, Y], q(L * .5, wide), q(L, wide * .7), q(L + 1.4, 0), q(L, -wide * .7), q(L * .5, -wide)]); one.forEach((on, j) => { if (on) { l[j] = 1; whose[j] = i + 1; } });
     } }, tones, { n: 1, tidy: false }), was = d.slice();
-    whose.forEach((i, j) => { if (!i || !all[j] || was[j] === INK) return; if ([1, W, -W].some(m => whose[j + m] && whose[j + m] < i)) { d[j] = '#9fb0dc'; return; }
-      const far = Math.hypot(j % W - OX - u, (j / W | 0) - OY - v) - length[i - 1]; if (tip && far > -tip) d[j] = GOLD[far > -2 ? 2 : 1]; });
+    whose.forEach((i, j) => { if (!i || !all[j] || was[j] === INK) return; const far = Math.hypot(j % W - OX - u, (j / W | 0) - OY - v) - length[i - 1];
+      if ((tip || far > -4) && [1, W, -W].some(m => whose[j + m] && whose[j + m] < i)) { d[j] = '#9fb0dc'; return; } // close to him they lie too thick to tell one from the other
+      if (tip && far > -tip) d[j] = GOLD[far > -2 ? 2 : 1]; });
   }
 };
 /* his white robe down to his feet. It swings when he walks, trails behind him in the air and slides down when he lies on his back */
