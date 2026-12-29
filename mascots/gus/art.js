@@ -258,9 +258,9 @@ const hatRows = (id, flip, front) => { let [rows, c, pal, low = 0] = HATS[id]; i
 /* His head is round, so a hat that turns round the middle of it sits on it the same way at every tilt. Tilted a little it is pushed
    over in whole steps, column by column and then row by row, which keeps its edges clean; well turned it is drawn turned */
 const hatOn = (d, P, id, flip, front) => {
-  let a = Math.atan2(M[1], M[0]); if (Math.abs(a) < 1) a *= front ? 0 : 1 - clamp(P.tuck);      // his face from the front is always straight, and so is his hat. Asleep it sits straight, over his head and not over the top of his tilted one
+  let a = Math.atan2(M[1], M[0]); if (Math.abs(a) < 1) a *= front ? 0 : 1 - clamp(P.tuck);      // his face from the front is always straight, and so is his hat. Asleep it sits straight, pulled down to his closed eye
   if (Math.abs(a) > .3) return planted(24, 27, (x, y) => hatArt(d, id, x, y - 5, flip, front));
-  const [rows, c, pal, low] = hatRows(id, flip, front), w = rows[0].length, [u, v] = at(24, 27).map(Math.round), k = Math.abs(a) < .14 ? 0 : Math.tan(a);
+  const [rows, c, pal, low] = hatRows(id, flip, front), w = rows[0].length, [u, v] = at(24, 27).map(t => Math.round(t + 2 * clamp(P.tuck))), k = Math.abs(a) < .14 ? 0 : Math.tan(a);
   still(() => part(d, l => rows.forEach((r, j) => [...r].forEach((q, i) => { if (!pal[q]) return; const x = flip ? c - i : i - c, y = j - rows.length + low - 5 + Math.round(k * x); raw(l, u + x - Math.round(k * (y + 4)), v + y, pal[q]); })), [WHITE], { tidy: k !== 0 && SOLID.includes(id) }));
 };
 /* What comes from outside (player/addons.js), worn like his own: { rows, pal, w, h, x, y }, x and y are the spot of it that sits on him. Without a picture it goes again */

@@ -137,9 +137,9 @@ kookbkook..","..bbbbbbbbb..",".lllllllllll.","ddddddddddddd"],6,1],flatcap:[["..
 let[rows,c,pal,low]=hatRows(id,flip2,front),w=rows[0].length;inked(d,flip2?x-(w-1-c):x-c,y-rows.length+low,rows,pal,flip2,M[0]<.956&&SOLID.includes(id))},SOLID=["santa","beanie","t\
 ophat","straw","glitter","rain","cap","flatcap","postie","shell"],hatRows=(id,flip2,front)=>{let[rows,c,pal,low=0]=HATS[id];return front?(c=MID[id]??c,FRONT[id]&&([rows,c,low]=FRONT[id])):
 flip2&&c++,[rows,c,pal,low]},hatOn=(d,P,id,flip2,front)=>{let a=Math.atan2(M[1],M[0]);if(Math.abs(a)<1&&(a*=front?0:1-clamp(P.tuck)),Math.abs(a)>.3)return planted(24,27,(x,y)=>hatArt(
-d,id,x,y-5,flip2,front));let[rows,c,pal,low]=hatRows(id,flip2,front),w=rows[0].length,[u,v]=at(24,27).map(Math.round),k=Math.abs(a)<.14?0:Math.tan(a);still(()=>part(d,l=>rows.forEach(
-(r,j)=>[...r].forEach((q,i)=>{if(!pal[q])return;let x=flip2?c-i:i-c,y=j-rows.length+low-5+Math.round(k*x);raw(l,u+x-Math.round(k*(y+4)),v+y,pal[q])})),[WHITE],{tidy:k!==0&&SOLID.includes(
-id)}))},LENT={},tailor={bite:["eat","bread"],head:(id,p)=>{p?HATS[id]=[p.rows,p.x,p.pal,p.h-1-p.y]:delete HATS[id]},neck:(id,p)=>{p?LENT[id]=p:delete LENT[id]},colour:(id,c,eye2)=>{
+d,id,x,y-5,flip2,front));let[rows,c,pal,low]=hatRows(id,flip2,front),w=rows[0].length,[u,v]=at(24,27).map(t=>Math.round(t+2*clamp(P.tuck))),k=Math.abs(a)<.14?0:Math.tan(a);still(()=>part(
+d,l=>rows.forEach((r,j)=>[...r].forEach((q,i)=>{if(!pal[q])return;let x=flip2?c-i:i-c,y=j-rows.length+low-5+Math.round(k*x);raw(l,u+x-Math.round(k*(y+4)),v+y,pal[q])})),[WHITE],{tidy:k!==
+0&&SOLID.includes(id)}))},LENT={},tailor={bite:["eat","bread"],head:(id,p)=>{p?HATS[id]=[p.rows,p.x,p.pal,p.h-1-p.y]:delete HATS[id]},neck:(id,p)=>{p?LENT[id]=p:delete LENT[id]},colour:(id,c,eye2)=>{
 c?COLOURS[id]=[c,[mix(c[0],INK,.12),mix(c[1],c[0],.45),mix(c[2],c[1],.5)],mix(c[0],INK,.35),COLOURS.white[3],eye2]:delete COLOURS[id]}},hung=(d,x,y,p,flip2)=>{let[u,v]=at(x,y);still(
 ()=>inked(d,Math.round(u)-(flip2?p.w-1-p.x:p.x),Math.round(v)-p.y,p.rows,p.pal,flip2))},fold=P=>clamp((Math.sin(P.rot)-.34)/.5),SUITS={peacock:{c:[["#143f7a","#1f6fc4","#6fb8f5"],[
 "#0f6a68","#1ea394","#7fe0c4"],"#0b4a4c",["#a8701a","#e8ab3a","#ffe08a"]],on(d,P,dye){let f=P.face;dye(t=>inFrame(P.hx,P.hy,P.ha*DEG,24,27,()=>ell(t,Math.abs(f)<.45?24:24-2*f,26.8,
