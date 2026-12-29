@@ -1,6 +1,6 @@
 /* The open book with one page at a time, for a screen both don't fit on. It is put together from the picture of both: the page with
    the edge of the book on its right, and on its left the fold. The other half of the book is bent back there, so little of it is seen. */
-import { BOOK, PAGE, fold, ribbon } from './book.js';
+import { BOOK, PAGE, fold, ribbon, write } from './book.js';
 import { DARK, box, grain, make, mix } from './grid.js';
 
 /* what is left out of each: [from, to]. In there is the other page */
