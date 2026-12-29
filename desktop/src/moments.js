@@ -182,9 +182,14 @@ export function look(w, now) {
     if (c) {
       const water = waterOn(c);
       if (water) {
-        /* it goes from one end of the screen to the other, and looks the same everywhere: a piece of it around whoever it is about */
+        /* Every screen has water of its own, from one end to the other, and it looks the same everywhere: a piece of it around
+           whoever it is about */
         const about = w.pets.find(p => p.id === on?.by)?.x ?? 0,
-          m = place(s, 0, 0, u, u);
+          [x0, y0, wide] = [s.left, s.top, s.width].map(parseFloat);
+        if (about < x0 || about > x0 + wide) continue;
+        const m = place(c.style, 0, 0, u, u);
+        m[4] += x0 / u;
+        m[5] += y0 / u;
         m[4] += Math.max(0, Math.round((about / u - m[4] - water.w / 2) / water.long)) * water.long;
         parts.push({ z: deep(e), w: water.w, h: water.h, px: water.px, m, clip: null, fade: 1 });
         continue;
