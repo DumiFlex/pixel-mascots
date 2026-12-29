@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.6.0 — 2026-12-29
+
 - New: Noodle, our take on ComfyUI: a fennec. Fan-made, and not affiliated with Comfy Org. He is mostly ears, hears everything, and would rather lie down. He plays the harp, digs, builds sandcastles and now and then hunts a wire, and some days the end of his tail hasn't finished loading. He has 29 secrets, 47 looks (one is his duvet, and he stays in it), dunes and a room of his own, and three scenes with the others: he wires everybody up as a workflow, shares his tail as a pillow, and hears you coming.
 - **Bruno has a tub, and Salty a campfire.** They stay on the page, like Gus's nest. Bruno's bird flies off, dives and hauls the tub up on a rope, all by itself, and there is room in the warm water for one more. Salty's whole camp comes out of his hat: a log, stones, wood, a kettle. The others sit down around the fire, and he toasts a marshmallow for each of them. Click it to get in or out, drag it somewhere else with everybody in it, right-click and it is packed up. There are never more than two of these things at once.
 - **They remember each other now.** Every pair keeps in mind what happened between the two: who played, sang or shared a snack with whom, and who took something. Friendship grows a little a day instead of all at once, everybody has room for a few real friends, and close friends look for each other. If nearly all of yours were friends already, each keeps up to three of them and starts from there.
