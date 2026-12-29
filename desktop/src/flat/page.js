@@ -1,5 +1,6 @@
 /* What the book of moments asks of a page besides elements and a canvas, for the pages of the places that have none
    (claude/src/page.js, opencode/src/page.js) */
+import { png } from './png.js';
 
 /* A picture that is loaded. In there a canvas is its own address, so there is nothing to load */
 export class Picture {
@@ -46,6 +47,7 @@ export const later = draw => {
     },
   };
 };
+export const blobOf = async c => new Blob([await png(c)], { type: 'image/png' });
 /* what is on it, as a word */
 export const mark = ({ width, height, px }) => {
   let a = 0x811c9dc5,
@@ -74,7 +76,7 @@ const COLOUR = /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i;
 export const looksOf = e => {
   const s = e?.style || {},
     ground = [s.backgroundColor, s.background].find(c => COLOUR.test(c || '')) || 'transparent';
-  if (!e) return { backgroundColor: ground, cursor: 'auto' };
+  if (!e?.opacity) return { backgroundColor: ground, cursor: 'auto' };
   return {
     width: `${e.offsetWidth}px`,
     height: `${e.offsetHeight}px`,
@@ -85,7 +87,7 @@ export const looksOf = e => {
     backgroundImage: 'none',
     color: COLOUR.test(s.color || '') ? s.color : '#ffffff',
     fontSize: /px$/.test(s.fontSize || '') ? s.fontSize : '14px',
-    clipPath: s.clipPath || 'none',
+    clipPath: 'none', // a piece cut out of a light is not cut in there
     borderTopLeftRadius: '0px',
     borderTopWidth: '0px',
     boxShadow: 'none',

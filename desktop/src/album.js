@@ -1127,6 +1127,7 @@ export function createAlbum({
       async draw(v, b, first) {
         await Promise.all([loaded, pictures.ready()]);
         const p = await drawAny(v);
+        await new Promise(r => setTimeout(r)); // a place like that may only be busy for so long at once
         return p && printed(v, (v.print = p), b, first);
       },
       does,
