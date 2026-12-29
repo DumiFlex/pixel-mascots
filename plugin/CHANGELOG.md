@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+- **The settings page uses the whole width.** On the page of the plugin in DeepSeek Harness the settings stand in two columns now, with up to twelve mascots in one row. In a narrow window they are one column, as before.
 - **Put Gus's nest where you want it.** Drag it by its rim onto any other edge: whoever sits in it goes along. Rest the pointer on it and a note says what you can do: with a click Gus gets in or out, or takes it back from somebody else, and with a right-click he packs it away. He does it now too when somebody sits in it or he is working, and when he is busy with something he does it right after.
 - Fixed: whoever sat in Gus's nest stayed up in quiet hours. Now they get out of it and hide like everybody else.
+- **Gus is an angel now, honest.** A white robe with a golden hem and real wings with golden tips, which lie folded on his back and open when he flies. The halo is a bit crooked, because it rests on two little horns. Legendary, around Halloween.
+- **A woolly hat for Gus.** Purple with a white bobble, knitted from the wool of his winter scarf.
+- Fixed: hats stay on in every movement, and look like proper hats when they lean. Gus's are drawn leaning forward and leaning back and go with his head, also when he looks at you, looks back or sleeps. Brick's and Nimbo's lean with them when they bow, tumble or get up, and get narrower with them when they stretch. Rollo's doesn't float above him during a somersault.
+- Fixed: Gus's bow, tie, bell and scarf stay round his neck when he slides down the window, tips over or faints. They used to end up on his beak. The flag stays on Brick's sand castle when he stretches, and Nimbo's rainbow stays whole when he tilts.
 - **Funnier names for the hero costumes.** Gus is The Dark Honk now, Bruno The Ironed Man, and the other six have a new name too. The costumes themselves stay as they were, and so does what you own.
 
 ## 1.5.0 — 2026-12-29

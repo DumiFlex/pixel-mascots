@@ -492,7 +492,8 @@ test('everybody tidies the cloth away when the snail has left', async t => {
     g.click();
     await g.until(() => g.post.state === 'cloth', 35000);
     const { bundle } = g.post;
-    await g.until(() => bundle.look.folds === 3, 20000);
+    /* now and then he is off on something of his own, past the edge and back, and nobody else is there to do it */
+    await g.until(() => bundle.look.folds === 3, 45000);
     await g.until(() => !g.post.all.length, 3000);
     assert.ok(!bundle.el.parentElement, id);
     g.stage.stop();

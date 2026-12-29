@@ -4,6 +4,7 @@
      mount(layer)  starts the mascots on an element, returns a function that stops them
      link(remote)  a second place to keep things: { write(kind, value) }; then call receive(kind, value) with what it sends
      still()       says whether to hold still; without it the browser's own setting counts
+     onMenu(id, keys)  what the three dots and a right-click open instead of the panel; return true when you did
      onPanel(id, tab)  shows a mascot's panel your own way; return true when you did, otherwise show() runs
      coins, owns(pet, kind, id), priceOf(thing), buy(pet, kind, id)   the purse; kind is 'wear', 'colours' or 'foods'
      backs(pet)  the backgrounds it can stand in front of: { id, kind, scene, open }, and for a trip name and rarity. scene(pet) is
@@ -74,6 +75,7 @@ export function createMascots({
   homeSide,
   onOpen,
   onPanel,
+  onMenu,
   still,
   quakes,
   lands,
@@ -480,6 +482,7 @@ export function createMascots({
         onPanel: (id, tab) => {
           if (!onPanel?.(id, tab)) s.show(id, tab);
         },
+        onMenu,
         quakes,
         lands,
         screens,
