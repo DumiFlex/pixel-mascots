@@ -262,6 +262,18 @@ try {
         if (what === 'won') window.won = from(q);
         return count.call(world, q, what, ...more);
       };
+      /* what it was told to play and when, in case it goes wrong */
+      const { together } = world,
+        { perform } = together,
+        from0 = Date.now();
+      window.told = [];
+      together.perform = async (id, ...more) => {
+        const x = [id, Date.now() - from0];
+        window.told.push(x);
+        const ok = await perform.call(together, id, ...more);
+        x.push(ok, Date.now() - from0);
+        return ok;
+      };
     });
   await a.run(() => {
     const w = pixelMascots.store.world;
@@ -281,7 +293,12 @@ try {
     await shot(p, `t2-group-${n}`);
   await until(async () => !(await group(a)) && !(await group(b)) && !(await group(c)), 60000);
   const won = await Promise.all([a, b, c].map(p => p.run(() => window.won)));
-  check('and the same one wins on each', !!won[0] && new Set(won).size === 1, won);
+  const same = !!won[0] && new Set(won).size === 1;
+  check(
+    'and the same one wins on each',
+    same,
+    same ? won : [won, await Promise.all([a, b, c].map(p => p.run(() => window.told)))],
+  );
   await a.run(() => pixelMascots.store.show('bruno', 'friends'));
   await wait(800);
   await shot(a, '9-room', '.pxm-panel');

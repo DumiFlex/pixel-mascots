@@ -237,6 +237,30 @@ test('somebody in the room thinks of something, and the next one only when nothi
   assert.ok(scenes() > n, 'nothing came from there');
 });
 
+test('the next scene waits until the one before is over on slower screens as well', t => {
+  const x = page(t),
+    { now } = Date,
+    scenes = () => x.on('friends', 'scene').length;
+  let time = 1.8e12;
+  Date.now = () => time;
+  globalThis.document ??= { hidden: false };
+  t.after(() => (Date.now = now));
+  const wait = s => {
+    for (let i = 0; i < s; i++) x.f.look((time += 1000));
+  };
+  x.room([{ code: MIA, me: { pack: 'gus' }, busy: '' }]);
+  x.f.heard({ is: 'scene', id: 'race', cast: [ME, MIA], luck: 0 });
+  const p = x.f.mine();
+  p.scene = { shared: {} };
+  wait(120);
+  assert.equal(scenes(), 0);
+  p.scene = null;
+  wait(7);
+  assert.equal(scenes(), 0, 'somebody else may still be at it');
+  wait(5);
+  assert.equal(scenes(), 1);
+});
+
 test('an emoji of somebody behind a bush waits until they come out', t => {
   const x = page(t),
     up = [];
