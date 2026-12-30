@@ -6284,16 +6284,16 @@ l=s.settings.muted.filter(x=>x!==k);s.set({muted:off2?[...l,k]:l})},restart(id4)
 purse.day,lucky:v.purse.lucky});for(let p of packs2)(!id4||p.id===id4)&&(v.pets[p.id]={...blank2.pets[p.id],name:v.pets[p.id].name,again:v.pets[p.id].again+1,bare:dayOf(new Date)});
 id4||delete v.story;for(let l of[v.bonds,v.ties])for(let k of Object.keys(l))(!id4||k.split("|").includes(id4))&&delete l[k];for(let p of packs2)rewards(p,v.pets[p.id],v.awards);v.
 purse.made+=Math.max(0,-purse(v))}),(id4||!starter)&&settle();for(let p of s.world?.pets||[])(!id4||p.id===id4)&&p.renew();starter&&!id4&&(s.save.met=[],s.save.anew++,dirty=!0,fit(),
-s.tell()),s.push()},reset(){let{pets,rival:rival2,post:post2}=s.settings;s.set({...cleanSettings({},rules),pets,rival:rival2,post:post2})},offer(news2){let x=news2&&{...news2,key:news2.
-version||news2.key};same(x,s.offered)&&s.newest===!x||(s.newest=!x,s.offered=x,s.tell())},get newer(){let x=s.settings.updates?s.offered:null;return x&&{...x,hid:about2(x).hid}},dismiss(){
-s.set({post:{...about2(s.offered),done:!0,hid:!0}})},edit(fn2){fn2(s.save);for(let p of s.world?.pets||[])p.dressUp();s.keep(),s.tell()},keep(){dirty=!0,soon||=setTimeout(()=>{soon=
-0,write2("save",s.save),s.tell()},400),slow||=setTimeout(()=>{slow=0,s.push()},SLOW)},push(){dirty&&(write2("save",s.save),remote&&(dirty=!1,remote.write("save",s.save)))},pet:id4=>s.
-world?.pets.find(p=>p.id===id4),hand:id4=>s.pet(id4)||elsewhere?.hand(id4),pack:id4=>packs2.find(p=>p.id===id4)||(id4?.includes("@")?packs2.find(p=>p.id===id4.split("@")[0]):void 0),
-wears:p=>wearing(p,s.save.pets[p.id],s.settings),nameOf:id4=>s.world?.friends.get(id4)?.own.name||s.save.pets[id4]?.name||s.pack(id4)?.name||"",show(id4,tab){s.open=id4,tab&&(s.tab=
-tab),s.tell()},putOn(id4,piece5){let p=s.pack(id4);s.wear(id4,putOn(p,s.wears(p),piece5))},isOn:(id4,piece5)=>isOn(s.pack(id4),s.wears(s.pack(id4)),piece5),wear(id4,wear){s.edit(v=>{
-v.pets[id4].wear=wear});let p=s.pet(id4);if(p)for(let x of pieces(wear))s.world.count(p,"wear:"+x)},colour(id4,colour4){s.edit(v=>{v.pets[id4].colour=colour4});let p=s.pet(id4);p&&
-s.world.count(p,"colour:"+colour4)},goHome(){s.edit(v=>{for(let p of Object.values(v.pets))p.at=null,p.place=""});for(let p of s.world?.pets||[])if(!p.held){let f=p.fallback();p.go(
-()=>p.jump(f,p.free(p.homeX(f),f)))}},mount(layer){layer.classList.add("pxm-layer"),alone3?.close(),alone3=null;let w=s.world=new World({layer,packs:packs2,cast:cast3,places:places4,
+s.tell()),s.push()},reset(){let{pets,unlocked,rival:rival2,post:post2}=s.settings;s.set({...cleanSettings({},rules),pets,unlocked,rival:rival2,post:post2})},offer(news2){let x=news2&&
+{...news2,key:news2.version||news2.key};same(x,s.offered)&&s.newest===!x||(s.newest=!x,s.offered=x,s.tell())},get newer(){let x=s.settings.updates?s.offered:null;return x&&{...x,hid:about2(
+x).hid}},dismiss(){s.set({post:{...about2(s.offered),done:!0,hid:!0}})},edit(fn2){fn2(s.save);for(let p of s.world?.pets||[])p.dressUp();s.keep(),s.tell()},keep(){dirty=!0,soon||=setTimeout(
+()=>{soon=0,write2("save",s.save),s.tell()},400),slow||=setTimeout(()=>{slow=0,s.push()},SLOW)},push(){dirty&&(write2("save",s.save),remote&&(dirty=!1,remote.write("save",s.save)))},
+pet:id4=>s.world?.pets.find(p=>p.id===id4),hand:id4=>s.pet(id4)||elsewhere?.hand(id4),pack:id4=>packs2.find(p=>p.id===id4)||(id4?.includes("@")?packs2.find(p=>p.id===id4.split("@")[0]):
+void 0),wears:p=>wearing(p,s.save.pets[p.id],s.settings),nameOf:id4=>s.world?.friends.get(id4)?.own.name||s.save.pets[id4]?.name||s.pack(id4)?.name||"",show(id4,tab){s.open=id4,tab&&
+(s.tab=tab),s.tell()},putOn(id4,piece5){let p=s.pack(id4);s.wear(id4,putOn(p,s.wears(p),piece5))},isOn:(id4,piece5)=>isOn(s.pack(id4),s.wears(s.pack(id4)),piece5),wear(id4,wear){s.
+edit(v=>{v.pets[id4].wear=wear});let p=s.pet(id4);if(p)for(let x of pieces(wear))s.world.count(p,"wear:"+x)},colour(id4,colour4){s.edit(v=>{v.pets[id4].colour=colour4});let p=s.pet(
+id4);p&&s.world.count(p,"colour:"+colour4)},goHome(){s.edit(v=>{for(let p of Object.values(v.pets))p.at=null,p.place=""});for(let p of s.world?.pets||[])if(!p.held){let f=p.fallback();
+p.go(()=>p.jump(f,p.free(p.homeX(f),f)))}},mount(layer){layer.classList.add("pxm-layer"),alone3?.close(),alone3=null;let w=s.world=new World({layer,packs:packs2,cast:cast3,places:places4,
 settings:here2(),save:s.save,t,line:line5,homeSide:homeSide2,still:still3,onOpen,onSave:s.keep,onLevel:p=>{starter&&s.room&&w.news(p,t("room"),"care")},onPanel:(id4,tab)=>{onPanel?.(
 id4,tab)||s.show(id4,tab)},onMenu,points,invites,quakes,lands,screens,heard:heard3,avoid:avoid?()=>[...addons.avoid(),...avoid()]:addons.avoid,mail,naps,taken,glides,clouds:clouds2,
 parcels,tale,birthdays});today();let day3=setInterval(today,6e5),go=()=>{w.pets.length&&w.odds.pause()&&(dirty=!0),s.push()},leave=()=>{document.visibilityState==="hidden"&&go()};return addEventListener(

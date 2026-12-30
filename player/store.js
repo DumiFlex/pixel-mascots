@@ -434,8 +434,9 @@ export function createMascots({
       s.push();
     },
     reset() {
-      const { pets, rival, post } = s.settings;
-      s.set({ ...cleanSettings({}, rules), pets, rival, post });
+      /* unlocked stays with them: without it, those who never moved in would have to leave */
+      const { pets, unlocked, rival, post } = s.settings;
+      s.set({ ...cleanSettings({}, rules), pets, unlocked, rival, post });
     },
     offer(news) {
       const x = news && { ...news, key: news.version || news.key };
