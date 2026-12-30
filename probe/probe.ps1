@@ -45,7 +45,6 @@ function try-app($name,$file,$arg,$wait,$cx,$cy){
   [void][P]::MoveWindow($h,160,90,850,600,$true); Start-Sleep -m 700
   Write-Host ("moved   " + [P]::Look())
   shot $name
-  [Windows.Forms.SendKeys]::SendWait("%{F4}"); Start-Sleep 1
   Get-Process notepad,msedge,chrome,Code,wordpad,WindowsTerminal,firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 2
 }
@@ -53,6 +52,7 @@ Get-ComputerInfo OsName,OsBuildNumber | Out-String | Write-Host
 Get-AppxPackage *Notepad* | Select Name,Version | Out-String | Write-Host
 $page="$env:TEMP\p.html"; '<body style="margin:0"><textarea autofocus style="width:90vw;height:80vh;font:20px sans-serif"></textarea>' | Set-Content $page
 $u="file:///"+$page.Replace('\','/')
+# no Alt+F4: it can end up on the desktop and switch the machine off
 try-app Notepad notepad.exe $null 6 500 350
 try-app Edge msedge.exe "--no-first-run --new-window $u" 10 500 400
 try-app Chrome chrome.exe "--no-first-run --no-default-browser-check --new-window $u" 10 500 400
