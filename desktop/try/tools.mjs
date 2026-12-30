@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { begin, check, failed, until, wait } from './kit.mjs';
+import { begin, check, failed, until, wait, settings } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p)),
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'mascots-home-')),
@@ -92,9 +92,7 @@ try {
     store.show(null);
   });
   await wait(9000);
-  await page.run(() => pixelMascots.store.show('brick', 'settings'));
-  await wait(1000);
-  await page.run(() => [...document.querySelectorAll('[role=tab]')].find(x => x.textContent === 'Behaviour').click());
+  await settings(page, 'brick', 'does');
   await until(() => page.run(() => document.querySelectorAll('.pxm-tool').length === 3), 5000);
   check(
     'three tools, and all of them are off',
@@ -185,9 +183,7 @@ try {
     await pets(),
   );
 
-  await page.run(() => pixelMascots.store.show('brick', 'settings'));
-  await wait(1000);
-  await page.run(() => [...document.querySelectorAll('[role=tab]')].find(x => x.textContent === 'Behaviour').click());
+  await settings(page, 'brick', 'does');
   await until(() => page.run(() => document.querySelectorAll('.pxm-tool').length === 3), 5000);
   await turn('Claude', false);
   check('switched off, the file is the very same as before', fs.readFileSync(claude, 'utf8') === WAS);

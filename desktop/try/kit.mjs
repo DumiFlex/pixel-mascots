@@ -278,3 +278,14 @@ export async function cost(seconds) {
   const [c1, m] = await ask();
   return { processor: Math.round(((c1 - c0) / ((Date.now() - t) / 1000)) * 100), memory: Math.round(m / 1048576) };
 }
+
+/* opens a page of the settings as you do it, with everything on it */
+export async function settings(page, who, id) {
+  await page.run(who => pixelMascots.store.show(who, 'settings'), who);
+  const click = q => page.run(q => !!document.querySelector(q)?.click() || !!document.querySelector(q), q);
+  await until(() => page.run(q => !!document.querySelector(q), `.pxm-panel [data-group=${id}]`), 5000);
+  await click(`.pxm-panel [data-group=${id}]`);
+  await wait(300);
+  await click('.pxm-settings .pxm-way[aria-expanded=false]');
+  await wait(300);
+}

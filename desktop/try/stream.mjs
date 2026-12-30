@@ -3,7 +3,7 @@
    It covers its window once with another, makes no sound and never touches the real pointer. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { begin, check, failed, linux, mac, until, wait } from './kit.mjs';
+import { begin, check, failed, linux, mac, until, wait, settings } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
@@ -41,12 +41,8 @@ try {
           .join(),
       );
   await wait(2500);
-  /* as you do it: the last tab of the settings, and the switch */
-  await page.run(() => {
-    const tabs = [...document.querySelectorAll('.pxm-top [role=tab]')];
-    tabs.at(-1).click();
-  });
-  await wait(300);
+  /* as you do it: the last page of the settings, and the switch */
+  await settings(page, 'cobble', 'app');
   await page.run(() => document.querySelector('.pxm-panel input[aria-label="Stream window"]').click());
   let live = await connect('stream');
   const there = () =>

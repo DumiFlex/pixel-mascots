@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A calmer panel.** Five tabs, and a page shows what you came for: the snacks they have, your favourites, and rows that open when you want them. **All 7 snacks** shows the ones that are empty, too. The settings are behind the gear on the picture, as a page of their own with a **search**. Explanations are behind the "?", and what most people never touch is under **More about …**.
+- **Undo.** Reset settings, something you removed: a line at the bottom brings it back for a few seconds.
+- **Quiet for a while.** The sun on the picture asks for how long: 30 minutes, an hour, until tomorrow, or until you turn it off.
+- **Favourites.** Right-click a button under Care and it stays at the top. **Feed everybody** gives each of them a snack it has.
+- **My looks.** Under **Outfits** you keep an outfit, a colour and a background as one, let yourself be surprised, or have another look every day.
+- **Groups.** Keep who is out together under a name, and call them with a click.
 - Fixed: **Reset settings** sends no mascots home anymore when **Open everything now** is on. It leaves that switch as it is.
 
 ## 1.7.0 — 2026-12-29

@@ -9,12 +9,31 @@ The mascots' panel is drawn by different code in different places, but it is the
 | Tabs    | Shows something else, and nothing more  | Words with a line under the chosen one                |
 | Answers | Sets something, one of a few            | One bar with all answers in it, the chosen one tinted |
 | Buttons | A mascot does something, or you buy one | Stands alone, on a ground of its own                  |
+| Rows    | Opens what is under it, or a page       | A line over the whole width, with an arrow at its end |
 
-A switch is for on and off, a slider for how much. A button that changes its words, like _Play ball_, stands last in its row, so it pushes nobody away.
+A switch is for on and off. A button that changes its words, like _Play ball_, stands last in its row, so it pushes nobody away.
+
+## Calm first
+
+A page shows what you came for, and leads to the rest. It fits without scrolling where it can.
+
+- **Rows.** What is used now and then is folded away under a row that says what is in it. One more click, never two.
+- **Short answers.** An answer with more than three choices is one button with the current one on it, and a list. Two or three stand in a bar.
+- **The "?".** An explanation is behind the "?" beside the name, not under it. Only what changes something for good, or costs something, says so at once.
+- **More about it.** On a page of the settings, what most people never touch is under _More about …_ at its end.
+- **Undo instead of asking.** What can be brought back is done at once, and a line at the bottom offers _Undo_ for eight seconds. Only _Start over_ asks first.
+- **Nothing disappears.** What is not shown says where it is: snacks nobody has right now are under _All 7 snacks_.
 
 ## The pages
 
-**Care** (snacks, with this one and the day it moved in, the small games, all together: _Games_, _Cosy_, _Pranks_; the book of moments: _Open the book_, _Keep this moment_; in a terminal it is a page of its own, **Album**, after Finds, with one picture after the other; _Windows: Show me_), _Windows: **Time**_ (the focus timer and the reminders; the other places are only open while you use them), **Outfits** (_Head_, _Neck_, _Hand_, _Costumes_, _Colours_, _Backgrounds_), **Finds** (_Secrets_, _Achievements_, and with more than one mascot _Friends_: a pinboard with a photo of everybody, strings between friends and rivals, and why, for whoever you tap), **Settings** (the six below), **About** (last). What is in brackets and slanted is a small tab.
+Five tabs at most: **Care**, _Windows: **Friends** and **Time**_, **Outfits**, **Finds**. Settings and About are no tabs: they are behind the gear on the stage.
+
+- **Care**: the snacks there are, with the number on each, _All 7 snacks_ and, with more than one mascot out, _Feed everybody_. Then your **favourites**: a right-click on any button of the rows below puts it here, another one takes it away. Then the rows _With_ this one and the day it moved in, _Small games_, _All together_ (small tabs: _Games_, _Cosy_, _Pranks_) and the book of moments (_Open the book_, _Keep this moment_). In a terminal the book is a page of its own, **Album**, after Finds, with one picture after the other. _Windows: Show me_.
+- _Windows: **Time**_: the focus timer and the reminders. The other places are only open while you use them.
+- **Outfits**: small tabs _My looks_, _Head_, _Neck_, _Hand_, _Costumes_, _Colours_, _Backgrounds_. **My looks** keeps outfit, colour and background as one, up to 24 for each mascot, deals a surprise from what you own, and can change them every day.
+- **Finds**: small tabs _Secrets_, _Achievements_, and with more than one mascot _Friends_: a pinboard with a photo of everybody, strings between friends and rivals, and why, for whoever you tap.
+
+The **+** beside the faces leads to _Settings, Mascots_, where up to eight **groups** keep who is out together.
 
 ## About
 
@@ -26,7 +45,7 @@ Whoever is shown stands in front of their background ([player/backgrounds](../pl
 
 _Windows: the picture is also what you drag the panel by. It keeps its place, as a part of the screen, and a double click puts it back into the corner._
 
-At the top right, from left to right: the coins, _Open the book_ (only where the panel has no upper edge for the book to look out from, in DeepSeek Harness, ComfyUI, Claude and OpenCode's app; the red number is on it), _quiet for now_ (a sun while they are up, a moon while it is quiet), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
+At the top right, from left to right: the coins, _Open the book_ (only where the panel has no upper edge for the book to look out from, in DeepSeek Harness, ComfyUI, Claude and OpenCode's app; the red number is on it), _quiet_ (a sun while they are up, a moon while it is quiet: 30 minutes, an hour, until tomorrow at six, or until you turn it off), _clicks go through them_ (the pointer), the sound, the settings (the gear), close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
 
 ## A new version
 
@@ -34,9 +53,9 @@ Under the stage, on every page: _Version 1.4.0 is here_, the button that gets it
 
 ## The settings
 
-Always these six, in this order, and the rows in this order. A place leaves out what it doesn't have.
+A page of its own, without the stage: a search over everything in it, and these seven, each with what is in it. A click opens one, with the way back at its top. The search finds a row by its name and its explanation, on every page and under every _More about …_, and shows it right there to be changed. Always these, in this order, and the rows in this order. A place leaves out what it doesn't have.
 
-| Tab       | What it answers                      | Rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Page      | What it answers                      | Rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mascots   | Who is here, and how do they look?   | Show mascots, Who is here, Size, Dress for the season, Your own mascots and clothes. _DeepSeek Harness: From other plugins_                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Places    | Where may they be?                   | Where they may go, How much they wander, Home side, Everybody back home. _DeepSeek Harness: places of other plugins, under the map_, _Windows: Screens, Programs_                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -44,10 +63,13 @@ Always these six, in this order, and the rows in this order. A place leaves out 
 | Sound     | When are they loud, and when quiet?  | Volume, Stereo or single, Quiet mode, Quiet hours, Hold still while I type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Progress  | What is open, and how do I get more? | Open everything now, Earn snacks, Snail post, Start over                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | App       | How does this program behave?        | Tell me about new versions. What is about the program and not about the mascots (_open this panel in_, _a picture frame on the desktop_, _start with Windows or when you log in_, _hide from recordings_, _button in the title bar_, _button in the sidebar_, _drawn as_), then Reset settings                                                                                                                                                                                                                                                            |
+| About     | Who made this?                       | The letter, the version, the links (below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+Under _More about …_ are: your own mascots and clothes with what other plugins bring; the home side, everybody back home, _Windows: screens and programs_; from _Look at the pointer_ on, under Behaviour; and on _Windows_ everything about the program that isn't asked for often.
 
 **Show mascots** is the first of all. Off means off: nobody is drawn or heard and no clock runs, also after a restart, and the last mascot you send out switches it off too. The panel then has this one switch and says how to get back to it, so there is no need to remove the plugin.
 
-Something new goes where its question is, also when only one place has it. **App** is not for leftovers: what a mascot does belongs under Behaviour, even if only Gus does it on Windows. What a Linux desktop or a Mac doesn’t allow isn’t shown there at all: a switch that can do nothing is worse than none. In its tab it stands after what every place has, and what can't be undone stands last.
+Something new goes where its question is, also when only one place has it. **App** is not for leftovers: what a mascot does belongs under Behaviour, even if only Gus does it on Windows. What a Linux desktop or a Mac doesn’t allow isn’t shown there at all: a switch that can do nothing is worse than none. On its page it stands after what every place has, and what can't be undone stands last.
 
 Where the settings have a page of their own, as on the plugin's page in DeepSeek Harness, they take the width that page gives them: from 780 px on they stand in two columns, so an answer stays near its words, and **Who is here** goes over both. Narrower than that, and in every panel, it is one column.
 

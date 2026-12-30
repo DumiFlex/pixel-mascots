@@ -7,7 +7,7 @@
    Runs in GitHub Actions (desktop.yml). Don't use the mouse meanwhile. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { begin, check, climb as climbOn, cost, failed, scrolling, until, wait } from './kit.mjs';
+import { begin, check, climb as climbOn, cost, failed, scrolling, until, wait, settings } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
@@ -395,12 +395,8 @@ try {
   }
 
   /* the panel */
-  await page.run(() => pixelMascots.store.show('cobble', 'settings'));
+  await settings(page, 'cobble', 'does');
   await wait(1200);
-  const group = name =>
-    page.run(name => [...document.querySelectorAll('.pxm-top button')].find(b => b.textContent === name).click(), name);
-  await group('Behaviour');
-  await wait(600);
   await shot('12-panel');
   /* the real pointer in it: the wheel scrolls it without a jump, and a switch goes over where it is */
   const spot = q =>
@@ -417,11 +413,9 @@ try {
   });
   console.log('scrolling, ms between two pictures:', JSON.stringify(rolled));
   /* GNOME in a window of another desktop hears nothing of a wheel */
-  if (!can.blind)
-    check('the wheel scrolls the panel, and never back', rolled.to > (can.boxes ? 150 : 300) && rolled.back === 0, rolled);
+  if (!can.blind) check('the wheel scrolls the panel, and never back', rolled.to > 60 && rolled.back === 0, rolled);
   if (can.windows) {
-    await group('Places');
-    await wait(300);
+    await settings(page, 'cobble', 'where');
     await page.run(() => document.querySelector('.pxm-programs').scrollIntoView({ block: 'center' }));
     await wait(200);
     await tell(`mouse ${(await spot('.pxm-programs .pxm-switch')).join(' ')}`);

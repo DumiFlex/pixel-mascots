@@ -5,7 +5,7 @@
    Takes about a minute, and goes on while you work. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { begin, check, failed, until, wait } from './kit.mjs';
+import { begin, check, failed, until, wait, settings } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
@@ -177,9 +177,7 @@ try {
   await picture('home');
 
   /* what the panel says about it */
-  await page.run(() => pixelMascots.store.show('cobble', 'settings'));
-  await wait(900);
-  await page.run(() => document.querySelector('.pxm-top button:nth-last-child(2)').click());
+  await settings(page, 'cobble', 'progress');
   await wait(500);
   const box = await page.run(() => {
     const r = document.querySelector('.pxm-panel').getBoundingClientRect();

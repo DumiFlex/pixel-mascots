@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { begin, check, failed, until, wait } from './kit.mjs';
+import { begin, check, failed, until, wait, settings } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p)),
   PASSWORD = 'only for this try';
@@ -156,10 +156,7 @@ try {
   check('and leaves a crowd', (await live.run(() => pixelStream.cheers.guests.size)) > 5);
 
   /* the settings */
-  await page.run(() => pixelMascots.store.show('bruno', 'settings'));
-  await wait(400);
-  await page.run(() => [...document.querySelectorAll('.pxm-top [role=tab]')].at(-1).click());
-  await wait(400);
+  await settings(page, 'bruno', 'app');
   await page.run(() =>
     [...document.querySelectorAll('.pxm-panel .pxm-field button')].find(b => b.innerText === 'Open …').click(),
   );
