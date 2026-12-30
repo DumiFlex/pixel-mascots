@@ -11,7 +11,7 @@ const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
 const { data, ps, tell, launch, connect } = begin({
   exe,
-  port: 9345,
+  port: 9346,
   own: { music: false, move: true, photos: false },
   more: ['-Quiet'],
 });
