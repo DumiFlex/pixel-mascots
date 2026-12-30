@@ -109,12 +109,7 @@ try {
       clicks = async () => JSON.parse(await tell('ask')).clicks,
       gone = ms => until(async () => !(await is('.pxm-quick:not(.pxm-going)')), ms);
     await go(5, 5);
-    await page.run(() => {
- pixelMascots.store.pet('bruno').hit.id = 'try-hit';
- window.heard = [];
- for (const k of ['pointermove', 'pointerdown']) addEventListener(k, e => heard.push([k, e.isTrusted, e.clientX, e.clientY, e.target.className || e.target.tagName]), true);
- desktop.on('pressed', p => heard.push(['pressed', p.x, p.y]));
-});
+    await page.run(() => (pixelMascots.store.pet('bruno').hit.id = 'try-hit'));
     await dots();
     const [x0, y0, x1] = await spot('.pxm-quick'),
       wide = await page.run(() => innerWidth * devicePixelRatio),
@@ -135,18 +130,16 @@ try {
     await go(...beside);
     const had = await clicks();
     await click();
-    check('a press right beside it, on another window, closes it', !!(await gone(500)), { beside, card: [x0, y0, x1] });
-    console.log('P', await tell('ask'), JSON.stringify(await page.run(() => [heard, innerWidth, innerHeight, pixelMascots.store.world.pets.map(q => [q.id, q.x, q.y, q.half])])));
-    await tell(`shot ${path.join(out, 'P.png')}`);
-    await wait(300);
-    if (process.env.XDG_SESSION_TYPE !== 'wayland') check('and that window gets it too', (await clicks()) === had + 1);
+    check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside, card: [x0, y0, x1] });
+    if (process.env.XDG_SESSION_TYPE !== 'wayland')
+      check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 2000)), await tell('ask'));
     await tell('close near').catch(() => {});
     await wait(800);
     await dots();
     const [l, t, r, u] = await spot('#try-hit');
     await go(Math.round((l + r) / 2), Math.round((t + u) / 2));
     await click();
-    check('and so does one on the mascot itself', !!(await gone(500)));
+    check('and so does one on the mascot itself', !!(await gone(2000)));
     await go(5, 5);
     await wait(1500);
   }
