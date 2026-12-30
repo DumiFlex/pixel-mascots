@@ -1,19 +1,23 @@
 /* Around the stream window, and never in the stream: its name, its size, the edges you pull, and the lines you draw */
 import font from '../../plugin/src/jersey-10.woff2';
 import { drawn } from '../main/streams.js';
-import { WORDS } from './words.js';
+import { say as t, WORDS, speak } from '../../plugin/src/words.js';
+import { english, langs } from './lang.js';
 
 const { stream } = window,
   $ = id => document.getElementById(id),
-  t = (k, x = {}) => WORDS[k].replace(/\{(\w+)\}/g, (_, n) => x[n]),
   STEP = 0.01; // of the window, for the arrow keys
 const el = (tag, cls, more = {}) => Object.assign(document.createElement(tag), { className: cls, ...more });
+
+Object.assign(WORDS, english({ windows: true, over: true }));
 
 async function begin() {
   const first = await stream.begin(),
     style = document.createElement('style');
   style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${font}) format('woff2')}`;
   document.head.append(style);
+  document.documentElement.lang = first.tongue;
+  speak(langs()[first.tongue]?.words, first.tongue);
   let s = first.stream,
     at = { ...first.at, size: first.size },
     draws = false,

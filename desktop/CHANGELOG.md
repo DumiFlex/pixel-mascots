@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The app speaks your language.** English, German, Spanish, French, Japanese, Portuguese, Russian and Chinese: the panel, the book, the newspaper, the stream window, the menu by the clock and what the mascots say. It takes the language of your system. **Settings › App › Language** has another one, and it changes at once.
 - **Friends stay.** A short drop of the line no longer sends anybody home: your place in the room is kept for two minutes, also when you swap your mascot, a game fills the screen or the server restarts. Lost lines are noticed sooner and are back in about a second.
 - **Everybody plays together.** While friends are here, all of them stand on the floor in the same order on every screen, move on together and answer each other. A scene waits until everybody has come over, also from up on a window, and begins on all screens at the same moment. There is a new one every minute or two. An emoji of somebody who is hiding just then goes up once they come out.
 - **Pictures with friends.** The little bird takes a picture of the first time your mascots do something with a friend's, also when you have one of it from home.

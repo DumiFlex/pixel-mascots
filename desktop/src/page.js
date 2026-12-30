@@ -7,6 +7,7 @@ import look from '../../plugin/src/style.css';
 import bookLook from './book.css';
 import font from '../../plugin/src/jersey-10.woff2';
 import small from '../fonts/nunito-bold.woff2';
+import { createTongue } from '../../plugin/src/lang.js';
 import { createUi } from '../../plugin/src/ui.js';
 import { WORDS, say } from '../../plugin/src/words.js';
 import { createAlbum } from './album.js';
@@ -21,6 +22,7 @@ import { createFocus } from './focus.js';
 import { friendsPage } from './friends-page.js';
 import { createFriendly } from './friends.js';
 import { createHung } from './hung.js';
+import { english, langs } from './lang.js';
 import { createLife } from './life.js';
 import { Moments, going } from './moments.js';
 import { createMoving, wayOut } from './moving.js';
@@ -37,14 +39,12 @@ import { createQuick } from './quick.js';
 import { reach } from './reach.js';
 import { extra } from './settings.js';
 import { timePage } from './time.js';
-import { LINUX, MAC, NO_OVER, NO_WINDOWS, WORDS as MINE } from './words.js';
 
 const OURS = '.pxm-panel, .pxm-book, .pxm-menu', // what wants the keyboard
   CORNER = 8, // px: the panel is round there
   PEEKS = 108; // and the book looks out here, see .pxm-peek
 const { desktop } = window,
   $ = id => document.getElementById(id);
-Object.assign(WORDS, MINE);
 /* nobody finishes answers here, they keep you company */
 for (const p of packs)
   for (const a of p.achievements)
@@ -59,10 +59,8 @@ async function begin() {
     layer = $('mascots'),
     desk = createDesk({ layer, marks: $('desk'), over: [$('shot'), $('quick'), $('hung')] }),
     { can } = kept.own;
-  if (can.linux) Object.assign(WORDS, LINUX);
-  if (can.mac) Object.assign(WORDS, MAC);
-  if (!can.windows) Object.assign(WORDS, NO_WINDOWS);
-  if (!can.over || !can.windows) Object.assign(WORDS, NO_OVER);
+  Object.assign(WORDS, english(can));
+  const tongue = createTongue(langs(can));
   let own = kept.own,
     life = null,
     hung = null, // the picture frame
@@ -80,6 +78,7 @@ async function begin() {
     packs,
     key: 'pixel-mascots-desktop',
     t: say,
+    line: tongue.line,
     onMenu: (id, keys) => !open && !!quick?.show(id, keys),
     starter: true,
     points: !can.blind, // nobody says where the pointer is there, so no games that follow it
@@ -104,6 +103,13 @@ async function begin() {
     lands: ({ on, force }) => desk.lineOf(store.world.surface(on)?.el)?.key === 'frame' && hung?.rock(force),
     defaults: { places: ['floor', 'windows', 'things', 'ceiling'], sound: true, panel: 'window' },
   });
+  /* the letters are chosen by the language of the page, see the plugin's style.css */
+  const speaks = ({ tongue: id }) => {
+    document.documentElement.lang = id;
+    tongue.use(id, store);
+  };
+  speaks(kept.own);
+  store.subscribe(() => tongue.fresh(store)); // mascots that came in since
   if (kept.settings) store.receive('settings', kept.settings);
   if (kept.save) store.receive('save', kept.save);
   away.start(store);
@@ -556,6 +562,7 @@ async function begin() {
   desktop.on('own', o => {
     own = o;
     away.turn();
+    speaks(own);
     store.tell();
   });
   desktop.on('time', x => {

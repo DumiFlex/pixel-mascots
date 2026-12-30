@@ -4,6 +4,7 @@ import path from 'node:path';
 import { nameIn } from './codes.js';
 import { cleanStream } from './streams.js';
 import { placeIn } from './place.js';
+import { TONGUES } from './tongue.js';
 import { TOOLS } from './tools.js';
 
 export function files(dir) {
@@ -67,6 +68,7 @@ export const cleanOwn = raw => {
     stream: cleanStream(s.stream), // the window for streams, see stream.js
     panelAt: placeIn(s.panelAt), // where in the screen the panel is
     weekly: yes('weekly', true), // a backup once a week
+    language: Object.hasOwn(TONGUES, s.language) ? s.language : '', // '' for the system's, see tongue.js
     keys: { away: key(s.keys?.away), keep: key(s.keys?.keep) }, // shortcuts, none from the start
   };
 };

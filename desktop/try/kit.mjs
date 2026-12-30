@@ -55,7 +55,7 @@ export function begin({ exe, port, own, more = [], env = {} }) {
   fs.mkdirSync(path.join(data, 'mascots'), { recursive: true });
   const closed = process.env.MASCOTS_CLOSED?.split(' ') || [];
   if (closed.length) env = { ...env, PIXEL_MASCOTS_NO_KEYS: '1' };
-  fs.writeFileSync(path.join(data, 'mascots/app.json'), JSON.stringify({ closed, ...own }));
+  fs.writeFileSync(path.join(data, 'mascots/app.json'), JSON.stringify({ language: 'en', closed, ...own }));
   const ps = linux
     ? spawn('node', [fileURLToPath(new URL('windows.mjs', import.meta.url)), dir], { stdio: 'inherit' })
     : mac

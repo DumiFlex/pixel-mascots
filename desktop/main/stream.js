@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)),
 export const TITLE = 'Pixel Mascots for your stream';
 /* own() the settings, keep(change) writes some of ours, tell(kind, value) to the page over the desktop, kept() what is saved,
    icon: its picture on the taskbar, hush: never takes the keyboard */
-export function createStream({ own, keep, tell, kept, icon, hush = false }) {
+export function createStream({ own, tongue, keep, tell, kept, icon, hush = false }) {
   let view = null, // what is in the stream
     frame = null, // and what is around it
     ready = false,
@@ -151,7 +151,7 @@ export function createStream({ own, keep, tell, kept, icon, hush = false }) {
     if (draws) show(STAYS);
     if (draws && !hush) frame.focus();
   };
-  const stand = () => ({ stream: now(), size: view.getContentSize() });
+  const stand = () => ({ stream: now(), size: view.getContentSize(), tongue: tongue() });
 
   const from = w => e => alive(w()) && e.sender === w().webContents,
     inView = from(() => view),
@@ -211,6 +211,11 @@ export function createStream({ own, keep, tell, kept, icon, hush = false }) {
       const x = stand();
       say('stream', x);
       word('stream', x);
+    },
+    /* another language: both begin again in it */
+    speaks() {
+      ready = framed = false;
+      for (const w of [view, frame]) if (alive(w)) w.webContents.reload();
     },
     /* what is new in the page over the desktop: { settings }, { save }, { looks } or { does } */
     hear: x => say('hear', x),

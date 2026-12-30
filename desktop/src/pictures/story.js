@@ -2,13 +2,14 @@
    stands on it as a sticker. */
 import { BOX, HOARD, OPEN } from '../../../player/story-art.js';
 import { GREEN, INK, PAGE, SOFT, drawn, label, open, ribbon, soft, spot, turn, under } from './book.js';
-import { DARK, box, dots, make, title } from './grid.js';
+import { DARK, box, dots, make } from './grid.js';
 import { ISLANDS } from './islands.js';
 import { H, W, mapOf } from './map.js';
 
 const AT = [PAGE.x + 9, PAGE.y + 9], // where the map lies
   MID = PAGE.x + PAGE.w,
   PENCIL = '#b9a78a',
+  SPACELESS = /[\u3000-\u9fff]/, // Japanese and Chinese have no gap between two lines
   RED = '#c3392c',
   /* where everybody stands on the map: on the piece he found, and the chest beside the X */
   SPOTS = [
@@ -168,11 +169,16 @@ export function* storyPages({ parts, pieces, words, half, news, id = 'map', turn
     const w = 236,
       q = a + W - (turns[1] ? 44 : 14) - w; // the corner is there to turn the page
     paper(x, q, y + 314, w, 18);
-    p.small(words.lines.join(' '), q + w / 2, y + 326, { colour: INK, size: 9.2, align: 'center', most: w - 12 });
+    p.small(words.lines.join(SPACELESS.test(words.lines[0]) ? '' : ' '), q + w / 2, y + 326, {
+      colour: INK,
+      size: 9.2,
+      align: 'center',
+      most: w - 12,
+    });
   } else {
     const [q, r] = [a + 440, y + (n < 4 ? 116 : 236)];
     paper(x, q, r, 186, 88);
-    title(x, words.title, q + 12, r + 21, { colour: INK });
+    p.title(words.title, q + 12, r + 21, { colour: INK, most: 164, lines: 1 });
     words.lines.forEach((l, i) => p.small(l, q + 12, r + 37 + i * 13, { colour: INK, size: 9.6, most: 164 }));
     p.small(words.count, q + 12, r + 79, { colour: SOFT, size: 8.4 });
     if (n < 4) {

@@ -30,6 +30,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as backups from './backup.js';
 import { choose, chooseOver, cleanOwn, files, staysOff } from './files.js';
+import { dayIn, saysIn, tongueOf } from './tongue.js';
 import { createFriends } from './friends.js';
 import { cleanEar, createEar } from './ear.js';
 import { createEars, createKeys, pretended } from './ears.js';
@@ -124,6 +125,9 @@ async function start() {
     dialog.showErrorBox('Pixel Mascots can’t start', `Your desktop doesn’t let them in: ${e.message}`);
     return app.exit(1); // better than running where nobody sees it
   }
+  /* what it speaks: what you chose, or the language of the system */
+  const tongue = () => tongueOf(own.language, app.getPreferredSystemLanguages()),
+    says = (k, v) => saysIn(tongue(), k, v);
   let own = cleanOwn(store.read('app')),
     overlay = null,
     hwnd = 0,
@@ -164,6 +168,7 @@ async function start() {
     idOf = w => ids.get(w) || (ids.set(w, win.handleOf(w)), ids.get(w)),
     onAir = createStream({
       own: () => own,
+      tongue: () => tongue(),
       keep: change => set({ stream: { ...own.stream, ...change } }),
       tell: (kind, value) => {
         if (kind === 'panel') sleep(false);
@@ -395,9 +400,12 @@ async function start() {
     ceilings = named(map.ceilings, ceilings);
     place(map.free);
     friends.seen(!!shown);
-    const none = shown || locked || asks ? '' : map.fills ? `${map.fills} has the whole screen` : 'no screen is left for them';
+    const none = shown || locked || asks ? '' : map.fills ? says('fills', { name: map.fills }) : says('noScreen');
     if (none !== hides) {
-      if (!none || !hides) log.note(none ? `hidden: ${map.fills ? 'a program has the whole screen' : none}` : 'to be seen again');
+      if (!none || !hides)
+        log.note(
+          none ? `hidden: ${map.fills ? 'a program has the whole screen' : 'no screen is left for them'}` : 'to be seen again',
+        );
       hides = none;
       tell();
     }
@@ -562,10 +570,10 @@ async function start() {
   const tell = () => {
     const { run } = time,
       now = hides
-        ? `Pixel Mascots: hidden, ${hides}`.slice(0, 120)
+        ? `Pixel Mascots: ${says('hidden', { why: hides })}`.slice(0, 120)
         : !run
           ? 'Pixel Mascots'
-          : `Pixel Mascots: ${run.part === 'rest' ? 'break' : 'focus'}, ${minutes()} min left${run.left ? ', paused' : ''}`;
+          : `Pixel Mascots: ${says(run.part === 'rest' ? 'onRest' : 'onFocus', { n: minutes() })}${run.left ? `, ${says('paused')}` : ''}`;
     if (tray && tip !== now) tray.setToolTip((tip = now));
   };
   const timed = next => {
@@ -676,6 +684,8 @@ async function start() {
     startup: !app.isPackaged ? null : win.startup ? win.startup.get() : app.getLoginItemSettings().openAtLogin,
     still: systemPreferences.getAnimationSettings().prefersReducedMotion,
     version: app.getVersion(),
+    tongue: tongue(),
+    systemTongue: tongueOf('', app.getPreferredSystemLanguages()),
     backups: everyWeek.list(),
     taken, // shortcuts another program has already
     monitors: monitors.map((m, i) => ({ id: m.id, n: i + 1, main: m.main, w: m.x1 - m.x0, h: m.y1 - m.y0 })),
@@ -786,7 +796,8 @@ async function start() {
     mine(() => panel && !overlay.isFocused() && typing(true)),
   );
   const set = change => {
-    const { move } = own;
+    const { move } = own,
+      spoke = tongue();
     own = cleanOwn({ ...own, ...change });
     store.write('app', own);
     if (own.move !== move) {
@@ -800,6 +811,12 @@ async function start() {
     listen();
     shortcuts();
     said = '';
+    if (tongue() !== spoke) {
+      onAir.speaks();
+      if (mac) keysOf();
+      menu();
+      tell();
+    }
     send('own', about());
   };
   ipcMain.on(
@@ -1069,9 +1086,9 @@ async function start() {
       return false;
     }
   });
-  const BACKUP = { id: 'mascots', name: 'Pixel Mascots backup' };
+  const backupKind = () => ({ id: 'mascots', name: says('backup') });
   answer('backup', () =>
-    saveAs(backups.packed(store, book, app.getVersion(), Date.now()), `Pixel Mascots ${dated()}`, BACKUP, 'documents'),
+    saveAs(backups.packed(store, book, app.getVersion(), Date.now()), `Pixel Mascots ${dated()}`, backupKind(), 'documents'),
   );
   /* once a week by itself, as soon as somebody lives here */
   const save = () => {
@@ -1094,7 +1111,7 @@ async function start() {
         ? { filePaths: [path.join(INTO, 'back.mascots')] }
         : await question(dialog.showOpenDialog, {
             defaultPath: app.getPath('documents'),
-            filters: [{ name: BACKUP.name, extensions: [BACKUP.id] }],
+            filters: [{ name: backupKind().name, extensions: ['mascots'] }],
             properties: ['openFile'],
           });
     if (!filePaths[0]) return null;
@@ -1110,10 +1127,9 @@ async function start() {
       : await question(dialog.showMessageBox, {
           type: 'question',
           title: 'Pixel Mascots',
-          message: `Go back to the backup of ${new Date(x.at).toLocaleDateString('en-GB')}?`,
-          detail:
-            'It takes the place of the settings, the progress, the reminders and the book you have now. What you have now is kept as “before the backup.mascots” in the folder of the app.',
-          buttons: ['Go back to it', 'Cancel'],
+          message: says('restore', { day: dayIn(tongue(), x.at) }),
+          detail: says('restoreMore'),
+          buttons: [says('restoreYes'), says('cancel')],
           defaultId: 1,
           cancelId: 1,
         });
@@ -1161,7 +1177,7 @@ async function start() {
       Menu.buildFromTemplate([
         { role: 'appMenu' },
         { role: 'editMenu' },
-        { label: 'Window', submenu: [{ label: 'Close', accelerator: 'Cmd+W', click: () => send('panel', false) }] },
+        { label: says('window'), submenu: [{ label: says('close'), accelerator: 'Cmd+W', click: () => send('panel', false) }] },
       ]),
     );
   /* Opened out of the downloads a Mac runs it from a place that is another one each time, and then it can't start by itself */
@@ -1169,9 +1185,9 @@ async function start() {
     if (!app.isPackaged || process.env.PIXEL_MASCOTS_DATA || own.stays || app.isInApplicationsFolder()) return;
     const { response } = await question(o => dialog.showMessageBox(o), {
       type: 'question',
-      message: 'Move Pixel Mascots to your Applications?',
-      detail: 'It belongs there, so it can start by itself and you find it again. It moves on its own and opens again.',
-      buttons: ['Move it', 'Leave it here'],
+      message: says('move'),
+      detail: says('moveMore'),
+      buttons: [says('moveYes'), says('moveNo')],
       defaultId: 0,
       cancelId: 1,
     });
@@ -1205,17 +1221,17 @@ async function start() {
   function menu() {
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: 'Open the panel', click: () => settings() },
-        { label: 'Keep this moment', enabled: out, click: () => shown && send('snap') },
-        { label: 'The book of moments', click: () => settings('book') },
-        { label: 'Settings', click: () => settings('settings') },
+        { label: says('open'), click: () => settings() },
+        { label: says('keep'), enabled: out, click: () => shown && send('snap') },
+        { label: says('book'), click: () => settings('book') },
+        { label: says('settings'), click: () => settings('settings') },
         { type: 'separator' },
-        { label: out ? 'Send them away' : 'Bring them back', click: () => show(!out) },
-        { label: 'Everybody back home', enabled: out, click: () => send('home') },
+        { label: says(out ? 'away' : 'back'), click: () => show(!out) },
+        { label: says('home'), enabled: out, click: () => send('home') },
         ...(filler?.kept
           ? [
               {
-                label: `Stay in front of ${filler.name.replaceAll('&', '&&')} in full screen`,
+                label: says('over', { name: filler.name.replaceAll('&', '&&') }),
                 type: 'checkbox',
                 checked: own.over.includes(filler.id),
                 click: x => {
@@ -1227,10 +1243,10 @@ async function start() {
           : []),
         { type: 'separator' },
         time.run
-          ? { label: time.run.part === 'rest' ? 'Stop the break' : 'Stop focusing', click: () => asked('stop') }
-          : { label: `Focus for ${time.focus.minutes} minutes`, enabled: out, click: () => asked('start') },
+          ? { label: says(time.run.part === 'rest' ? 'stopRest' : 'stopFocus'), click: () => asked('stop') }
+          : { label: says('focus', { n: time.focus.minutes }), enabled: out, click: () => asked('start') },
         { type: 'separator' },
-        { label: 'Quit', click: () => app.quit() },
+        { label: says('quit'), click: () => app.quit() },
       ]),
     );
   }

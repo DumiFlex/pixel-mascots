@@ -61,7 +61,7 @@ const inks = new Map();
 function ink(text) {
   if (inks.has(text)) return inks.get(text);
   const z = 8, // looked at eight times as large, and then one dot is taken from the middle of each square
-    font = `${JERSEY * z}px '${TITLE}'`,
+    font = FOREIGN.test(text) ? `700 ${TALL * z}px ${SMALLS}` : `${JERSEY * z}px '${TITLE}'`, // it has no Cyrillic, Japanese or Chinese
     [, ask] = make(1, 1);
   ask.font = font;
   const w = Math.ceil(ask.measureText(text).width / z) + 4,

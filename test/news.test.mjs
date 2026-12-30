@@ -190,6 +190,7 @@ test('what the app words differently is only what it means to', () => {
   assert.deepEqual(both.sort(), [
     'away',
     'earn',
+    'group_app',
     'map_ceiling',
     'map_floor',
     'more_does',

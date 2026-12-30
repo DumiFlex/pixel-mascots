@@ -1,4 +1,5 @@
 /* The app's own part of the settings: programs, screens and what they notice */
+import { TONGUES } from '../main/tongue.js';
 import { TOOLS } from './news.js';
 import { streamSettings } from './stream-settings.js';
 
@@ -13,7 +14,7 @@ const keysOf = (x, mac) => (mac ? x.replace('Ctrl', 'Control').replace('Alt', 'O
 export const extra =
   ({ own, life, desktop, acted, pages, openBook, snap, menu }) =>
   kit => {
-    const { React, h, t, useStore, Field, Switch, Portrait, Rare, Fold } = kit,
+    const { React, h, t, useStore, Field, Switch, Answer, Portrait, Rare, Fold } = kit,
       { Row: Stream, Menu } = streamSettings(kit, { own, desktop, menu });
     menu.View = Menu;
     function Programs({ off }) {
@@ -337,6 +338,14 @@ export const extra =
       h(
         React.Fragment,
         null,
+        h(Answer, {
+          label: t('language'),
+          help: t('languageHelp'),
+          off,
+          now: own().language,
+          list: [['', t('languageSystem', { name: TONGUES[own().systemTongue] })], ...Object.entries(TONGUES)],
+          set: x => desktop.say('own', { language: x }),
+        }),
         own().startup !== null && tick(off, 'startup'),
         (own().still || own().move) && tick(off, 'move', 'moveHelp'),
         tick(off, 'frame', 'frameHelp'),

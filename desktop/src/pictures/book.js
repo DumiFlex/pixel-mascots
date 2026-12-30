@@ -232,7 +232,12 @@ export function* open(tab, t, half, news) {
     for (let q = 0; q < 5; q++) box(x, `rgba(20,10,20,${0.3 - q * 0.05})`, BX + BW + q, y + 1, 1, 38);
     dots(x, icon, { w: '#ffffff' }, BX + BW + (on ? 12 : 9) - at, y + 8);
     spot(p, { tab: k }, BX + BW, y, w, 40, told(t, t(`book_${k}`), news?.[k]), { on, lit: [0, 1, 1, 1] });
-    p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, { colour: '#ffffff', align: 'center', size: 7.6 });
+    p.small(t(`book_${k}`), BX + BW + (on ? 16 : 13), y + 28, {
+      colour: '#ffffff',
+      align: 'center',
+      size: 7.6,
+      most: on ? 34 : 30,
+    });
     mark(p, BX + BW + w - 7, y + 3, news?.[k]);
   });
   yield;
