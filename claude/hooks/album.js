@@ -1549,29 +1549,29 @@ clock(),hush=this.hush();if(this.notice(w,now2),!this.on()){this.runs.clear(),th
 set(on.run,this.plan(on,now2,hush));for(let[run2,r]of this.runs){let lost=r.who&&!r.pressed&&!(r.who.scene?.open&&r.who.scene.unseen);if(all.some(o=>o.run===run2)){if(lost&&Object.
 assign(r,{who:null,taken:!1,at:now2}),!r.at||now2<=r.at||hush||(r.at=0,this.send(w,r.on,r)))continue;this.out(w,run2.pet)||this.bird&&r.first?r.at=now2+500:this.fly(w,r.on,r);continue}
 if(this.runs.delete(run2),r.shots=shotsOf(this.list(),run2),r.id===STORY){run2.told&&r.shots.length&&this.part(r.on,r.shots,run2.part);continue}if((r.first||lost)&&!missedIt(r.on)&&
-this.owed.push({...r,r,over:now2,shots:r.shots}),!hush)if(r.id==="photo"){let p=w.pets.find(q=>q.id===r.by);this.show(r.by,r.on),p?.go(()=>this.stay(p),"moment")}else r.kind==="gro\
-up"&&r.id!=="selfie"&&!r.taken&&this.rested&&this.dice()<SELFIE&&this.together(w)}this.hit(w,now2),this.pay(w,now2,hush)}hit(w,now2){this.hits=this.hits.filter(h=>{let{on}=h,key=keyOf2(
-on),p=on.run.pet;return this.shot.has(key)||[...this.runs.values(),...this.owed].some(r=>r.key===key)?!1:(!h.shots&&now2-h.t>=1e3&&(h.shots=this.list().filter(m=>m.t>h.t-1500).map(
-m=>({...m,on}))),now2-h.t<LANDS||["held","drop","thrown"].includes(p.busy)?!0:(this.owed.push({on,key,r:{},over:now2,shots:h.shots||[]}),!1))})}pay(w,now2,hush){this.owed=this.owed.
-filter(o=>{let{r}=o,p=o.on.run.pet;return r.done||r.shows||this.shot.has(o.key)||!o.shots.length?!!r.shows&&!r.done:r.flies||r.who?.scene?.open&&r.who.scene.unseen?!0:hush||w.gone||
-now2-o.over>LATE||!this.flown(w)?(this.show(BIRD2,o.on,{shots:o.shots,r,quiet:!0}),!0):(!this.bird&&!this.waits&&!this.asking()&&!this.out(w,p)&&this.fly(w,o.on,r,o.shots),!0)})}flown(w){
-return!!w.packs?.some(q=>q.id==="bruno")}async show(by,on,{not,last,shots:had,who:who2,r={},quiet}={}){let at3=this.clock();for(quiet||(this.last=at3),r.shows=this.waits=!0;!last&&
-!had&&on?.run.open&&this.clock()-at3<MORE2;)await new Promise(r2=>setTimeout(r2,200));this.waits=!1;let now2=on?shotsOf(this.list(),on.run):this.list(),shots=(had||(r.shots?.length>
-now2.length?r.shots:now2)).map(m2=>m2.on?.with?.includes(not)?{...m2,on:{...m2.on,with:m2.on.with.filter(q=>q!==not)}}:m2),key=on&&!TAKES.includes(on.id)&&keyOf2(on),first=!!key&&!this.
-shot.has(key)&&(r.first||this.news.has(key));key&&this.shot.add(key);let m=await this.taken({by,shots,on,last,who:who2,first,quiet});key&&m===null&&this.shot.delete(key),r.done=!0}async stay(p){
-for(p.loop(p.pack.states.idle[0]);this.waits||this.asking();)await p.wait(250)}ready(on){return on.run.open?on.kind==="egg"?seenBest(this.list(),on):!waits(on)||!!on.run.shown:!0}send(w,on,r={}){
-if(!on)return!1;let l=free(w,on).map(p2=>({p:p2,at:spotFor(p2,on.run)})).filter(q=>q.at);if(!l.length)return!1;let x=on.run.pet.x,near=l.filter(q=>q.p.x<x==q.at.x<x),some4=near.length?
-near:l,{p,at:at3}=some4[Math.floor(this.dice()*some4.length)];return Object.assign(r,{taken:!0,who:p}),p.go(async()=>{let s=p.scene=new Scene(p);s.unseen=!0;let press=()=>{r.pressed=
-!0,missedIt(on)||this.show(p.id,on,{not:p.id,r})};await s._(snap(s,at3,press,{scene:on.run,ready:()=>this.ready(on)})),s.close(),await this.stay(p)},"play"),p}out(w,p){let{x0,x1}=p.
-view||{x0:-1/0,x1:1/0};return!!p.gone||p.root?.style.visibility==="hidden"||p.x<x0||p.x>x1}async fly(w,on,r={},had){if(!on||this.bird)return;let p=on.run.pet;if(!this.flown(w))return;
-r.flies=!0;let bird=this.bird=new Reporter(w,this.top),from2=this.clock(),shots=had||[],watch=()=>{if(missedIt(on))return!on.run.open;let l=shotsOf(this.list(),on.run);return l.length>=
-shots.length&&(shots=l),!on.run.open||this.clock()-from2>STAYS};try{let look3=()=>{let l=(on.run.open?on.run.key?.who||castOf(w,on):[p]).filter(q=>!this.out(w,q));return l.length?l.
-reduce((x,q)=>x+q.x,0)/l.length:null};if(await bird.come(p,castOf(w,on),look3),had?await bird.click():on.run.open&&(await bird.click(()=>this.ready(on),()=>!missedIt(on)),await bird.
-over(0,watch)),shots.length&&this.on()){w.pets.some(q=>!q.gone&&Math.abs(q.x-bird.x)<q.half+16*w.unit)||await bird.land(p.gone||p.air||p.roof||p.side?p.ground.y:p.y);let began=this.
-clock(),quiet=began;await bird.over(0,()=>{let t=this.clock();return p.bubble&&!p.bubble.cloud&&(quiet=t),t-quiet>600||t-began>HEARS}),this.show(BIRD2,on,{shots,who:()=>bird,r}),await bird.
-over(0,()=>!this.waits&&!this.asking())}await bird.leave()}catch{}finally{bird.gone(),this.bird=null,r.flies=!1}}together(w){if(w.together?.room)return;let p=w.pets.find(q=>q.pack.
-anims.selfie&&!q.busy&&!q.asleep&&!q.air&&!q.roof&&!q.gone);return p?(p.go(async()=>{let s=p.scene=new Scene(p),l=s.invite();l.length&&(s.name="selfie",await s._(selfie(s,l,()=>this.
-show(p.id,going(w),{last:!0}))),s.close(),await this.stay(p))},"moment"),p):!1}};var JERSEY2={em:75,letters:{" ":[16.1,""],"!":[12.1,"m0-40l8 0l0 28l-8 0m0 4l8 0l0 8l-8 0"],'"':[24.1,"m0-40l8 0l0 12l-8 0m12-12l8 0l0 12l-8 0"],"#":[48.2,"m24-20l4 0l0-8l-8 0l0 8l\
+this.owed.push({...r,r,over:now2,shots:r.shots}),!hush)if(r.id==="photo"){let p=w.pets.find(q=>q.id===r.by);this.show(r.by,r.on),p&&!w.together?.inRoom(p)&&p.go(()=>this.stay(p),"m\
+oment")}else r.kind==="group"&&r.id!=="selfie"&&!r.taken&&this.rested&&this.dice()<SELFIE&&this.together(w)}this.hit(w,now2),this.pay(w,now2,hush)}hit(w,now2){this.hits=this.hits.filter(
+h=>{let{on}=h,key=keyOf2(on),p=on.run.pet;return this.shot.has(key)||[...this.runs.values(),...this.owed].some(r=>r.key===key)?!1:(!h.shots&&now2-h.t>=1e3&&(h.shots=this.list().filter(
+m=>m.t>h.t-1500).map(m=>({...m,on}))),now2-h.t<LANDS||["held","drop","thrown"].includes(p.busy)?!0:(this.owed.push({on,key,r:{},over:now2,shots:h.shots||[]}),!1))})}pay(w,now2,hush){
+this.owed=this.owed.filter(o=>{let{r}=o,p=o.on.run.pet;return r.done||r.shows||this.shot.has(o.key)||!o.shots.length?!!r.shows&&!r.done:r.flies||r.who?.scene?.open&&r.who.scene.unseen?
+!0:hush||w.gone||now2-o.over>LATE||!this.flown(w)?(this.show(BIRD2,o.on,{shots:o.shots,r,quiet:!0}),!0):(!this.bird&&!this.waits&&!this.asking()&&!this.out(w,p)&&this.fly(w,o.on,r,
+o.shots),!0)})}flown(w){return!!w.packs?.some(q=>q.id==="bruno")}async show(by,on,{not,last,shots:had,who:who2,r={},quiet}={}){let at3=this.clock();for(quiet||(this.last=at3),r.shows=
+this.waits=!0;!last&&!had&&on?.run.open&&this.clock()-at3<MORE2;)await new Promise(r2=>setTimeout(r2,200));this.waits=!1;let now2=on?shotsOf(this.list(),on.run):this.list(),shots=(had||
+(r.shots?.length>now2.length?r.shots:now2)).map(m2=>m2.on?.with?.includes(not)?{...m2,on:{...m2.on,with:m2.on.with.filter(q=>q!==not)}}:m2),key=on&&!TAKES.includes(on.id)&&keyOf2(on),
+first=!!key&&!this.shot.has(key)&&(r.first||this.news.has(key));key&&this.shot.add(key);let m=await this.taken({by,shots,on,last,who:who2,first,quiet});key&&m===null&&this.shot.delete(
+key),r.done=!0}async stay(p){for(p.loop(p.pack.states.idle[0]);this.waits||this.asking();)await p.wait(250)}ready(on){return on.run.open?on.kind==="egg"?seenBest(this.list(),on):!waits(
+on)||!!on.run.shown:!0}send(w,on,r={}){if(!on)return!1;let l=free(w,on).map(p2=>({p:p2,at:spotFor(p2,on.run)})).filter(q=>q.at);if(!l.length)return!1;let x=on.run.pet.x,near=l.filter(
+q=>q.p.x<x==q.at.x<x),some4=near.length?near:l,{p,at:at3}=some4[Math.floor(this.dice()*some4.length)];return Object.assign(r,{taken:!0,who:p}),p.go(async()=>{let s=p.scene=new Scene(
+p);s.unseen=!0;let press=()=>{r.pressed=!0,missedIt(on)||this.show(p.id,on,{not:p.id,r})};await s._(snap(s,at3,press,{scene:on.run,ready:()=>this.ready(on)})),s.close(),await this.
+stay(p)},"play"),p}out(w,p){let{x0,x1}=p.view||{x0:-1/0,x1:1/0};return!!p.gone||p.root?.style.visibility==="hidden"||p.x<x0||p.x>x1}async fly(w,on,r={},had){if(!on||this.bird)return;
+let p=on.run.pet;if(!this.flown(w))return;r.flies=!0;let bird=this.bird=new Reporter(w,this.top),from2=this.clock(),shots=had||[],watch=()=>{if(missedIt(on))return!on.run.open;let l=shotsOf(
+this.list(),on.run);return l.length>=shots.length&&(shots=l),!on.run.open||this.clock()-from2>STAYS};try{let look3=()=>{let l=(on.run.open?on.run.key?.who||castOf(w,on):[p]).filter(
+q=>!this.out(w,q));return l.length?l.reduce((x,q)=>x+q.x,0)/l.length:null};if(await bird.come(p,castOf(w,on),look3),had?await bird.click():on.run.open&&(await bird.click(()=>this.ready(
+on),()=>!missedIt(on)),await bird.over(0,watch)),shots.length&&this.on()){w.pets.some(q=>!q.gone&&Math.abs(q.x-bird.x)<q.half+16*w.unit)||await bird.land(p.gone||p.air||p.roof||p.side?
+p.ground.y:p.y);let began=this.clock(),quiet=began;await bird.over(0,()=>{let t=this.clock();return p.bubble&&!p.bubble.cloud&&(quiet=t),t-quiet>600||t-began>HEARS}),this.show(BIRD2,
+on,{shots,who:()=>bird,r}),await bird.over(0,()=>!this.waits&&!this.asking())}await bird.leave()}catch{}finally{bird.gone(),this.bird=null,r.flies=!1}}together(w){if(w.together?.room)
+return;let p=w.pets.find(q=>q.pack.anims.selfie&&!q.busy&&!q.asleep&&!q.air&&!q.roof&&!q.gone);return p?(p.go(async()=>{let s=p.scene=new Scene(p),l=s.invite();l.length&&(s.name="s\
+elfie",await s._(selfie(s,l,()=>this.show(p.id,going(w),{last:!0}))),s.close(),await this.stay(p))},"moment"),p):!1}};var JERSEY2={em:75,letters:{" ":[16.1,""],"!":[12.1,"m0-40l8 0l0 28l-8 0m0 4l8 0l0 8l-8 0"],'"':[24.1,"m0-40l8 0l0 12l-8 0m12-12l8 0l0 12l-8 0"],"#":[48.2,"m24-20l4 0l0-8l-8 0l0 8l\
 -4 0l0 8l8 0m-24 0l8 0l0-8l4 0l0-8l-4 0l0-4l8 0l0-8l8 0l0 8l8 0l0-8l8 0l0 8l4 0l0 4l-8 0l0 8l-4 0l0 8l4 0l0 4l-8 0l0 8l-8 0l0-8l-8 0l0 8l-8 0l0-8l-4 0"],$:[32.1,"m20-16l-4 0l0 8l4 \
 0m-8 8l-8 0l0-4l-4 0l0-8l8 0l0 4l4 0l0-8l-8 0l0-4l-4 0l0-16l4 0l0-4l8 0l0-4l4 0l0 4l8 0l0 4l4 0l0 8l-8 0l0-4l-12 0l0 8l4 0l0-8l4 0l0 8l8 0l0 4l4 0l0 16l-4 0l0 4l-8 0l0 4l-4 0"],"%":[
 48.2,"m4-8l4 0l0-4l4 0l0-4l4 0l0-4l4 0l0-4l4 0l0-4l4 0l0-4l4 0l0-4l4 0l0-4l4 0l0 8l-4 0l0 4l-4 0l0 4l-4 0l0 4l-4 0l0 4l-4 0l0 4l-4 0l0 4l-4 0l0 4l-4 0l0 4l-4 0m-4-32l4 0l0-4l4 0l0-\

@@ -60,6 +60,15 @@ export class Scene {
       l = this.shared ? [...list].sort((a, b) => at(a) - at(b)) : list;
     return l[Math.floor(this.luck(what) * l.length)];
   }
+  /* the same list in another order */
+  mixed(what, list) {
+    const at = x => this.shared.cast.indexOf((x.pet || x).id),
+      l = this.shared ? [...list].sort((a, b) => at(a) - at(b)) : [...list];
+    return l
+      .map(x => [this.luck(what), x])
+      .sort((a, b) => a[0] - b[0])
+      .map(x => x[1]);
+  }
   rare(id) {
     return this.shared ? this.luck(id) < RARE[id].chance : this.world.odds.rare(id, this.asked);
   }

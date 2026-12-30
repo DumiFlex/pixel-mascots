@@ -31,12 +31,7 @@ const rnd = (a, b) => a + Math.random() * (b - a),
   runs = p => p.pack.moves.flee || p.pack.moves.run || p.pack.moves.walk,
   face = (p, x) => {
     p.dir = x < p.x ? -1 : 1;
-  },
-  mix = l =>
-    l
-      .map(x => [Math.random(), x])
-      .sort((a, b) => a[0] - b[0])
-      .map(x => x[1]);
+  };
 export { face };
 export const until = (p, ok, most = 8000) => {
   const t0 = now();
@@ -607,7 +602,15 @@ export const PLAYS = {
       const p = s.pet,
         u = s.u,
         big = l.find(g => tough(g.pet)),
-        riders = [...mix(l.filter(g => g !== big)).slice(0, big ? 2 : 3), ...(big ? [big] : [])],
+        riders = [
+          ...s
+            .mixed(
+              'riders',
+              l.filter(g => g !== big),
+            )
+            .slice(0, big ? 2 : 3),
+          ...(big ? [big] : []),
+        ],
         [a, b] = p.range(),
         room = Math.min(110 * u, (b - a) / 2);
       await s.walk(clamp(p.x, a + room, b - room), 'run');
@@ -634,7 +637,7 @@ export const PLAYS = {
             x.y = top() + 4 * u;
             return off;
           });
-          await x.fall(one([-1, 1]) * rnd(170, 260), -240);
+          await x.fall(s.pickOne('falls to', [-1, 1]) * rnd(170, 260), -240);
           if (!tough(x)) await x.walk(x.room());
           face(x, p.x);
           await x.act(tough(x) ? 'failed' : 'tap', { rate: 1.3 });
@@ -836,7 +839,7 @@ export const PLAYS = {
       if (!g) return;
       /* somebody without a hat has just got a new one */
       let on = q.wears;
-      if (!single(q) || !headOf(q)) on = one(hatsOf(q));
+      if (!single(q) || !headOf(q)) on = s.pickOne('hat', hatsOf(q));
       const bare = without(q, on),
         hat = hatPic(q, on, bare);
       if (!hat) return;
@@ -928,7 +931,10 @@ export const PLAYS = {
       if (!g) return;
       const [a, b] = p.range(),
         side = q.x - a > b - q.x ? -1 : 1, // where he will be, seen from the snack
-        food = one(q.pack.foods.filter(f => onShow('foods', f, q.own))),
+        food = s.pickOne(
+          'food',
+          q.pack.foods.filter(f => onShow('foods', f, q.own)),
+        ),
         picture = q.pack.thing(food.id),
         own = !!q.pack.hands?.items[food.id] && !!q.pack.states.take;
       if (q.key !== p.key) await s._(g.do(x => x.jump(p.ground, x.x)));
@@ -1205,14 +1211,14 @@ export const PLAYS = {
         /* what somebody can hide behind, with room to walk between */
         need = Math.max(...l.map(g => g.pet.half * 2)) + 26 * u,
         n = Math.min(l.length, Math.max(1, Math.floor((x1 - x0 - p.half * 4) / need))),
-        hiders = mix(l).slice(0, n),
+        hiders = s.mixed('hiders', l).slice(0, n),
         step = (x1 - x0 - p.half * 3) / n,
         winter = s.world.settings.season && [11, 0, 1].includes(new Date().getMonth());
       const spots = hiders.map((g, i) => (left ? x0 + p.half * 3 : x1 - p.half * 3) + d * step * (i + 0.5));
       await s.walk(left ? a : b, 'run');
       p.dir = -d;
       p.loop(p.pick('quiet'));
-      const kinds = mix([BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]),
+      const kinds = s.mixed('hiding places', [BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]),
         bare = g => has(g.pet, 'hide');
       const props = hiders.map((g, i) => (bare(g) ? null : stand(s, kinds[i % kinds.length], spots[i], STANDS)));
       await put(s, props.filter(Boolean));
@@ -1459,7 +1465,7 @@ export const PLAYS = {
         tell(q, x => x.act('kick', { rate: 1.6 }));
         tell(keeper, async x => {
           await x.wait(120);
-          if (save || Math.random() < 0.5) await x.jump(s.ground, x.x - d * 4 * u, { high: 24 * u });
+          if (save || s.luck('leaps') < 0.5) await x.jump(s.ground, x.x - d * 4 * u, { high: 24 * u });
           else await x.act('scared', { rate: 1.6 });
           x.dir = -d;
           x.loop(x.idle());
@@ -1566,7 +1572,7 @@ export const PLAYS = {
         tell = teller(s, l),
         all = everyone(s, l),
         singer = all.find(q => has(q, 'mic')) || all.find(q => sings(q.pack.sounds?.plays)),
-        others = mix(all).filter(q => q !== singer);
+        others = s.mixed('who plays', all).filter(q => q !== singer);
       /* the parts are made while they find their places */
       const tuning = Promise.resolve(s.world.sounds.jam?.(all));
       s.risks.push(() => tuning.then(m => m?.stop()));
@@ -1676,9 +1682,9 @@ export const PLAYS = {
       });
       s.wait(start + (gear.size + 1) * step + 1200 - now()).then(() => now() < end && s.shot([s.pet])); // all of them have theirs
       await s.all(
-        mix([...gear]).map((q, i) =>
-          tell(q, async x => (await listen(x, start + (i + 1) * step, end, on), nod(x)), end - start + 9000),
-        ),
+        s
+          .mixed('gear', [...gear])
+          .map((q, i) => tell(q, async x => (await listen(x, start + (i + 1) * step, end, on), nod(x)), end - start + 9000)),
       );
       while (on() && now() < end) await s.wait(200);
       s.endShot();
@@ -1998,7 +2004,7 @@ export const PLAYS = {
         d = q.x > p.x ? 1 : -1,
         all = p.pack.foods.filter(f => onShow('foods', f, p.own)),
         foods = all.filter(f => !WHOLE.includes(f.id)),
-        food = one(foods.length ? foods : all),
+        food = s.pickOne('food', foods.length ? foods : all),
         thing = p.pack.thing(food.id);
       g.do(async x => {
         if (x.key !== p.key) await x.jump(p.ground, x.x);

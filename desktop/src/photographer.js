@@ -173,7 +173,8 @@ export class Photographer {
       if (r.id === 'photo') {
         const p = w.pets.find(q => q.id === r.by);
         this.show(r.by, r.on);
-        p?.go(() => this.stay(p), 'moment');
+        /* with friends it goes on with the others, as it does on their screens */
+        if (p && !w.together?.inRoom(p)) p.go(() => this.stay(p), 'moment');
       } else if (r.kind === 'group' && r.id !== 'selfie' && !r.taken && this.rested && this.dice() < SELFIE) this.together(w);
     }
     this.hit(w, now);

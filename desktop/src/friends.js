@@ -8,7 +8,7 @@ import { clamp, coloured, luckOf, wearing } from '../../player/rules.js';
 import { TURN } from '../../player/room.js';
 
 export const FAR = 900, // s without you: then you are away
-  FIRST = 15_000, // ms until they do something together, once everybody is there
+  FIRST = 25_000, // ms until they do something together, once everybody is there
   NEXT = [40_000, 90_000], // ms from one thing they do together to the next
   RANK = 7000, // ms the next one in the room waits longer, in case the one whose turn it is doesn't
   SHOWN = 4500, // ms an emoji is up
@@ -309,6 +309,7 @@ export function createFriendly({ store, ours, say, desktop, focus, locked, calle
         [what, which] = m.what.split(':');
       if (what === 'emoji') p && !p.silent && hold(p, which);
       else if (what === 'egg') {
+        due = Math.max(due, clock() + 12_000); // whoever has it is busy with it over there
         /* only one you have found yourself: the others you still have before you */
         const s = free(p) && p.pack.secrets.find(x => x.id === which);
         if (s && !p.muted(which) && store.save.pets[p.pack.id]?.secrets.includes(which)) p.secret(which);
