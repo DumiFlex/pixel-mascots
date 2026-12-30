@@ -439,7 +439,9 @@ async function start() {
   ipcMain.on('presses', (e, on) => e.sender === overlay?.webContents && button.watch(!!on));
   setInterval(() => {
     follow();
-    if (!button.fresh() || !shown || solid) return;
+    const fr = button.fresh();
+    if (fr) console.log('MAIN press', Date.now(), 'solid', solid, JSON.stringify(win.cursor()));
+    if (!fr || !shown || solid) return;
     const p = win.cursor(),
       s = scale();
     if (p) send('pressed', { x: (p.x - shown.x0) / s, y: (p.y - shown.y0) / s });
@@ -719,6 +721,7 @@ async function start() {
     'solid',
     mine(on => {
       solid = on === true;
+      console.log('MAIN solid', Date.now(), JSON.stringify(on));
       const s = scale();
       last = Array.isArray(on)
         ? on.filter(b => b.length === 4 && b.every(Number.isFinite)).map(b => b.map(v => Math.round(v * s)))
