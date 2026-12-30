@@ -13,6 +13,10 @@ public static class Win {
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
+  [StructLayout(LayoutKind.Sequential)] public struct Spot { public int x; public int y; }
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Spot p);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+  public static string Under(int x, int y) { var s = new System.Text.StringBuilder(200); GetClassName(WindowFromPoint(new Spot { x = x, y = y }), s, 200); return s.ToString(); }
   [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
   [StructLayout(LayoutKind.Sequential)] public struct Last { public uint size; public uint time; }
   [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Last l);
@@ -88,6 +92,7 @@ $timer.Add_Tick({
         if ($h -eq [IntPtr]::Zero) { throw 'no window of the app' }
         $out = if (([Win]::GetWindowLong($h, -20) -band 0x8000080) -eq 0x8000080) { 'no' } else { 'yes' }
       }
+      'under' { $out = [Win]::Under([int]$c[1], [int]$c[2]) } # whose window a click there would go to
       'idle' { $out = "$([Win]::Idle())" }
       'crop' { # x y w h file
         $i = New-Object System.Drawing.Bitmap ([int]$c[3]), ([int]$c[4])

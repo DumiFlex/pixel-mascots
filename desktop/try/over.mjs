@@ -100,6 +100,16 @@ try {
     await wait(900);
 
     await tell('full two');
+    if (process.platform === 'win32') {
+      /* The taskbar only goes behind a window that has the keyboard, as a game does. Windows gives it to who is clicked, not to
+         every program that asks */
+      const two = (await ask()).forms.find(f => f.name === 'two').id;
+      await tell('mouse 500 300');
+      await tell('down');
+      await tell('up');
+      await until(async () => (await ask()).front === two, 5000);
+      check('it has the keyboard', (await ask()).front === two, [two, (await ask()).front]);
+    }
     const now = await until(async () => (d => d.over?.length && d)(await desk()), 8000);
     check('it knows that it is in front of a program in full screen', !!now && now.game && !now.full, now);
     await wait(2500);
@@ -121,6 +131,7 @@ try {
     await wait(300);
     await tell(`mouse ${x} ${y}`);
     await wait(700);
+    const under = process.platform === 'win32' ? await tell(`under ${x} ${y}`) : '';
     await tell('down');
     await tell('up');
     await wait(600);
@@ -130,6 +141,8 @@ try {
       (await ask()).clicks,
       q.taps,
       after.taps,
+      [x, y],
+      under,
     ]);
     if (process.platform === 'win32') {
       await tell('top two on');
