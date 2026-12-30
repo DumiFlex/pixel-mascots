@@ -1,7 +1,7 @@
 /* Draw: all animations as strips of pictures, and the editor for one of them */
-import { INKS, TOOLS, pad } from './workshop-pad.js?v=137';
-import { FIRST, first } from './workshop-moves.mjs?v=137';
-import { MOST, blank, bounds, copy, lay } from './workshop-sheet.mjs?v=137';
+import { INKS, TOOLS, pad } from './workshop-pad.js?v=138';
+import { FIRST, first } from './workshop-moves.mjs?v=138';
+import { MOST, blank, bounds, copy, lay } from './workshop-sheet.mjs?v=138';
 import { GROUPS, STATES } from '../dist/parts/player.mjs';
 
 /* what is worth drawing first */
