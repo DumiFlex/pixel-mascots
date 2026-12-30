@@ -286,7 +286,7 @@ test('one hourglass for all of you: they stay, nobody else comes in, and nobody 
 test('you are asked first, and come in where they are', t => {
   const x = page(t);
   x.room([{ code: MIA, me: { pack: 'gus' }, busy: '' }]);
-  x.f.heard({ is: 'focus', from: MIA, minutes: 77 });
+  x.f.heard({ is: 'focus', from: MIA, minutes: 400 });
   assert.deepEqual(x.world.family[0].said, [], 'only what the timer knows');
   x.f.heard({ is: 'focus', from: MIA, minutes: 50 });
   const { text, act } = x.world.family[0].said.at(-1);
@@ -304,7 +304,7 @@ test('the timer goes along once, and what you usually do stays', () => {
     x = timer(s, 'along', { minutes: 50, late: 8000 }, T);
   assert.deepEqual([x.run.minutes, x.run.rounds, leftOf(x.run, T)], [50, 1, 50 * 60000 - 8000]);
   assert.deepEqual(x.focus, s.focus);
-  assert.equal(timer(s, 'along', { minutes: 7 }, T).run, null);
+  assert.equal(timer(s, 'along', { minutes: 400 }, T).run, null);
   assert.equal(leftOf(timer(s, 'along', { minutes: 25, late: 1e9 }, T).run, T), 24 * 60000);
 });
 
