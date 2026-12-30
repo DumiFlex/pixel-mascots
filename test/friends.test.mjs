@@ -157,6 +157,39 @@ test('in quiet hours nobody comes in, and whoever is visiting goes home', async 
   assert.equal(b.s.room, null);
 });
 
+test('you hear once when a friend is there, and not when only a line broke', async () => {
+  const w = world();
+  let t = 1e9;
+  const now = () => t,
+    a = await w.app('bruno', {}, { now }),
+    b = await w.app('gus', {}, { now }),
+    heard = () => a.heard.filter(m => m.is === 'back').length;
+  await befriend(a, b);
+  assert.equal(heard(), 0, 'who has just become a friend is told of already');
+  b.f.stop();
+  await flush();
+  b.f.woke();
+  b.say('on', true);
+  await flush();
+  assert.equal(heard(), 0, 'gone for a moment');
+  b.f.stop();
+  await flush();
+  t += 700_000;
+  b.say('on', true);
+  await flush();
+  assert.equal(heard(), 1);
+  b.say('me', { me: { pack: 'gus' }, busy: 'focus' });
+  await flush();
+  assert.equal(heard(), 1, 'something else about them is no news');
+  a.say('news', false);
+  b.f.stop();
+  await flush();
+  t += 700_000;
+  b.say('on', true);
+  await flush();
+  assert.deepEqual([heard(), a.s.news], [1, false]);
+});
+
 test('off the list means off the line: no more asking either', async () => {
   const w = world(),
     a = await w.app(),
@@ -332,7 +365,7 @@ test('what is kept is looked through', () => {
   assert.equal(x.list.length, 1);
   assert.ok(x.list[0].given.length <= 24 && !x.list[0].given.includes('\n'));
   assert.deepEqual(x.no, []);
-  assert.deepEqual(clean(null), { on: false, secret: '', pack: '', list: [], no: [] });
+  assert.deepEqual(clean(null), { on: false, news: true, secret: '', pack: '', list: [], no: [] });
 });
 
 test('what they call themselves shows until you call them something, also when they are gone', async () => {

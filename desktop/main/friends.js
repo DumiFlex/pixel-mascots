@@ -15,6 +15,7 @@ const AGAIN = 300_000, // ms until somebody who hasn't said yes yet is asked onc
   SLOWEST = 60_000, // ms between two tries, when the relay is gone for longer
   KEPT = 120_000, // ms everybody stays while the line is broken: as long as the relay keeps your place
   BACK = 15_000, // and once it is there again, so long until the others are back too
+  FRESH = 600_000, // somebody who was there less long ago than this only had a short break: nobody says that they are back
   BARE = 20_000; // ms without a single mascot until you are taken for gone: one is only being swapped for another
 
 export function clean(raw) {
@@ -22,6 +23,7 @@ export function clean(raw) {
     seen = new Set();
   return {
     on: s.on === true,
+    news: s.news !== false, // one of yours says when a friend is there
     secret: /^[A-Za-z0-9_-]{43}$/.test(s.secret) ? s.secret : '',
     pack: typeof s.pack === 'string' ? s.pack.slice(0, 40) : '', // who goes along, '' for whoever is first
     list: (Array.isArray(s.list) ? s.list : [])
@@ -63,10 +65,12 @@ export function createFriends({
     door = ''; // where you have knocked
   const here = new Map(), // code: { me, busy }
     asks = new Map(), // code: { me }
-    asked = new Map(); // code: when
+    asked = new Map(), // code: when
+    left = new Map(); // code: when they were last there
 
   const state = () => ({
     on: kept.on,
+    news: kept.news,
     line,
     code,
     pack: kept.pack,
@@ -90,6 +94,10 @@ export function createFriends({
     },
     codes = () => kept.list.map(f => f.code);
 
+  /* they are no longer there, or nobody knows */
+  const lose = (l = [...here.keys()]) => {
+    for (const c of l) if (here.delete(c)) left.set(c, now());
+  };
   /* everybody goes home */
   function alone(why) {
     cut = 0;
@@ -103,7 +111,7 @@ export function createFriends({
     asks.clear();
     asked.clear();
     door = '';
-    if (!room) return void here.clear();
+    if (!room) return void lose();
     const nr = (cut = ++count);
     later(() => {
       if (cut !== nr) return;
@@ -123,7 +131,7 @@ export function createFriends({
     drop();
     asks.clear();
     asked.clear();
-    here.clear();
+    lose();
     door = '';
     alone('lost');
   }
@@ -159,7 +167,7 @@ export function createFriends({
       ws = null;
       turn++;
       if (line === 'twice') {
-        here.clear();
+        lose();
         alone('lost');
         return say();
       }
@@ -221,7 +229,7 @@ export function createFriends({
       code = m.code;
       if (fails) note('line is back');
       fails = 0;
-      here.clear();
+      lose();
       /* the relay says at once who you are with, unless it was gone itself: then the others come back one by one */
       if (room) broke(BACK);
       for (const p of m.here) {
@@ -230,14 +238,18 @@ export function createFriends({
       }
       ask();
     } else if (m.is === 'here') {
-      if (codes().includes(m.code)) {
+      const f = kept.list.find(x => x.code === m.code);
+      if (f) {
+        /* somebody who has just said yes is told of anyway */
+        const back = !here.has(m.code) && f.yes && !m.fresh && now() - (left.get(m.code) ?? -Infinity) > FRESH;
+        if (back && kept.news && !room) hear({ is: 'back', code: m.code });
         here.set(m.code, { me: m.me, busy: m.busy });
         yes(m.code, m.me);
       }
       const x = room?.who.find(p => p.code === m.code);
       if (x) Object.assign(x, { me: m.me, busy: m.busy });
       if (m.fresh) hear({ is: 'friend', code: m.code });
-    } else if (m.is === 'gone') here.delete(m.code);
+    } else if (m.is === 'gone') lose([m.code]);
     else if (m.is === 'asked') {
       if (kept.no.includes(from) || codes().includes(from) || asks.size > 20) return;
       const fresh = !asks.has(from);
@@ -296,6 +308,10 @@ export function createFriends({
       card = next;
       if (!had) open();
       else send('me', mine());
+    },
+    news(x) {
+      keep({ news: x === true });
+      say();
     },
     pack(x) {
       keep({ pack: x });

@@ -390,6 +390,8 @@ export const WORDS = {
   friendsOn: 'Meet friends',
   friendsOnHelp:
     'Only while this is on, the app has a line to our small server. It hears which mascot you bring, what it wears, your name if you gave one, and that you are away or focusing. It never hears what you call your friends, a window or anything else you type, and it keeps nothing.',
+  friendNews: 'Tell me when a friend is there',
+  friendNewsHelp: 'One of yours says it, once, and not while you focus.',
   friendsHelp: 'Type the code of a friend, and give them yours. Once both of you have done that, you can visit each other.',
   mail: 'Cards by airmail',
   mailAbout:
@@ -460,6 +462,7 @@ export const WORDS = {
   friendNotNow: 'Not now',
   friendOther: 'Somebody',
   friendHere: '{name} is here!',
+  friendBack: '{name} is there!',
   friendNew: '{name} is on your list now, and you are on theirs!',
   friendAsksBy: '{name} has your code and wants to be friends.',
   friendAsks: 'Somebody has your code and wants to be friends.',

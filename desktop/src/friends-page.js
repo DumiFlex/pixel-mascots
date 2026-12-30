@@ -310,6 +310,7 @@ export const friendsPage =
           'section',
           null,
           on,
+          h(Switch, { label: t('friendNews'), help: t('friendNewsHelp'), on: s.news, set: x => ask('news', x) }),
           h(
             'div',
             { className: 'pxm-field' },

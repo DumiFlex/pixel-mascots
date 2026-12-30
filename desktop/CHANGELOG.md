@@ -13,6 +13,7 @@
 - Fixed: **Reset settings** sends no mascots home anymore when **Open everything now** is on. It leaves that switch as it is.
 - **Your own focus length.** Next to 15, 25, 50 and 90 minutes you can type your own, up to three hours. **Today: 3 times, 1 h 15** beside the title says what you got done.
 - **A backup every week.** The app saves one by itself and keeps the last three. Under **Settings › App** you go back to one of them with a click on its day, or switch it off.
+- **You hear when a friend is there.** One of yours says so, with a button to visit them. Not while you focus, not when their line only broke for a moment, and there is a switch for it under **Friends**.
 - **Reminders for single days, and in 10 minutes.** Pick the days one comes on, Monday and Thursday for example, or press **In 10 minutes**, **In 30 minutes** or **In an hour**. Click a reminder in the list to change it.
 
 ## 0.5.1
