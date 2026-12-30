@@ -87,8 +87,10 @@ try {
     await page.run(() => pixelMascots.store.show('cobble', 'looks'));
     await wait(1200);
     const { work } = desk.screens[i],
-      box = await page.run(() => {
-        const r = document.querySelector('.pxm-panel').getBoundingClientRect(),
+      box = await page.run(async () => {
+        const e = document.querySelector('.pxm-panel');
+        await Promise.all(e.getAnimations().map(a => a.finished)); // it slides in, and a slow computer may only have begun
+        const r = e.getBoundingClientRect(),
           [x, y] = pixelMascots.desk.now.at;
         return { x0: r.left + x, y0: r.top + y, x1: r.right + x, y1: r.bottom + y };
       });
