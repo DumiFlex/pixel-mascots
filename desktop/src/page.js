@@ -158,6 +158,7 @@ async function begin() {
       moments,
       ours: packs,
       called: () => own.called,
+      keeping: () => own.keeping,
       thanks,
       news: true,
       shares: !!can.share,
@@ -576,7 +577,8 @@ async function begin() {
     store,
     album,
     closed: () => !open && !desk.now?.over?.length,
-    asks: () => own.askMe,
+    asks: () => own.keeping === 'ask',
+    keeps: () => own.keeping === 'keep',
     t: say,
   });
   quick = createQuick({

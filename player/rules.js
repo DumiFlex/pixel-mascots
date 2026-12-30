@@ -34,7 +34,7 @@ export const DEFAULTS = {
   quietTyping: true,
   company: true, // while you type they sit with you, see company.js
   photos: true, // one of them may take a picture, where the host has the book of moments
-  askMe: false, // and ask about it at once; otherwise it waits in the book
+  keeping: 'wait', // what becomes of it: they ask you at once, it stays by itself, or it waits in the book for your answer
   snail: true, // the snail post, where the host has it, see snailpost.js
   stories: true, // a story in small parts, where the host has it, see story.js
   quietFrom: '',
@@ -69,6 +69,7 @@ export const CHOICES = {
   quiet: ['off', 'calm', 'peek', 'hidden'],
   panel: ['side', 'window'],
   ears: ['stereo', 'single'],
+  keeping: ['ask', 'keep', 'wait'],
 };
 const SWITCHES = [
   'on',
@@ -76,7 +77,6 @@ const SWITCHES = [
   'quietTyping',
   'snail',
   'photos',
-  'askMe',
   'stories',
   'company',
   'eyes',
@@ -123,6 +123,7 @@ export function cleanSettings(raw, { ids, places, defaults = {}, fresh = [] }) {
   const s = raw && typeof raw === 'object' ? raw : {},
     out = { ...DEFAULTS, pets: ids.slice(0, 1), places: places.slice(0, 1), ...defaults };
   for (const k in CHOICES) if (CHOICES[k].includes(s[k])) out[k] = s[k];
+  if (s.askMe === true && !CHOICES.keeping.includes(s.keeping)) out.keeping = 'ask'; // it was a switch before
   /* Stereo was what everybody had at first, and it is saved with the rest. So it only counts when somebody chose it */
   if (s.ears === 'stereo' && s.ownEars !== true) out.ears = defaults.ears || DEFAULTS.ears;
   else if (s.ears === 'stereo') out.ownEars = true;

@@ -13,7 +13,7 @@ const keysOf = (x, mac) => (mac ? x.replace('Ctrl', 'Control').replace('Alt', 'O
 export const extra =
   ({ own, life, desktop, acted, pages, openBook, snap, menu }) =>
   kit => {
-    const { React, h, t, useStore, Field, Switch, Portrait } = kit,
+    const { React, h, t, useStore, Field, Switch, Keeping, Portrait } = kit,
       { Row: Stream, Menu } = streamSettings(kit, { own, desktop, menu });
     menu.View = Menu;
     function Programs({ off }) {
@@ -301,7 +301,7 @@ export const extra =
         tick(off, 'music', 'musicHelp'),
         life()?.goose && own().can.pointer && tick(off, 'pointer', 'pointerHelp'),
         tick(off, 'photos', 'photosHelp'),
-        tick(off || !own().photos, 'askMe', 'askMeHelp'),
+        h(Keeping, { off: off || !own().photos, now: own().keeping, set: x => desktop.say('own', { keeping: x }) }),
         tick(off, 'night'),
         life()?.battery && tick(off, 'power'),
         h(Tools, { off }),

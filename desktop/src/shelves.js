@@ -90,3 +90,24 @@ export function newsOf({ days, kept, crew, stories = [] }) {
   }
   return l;
 }
+
+export const ALIKE = 3; // pictures of the same thing that stay by themselves
+/* What came in by itself has to leave by itself as well, or the book would be full one day and take nothing anymore. Of the same thing
+   the newest few stay, and when there is no room the oldest go. Never one you chose, changed or sent to somebody, nor the first one of
+   anything. most: how many there may be   not: the one that has just come in. Gives those that go */
+export function leaving(moments, most, not) {
+  const mine = moments.filter(m => m.auto && !m.waits && !m.first && !m.story),
+    alike = new Map(),
+    out = new Set();
+  for (const m of mine) {
+    if (!m.of) continue;
+    const key = JSON.stringify(m.kind === 'egg' ? [m.by, m.of] : [m.of, ...[...m.who].sort()]);
+    alike.set(key, [...(alike.get(key) || []), m]);
+  }
+  for (const l of alike.values()) for (const m of l.slice(0, -ALIKE)) out.add(m);
+  for (const m of mine) {
+    if (moments.length - out.size < most) break;
+    if (m.id !== not) out.add(m);
+  }
+  return [...out];
+}

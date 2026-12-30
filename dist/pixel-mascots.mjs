@@ -927,43 +927,43 @@ map(x=>slotOf(pack2,x));return!l.includes(pack2.wear[0].id)&&at3.every((n,i)=>n>
 if(slot<0)return id4;let on2=SLOTS.map((_,n)=>pieces(now4).find(x=>x!==bare3&&slotOf(pack2,x)===n));return on2[slot]=id4===bare3||on2[slot]===id4?void 0:id4,on2.filter(Boolean).join(
 "+")||bare3}function isOn(pack2,now4,id4){let l=pieces(now4),slot=slotOf(pack2,id4);return l.includes(id4)?!0:id4===pack2.wear[0].id&&slot>=0&&l.every(x=>slotOf(pack2,x)>=0&&slotOf(
 pack2,x)!==slot)}var MAX_THINGS=8,MAX_HELPERS=8,MAX_VOLUME=10,MAX_LEVEL=20,MAX_SNACKS=99,DEFAULTS={on:!0,pets:[],muted:[],places:[],size:"medium",wander:"some",side:"auto",things:3,tidy:5,helpers:4,
-surprises:"sometimes",sleep:5,quiet:"off",panel:"side",quietTyping:!0,company:!0,photos:!0,askMe:!1,snail:!0,stories:!0,quietFrom:"",quietTo:"",bubbles:!0,eyes:!0,through:!1,shake:!1,
-snacks:!0,hunger:!0,wishes:!0,unlocked:!1,season:!0,sound:!1,volume:5,ears:"single",updates:!0,post:null,without:[],rival:""},isForeign=x=>typeof x=="string"&&/^[a-z][a-z0-9-]{0,30}:[a-z][a-z0-9-]{0,30}$/.
+surprises:"sometimes",sleep:5,quiet:"off",panel:"side",quietTyping:!0,company:!0,photos:!0,keeping:"wait",snail:!0,stories:!0,quietFrom:"",quietTo:"",bubbles:!0,eyes:!0,through:!1,
+shake:!1,snacks:!0,hunger:!0,wishes:!0,unlocked:!1,season:!0,sound:!1,volume:5,ears:"single",updates:!0,post:null,without:[],rival:""},isForeign=x=>typeof x=="string"&&/^[a-z][a-z0-9-]{0,30}:[a-z][a-z0-9-]{0,30}$/.
 test(x),CHOICES={size:["small","compact","medium","large","huge"],wander:["none","little","some","lots"],side:["auto","left","middle","right"],tidy:[1,5,15,0],surprises:["never","r\
-arely","sometimes","often"],sleep:[1,5,15,0],quiet:["off","calm","peek","hidden"],panel:["side","window"],ears:["stereo","single"]},SWITCHES=["on","bubbles","quietTyping","snail","\
-photos","askMe","stories","company","eyes","through","shake","snacks","hunger","wishes","season","unlocked","sound","updates"],clamp3=(n,a2,b)=>Math.max(a2,Math.min(b,n)),towards=(x,from,was,near6=0)=>Math.
-abs(x-from)>near6?Math.sign(x-from):was;function luckOf(seed,word4){let n=(seed^2654435769)>>>0;for(let c of`${word4}`)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return n=Math.imul(
-n^n>>>15,2246822507),n=Math.imul(n^n>>>13,3266489909),((n^n>>>16)>>>0)/2**32}var one=list4=>list4[Math.floor(Math.random()*list4.length)],isTime2=t=>typeof t=="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.
-test(t),text=(v,n)=>typeof v=="string"?v.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n):"",isAward=x=>typeof x=="string"&&/^[a-z][\w-]{0,40}$/i.test(x),isId3=x=>/^[a-z][\w-]{0,40}$/i.
-test(x),count2=v=>Number.isFinite(v)?clamp3(Math.floor(v),0,1e7):0,only=(list4,known3)=>known3.filter(x=>Array.isArray(list4)&&list4.includes(x));function cleanSettings(raw,{ids,places:places3,
-defaults={},fresh=[]}){let s=raw&&typeof raw=="object"?raw:{},out2={...DEFAULTS,pets:ids.slice(0,1),places:places3.slice(0,1),...defaults};for(let k in CHOICES)CHOICES[k].includes(
-s[k])&&(out2[k]=s[k]);s.ears==="stereo"&&s.ownEars!==!0?out2.ears=defaults.ears||DEFAULTS.ears:s.ears==="stereo"&&(out2.ownEars=!0);for(let k of SWITCHES)typeof s[k]=="boolean"&&(out2[k]=
-s[k]);Number.isFinite(s.things)&&(out2.things=clamp3(Math.round(s.things),0,MAX_THINGS)),Number.isFinite(s.helpers)&&(out2.helpers=clamp3(Math.round(s.helpers),0,MAX_HELPERS)),Number.
-isFinite(s.volume)&&(out2.volume=clamp3(Math.round(s.volume),0,MAX_VOLUME)),typeof s.rival=="string"&&/^[a-z]{0,20}$/.test(s.rival)&&(out2.rival=s.rival);for(let k of["quietFrom","\
-quietTo"])isTime2(s[k])&&(out2[k]=s[k]);if(s.post&&typeof s.post=="object"&&/^[\w.+-]{1,40}$/.test(s.post.v)&&(out2.post={v:s.post.v,at:s.post.at>0&&Number.isFinite(s.post.at)?s.post.
-at:0,done:s.post.done===!0,hid:s.post.hid===!0}),Array.isArray(s.pets)){let l=[...new Set(s.pets)].filter(x=>typeof x=="string"&&isId3(x));out2.pets=[...l.filter(x=>ids.includes(x)),
-...l.filter(x=>!ids.includes(x)).slice(0,40)]}Array.isArray(s.muted)&&(out2.muted=[...new Set(s.muted)].filter(k=>typeof k=="string"&&/^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0,2e3)),
-Array.isArray(s.without)&&(out2.without=[...new Set(s.without)].filter(x=>typeof x=="string"&&isId3(x)).slice(0,40));let absent2=l=>Array.isArray(l)?[...new Set(l)].filter(x=>isForeign(
-x)&&!places3.includes(x)).slice(0,60):[],saved=only(s.places,places3),later2=places3.filter(p=>(Array.isArray(s.knows)?!s.knows.includes(p):fresh.includes(p))&&defaults.places?.includes(
-p));return saved.length&&(out2.places=only([...saved,...later2],places3)),out2.places=[...only(out2.places,places3),...absent2(s.places)],out2.knows=[...places3,...absent2(s.knows)],
-out2}function along(x,was,is2,half2=0){let a2=was.x0+half2,b=was.x1-half2,a22=is2.x0+half2,b2=is2.x1-half2;return x<=a2||b<=a2?x+is2.x0-was.x0:x>=b?x+is2.x1-was.x1:b2>a22?a22+(x-a2)/
-(b-a2)*(b2-a22):(a22+b2)/2}function carriedAlong(x,was,is2,half2=0){let off2=p=>Math.max(p.x0-x,x-p.x1,0),from=was.parts.reduce((p,q)=>off2(q)<off2(p)?q:p),to=is2.parts.find(p=>p.key===
-from.key);if(to)return along(x,from,to,half2);let[a2,b]=[is2.x0+half2,is2.x1-half2];return b>a2?Math.min(b,Math.max(a2,x)):(a2+b)/2}var TOOLS=4,XP={done:6,tool:1,helper:2,fed:3,play:2,
-game:6,secret:5,thing:2,badge:8},levelXp=level=>15*(level-1)**2,levelOf=xp=>Math.min(MAX_LEVEL,1+Math.floor(Math.sqrt(Math.max(0,xp)/15))),progress=xp=>{let l=levelOf(xp);return l>=
-MAX_LEVEL?1:(xp-levelXp(l))/(levelXp(l+1)-levelXp(l))},ROOMS=[3,7,12,18],STEP=7,roomAt=n=>ROOMS[n-1]??ROOMS[ROOMS.length-1]+STEP*(n-ROOMS.length),levelsOf=save=>save.met.reduce((n,id4)=>n+
-levelOf(save.pets[id4].xp),0);function roomFor(save){let sum2=levelsOf(save),n=1;for(;sum2>=roomAt(n);)n++;return n}var allowed=(thing,level)=>(thing.level||1)<=level,RARITY={common:{
-price:1,colour:"#667085",ink:"#ffffff",from:2},uncommon:{price:2,colour:"#2e7d4f",ink:"#ffffff",from:4},rare:{price:3,colour:"#2b6cb0",ink:"#ffffff",from:6},epic:{price:5,dear:6,colour:"\
-#7c3fc4",ink:"#ffffff",from:8},legendary:{price:8,dear:10,colour:"#f2b632",ink:"#2a1c04",from:9}},TIERS2=Object.keys(RARITY),DEAREST=Math.max(...Object.values(RARITY).map(r2=>r2.dear||
-r2.price)),MASCOT_PRICE=5,LUCKY=1,KINDS=["wear","colours","foods"],levelCoins=level=>level-1+2*Math.floor(level/5),rarityOf=thing=>Object.hasOwn(RARITY,thing.rarity||"")?thing.rarity:
-"common",priceOf=(thing,dear=!1)=>{let r2=RARITY[rarityOf(thing)];return thing.rarity&&!thing.reward?dear&&r2.dear||r2.price:0},byRarity=list4=>[...list4].sort((a2,b)=>!!a2.rarity-
-!!b.rarity||TIERS2.indexOf(rarityOf(a2))-TIERS2.indexOf(rarityOf(b))),keyOf=(kind2,id4)=>`${kind2}:${id4}`,bought=(kind2,thing,own4,settings)=>keyOf(kind2,thing.id)in own4.bought||
-!thing.reward&&(settings.unlocked||!priceOf(thing)),onShow=(kind2,thing,own4)=>!thing.reward||keyOf(kind2,thing.id)in own4.bought,sealed=(kind2,thing,own4)=>thing.reward==="tip"&&!onShow(
-kind2,thing,own4);function rewards(pack2,own4,awards){let l=KINDS.flatMap(k=>pack2[k].filter(x=>(awards.includes(x.reward)||awards.includes(x.gift))&&!(keyOf(k,x.id)in own4.bought)).
-map(x=>[k,x]));for(let[k,x]of l)own4.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}var sum=l=>Object.values(l).reduce((a2,b)=>a2+b,0),purse=save=>[...Object.values(save.pets),...Object.
-values(save.away)].reduce((n,p)=>n+levelCoins(levelOf(p.xp))-sum(p.bought||{}),save.purse.found+save.purse.made-sum(save.purse.rooms)-sum(save.purse.trips)),coinsOf=save=>Math.max(
-0,purse(save)),isChristmas=d=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<=6,minutes=t=>+t.slice(0,2)*60+ +t.slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||s.
-quietFrom===s.quietTo)return!1;let n=d.getHours()*60+d.getMinutes(),a2=minutes(s.quietFrom),b=minutes(s.quietTo);return a2<b?n>=a2&&n<b:n>=a2||n<b}var quietMode=(s,d=new Date)=>s.quiet!==
-"off"?s.quiet:inQuietHours(s,d)?"peek":"off",isWinter=d=>[11,0,1].includes(d.getMonth());function easter(year){let a2=year%19,b=Math.floor(year/100),c=year%100,h=(19*a2+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-
+arely","sometimes","often"],sleep:[1,5,15,0],quiet:["off","calm","peek","hidden"],panel:["side","window"],ears:["stereo","single"],keeping:["ask","keep","wait"]},SWITCHES=["on","bu\
+bbles","quietTyping","snail","photos","stories","company","eyes","through","shake","snacks","hunger","wishes","season","unlocked","sound","updates"],clamp3=(n,a2,b)=>Math.max(a2,Math.
+min(b,n)),towards=(x,from,was,near6=0)=>Math.abs(x-from)>near6?Math.sign(x-from):was;function luckOf(seed,word4){let n=(seed^2654435769)>>>0;for(let c of`${word4}`)n=Math.imul(n^c.
+charCodeAt(0),16777619)>>>0;return n=Math.imul(n^n>>>15,2246822507),n=Math.imul(n^n>>>13,3266489909),((n^n>>>16)>>>0)/2**32}var one=list4=>list4[Math.floor(Math.random()*list4.length)],
+isTime2=t=>typeof t=="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t),text=(v,n)=>typeof v=="string"?v.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n):"",isAward=x=>typeof x=="\
+string"&&/^[a-z][\w-]{0,40}$/i.test(x),isId3=x=>/^[a-z][\w-]{0,40}$/i.test(x),count2=v=>Number.isFinite(v)?clamp3(Math.floor(v),0,1e7):0,only=(list4,known3)=>known3.filter(x=>Array.
+isArray(list4)&&list4.includes(x));function cleanSettings(raw,{ids,places:places3,defaults={},fresh=[]}){let s=raw&&typeof raw=="object"?raw:{},out2={...DEFAULTS,pets:ids.slice(0,1),
+places:places3.slice(0,1),...defaults};for(let k in CHOICES)CHOICES[k].includes(s[k])&&(out2[k]=s[k]);s.askMe===!0&&!CHOICES.keeping.includes(s.keeping)&&(out2.keeping="ask"),s.ears===
+"stereo"&&s.ownEars!==!0?out2.ears=defaults.ears||DEFAULTS.ears:s.ears==="stereo"&&(out2.ownEars=!0);for(let k of SWITCHES)typeof s[k]=="boolean"&&(out2[k]=s[k]);Number.isFinite(s.
+things)&&(out2.things=clamp3(Math.round(s.things),0,MAX_THINGS)),Number.isFinite(s.helpers)&&(out2.helpers=clamp3(Math.round(s.helpers),0,MAX_HELPERS)),Number.isFinite(s.volume)&&(out2.
+volume=clamp3(Math.round(s.volume),0,MAX_VOLUME)),typeof s.rival=="string"&&/^[a-z]{0,20}$/.test(s.rival)&&(out2.rival=s.rival);for(let k of["quietFrom","quietTo"])isTime2(s[k])&&(out2[k]=
+s[k]);if(s.post&&typeof s.post=="object"&&/^[\w.+-]{1,40}$/.test(s.post.v)&&(out2.post={v:s.post.v,at:s.post.at>0&&Number.isFinite(s.post.at)?s.post.at:0,done:s.post.done===!0,hid:s.
+post.hid===!0}),Array.isArray(s.pets)){let l=[...new Set(s.pets)].filter(x=>typeof x=="string"&&isId3(x));out2.pets=[...l.filter(x=>ids.includes(x)),...l.filter(x=>!ids.includes(x)).
+slice(0,40)]}Array.isArray(s.muted)&&(out2.muted=[...new Set(s.muted)].filter(k=>typeof k=="string"&&/^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0,2e3)),Array.isArray(s.without)&&(out2.
+without=[...new Set(s.without)].filter(x=>typeof x=="string"&&isId3(x)).slice(0,40));let absent2=l=>Array.isArray(l)?[...new Set(l)].filter(x=>isForeign(x)&&!places3.includes(x)).slice(
+0,60):[],saved=only(s.places,places3),later2=places3.filter(p=>(Array.isArray(s.knows)?!s.knows.includes(p):fresh.includes(p))&&defaults.places?.includes(p));return saved.length&&(out2.
+places=only([...saved,...later2],places3)),out2.places=[...only(out2.places,places3),...absent2(s.places)],out2.knows=[...places3,...absent2(s.knows)],out2}function along(x,was,is2,half2=0){
+let a2=was.x0+half2,b=was.x1-half2,a22=is2.x0+half2,b2=is2.x1-half2;return x<=a2||b<=a2?x+is2.x0-was.x0:x>=b?x+is2.x1-was.x1:b2>a22?a22+(x-a2)/(b-a2)*(b2-a22):(a22+b2)/2}function carriedAlong(x,was,is2,half2=0){
+let off2=p=>Math.max(p.x0-x,x-p.x1,0),from=was.parts.reduce((p,q)=>off2(q)<off2(p)?q:p),to=is2.parts.find(p=>p.key===from.key);if(to)return along(x,from,to,half2);let[a2,b]=[is2.x0+
+half2,is2.x1-half2];return b>a2?Math.min(b,Math.max(a2,x)):(a2+b)/2}var TOOLS=4,XP={done:6,tool:1,helper:2,fed:3,play:2,game:6,secret:5,thing:2,badge:8},levelXp=level=>15*(level-1)**
+2,levelOf=xp=>Math.min(MAX_LEVEL,1+Math.floor(Math.sqrt(Math.max(0,xp)/15))),progress=xp=>{let l=levelOf(xp);return l>=MAX_LEVEL?1:(xp-levelXp(l))/(levelXp(l+1)-levelXp(l))},ROOMS=[
+3,7,12,18],STEP=7,roomAt=n=>ROOMS[n-1]??ROOMS[ROOMS.length-1]+STEP*(n-ROOMS.length),levelsOf=save=>save.met.reduce((n,id4)=>n+levelOf(save.pets[id4].xp),0);function roomFor(save){let sum2=levelsOf(
+save),n=1;for(;sum2>=roomAt(n);)n++;return n}var allowed=(thing,level)=>(thing.level||1)<=level,RARITY={common:{price:1,colour:"#667085",ink:"#ffffff",from:2},uncommon:{price:2,colour:"\
+#2e7d4f",ink:"#ffffff",from:4},rare:{price:3,colour:"#2b6cb0",ink:"#ffffff",from:6},epic:{price:5,dear:6,colour:"#7c3fc4",ink:"#ffffff",from:8},legendary:{price:8,dear:10,colour:"#\
+f2b632",ink:"#2a1c04",from:9}},TIERS2=Object.keys(RARITY),DEAREST=Math.max(...Object.values(RARITY).map(r2=>r2.dear||r2.price)),MASCOT_PRICE=5,LUCKY=1,KINDS=["wear","colours","food\
+s"],levelCoins=level=>level-1+2*Math.floor(level/5),rarityOf=thing=>Object.hasOwn(RARITY,thing.rarity||"")?thing.rarity:"common",priceOf=(thing,dear=!1)=>{let r2=RARITY[rarityOf(thing)];
+return thing.rarity&&!thing.reward?dear&&r2.dear||r2.price:0},byRarity=list4=>[...list4].sort((a2,b)=>!!a2.rarity-!!b.rarity||TIERS2.indexOf(rarityOf(a2))-TIERS2.indexOf(rarityOf(b))),
+keyOf=(kind2,id4)=>`${kind2}:${id4}`,bought=(kind2,thing,own4,settings)=>keyOf(kind2,thing.id)in own4.bought||!thing.reward&&(settings.unlocked||!priceOf(thing)),onShow=(kind2,thing,own4)=>!thing.
+reward||keyOf(kind2,thing.id)in own4.bought,sealed=(kind2,thing,own4)=>thing.reward==="tip"&&!onShow(kind2,thing,own4);function rewards(pack2,own4,awards){let l=KINDS.flatMap(k=>pack2[k].
+filter(x=>(awards.includes(x.reward)||awards.includes(x.gift))&&!(keyOf(k,x.id)in own4.bought)).map(x=>[k,x]));for(let[k,x]of l)own4.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}var sum=l=>Object.
+values(l).reduce((a2,b)=>a2+b,0),purse=save=>[...Object.values(save.pets),...Object.values(save.away)].reduce((n,p)=>n+levelCoins(levelOf(p.xp))-sum(p.bought||{}),save.purse.found+
+save.purse.made-sum(save.purse.rooms)-sum(save.purse.trips)),coinsOf=save=>Math.max(0,purse(save)),isChristmas=d=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<=6,minutes=t=>+t.
+slice(0,2)*60+ +t.slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||s.quietFrom===s.quietTo)return!1;let n=d.getHours()*60+d.getMinutes(),a2=minutes(s.quietFrom),b=minutes(
+s.quietTo);return a2<b?n>=a2&&n<b:n>=a2||n<b}var quietMode=(s,d=new Date)=>s.quiet!=="off"?s.quiet:inQuietHours(s,d)?"peek":"off",isWinter=d=>[11,0,1].includes(d.getMonth());function easter(year){let a2=year%19,b=Math.floor(year/100),c=year%100,h=(19*a2+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-
 c%4)%7,m=Math.floor((a2+11*h+22*l)/451),n=h+l-7*m+114;return new Date(year,Math.floor(n/31)-1,n%31+1)}var day=d=>(d.getMonth()+1)*100+d.getDate(),sinceEaster=d=>Math.round((new Date(
 d.getFullYear(),d.getMonth(),d.getDate())-easter(d.getFullYear()))/864e5),SEASONS={newyear:{on:!0,is:d=>day(d)>=1231||day(d)<=102,big:()=>!0},valentine:{on:!0,is:d=>day(d)>=207&&day(
 d)<=215,big:d=>day(d)===214},easter:{on:!0,is:d=>{let n=sinceEaster(d);return n>=-14&&n<=1},big:d=>sinceEaster(d)>=0},halloween:{on:!0,is:d=>day(d)>=1015&&day(d)<=1031,big:d=>day(d)>=

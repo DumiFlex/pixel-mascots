@@ -10,7 +10,7 @@ export const ID = /^[0-9a-f]{12}$/,
   KINDS = ['everyday', 'season', 'together', 'egg'],
   AS = ['card', 'photo', 'postcard', 'airmail'],
   PLACE = /^(room:)?[a-z]{2,20}$/,
-  CHANGES = ['as', 'back', 'fresh', 'diary', 'waits', 'pic', 'name', 'clothes', 'box', 'wears', 'was'],
+  CHANGES = ['as', 'back', 'fresh', 'diary', 'waits', 'pic', 'name', 'clothes', 'box', 'wears', 'was', 'auto'],
   WEAR = /^[\w:+-]{1,200}$/,
   ICONS = ['egg', 'heart', 'time', 'star'];
 const text = (x, most = 80) => (typeof x === 'string' ? x.slice(0, most) : ''),
@@ -59,6 +59,7 @@ export function cleanMoment(raw) {
     ...(raw.diary === true && { diary: true }), // nor has it on the page of its day
     ...(raw.first === true && { first: true }), // of an easter egg nobody had seen before: that one waits as long as it takes
     ...(raw.waits === true && { waits: true }), // one of them took it, and you haven't said whether you want it
+    ...(raw.auto === true && { auto: true }), // it came in without a question, and you have done nothing with it yet
     ...(raw.story > 0 && { story: whole(raw.story, 1, 20) }), // a part of the story, see player/story.js
     ...(raw.taker && { taker: text(raw.taker, 60) }), // who that was
     ...(Object.keys(clothes).length && was && { clothes, was: { box: was, wears: text(raw.was.wears, 120) } }), // and how it was before

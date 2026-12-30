@@ -96,7 +96,7 @@ var PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 var KINDS = ["everyday", "season", "together", "egg"];
 var AS = ["card", "photo", "postcard", "airmail"];
 var PLACE = /^(room:)?[a-z]{2,20}$/;
-var CHANGES = ["as", "back", "fresh", "diary", "waits", "pic", "name", "clothes", "box", "wears", "was"];
+var CHANGES = ["as", "back", "fresh", "diary", "waits", "pic", "name", "clothes", "box", "wears", "was", "auto"];
 var WEAR = /^[\w:+-]{1,200}$/;
 var ICONS = ["egg", "heart", "time", "star"];
 var text = (x, most = 80) => typeof x === "string" ? x.slice(0, most) : "";
@@ -142,6 +142,8 @@ function cleanMoment(raw) {
     // of an easter egg nobody had seen before: that one waits as long as it takes
     ...raw.waits === true && { waits: true },
     // one of them took it, and you haven't said whether you want it
+    ...raw.auto === true && { auto: true },
+    // it came in without a question, and you have done nothing with it yet
     ...raw.story > 0 && { story: whole(raw.story, 1, 20) },
     // a part of the story, see player/story.js
     ...raw.taker && { taker: text(raw.taker, 60) },

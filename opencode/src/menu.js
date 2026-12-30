@@ -171,9 +171,10 @@ export function menuOf(s, pet) {
         'places',
         'updates',
         'photos',
+        'keeping',
       ].map(k => [k, settings[k]]),
     ),
-    choices: CHOICES,
+    choices: { ...CHOICES, keeping: ['keep', 'wait'] }, // there is no window that could ask
     most: { things: MAX_THINGS, helpers: MAX_HELPERS },
     all: s.packs.map(p => p.id).filter(id => s.met.length < 99 || settings.pets.includes(id)), // always in the same order
     others:
