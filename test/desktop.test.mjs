@@ -6,7 +6,7 @@ import { shaker } from '../desktop/main/shaker.js';
 import { thief } from '../desktop/main/thief.js';
 import { plays } from '../desktop/main/plays.js';
 import { createTunes } from '../desktop/src/tunes.js';
-import { choose, cleanOwn, staysOff } from '../desktop/main/files.js';
+import { choose, chooseOver, cleanOwn, staysOff } from '../desktop/main/files.js';
 
 const screen = (id, x0, y0, x1, y1, bar = 48) => ({ id, x0, y0, x1, y1, work: { x0, y0, x1, y1: y1 - bar } }),
   main = screen('main', 0, 0, 1920, 1080),
@@ -101,6 +101,42 @@ test('a screen you switched off is left alone', () => {
   assert.deepEqual([s.floors.length, s.edges.length, s.free.length], [1, 0, 1]);
 });
 
+test('in front of a program you chose they stay in full screen, at the very bottom', () => {
+  const game = win('game', 0, 0, 1920, 1080),
+    chat = win('chat', 200, 300, 900, 700),
+    stayOver = app => app === 'game.exe',
+    look = more => survey({ windows: [chat, game], screens: [main, side], stayOver, ...more }),
+    s = look();
+  assert.deepEqual(
+    s.free.map(m => m.id),
+    ['main', 'side'],
+  );
+  assert.deepEqual([s.full, s.fills, s.over], [false, '', [{ screen: 'main', win: 'game', app: 'game.exe' }]]);
+  const floor = s.floors.find(f => f.screen === 'main');
+  assert.deepEqual([floor.x0, floor.x1, floor.y], [0, 1920, 1080], 'the taskbar lies behind it');
+  assert.deepEqual(s.free[0].work, { x0: 0, y0: 0, x1: 1920, y1: 1080 });
+  assert.deepEqual(
+    s.edges.map(e => e.win),
+    ['chat'],
+    'the window over it is still a place',
+  );
+  assert.equal(main.work.y1, 1032, 'the screen itself is left as it was');
+  /* its edges are another choice */
+  assert.equal(look({ stayOff: stayOver }).over.length, 1);
+  assert.equal(look({ stayOff: stayOver }).floors.length, 2);
+  /* a screen you switched off stays off */
+  const shut = look({ closed: ['main'] });
+  assert.deepEqual([shut.over.length, shut.full, shut.free.length], [0, true, 1]);
+  /* another program over there still has its screen to itself */
+  const both = look({ windows: [game, win('film', 1920, -200, 3200, 824)] });
+  assert.deepEqual([both.full, both.fills, both.over.length, both.free.length], [true, 'film.exe', 1, 1]);
+});
+test('on a Mac the floor beside the Dock goes when it lies behind the program', () => {
+  const m = { ...main, bar: { x0: 400, x1: 1500, round: 30 } },
+    s = survey({ windows: [win('game', 0, 0, 1920, 1080)], screens: [m], stayOver: () => true });
+  assert.deepEqual([s.floors.length, s.floors[0].y, s.free[0].bar], [1, 1080, undefined]);
+});
+
 test('at 150% everything is larger, distances too', () => {
   const at = scale => survey({ windows: [win('a', 100, 50, 900, 700)], screens: [main], scale }).edges.length;
   assert.equal(at(1), 1);
@@ -119,6 +155,20 @@ test('an edge keeps its name when the window moves or is covered in part', () =>
   assert.equal(parts.length, 2);
   assert.equal(parts.filter(e => e.key === a[0].key).length, 1);
   assert.equal(new Set(cover.map(e => e.key)).size, cover.length);
+});
+
+test('programs they stay in front of, and the ones that had a screen to themselves', () => {
+  let own = cleanOwn({ filled: [{ id: 'a.exe', name: 'A', more: 1 }, { id: 'a.exe', name: 'B' }, { id: 5 }, null] });
+  assert.deepEqual([own.over, own.filled], [[], [{ id: 'a.exe', name: 'A' }]]);
+  own = chooseOver(chooseOver(own, 'a.exe', true), 'a.exe', true);
+  assert.deepEqual(own.over, ['a.exe']);
+  assert.equal(staysOff(own, 'a.exe'), false);
+  assert.deepEqual(chooseOver(own, 'a.exe', false).over, []);
+  assert.equal(
+    cleanOwn({ filled: Array.from({ length: 30 }, (_, i) => ({ id: `${i}`, name: 'x' })) }).filled.at(-1).id,
+    '29',
+    'the newest stay',
+  );
 });
 
 test('the choice for a program, and DeepSeek Harness left alone until you say otherwise', () => {

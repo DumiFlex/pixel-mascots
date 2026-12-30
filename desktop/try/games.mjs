@@ -64,7 +64,7 @@ const shot = name => tell(`shot ${path.join(out, `games-${++n}-${name}.png`)}`),
   why = () => page.run(() => pixelMascots.store.world.games.ended),
   count = id => page.run(id => pixelMascots.store.save.pets[id].n?.played || 0, id),
   /* over its head and through the small menu, the way you would */
-  play = async (id, name, face) => {
+  menu = async id => {
     /* nobody stands in front of it, or the click is theirs, and both are where they mean to be */
     const t0 = Date.now(), // a small Mac's Dock has no room for that: after a while they stand as far apart as they can
       p = await until(
@@ -86,7 +86,8 @@ const shot = name => tell(`shot ${path.join(out, `games-${++n}-${name}.png`)}`),
       );
     if (!p) {
       const at = () => pixelMascots.store.world.pets.map(q => [q.id, Math.round(q.x), Math.round(q.half), q.busy, q.status]);
-      return check(`${id} is free, with nobody in front`, false, await page.run(at));
+      check(`${id} is free, with nobody in front`, false, await page.run(at));
+      return null;
     }
     await go(...p);
     await wait(300);
@@ -95,7 +96,16 @@ const shot = name => tell(`shot ${path.join(out, `games-${++n}-${name}.png`)}`),
       pixelMascots.store.pet(id).more.id = 'dots';
     }, id);
     await click('#dots');
-    await wait(500);
+    return until(() => page.run(() => !!document.querySelector('.pxm-quick')), 2000);
+  },
+  play = async (id, name, face) => {
+    /* on a slow computer it may have set off just before the click, and then you click once more, as anybody would */
+    for (let i = 0; !(await menu(id)); i++) {
+      if (i === 3) return check(`the small menu of ${id} opens`, false);
+      console.log('no menu there, once more');
+      await wait(1000);
+    }
+    await wait(300);
     if (face) await shot(`${face}-menu`);
     await click('.pxm-quick button', 'Play');
     await wait(400);
