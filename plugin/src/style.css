@@ -1585,6 +1585,28 @@ label.pxm-field {
   }
 }
 @container pxm (width < 400px) {
+  /* the buttons leave no room for a name, so it goes under them */
+  .pxm-hud {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    left: 10px;
+  }
+  .pxm-purse {
+    margin-right: auto;
+  }
+  .pxm-id {
+    order: 1;
+    flex-basis: 100%;
+    pointer-events: none;
+  }
+  .pxm-id > * {
+    pointer-events: auto;
+  }
+  /* no wider than the name, or it would lie over the head of the mascot */
+  .pxm-ui .pxm-name {
+    field-sizing: content;
+    width: auto;
+  }
   .pxm-ui .pxm-tabs {
     padding-inline: 4px;
   }
@@ -1628,6 +1650,11 @@ label.pxm-field {
   }
   .pxm-id > span {
     font-size: 17px;
+  }
+}
+@container pxm (width < 400px) and (height < 420px) {
+  .pxm-id {
+    display: none;
   }
 }
 /* A page of its own with room for it: the list stands beside what it leads to */
