@@ -219,8 +219,8 @@ test('somebody in the room thinks of something, and the next one only when nothi
     for (let i = 0; i < s; i++) x.f.look((time += 1000));
   };
   x.room([mia]);
-  wait(10);
-  assert.equal(scenes(), 0, 'they have only just come');
+  wait(20);
+  assert.equal(scenes(), 0, 'they say hello first');
   wait(8);
   assert.equal(scenes(), 1);
   assert.deepEqual(x.on('friends', 'scene')[0], { id: 'race', cast: [ME, MIA] });
