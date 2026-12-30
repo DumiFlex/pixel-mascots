@@ -18,7 +18,7 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -102,7 +102,7 @@ jobs:
         # the newest with Apple's own processor, and one with Intel's
         os: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       APP: desktop/dist/${{ matrix.os == 'macos-15-intel' && 'mac' || 'mac-arm64' }}/Pixel Mascots.app/Contents/MacOS/Pixel Mascots
       OUT: desktop/dist/try

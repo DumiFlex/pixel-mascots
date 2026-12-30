@@ -7,10 +7,10 @@ import path from 'node:path';
 import { begin, check, failed, until, wait } from './kit.mjs';
 
 const exe = path.resolve(process.argv[2]);
-const { data, ps, tell, launch, connect } = begin({ exe, port: 9342, own: { music: false, photos: false }, more: ['-Quiet'] });
+const { data, ps, tell, launch, connect } = begin({ exe, port: 9345, own: { music: false, photos: false }, more: ['-Quiet'] });
 const app = launch();
-let ended = false;
-app.on('exit', () => (ended = true));
+let left = false;
+app.on('exit', () => (left = true));
 /* the numbers of its processes of this kind */
 const those = kind => {
   const win = process.platform === 'win32',
@@ -34,6 +34,8 @@ const those = kind => {
     .filter(([, s]) => s?.includes(`--type=${kind}`) && s.includes(path.basename(path.dirname(data))))
     .map(([id]) => Number(id));
 };
+/* under Wayland the first process only starts the one that stays, see `moves` in main.js */
+const ended = () => left && !those('').length;
 const pets = page =>
   page.run(() => window.pixelMascots?.store.world?.pets.filter(p => !p.gone && p.root.isConnected).map(p => p.id) || []);
 let page = await connect();
@@ -52,13 +54,13 @@ try {
     const from = Date.now();
     await stop();
     const ok = await until(async () => {
-      if (ended) throw new Error('the app has ended');
+      if (ended()) throw new Error('the app has ended');
       const next = await connect();
       if (!(await next.run(() => !window.before)) || (await pets(next)).length < 2) return next.close();
       page = next;
       return true;
     }, ms);
-    check(what, !!ok && !ended, Math.round((Date.now() - from) / 100) / 10);
+    check(what, !!ok && !ended(), Math.round((Date.now() - from) / 100) / 10);
     check('and it answers', (await pets(page)).join() === 'bruno,rollo');
     await wait(4000);
   };
@@ -70,7 +72,7 @@ try {
   page = await connect();
   check(
     'its graphics end, and they are drawn again',
-    gpu.length && !ended && (await pets(page)).length === 2 && those('gpu-process').length,
+    gpu.length && !ended() && (await pets(page)).length === 2 && those('gpu-process').length,
     gpu.length,
   );
   await back(
@@ -90,6 +92,14 @@ try {
   check('to the end', false, String(e?.stack || e));
 }
 app.kill();
+/* the one that stays there isn't ours to stop by name: it is known by the folder it was given */
+if (left && process.platform === 'linux')
+  for (const id of fs.readdirSync('/proc').filter(x => Number(x) && Number(x) !== process.pid))
+    try {
+      if (fs.readFileSync(`/proc/${id}/environ`, 'utf8').includes(`PIXEL_MASCOTS_DATA=${data}\0`)) process.kill(Number(id));
+    } catch {
+      // gone by now
+    }
 await tell('quit').catch(() => {});
 ps.kill();
 process.exit(failed.length ? 1 : 0);
