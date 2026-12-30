@@ -1,5 +1,5 @@
 /* The snail post: what is in the parcels, how often they come, and what happens on the ground when one is opened. */
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { packs } from '../dist/pixel-mascots.mjs';
@@ -154,6 +154,12 @@ const has = (wears, x) => wears.split('+').includes(x);
 const flush = () => new Promise(ok => setImmediate(ok));
 let time = 1e6;
 const real = performance.now;
+/* one clock for the pictures and for whoever waits, or a fast computer is through with the pictures before the waiting is over */
+mock.timers.enable({ apis: ['setTimeout'] });
+const later = ms => {
+  time += ms;
+  mock.timers.tick(ms);
+};
 async function ground(t, { pets = ['bruno'], wide = 640, ...more } = {}) {
   performance.now = () => time;
   t.after(() => {
@@ -184,7 +190,7 @@ async function ground(t, { pets = ['bruno'], wide = 640, ...more } = {}) {
     seen: [],
     async go(ms) {
       for (const end = time + ms; time < end;) {
-        time += ms > 30000 ? 200 : 50;
+        later(ms > 30000 ? 200 : 50);
         g.seen = stage.beat({ width: wide, height: 150 });
         await flush();
       }
@@ -193,7 +199,7 @@ async function ground(t, { pets = ['bruno'], wide = 640, ...more } = {}) {
     async until(what, ms = 60000) {
       for (const end = time + ms; time < end;) {
         g.world.touched = time;
-        if (ms > 60000) time += 400; // a long while: not every picture of it
+        if (ms > 60000) later(400); // a long while: not every picture of it
         await g.go(100);
         if (what()) return;
       }

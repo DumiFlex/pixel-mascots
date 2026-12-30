@@ -83,9 +83,13 @@ try {
   /* a window over there. The page counts from the corner of all screens, the pointer from the one of the first */
   const top = Number(two.id.split(',')[1]) - two.y0;
   await tell(`at two ${two.x0 + 300} ${top + 300}`);
-  await wait(1200);
-  const there = (await ask()).forms.find(f => f.name === 'two'),
+  /* a slow Mac takes its time to see where a window went */
+  let there, edge;
+  await until(async () => {
+    there = (await ask()).forms.find(f => f.name === 'two');
     edge = (await desk()).edges.find(e => e.win === there.id);
+    return !!edge && Math.abs(edge.x0 - there.x) < 2;
+  });
   check('its edge is where the window is', !!edge && Math.abs(edge.x0 - there.x) < 2, [edge, there]);
   await page.run(async id => {
     const { store, desk } = pixelMascots,
