@@ -359,6 +359,27 @@ test('what they call themselves shows until you call them something, also when t
   assert.equal(clean(a.kept).list[0].called, 'Mia Lou');
 });
 
+test('what changes while the line is still being answered is said once it is', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('noodle', { on: false });
+  a.say('add', { code: 'ABCD-EFGH-JKMN' }); // somebody else, so there is a list
+  b.say('on', true);
+  await null; // it has said hello, and no answer has come yet
+  assert.equal(b.s.line, 'trying');
+  b.say('me', { me: { pack: 'noodle', name: 'Mia' } });
+  b.say('add', { code: a.s.code });
+  await flush();
+  assert.deepEqual(
+    a.s.asks.map(x => x.me),
+    [{ pack: 'noodle', name: 'Mia' }],
+  );
+  a.say('add', { code: b.s.code });
+  await flush();
+  assert.equal(a.s.list.at(-1).name, 'Mia');
+  assert.ok(b.s.list[0].here);
+});
+
 test('whoever asks says their name, and it stays when you say yes without typing one', async () => {
   const w = world(),
     a = await w.app(),

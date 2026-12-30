@@ -244,7 +244,7 @@ try {
         ['Alex’s Bruno', `${told ? 'Tom' : 'Somebody'}’s ${Third}`],
         ['Alex’s Bruno', 'Somebody’s Bruno'],
       ]),
-    await three(),
+    [await three(), (await state(b)).room?.who.map(p => p.me?.name ?? ''), (await state(c)).line],
   );
   await wait(6000);
   for (const [p, n] of [

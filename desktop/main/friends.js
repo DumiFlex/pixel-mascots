@@ -53,6 +53,7 @@ export function createFriends({
     fails = 0,
     turn = 0, // each line has its number, so an old one can't say anything anymore
     card = { me: null, busy: '' },
+    greeted = '', // what they were told about you when the line came up
     bare = 0, // since when there has been no mascot, by number, 0 when there is one
     seen = true, // whether they can be seen on this computer
     cut = 0, // the line broke while you were with somebody: by number, 0 when all is well
@@ -88,7 +89,8 @@ export function createFriends({
       kept = clean({ ...kept, ...change });
       write(kept);
     },
-    codes = () => kept.list.map(f => f.code);
+    codes = () => kept.list.map(f => f.code),
+    about = () => ({ ...mine(), friends: codes() });
 
   /* everybody goes home */
   function alone(why) {
@@ -129,6 +131,7 @@ export function createFriends({
   }
   /* everybody who hasn't said yes yet, now and then */
   function ask() {
+    if (line !== 'on') return; // it is done when the line is up
     for (const f of kept.list)
       if (!f.yes && now() - (asked.get(f.code) ?? -AGAIN) >= AGAIN) {
         asked.set(f.code, now());
@@ -188,9 +191,11 @@ export function createFriends({
       return gone();
     }
     const at = ws;
-    at.onopen = () =>
-      is() &&
-      at.send(JSON.stringify({ is: 'hello', secret: kept.secret, ...mine(), friends: codes(), ...(room && { at: room.host }) }));
+    at.onopen = () => {
+      if (!is()) return;
+      greeted = JSON.stringify(about());
+      at.send(JSON.stringify({ is: 'hello', secret: kept.secret, ...about(), ...(room && { at: room.host }) }));
+    };
     at.onclose = at.onerror = gone;
     at.onmessage = e => {
       if (!is()) return;
@@ -227,6 +232,11 @@ export function createFriends({
       for (const p of m.here) {
         here.set(p.code, { me: p.me, busy: p.busy });
         yes(p.code, p.me);
+      }
+      /* nothing goes out until they have answered, so what has changed since is said now */
+      if (greeted !== JSON.stringify(about())) {
+        send('me', mine());
+        send('friends', { friends: codes() });
       }
       ask();
     } else if (m.is === 'here') {
