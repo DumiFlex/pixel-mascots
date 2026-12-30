@@ -562,7 +562,7 @@ export class Together {
         lead.shared = { cast, luck, at, until: now() + 15000 };
         const n = this.others(lead, true).length;
         if ((n === l.length - 1 || (late && n)) && this.ready(id, lead, true)) {
-          this.play(id, lead, true);
+          this.begin(id, lead, true);
           return true;
         }
         lead.shared = null;
@@ -817,13 +817,18 @@ export class Together {
   }
   /* who: the one it is about, where a scene is for two */
   play(id, lead, asked = false, who = null) {
-    if (lead && this.inRoom(lead) && !this.sharing(lead)) {
+    if (lead && this.inRoom(lead)) {
       if ((!asked && !this.room.host) || this.resting(lead)) return;
       if (id !== 'steal' && this.ready(id, lead, asked)) this.room.start(id, lead, [lead, ...this.others(lead, asked)]);
       return;
     }
+    this.begin(id, lead, asked, who);
+  }
+  /* here and now. In a room only `perform` may do that, also while they are in the middle of another one: or it would play on this
+     screen alone */
+  begin(id, lead, asked = false, who = null) {
     if (id === 'steal') return this.steal(lead, asked);
-    if (this.scene(id)) return this.prank(id, lead, asked, who);
+    if (this.scene(id)) return lead ? this.dare(id, lead, asked, who) : this.prank(id, null, asked, who);
     if (!GROUP[id] || this.world.still || !lead) return;
     lead.go(async () => {
       await lead.down();
@@ -851,7 +856,10 @@ export class Together {
   /* one of the scenes in pranks.js: somebody has something in mind with somebody else */
   prank(id, lead, asked = false, who = null) {
     lead ||= one(this.world.pets.filter(p => this.ready(id, p, asked)));
-    if (!lead || this.world.still || !this.ready(id, lead, asked) || (this.inRoom(lead) && !this.sharing(lead))) return;
+    if (lead && !this.inRoom(lead)) this.dare(id, lead, asked, who);
+  }
+  dare(id, lead, asked, who) {
+    if (this.world.still || !this.ready(id, lead, asked)) return;
     lead.go(async () => {
       await lead.down();
       lead.cast = lead;

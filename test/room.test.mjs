@@ -161,3 +161,32 @@ test('there is always something to play, never the same one twice in a row', asy
   assert.ok(new Set(l).size > 9);
   assert.ok(l.includes('race') && l.includes('party'));
 });
+
+test('one more scene while one is going on: everybody hears of it, and nobody plays it alone', async t => {
+  const two = [
+      ['me', 'bruno'],
+      ['mia', 'gus'],
+    ],
+    a = await screen(t, 0, two, 1500),
+    b = await screen(t, 1, two, 1900),
+    both = [a, b],
+    names = () => both.map(x => x.pets.map(p => p.scene?.name).find(Boolean) || ''),
+    told = [];
+  /* what the relay does: all of them hear the same */
+  both.forEach((x, i) => {
+    x.w.together.room.start = (id, lead, cast) => {
+      const l = cast.map(p => x.pets.indexOf(p));
+      told.push([i, id]);
+      for (const y of both) y.w.together.perform(id, l.map(n => y.ids[n]), told.length); // prettier-ignore
+    };
+  });
+  await go(45_000, both); // they have said hello
+  a.w.together.play('yawn', a.pets[0], true);
+  await go(1500, both);
+  assert.deepEqual(names(), ['yawn', 'yawn']);
+  a.w.together.play('race', a.pets[0], true);
+  a.w.together.prank('squatter', a.pets[0]);
+  await go(1500, both);
+  assert.deepEqual(names(), ['race', 'race']);
+  assert.deepEqual(told, [[0, 'yawn'], [0, 'race']]); // prettier-ignore
+});
