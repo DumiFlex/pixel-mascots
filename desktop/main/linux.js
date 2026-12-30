@@ -68,6 +68,12 @@ export const cursor = () => {
   if (!blind) x.look(); // the answer is there for the next time
   return blind ? null : x.pointer();
 };
+/* is a button of the mouse down? Under Wayland nobody says, and the page finds out by itself (boxes). See press.js */
+export const pressed = () => {
+  if (wayland) return false;
+  x.look();
+  return !!x.pointer()?.buttons;
+};
 export const fresh = () => x.look();
 export const taken = () => x.taken();
 export const point = (a, b) => x.point(a, b);

@@ -1,15 +1,17 @@
 /* Tries the small card the three dots open in the built app, and the picture taken from it:
      node desktop/try/quick.mjs "…/Pixel Mascots.exe" pictures [--keys]
-   It never touches the pointer. --keys also copies a picture, so only where nobody is working. */
+   It never touches the pointer. --keys also copies a picture and presses beside the card with the real pointer, so only where nobody
+   is working. */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { begin, check, failed, until, wait } from './kit.mjs';
+import { begin, check, failed, linux, until, wait } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
 const { data, ps, tell, launch, connect } = begin({
   exe,
-  port: 9341,
+  port: 9346,
   own: { music: false, move: true, photos: false },
   more: ['-Quiet'],
 });
@@ -73,6 +75,7 @@ try {
   await wait(300);
   await dots();
   await shot('2-dark', true);
+  if (!(await is('.pxm-quick:not(.pxm-going)'))) await dots(); // your pointer is far away, and a slow computer takes its time for a picture
   check(
     'all of it is on the screen, and nobody’s face is behind it',
     await page.run(() => {
@@ -84,6 +87,71 @@ try {
   );
   await dots();
   check('and close it again', !!(await until(async () => !(await is('.pxm-quick')), 2000)));
+
+  /* the presses that go to a window behind it: nobody tells the page of those */
+  if (process.argv.includes('--keys')) {
+    const spot = q =>
+        page.run(q => {
+          const { left, top, right, bottom } = document.querySelector(q).getBoundingClientRect(),
+            d = devicePixelRatio;
+          return [left, top, right, bottom].map(v => Math.round(v * d));
+        }, q),
+      go = async (x, y) => {
+        if (linux) execFileSync('xdotool', ['mousemove', x, y], { env: { ...process.env, DISPLAY: process.env.TRY_HOST } });
+        else await tell(`mouse ${x} ${y}`);
+        await wait(250);
+      },
+      click = async () => {
+        await tell('down');
+        await wait(60);
+        await tell('up');
+      },
+      clicks = async () => JSON.parse(await tell('ask')).clicks,
+      gone = ms => until(async () => !(await is('.pxm-quick:not(.pxm-going)')), ms);
+    if (process.env.XDG_SESSION_TYPE === 'wayland') {
+      /* a desktop in a window of another one tells of a pointer that moves only now and then, so here it is just one press, before
+         the card would go by itself */
+      await go(40, 200);
+      await dots();
+      await wait(300);
+      check('it is there', await is('.pxm-quick:not(.pxm-going)'));
+      await click();
+      check('a press far from it closes it', !!(await gone(300)));
+      await wait(1500);
+    } else {
+      await go(5, 5);
+      await page.run(() => (pixelMascots.store.pet('bruno').hit.id = 'try-hit'));
+      await dots();
+      /* measured on the very card that is pressed beside: closed and opened again it can be somewhere else, for they walk */
+      const [x0, y0, x1] = await spot('.pxm-quick'),
+        wide = await page.run(() => innerWidth * devicePixelRatio),
+        right = x1 + 320 < wide,
+        beside = [right ? x1 + 40 : x0 - 40, y0 + 90];
+      await go(...beside);
+      await tell(`new near ${right ? x1 + 10 : x0 - 310} ${y0}`);
+      await wait(1500);
+      check('it stays while the pointer is close to it', await is('.pxm-quick:not(.pxm-going)'));
+      const [a, b, c] = await spot('.pxm-quick header');
+      await go(Math.round((a + c) / 2), b + 6);
+      await click();
+      await wait(400);
+      check('and when you press on it', await is('.pxm-quick:not(.pxm-going)'));
+      await go(...beside);
+      const had = await clicks();
+      await click();
+      check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside, card: [x0, y0, x1] });
+      check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 2000)), await tell('ask'));
+      await tell('close near').catch(() => {});
+      await wait(800);
+      await dots();
+      const [l, t, r, u] = await spot('#try-hit');
+      await go(Math.round((l + r) / 2), Math.round((t + u) / 2));
+      await click();
+      check('and so does one on the mascot itself', !!(await gone(2000)));
+      await go(5, 5);
+      await wait(1500);
+    }
+  }
 
   await dots();
   await press('.pxm-quick', 'Photo');

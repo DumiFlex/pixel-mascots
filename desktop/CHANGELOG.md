@@ -11,6 +11,7 @@
 - **You see what you set up for your stream.** In the settings of the stream window, **The window** shows a small stream with your mascots in it: first all of it, then from near. The shape, the size, the place or the colour behind them, who is in it and the lines you drew change there as you press them. Under **Celebrations** each one plays right there when you press it, and so does everything a ready-made mix does, one after the other. **Try it** still plays it in the stream itself.
 - Fixed: when you chose another celebration, the preview now and then went on with the one before as well, and the two flickered over each other.
 - **Pick programs they stay in front of in full screen.** Under **Settings › Places › Programs** every program has a second switch, **Full screen**: with it they no longer leave when that game or film fills the screen. They stand at the very bottom there, make no sound, and every click goes to the program. Once a program has been in full screen, you can also tick it in the menu of the icon by the clock. It is off for every program from the start. If you can’t see them in a game, set it to borderless. On Linux this needs X11.
+- Fixed: the small menu at the three dots closes as soon as you press anywhere outside it, also on another window or the desktop.
 
 ## 0.5.1
 

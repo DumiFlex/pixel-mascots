@@ -41,6 +41,7 @@ import { newest } from './newest.js';
 import { fileName, kindOf } from './pictures.js';
 import { around, name, survey } from './places.js';
 import { shaker } from './shaker.js';
+import { presses } from './press.js';
 import { thief } from './thief.js';
 import { createStream } from './stream.js';
 import * as clocks from './timer.js';
@@ -460,7 +461,16 @@ async function start() {
     point = `${p.x},${p.y}`;
     send('pointer', { x: (p.x - shown.x0) / s, y: (p.y - shown.y0) / s });
   };
-  setInterval(follow, 33);
+  /* and where you press meanwhile, while something is open that goes with a press beside it */
+  const button = presses(win.pressed);
+  ipcMain.on('presses', (e, on) => e.sender === overlay?.webContents && button.watch(!!on));
+  setInterval(() => {
+    follow();
+    if (!button.fresh() || !shown || solid) return;
+    const p = win.cursor(),
+      s = scale();
+    if (p) send('pressed', { x: (p.x - shown.x0) / s, y: (p.y - shown.y0) / s });
+  }, 33);
 
   const pointerBusy = () => {
     const why = game ? 'in a game' : win.pointerBusy();
