@@ -7,6 +7,24 @@ const FAST = 70; // pixels a second: a run is 80 to 120
 export function pace(world) {
   const picture = window.requestAnimationFrame.bind(window),
     never = window.cancelAnimationFrame.bind(window);
-  window.requestAnimationFrame = fn => (world()?.pace > FAST ? -picture(fn) : setTimeout(() => picture(fn), LEAST));
-  window.cancelAnimationFrame = id => (id < 0 ? never(-id) : clearTimeout(id));
+  const later = new Map(); // the pause is over and the picture is asked for: from then on that has to be called off
+  window.requestAnimationFrame = fn => {
+    if (world()?.pace > FAST) return -picture(fn);
+    const id = setTimeout(() => {
+      later.set(
+        id,
+        picture(at => {
+          later.delete(id);
+          fn(at);
+        }),
+      );
+    }, LEAST);
+    return id;
+  };
+  window.cancelAnimationFrame = id => {
+    if (id < 0) return never(-id);
+    clearTimeout(id);
+    never(later.get(id));
+    later.delete(id);
+  };
 }
