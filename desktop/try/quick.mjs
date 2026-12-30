@@ -108,40 +108,51 @@ try {
       },
       clicks = async () => JSON.parse(await tell('ask')).clicks,
       gone = ms => until(async () => !(await is('.pxm-quick:not(.pxm-going)')), ms);
-    await go(5, 5);
-    await page.run(() => (pixelMascots.store.pet('bruno').hit.id = 'try-hit'));
-    await dots();
-    const [x0, y0, x1] = await spot('.pxm-quick'),
-      wide = await page.run(() => innerWidth * devicePixelRatio),
-      right = x1 + 320 < wide,
-      beside = [right ? x1 + 40 : x0 - 40, y0 + 90];
-    await dots();
-    await tell(`new near ${right ? x1 + 10 : x0 - 310} ${y0}`);
-    await wait(1500);
-    await dots();
-    await go(...beside); // after it is there: under GNOME nobody says where the pointer has gone meanwhile
-    await wait(1500);
-    check('it stays while the pointer is close to it', await is('.pxm-quick:not(.pxm-going)'));
-    const [a, b, c] = await spot('.pxm-quick header');
-    await go(Math.round((a + c) / 2), b + 6);
-    await click();
-    await wait(400);
-    check('and when you press on it', await is('.pxm-quick:not(.pxm-going)'));
-    await go(...beside);
-    const had = await clicks();
-    await click();
-    check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside, card: [x0, y0, x1] });
-    if (process.env.XDG_SESSION_TYPE !== 'wayland')
+    if (process.env.XDG_SESSION_TYPE === 'wayland') {
+      /* a desktop in a window of another one tells of a pointer that moves only now and then, so here it is just one press, before
+         the card would go by itself */
+      await go(40, 200);
+      await dots();
+      await wait(300);
+      check('it is there', await is('.pxm-quick:not(.pxm-going)'));
+      await click();
+      check('a press far from it closes it', !!(await gone(300)));
+      await wait(1500);
+    } else {
+      await go(5, 5);
+      await page.run(() => (pixelMascots.store.pet('bruno').hit.id = 'try-hit'));
+      await dots();
+      const [x0, y0, x1] = await spot('.pxm-quick'),
+        wide = await page.run(() => innerWidth * devicePixelRatio),
+        right = x1 + 320 < wide,
+        beside = [right ? x1 + 40 : x0 - 40, y0 + 90];
+      await dots();
+      await tell(`new near ${right ? x1 + 10 : x0 - 310} ${y0}`);
+      await wait(1500);
+      await dots();
+      await go(...beside);
+      await wait(1500);
+      check('it stays while the pointer is close to it', await is('.pxm-quick:not(.pxm-going)'));
+      const [a, b, c] = await spot('.pxm-quick header');
+      await go(Math.round((a + c) / 2), b + 6);
+      await click();
+      await wait(400);
+      check('and when you press on it', await is('.pxm-quick:not(.pxm-going)'));
+      await go(...beside);
+      const had = await clicks();
+      await click();
+      check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside, card: [x0, y0, x1] });
       check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 2000)), await tell('ask'));
-    await tell('close near').catch(() => {});
-    await wait(800);
-    await dots();
-    const [l, t, r, u] = await spot('#try-hit');
-    await go(Math.round((l + r) / 2), Math.round((t + u) / 2));
-    await click();
-    check('and so does one on the mascot itself', !!(await gone(2000)));
-    await go(5, 5);
-    await wait(1500);
+      await tell('close near').catch(() => {});
+      await wait(800);
+      await dots();
+      const [l, t, r, u] = await spot('#try-hit');
+      await go(Math.round((l + r) / 2), Math.round((t + u) / 2));
+      await click();
+      check('and so does one on the mascot itself', !!(await gone(2000)));
+      await go(5, 5);
+      await wait(1500);
+    }
   }
 
   await dots();
