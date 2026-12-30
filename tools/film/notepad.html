@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8" />
+<style>
+*{box-sizing:border-box} body{margin:0;overflow:hidden;background:linear-gradient(160deg,#27405c,#5a4b7c 70%,#8a5d7d);font-family:'Noto Sans','DejaVu Sans',sans-serif}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+#win{position:absolute;left:70px;top:120px;width:820px;height:400px;background:#fff;border-radius:9px;box-shadow:0 14px 40px #0008;overflow:hidden}
+#bar{height:34px;background:#eef1f6;display:flex;align-items:center;padding:0 14px;font-size:12px;color:#222;gap:10px}
+#bar i{width:13px;height:15px;background:#5aa9e6;border-radius:2px;border-top:4px solid #2d6fa8}#bar b{margin-left:auto;font-weight:400;letter-spacing:22px;color:#444}
+#menu{height:28px;background:#f7f8fb;font-size:12px;color:#333;padding:6px 16px;word-spacing:16px;border-bottom:1px solid #e3e5ea}
+#text{position:absolute;left:18px;top:74px;font:17px/26px 'DejaVu Sans Mono',monospace;color:#1c1c1c;white-space:pre}
+#caret{display:inline-block;width:2px;height:20px;background:#111;vertical-align:-4px}
+#status{position:absolute;inset:auto 0 0;height:26px;background:#f3f4f8;border-top:1px solid #dcdfe6;font-size:11px;color:#555;padding:5px 16px}
+#task{position:absolute;inset:auto 0 0;height:40px;background:#1b2130e8}
+#layer,#marks{position:absolute;inset:0} #marks i{position:absolute;height:1px;display:block}
+#cap{position:absolute;left:0;right:0;top:22px;text-align:center;color:#fff;font-size:19px;font-weight:600;text-shadow:0 1px 4px #0009}
+</style>
+<div id="stage"><div id="win"><div id="bar"><i></i>shopping.txt - Notepad<b>–□×</b></div><div id="menu">File Edit View</div><div id="text"><span id="t"></span><span id="caret"></span></div><div id="status">Ln 1, Col 1</div></div><div id="task"></div><div id="marks"></div><div id="layer"></div><div id="cap"></div></div>
+<script type="module">
+import { createMascots, css, packs } from '../../dist/pixel-mascots.mjs';
+const $=id=>document.getElementById(id),{way,cap}=window.TAKE,W={x0:70,y0:120,x1:890,y1:520},WHO=window.TAKE.who||'lump';
+$('cap').textContent=cap; document.head.append(Object.assign(document.createElement('style'),{textContent:css}));
+const mark=(x0,x1,y)=>{const e=$('marks').appendChild(document.createElement('i'));Object.assign(e.style,{left:x0+'px',width:x1-x0+'px',top:y+'px'});return e};
+const top=mark(W.x0,W.x1,W.y0),LINES=[0,1,2,3,4].map(n=>W.y0+74+26*(n+1)-3),FLOOR=W.y1-26;
+let inside=false,rows=[mark(W.x0+4,W.x1-4,way==='edge'?FLOOR+18:FLOOR)];
+if(way==='line') rows=LINES.map(y=>mark(W.x0+4,W.x1-4,y));
+const m=createMascots({packs,key:'film',defaults:{pets:[WHO],places:['top','in'],size:way==='line'?'small':'medium',bubbles:false,wander:'none',surprises:'never',sleep:0,snacks:false,hunger:false,wishes:false,season:false,things:0,unlocked:true,eyes:false,sound:false,company:true},
+ places:[{id:'top',elements:()=>[top]},{id:'in',apart:true,elements:()=>inside?rows:[]}],t:()=>''});
+Object.assign(m.save.pets[WHO],{at:.8,place:'top'}); m.mount($('layer')); m.world.sounds.touch();
+const p=()=>m.pet(WHO),w=m.world,sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+const hand=document.body.appendChild(document.createElement('div'));hand.innerHTML='<svg width="15" height="23" viewBox="0 0 13 20" style="position:fixed;left:0;top:0;overflow:visible;z-index:99;pointer-events:none"><path d="M0 0v17l4-4 3 7 3-1-3-7h6z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg>';
+let at=[930,560];const put=(x,y)=>{at=[x,y];hand.firstChild.style.translate=`${x}px ${y}px`};put(...at);
+const glide=async(x,y,ms,on)=>{const[a,b]=at,n=Math.round(ms/16);for(let i=1;i<=n;i++){const k=i/n,e=k*k*(3-2*k);put(a+(x-a)*e,b+(y-b)*e);on?.();await sleep(16)}};
+const ev=(t)=>{const e=new PointerEvent(t,{clientX:at[0],clientY:at[1],pointerId:1,button:0,bubbles:true,pointerType:'mouse'});p().hit['on'+t](e)};
+const caret=()=>$('caret').getBoundingClientRect(),clip=()=>{$('layer').style.clipPath=`inset(0 ${960-W.x1}px ${600-FLOOR}px ${W.x0}px)`};
+const TEXT=['Things to buy for Saturday','','- bread and butter','- cat food, the good one'];
+let row=0,moving=false;
+async function type(){for(const[i,l]of TEXT.entries()){for(const c of l){$('t').textContent+=c;beat();await sleep(95+Math.random()*90)}
+ if(i<TEXT.length-1){await sleep(350);$('t').textContent+='\n';row=i+1;$('status').textContent=`Ln ${row+1}, Col 1`;beat();await sleep(300)}}}
+const beat=()=>{const r=caret();$('status').textContent=`Ln ${row+1}, Col ${$('t').textContent.split('\n').pop().length+1}`;w.types({x0:r.left,x1:r.right,y0:r.top,y1:r.bottom});follow()};
+async function follow(){if(way==='floor'||moving||!inside)return;const q=p(),x=caret().left;if(q.air||q.held||q.busy==='drop')return;
+ if(way==='line'){const s=w.surfaces().filter(s=>s.place==='in')[row];if(!s)return;const other=q.on!==s.key,to=q.x-x<62?Math.min(W.x1-60,x+190):q.x;
+  if(other||q.x-x<62){moving=true;q.go(async()=>{try{if(other)await q.jump(s,to);if(Math.abs(q.x-to)>8)await q.walk(to);q.dir=-1}finally{moving=false}await q.back();q.dir=-1},'walk')}}
+ else if(Math.abs(q.x-Math.max(W.x0+50,x))>110){moving=true;q.go(async()=>{try{await q.walk(Math.max(W.x0+50,x))}finally{moving=false}await q.back()},'walk')}}
+setInterval(()=>{if(way==='line'&&row)follow()},120);
+setInterval(()=>{const t=performance.now();$('caret').style.opacity=t-w.typed<500||t%1000<500?1:0},60);
+async function play(){const q=p();await glide(q.x+4,q.y-q.high*.55,900);await sleep(200);ev('pointerdown');inside=true;
+ const tx={floor:640,line:430,edge:560}[way];await glide(tx,way==='line'?LINES[0]-50:330,1300,()=>ev('pointermove'));await sleep(500);ev('pointermove');
+ if(way==='edge')clip();ev('pointerup');await glide(935,470,700);await sleep(1300);$('layer').style.clipPath||clip();type()}
+window.film={mascots:m,world:w,pet:id=>m.pet(id),play};
+</script>

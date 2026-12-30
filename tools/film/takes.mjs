@@ -20,6 +20,9 @@ const several = (pack, colours, at, seconds, id, more) => ({
   ...more,
 });
 export const TAKES = {
+  np_floor: { page: 'notepad.html', way: 'floor', cap: 'A  ·  Sits at the bottom of the window', seconds: 24, start: 'void film.play()' },
+  np_line: { page: 'notepad.html', way: 'line', who: 'rollo', cap: 'B  ·  Walks along the line you write', seconds: 24, start: 'void film.play()' },
+  np_edge: { page: 'notepad.html', way: 'edge', who: 'bruno', cap: 'C  ·  Looks over the bottom edge', seconds: 24, start: 'void film.play()' },
   tilt: several('gus', ['grey'], [0.25, 0.75], 26, 'tilt'),
   vee: several('gus', ['grey', 'night'], [0.5, 0.3, 0.7], 27, 'vee'),
   heist: several('gus', ['grey', 'night', 'gold'], [0.2, 0.4, 0.6, 0.8], 34, 'heist'),
