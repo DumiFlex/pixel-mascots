@@ -402,6 +402,11 @@ export class Pet {
       }),
     );
   }
+  /* How many pictures' worth of way it makes in one go when the screen gets behind. A few, or it would jump across it; in a scene
+     with friends as many as were left out, or it would still be under way here when it is over everywhere else */
+  get catchUp() {
+    return (this.scene || this.part)?.shared ? 60 : 4;
+  }
   /* frames(n) runs whenever the drawing moves on, so the legs keep time with the way. True ends it. On the screen it doesn't
      jump from one of these places to the next but glides there while the picture lasts, see `trail` */
   each(frames) {
@@ -630,7 +635,7 @@ export class Pet {
       slips = false;
       await this.each(n => {
         const left = goal() - this.x,
-          d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
+          d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, this.catchUp));
         this.x += Math.sign(left) * d;
         if (m.ice) ice.lay(this);
         else slips = ice.under(this);

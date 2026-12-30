@@ -192,9 +192,9 @@ export const GROUP = {
       /* seen a little from the side: both lines lean by the same, so whoever runs further back shows behind the others */
       lean = i => d * (n - 1 - i) * step * 0.9,
       goal = (left ? x0 : x1) - d * Math.min((x1 - x0) * 0.3, 60 * u + step * n);
-    const tell = (p, fn) => {
+    const tell = (p, fn, most = 15000) => {
       const g = l.find(q => q.pet === p);
-      return g ? g.do(fn, 15000) : s._(fn(p));
+      return g ? g.do(fn, most) : s._(fn(p));
     };
     const deep = step * (n - 1) + 3 * u,
       track = s.box(x0, s.ground.y - deep, x1 - x0, deep, 'z-index:0;overflow:hidden').el.appendChild(el('div', 'pxm-track'));
@@ -293,45 +293,51 @@ export const GROUP = {
       /* With friends it is settled who wins, also where a busy computer gets behind with one of them. Whoever has left wins nothing */
       ahead = s.shared && field[plan.reduce((a, x, i) => (x.time < plan[a].time ? i : a), 0)],
       still = q => !!q && (q === p0 || !!l.find(g => g.pet === q)?.here);
+    /* on a wide screen it is a long way */
+    const most = 10000 + (Math.max(...plan.map(x => x.time)) * 1000 * Math.abs(goal - from)) / (COURSE * u);
     await s.all(
       all
         .filter(q => q !== out)
         .map(p =>
-          tell(p, async q => {
-            const m = runs(q),
-              { pace: fast, late } = plan[field.indexOf(p)],
-              pace = { ...m, through: true, rate: ((m.rate || 1) * fast) / speed(q) },
-              end = goal + lean(all.indexOf(q)) - d * nose.get(q);
-            if (q === falls) {
-              const from = q.x,
-                began = now();
-              await q.stride(lerp(from, end, rnd(0.35, 0.65)), pace);
-              const ran = now() - began,
-                way = Math.abs(q.x - from),
-                fell = now();
-              await q.act('slip', { rate: 1.7 });
-              /* a fall costs as much of the race on a short course as on a long one, so the same one wins on every screen */
-              const left = (Math.abs(end - q.x) * ran) / Math.max(1, way),
-                long = Math.abs(end - from) / (COURSE * u),
-                more = (now() - fell) * (long - 1) + late * long * 1000;
-              pace.rate *= clamp(left / Math.max(1, left + more), 0.6, 2.2);
-            }
-            await q.stride(end, pace);
-            const best = first || (still(ahead) ? ahead : q);
-            if (!first && q === best) {
-              s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
-              first = q;
-            }
-            /* who comes in later stops behind the others, not in them */
-            if (last) behind += (last.half + q.half) * 0.85;
-            last = q;
-            const mine = clamp((left ? x0 : x1) - d * (best.half + behind), ...q.range());
-            const was = q.lane;
-            q.over(500, t => (q.lane = was * (1 - t))); // off the track
-            await q.stride(mine, runs(q));
-            q.dir = -d;
-            q.loop(q === best ? q.pick('party') : q.idle());
-          }),
+          tell(
+            p,
+            async q => {
+              const m = runs(q),
+                { pace: fast, late } = plan[field.indexOf(p)],
+                pace = { ...m, through: true, rate: ((m.rate || 1) * fast) / speed(q) },
+                end = goal + lean(all.indexOf(q)) - d * nose.get(q);
+              if (q === falls) {
+                const from = q.x,
+                  began = now();
+                await q.stride(lerp(from, end, rnd(0.35, 0.65)), pace);
+                const ran = now() - began,
+                  way = Math.abs(q.x - from),
+                  fell = now();
+                await q.act('slip', { rate: 1.7 });
+                /* a fall costs as much of the race on a short course as on a long one, so the same one wins on every screen */
+                const left = (Math.abs(end - q.x) * ran) / Math.max(1, way),
+                  long = Math.abs(end - from) / (COURSE * u),
+                  more = (now() - fell) * (long - 1) + late * long * 1000;
+                pace.rate *= clamp(left / Math.max(1, left + more), 0.6, 2.2);
+              }
+              await q.stride(end, pace);
+              const best = first || (still(ahead) ? ahead : q);
+              if (!first && q === best) {
+                s.burst(goal, q.y - q.high, COLOURS, 22, 80, s.u * 2);
+                first = q;
+              }
+              /* who comes in later stops behind the others, not in them */
+              if (last) behind += (last.half + q.half) * 0.85;
+              last = q;
+              const mine = clamp((left ? x0 : x1) - d * (best.half + behind), ...q.range());
+              const was = q.lane;
+              q.over(500, t => (q.lane = was * (1 - t))); // off the track
+              await q.stride(mine, runs(q));
+              q.dir = -d;
+              q.loop(q === best ? q.pick('party') : q.idle());
+            },
+            most,
+          ),
         ),
     );
     for (const q of all) q.clumsy = undefined;

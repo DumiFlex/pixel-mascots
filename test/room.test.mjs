@@ -189,3 +189,25 @@ test('one more scene while one is going on: everybody hears of it, and nobody pl
   assert.deepEqual(names(), ['race', 'race']);
   assert.deepEqual(told, [[0, 'yawn'], [0, 'race']]); // prettier-ignore
 });
+
+test('a race ends everywhere at about the same time, also where the screen is hardly drawn twice a second', async t => {
+  const a = await screen(t, 0, WHO, 1500),
+    b = await screen(t, 1, WHO, 1500),
+    won = [];
+  [a, b].forEach((x, i) => {
+    const { count } = x.w;
+    x.w.count = (p, what, ...more) => {
+      if (what === 'won') won.push([i, x.pets.indexOf(p), time]);
+      return count.call(x.w, p, what, ...more);
+    };
+  });
+  await go(45_000, [a, b]);
+  let n = 0;
+  const { step } = b.w;
+  b.w.step = t => n++ % 12 || step.call(b.w, t);
+  for (const x of [a, b]) x.w.together.perform('race', x.ids, 7);
+  await go(60_000, [a, b]);
+  assert.deepEqual(won.map(x => x[0]).sort(), [0, 1], 'it has a winner on both');
+  assert.equal(won[0][1], won[1][1], 'the same one');
+  assert.ok(won[1][2] - won[0][2] < 3000, `${won[1][2] - won[0][2]} ms`);
+});
