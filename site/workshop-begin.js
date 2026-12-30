@@ -1,9 +1,9 @@
 /* Begin: one put together from parts, one out of a picture, a plain one to draw over, or one that is there already */
-import { cellOf, backOf, clearBack, enlarged, fewer, fit, lined, roomy, rowsOf, trim, LIKELY } from './workshop-cut.mjs?v=137';
-import { WALKS, first, walk } from './workshop-moves.mjs?v=137';
-import { COLOURS, FIRST, PARTS, chance, look, parts } from './workshop-parts.mjs?v=137';
-import { titleOf } from './workshop-draw.js?v=137';
-import { MOST, Work, bounds, cut, isEmpty, smaller } from './workshop-sheet.mjs?v=137';
+import { cellOf, backOf, clearBack, enlarged, fewer, fit, lined, roomy, rowsOf, trim, LIKELY } from './workshop-cut.mjs?v=138';
+import { WALKS, first, walk } from './workshop-moves.mjs?v=138';
+import { COLOURS, FIRST, PARTS, chance, look, parts } from './workshop-parts.mjs?v=138';
+import { titleOf } from './workshop-draw.js?v=138';
+import { MOST, Work, bounds, cut, isEmpty, smaller } from './workshop-sheet.mjs?v=138';
 import { GROUPS } from '../dist/parts/player.mjs';
 
 export function begin({ make, press, show, moving, start, files, shelf, state }) {

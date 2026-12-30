@@ -1394,6 +1394,7 @@ export function panel({ Box, Text, Button, Svg, Link, Image, Input }, { menu, se
         tick('wishes', w.wishes),
         tick('bubbles', w.bubbles),
         ...(album ? [tick('photos', w.photos, w.photosHelp)] : []),
+        ...(album && v.photos ? [choice('keeping', w.keeping, w[`keepingHelp_${v.keeping}`])] : []),
         rare(tick('eyes', w.eyes)),
         rare(tick('company', w.company)),
         rare(choice('helpers', w.helpers)),

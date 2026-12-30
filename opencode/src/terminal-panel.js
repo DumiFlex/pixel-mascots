@@ -880,6 +880,7 @@ export function createPanel({
           tick('wishes', t('wishes')),
           tick('bubbles', t('bubbles')),
           slides() && tick('photos', t('photos')),
+          slides() && v.photos && pick('keeping', t('keeping')),
           rare(tick('eyes', t('eyes'))),
           rare(tick('company', t('company'))),
           rare(many('helpers', t('helpers'))),

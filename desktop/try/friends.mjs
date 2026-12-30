@@ -193,6 +193,15 @@ try {
   await wait(3500);
   await shot(a, '8-scene');
   await shot(b, '8-scene-there');
+  /* another one in the middle of it: the relay lets two through that are four seconds apart */
+  await wait(1500);
+  const next = scenes?.[0] === 'race' ? 'yawn' : 'race';
+  await a.run(id => pixelMascots.store.world.together.play(id, pixelMascots.friends.mine(), true), next);
+  const others = await until(async () => {
+    const l = [await playing(a), await playing(b)];
+    return l.every(x => x === next) && l;
+  }, 15000);
+  check('and the one picked in the middle of it', !!others, others || [await playing(a), await playing(b)]);
   await until(async () => !(await playing(a)) && !(await playing(b)), 40000);
   /* what somebody puts on is seen by everybody */
   await b.run(() => {
@@ -235,7 +244,7 @@ try {
         ['Alex’s Bruno', `${told ? 'Tom' : 'Somebody'}’s ${Third}`],
         ['Alex’s Bruno', 'Somebody’s Bruno'],
       ]),
-    await three(),
+    [await three(), (await state(b)).room?.who.map(p => p.me?.name ?? ''), (await state(c)).line],
   );
   await wait(6000);
   for (const [p, n] of [
@@ -252,6 +261,18 @@ try {
       world.count = (q, what, ...more) => {
         if (what === 'won') window.won = from(q);
         return count.call(world, q, what, ...more);
+      };
+      /* what it was told to play and when, in case it goes wrong */
+      const { together } = world,
+        { perform } = together,
+        from0 = Date.now();
+      window.told = [];
+      together.perform = async (id, ...more) => {
+        const x = [id, Date.now() - from0];
+        window.told.push(x);
+        const ok = await perform.call(together, id, ...more);
+        x.push(ok, Date.now() - from0);
+        return ok;
       };
     });
   await a.run(() => {
@@ -272,7 +293,12 @@ try {
     await shot(p, `t2-group-${n}`);
   await until(async () => !(await group(a)) && !(await group(b)) && !(await group(c)), 60000);
   const won = await Promise.all([a, b, c].map(p => p.run(() => window.won)));
-  check('and the same one wins on each', !!won[0] && new Set(won).size === 1, won);
+  const same = !!won[0] && new Set(won).size === 1;
+  check(
+    'and the same one wins on each',
+    same,
+    same ? won : [won, await Promise.all([a, b, c].map(p => p.run(() => window.told)))],
+  );
   await a.run(() => pixelMascots.store.show('bruno', 'friends'));
   await wait(800);
   await shot(a, '9-room', '.pxm-panel');

@@ -168,9 +168,13 @@ export function createBook({ React, store, desktop, t }) {
       );
     };
     const Does = ({ off }) => {
-      const { photos, askMe } = store.settings,
-        row = (k, on, no) => h(Switch, { label: t(k), help: t(`${k}Help`), off: off || no, on, set: x => store.set({ [k]: x }) });
-      return h(React.Fragment, null, row('photos', photos), h(Rare, null, row('askMe', askMe, !photos)));
+      const { photos, keeping } = store.settings;
+      return h(
+        React.Fragment,
+        null,
+        h(Switch, { label: t('photos'), help: t('photosHelp'), off, on: photos, set: x => store.set({ photos: x }) }),
+        h(Keeping, { off: off || !photos, now: keeping, set: x => store.set({ keeping: x }) }),
+      );
     };
     /* where the panel is a page of a sidebar nothing can look out from behind it: there the book is a button over the stage */
     const Hud = () => {
@@ -212,7 +216,8 @@ export function createBook({ React, store, desktop, t }) {
         store,
         album,
         closed,
-        asks: () => store.settings.askMe,
+        asks: () => store.settings.keeping === 'ask',
+        keeps: () => store.settings.keeping === 'keep',
         t,
       }),
       photographer = new Photographer({

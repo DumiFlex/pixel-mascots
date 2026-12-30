@@ -14,7 +14,7 @@ const keysOf = (x, mac) => (mac ? x.replace('Ctrl', 'Control').replace('Alt', 'O
 export const extra =
   ({ own, life, desktop, acted, pages, openBook, snap, menu }) =>
   kit => {
-    const { React, h, t, useStore, Field, Switch, Answer, Portrait, Rare, Fold } = kit,
+    const { React, h, t, useStore, Field, Switch, Answer, Keeping, Portrait, Rare, Fold } = kit,
       { Row: Stream, Menu } = streamSettings(kit, { own, desktop, menu });
     menu.View = Menu;
     function Programs({ off }) {
@@ -321,10 +321,10 @@ export const extra =
         React.Fragment,
         null,
         tick(off, 'photos', 'photosHelp'),
+        h(Keeping, { off: off || !own().photos, now: own().keeping, set: x => desktop.say('own', { keeping: x }) }),
         h(
           Rare,
           null,
-          tick(off || !own().photos, 'askMe', 'askMeHelp'),
           own().can.windows && tick(off, 'windows', 'windowsHelp'),
           tick(off, 'music', 'musicHelp'),
           life()?.goose && own().can.pointer && tick(off, 'pointer', 'pointerHelp'),

@@ -46,6 +46,67 @@ export const book = () =>
     b('#c8414b', 10, 34, 3, 2);
   });
 
+/* The same book lying closer, for a photo that goes into it. k: how large a pixel of it is */
+export function tome(k) {
+  const W = 66,
+    H = 76,
+    c = sheet(W, H, b => {
+      const corner = (x, y, i, j) => {
+        for (let q = 0; q < 11; q++)
+          for (let p = 0; p < 11 - q; p++)
+            b(p + q > 9 ? D : p + q > 8 || p < 1 || q < 1 ? '#f5cf6b' : '#d59a34', x + i * p, y + j * q);
+        b('#fff0b3', x + i * 3, y + j * 3);
+      };
+      /* the pages, and the back cover behind them */
+      b(D, 56, 3, 9, 71);
+      b('#5b2c22', 57, 4, 7, 69);
+      b(D, 55, 6, 7, 65);
+      b('#f3e6c6', 56, 7, 5, 63);
+      for (let y = 9; y < 69; y += 3) b('#d9c69c', 56, y, 5);
+      /* the front */
+      b(D, 1, 1, 57, 73);
+      b(D, 2, 0, 55, 75);
+      b('#7d4030', 2, 1, 55, 73);
+      b('#96523d', 3, 1, 53, 2);
+      b('#5b2c22', 2, 71, 55, 3);
+      b('#5b2c22', 2, 3, 8, 69);
+      b('#96523d', 4, 3, 1, 68);
+      b('#4a221b', 10, 3, 1, 69);
+      for (const y of [11, 34, 57]) {
+        b('#8a5a1c', 2, y + 3, 8);
+        b('#d59a34', 2, y, 8, 3);
+        b('#f5cf6b', 2, y, 8);
+      }
+      corner(56, 1, -1, 1);
+      corner(56, 73, -1, -1);
+      /* its name, and a small picture of them */
+      b('#8a5a1c', 16, 14, 28, 11);
+      b('#f5cf6b', 16, 14, 28, 10);
+      b('#fdf4df', 18, 16, 24, 6);
+      b('#5b2c22', 21, 18, 18, 1);
+      b('#c9a37e', 24, 20, 12, 1);
+      b('#8a5a1c', 16, 31, 30, 28);
+      b('#f5cf6b', 16, 31, 30, 27);
+      b('#8fc3ee', 18, 33, 26, 15);
+      b('#ffffff', 21, 36, 8, 2);
+      b('#ffffff', 23, 35, 4);
+      b('#8fd07a', 18, 47, 26, 9);
+      b('#6cb35c', 18, 53, 26, 3);
+      b('#e0662f', 20, 44, 5, 8);
+      b(D, 21, 46);
+      b(D, 23, 46);
+      b('#a8683c', 27, 46, 7, 6);
+      b(D, 32, 48);
+      b('#ffffff', 36, 43, 3, 6);
+      b('#ffffff', 36, 47, 6, 4);
+      b('#f2a23c', 39, 44, 2);
+      b('#c8414b', 22, 74, 5, 2);
+    }),
+    [big, x] = make(W * k, H * k);
+  x.drawImage(c, 0, 0, W * k, H * k);
+  return big;
+}
+
 const EDGE = 8; // the wood round the picture
 /* a moment in a wooden frame that stands on two feet, as large as whoever is in it needs. cut: the sheet with them on it */
 /* most: how wide it may be, in pixels of the drawing */

@@ -1,7 +1,7 @@
 /* The other end of site/forward.js: takes what your browser kept for the old address, and only from there. What is here
    already stays: of two saves the one further along wins, and nothing found is lost. */
 import { mergeSaves, packs } from '../dist/parts/all.mjs';
-import { keep, kept } from './workshop-keep.mjs?v=137';
+import { keep, kept } from './workshop-keep.mjs?v=138';
 
 const local = h => ['localhost', '127.0.0.1'].includes(h),
   old = o => o === 'https://dumiflex.github.io' || (local(location.hostname) && local(new URL(o).hostname)),

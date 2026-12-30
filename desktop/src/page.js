@@ -165,6 +165,7 @@ async function begin() {
       moments,
       ours: packs,
       called: () => own.called,
+      keeping: () => own.keeping,
       thanks,
       news: true,
       shares: !!can.share,
@@ -409,7 +410,8 @@ async function begin() {
     touch = () => {
       if (down) return;
       if (can.boxes) {
-        const l = reach(),
+        /* nobody says there when you press somewhere else. So while the small card is open every press is ours, as with any menu */
+        const l = quick?.open ? [[0, 0, innerWidth, innerHeight]] : reach(),
           now = JSON.stringify(l);
         if (now !== solid) desktop.say('solid', ((solid = now), l));
         return;
@@ -466,6 +468,8 @@ async function begin() {
     );
     touch();
   });
+
+  desktop.on('pressed', p => quick?.beside(p));
 
   /* ---- a newer version ---- */
   store.version = own.version;
@@ -614,7 +618,8 @@ async function begin() {
     store,
     album,
     closed: () => !open && !desk.now?.over?.length,
-    asks: () => own.askMe,
+    asks: () => own.keeping === 'ask',
+    keeps: () => own.keeping === 'keep',
     t: say,
   });
   quick = createQuick({
@@ -625,6 +630,7 @@ async function begin() {
     store,
     t: say,
     pointer: () => at,
+    opened: on => desktop.say('presses', on),
     does: {
       photo: p => {
         store.world.sounds.effect('camera', { x: p.x, asked: true });

@@ -1119,6 +1119,22 @@ export function asks({ laid, cut, word, keys }) {
   return p;
 }
 
+/* a small photo, for one that goes into the book by itself. picture: what is on it, SLIP large or a few times that */
+export const SLIP = { w: 76, h: 52 };
+export function slip(picture, name) {
+  const { w, h } = SLIP,
+    p = new Print(w + 12, h + 24),
+    { x } = p;
+  layers(p);
+  soft(x, DARK, 0, 0, p.w, p.h);
+  box(x, '#fffdf7', 1, 1, p.w - 2, p.h - 2);
+  box(x, '#e9e3d6', 1, p.h - 2, p.w - 2, 1);
+  box(x, '#c9c2b4', 5, 5, w + 1, h + 1);
+  p.lies.push({ picture, x: 6, y: 6, w, h });
+  p.small(name, p.w / 2, h + 17, { align: 'center', colour: '#3b3448', size: 8.4, most: p.w - 8 });
+  return p;
+}
+
 /* all of it at k times the size */
 export function* printBook(p, k) {
   const [c, x] = make(p.w * k, p.h * k);

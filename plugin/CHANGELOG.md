@@ -9,6 +9,7 @@
 - **My looks.** Under **Outfits** you keep an outfit, a colour and a background as one, let yourself be surprised, or have another look every day.
 - **Groups.** Keep who is out together under a name, and call them with a click.
 - Fixed: **Reset settings** sends no mascots home anymore when **Open everything now** is on. It leaves that switch as it is.
+- **The book fills itself, if you like.** Under **Settings › Behaviour**, **When there is a picture** has three choices: **Ask me**, **Keep it** (a small photo comes up, slips into the book and stays there; a click opens it) and **Let it wait**, as from the start. Of those that went in by themselves the newest three of each kind stay, and never does one go that you changed, copied or shared, nor the first of anything.
 
 ## 1.7.0 — 2026-12-29
 

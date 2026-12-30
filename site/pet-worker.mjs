@@ -1,8 +1,8 @@
 /* The slow things about a pet, beside the page, so that the mascots on it go on moving.
    { id } asks which animations fit; { id, look, choice } for the file. */
 import { packOf } from '../dist/parts/player.mjs';
-import { petFile } from './pet-file.mjs?v=137';
-import { fitting } from './pet.mjs?v=137';
+import { petFile } from './pet-file.mjs?v=138';
+import { fitting } from './pet.mjs?v=138';
 
 onmessage = async ({ data: { id, look, choice } }) => {
   const pack = await packOf(id);

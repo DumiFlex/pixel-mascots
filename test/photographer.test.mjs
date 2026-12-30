@@ -5,6 +5,7 @@ import { cleanOwn } from '../desktop/main/files.js';
 import { OFTEN, Photographer, REST, free } from '../desktop/src/photographer.js';
 import { goings, inPixels } from '../desktop/src/moments.js';
 import { createAsked } from '../desktop/src/asked.js';
+import { leaving } from '../desktop/src/shelves.js';
 import { draw, perch } from '../desktop/src/reporter.js';
 import { recordOf } from '../desktop/src/pictures/facts.js';
 import { packs } from '../dist/pixel-mascots.mjs';
@@ -75,8 +76,10 @@ test('who gets no answer asks less and less often', () => {
 test('nobody takes one while it is switched off, and it is on from the start; the frame is not', () => {
   assert.equal(stage({ on: false, known: false }).play(egg), 0);
   const own = cleanOwn({});
-  assert.deepEqual([own.photos, own.askMe, own.frame, own.frameAt], [true, true, false, null]);
-  assert.equal(cleanOwn({ askMe: false }).askMe, false);
+  assert.deepEqual([own.photos, own.keeping, own.frame, own.frameAt], [true, 'ask', false, null]);
+  assert.equal(cleanOwn({ askMe: false }).keeping, 'wait', 'the switch it was before');
+  assert.equal(cleanOwn({ askMe: false, keeping: 'keep' }).keeping, 'keep');
+  assert.equal(cleanOwn({ keeping: 'odd' }).keeping, 'ask');
   assert.deepEqual(cleanOwn({ photos: false, frame: true, frameAt: [10.4, 900] }).frame, true);
   assert.equal(cleanOwn({ frameAt: ['x', 2] }).frameAt, null);
 });
@@ -421,4 +424,69 @@ test('a picture with a friend in it is about yours, and says whose the other one
   assert.deepEqual([race.by, race.kind, race.names], ['rollo', 'together', ['Alex’s Gus', 'Rollo']]);
   const egg = of({ kind: 'egg', id: all.find(p => p.id === 'gus').secrets[0].id, by: 'gus@ABCD', with: [] });
   assert.deepEqual([egg.kind, egg.nr], ['together', undefined], 'no find of yours');
+});
+
+test('where they stay by themselves a photo goes into the book, and nobody waits for an answer', async () => {
+  const cards = [],
+    did = [],
+    pets = [{ id: 'bruno', x: 500, y: 900, high: 60, half: 30 }],
+    screen = { x0: 0, y0: 0, x1: 1920, y1: 1080, work: { x0: 0, y0: 0, x1: 1920, y1: 1040 } },
+    names = new Set(),
+    frames = globalThis.requestAnimationFrame,
+    card = {
+      offsetWidth: 176,
+      offsetHeight: 224,
+      style: { setProperty() {} },
+      classList: { add: x => names.add(x) },
+      matches: () => false,
+      remove() {},
+    };
+  let next = null,
+    t = 0,
+    open = false,
+    press = null;
+  globalThis.requestAnimationFrame = fn => (next = fn);
+  try {
+    const asked = createAsked({
+      root: { append: c => cards.push(c) },
+      desk: { screenAt: () => screen, screens: () => [screen] },
+      store: { world: { pets, unit: 2 } },
+      album: {
+        shoot: async () => ({ id: 'a', who: ['bruno'], auto: true }),
+        slip: async (_, k, fn) => ((press = fn), card),
+        answer: (...x) => did.push(x),
+      },
+      closed: () => !open,
+      asks: () => false,
+      keeps: () => true,
+      clock: () => t,
+    });
+    await asked.show({ by: 'bruno' });
+    assert.deepEqual([cards.length, asked.busy, names.size], [1, true, 0]);
+    t = 5000;
+    next();
+    assert.ok(names.has('pxm-in'));
+    t = 6001;
+    next();
+    assert.deepEqual([asked.busy, asked.missed], [false, 0]);
+    await asked.show({ by: 'bruno' });
+    press();
+    assert.deepEqual([did, asked.busy], [[['a', 'open']], false]);
+    open = true;
+    await asked.show({ by: 'bruno' });
+    assert.deepEqual([cards.length, asked.busy], [2, false], 'not over the panel');
+  } finally {
+    globalThis.requestAnimationFrame = frames;
+  }
+});
+
+test('those that came in by themselves make room, and never what you chose or a first time', () => {
+  const m = (id, more) => ({ id, kind: 'egg', by: 'gus', of: 'crane', who: ['gus'], auto: true, ...more }),
+    go = (l, most = 1000, not) => leaving(l, most, not).map(x => x.id ?? x);
+  assert.deepEqual(go([m(1), m(2), m(3)]), []);
+  assert.deepEqual(go([m(1), m(2), m(3), m(4), m(5)]).sort(), [1, 2]);
+  assert.deepEqual(go([m(1, { first: true }), m(2, { auto: false }), m(3), m(4), m(5)]), []);
+  assert.deepEqual(go([m(1), m(2, { by: 'bruno' }), m(3), m(4)]), [], 'somebody else has it as well');
+  const us = (id, who) => m(id, { kind: 'together', of: 'race', who });
+  assert.deepEqual(go([us(1, ['a', 'b']), us(2, ['b', 'a']), us(3, ['a', 'c']), us(4, ['a', 'b']), us(5, ['a', 'b'])]), [1]);
 });

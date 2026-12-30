@@ -9,6 +9,7 @@ import { TURN } from '../../player/room.js';
 
 export const FAR = 900, // s without you: then you are away
   FIRST = 25_000, // ms until they do something together, once everybody is there
+  REST = 8000, // ms between the end of one here and the next: on a slower screen it is still going on
   NEXT = [40_000, 90_000], // ms from one thing they do together to the next
   RANK = 7000, // ms the next one in the room waits longer, in case the one whose turn it is doesn't
   SHOWN = 4500, // ms an emoji is up
@@ -132,6 +133,7 @@ export function createFriendly({ store, ours, say, desktop, focus, locked, calle
     const up = state.room.who.filter(x => !x.busy).map(x => x.code),
       rank = up.indexOf(state.code),
       on = w.pets.some(p => room.ids.includes(p.id) && (p.scene?.shared || p.scene?.secret));
+    if (on) due = Math.max(due, clock() + REST);
     if (rank < 0 || up.length < 2 || on || clock() < due + rank * RANK) return;
     if (!w.together.shared.settled && clock() < due + rank * RANK + TURN) return;
     const x = w.together.propose();

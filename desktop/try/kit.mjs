@@ -28,6 +28,16 @@ const freed = (port, ms = 15000) =>
     };
     look();`,
   ]);
+/* the apps started for that port, without the helpers each of them has */
+const holding = port =>
+  fs.readdirSync('/proc').flatMap(pid => {
+    try {
+      const said = +pid ? fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8') : '';
+      return said.split(/[\0 ]/).includes(`--remote-debugging-port=${port}`) && !said.includes('--type=') ? [+pid] : [];
+    } catch {
+      return []; // gone by now
+    }
+  });
 export const failed = [];
 export const check = (what, ok, more = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : `  ${JSON.stringify(more)}`}`);
@@ -87,7 +97,7 @@ export function begin({ exe, port, own, more = [], env = {} }) {
   /* second: beside the one that runs, which it finds there */
   const launch = ({ second } = {}) => {
     if (!second) freed(port);
-    return spawn(
+    const app = spawn(
       exe,
       [...(linux && !process.getuid() ? ['--no-sandbox'] : []), `--remote-debugging-port=${port}`, '--mute-audio'],
       {
@@ -102,6 +112,13 @@ export function begin({ exe, port, own, more = [], env = {} }) {
         stdio: 'inherit',
       },
     );
+    /* under Wayland the app starts itself once more and the first one ends, so stopping only that one would leave the other behind */
+    const stop = app.kill.bind(app);
+    app.kill = signal => {
+      if (linux && !second) holding(port).forEach(pid => pid !== app.pid && process.kill(pid, signal));
+      return stop(signal);
+    };
+    return app;
   };
   /* Taken hold of too early, before the app has loaded its page, the line can stay silent for good. A new one answers */
   /* which: 'index' is the page over the desktop, 'stream' and 'frame' are the window for streams */

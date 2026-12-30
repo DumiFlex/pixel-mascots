@@ -1389,6 +1389,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         tick('wishes', t('wishes')),
         tick('bubbles', t('bubbles')),
         menu.book && tick('photos', t('photos'), t('photosHelp')),
+        menu.book && v.photos && choice('keeping', t('keeping'), undefined, t(`keepingHelp_${v.keeping}`)),
         rare(tick('eyes', t('eyes'))),
         rare(tick('company', t('company'))),
         rare(slide('helpers', t('helpers'))),

@@ -132,9 +132,10 @@ test('a scene begins with everybody, also with somebody up on a window or in you
   gus.go(() => gus.jump(s, 200));
   for (let i = 0; i < 160 && gus.key !== s.key; i++) await go(50, [a]);
   assert.equal(gus.key, s.key);
-  const done = a.w.together.perform('party', a.ids, 5);
-  await go(9000, [a]);
-  assert.equal(await done, true);
+  let began = null;
+  a.w.together.perform('party', a.ids, 5).then(x => (began = x));
+  for (let i = 0; i < 200 && began === null; i++) await go(50, [a]); // a party can be over in less than nine seconds
+  assert.equal(began, true);
   assert.equal(bruno.scene?.name, 'party');
   for (const p of [gus, moby]) assert.equal(p.part || p.cast, p.part ? bruno.scene : bruno);
   await go(30_000, [a]);
@@ -159,4 +160,55 @@ test('there is always something to play, never the same one twice in a row', asy
   }
   assert.ok(new Set(l).size > 9);
   assert.ok(l.includes('race') && l.includes('party'));
+});
+
+test('one more scene while one is going on: everybody hears of it, and nobody plays it alone', async t => {
+  const two = [
+      ['me', 'bruno'],
+      ['mia', 'gus'],
+    ],
+    a = await screen(t, 0, two, 1500),
+    b = await screen(t, 1, two, 1900),
+    both = [a, b],
+    names = () => both.map(x => x.pets.map(p => p.scene?.name).find(Boolean) || ''),
+    told = [];
+  /* what the relay does: all of them hear the same */
+  both.forEach((x, i) => {
+    x.w.together.room.start = (id, lead, cast) => {
+      const l = cast.map(p => x.pets.indexOf(p));
+      told.push([i, id]);
+      for (const y of both) y.w.together.perform(id, l.map(n => y.ids[n]), told.length); // prettier-ignore
+    };
+  });
+  await go(45_000, both); // they have said hello
+  a.w.together.play('yawn', a.pets[0], true);
+  await go(1500, both);
+  assert.deepEqual(names(), ['yawn', 'yawn']);
+  a.w.together.play('race', a.pets[0], true);
+  a.w.together.prank('squatter', a.pets[0]);
+  await go(1500, both);
+  assert.deepEqual(names(), ['race', 'race']);
+  assert.deepEqual(told, [[0, 'yawn'], [0, 'race']]); // prettier-ignore
+});
+
+test('a race ends everywhere at about the same time, also where the screen is hardly drawn twice a second', async t => {
+  const a = await screen(t, 0, WHO, 1500),
+    b = await screen(t, 1, WHO, 1500),
+    won = [];
+  [a, b].forEach((x, i) => {
+    const { count } = x.w;
+    x.w.count = (p, what, ...more) => {
+      if (what === 'won') won.push([i, x.pets.indexOf(p), time]);
+      return count.call(x.w, p, what, ...more);
+    };
+  });
+  await go(45_000, [a, b]);
+  let n = 0;
+  const { step } = b.w;
+  b.w.step = t => n++ % 12 || step.call(b.w, t);
+  for (const x of [a, b]) x.w.together.perform('race', x.ids, 7);
+  await go(60_000, [a, b]);
+  assert.deepEqual(won.map(x => x[0]).sort(), [0, 1], 'it has a winner on both');
+  assert.equal(won[0][1], won[1][1], 'the same one');
+  assert.ok(won[1][2] - won[0][2] < 3000, `${won[1][2] - won[0][2]} ms`);
 });

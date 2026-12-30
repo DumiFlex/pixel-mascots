@@ -3,7 +3,7 @@ import { paint, sharp } from '../../player/animator.js';
 import { cut as cutout } from '../../player/backgrounds/index.js';
 import { coinIcon } from '../../player/coin.js';
 import { still } from '../../player/tidy.js';
-import { rarityOf, seasonOf } from '../../player/rules.js';
+import { CHOICES, rarityOf, seasonOf } from '../../player/rules.js';
 import { markOf, shortened } from './badges.js';
 import { drawnOf } from './glyphs.js';
 import { partsOf, sizeOf } from './tips.js';
@@ -424,6 +424,14 @@ export function createPieces({ React, h, t, useStore, picked }) {
         ),
       ),
     );
+  /* what becomes of a picture one of them took */
+  const Keeping = p =>
+    h(OneOf, {
+      label: t('keeping'),
+      help: t(`keepingHelp_${p.now}`),
+      list: CHOICES.keeping.map(x => [x, t(`keeping_${x}`)]),
+      ...p,
+    });
   /* what a newer version is called, and the buttons that go with it (store.offer) */
   const newer = x => (x.version ? t('newer', { v: x.version }) : t('newerNew'));
   const Notes = ({ x }) =>
@@ -482,5 +490,6 @@ export function createPieces({ React, h, t, useStore, picked }) {
     Switch,
     Answer,
     OneOf,
+    Keeping,
   };
 }
