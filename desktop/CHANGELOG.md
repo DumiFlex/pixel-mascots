@@ -10,6 +10,7 @@
 - New: `log.txt` beside your settings notes when the line or the window broke. It stays on your computer and names no friends.
 - **You see what you set up for your stream.** In the settings of the stream window, **The window** shows a small stream with your mascots in it: first all of it, then from near. The shape, the size, the place or the colour behind them, who is in it and the lines you drew change there as you press them. Under **Celebrations** each one plays right there when you press it, and so does everything a ready-made mix does, one after the other. **Try it** still plays it in the stream itself.
 - Fixed: when you chose another celebration, the preview now and then went on with the one before as well, and the two flickered over each other.
+- Fixed: **Reset settings** sends no mascots home anymore when **Open everything now** is on. It leaves that switch as it is.
 
 ## 0.5.1
 

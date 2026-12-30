@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Nothing new in DeepSeek Harness: this version keeps the plugin in step with the desktop app, where a race with friends now has the same winner on every screen.
+- Fixed: **Reset settings** sends no mascots home anymore when **Open everything now** is on. It leaves that switch as it is.
 
 ## 1.7.0 — 2026-12-29
 

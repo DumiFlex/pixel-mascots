@@ -637,6 +637,12 @@ test('stereo stays when you chose it, and starting over forgets that', () => {
   s.reset();
   assert.deepEqual([s.settings.ears, s.settings.ownEars], ['single', undefined]);
 });
+test('resetting the settings sends nobody home', () => {
+  const s = store();
+  s.set({ unlocked: true, pets: ['gus', 'rollo'], size: 'huge' });
+  s.reset();
+  assert.deepEqual([s.settings.pets, s.settings.unlocked, s.settings.size], [['gus', 'rollo'], true, 'medium']);
+});
 /* ---- the medals ---- */
 const medal = (own, id, p = cobble) => achievementsOf(p, own).find(a => a.id === id);
 test('what counts goes from bronze to gold, and only today’s number earns experience', () => {
