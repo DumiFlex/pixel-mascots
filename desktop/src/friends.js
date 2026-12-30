@@ -12,6 +12,7 @@ export const FAR = 900, // s without you: then you are away
   NEXT = [40_000, 90_000], // ms from one thing they do together to the next
   RANK = 7000, // ms the next one in the room waits longer, in case the one whose turn it is doesn't
   SHOWN = 4500, // ms an emoji is up
+  HIDDEN = 20_000, // ms it waits for somebody who can't be seen just now, behind a bush for example
   TALL = 25, // px a name takes up
   LOOK = 500, // ms from one look at everything to the next
   ASKS = 45000; // ms somebody waits for your answer
@@ -218,11 +219,16 @@ export function createFriendly({ store, ours, say, desktop, focus, locked, calle
     world().layer.append(e);
     held.set(p, e);
     if (free(p) && !p.busy) p.wobble(0.1);
-    const over = performance.now() + SHOWN;
+    const heard = performance.now();
+    let over = 0; // it counts from the moment it can be seen
     const step = () => {
       if (held.get(p) !== e) return;
-      const left = over - performance.now();
-      if (left < 0 || p.dead || p.silent) {
+      const t = performance.now(),
+        waits = !over && p.silent && !p.dead && t < heard + HIDDEN;
+      e.hidden = waits;
+      if (waits) return void requestAnimationFrame(step);
+      over ||= t + SHOWN;
+      if (t > over || p.dead || p.silent) {
         held.delete(p);
         e.classList.add('pxm-going');
         return void setTimeout(() => e.remove(), 200);
@@ -307,7 +313,7 @@ export function createFriendly({ store, ours, say, desktop, focus, locked, calle
     } else if (m.is === 'do') {
       const p = petOf(m.from),
         [what, which] = m.what.split(':');
-      if (what === 'emoji') p && !p.silent && hold(p, which);
+      if (what === 'emoji') p && hold(p, which);
       else if (what === 'egg') {
         due = Math.max(due, clock() + 12_000); // whoever has it is busy with it over there
         /* only one you have found yourself: the others you still have before you */

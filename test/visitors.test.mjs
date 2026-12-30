@@ -237,6 +237,31 @@ test('somebody in the room thinks of something, and the next one only when nothi
   assert.ok(scenes() > n, 'nothing came from there');
 });
 
+test('an emoji of somebody behind a bush waits until they come out', t => {
+  const x = page(t),
+    up = [];
+  let frames = [];
+  globalThis.requestAnimationFrame = f => frames.push(f);
+  x.world.layer.append = e => up.push(Object.assign(e, { offsetWidth: 40, remove: () => (e.off = true) }));
+  const frame = () => frames.splice(0).forEach(f => f()),
+    pass = ms => (x.pass(ms), frame());
+  x.room([{ code: MIA, me: { pack: 'gus' }, busy: '' }]);
+  const [p] = x.world.guests;
+  assert.ok(p, 'the visitor');
+  p.silent = true;
+  x.f.heard({ is: 'do', from: MIA, what: 'emoji:popcorn' });
+  const e = up.find(q => q.className === 'pxm-emoji');
+  pass(6000);
+  assert.ok(e.hidden && !e.off, 'it waits');
+  p.silent = false;
+  pass(100);
+  pass(4000);
+  assert.ok(!e.hidden && !e.off, 'and is up as long as any other');
+  pass(1000);
+  t.mock.timers.tick(200);
+  assert.ok(e.off, 'then it goes');
+});
+
 test('one hourglass for all of you: they stay, nobody else comes in, and nobody plays', t => {
   const x = page(t);
   x.f.work(25);
