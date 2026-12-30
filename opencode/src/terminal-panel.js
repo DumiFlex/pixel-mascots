@@ -1,6 +1,6 @@
 /* The panel in the terminal: a window of OpenCode's own with the mascot on its stage, and care, outfits, finds and settings.
    With real pictures (pixels.js) it looks like the one of the app: a wide stage, portraits, headings in pixel letters, and
-   cards that show what is on them. In blocks, or in a small window, the stage stands beside words. For the mouse as well as for the keys: arrows or Tab, Enter, and 1 to 6 for the pages. */
+   cards that show what is on them. In blocks, or in a small window, the stage stands beside words. For the mouse as well as for the keys: arrows or Tab, Enter, 1 to 5 for the pages, and letters to look for something in the settings. */
 import { BoxRenderable, ScrollBoxRenderable, TextRenderable } from '@opentui/core';
 import { createSheet } from './blocks.js';
 import { stamp } from './cut.js';
@@ -15,10 +15,9 @@ const PAGES = [
     ['looks', 'Outfits'],
     ['finds', 'Finds'],
     ['album', 'Album'], // where there is a book of moments
-    ['settings', 'Settings'],
-    ['about', t('about')],
+    ['settings', t('settings')], // no tab: a page of its own, with a list
   ],
-  RACKS = ['head', 'neck', 'hand', 'full', 'colours', 'backs'],
+  RACKS = ['mine', 'head', 'neck', 'hand', 'full', 'colours', 'backs'],
   KINDS = [
     ['games', 'Games'],
     ['cosy', 'Cosy'],
@@ -26,7 +25,7 @@ const PAGES = [
     ['yours', 'Your own'],
   ],
   /* the same groups in the same order as everywhere (docs/panel.md) */
-  GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app'],
+  GROUPS = ['who', 'where', 'does', 'sound', 'progress', 'app', 'about'],
   BLOCKS = [
     ['auto', 'Automatic'],
     ['fine', 'Fine blocks'],
@@ -56,6 +55,19 @@ const HOST = {
   quick: 'Snacks in the sidebar', // the setting for that, or nothing
 };
 const MARKS = { best: '♥', friends: '+', rivals: '×' };
+/* what is open and looked for, all closed again */
+const CLEAR = {
+  group: '', // a page of the settings, '' for the list of them
+  more: false,
+  help: '', // whose explanation is open
+  list: '', // whose answers are
+  want: '', // what is looked for in the settings
+  naming: null, // what a new group is called, while it is written
+  hush: false,
+  sure: '',
+  trying: null,
+};
+const HOWS = [30, 60, 'tomorrow', true]; // for how long it is quiet
 const PUTS = { wear: 'put', colours: 'colour', backs: 'back' }; // what is asked for once it is theirs
 const STOPS = { foods: 'Not now', backs: t('backStop') };
 export function createPanel({
@@ -75,7 +87,7 @@ export function createPanel({
   const { renderer } = ctx,
     sheet = createSheet(player),
     actor = player.createActor(player.packs.map(player.reuse)),
-    see = { tab: 'care', pet: '', rack: 'head', kind: '', finds: 'secrets', group: 'who', trying: null, cue: null, sure: '' };
+    see = { tab: 'care', pet: '', rack: 'head', kind: '', finds: 'secrets', fold: '', every: false, cue: null, ...CLEAR };
   let open = false,
     root = null,
     crowd = null, // everybody, where they stand under the stage
@@ -273,7 +285,19 @@ export function createPanel({
         { columnGap: 0, flexWrap: 'no-wrap' },
       );
     },
-    coins = n => `${n} ${n === 1 ? 'coin' : 'coins'}`;
+    coins = n => `${n} ${n === 1 ? 'coin' : 'coins'}`,
+    toSettings = (group = '') => look({ ...CLEAR, tab: 'settings', group }),
+    titleOf = k => (k === 'about' ? t('about') : t(`group_${k}`)),
+    /* a row that opens what is under it, or a page */
+    way = (key, name, sub, run, open) =>
+      press(key, name, run, {
+        plain: true,
+        h: 2,
+        children: word => [
+          say(open ? '▾' : '›', { fg: theme().text.action.secondary.base, width: 1 }),
+          col([word, say(sub, { dim: true, wrapMode: 'none' })], { flexGrow: 1, flexShrink: 1, flexBasis: 0 }),
+        ],
+      });
 
   /* ---- the pages ---- */
   const trying = () =>
@@ -338,68 +362,151 @@ export function createPanel({
           : [pic(board.name + who.id, w, h, false), notes]),
     ];
   };
+  /* outfit, colour and background as one */
+  const mine = () => {
+    const daily = p.id in menu.settings.daily;
+    return [
+      section(
+        say(t('looksHelp'), { dim: true, marginBottom: 1 }),
+        row([
+          p.mine.some(x => x.on)
+            ? say(t('looksKept'), { dim: true })
+            : press('look-keep', t('looksKeep'), () => ask('keepLook', p.id), { main: true }),
+          press('look-deal', t('surprise'), () => (ask('dealLook', p.id), act('tap'))),
+        ]),
+      ),
+      p.mine.length > 0 &&
+        section(
+          row(
+            p.mine.map((x, n) => {
+              const run = () => x.gone || (ask('putLook', p.id, n), act('tap')),
+                more = { on: x.on, dim: x.gone },
+                name = x.name || p.name;
+              return row(
+                [
+                  rich
+                    ? card(`look-${n}`, name, run, { ...more, image: `wear ${p.id} ${x.wear} ${x.colour}`, w: across(26) - 4 })
+                    : press(`look-${n}`, name, run, more),
+                  press(`look-drop-${n}`, '×', () => ask('dropLook', p.id, n, name), { plain: true, dim: true }),
+                ],
+                { columnGap: 0, flexWrap: 'no-wrap' },
+              );
+            }),
+          ),
+        ),
+      section(
+        press('daily', `${daily ? '[x]' : '[ ]'} ${t('looksDaily')}`, () => ask('daily', p.id, !daily), {
+          plain: true,
+          children: word => [word],
+        }),
+        say(t('looksDailyHelp'), { dim: true }),
+      ),
+    ];
+  };
   const pages = {
     care() {
       const list = KINDS.filter(([k]) => menu.scenes.some(s => s[2] === k)),
-        kind = list.some(([k]) => k === see.kind) ? see.kind : list[0]?.[0];
-      return [
-        section(
-          head('Snacks'),
-          row(
-            p.foods.map(f => {
-              const run = () => {
-                  if (f.price) return tryOn('foods', f);
-                  if (!f.left) return;
-                  show('feed', p.id, f.id);
-                },
-                more = { dim: f.price || !f.left, on: see.trying?.id === f.id },
-                note = f.price ? coins(f.price) : `×${f.left}`;
-              return rich
-                ? card(`food-${f.id}`, f.name, run, { ...more, image: `thing ${p.id} ${f.id}`, wide: 5, feet: false, note })
-                : press(`food-${f.id}`, f.price ? `${f.name}, ${note}` : `${f.name} ${note}`, run, more);
-            }),
-          ),
-          note('Finished answers earn more.'),
-        ),
-        section(
-          head(`With ${p.name}`),
-          row([
-            press('fetch', 'Bring me something', () => show('fetch', p.id)),
-            press('trick', 'Show a trick', () => show('trick', p.id)),
-            ...p.acts.map(([id, name]) => press(`act-${id}`, name, () => show('act', p.id, id))),
-            /* last, so nothing moves when it says something else */
-            press('ball', t(menu.ball ? 'ballAway' : 'playBall'), () => show('ball', p.id)),
-          ]),
-          note(p.mood),
-        ),
-        list.length > 0 &&
-          section(
-            head('All together'),
-            kinds('kind', list, kind, k => look({ kind: k })),
-            row([], { height: 1 }),
+        kind = list.some(([k]) => k === see.kind) ? see.kind : list[0]?.[0],
+        /* what there is to eat right now. The rest is one click away: what there is none of, and what can be bought */
+        there = p.foods.filter(f => !f.price && f.left),
+        foods = see.every ? p.foods : there,
+        some = l => `${l.slice(0, 2).join(', ')}${l.length > 2 ? `, ${l.length - 2} more` : ''}`,
+        inner = { marginTop: 1, paddingLeft: 2 };
+      const plays = [
+        ['fetch', 'Bring me something', () => show('fetch', p.id)],
+        ['trick', 'Show a trick', () => show('trick', p.id)],
+        ...p.acts.map(([id, name]) => [`act-${id}`, name, () => show('act', p.id, id)]),
+        /* last, so nothing moves when it says something else */
+        ['ball', t(menu.ball ? 'ballAway' : 'playBall'), () => show('ball', p.id)],
+      ];
+      const folds = [
+        [
+          'with',
+          `With ${p.name}`,
+          some(plays.map(x => x[1])),
+          () => [
+            row(
+              plays.map(x => press(...x)),
+              inner,
+            ),
+            say(p.mood, { dim: true, ...inner }),
+          ],
+        ],
+        list.length > 0 && [
+          'all',
+          'All together',
+          list.map(k => k[1]).join(', '),
+          () => [
+            kinds('kind', list, kind, k => look({ kind: k }), inner),
             row(
               menu.scenes
                 .filter(s => s[2] === kind)
                 .map(([id, name]) => press(`scene-${id}`, name, () => show('scene', id, p.id))),
+              inner,
             ),
+          ],
+        ],
+        slides() && ['keep', t('book'), t('keepNow'), () => [col([keepNow()], inner)]],
+      ];
+      return [
+        section(
+          row(
+            [
+              head('Snacks'),
+              menu.pets.length > 1 && press('feed-all', t('feedAll'), () => show('feedAll')),
+              p.foods.length > there.length &&
+                press(
+                  'every',
+                  see.every ? t('snacksFew') : t('snacksAll', { n: p.foods.length }),
+                  () => look({ every: !see.every, trying: null }),
+                  { plain: true, dim: true },
+                ),
+            ],
+            { columnGap: 2, rowGap: 0, alignItems: 'center' },
           ),
-        slides() && keepNow(),
+          foods.length > 0 &&
+            row(
+              foods.map(f => {
+                const run = () => {
+                    if (f.price) return tryOn('foods', f);
+                    if (!f.left) return;
+                    show('feed', p.id, f.id);
+                  },
+                  more = { dim: f.price || !f.left, on: see.trying?.id === f.id },
+                  note = f.price ? coins(f.price) : `×${f.left}`;
+                return rich
+                  ? card(`food-${f.id}`, f.name, run, { ...more, image: `thing ${p.id} ${f.id}`, wide: 5, feet: false, note })
+                  : press(`food-${f.id}`, f.price ? `${f.name}, ${note}` : `${f.name} ${note}`, run, more);
+              }),
+              { marginTop: rich ? 0 : 1 },
+            ),
+          note(there.length ? 'Finished answers earn more.' : t('snacksOut')),
+        ),
+        ...folds.filter(Boolean).map(([id, name, sub, inside]) => {
+          const open = see.fold === id;
+          return section(
+            way(`fold-${id}`, name, sub, () => look({ fold: open ? '' : id }), open),
+            ...(open ? inside() : []),
+          );
+        }),
       ];
     },
     looks() {
-      const racks = RACKS.filter(k => p[k]?.length || p.wear.some(x => x.rack === k)),
-        rack = racks.includes(see.rack) ? see.rack : racks[0],
+      const racks = RACKS.filter(k => k === 'mine' || p[k]?.length || p.wear.some(x => x.rack === k)),
+        rack = racks.includes(see.rack) ? see.rack : 'head',
         type = p[rack] ? rack : 'wear',
         list = p[rack] || p.wear.filter(x => x.rack === rack);
-      return [
-        section(
-          kinds(
-            'rack',
-            racks.map(k => [k, p.racks[k] || t(k)]),
-            rack,
-            k => look({ rack: k, trying: null }),
-          ),
+      const tabs = section(
+        kinds(
+          'rack',
+          racks.map(k => [k, k === 'mine' ? t('looksMine') : p.racks[k] || t(k)]),
+          rack,
+          k => look({ rack: k, trying: null }),
         ),
+      );
+      if (rack === 'mine') return [tabs, ...mine()];
+      return [
+        tabs,
         section(
           row(
             list.map(x => {
@@ -598,194 +705,320 @@ export function createPanel({
     settings() {
       const v = menu.settings,
         set = (k, x) => ask('set', { [k]: x }),
+        /* A row of a page: what it is called and says about itself, for the search, and what draws it. rare: under "More about" */
+        item = (name, help, draw) => ({ text: `${name} ${help || ''}`.toLowerCase(), draw }),
+        rare = x => ({ ...x, rare: true }),
+        /* an explanation is behind the "?" beside the name */
+        mark = (name, help) =>
+          help &&
+          press(`help ${name}`, '?', () => look({ help: see.help === name ? '' : name }), {
+            plain: true,
+            dim: see.help !== name,
+          }),
+        told = (name, help) => help && see.help === name && say(help, { dim: true }),
+        /* what it is on the left, and what can be picked on the right */
+        beside = (name, help, ...more) =>
+          section(
+            row([row([say(name), mark(name, help)], { columnGap: 0, rowGap: 0 }), col([], { flexGrow: 1 }), more[0]], {
+              rowGap: 0,
+              flexWrap: 'wrap',
+            }),
+            told(name, help),
+            ...more.slice(1),
+          ),
+        /* two or three answers stand in a bar. More of them are one button with the current one on it, and open below it */
+        choose = (k, name, list, help, value = v[k], put = x => set(k, x)) =>
+          item(name, help, () => {
+            const open = see.list === k,
+              bar = () => answers(k, list, value, x => (put(x), look({ list: '' })));
+            if (list.length < 4) return beside(name, help, bar());
+            const now = list.find(x => x[0] === value)?.[1] ?? '';
+            return beside(
+              name,
+              help,
+              press(`list-${k}`, `${now} ▾`, () => look({ list: open ? '' : k }), { on: open }),
+              open && row([bar()], { marginTop: 1 }),
+            );
+          }),
         pick = (k, name, wordOf = x => t(`${k}_${x}`), help) =>
-          line(
+          choose(
+            k,
             name,
-            answers(
-              k,
-              menu.choices[k].map(x => [x, wordOf(x)]),
-              v[k],
-              x => set(k, x),
-            ),
-            help && say(help, { dim: true }),
+            menu.choices[k].map(x => [x, wordOf(x)]),
+            help,
           ),
         minutes = x => (x ? t('min', { n: x }) : t('never')),
         many = (k, name, help) =>
-          line(
+          choose(
+            k,
             name,
-            answers(
-              k,
-              Array.from({ length: menu.most[k] + 1 }, (_, i) => [i, String(i)]),
-              v[k],
-              x => set(k, x),
-            ),
-            help && say(help, { dim: true }),
+            Array.from({ length: menu.most[k] + 1 }, (_, i) => [i, String(i)]),
+            help,
           ),
         box = (key, on, name, run, more) => press(key, `${on ? '[x]' : '[ ]'} ${name}`, run, { plain: true, ...more }),
         /* begins where the names of the others do */
         first = { children: word => [word] },
-        tick = (k, name) => box(k, v[k], name, () => set(k, !v[k]), first),
+        tick = (k, name, help, on = v[k], run = () => set(k, !on)) =>
+          item(name, help, () =>
+            section(row([box(k, on, name, run, first), mark(name, help)], { columnGap: 1, rowGap: 0 }), told(name, help)),
+          ),
         met = menu.all.map(id => menu.pets.find(x => x.id === id) || menu.others.find(x => x.id === id && x.met)).filter(Boolean),
         sure = met.find(x => x.id === see.sure);
-      if (!v.on) return [section(tick('on', t('on')), say(AWAY, { dim: true }))];
-      const groups = {
-        who: () => [
-          section(tick('on', t('on')), say(t('onHelp'), { dim: true })),
+      if (!v.on)
+        return [
           section(
-            head(t('sWho')),
-            say(t('whoHelp'), { dim: true, marginBottom: 1 }),
-            row([
-              ...menu.all.map(id => {
-                const here = menu.pets.find(x => x.id === id),
-                  x = here || menu.others.find(q => q.id === id),
-                  free = here || x.met || v.unlocked,
-                  cost = menu.roomPrice ? coins(menu.roomPrice) : 'can move in';
-                const run = () => {
-                  if (!free) ask('choose', id);
-                  else if (!here) set('pets', [...v.pets, id]);
-                  else if (menu.pets.length < 2)
-                    set('on', false); // the last one out switches the light off
-                  else
-                    set(
-                      'pets',
-                      v.pets.filter(y => y !== id),
-                    );
-                };
-                const more = here ? { on: true } : { dim: true };
-                return rich
-                  ? card(`who-${id}`, x.name, run, { ...more, image: looksOf(x), note: here ? 'Here' : free ? 'Out' : cost })
-                  : press(`who-${id}`, free ? x.name : `${x.name}, ${cost}`, run, more);
-              }),
-            ]),
+            box('on', false, t('on'), () => set('on', true), first),
+            say(AWAY, { dim: true }),
           ),
-          line(
-            t('size'),
-            answers(
-              'size',
-              [drawnAs() === 'pictures' && ['tiny', 'Tiny'], ['small', 'Small'], ['large', 'Large']].filter(Boolean),
-              own().size,
-              k => setOwn({ size: k, large: k === 'large' }),
-            ),
-          ),
-          section(tick('season', t('season'))),
-        ],
-        where: () => [
-          line(
-            t('places'),
-            col(
-              host.places.map(([id, name]) =>
-                box(`at-${id}`, v.places.includes(id), name, () => {
-                  const l = v.places.includes(id) ? v.places.filter(x => x !== id) : [...v.places, id];
-                  if (l.length) set('places', l); // they need one
-                }),
+        ];
+      /* who is out together: everybody, or a group you made of those who were */
+      const out = l => l.length === v.pets.length && l.every(id => v.pets.includes(id)),
+        all = v.groups.map(g => ({ ...g, pets: g.pets.filter(id => menu.met.includes(id)) })).filter(g => g.pets.length),
+        now = all.find(g => out(g.pets));
+      const together = () =>
+        menu.met.length > 1 &&
+        row(
+          [
+            ...[{ name: t('groupAll'), pets: menu.met }, ...all].map((g, n) =>
+              press(
+                `group-${n}`,
+                g.name,
+                () => set('pets', [...v.pets.filter(id => g.pets.includes(id)), ...g.pets.filter(id => !v.pets.includes(id))]),
+                { on: out(g.pets) },
               ),
             ),
-            note(host.placesHelp),
+            now
+              ? press('group-drop', t('groupDrop', { name: now.name }), () => ask('dropGroup', now.name), {
+                  plain: true,
+                  dim: true,
+                })
+              : see.naming !== null
+                ? row([say(`${see.naming || t('groupName')}▏`, { dim: !see.naming }), press('group-save', 'Keep', nameIt)])
+                : !out(menu.met) &&
+                  all.length < 8 &&
+                  press('group-keep', t('groupKeep'), () => look({ naming: '' }), { plain: true, dim: true }),
+          ],
+          { rowGap: 0, marginBottom: 1 },
+        );
+      const groups = {
+        who: () => [
+          tick('on', t('on'), t('onHelp')),
+          item(t('sWho'), t('whoHelp'), () =>
+            section(
+              row([head(t('sWho')), mark(t('sWho'), t('whoHelp'))], { rowGap: 0, columnGap: 0 }),
+              told(t('sWho'), t('whoHelp')),
+              row([], { height: 1 }),
+              together(),
+              row([
+                ...menu.all.map(id => {
+                  const here = menu.pets.find(x => x.id === id),
+                    x = here || menu.others.find(q => q.id === id),
+                    free = here || x.met || v.unlocked,
+                    cost = menu.roomPrice ? coins(menu.roomPrice) : 'can move in';
+                  const run = () => {
+                    if (!free) ask('choose', id);
+                    else if (!here) set('pets', [...v.pets, id]);
+                    else if (menu.pets.length < 2)
+                      set('on', false); // the last one out switches the light off
+                    else
+                      set(
+                        'pets',
+                        v.pets.filter(y => y !== id),
+                      );
+                  };
+                  const more = here ? { on: true } : { dim: true };
+                  return rich
+                    ? card(`who-${id}`, x.name, run, { ...more, image: looksOf(x), note: here ? 'Here' : free ? 'Out' : cost })
+                    : press(`who-${id}`, free ? x.name : `${x.name}, ${cost}`, run, more);
+                }),
+              ]),
+            ),
+          ),
+          choose(
+            'size',
+            t('size'),
+            [drawnAs() === 'pictures' && ['tiny', 'Tiny'], ['small', 'Small'], ['large', 'Large']].filter(Boolean),
+            '',
+            own().size,
+            k => setOwn({ size: k, large: k === 'large' }),
+          ),
+          tick('season', t('season')),
+        ],
+        where: () => [
+          item(t('places'), host.places.map(x => x[1]).join(' '), () =>
+            section(
+              row([say(t('places')), mark(t('places'), host.placesHelp)], { columnGap: 0 }),
+              told(t('places'), host.placesHelp),
+              col(
+                host.places.map(([id, name]) =>
+                  box(`at-${id}`, v.places.includes(id), name, () => {
+                    const l = v.places.includes(id) ? v.places.filter(x => x !== id) : [...v.places, id];
+                    if (l.length) set('places', l); // they need one
+                  }),
+                ),
+              ),
+            ),
           ),
           pick('wander', t('wander')),
-          pick('side', t('side'), undefined, t('sideHelp')),
-          line(t('forget'), row([press('home', t('forgetDo'), () => ask('home'))]), say(t('forgetHelp'), { dim: true })),
+          rare(pick('side', t('side'), undefined, t('sideHelp'))),
+          rare(
+            item(t('forget'), t('forgetHelp'), () =>
+              beside(
+                t('forget'),
+                t('forgetHelp'),
+                press('home', t('forgetDo'), () => ask('home')),
+              ),
+            ),
+          ),
         ],
         does: () => [
           pick('surprises', t('surprisesOften')),
           many('things', t('things'), t('thingsHelp')),
           pick('tidy', t('tidy'), minutes),
           pick('sleep', t('sleep'), minutes),
-          section(
-            tick('hunger', t('hunger')),
-            tick('wishes', t('wishes')),
-            tick('bubbles', t('bubbles')),
-            tick('eyes', t('eyes')),
-            tick('company', t('company')),
-            slides() && tick('photos', t('photos')),
-          ),
-          many('helpers', t('helpers')),
+          tick('hunger', t('hunger')),
+          tick('wishes', t('wishes')),
+          tick('bubbles', t('bubbles')),
+          slides() && tick('photos', t('photos')),
+          rare(tick('eyes', t('eyes'))),
+          rare(tick('company', t('company'))),
+          rare(many('helpers', t('helpers'))),
         ],
-        sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],
+        sound: () => [
+          pick('quiet', t('quiet')),
+          item(t('sound'), '', () => say('There is no sound in the terminal.', { dim: true })),
+        ],
         progress: () => [
-          tick('snail', t('snail')),
-          say(menu.snail, { dim: true }),
-          section(tick('unlocked', t('unlocked')), tick('snacks', t('earn'))),
-          line(
-            t('sAgain'),
-            ...(see.sure
-              ? [
-                  say(sure ? t('againSure', { name: sure.name }) : t('againSureAll'), { marginBottom: 1 }),
-                  row([
-                    press('no', t('againNo'), () => look({ sure: '' })),
-                    press(
-                      'yes',
-                      t('againYes'),
-                      () => (ask('restart', sure ? sure.id : undefined), look({ sure: '', tab: 'care' })),
-                      { main: true },
-                    ),
+          item(t('snail'), menu.snail, () =>
+            section(
+              box('snail', v.snail, t('snail'), () => set('snail', !v.snail), first),
+              say(menu.snail, { dim: true }),
+            ),
+          ),
+          tick('unlocked', t('unlocked'), t('unlockedHelp')),
+          tick('snacks', t('earn')),
+          item(t('sAgain'), t('againHelp'), () =>
+            section(
+              say(t('sAgain'), { marginBottom: 1 }),
+              ...(see.sure
+                ? [
+                    say(sure ? t('againSure', { name: sure.name }) : t('againSureAll'), { marginBottom: 1 }),
+                    row([
+                      press('no', t('againNo'), () => look({ sure: '' })),
+                      press(
+                        'yes',
+                        t('againYes'),
+                        () => (ask('restart', sure ? sure.id : undefined), look({ sure: '', tab: 'care' })),
+                        { main: true },
+                      ),
+                    ]),
+                  ]
+                : [
+                    row([
+                      ...met.map(x => press(`over-${x.id}`, x.name, () => look({ sure: x.id }))),
+                      press('over-all', t('againAll'), () => look({ sure: 'all' })),
+                    ]),
+                    note(t('againHelp')),
                   ]),
-                ]
-              : [
-                  row([
-                    ...met.map(x => press(`over-${x.id}`, x.name, () => look({ sure: x.id }))),
-                    press('over-all', t('againAll'), () => look({ sure: 'all' })),
-                  ]),
-                  note(t('againHelp')),
-                ]),
+            ),
           ),
         ],
         app: () => [
-          menu.looks && section(tick('updates', t('updates')), say(host.updates, { dim: true })),
-          line(
+          menu.looks && tick('updates', t('updates'), host.updates),
+          choose(
+            'blocks',
             'Drawn as',
-            answers('blocks', BLOCKS, own().blocks, k => setOwn({ blocks: k })),
-            say(
-              own().blocks === 'auto'
-                ? `In this terminal that is ${WHAT[drawnAs()]}.`
-                : own().blocks === 'fine'
-                  ? 'Do you see empty boxes instead of a mascot? Then the font has no fine blocks yet.'
-                  : 'They look the same in every font.',
-              { dim: true },
-            ),
+            BLOCKS,
+            own().blocks === 'auto'
+              ? `In this terminal that is ${WHAT[drawnAs()]}.`
+              : own().blocks === 'fine'
+                ? 'Do you see empty boxes instead of a mascot? Then the font has no fine blocks yet.'
+                : 'They look the same in every font.',
+            own().blocks,
+            k => setOwn({ blocks: k }),
           ),
-          host.quick && section(box('quick', own().quick, host.quick, () => setOwn({ quick: !own().quick }), first)),
-          line(t('reset'), row([press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
+          host.quick && tick('quick', host.quick, '', own().quick, () => setOwn({ quick: !own().quick })),
+          item(t('reset'), t('resetHelp'), () =>
+            section(row([say(t('reset')), press('reset', t('resetDo'), () => ask('reset'))]), say(t('resetHelp'), { dim: true })),
+          ),
         ],
       };
-      return groups[see.group]();
-    },
-    /* a letter from everybody with the ways to leave a tip, which version runs, whose they are, and where to read more */
-    about() {
+      if (see.group === 'about') return about();
+      if (see.group) {
+        const l = groups[see.group]().filter(Boolean),
+          less = l.filter(x => x.rare);
+        return [
+          ...l.filter(x => !x.rare).map(x => x.draw()),
+          less.length > 0 &&
+            section(
+              way(
+                'more-about',
+                t('moreAbout', { name: titleOf(see.group) }),
+                t(`more_${see.group}`),
+                () => look({ more: !see.more }),
+                see.more,
+              ),
+            ),
+          ...(see.more ? less.map(x => x.draw()) : []),
+        ];
+      }
+      /* the list of them, or what was looked for: letters go there by themselves */
+      const want = see.want.trim().toLowerCase(),
+        hits = want
+          ? Object.keys(groups).flatMap(k => {
+              const l = groups[k]().filter(x => x && x.text.includes(want));
+              return l.length ? [head(titleOf(k)), ...l.map(x => x.draw())] : [];
+            })
+          : GROUPS.map(k => way(`row-${k}`, titleOf(k), t(`sub_${k}`), () => look({ ...CLEAR, group: k })));
       return [
         section(
-          head(t('letterTo')),
-          say(t('letter'), { marginTop: rich ? 0 : 1 }),
-          rich
-            ? row(
-                menu.crew.map(x => col([pic(looksOf(x), CREW, 3), say(x.name)], { width: CREW, alignItems: 'center' })),
-                { marginTop: 1, columnGap: 1 },
-              )
-            : say(menu.crew.map(x => x.name).join(', '), { bold: true, marginTop: 1 }),
-          row(
-            TIPS.map(x => press(`tip-${x.id}`, x.name, () => visit(x.url), { main: true })),
-            { marginTop: 1 },
-          ),
-          say(t(menu.tipped ? 'tipThanks' : 'tipAsk'), { marginTop: 1 }),
-          !menu.tipped && press('left-a-tip', t('tipped'), () => show('thank')),
+          row([
+            say(see.want ? `${see.want}▏` : `${t('search')}: just type`, { dim: !see.want }),
+            see.want && press('want-none', '×', () => look({ want: '' }), { plain: true }),
+          ]),
         ),
-        menu.version &&
-          line(
-            t('version', { v: menu.version }),
-            menu.newer ? row([say(t('newerNew')), again('app-update')]) : !panel.told && say(host.newest, { dim: true }),
-            panel.told && say(panel.told, { dim: true }),
-          ),
-        line(
-          t('sCredits'),
-          say(
-            'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT, Nook on the OpenCode logo, Mop on Llama and Ollama, and Noodle on ComfyUI. Not affiliated with any of them.',
-            { dim: true },
-          ),
-        ),
-        row(LINKS.map(([k, url]) => press(`link-${k}`, t(k), () => visit(url)))),
+        ...(hits.length ? hits : [say(t('searchNone'), { dim: true })]),
       ];
     },
   };
+  const nameIt = () => {
+    const name = (see.naming || '').trim();
+    if (name) ask('group', name);
+    look({ naming: null });
+  };
+  /* a letter from everybody with the ways to leave a tip, which version runs, whose they are, and where to read more */
+  const about = () => [
+    section(
+      head(t('letterTo')),
+      say(t('letter'), { marginTop: rich ? 0 : 1 }),
+      rich
+        ? row(
+            menu.crew.map(x => col([pic(looksOf(x), CREW, 3), say(x.name)], { width: CREW, alignItems: 'center' })),
+            { marginTop: 1, columnGap: 1 },
+          )
+        : say(menu.crew.map(x => x.name).join(', '), { bold: true, marginTop: 1 }),
+      row(
+        TIPS.map(x => press(`tip-${x.id}`, x.name, () => visit(x.url), { main: true })),
+        { marginTop: 1 },
+      ),
+      say(t(menu.tipped ? 'tipThanks' : 'tipAsk'), { marginTop: 1 }),
+      !menu.tipped && press('left-a-tip', t('tipped'), () => show('thank')),
+    ),
+    menu.version &&
+      line(
+        t('version', { v: menu.version }),
+        menu.newer ? row([say(t('newerNew')), again('app-update')]) : !panel.told && say(host.newest, { dim: true }),
+        panel.told && say(panel.told, { dim: true }),
+      ),
+    line(
+      t('sCredits'),
+      say(
+        'Salty is a fan-made mascot based on Basalt, Moby on the DeepSeek whale, Brick on Claude, Nimbo on ChatGPT, Nook on the OpenCode logo, Mop on Llama and Ollama, and Noodle on ComfyUI. Not affiliated with any of them.',
+        { dim: true },
+      ),
+    ),
+    row(LINKS.map(([k, url]) => press(`link-${k}`, t(k), () => visit(url)))),
+  ];
   /* the last ten seconds, and there it is in the album */
   const keepNow = () =>
     section(
@@ -857,7 +1090,7 @@ export function createPanel({
           [
             press('not-now', STOPS[see.trying.type] || 'Take off', () => look({ trying: null })),
             x.sealed
-              ? press('letter', t('sealedGo'), () => look({ tab: 'about', trying: null, sure: '' }), { main: true })
+              ? press('letter', t('sealedGo'), () => toSettings('about'), { main: true })
               : x.price > menu.coins
                 ? say(`${coins(x.price - menu.coins)} short`, { dim: true })
                 : press(
@@ -889,11 +1122,13 @@ export function createPanel({
   const high = () => Math.max(12, Math.min(rich ? 38 : 26, renderer.height - 6)),
     tall = () => (high() > 24 ? 10 : 7), // the wide stage
     wide = () => renderer.width >= 84;
+  /* the settings are a page of their own, without the stage where that takes room from them */
+  const paged = () => see.tab === 'settings' && !!p?.foods && menu.settings.on;
   const empty = b => {
     for (const c of b.getChildren()) c.destroyRecursively();
   };
   const build = () => {
-    const now = `${rich} ${wide()} ${!rich && see.tab === 'album'} ${high()} ${renderer.width} ${beside() && faces()}`,
+    const now = `${rich} ${wide()} ${paged()} ${!rich && see.tab === 'album'} ${high()} ${renderer.width} ${beside() && faces()}`,
       page = `${see.tab} ${see.tab === 'settings' && see.group} ${see.pet}`;
     if (now !== frame) {
       frame = now;
@@ -917,20 +1152,31 @@ export function createPanel({
           children: () => [pic(looksOf(q), w, 3)],
         }),
       ),
-      menu.others.length > 0 &&
-        menu.settings.on &&
-        press('more', '+', () => look({ tab: 'settings', group: 'who', trying: null }), { plain: true, w, h: 3 }),
+      menu.others.length > 0 && menu.settings.on && press('more', '+', () => toSettings('who'), { plain: true, w, h: 3 }),
     ];
     if (crowd && p) for (const c of portraits(face())) if (c) crowd.add(c);
+    /* here on every page: quiet for a while, and the settings */
+    const tools = () =>
+      menu.settings.on
+        ? [
+            press('quiet', 'Quiet', () => (menu.hushed ? ask('hush', 0) : look({ hush: !see.hush })), {
+              on: menu.hushed || see.hush,
+              plain: !menu.hushed && !see.hush,
+              dim: true,
+            }),
+            press('tab-settings', t('settings'), () => toSettings(), { plain: true, dim: true }),
+          ]
+        : [];
     const names = () =>
       row(
         (menu.settings.on ? pagesNow() : [])
+          .filter(([id]) => id !== 'settings')
           .map(([id, name], i) => {
             const on = see.tab === id,
               news = id === 'album' && slides().news,
               red = news && say(news, { fg: rgba(RED), bold: true }),
               colour = on ? (dark() ? '#ffffff' : '#111111') : dark() ? '#a0a0a0' : '#6a6a6a';
-            return press(`tab-${id}`, rich ? name : `${i + 1} ${name}`, () => look({ tab: id, trying: null, sure: '' }), {
+            return press(`tab-${id}`, rich ? name : `${i + 1} ${name}`, () => look({ ...CLEAR, tab: id }), {
               on,
               plain: true,
               ...(big()
@@ -943,46 +1189,73 @@ export function createPanel({
                   : {}),
             });
           })
-          .concat(crowd && renderer.width >= 90 && !host.cross ? [col([], { flexGrow: 1 }), press('close', '×', close)] : []),
+          .concat(rich ? [col([], { flexGrow: 1 }), ...tools()] : [])
+          .concat(crowd && renderer.width >= 90 && !host.cross ? [press('close', '×', close)] : []),
         big()
           ? { marginBottom: 1, columnGap: renderer.width < 80 ? 1 : 2, marginTop: crowd ? 0 : 1, flexWrap: 'no-wrap' }
           : { marginTop: 1, marginBottom: 1 },
       );
-    if (over && p) over.add(names());
+    /* its head: the way back, to the list or to the mascots */
+    const back = () =>
+      row(
+        [
+          press('back', '‹ Back', () => (see.group || see.want ? look({ ...CLEAR }) : look({ ...CLEAR, tab: 'care' }))),
+          head(see.group ? titleOf(see.group) : t('settings')),
+          col([], { flexGrow: 1 }),
+          rich && !(crowd && host.cross) && press('close', 'Close', close),
+        ],
+        { marginTop: 1, marginBottom: 1, alignItems: 'center', columnGap: 2, flexWrap: 'no-wrap' },
+      );
+    if (over && p) over.add(paged() ? back() : names());
     const pagesBar = p && [
       rich &&
         !crowd &&
+        !paged() &&
         row([...portraits(room), col([], { flexGrow: 1 }), press('close', 'Close', close)], { alignItems: 'center' }),
       !rich &&
-        menu.pets.length > 1 &&
-        answers(
-          'pet',
-          menu.pets.map(q => [q.id, q.name]),
-          p.id,
-          id => look({ pet: id, trying: null }),
+        !paged() &&
+        row(
+          [
+            menu.pets.length > 1 &&
+              answers(
+                'pet',
+                menu.pets.map(q => [q.id, q.name]),
+                p.id,
+                id => look({ pet: id, trying: null }),
+              ),
+            col([], { flexGrow: 1 }),
+            ...tools(),
+          ],
+          { rowGap: 0 },
         ),
-      !crowd && names(),
-      /* stays in reach while a long group scrolls under it */
-      p.foods &&
-        menu.settings.on &&
-        see.tab === 'settings' &&
-        kinds(
-          'group',
-          GROUPS.map(k => [k, t(`group_${k}`)]),
-          see.group,
-          k => look({ group: k, sure: '' }),
+      !crowd && (paged() ? back() : names()),
+      see.hush &&
+        !paged() &&
+        row(
+          [
+            answers(
+              'hush',
+              HOWS.map(x => [x, t(`hush_${x === true ? 'on' : x}`)]),
+              null,
+              x => (ask('hush', x), look({ hush: false })),
+            ),
+          ],
           { marginBottom: 1 },
         ),
+      menu.hushTill && !paged() && say(menu.hushTill, { dim: true, marginBottom: 1 }),
     ];
     for (const c of !menu ? [say('One moment')] : !p ? first() : p.foods ? pages[menu.settings.on ? see.tab : 'settings']() : [])
       if (c) body.add(c);
     for (const c of [
       p && menu.newer && !menu.newer.hid && fresh(),
-      p && panel.told && see.tab !== 'about' && say(panel.told, { marginBottom: 1 }),
-      !canvas && p && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
+      p && panel.told && see.group !== 'about' && say(panel.told, { marginBottom: 1 }),
+      !canvas && p && !paged() && say(`${p.name}, level ${p.level || 1}, ${coins(menu.coins)}`, { bold: true }),
       ...(pagesBar || []),
     ])
       if (c) top.add(c);
+    /* what was just done can be brought back for a moment */
+    if (menu?.undo)
+      foot.add(row([say(menu.undo), press('undo', t('undo'), () => ask('undo'), { main: true })], { marginTop: 1 }));
     if (x) foot.add(offer(x));
   };
   const again = key =>
@@ -1001,7 +1274,7 @@ export function createPanel({
   const setUp = () => {
     const by = beside();
     canvas =
-      rich || (wide() && see.tab !== 'album') // a picture in blocks needs all of the room
+      (rich && (by || !paged())) || (!rich && wide() && see.tab !== 'album') // a picture in blocks needs all of the room
         ? new BoxRenderable(renderer, {
             width: by ? left() : rich ? '100%' : STAGE,
             height: by ? high() - 3 - 3 * faces() : rich ? tall() : high(),
@@ -1113,7 +1386,16 @@ export function createPanel({
     if (!open || k.eventType === 'release') return;
     const at = items.findIndex(x => x.key === buttons.at),
       page = pagesNow()[+k.name - 1];
-    if (page && p) ((buttons.at = ''), look({ tab: page[0], trying: null, sure: '' }));
+    /* what is written: the name of a group, or what is looked for in the settings */
+    const field = see.naming !== null ? 'naming' : paged() && !see.group ? 'want' : '',
+      letter = k.ctrl || k.meta || k.option ? '' : k.name === 'space' ? ' ' : k.name?.length === 1 ? k.name : '';
+    const writes = field === 'naming' || (field && (see.want ? letter !== ' ' || !buttons.at : /[^\d\s]/.test(letter)));
+    if (field && k.name === 'backspace' && see[field]) look({ [field]: see[field].slice(0, -1) });
+    else if (field === 'naming' && k.name === 'return') nameIt();
+    else if (writes && letter) {
+      buttons.at = '';
+      look({ [field]: (see[field] + (k.shift ? letter.toUpperCase() : letter)).slice(0, 20) });
+    } else if (page && p) ((buttons.at = ''), look({ ...CLEAR, tab: page[0] }));
     else if (['down', 'right', 'tab', 'up', 'left'].includes(k.name) && items.length) {
       const back = k.name === 'up' || k.name === 'left' || (k.name === 'tab' && k.shift),
         next = items[at < 0 ? (back ? items.length - 1 : 0) : (at + (back ? -1 : 1) + items.length) % items.length];
@@ -1139,10 +1421,12 @@ export function createPanel({
     updating: false, // while OpenCode installs a newer version
     told: '', // how that went: a message of OpenCode lies behind the panel
     show(tab, pet) {
-      if (tab) look({ tab: pagesNow().some(([id]) => id === tab) ? tab : 'care' });
+      look(CLEAR);
+      if (tab === 'about') toSettings('about');
+      else if (tab) look({ tab: pagesNow().some(([id]) => id === tab) ? tab : 'care' });
+      else if (see.tab === 'settings') look({ tab: 'care' });
       if (pet) look({ pet });
       buttons.at = '';
-      look({ trying: null, sure: '' });
       menuAt = 0;
       drawn = '';
       if (open) return;
