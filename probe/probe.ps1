@@ -45,7 +45,7 @@ function try-app($name,$file,$arg,$wait,$cx,$cy){
   [void][P]::MoveWindow($h,160,90,850,600,$true); Start-Sleep -m 700
   Write-Host ("moved   " + [P]::Look())
   shot $name
-  Get-Process notepad,msedge,chrome,Code,wordpad,WindowsTerminal,firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process notepad,msedge,chrome,Code,wordpad,firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 2
 }
 Get-ComputerInfo OsName,OsBuildNumber | Out-String | Write-Host
@@ -58,6 +58,6 @@ try-app Edge msedge.exe "--no-first-run --new-window $u" 10 500 400
 try-app Chrome chrome.exe "--no-first-run --no-default-browser-check --new-window $u" 10 500 400
 try-app Firefox firefox.exe "-new-window $u" 12 500 400
 "x" | Set-Content "$env:TEMP\a.txt"
-try-app Terminal wt.exe $null 6 $null $null
 $z="$env:TEMP\code"; $arch= if($env:PROCESSOR_ARCHITECTURE -eq 'ARM64'){'win32-arm64-archive'}else{'win32-x64-archive'}
 try { $ProgressPreference='SilentlyContinue'; Invoke-WebRequest "https://update.code.visualstudio.com/latest/$arch/stable" -OutFile "$z.zip"; Expand-Archive "$z.zip" $z -Force; try-app Code "$z\Code.exe" "--disable-workspace-trust --skip-welcome --skip-release-notes --user-data-dir $env:TEMP\cd $env:TEMP\a.txt" 15 500 250 } catch { Write-Host "no code $_" }
+try-app Terminal wt.exe $null 6 $null $null
