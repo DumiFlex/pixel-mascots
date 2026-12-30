@@ -122,15 +122,13 @@ try {
       await go(5, 5);
       await page.run(() => (pixelMascots.store.pet('bruno').hit.id = 'try-hit'));
       await dots();
+      /* measured on the very card that is pressed beside: closed and opened again it can be somewhere else, for they walk */
       const [x0, y0, x1] = await spot('.pxm-quick'),
         wide = await page.run(() => innerWidth * devicePixelRatio),
         right = x1 + 320 < wide,
         beside = [right ? x1 + 40 : x0 - 40, y0 + 90];
-      await dots();
-      await tell(`new near ${right ? x1 + 10 : x0 - 310} ${y0}`);
-      await wait(1500);
-      await dots();
       await go(...beside);
+      await tell(`new near ${right ? x1 + 10 : x0 - 310} ${y0}`);
       await wait(1500);
       check('it stays while the pointer is close to it', await is('.pxm-quick:not(.pxm-going)'));
       const [a, b, c] = await spot('.pxm-quick header');
