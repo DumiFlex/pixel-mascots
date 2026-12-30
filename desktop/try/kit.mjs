@@ -281,9 +281,13 @@ export async function cost(seconds) {
 
 /* opens a page of the settings as you do it, with everything on it */
 export async function settings(page, who, id) {
-  await page.run(who => pixelMascots.store.show(who, 'settings'), who);
   const click = q => page.run(q => !!document.querySelector(q)?.click() || !!document.querySelector(q), q);
-  await until(() => page.run(q => !!document.querySelector(q), `.pxm-panel [data-group=${id}]`), 5000);
+  await page.run(who => pixelMascots.store.show(who, 'settings'), who);
+  await wait(300);
+  /* a page of them may still be open: then back to the list */
+  const list = () => page.run(q => !!document.querySelector(q), `.pxm-panel [data-group=${id}]`);
+  if (!(await list())) await click('.pxm-panel .pxm-head > .pxm-x:first-child');
+  await until(list, 5000);
   await click(`.pxm-panel [data-group=${id}]`);
   await wait(300);
   await click('.pxm-settings .pxm-way[aria-expanded=false]');
