@@ -3,7 +3,7 @@ on: { push: { branches: [chore/caret-probe] } }
 permissions: { contents: read }
 jobs:
   probe:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, windows-11-arm] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 7
     steps:

@@ -52,12 +52,9 @@ Get-ComputerInfo OsName,OsBuildNumber | Out-String | Write-Host
 Get-AppxPackage *Notepad* | Select Name,Version | Out-String | Write-Host
 $page="$env:TEMP\p.html"; '<body style="margin:0"><textarea autofocus style="width:90vw;height:80vh;font:20px sans-serif"></textarea>' | Set-Content $page
 $u="file:///"+$page.Replace('\','/')
-# no Alt+F4: it can end up on the desktop and switch the machine off
+# a new Windows 11 begins with a page of questions that lies over everything
+reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
+Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep 3
 try-app Notepad notepad.exe $null 6 500 350
 try-app Edge msedge.exe "--no-first-run --new-window $u" 10 500 400
-try-app Chrome chrome.exe "--no-first-run --no-default-browser-check --new-window $u" 10 500 400
-try-app Firefox firefox.exe "-new-window $u" 12 500 400
-"x" | Set-Content "$env:TEMP\a.txt"
-$z="$env:TEMP\code"; $arch= if($env:PROCESSOR_ARCHITECTURE -eq 'ARM64'){'win32-arm64-archive'}else{'win32-x64-archive'}
-try { $ProgressPreference='SilentlyContinue'; Invoke-WebRequest "https://update.code.visualstudio.com/latest/$arch/stable" -OutFile "$z.zip"; Expand-Archive "$z.zip" $z -Force; try-app Code "$z\Code.exe" "--disable-workspace-trust --skip-welcome --skip-release-notes --user-data-dir $env:TEMP\cd $env:TEMP\a.txt" 15 500 250 } catch { Write-Host "no code $_" }
-try-app Terminal wt.exe $null 6 $null $null
