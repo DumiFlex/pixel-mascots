@@ -41,12 +41,19 @@ test('they live beside the prompt', async ($, on) => {
   /* the mascots go by the real clock, and drop in from above */
   const t0 = performance.now();
   while (performance.now() - t0 < 2500) await ui.advance(40);
-  for (const tab of ['looks', 'finds', 'settings', 'about', 'care']) {
+  for (const tab of ['looks', 'finds', 'care']) {
     await pane.press({ key: `tab-${tab}` });
     await ui.advance(200);
     expect((await pane.findAll({ type: 'Svg' })).length).toBeGreaterThan(3);
   }
-  await pane.press({ key: 'tab-about' });
+  /* every page of the settings, and back */
+  await pane.press({ key: 'gear' });
+  for (const page of ['who', 'where', 'does', 'sound', 'progress', 'app']) {
+    await pane.press({ key: `row-${page}` });
+    await ui.advance(200);
+    await pane.press({ key: 'settings-back' });
+  }
+  await pane.press({ key: 'row-about' });
   await ui.advance(200);
   /* the ways to leave a tip, and where to read more */
   expect((await pane.findAll({ type: 'Link' })).length).toBeGreaterThan(2);

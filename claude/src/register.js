@@ -50,7 +50,15 @@ let kept = null, // what they had when this session began; the stage has the new
     rack: 'head',
     kind: 'games',
     finds: 'secrets',
-    group: 'who',
+    group: '', // a page of the settings, '' for the list of them
+    more: false,
+    want: '', // what is looked for in the settings
+    help: '', // whose explanation is open
+    list: '', // whose answers are
+    fold: '',
+    every: false,
+    naming: false,
+    hush: false,
     sure: '',
     page: 0,
     trying: null,
@@ -278,7 +286,7 @@ function moment($, kind) {
   stageAgain($);
 }
 /* what they do where they live. A panel that covers that place gets out of the way, or nobody would see it */
-const SHOWS = ['feed', 'ball', 'fetch', 'trick', 'act', 'scene', 'secret'];
+const SHOWS = ['feed', 'feedAll', 'ball', 'fetch', 'trick', 'act', 'scene', 'secret'];
 function ask($, ...what) {
   if (what[0] === 'set' && what[1]?.updates) $.clock.after(1000, () => lookForNewer($).catch(() => {}));
   if (SHOWS.includes(what[0]) && pane && ['full', 'inline'].includes(pane.placement)) $.ui.close({ id: PANE });
@@ -353,6 +361,7 @@ export function register(on, options = {}) {
     if (word === 'facts')
       return { text: JSON.stringify({ given, shift, typed, facts, cell, page, pane, faults, round, state: stateOf(doing) }) };
     if (TABS.some(([id]) => id === word)) see.tab = word;
+    if (['settings', 'about'].includes(word)) Object.assign(see, { tab: 'settings', group: word === 'about' ? word : '' });
     if (word === 'book' && menu?.book && !book) showBook($, 'open');
     await open($, { focus: true });
     return {};
@@ -542,6 +551,7 @@ export function register(on, options = {}) {
     }
     if (d.panel) {
       [see.pet, see.tab] = d.panel;
+      if (see.tab === 'about') Object.assign(see, { tab: 'settings', group: 'about' });
       await open($);
       redraw($); // the stage hears who the panel is about
     }
@@ -604,7 +614,7 @@ export function register(on, options = {}) {
       cell: page || PAGE,
       code: cell || CELL,
       to: {
-        ask: (kind, who, what) => ask($, kind, who, what),
+        ask: (kind, who, what, name) => ask($, kind, who, what, name),
         book: what => showBook($, what),
         look: change => {
           const { pet } = see;

@@ -186,6 +186,32 @@ export function bookKey(n) {
     height: 40,
   };
 }
+/* A button over the stage with a small sign on it. sign: { w, h, d } */
+export const KEYS = {
+  sun: {
+    w: 13,
+    h: 13,
+    d: 'M6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM2 2h1v1h-1zM10 2h1v1h-1zM5 3h3v1h-3zM4 4h5v1h-5zM3 5h7v1h-7zM0 6h2v1h-2zM3 6h7v1h-7zM11 6h2v1h-2zM3 7h7v1h-7zM4 8h5v1h-5zM5 9h3v1h-3zM2 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM6 12h1v1h-1z',
+  },
+  moon: { w: 12, h: 13, d: 'M4 0h4v1H7v1H6v2H5v3h1v2h1v1h2v1h2v-1h1v1h-1v1h-1v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z' },
+};
+export const signKey = ({ w, h, d }, on) => ({
+  source: svg(
+    40,
+    32,
+    40,
+    32,
+    `<rect width='40' height='32' rx='6' fill='${on ? '#6ea0ff' : '#14122b'}' fill-opacity='${on ? 1 : 0.55}'/><path transform='translate(${20 - (w > 9 ? w * 0.65 : w)} ${16 - (w > 9 ? h * 0.65 : h)}) scale(${w > 9 ? 1.3 : 2})' fill='#ffffff' fill-rule='evenodd' d='${d}'/>`,
+  ),
+  width: 40,
+  height: 32,
+});
+/* the same on a page: grey, because a mod isn't told whether Claude is light or dark */
+export const sign = ({ w, h, d }, k = 2) => ({
+  source: svg(w * k, h * k, w, h, `<path fill='#888888' fill-rule='evenodd' d='${d}'/>`),
+  width: w * k,
+  height: h * k,
+});
 export const title = (text, k = 3) => {
   const w = Math.ceil(wideOf(text) * k) + k,
     h = 13 * k;

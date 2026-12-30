@@ -2,7 +2,20 @@
 import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import { PHOTO, boardOf, drawBoard } from '../../player/board.js';
 import { icon } from '../../player/icons.js';
-import { RARITY, bought, byRarity, coloured, dayOf, hungry, one, onShow, pieces, rarityOf, sealed } from '../../player/rules.js';
+import {
+  RARITY,
+  bought,
+  byRarity,
+  coloured,
+  dayOf,
+  hungry,
+  mostOf,
+  one,
+  onShow,
+  pieces,
+  rarityOf,
+  sealed,
+} from '../../player/rules.js';
 import { FAVS, sameLook, wearable } from '../../player/looks.js';
 import { CROSS } from './pieces.js';
 import { here, notesOf } from './board.js';
@@ -113,10 +126,7 @@ export function createPages(kit) {
       there = foods.filter(f => has(f) && own.snacks[f.id] > 0),
       want = every && foods.find(f => f.id === sel && !has(f));
     /* everybody who is out gets what they have most of */
-    const most = p =>
-        p.foods
-          .filter(f => bought('foods', f, s.save.pets[p.id], s.settings) && s.save.pets[p.id].snacks[f.id] > 0)
-          .sort((x, y) => s.save.pets[p.id].snacks[y.id] - s.save.pets[p.id].snacks[x.id])[0],
+    const most = p => mostOf(p, s.save.pets[p.id], s.settings),
       hungryOnes = s.settings.pets.map(id => s.pack(id)).filter(p => p && free(s, p) && most(p));
     const eat = (p, f) => {
       s.hand(p.id).feed(f.id);

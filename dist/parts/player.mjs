@@ -456,14 +456,14 @@ level,RARITY={common:{price:1,colour:"#667085",ink:"#ffffff",from:2},uncommon:{p
 price:5,dear:6,colour:"#7c3fc4",ink:"#ffffff",from:8},legendary:{price:8,dear:10,colour:"#f2b632",ink:"#2a1c04",from:9}},TIERS2=Object.keys(RARITY),DEAREST=Math.max(...Object.values(
 RARITY).map(r=>r.dear||r.price)),MASCOT_PRICE=5,LUCKY=1,KINDS=["wear","colours","foods"],levelCoins=level=>level-1+2*Math.floor(level/5),rarityOf=thing=>Object.hasOwn(RARITY,thing.
 rarity||"")?thing.rarity:"common",priceOf=(thing,dear=!1)=>{let r=RARITY[rarityOf(thing)];return thing.rarity&&!thing.reward?dear&&r.dear||r.price:0},byRarity=list5=>[...list5].sort(
-(a,b)=>!!a.rarity-!!b.rarity||TIERS2.indexOf(rarityOf(a))-TIERS2.indexOf(rarityOf(b))),keyOf=(kind2,id4)=>`${kind2}:${id4}`,bought=(kind2,thing,own4,settings)=>keyOf(kind2,thing.id)in
-own4.bought||!thing.reward&&(settings.unlocked||!priceOf(thing)),onShow=(kind2,thing,own4)=>!thing.reward||keyOf(kind2,thing.id)in own4.bought,sealed=(kind2,thing,own4)=>thing.reward===
-"tip"&&!onShow(kind2,thing,own4);function rewards(pack2,own4,awards){let l=KINDS.flatMap(k=>pack2[k].filter(x=>(awards.includes(x.reward)||awards.includes(x.gift))&&!(keyOf(k,x.id)in
-own4.bought)).map(x=>[k,x]));for(let[k,x]of l)own4.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}var sum=l=>Object.values(l).reduce((a,b)=>a+b,0),purse=save=>[...Object.values(save.
-pets),...Object.values(save.away)].reduce((n,p)=>n+levelCoins(levelOf(p.xp))-sum(p.bought||{}),save.purse.found+save.purse.made-sum(save.purse.rooms)-sum(save.purse.trips)),coinsOf=save=>Math.
-max(0,purse(save)),isChristmas=d=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<=6,minutes=t=>+t.slice(0,2)*60+ +t.slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||
-s.quietFrom===s.quietTo)return!1;let n=d.getHours()*60+d.getMinutes(),a=minutes(s.quietFrom),b=minutes(s.quietTo);return a<b?n>=a&&n<b:n>=a||n<b}var hushedNow=(s,d=new Date)=>s.quiet!==
-"off"||s.hushTill>d,quietMode=(s,d=new Date)=>s.quiet!=="off"?s.quiet:s.hushTill>d||inQuietHours(s,d)?"peek":"off",isWinter=d=>[11,0,1].includes(d.getMonth());function easter(year){let a=year%19,b=Math.floor(year/100),c=year%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%
+(a,b)=>!!a.rarity-!!b.rarity||TIERS2.indexOf(rarityOf(a))-TIERS2.indexOf(rarityOf(b))),keyOf=(kind2,id4)=>`${kind2}:${id4}`;var bought=(kind2,thing,own4,settings)=>keyOf(kind2,thing.id)in own4.bought||!thing.reward&&(settings.unlocked||!priceOf(thing)),onShow=(kind2,thing,own4)=>!thing.reward||keyOf(kind2,
+thing.id)in own4.bought,sealed=(kind2,thing,own4)=>thing.reward==="tip"&&!onShow(kind2,thing,own4);function rewards(pack2,own4,awards){let l=KINDS.flatMap(k=>pack2[k].filter(x=>(awards.
+includes(x.reward)||awards.includes(x.gift))&&!(keyOf(k,x.id)in own4.bought)).map(x=>[k,x]));for(let[k,x]of l)own4.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}var sum=l=>Object.values(
+l).reduce((a,b)=>a+b,0),purse=save=>[...Object.values(save.pets),...Object.values(save.away)].reduce((n,p)=>n+levelCoins(levelOf(p.xp))-sum(p.bought||{}),save.purse.found+save.purse.
+made-sum(save.purse.rooms)-sum(save.purse.trips)),coinsOf=save=>Math.max(0,purse(save)),isChristmas=d=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<=6,minutes=t=>+t.slice(0,2)*
+60+ +t.slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||s.quietFrom===s.quietTo)return!1;let n=d.getHours()*60+d.getMinutes(),a=minutes(s.quietFrom),b=minutes(s.quietTo);
+return a<b?n>=a&&n<b:n>=a||n<b}var hushedNow=(s,d=new Date)=>s.quiet!=="off"||s.hushTill>d,quietMode=(s,d=new Date)=>s.quiet!=="off"?s.quiet:s.hushTill>d||inQuietHours(s,d)?"peek":
+"off",isWinter=d=>[11,0,1].includes(d.getMonth());function easter(year){let a=year%19,b=Math.floor(year/100),c=year%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%
 4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(year,Math.floor(n/31)-1,n%31+1)}var day=d=>(d.getMonth()+1)*100+d.getDate(),sinceEaster=d=>Math.round((new Date(d.
 getFullYear(),d.getMonth(),d.getDate())-easter(d.getFullYear()))/864e5),SEASONS={newyear:{on:!0,is:d=>day(d)>=1231||day(d)<=102,big:()=>!0},valentine:{on:!0,is:d=>day(d)>=207&&day(
 d)<=215,big:d=>day(d)===214},easter:{on:!0,is:d=>{let n=sinceEaster(d);return n>=-14&&n<=1},big:d=>sinceEaster(d)>=0},halloween:{on:!0,is:d=>day(d)>=1015&&day(d)<=1031,big:d=>day(d)>=

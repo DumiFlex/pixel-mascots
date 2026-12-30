@@ -2,6 +2,7 @@
 import { LINKS, TIPS, crewOf, partsOf, stampOf } from '../../plugin/src/tips.js';
 import { nameOf } from '../../player/backgrounds/list.js';
 import { boardMenu } from '../../plugin/src/board.js';
+import { sameLook, wearable } from '../../player/looks.js';
 import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import {
   CHOICES,
@@ -17,6 +18,7 @@ import {
   sealed,
   priceOf,
   progress,
+  pieces,
   putOn,
   rarityOf,
 } from '../../player/rules.js';
@@ -65,6 +67,11 @@ const GAMES = ['race', 'goal', 'hide', 'snow', 'ice', 'chase', 'tower', 'heroes'
 const WORDS = Object.fromEntries(
   [
     ...['who', 'where', 'does', 'sound', 'progress', 'app'].map(k => `group_${k}`),
+    ...['where', 'does', 'app'].map(k => `more_${k}`),
+    ...['who', 'where', 'does', 'sound', 'progress', 'app', 'about'].map(k => `sub_${k}`),
+    ...['settings', 'about', 'search', 'searchNone', 'moreAbout', 'helpOf', 'undo', 'snacksOut', 'snacksAll', 'snacksFew'],
+    ...['feedAll', 'looksMine', 'looksHelp', 'looksKeep', 'looksKept', 'looksDrop', 'looksDaily', 'looksDailyHelp', 'surprise'],
+    ...['groupAll', 'groupKeep', 'groupName', 'groupDrop', 'hush', 'unhush', 'hush_30', 'hush_60', 'hush_tomorrow', 'hush_on'],
     ...['size', 'wander', 'side', 'surprises', 'ears', 'quiet'].flatMap(k => CHOICES[k].map(x => `${k}_${x}`)),
     ...[
       'on',
@@ -115,7 +122,8 @@ const WORDS = Object.fromEntries(
       'letterTo',
       'letter',
     ],
-  ].map(k => [k, t(k)]),
+    /* what the panel fills in stays as it is */
+  ].map(k => [k, t(k, { n: '{n}', name: '{name}' })]),
 );
 const goods = (s, pack, own, kind, more) =>
   byRarity(pack[kind].filter(x => onShow(kind, x, own) || sealed(kind, x, own))).map(x => {
@@ -147,6 +155,10 @@ export function menuOf(s, pet) {
   const { settings } = s;
   return {
     coins: s.coins,
+    hushed: s.hushed,
+    hushTill:
+      s.hushed && settings.quiet === 'off' ? t('hushTill', { at: new Date(settings.hushTill).toTimeString().slice(0, 5) }) : '',
+    all: [...s.met], // everybody who has moved in
     snail: snailLine(s.snail, PARCELS),
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
@@ -182,6 +194,8 @@ export function menuOf(s, pet) {
         'places',
         'updates',
         'photos',
+        'groups',
+        'daily',
       ].map(k => [k, settings[k]]),
     ),
     choices: {
@@ -274,6 +288,17 @@ export function menuOf(s, pet) {
               ? { sealed: true, about: t('sealed') }
               : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
+        })),
+        mine: (settings.looks[id] || []).map(x => ({
+          wear: x.wear,
+          colour: x.colour,
+          name: pack.wear
+            .filter(w => pieces(x.wear).includes(w.id))
+            .map(w => w.name)
+            .join(', '),
+          scene: s.backs(id).find(b => b.id === x.back)?.scene,
+          ...(sameLook(x, s.look(id)) ? { on: true } : {}),
+          ...(wearable(pack, own, settings, x) ? {} : { gone: true }),
         })),
         acts: (pack.acts || []).map(a => [
           a.id,

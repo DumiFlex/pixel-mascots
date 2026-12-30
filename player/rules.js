@@ -247,6 +247,11 @@ export const priceOf = (thing, dear = false) => {
 export const byRarity = list =>
   [...list].sort((a, b) => !!a.rarity - !!b.rarity || TIERS.indexOf(rarityOf(a)) - TIERS.indexOf(rarityOf(b)));
 export const keyOf = (kind, id) => `${kind}:${id}`;
+/* the snack it has most of, for when everybody is fed at once */
+export const mostOf = (pack, own, settings) =>
+  pack.foods
+    .filter(f => bought('foods', f, own, settings) && own.snacks[f.id] > 0)
+    .sort((x, y) => own.snacks[y.id] - own.snacks[x.id])[0];
 export const bought = (kind, thing, own, settings) =>
   keyOf(kind, thing.id) in own.bought || (!thing.reward && (settings.unlocked || !priceOf(thing)));
 /* A reward (`reward: '<award>'`) is given for something you did on the page they live on, and can't be had any other way.

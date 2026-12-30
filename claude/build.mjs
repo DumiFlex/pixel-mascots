@@ -112,6 +112,9 @@ for (const p of packs) { p.colours ||= []; p.achievements = achievementsFor(p); 
   /* Claude Code reads this one to see what the mod does, so these stay as they were written, except for the version */
   const { version } = JSON.parse(read('claude/package.json'));
   for (const f of ['register', 'panel', 'land', 'letters', 'mail', 'open', 'shelf'])
-    out[`claude/hooks/${f}.js`] = `${banner}\n${read(`claude/src/${f}.js`).replace("'0.0.0'", `'${version}'`)}`;
+    out[`claude/hooks/${f}.js`] =
+      `${banner}\n${read(`claude/src/${f}.js`).replace("'0.0.0'", `'${version}'`).replace('../../plugin/src/glyphs.js', './glyphs.js')}`;
+  /* and the small signs, which are the same as in the plugin */
+  out['claude/hooks/glyphs.js'] = `${banner}\n${read('plugin/src/glyphs.js')}`;
   return out;
 }

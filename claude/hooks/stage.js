@@ -1,8 +1,8 @@
 /* Built by claude/build.mjs. Change claude/src, player/ or mascots/, not this file. */
 import{Animator,CHOICES,LINKS,MAX_HELPERS,MAX_THINGS,PARCELS,Pet,RARITY,SORE,TIPS,TRIES,achievementsFor,achievementsOf,badge,bestOf,bondOf,bought,byRarity,coloured,createMascots,crewOf,
-dayOf,feudOf,hungry,language,levelOf,medalDay,nap,onShow,paint,pair,partsOf,priceOf,progress,putOn,rarityOf,say,sealed,seasonOf,secretsOf,sizeOf,snailLine,staged,stampOf,still,textOf,
-tidy,tieOf}from"./shared.js";import{ONE,chunk,cupboard,cut,deflate,document,dots,due,emit,joined,layer,letters,localStorage,nameOf,point,run,setDensity,setTimeout,times,
-under}from"./scenes.js";var PHOTO={w:58,h:62,x:66,y:74,gap:5,across:3},STRING={best:["#ffd45e","#e0a52e"],friends:["#7fd46a","#4fa342"],rivals:["#f0506a","#c02f4d"]},PIC={x:3,y:4,w:52,h:44},LINE="#241c30",
+dayOf,feudOf,hungry,language,levelOf,medalDay,mostOf,nap,onShow,paint,pair,partsOf,pieces,priceOf,progress,putOn,rarityOf,sameLook,say,sealed,seasonOf,secretsOf,sizeOf,snailLine,staged,
+stampOf,still,textOf,tidy,tieOf,wearable}from"./shared.js";import{ONE,chunk,cupboard,cut,deflate,document,dots,due,emit,joined,layer,letters,localStorage,nameOf,point,
+run,setDensity,setTimeout,times,under}from"./scenes.js";var PHOTO={w:58,h:62,x:66,y:74,gap:5,across:3},STRING={best:["#ffd45e","#e0a52e"],friends:["#7fd46a","#4fa342"],rivals:["#f0506a","#c02f4d"]},PIC={x:3,y:4,w:52,h:44},LINE="#241c30",
 CORK=["#c9965b","#c08c52","#d3a269","#b7834b"],knotOf=(save,a,b)=>{let k=pair(a,b);return feudOf(save,k)?"rivals":bestOf(save,a)===b?"best":bondOf(save,k)>=5?"friends":""},dayIn=(day,today,lang)=>{
 let n=Math.round((Date.parse(day)-Date.parse(today))/864e5),d=new Date(`${day}T12:00`),word=n>-2&&n<1?new Intl.RelativeTimeFormat(lang,{numeric:"auto"}).format(n,"day"):n>-7&&n<1?d.
 toLocaleDateString(lang,{weekday:"long"}):d.toLocaleDateString(lang,{day:"numeric",month:"long"});return word[0].toLocaleUpperCase(lang)+word.slice(1)};function whyOf(save,a,b,{t,name,
@@ -38,35 +38,40 @@ name:x=>s.nameOf(x),today:dayOf(new Date),lang:language()})}));function boardMen
 rd"),help:say("boardHelp"),size:[board.w,board.h],photo:[PHOTO.w,PHOTO.h],photos:board.photos,name:`board ${boardName(board,Object.fromEntries(ids.map(id=>[id,[s.wears(s.pack(id)),
 coloured(s.pack(id),s.save.pets[id],s.settings)||"",s.nameOf(id)]])))}`,who:ids.map(id=>({id,name:s.nameOf(id),notes:notesOf(s,id),alone:say("boardAlone",{name:s.nameOf(id)})}))}}var GAMES=["race","goal","hide","snow","ice","chase","tower","heroes","copy","fountain","ride"],COSY=["party","campfire","carol","band","listen","bath","story","photo","sit","lulla\
 by","share","yawn","setfree","court","kings","dragon","sorry","rub","shake","finish","keep","door","standup","sauna","siesta","contest","cycle","repairs","hotel","weathercock","sta\
-ff","bed"],WORDS=Object.fromEntries([...["who","where","does","sound","progress","app"].map(k=>`group_${k}`),...["size","wander","side","surprises","ears","quiet"].flatMap(k=>CHOICES[k].
-map(x=>`${k}_${x}`)),"on","onHelp","sWho","whoHelp","size","places","place_chat","wander","side","sideHelp","forget","forgetHelp","forgetDo","surprisesOften","things","thingsHelp",
-"tidy","sleep","never","bubbles","eyes","company","helpers","sound","ears","earsHelp","quiet","season","earn","hunger","wishes","snail","unlocked","unlockedHelp","backs","backHelp",
-"backLook","backStop","sealed","sealedTip","sealedGo","whatsNew","update","dismiss","updates","reset","resetHelp","resetDo","sAgain","againHelp","againAll","againYes","againNo","ph\
-otos","photosHelp","keepNow","keepNobody","book","book_open","book_close","book_note","book_name_edit","book_back","book_on","sTips","tipAsk","tipped","tipThanks","sCredits","lette\
-rTo","letter"].map(k=>[k,say(k)])),goods=(s,pack,own,kind,more)=>byRarity(pack[kind].filter(x=>onShow(kind,x,own)||sealed(kind,x,own))).map(x=>{let has=bought(kind,x,own,s.settings);
-return{id:x.id,name:x.name,rare:RARITY[rarityOf(x)].colour,...has?{}:x.reward?{sealed:!0,about:say("sealed")}:{price:priceOf(x,!0),about:[say(`rarity_${rarityOf(x)}`),x.season&&say(
-`free_${x.season}`)].filter(Boolean).join(". ")},...more(x)}}),rackOf=pack=>{let placed=Object.values(pack.slots||{}).flat();return x=>["head","neck","hand","full"].find(k=>pack.slots?.[k]?.
-includes(x.id))||(pack.slots&&!placed.includes(x.id)?"full":"head")};function menuOf(s,pet){let{settings}=s;return{coins:s.coins,snail:snailLine(s.snail,PARCELS),roomPrice:s.roomPrice,
-ball:!!s.world?.toy,version:s.version&&say("version",{v:s.version}),newer:s.newer&&{hid:s.newer.hid,name:say("newer",{v:s.newer.version}),notes:s.newer.notes},audio:!!globalThis.AudioContext,
-settings:Object.fromEntries(["on","size","wander","side","surprises","quiet","bubbles","eyes","company","snail","snacks","hunger","wishes","season","unlocked","sound","volume","ear\
-s","pets","things","helpers","tidy","sleep","places","updates","photos"].map(k=>[k,settings[k]])),choices:{...CHOICES,things:Array.from({length:MAX_THINGS+1},(_,i)=>i),helpers:Array.
-from({length:MAX_HELPERS+1},(_,i)=>i)},words:{...WORDS,updatesHelp:say("updatesHelp",{who:"GitHub"})},again:[...s.packs.filter(p=>s.met.includes(p.id)).map(p=>[p.id,s.nameOf(p.id),
-say("againSure",{name:s.nameOf(p.id)})]),["all",say("againAll"),say("againSureAll")]],seal:{on:partsOf("seal"),heart:stampOf("heart",2)},tips:TIPS.map(x=>({...x,stamp:stampOf(x.id,
-3)})),links:LINKS.map(([k,href])=>({href,label:say(k)})),crew:crewOf(s.packs,s.tipped),tipped:s.tipped,credits:[...s.packs.filter(p=>p.basedOn||p.inspiredBy).map(p=>[p.basedOn&&say(
-"basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&say("inspiredBy",{name:p.name,what:p.inspiredBy})].filter(Boolean).join(" ")),say("credits")].join(" "),others:s.met.length<99?s.
-packs.filter(p=>!settings.pets.includes(p.id)).map(p=>({id:p.id,name:p.name,about:p.about,met:s.met.includes(p.id),looks:[p.wear[0].id,p.colours[0]?.id||""]})):[],scenes:settings.pets.
-length>1&&s.world?s.world.together.scenes(settings.pets).map(k=>[k,s.world.together.nameOf(k)||say(`all_${k}`),s.world.together.nameOf(k)?"yours":GAMES.includes(k)?"games":COSY.includes(
-k)?"cosy":"pranks"]):[],board:boardMenu(s),pets:settings.pets.map(id=>{let pack=s.pack(id),own=s.save.pets[id],colour=coloured(pack,own,settings),rack=rackOf(pack),scene2=s.scene(id),
-card={id,name:s.nameOf(id),looks:[s.wears(pack),colour||""],scene:scene2.scene};return id!==(settings.pets.includes(pet)?pet:settings.pets[0])?card:{...card,plain:pack.wear[0].id,level:levelOf(
-own.xp),part:Math.round(progress(own.xp)*100)/100,mood:`${settings.hunger?`${say(hungry(own,settings)?"peckish":"content")} `:""}${say("stats",{fed:own.n.feed||0,played:own.n.play||
-0,days:own.days||1})}${own.since?` ${say("since",{day:medalDay(own.since)})}`:""}`,racks:Object.fromEntries(["head","neck","hand","full"].map(k=>[k,pack.slotNames?.[k]||say(`wear_${k}`)])),
-foods:goods(s,pack,own,"foods",f=>({left:own.snacks[f.id]||0,play:[f.after||f.eat,{item:f.id,...f.skip?{skip:!0}:{}}]})),wear:goods(s,pack,own,"wear",x=>({rack:rack(x),alone:putOn(
-pack,pack.wear[0].id,x.id),worn:putOn(pack,s.wears(pack),x.id),...s.isOn(id,x.id)?{on:!0}:{}})),colours:goods(s,pack,own,"colours",x=>({swatch:x.swatch,...x.id===colour?{on:!0}:{}})),
-backs:s.backs(id).map(x=>({id:x.id,name:nameOf(x.scene),scene:x.scene,...x.rarity?{rare:RARITY[x.rarity].colour}:{},...x.open?{}:x.reward?{sealed:!0,about:say("sealed")}:{price:priceOf(
-x,!0),about:`${say(`rarity_${x.rarity}`)}. ${say("backTrip")}`},...x.id===scene2.id?{on:!0}:{}})),acts:(pack.acts||[]).map(a=>[a.id,a.name,typeof a.play=="string"?a.play:pack.anims[a.
-id]?a.id:"moment"]),secrets:secretsOf(pack,own).map(x=>({id:x.id,hint:x.hint,...x.found?{found:!0,name:x.name,wear:x.wear?.[0]||pack.wear[0].id,drawn:!!pack.anims[x.id],off:settings.
-muted.includes(`${id}:${x.id}`),always:!!x.on}:{level:x.locked?x.level:0}})),badges:achievementsOf(pack,own).map(a=>({id:a.id,name:a.name,how:a.how,n:a.n,of:a.of,...a.got?{got:!0,metal:a.
-metal}:{},...a.done?{done:medalDay(a.at)||"Reached"}:{}}))}})}}var hex=n=>n.toString(16).padStart(2,"0"),css=(v,k=1)=>{let a=Math.round((v>>>24)*k);return"#"+hex(v&255)+hex(v>>>8&255)+hex(v>>>16&255)+(a<255?hex(a):"")};function mesh(px,W,H){let sizes=new Map;
+ff","bed"],WORDS=Object.fromEntries([...["who","where","does","sound","progress","app"].map(k=>`group_${k}`),...["where","does","app"].map(k=>`more_${k}`),...["who","where","does",
+"sound","progress","app","about"].map(k=>`sub_${k}`),"settings","about","search","searchNone","moreAbout","helpOf","undo","snacksOut","snacksAll","snacksFew","feedAll","looksMine",
+"looksHelp","looksKeep","looksKept","looksDrop","looksDaily","looksDailyHelp","surprise","groupAll","groupKeep","groupName","groupDrop","hush","unhush","hush_30","hush_60","hush_to\
+morrow","hush_on",...["size","wander","side","surprises","ears","quiet"].flatMap(k=>CHOICES[k].map(x=>`${k}_${x}`)),"on","onHelp","sWho","whoHelp","size","places","place_chat","wan\
+der","side","sideHelp","forget","forgetHelp","forgetDo","surprisesOften","things","thingsHelp","tidy","sleep","never","bubbles","eyes","company","helpers","sound","ears","earsHelp",
+"quiet","season","earn","hunger","wishes","snail","unlocked","unlockedHelp","backs","backHelp","backLook","backStop","sealed","sealedTip","sealedGo","whatsNew","update","dismiss","\
+updates","reset","resetHelp","resetDo","sAgain","againHelp","againAll","againYes","againNo","photos","photosHelp","keepNow","keepNobody","book","book_open","book_close","book_note",
+"book_name_edit","book_back","book_on","sTips","tipAsk","tipped","tipThanks","sCredits","letterTo","letter"].map(k=>[k,say(k,{n:"{n}",name:"{name}"})])),goods=(s,pack,own,kind,more)=>byRarity(
+pack[kind].filter(x=>onShow(kind,x,own)||sealed(kind,x,own))).map(x=>{let has=bought(kind,x,own,s.settings);return{id:x.id,name:x.name,rare:RARITY[rarityOf(x)].colour,...has?{}:x.reward?
+{sealed:!0,about:say("sealed")}:{price:priceOf(x,!0),about:[say(`rarity_${rarityOf(x)}`),x.season&&say(`free_${x.season}`)].filter(Boolean).join(". ")},...more(x)}}),rackOf=pack=>{
+let placed=Object.values(pack.slots||{}).flat();return x=>["head","neck","hand","full"].find(k=>pack.slots?.[k]?.includes(x.id))||(pack.slots&&!placed.includes(x.id)?"full":"head")};
+function menuOf(s,pet){let{settings}=s;return{coins:s.coins,hushed:s.hushed,hushTill:s.hushed&&settings.quiet==="off"?say("hushTill",{at:new Date(settings.hushTill).toTimeString().
+slice(0,5)}):"",all:[...s.met],snail:snailLine(s.snail,PARCELS),roomPrice:s.roomPrice,ball:!!s.world?.toy,version:s.version&&say("version",{v:s.version}),newer:s.newer&&{hid:s.newer.
+hid,name:say("newer",{v:s.newer.version}),notes:s.newer.notes},audio:!!globalThis.AudioContext,settings:Object.fromEntries(["on","size","wander","side","surprises","quiet","bubbles",
+"eyes","company","snail","snacks","hunger","wishes","season","unlocked","sound","volume","ears","pets","things","helpers","tidy","sleep","places","updates","photos","groups","daily"].
+map(k=>[k,settings[k]])),choices:{...CHOICES,things:Array.from({length:MAX_THINGS+1},(_,i)=>i),helpers:Array.from({length:MAX_HELPERS+1},(_,i)=>i)},words:{...WORDS,updatesHelp:say(
+"updatesHelp",{who:"GitHub"})},again:[...s.packs.filter(p=>s.met.includes(p.id)).map(p=>[p.id,s.nameOf(p.id),say("againSure",{name:s.nameOf(p.id)})]),["all",say("againAll"),say("ag\
+ainSureAll")]],seal:{on:partsOf("seal"),heart:stampOf("heart",2)},tips:TIPS.map(x=>({...x,stamp:stampOf(x.id,3)})),links:LINKS.map(([k,href])=>({href,label:say(k)})),crew:crewOf(s.
+packs,s.tipped),tipped:s.tipped,credits:[...s.packs.filter(p=>p.basedOn||p.inspiredBy).map(p=>[p.basedOn&&say("basedOn",{name:p.name,...p.basedOn}),p.inspiredBy&&say("inspiredBy",{
+name:p.name,what:p.inspiredBy})].filter(Boolean).join(" ")),say("credits")].join(" "),others:s.met.length<99?s.packs.filter(p=>!settings.pets.includes(p.id)).map(p=>({id:p.id,name:p.
+name,about:p.about,met:s.met.includes(p.id),looks:[p.wear[0].id,p.colours[0]?.id||""]})):[],scenes:settings.pets.length>1&&s.world?s.world.together.scenes(settings.pets).map(k=>[k,
+s.world.together.nameOf(k)||say(`all_${k}`),s.world.together.nameOf(k)?"yours":GAMES.includes(k)?"games":COSY.includes(k)?"cosy":"pranks"]):[],board:boardMenu(s),pets:settings.pets.
+map(id=>{let pack=s.pack(id),own=s.save.pets[id],colour=coloured(pack,own,settings),rack=rackOf(pack),scene2=s.scene(id),card={id,name:s.nameOf(id),looks:[s.wears(pack),colour||""],
+scene:scene2.scene};return id!==(settings.pets.includes(pet)?pet:settings.pets[0])?card:{...card,plain:pack.wear[0].id,level:levelOf(own.xp),part:Math.round(progress(own.xp)*100)/100,
+mood:`${settings.hunger?`${say(hungry(own,settings)?"peckish":"content")} `:""}${say("stats",{fed:own.n.feed||0,played:own.n.play||0,days:own.days||1})}${own.since?` ${say("since",
+{day:medalDay(own.since)})}`:""}`,racks:Object.fromEntries(["head","neck","hand","full"].map(k=>[k,pack.slotNames?.[k]||say(`wear_${k}`)])),foods:goods(s,pack,own,"foods",f=>({left:own.
+snacks[f.id]||0,play:[f.after||f.eat,{item:f.id,...f.skip?{skip:!0}:{}}]})),wear:goods(s,pack,own,"wear",x=>({rack:rack(x),alone:putOn(pack,pack.wear[0].id,x.id),worn:putOn(pack,s.
+wears(pack),x.id),...s.isOn(id,x.id)?{on:!0}:{}})),colours:goods(s,pack,own,"colours",x=>({swatch:x.swatch,...x.id===colour?{on:!0}:{}})),backs:s.backs(id).map(x=>({id:x.id,name:nameOf(
+x.scene),scene:x.scene,...x.rarity?{rare:RARITY[x.rarity].colour}:{},...x.open?{}:x.reward?{sealed:!0,about:say("sealed")}:{price:priceOf(x,!0),about:`${say(`rarity_${x.rarity}`)}.\
+ ${say("backTrip")}`},...x.id===scene2.id?{on:!0}:{}})),mine:(settings.looks[id]||[]).map(x=>({wear:x.wear,colour:x.colour,name:pack.wear.filter(w=>pieces(x.wear).includes(w.id)).map(
+w=>w.name).join(", "),scene:s.backs(id).find(b=>b.id===x.back)?.scene,...sameLook(x,s.look(id))?{on:!0}:{},...wearable(pack,own,settings,x)?{}:{gone:!0}})),acts:(pack.acts||[]).map(
+a=>[a.id,a.name,typeof a.play=="string"?a.play:pack.anims[a.id]?a.id:"moment"]),secrets:secretsOf(pack,own).map(x=>({id:x.id,hint:x.hint,...x.found?{found:!0,name:x.name,wear:x.wear?.[0]||
+pack.wear[0].id,drawn:!!pack.anims[x.id],off:settings.muted.includes(`${id}:${x.id}`),always:!!x.on}:{level:x.locked?x.level:0}})),badges:achievementsOf(pack,own).map(a=>({id:a.id,
+name:a.name,how:a.how,n:a.n,of:a.of,...a.got?{got:!0,metal:a.metal}:{},...a.done?{done:medalDay(a.at)||"Reached"}:{}}))}})}}var hex=n=>n.toString(16).padStart(2,"0"),css=(v,k=1)=>{let a=Math.round((v>>>24)*k);return"#"+hex(v&255)+hex(v>>>8&255)+hex(v>>>16&255)+(a<255?hex(a):"")};function mesh(px,W,H){let sizes=new Map;
 for(let v of px)v>>>24&&sizes.set(v,(sizes.get(v)||0)+1);let solid=v=>v>>>24===255,order=[...sizes].sort((a,b)=>solid(b[0])-solid(a[0])||b[1]-a[1]).map(x=>x[0]),rank=new Map(order.
 map((v,i)=>[v,i])),ranks=new Int32Array(W*H);for(let i=0;i<ranks.length;i++)ranks[i]=px[i]>>>24?rank.get(px[i]):-1;let where=order.map(()=>[]);for(let i=0;i<ranks.length;i++)ranks[i]>=
 0&&where[ranks[i]].push(i);let done=new Uint8Array(W*H),out=[];return order.forEach((v,r)=>{let whole=solid(v),ok=i=>ranks[i]===r||whole&&ranks[i]>r&&solid(px[i]);for(let i of where[r]){
@@ -103,8 +108,8 @@ round",borderColor:PAPER,backgroundColor:PAPER}),...q.lines.map((l,n)=>Box({posi
 SOFT:INK,bold:!!q.press||q.tag&&!n,wrap:"clip",children:[l]})]}))];if(q.tail)for(let n=0;n<3;n++)kids2.push(box2(q.tail-5+n*2,q.h+8+n*2,10-n*4,2.2,PAPER));put(box2(q.x,q.y-8,q.w,q.
 h+8,null,kids2),6+2*q.lines.length)}else if(q.kind==="word")put(box2(q.x,q.y,(q.text.length+1)*cell2.w,cell2.h,null,[Text({color:q.color,bold:!0,children:[q.text]})]),2);else if(q.
 kind==="dots"){let odd=n=>Math.floor(n/2)*2+1,size=odd(q.size),d=odd(size/7),mid=(size-d)/2,kids2=[Box({width:r3(size/cell2.w),height:r3(size/cell2.h),padding:0,borderStyle:"round",
-borderColor:"#b9b2a6",backgroundColor:PAPER}),...[-1,0,1].map(n=>box2(mid+n*d*2,mid,d,d,INK))];put(box2(Math.round(q.x),Math.round(q.y),size,size,null,kids2),5)}return out}function deal(pieces,sheets2,most=92e3){
-let out=Array.from({length:sheets2},()=>[]),i=0,used=0;for(let{what,size}of pieces){if(used+size>most){if(i===sheets2-1)continue;i++,used=0}size>most||(out[i].push(what),used+=size)}
+borderColor:"#b9b2a6",backgroundColor:PAPER}),...[-1,0,1].map(n=>box2(mid+n*d*2,mid,d,d,INK))];put(box2(Math.round(q.x),Math.round(q.y),size,size,null,kids2),5)}return out}function deal(pieces2,sheets2,most=92e3){
+let out=Array.from({length:sheets2},()=>[]),i=0,used=0;for(let{what,size}of pieces2){if(used+size>most){if(i===sheets2-1)continue;i++,used=0}size>most||(out[i].push(what),used+=size)}
 return out}var UNIT=2,now={n:null,id:"",f:0,opts:{},pet:"",last:0},canvas=document.createElement("canvas"),props=null,on=null,kids=[],shown="",turn=0,idle=pack=>{let l=pack.states.idle;Object.
 assign(now,{id:Math.random()<.7?l[0]:l[Math.floor(Math.random()*l.length)],f:0,opts:{},asked:!1})};function actor(next,surface,packs2){props=next;let{Box}=surface.elements;return on!==
 surface&&(on=surface,shown="",surface.every(33,()=>step(surface,packs2)),surface.onPointer(e=>{let pack=packs2.find(p=>p.id===props.pet);e.type==="down"&&pack&&Math.abs(e.x-surface.
@@ -202,50 +207,56 @@ setDensity(2),store=createMascots({packs:packs.map(reuse),key:KEY,t:say,starter:
 filter(e=>e.kind==="chat")}],defaults:{places:["box","chat"],size:"medium",...props2.defaults}}),cupboard.onWrite=(k,v)=>{if(stale=!0,coming.length)return;let what=k.slice(KEY.length+
 1),now2=JSON.parse(v);tell({kept:{[what]:now2}})};for(let[n]of props2.moments||[])seen.moment=Math.max(seen.moment,n);for(let[n]of props2.asks||[])seen.ask=Math.max(seen.ask,n);seen.
 news=props2.news?.[0]||0,seen.typed=props2.typed||0,stop=store.mount(layer),store.world?.sounds.touch(),store.version=props2.version,store.asks="GitHub",store.subscribe(()=>stale=!0),
-book=createBook({store,t:say,changed:()=>stale=!0,wake:()=>napUntil=0})}var ASKS={feed:(id,food)=>store.pet(id)?.feed(food),trick:id=>store.pet(id)?.trick(),secret:(id,what)=>store.
-pet(id)?.secret(what),fetch:id=>store.pet(id)?.fetch(),act:(id,what)=>store.pet(id)?.special(what),ball:id=>store.world.ball(store.pet(id)),scene:(name,id)=>store.world.together.start(
-name,store.pet(id)),hello:id=>store.hello(id),home:()=>store.goHome(),set:change=>change.on?store.set({on:!0,pets:oneByOne(store.settings.pets)}):store.set(change),choose:id=>store.
-choose(id),mute:(id,what,off)=>store.mute(id,what,off),buy:(id,kind,what)=>store.buy(id,kind,what),put:(id,piece)=>store.putOn(id,piece),colour:(id,colour)=>store.colour(id,colour),
-restart:id=>store.restart(id==="all"?void 0:id),reset:()=>store.reset(),dismiss:()=>store.dismiss(),thank:()=>store.thank(),book:(...a)=>book.ask(...a)},AGAIN=3e3,askedAt=0;function others(t){
-if(coming.length)return;let[n,{save,settings}={}]=props2.news||[0];if(n>(seen.news||0)){if(seen.news=n,settings&&store.receive("settings",settings.on&&!store.settings.on?{...settings,
-pets:oneByOne(settings.pets)}:settings),save){store.receive("save",save),book.stand.refresh();let now2=JSON.parse(JSON.stringify(store.save));plain3(now2)!==plain3(save)&&tell({kept:{
-save:now2}})}stale=!0}t-askedAt<AGAIN||(askedAt=t,tell({again:!0}))}var plain3=v=>JSON.stringify(v,(_,x)=>x&&typeof x=="object"&&!Array.isArray(x)?Object.fromEntries(Object.entries(
-x).sort(([a],[b])=>a<b?-1:1)):x);function hear(){let{state,moments=[],asks=[]}=props2,s=JSON.stringify(state||null);state&&s!==seen.state&&(JSON.parse(seen.state||"{}").state==="id\
-le"&&(store.world.touched=performance.now()),seen.state=s,store.world.onState(state)),props2.typed>seen.typed&&store.world.types("box"),seen.typed=props2.typed||0;let fresh=props2.
-newer?.version||"";fresh!==offered&&(offered=fresh,store.offer(fresh?{version:fresh,notes:NOTES}:null));for(let[n,kind]of moments)n>seen.moment&&(seen.moment=n,store.world.onMoment(
-kind));for(let[n,what,...args]of asks)n>seen.ask&&(seen.ask=n,ASKS[what]?.(...args),stale=!0)}var sent=new Map,drawing=!1;function draws(t){let list=(props2.wants||[]).filter(w=>!(t-
-sent.get(w)<1e3));if(!list.length||box)return;let pictures={},t0=performance.now(),size=0;for(let name of list){if(/^(land|board) /.test(name)){if(drawing||size)continue;drawing=!0,
-sent.set(name,t),scenery(name,packs).then(p2=>tell({pictures:{...box?.pictures,[name]:p2}})).catch(()=>{}).finally(()=>drawing=!1);continue}let p=picture(packs,name);if(size+=p[2].
-length,pictures[name]=p,sent.set(name,t),size>4e4||performance.now()-t0>12)break}size&&tell({pictures})}var stepOnce=Animator.prototype.step;Animator.prototype.step=function(...a){
-return this.id?stepOnce.apply(this,a):0};Object.defineProperty(Pet.prototype,"peak",{get(){let{W,feet}=this.pack,px=this.player.pic,usual=Math.round(feet.y-this.high/this.cell);if(!px)
-return 0;for(let y=Math.max(0,usual-18);y<usual;y++){let n=0;for(let x=Math.round(W*.1);x<W*.9;x++)px[y*W+x]&&n++;if(n>1)return(usual-y)*this.cell}return 0}});var meter={n:0,drawn:0,
-step:0,draw:0,worst:0,size:0,t0:0},surfaces=new Map,sheets=[],wide=0,lastWide=0,hold=0,turns=[],shownLooks="",took=0,began=0,quicker=-1/0,patience=3e3,coming=[],eased=0,pace=1,frames=0,
-late=16,tickAt=0,restUntil=0,napUntil=0;function ease(t){if(t-eased<1500)return;let share=at2=>took/(16.7*at2),now2=[pace,thrift.every].join();share(pace)>.4||late>24?(thrift.every<
-2?thrift.every++:pace<3?pace++:thrift.every<3&&thrift.every++,now2!==[pace,thrift.every].join()&&t-quicker<5e3&&(patience=Math.min(6e4,patience*2))):late<19&&t-eased>patience&&(pace>
-1&&share(pace-1)<.35?pace--:thrift.every>1&&share(pace)<.25&&thrift.every--,now2!==[pace,thrift.every].join()&&(quicker=t)),now2!==[pace,thrift.every].join()&&(eased=t,late=16)}var lay="",
-lies=({beneath=[],columns,rows})=>[columns,rows,...beneath.flatMap(b=>[b.x,b.y,b.columns,b.rows])].join();function beat(surface){let t0=performance.now(),{columns,rows}=surface;if(tickAt&&
-t0-tickAt<200&&(late+=(t0-tickAt-late)*.05),tickAt=t0,++frames%pace||!columns||!rows||!props2.surface||t0<restUntil||t0<napUntil&&lies(surface)===lay)return;if(Object.assign(layer.
-style,{width:columns*cell.w+"px",height:rows*cell.h+"px"}),aside(surface.beneath||[],columns,rows,t0),note(surface.beneath||[],columns,rows),look(surface.beneath||[],columns*cell.w,
-rows*cell.h),!store){start(surface);return}thrift.together=Math.max(1,store.world?.pets.length||1),document.focused=surface.isWindowFocused;for(let p of store.world?.pets||[])p.held&&
-(p.y=Math.max(p.y,Math.min(p.high*1.15+8*p.cell,rows*cell.h)),p.x=Math.max(p.half*1.4+15,Math.min(columns*cell.w-(p.half*1.4+15),p.x)));if(hear(),book.hear(props2.mail||{},t0),others(
-t0),thrift.owed=!1,run(),coming.length){let[next]=coming.splice(0,1);store.set({pets:[...store.settings.pets,next]})}props2.focus!==focus&&(focus=props2.focus,stale=!0,menuAt=0),stale&&
-t0-menuAt>500&&(stale=!1,menuAt=t0,tell({menu:{...menuOf(store,focus),book:book.stand.menu}}));let t1=performance.now(),list=scene(t1),now2=`${looks(list,8)} ${columns} ${rows}`;if(columns!==
-lastWide&&(lastWide=columns,hold=shownLooks?thrift.every+1:0),hold)hold--;else if(now2!==shownLooks){shownLooks=now2;let pieces=desktop(surface.elements,cell,list),was=sheets;sheets=
-deal(pieces,surfaces.size),wide=columns,sheets.forEach((l,i)=>{(l.length||was[i]?.length)&&(turns[i]=(turns[i]||0)+1)}),meter.drawn++,meter.size=Math.max(meter.size,pieces.reduce((n,p)=>n+
-p.size,0))}let t2=performance.now();restUntil=t2+(t2-t0)/2,lay=lies(surface);let w=store.world;if(napUntil=w&&!thrift.owed&&!hold&&!coming.length&&!stale&&!box?Math.min(w.last+nap(
-w,w.last),due()):0,took+=(t2-t0-took)*.03,coming.length||!began?(coming.length||(began=t2),eased=t2,took=0,late=16):ease(t2),meter.n++,meter.step+=t1-t0,meter.draw+=t2-t1,meter.worst=
-Math.max(meter.worst,t2-t0),t0-meter.t0>5e3&&(meter.t0&&tell({facts:{ticks:meter.n/(t0-meter.t0)*1e3,drawn:meter.drawn/(t0-meter.t0)*1e3,step:meter.step/meter.n,draw:meter.draw/meter.
-n,worst:meter.worst,every:thrift.every,pace,late,took,size:meter.size,sound:store.settings.sound&&store.settings.volume,speakers:store.world?.sounds.out?.state||"none",sheets:sheets.
-map(l=>l.length),columns,rows,who:(store.world?.pets||[]).map(p=>[p.pack.id,Math.round(p.x),Math.round(p.y),p.on,p.status,p.busy,p.player.id]),typed:Math.round(t0-store.world?.company.
-last),lately}}),Object.assign(meter,{n:0,drawn:0,step:0,draw:0,worst:0,size:0,t0})),draws(t0),t0-postedAt<30)return;let mail=!box&&book.next(t0);(box||mail)&&(postedAt=t0,surface.post(
-JSON.parse(JSON.stringify(box||{mail}))),box=null)}var show=(surface,sheet)=>{(turns[sheet]||0)!==(surface.state||0)&&surface.setState(turns[sheet])},pulse=(surface,fn)=>{let slow=!1,
-halt=null,arm=()=>{halt?.(),halt=surface.every(slow?250:16,()=>{fn(),resting()!==slow&&(slow=!slow,arm())})};arm()},rulers=new WeakMap;function ruler({width},surface){if(!rulers.has(
-surface)){let n=0,done=surface.every(100,()=>{let{columns}=surface;!columns&&++n<10||(surface.post({wide:columns?width/(columns+.5):null}),done())});rulers.set(surface,done)}return surface.
-elements.Box({width:"100%",height:"100%"})}function edge(surface){let l=(surface.beneath||[]).filter(b=>b.kind==="interface"&&b.columns>surface.columns*.3);return l.length&&(box0=[
-Math.min(...l.map(b=>b.x)),Math.max(...l.map(b=>b.x+b.columns))].map(x=>x-surface.columns/2)),surface.elements.Box({width:"100%",height:"100%"})}function Stage(next,surface){if(next?.
-edge)return edge(surface);if(next?.ruler)return ruler(next.ruler,surface);if(next?.actor)return actor(next.actor,surface,packs);let{sheet=0}=next||{},{columns,rows}=surface,{Box}=surface.
-elements;return sheet||(next!==props2&&(napUntil=0),props2=next||{},cell=props2.cell||cell,Object.assign(letters,cell,{most:Math.max(10,Math.min(34,Math.floor(columns*.5)))})),surfaces.
-get(sheet)!==surface&&(surfaces.set(sheet,surface),pulse(surface,()=>{sheet||beat(surface),show(surface,sheet)}),surface.onPointer(e=>{if(!store)return;napUntil=0;let x=(e.fine?.x??
-e.x+.5)*cell.w,y=(e.fine?.y??e.y+.5)*cell.h,type={down:"down",up:"up",move:"move"}[e.type];type?point(type,x,y,e.button==="right"?2:e.button==="middle"?1:0):e.type==="leave"&&emit(
-"pointerout",{relatedTarget:null,pointerType:"mouse"})})),Box({width:"100%",height:"100%",justifyContent:"center",children:[Box({width:wide||columns||"100%",height:rows||"100%",flexShrink:0,
-children:sheets[sheet]||[]})]})}export{Stage as default,stop};
+book=createBook({store,t:say,changed:()=>stale=!0,wake:()=>napUntil=0})}var undo=null,offer=(text,back)=>{let mine=undo={text,back};setTimeout(()=>{undo===mine&&(undo=null),stale=!0},
+8e3)},ASKS={feed:(id,food)=>store.pet(id)?.feed(food),feedAll(){for(let id of store.settings.pets){let food=mostOf(store.pack(id),store.save.pets[id],store.settings);food&&store.pet(
+id)?.feed(food.id)}},hush:how=>store.hush(how),keepLook:id=>store.keepLook(id),dealLook:id=>store.dealLook(id),putLook:(id,n)=>store.putLook(id,store.settings.looks[id]?.[n]),dropLook(id,n,name){
+let{looks:looks2}=store.settings;looks2[id]?.[n]&&(store.dropLook(id,looks2[id][n]),offer(say("gone",{name}),()=>store.set({looks:looks2})))},daily(id,on2){let{[id]:_,...rest}=store.
+settings.daily;store.set({daily:on2?{...rest,[id]:dayOf(new Date)}:rest})},group(name){let{groups,pets}=store.settings;store.set({groups:[...groups.filter(g=>g.name!==name),{name,pets:[
+...pets]}]})},dropGroup(name){let{groups}=store.settings;store.set({groups:groups.filter(g=>g.name!==name)}),offer(say("gone",{name}),()=>store.set({groups}))},undo(){undo?.back(),
+undo=null},trick:id=>store.pet(id)?.trick(),secret:(id,what)=>store.pet(id)?.secret(what),fetch:id=>store.pet(id)?.fetch(),act:(id,what)=>store.pet(id)?.special(what),ball:id=>store.
+world.ball(store.pet(id)),scene:(name,id)=>store.world.together.start(name,store.pet(id)),hello:id=>store.hello(id),home:()=>store.goHome(),set:change=>change.on?store.set({on:!0,pets:oneByOne(
+store.settings.pets)}):store.set(change),choose:id=>store.choose(id),mute:(id,what,off)=>store.mute(id,what,off),buy:(id,kind,what)=>store.buy(id,kind,what),put:(id,piece)=>store.putOn(
+id,piece),colour:(id,colour)=>store.colour(id,colour),restart:id=>store.restart(id==="all"?void 0:id),reset(){let before={...store.settings};store.reset(),offer(say("resetDone"),()=>store.
+set(before))},dismiss:()=>store.dismiss(),thank:()=>store.thank(),book:(...a)=>book.ask(...a)},AGAIN=3e3,askedAt=0;function others(t){if(coming.length)return;let[n,{save,settings}={}]=props2.
+news||[0];if(n>(seen.news||0)){if(seen.news=n,settings&&store.receive("settings",settings.on&&!store.settings.on?{...settings,pets:oneByOne(settings.pets)}:settings),save){store.receive(
+"save",save),book.stand.refresh();let now2=JSON.parse(JSON.stringify(store.save));plain3(now2)!==plain3(save)&&tell({kept:{save:now2}})}stale=!0}t-askedAt<AGAIN||(askedAt=t,tell({again:!0}))}
+var plain3=v=>JSON.stringify(v,(_,x)=>x&&typeof x=="object"&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:1)):x);function hear(){let{state,moments=[],
+asks=[]}=props2,s=JSON.stringify(state||null);state&&s!==seen.state&&(JSON.parse(seen.state||"{}").state==="idle"&&(store.world.touched=performance.now()),seen.state=s,store.world.
+onState(state)),props2.typed>seen.typed&&store.world.types("box"),seen.typed=props2.typed||0;let fresh=props2.newer?.version||"";fresh!==offered&&(offered=fresh,store.offer(fresh?{
+version:fresh,notes:NOTES}:null));for(let[n,kind]of moments)n>seen.moment&&(seen.moment=n,store.world.onMoment(kind));for(let[n,what,...args]of asks)n>seen.ask&&(seen.ask=n,ASKS[what]?.(
+...args),stale=!0)}var sent=new Map,drawing=!1;function draws(t){let list=(props2.wants||[]).filter(w=>!(t-sent.get(w)<1e3));if(!list.length||box)return;let pictures={},t0=performance.
+now(),size=0;for(let name of list){if(/^(land|board) /.test(name)){if(drawing||size)continue;drawing=!0,sent.set(name,t),scenery(name,packs).then(p2=>tell({pictures:{...box?.pictures,
+[name]:p2}})).catch(()=>{}).finally(()=>drawing=!1);continue}let p=picture(packs,name);if(size+=p[2].length,pictures[name]=p,sent.set(name,t),size>4e4||performance.now()-t0>12)break}
+size&&tell({pictures})}var stepOnce=Animator.prototype.step;Animator.prototype.step=function(...a){return this.id?stepOnce.apply(this,a):0};Object.defineProperty(Pet.prototype,"pea\
+k",{get(){let{W,feet}=this.pack,px=this.player.pic,usual=Math.round(feet.y-this.high/this.cell);if(!px)return 0;for(let y=Math.max(0,usual-18);y<usual;y++){let n=0;for(let x=Math.round(
+W*.1);x<W*.9;x++)px[y*W+x]&&n++;if(n>1)return(usual-y)*this.cell}return 0}});var meter={n:0,drawn:0,step:0,draw:0,worst:0,size:0,t0:0},surfaces=new Map,sheets=[],wide=0,lastWide=0,
+hold=0,turns=[],shownLooks="",took=0,began=0,quicker=-1/0,patience=3e3,coming=[],eased=0,pace=1,frames=0,late=16,tickAt=0,restUntil=0,napUntil=0;function ease(t){if(t-eased<1500)return;
+let share=at2=>took/(16.7*at2),now2=[pace,thrift.every].join();share(pace)>.4||late>24?(thrift.every<2?thrift.every++:pace<3?pace++:thrift.every<3&&thrift.every++,now2!==[pace,thrift.
+every].join()&&t-quicker<5e3&&(patience=Math.min(6e4,patience*2))):late<19&&t-eased>patience&&(pace>1&&share(pace-1)<.35?pace--:thrift.every>1&&share(pace)<.25&&thrift.every--,now2!==
+[pace,thrift.every].join()&&(quicker=t)),now2!==[pace,thrift.every].join()&&(eased=t,late=16)}var lay="",lies=({beneath=[],columns,rows})=>[columns,rows,...beneath.flatMap(b=>[b.x,
+b.y,b.columns,b.rows])].join();function beat(surface){let t0=performance.now(),{columns,rows}=surface;if(tickAt&&t0-tickAt<200&&(late+=(t0-tickAt-late)*.05),tickAt=t0,++frames%pace||
+!columns||!rows||!props2.surface||t0<restUntil||t0<napUntil&&lies(surface)===lay)return;if(Object.assign(layer.style,{width:columns*cell.w+"px",height:rows*cell.h+"px"}),aside(surface.
+beneath||[],columns,rows,t0),note(surface.beneath||[],columns,rows),look(surface.beneath||[],columns*cell.w,rows*cell.h),!store){start(surface);return}thrift.together=Math.max(1,store.
+world?.pets.length||1),document.focused=surface.isWindowFocused;for(let p of store.world?.pets||[])p.held&&(p.y=Math.max(p.y,Math.min(p.high*1.15+8*p.cell,rows*cell.h)),p.x=Math.max(
+p.half*1.4+15,Math.min(columns*cell.w-(p.half*1.4+15),p.x)));if(hear(),book.hear(props2.mail||{},t0),others(t0),thrift.owed=!1,run(),coming.length){let[next]=coming.splice(0,1);store.
+set({pets:[...store.settings.pets,next]})}props2.focus!==focus&&(focus=props2.focus,stale=!0,menuAt=0),stale&&t0-menuAt>500&&(stale=!1,menuAt=t0,tell({menu:{...menuOf(store,focus),
+book:book.stand.menu,undo:undo?.text}}));let t1=performance.now(),list=scene(t1),now2=`${looks(list,8)} ${columns} ${rows}`;if(columns!==lastWide&&(lastWide=columns,hold=shownLooks?
+thrift.every+1:0),hold)hold--;else if(now2!==shownLooks){shownLooks=now2;let pieces2=desktop(surface.elements,cell,list),was=sheets;sheets=deal(pieces2,surfaces.size),wide=columns,
+sheets.forEach((l,i)=>{(l.length||was[i]?.length)&&(turns[i]=(turns[i]||0)+1)}),meter.drawn++,meter.size=Math.max(meter.size,pieces2.reduce((n,p)=>n+p.size,0))}let t2=performance.now();
+restUntil=t2+(t2-t0)/2,lay=lies(surface);let w=store.world;if(napUntil=w&&!thrift.owed&&!hold&&!coming.length&&!stale&&!box?Math.min(w.last+nap(w,w.last),due()):0,took+=(t2-t0-took)*
+.03,coming.length||!began?(coming.length||(began=t2),eased=t2,took=0,late=16):ease(t2),meter.n++,meter.step+=t1-t0,meter.draw+=t2-t1,meter.worst=Math.max(meter.worst,t2-t0),t0-meter.
+t0>5e3&&(meter.t0&&tell({facts:{ticks:meter.n/(t0-meter.t0)*1e3,drawn:meter.drawn/(t0-meter.t0)*1e3,step:meter.step/meter.n,draw:meter.draw/meter.n,worst:meter.worst,every:thrift.every,
+pace,late,took,size:meter.size,sound:store.settings.sound&&store.settings.volume,speakers:store.world?.sounds.out?.state||"none",sheets:sheets.map(l=>l.length),columns,rows,who:(store.
+world?.pets||[]).map(p=>[p.pack.id,Math.round(p.x),Math.round(p.y),p.on,p.status,p.busy,p.player.id]),typed:Math.round(t0-store.world?.company.last),lately}}),Object.assign(meter,{
+n:0,drawn:0,step:0,draw:0,worst:0,size:0,t0})),draws(t0),t0-postedAt<30)return;let mail=!box&&book.next(t0);(box||mail)&&(postedAt=t0,surface.post(JSON.parse(JSON.stringify(box||{mail}))),
+box=null)}var show=(surface,sheet)=>{(turns[sheet]||0)!==(surface.state||0)&&surface.setState(turns[sheet])},pulse=(surface,fn)=>{let slow=!1,halt=null,arm=()=>{halt?.(),halt=surface.
+every(slow?250:16,()=>{fn(),resting()!==slow&&(slow=!slow,arm())})};arm()},rulers=new WeakMap;function ruler({width},surface){if(!rulers.has(surface)){let n=0,done=surface.every(100,
+()=>{let{columns}=surface;!columns&&++n<10||(surface.post({wide:columns?width/(columns+.5):null}),done())});rulers.set(surface,done)}return surface.elements.Box({width:"100%",height:"\
+100%"})}function edge(surface){let l=(surface.beneath||[]).filter(b=>b.kind==="interface"&&b.columns>surface.columns*.3);return l.length&&(box0=[Math.min(...l.map(b=>b.x)),Math.max(
+...l.map(b=>b.x+b.columns))].map(x=>x-surface.columns/2)),surface.elements.Box({width:"100%",height:"100%"})}function Stage(next,surface){if(next?.edge)return edge(surface);if(next?.
+ruler)return ruler(next.ruler,surface);if(next?.actor)return actor(next.actor,surface,packs);let{sheet=0}=next||{},{columns,rows}=surface,{Box}=surface.elements;return sheet||(next!==
+props2&&(napUntil=0),props2=next||{},cell=props2.cell||cell,Object.assign(letters,cell,{most:Math.max(10,Math.min(34,Math.floor(columns*.5)))})),surfaces.get(sheet)!==surface&&(surfaces.
+set(sheet,surface),pulse(surface,()=>{sheet||beat(surface),show(surface,sheet)}),surface.onPointer(e=>{if(!store)return;napUntil=0;let x=(e.fine?.x??e.x+.5)*cell.w,y=(e.fine?.y??e.
+y+.5)*cell.h,type={down:"down",up:"up",move:"move"}[e.type];type?point(type,x,y,e.button==="right"?2:e.button==="middle"?1:0):e.type==="leave"&&emit("pointerout",{relatedTarget:null,
+pointerType:"mouse"})})),Box({width:"100%",height:"100%",justifyContent:"center",children:[Box({width:wide||columns||"100%",height:rows||"100%",flexShrink:0,children:sheets[sheet]||
+[]})]})}export{Stage as default,stop};

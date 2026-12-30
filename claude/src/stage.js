@@ -17,6 +17,7 @@ import { picture, scenery } from './pictures.js';
 import { createBook } from './album.js';
 import { packs } from 'mascots';
 import { Animator } from '../../player/animator.js';
+import { dayOf, mostOf } from '../../player/rules.js';
 import { nap } from '../../player/nap.js';
 import { Pet } from '../../player/pet.js';
 import { reuse, thrift } from './reuse.js';
@@ -217,8 +218,50 @@ function start(surface) {
 }
 
 /* ---- what the hooks say ---- */
+/* what can be brought back for a moment: { text, back } */
+let undo = null;
+const offer = (text, back) => {
+  const mine = (undo = { text, back });
+  setTimeout(() => {
+    if (undo === mine) undo = null;
+    stale = true;
+  }, 8000);
+};
 const ASKS = {
   feed: (id, food) => store.pet(id)?.feed(food),
+  feedAll() {
+    for (const id of store.settings.pets) {
+      const food = mostOf(store.pack(id), store.save.pets[id], store.settings);
+      if (food) store.pet(id)?.feed(food.id);
+    }
+  },
+  hush: how => store.hush(how),
+  keepLook: id => store.keepLook(id),
+  dealLook: id => store.dealLook(id),
+  putLook: (id, n) => store.putLook(id, store.settings.looks[id]?.[n]),
+  dropLook(id, n, name) {
+    const { looks } = store.settings;
+    if (!looks[id]?.[n]) return;
+    store.dropLook(id, looks[id][n]);
+    offer(speak('gone', { name }), () => store.set({ looks }));
+  },
+  daily(id, on) {
+    const { [id]: _, ...rest } = store.settings.daily;
+    store.set({ daily: on ? { ...rest, [id]: dayOf(new Date()) } : rest });
+  },
+  group(name) {
+    const { groups, pets } = store.settings;
+    store.set({ groups: [...groups.filter(g => g.name !== name), { name, pets: [...pets] }] });
+  },
+  dropGroup(name) {
+    const { groups } = store.settings;
+    store.set({ groups: groups.filter(g => g.name !== name) });
+    offer(speak('gone', { name }), () => store.set({ groups }));
+  },
+  undo() {
+    undo?.back();
+    undo = null;
+  },
   trick: id => store.pet(id)?.trick(),
   secret: (id, what) => store.pet(id)?.secret(what),
   fetch: id => store.pet(id)?.fetch(),
@@ -234,7 +277,11 @@ const ASKS = {
   put: (id, piece) => store.putOn(id, piece),
   colour: (id, colour) => store.colour(id, colour),
   restart: id => store.restart(id === 'all' ? undefined : id),
-  reset: () => store.reset(),
+  reset() {
+    const before = { ...store.settings };
+    store.reset();
+    offer(speak('resetDone'), () => store.set(before));
+  },
   dismiss: () => store.dismiss(),
   thank: () => store.thank(),
   book: (...a) => book.ask(...a),
@@ -434,7 +481,7 @@ function beat(surface) {
   if (stale && t0 - menuAt > 500) {
     stale = false;
     menuAt = t0;
-    tell({ menu: { ...menuOf(store, focus), book: book.stand.menu } });
+    tell({ menu: { ...menuOf(store, focus), book: book.stand.menu, undo: undo?.text } });
   }
   const t1 = performance.now(),
     list = scene(t1),
