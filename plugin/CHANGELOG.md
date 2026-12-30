@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.8.0 — 2026-12-30
+
 - **A calmer panel.** Five tabs, and a page shows what you came for: the snacks they have, your favourites, and rows that open when you want them. **All 7 snacks** shows the ones that are empty, too. The settings are behind the gear on the picture, as a page of their own with a **search**. Explanations are behind the "?", and what most people never touch is under **More about …**.
 - **Undo.** Reset settings, something you removed: a line at the bottom brings it back for a few seconds.
 - **Quiet for a while.** The sun on the picture asks for how long: 30 minutes, an hour, until tomorrow, or until you turn it off.
