@@ -36,7 +36,7 @@ import { createQuick } from './quick.js';
 import { reach } from './reach.js';
 import { extra } from './settings.js';
 import { timePage } from './time.js';
-import { LINUX, MAC, NO_WINDOWS, WORDS as MINE } from './words.js';
+import { LINUX, MAC, NO_OVER, NO_WINDOWS, WORDS as MINE } from './words.js';
 
 const OURS = '.pxm-panel, .pxm-book, .pxm-menu', // what wants the keyboard
   CORNER = 8, // px: the panel is round there
@@ -61,6 +61,7 @@ async function begin() {
   if (can.linux) Object.assign(WORDS, LINUX);
   if (can.mac) Object.assign(WORDS, MAC);
   if (!can.windows) Object.assign(WORDS, NO_WINDOWS);
+  if (!can.over || !can.windows) Object.assign(WORDS, NO_OVER);
   let own = kept.own,
     life = null,
     hung = null, // the picture frame
@@ -81,17 +82,17 @@ async function begin() {
     onMenu: (id, keys) => !open && !!quick?.show(id, keys),
     starter: true,
     points: !can.blind, // nobody says where the pointer is there, so no games that follow it
-    invites: () => !open && !locked && !focus.on && !quick?.open && !desk.now?.full,
+    invites: () => !open && !locked && !focus.on && !quick?.open && !desk.quiet,
     places: desk.places.filter(p => can.windows || p.id !== 'windows'),
     screens: desk.screens,
     emojis: true,
     elsewhere: away,
     snail: { runsOn: 30, hush: () => focus.on },
     stories: { hush: () => focus.on },
-    hush: () => focus.on || locked || !!desk.now?.full, // no birthday over a film either
+    hush: () => focus.on || locked || desk.quiet, // no birthday over a film either
     naps: () => !open && LEAST, // every edge they stand on comes with a message, see 'desk'
     /* nothing to be heard over a film, or while you are away */
-    heard: () => !locked && !!desk.now?.at && !desk.now.full,
+    heard: () => !locked && !!desk.now?.at && !desk.quiet,
     /* the real window they came down on, and only when you want it: some scenes ask for it by themselves */
     quakes: ({ on, force }) => {
       const l = store.settings.shake && desk.lineOf(store.world.surface(on)?.el);
@@ -359,19 +360,25 @@ async function begin() {
   let solid = false,
     at = null,
     down = false;
-  const touch = () => {
-    if (down) return;
-    if (can.boxes) {
-      const l = reach(),
-        now = JSON.stringify(l);
-      if (now !== solid) desktop.say('solid', ((solid = now), l));
-      return;
-    }
-    if (!at) return;
-    const e = document.elementFromPoint(at.x, at.y),
-      on = !!e && e !== document.documentElement && e !== document.body;
-    if (on !== solid) desktop.say('solid', (solid = on));
-  };
+  /* In front of a program in full screen every click is for the program: only what you have opened yourself takes one */
+  const found = ({ x, y }) => {
+      const e = document.elementFromPoint(x, y),
+        [a, b] = desk.now?.at || [0, 0];
+      return e && desk.over(x + a, y + b) && !e.closest('#panel, #book, #menu') ? null : e;
+    },
+    touch = () => {
+      if (down) return;
+      if (can.boxes) {
+        const l = reach(),
+          now = JSON.stringify(l);
+        if (now !== solid) desktop.say('solid', ((solid = now), l));
+        return;
+      }
+      if (!at) return;
+      const e = found(at),
+        on = !!e && e !== document.documentElement && e !== document.body;
+      if (on !== solid) desktop.say('solid', (solid = on));
+    };
   addEventListener(
     'pointermove',
     e => {
@@ -414,7 +421,7 @@ async function begin() {
     if (down) return;
     at = p;
     /* on what it is over, so that things say what they are */
-    (document.elementFromPoint(p.x, p.y) || document.documentElement).dispatchEvent(
+    (found(p) || document.documentElement).dispatchEvent(
       new PointerEvent('pointermove', { clientX: p.x, clientY: p.y, pointerType: 'mouse', isPrimary: true, bubbles: true }),
     );
     touch();
@@ -543,7 +550,7 @@ async function begin() {
     keep: m => album.put(m),
     back: p => album.keep(p.id, 'airmail'),
     named: () => friends.named(),
-    busy: () => !!focus?.on || store.world.mode() !== 'off' || desk.now?.full,
+    busy: () => !!focus?.on || store.world.mode() !== 'off' || desk.quiet,
   });
   /* A picture can be dropped on a mascot or on the panel */
   const carries = e => !!e.dataTransfer?.types.includes('Files');
@@ -560,7 +567,15 @@ async function begin() {
   });
   desktop.on('snap', () => album.open || snap());
   moments.start();
-  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe, t: say });
+  const asked = createAsked({
+    root: $('shot'),
+    desk,
+    store,
+    album,
+    closed: () => !open && !desk.now?.over?.length,
+    asks: () => own.askMe,
+    t: say,
+  });
   quick = createQuick({
     friends,
     cards,

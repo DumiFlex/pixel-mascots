@@ -130,14 +130,13 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
 .pxm-programs {
   margin-top: 6px;
 }
-.pxm-programs label {
+.pxm-programs > div {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 42px;
-  cursor: pointer;
 }
-.pxm-programs label + label {
+.pxm-programs > div + div {
   border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);
 }
 .pxm-programs :is(img, i) {
@@ -153,6 +152,24 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   text-align: center;
   text-box: trim-both cap alphabetic;
 }
+.pxm-programs .pxm-heads {
+  justify-content: flex-end;
+  gap: 0;
+  min-height: 28px;
+}
+.pxm-programs .pxm-heads b {
+  width: 76px;
+  font-size: 13px;
+  text-align: center;
+}
+.pxm-programs .pxm-flips {
+  display: flex;
+  flex: none;
+  overflow: visible;
+}
+.pxm-programs .pxm-flips > * {
+  margin-inline: calc((76px - 38px) / 2);
+}
 .pxm-programs span {
   flex: 1;
   min-width: 0;
@@ -160,10 +177,7 @@ html:not(.keys) #panel :is(button, summary, a, input[type='checkbox'], input[typ
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pxm-programs small {
-  flex: none;
-}
-.pxm-programs .pxm-closed :is(img, i, span) {
+.pxm-programs .pxm-closed :is(img, i, span:not(.pxm-flips)) {
   opacity: 0.55;
 }
 /* ---- the timer and the reminders ---- */

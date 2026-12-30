@@ -33,14 +33,20 @@ const text = x => typeof x === 'string' && x.length > 0 && x.length < 200;
 const KEYS = /^(?=.*(?:Ctrl|Alt)\+)(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/;
 const key = x => (typeof x === 'string' && KEYS.test(x) ? x : '');
 const name = x => (typeof x === 'string' && x.length < 60 ? x : '');
-/* the app's own settings. off: programs they stay away from; closed: screens they stay away from; seen: names of programs */
+/* the app's own settings. off: programs they stay away from; over: programs they stay in front
+   of in full screen; closed: screens they stay away from; filled: programs that had a screen to themselves, { id, name } */
 export const cleanOwn = raw => {
   const s = raw && typeof raw === 'object' ? raw : {},
     yes = (k, usual) => (typeof s[k] === 'boolean' ? s[k] : usual);
   return {
     off: list(s.off, text, 200),
     on: list(s.on, text, 200),
+    over: list(s.over, text, 200),
     closed: list(s.closed, text, 20),
+    filled: (Array.isArray(s.filled) ? s.filled : [])
+      .filter((x, i, l) => text(x?.id) && text(x.name) && l.findIndex(y => y?.id === x.id) === i)
+      .slice(-20)
+      .map(({ id, name }) => ({ id, name })),
     music: yes('music', true),
     windows: yes('windows', true),
     power: yes('power', true),
@@ -69,3 +75,4 @@ export const choose = (own, app, off) => ({
   off: off ? [...own.off.filter(x => x !== app), app] : own.off.filter(x => x !== app),
   on: off ? own.on.filter(x => x !== app) : [...own.on.filter(x => x !== app), app],
 });
+export const chooseOver = (own, app, on) => ({ ...own, over: [...own.over.filter(x => x !== app), ...(on ? [app] : [])] });

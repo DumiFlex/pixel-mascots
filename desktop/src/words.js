@@ -23,10 +23,14 @@ export const WORDS = {
     'Once a day {who} is asked for the newest version, and for the names in the gallery of the book. Nothing about you is sent.',
 
   sApps: 'Programs',
-  appsHelp: 'Switch one off, and nobody stands on its windows or in front of them.',
-  appOn: 'on its edges',
-  appOff: 'left alone',
-  appOf: 'Mascots and {name}',
+  appsHelp: 'Edges: they may stand on its windows.',
+  overHelp:
+    'Full screen: they stay in front when it fills the screen. They make no sound there, and every click goes to the program.',
+  overNot: 'If you can’t see them in a game, set it to borderless.',
+  appEdges: 'Edges',
+  appFull: 'Full screen',
+  appOf: 'Mascots on the edges of {name}',
+  overOf: 'Mascots in front of {name} in full screen',
   startup: 'Start with Windows',
   move: 'Move all the same',
   moveHelp: 'Animations are turned off in Windows, so they hold still. Starts the app again',
@@ -36,7 +40,7 @@ export const WORDS = {
   asksYes: 'Let them move',
   asksNo: 'Keep them still',
   screens: 'Screens',
-  screensHelp: 'In full screen, in a game or a film, they leave that screen by themselves.',
+  screensHelp: 'In full screen, in a game or a film, they leave that screen by themselves, unless you choose otherwise below.',
   screenN: 'Screen {n}, {w} × {h}',
   screenLast: 'They need at least one',
   windows: 'Play with windows',
@@ -646,4 +650,8 @@ export const MAC = {
 /* and where no program may know where the others have their windows */
 export const NO_WINDOWS = {
   placesHelp: 'Click where they may go. This desktop tells no program where your windows are, so they can’t stand on them.',
+};
+/* and where nothing of ours gets in front of a program in full screen */
+export const NO_OVER = {
+  screensHelp: 'In full screen, in a game or a film, they leave that screen by themselves.',
 };

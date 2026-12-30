@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 export const linux = process.platform === 'linux',
@@ -277,4 +278,35 @@ export async function cost(seconds) {
   await wait(seconds * 1000);
   const [c1, m] = await ask();
   return { processor: Math.round(((c1 - c0) / ((Date.now() - t) / 1000)) * 100), memory: Math.round(m / 1048576) };
+}
+/* How many colours a picture of the screen has in this box: one in front of a plain window, more where somebody stands */
+export function colours(file, { x0, y0, x1, y1 }) {
+  const b = fs.readFileSync(file),
+    w = b.readUInt32BE(16),
+    h = b.readUInt32BE(20),
+    n = { 2: 3, 6: 4 }[b[25]],
+    data = [];
+  if (b[24] !== 8 || !n || b[28]) throw new Error(`not a picture this can read: ${b[24]} bits, kind ${b[25]}`);
+  for (let i = 8; i < b.length; i += 12 + b.readUInt32BE(i))
+    if (b.toString('latin1', i + 4, i + 8) === 'IDAT') data.push(b.subarray(i + 8, i + 8 + b.readUInt32BE(i)));
+  const raw = inflateSync(Buffer.concat(data)),
+    wide = w * n,
+    px = Buffer.alloc(wide * h),
+    out = new Map();
+  for (let y = 0; y < h; y++)
+    for (let i = 0, kind = raw[y * (wide + 1)]; i < wide; i++) {
+      const at = y * wide + i,
+        left = i < n ? 0 : px[at - n],
+        up = y ? px[at - wide] : 0,
+        both = y && i >= n ? px[at - wide - n] : 0,
+        p = left + up - both,
+        near = [left, up, both].reduce((a, v) => (Math.abs(p - v) < Math.abs(p - a) ? v : a), left);
+      px[at] = raw[y * (wide + 1) + 1 + i] + [0, left, up, (left + up) >> 1, near][kind];
+    }
+  for (let y = Math.max(0, Math.round(y0)); y < Math.min(h, y1); y++)
+    for (let x = Math.max(0, Math.round(x0)); x < Math.min(w, x1); x++) {
+      const c = px.toString('hex', (y * w + x) * n, (y * w + x) * n + 3);
+      out.set(c, (out.get(c) || 0) + 1);
+    }
+  return out;
 }

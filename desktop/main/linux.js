@@ -17,6 +17,7 @@ let x = null,
    types: whether we can tell that you are typing, from the pointer and from when you last did something */
 export const can = {
   windows: !wayland,
+  over: !wayland, // there a program in full screen lies over every panel
   pointer: !wayland,
   shake: !wayland,
   private: false,
