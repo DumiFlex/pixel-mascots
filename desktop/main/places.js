@@ -38,11 +38,21 @@ export function filling(windows, m) {
              doesn't go from one side to the other, as on a Mac: then the screen goes on beside it
    stayOff   (app) => true for the ones nobody may stand on or in front of
    closed    ids of screens they are to stay away from
+   stayOver  (app) => true for the ones they stay in front of, also when they fill a screen
    despite   id of a screen you want them on now, whatever fills it: you have asked for the panel
    scale     how large things are drawn, 1.5 for 150%
-   Gives { free, full, fills, floors, ceilings, edges }: the screens they can be on, whether something fills one of the others
-   and which program that is, and the places on the free ones */
-export function survey({ windows, screens, stayOff = () => false, closed = [], despite = '', scale = 1 }) {
+   Gives { free, full, fills, filled, over, floors, ceilings, edges }: the screens they can be on, whether something fills one of
+   the others and which program that is, every window that fills a screen, the screens they are on although something does
+   ({ screen, win, app }), and the places on the free ones */
+export function survey({
+  windows,
+  screens,
+  stayOff = () => false,
+  stayOver = () => false,
+  closed = [],
+  despite = '',
+  scale = 1,
+}) {
   const px = n => n * scale,
     off = windows.map((w, i) => ({ ...w, i })).filter(w => stayOff(w.app));
   /* where one of those can be seen in this strip, so whoever stands there would be in front of it */
@@ -57,12 +67,22 @@ export function survey({ windows, screens, stayOff = () => false, closed = [], d
       );
   const long = ([a, b]) => b - a >= px(SHORT);
   const fills = screens.map(m => m.id !== despite && filling(windows, m)),
-    full = screens.filter((_, i) => fills[i]);
-  let free = screens.filter(m => m.id === despite || (!closed.includes(m.id) && !full.includes(m)));
+    over = screens.flatMap((m, i) =>
+      fills[i] && stayOver(fills[i].app) && !closed.includes(m.id) ? [{ screen: m.id, win: fills[i].id, app: fills[i].app }] : [],
+    ),
+    onTop = m => over.some(o => o.screen === m.id),
+    full = screens.filter((m, i) => fills[i] && !onTop(m)),
+    gone = fills.find((w, i) => w && !onTop(screens[i]));
+  let free = screens
+    .filter(m => m.id === despite || (!closed.includes(m.id) && !full.includes(m)))
+    /* the taskbar or the Dock lies behind it, so they stand at the very bottom */
+    .map(m => (onTop(m) ? { ...m, work: { x0: m.x0, y0: m.y0, x1: m.x1, y1: m.y1 }, bar: undefined } : m));
   const floors = [],
     ceilings = [];
   for (const m of free) {
-    const { x0, y0, x1, y1 } = m.work;
+    const { x0, y0, x1, y1 } = m.work,
+      /* you want them in front of that one, whatever is chosen for its edges */
+      shy = onTop(m) ? () => [] : taken;
     /* shut: at which ends something is in the way, the side of the Dock */
     const parts = !m.bar
       ? [[x0, x1, y1]]
@@ -72,9 +92,9 @@ export function survey({ windows, screens, stayOff = () => false, closed = [], d
           [m.bar.x1 + m.bar.round, x1, m.y1, [true, false]],
         ];
     for (const [from, to, y, shut] of parts)
-      for (const [a, b] of less(to > from ? [[from, to]] : [], taken(y - px(BODY), y)).filter(long))
+      for (const [a, b] of less(to > from ? [[from, to]] : [], shy(y - px(BODY), y)).filter(long))
         floors.push({ screen: m.id, x0: a, x1: b, y, ...(shut && { shut }) });
-    for (const [a, b] of less([[x0, x1]], taken(y0, y0 + px(BODY))).filter(long))
+    for (const [a, b] of less([[x0, x1]], shy(y0, y0 + px(BODY))).filter(long))
       ceilings.push({ screen: m.id, x0: a, x1: b, y: y0 });
   }
   const edges = windows.flatMap((w, i) => {
@@ -107,7 +127,9 @@ export function survey({ windows, screens, stayOff = () => false, closed = [], d
   return {
     free,
     full: full.length > 0,
-    fills: fills.find(Boolean)?.app || '',
+    fills: gone?.app || '',
+    filled: fills.filter(Boolean),
+    over,
     floors: floors.filter(f => here(f.screen)),
     ceilings: ceilings.filter(c => here(c.screen)),
     edges: edges.filter(e => free.some(m => hits({ x0: e.x0, x1: e.x1, y0: e.y - 1, y1: e.y + 1 }, m))),

@@ -9,7 +9,7 @@ import { heard } from './plays.js';
 
 /* No shaking of windows: a Mac asks for the right to control the whole computer for that, which is too much for a joke.
    And hiding from recordings isn't something it still does for a program */
-export const can = { windows: true, pointer: true, shake: false, private: false, keys: true, types: true, mac: true },
+export const can = { windows: true, over: true, pointer: true, shake: false, private: false, keys: true, types: true, mac: true },
   begin = () => app.setActivationPolicy('accessory'); // no icon in the Dock, when it is started from its source
 
 const load = (name, where = '') => koffi.load(`/System/Library/${where}Frameworks/${name}.framework/${name}`),
