@@ -117,8 +117,8 @@ try {
     await dots();
     await tell(`new near ${right ? x1 + 10 : x0 - 310} ${y0}`);
     await wait(1500);
-    await go(...beside);
     await dots();
+    await go(...beside); // after it is there: under GNOME nobody says where the pointer has gone meanwhile
     await wait(1500);
     check('it stays while the pointer is close to it', await is('.pxm-quick:not(.pxm-going)'));
     const [a, b, c] = await spot('.pxm-quick header');

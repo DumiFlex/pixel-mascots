@@ -28,24 +28,25 @@ await page.run(() => {
   store.set({ pets: ['bruno'], surprises: 'never', things: 0, wander: 'none' });
   store.show(null);
   window.heard = [];
+  const say = desktop.say;
   for (const k of ['pointermove', 'pointerdown', 'pointerup'])
     addEventListener(k, e => heard.push([k, e.isTrusted, e.clientX, e.clientY, e.target.className || e.target.tagName]), true);
   desktop.on('pressed', p => heard.push(['pressed', p.x, p.y]));
 });
 await wait(8000);
-const look = async w => console.log('P', w, now(), await tell('ask'), JSON.stringify(await page.run(() => heard.splice(0).slice(-12))), await page.run(() => pixelMascots.quick.open));
+const look = async w => console.log('P', w, now(), JSON.parse(await tell('ask')).clicks, JSON.stringify(await page.run(() => heard.splice(0).slice(-12))), await page.run(() => pixelMascots.quick.open));
 await page.run(() => pixelMascots.store.pet('bruno').more.click());
 const [l, t, r] = await page.run(() => { const r = document.querySelector('.pxm-quick').getBoundingClientRect(); return [r.left, r.top, r.right]; });
-await tell(`at near ${Math.round(r + 10)} ${Math.round(t)}`);
+await tell(`at near ${Math.round(l - 310)} ${Math.round(t)}`);
 await wait(500);
 const at = async (x, y) => (await tell(`mouse ${Math.round(x)} ${Math.round(y)}`), await wait(250)),
   click = async () => (await tell('down'), await wait(60), await tell('up'), await wait(300));
-console.log('P card', l, t, r);
+console.log('P card', l, t, r, await page.run(() => [innerWidth, innerHeight, devicePixelRatio]));
 for (const again of [1, 2]) {
   if (!(await page.run(() => pixelMascots.quick.open))) await page.run(() => pixelMascots.store.pet('bruno').more.click());
   await wait(300);
   if (again === 2) { await at((l + r) / 2, t + 8); await look('on card'); await click(); await look('card pressed'); }
-  await at(r + 40, t + 90);
+  await at(l - 40, t + 90);
   await look('beside');
   await click();
   await look('beside pressed');
