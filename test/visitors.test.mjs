@@ -94,7 +94,7 @@ function page(t, mine = ['bruno', 'gus']) {
       perform: (...x) => world.together.played.push(x),
       remember() {},
       propose: () => ['race', world.pets[0]],
-      shared: { pets: () => world.pets.filter(p => world.together.inRoom(p) && !world.together.resting(p)) },
+      shared: { settled: true, pets: () => world.pets.filter(p => world.together.inRoom(p) && !world.together.resting(p)) },
     },
   };
   const focus = { on: false, running: false },

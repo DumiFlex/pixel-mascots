@@ -4085,7 +4085,7 @@ to,calm3(x)),x.loop(x.pick("quiet"))},9e3);s.set("listen"),await s.wait(700),s.s
 _(steps3),await s.wait(700),s.set("ears"),await says7(s,p,"Now you have stopped.",1700),await s._(g.do(async x=>(await x.stride(far3,calm3(x)),face(x,p),x.loop(x.pick("quiet"))),9e3)),
 await says7(s,p,"You are holding your breath. Don't, that is loud.",2300),await s._(g.do(x=>x.act("failed",{rate:1.3}),4e3)),await says7(s,p,"And that is your heart. It is a good o\
 ne.",2200);let near6=g.do(async x=>{await x.walk(clamp3(p.x+d*(p.half+x.half+8*u),a,b)),face(x,p),x.loop(x.pick(has12(x,"nod")?"nod":"party")),await x.wait(3600),await x.act("done")},
-14e3);s.set("nod");let n=0;s.every(420,()=>{n++<14&&s.sound("drum",{loud:n%2?.7:.4})}),await s._(near6),await s.play("hearts"),s.world.count(p,"overheard")}}};var TURN=4e4,SMALL2=8e3,NEAR2=24;function places2(halves,wide3,luck){let gap=halves.map((_,i)=>1.15+luck(`gap${i}`)*.9),size2=i=>halves[i]*2*gap[i],all2=halves.reduce((n,_,i)=>n+size2(
+14e3);s.set("nod");let n=0;s.every(420,()=>{n++<14&&s.sound("drum",{loud:n%2?.7:.4})}),await s._(near6),await s.play("hearts"),s.world.count(p,"overheard")}}};var TURN=5e4,SMALL2=8e3,NEAR2=24;function places2(halves,wide3,luck){let gap=halves.map((_,i)=>1.15+luck(`gap${i}`)*.9),size2=i=>halves[i]*2*gap[i],all2=halves.reduce((n,_,i)=>n+size2(
 i),0),k=Math.min(1,wide3/Math.max(1,all2)),x=(wide3-all2*k)*luck("where");return halves.map((half2,i)=>{let at3=x+size2(i)*k/2;return x+=size2(i)*k,clamp3(at3,Math.min(half2,wide3/
 2),Math.max(wide3-half2,wide3/2))})}var mixed=(list4,luck)=>list4.map((x,i)=>[luck(`order${i}`),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]),Room=class{constructor(together){
 this.t=together,this.on=""}get w(){return this.t.world}get now(){let r=this.t.room;return r?.clock?r:null}luck(...what2){return luckOf(this.now.seed,what2.join(":"))}pets(rests=!1){
@@ -4099,14 +4099,15 @@ return p.x}async to(p,x,how){let s=this.stage(p);s&&(p.roof&&await p.down(),p.ke
 if(!this.now||!this.t.inRoom(p))return!1;if(this.t.resting(p)){if(!p.friend)return!1;if(p.asleep||p.busy||p.status!=="idle"||w.still)return!0;let x2=this.bed(p);return p.key===this.
 on&&Math.abs(p.x-x2)<NEAR2*w.unit?p.sleep():p.go(()=>this.to(p,x2)),p.dozed=!0,!0}if(p.asleep)return p.dozed&&p.go(()=>p.back()),p.dozed=!1,!0;if(p.busy||p.status!=="idle")return!0;
 if(p.food)return void p.go(()=>p.dine())||!0;if(w.still||w.calm()||this.t.hush?.open||!p.friend&&!this.playing&&(w.odds.due("fresh")||w.odds.due("egg"))&&p.secret())return!0;let t=this.
-now.clock(),i=this.now.ids.indexOf(p.id),turn3=Math.floor(t/TURN),k=t-turn3*TURN>this.luck(turn3,"sets off",i)*TURN*.35?turn3:turn3-1,x=this.seat(p,k);if(x===void 0)return!0;if(p.key!==
+now.clock(),i=this.now.ids.indexOf(p.id),turn3=Math.floor(t/TURN),k=t-turn3*TURN>this.luck(turn3,"sets off",i)*TURN*.08?turn3:turn3-1,x=this.seat(p,k);if(x===void 0)return!0;if(p.key!==
 this.on||Math.abs(p.x-x)>NEAR2*w.unit)return p.go(async()=>{await this.to(p,x,this.luck(k,"runs",i)<.3?"run":void 0);let q=this.beside(p);q&&(p.dir=q.x<p.x?-1:1),p.loop(p.idle())}),
-!0;let n=Math.floor((t+i*2300)/SMALL2);if(p.did===n)return!0;let late2=p.did===void 0||(t+i*2300)%SMALL2>2500;return p.did=n,late2||this.small(p,n,i),!0}get playing(){return this.w.
-pets.some(p=>this.t.inRoom(p)&&(p.scene?.shared||p.scene?.secret))}beside(p){return this.pets().filter(q=>q!==p&&q.key===p.key).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]}small(p,n,i){
-let r=this.luck(n,"small",i),from=l=>l[Math.floor(this.luck(n,"which",i)*l.length)],{states}=p.pack,play=(q2,id4)=>q2.go(async()=>(await q2.play(id4),await q2.back()));if(r<.3)return;
-if(r<.7)return void play(p,from(states.moment||states.idle));let q=this.beside(p),kind2=from(["hello","meet","tickle","meet"].filter(x=>states[x]));if(!q||q.busy||q.asleep||q.held||
-q.air||!kind2)return void play(p,from(states.idle));p.dir=q.x<p.x?-1:1,play(p,states[kind2][0]),q.go(async()=>{q.dir=p.x<q.x?-1:1,q.loop(q.idle()),await q.wait(900),await q.play((q.
-pack.states[kind2==="tickle"?"tickle":"meet"]||q.pack.states.idle)[0]),await q.back()})}};var COLOURS2=["#ff5f6d","#ffd45e","#5fd0c0","#c39bff","#7fd46a","#6cc4ec"],rnd10=(a,b)=>a+Math.random()*(b-a),poof2=(s,p)=>{if(p.pack.costume)for(let i=0;i<12;i++)s.bit(p.x+rnd10(-1,
+!0;let n=Math.floor((t+i*2300)/SMALL2);if(p.did===n)return!0;let late2=p.did===void 0||(t+i*2300)%SMALL2>2500;return p.did=n,late2||this.small(p,n,i),!0}get settled(){let t=this.now?.
+clock()||0,part5=t%TURN/TURN,l=this.pets();return part5>.25&&part5<.85&&l.every(p=>p.key!==this.on||Math.abs(p.x-this.seat(p,Math.floor(t/TURN)))<NEAR2*2*this.w.unit||p.held||p.air)}get playing(){
+return this.w.pets.some(p=>this.t.inRoom(p)&&(p.scene?.shared||p.scene?.secret))}beside(p){return this.pets().filter(q=>q!==p&&q.key===p.key).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(
+b.x-p.x))[0]}small(p,n,i){let r=this.luck(n,"small",i),from=l=>l[Math.floor(this.luck(n,"which",i)*l.length)],{states}=p.pack,play=(q2,id4)=>q2.go(async()=>(await q2.play(id4),await q2.
+back()));if(r<.3)return;if(r<.7)return void play(p,from(states.moment||states.idle));let q=this.beside(p),kind2=from(["hello","meet","tickle","meet"].filter(x=>states[x]));if(!q||q.
+busy||q.asleep||q.held||q.air||!kind2)return void play(p,from(states.idle));p.dir=q.x<p.x?-1:1,play(p,states[kind2][0]),q.go(async()=>{q.dir=p.x<q.x?-1:1,q.loop(q.idle()),await q.wait(
+900),await q.play((q.pack.states[kind2==="tickle"?"tickle":"meet"]||q.pack.states.idle)[0]),await q.back()})}};var COLOURS2=["#ff5f6d","#ffd45e","#5fd0c0","#c39bff","#7fd46a","#6cc4ec"],rnd10=(a,b)=>a+Math.random()*(b-a),poof2=(s,p)=>{if(p.pack.costume)for(let i=0;i<12;i++)s.bit(p.x+rnd10(-1,
 1)*p.half,p.y-rnd10(.1,1)*p.high,{color:one(["#ffffff","#cfc8d4","#a59fae"]),size:rnd10(4,8)*s.u,to:[[rnd10(-14,14)*s.u,rnd10(-16,-4)*s.u,0]],ms:rnd10(350,650)})},COURSE=700;function planRace(l,shared){
 let out2=l.map(x=>({...x,late:0,time:COURSE/x.pace+x.fall}));if(!shared)return out2;let order2=[...out2].sort((a,b)=>a.time-b.time||a.at-b.at);return order2[0].fall&&order2[1]&&order2.
 splice(0,2,order2[1],order2[0]),order2.reduce((a,b)=>{let time=Math.max(b.time,a.time*1.06);return b.fall?b.late=time-b.time:b.pace=COURSE/time,b.time=time,b}),out2}var LINED_UP=9e3,

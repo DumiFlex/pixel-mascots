@@ -50,6 +50,8 @@ jobs:
       - run: node desktop/try/mail.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/drag.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/tools.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
+      - run: node desktop/try/friends.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/friends
+      - run: node desktop/try/back.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -138,6 +140,7 @@ jobs:
       - run: node desktop/try/stream.mjs "$APP" "$OUT"
       - run: node desktop/try/quick.mjs "$APP" "$OUT" --keys
       - run: node desktop/try/mail.mjs "$APP" "$OUT"
+      - run: node desktop/try/back.mjs "$APP"
       - run: node desktop/try/games.mjs "$APP" "$OUT" --keys
       - run: npm --prefix relay ci && node desktop/try/friends.mjs "$APP" "$OUT"
       - run: node desktop/try/drag.mjs "$APP" "$OUT"

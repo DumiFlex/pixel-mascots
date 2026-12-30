@@ -56,6 +56,10 @@ test('a game takes its screen, a maximised window doesn’t', () => {
   assert.equal(s.full, true);
   assert.equal(survey({ windows: [{ ...game, maximised: true }], screens: [main] }).free.length, 1);
   assert.equal(survey({ windows: [game], screens: [main] }).free.length, 0);
+  /* you ask for the panel: then they are there all the same, and otherwise it is known what is in the way */
+  assert.equal(survey({ windows: [game], screens: [main], despite: 'main' }).free.length, 1);
+  assert.equal(survey({ windows: [game], screens: [main], closed: ['main'], despite: 'main' }).free.length, 1);
+  assert.equal(survey({ windows: [{ ...game, app: 'game.exe' }], screens: [main] }).fills, 'game.exe');
   assert.equal(filling([win('note', 100, 100, 500, 500), game], main)?.id, 'game', 'a small window over a film changes nothing');
   assert.equal(filling([win('big', 100, 0, 1900, 1000), game], main), null, 'a large one over it does');
   assert.equal(filling([{ ...game, glass: true }], main), null);

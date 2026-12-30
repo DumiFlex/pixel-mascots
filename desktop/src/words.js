@@ -413,7 +413,7 @@ export const WORDS = {
   friendKnocks: 'Knocking …',
   friendSend: 'Send home',
   friendRoom: 'Together, {n} of 6',
-  friendRoomHelp: 'What you press here, everybody sees. Quiet hours, your own timer and full screen send everybody home.',
+  friendRoomHelp: 'What you press here, everybody sees. Your own timer sends everybody home.',
   friendWave: 'Wave',
   friendDance: 'Everybody dance',
   friendLeave: 'Say bye',

@@ -6,7 +6,7 @@
    In between each of them does something small now and then. */
 import { clamp, luckOf } from './rules.js';
 
-export const TURN = 40_000, // ms until they stand somewhere else
+export const TURN = 50_000, // ms until they stand somewhere else
   SMALL = 8000, // ms from one small thing of a mascot to its next
   NEAR = 24; // drawn pixels: closer to its place than that it stays where it is
 
@@ -129,7 +129,7 @@ export class Room {
       i = this.now.ids.indexOf(p.id),
       turn = Math.floor(t / TURN),
       /* not all of them at once */
-      k = t - turn * TURN > this.luck(turn, 'sets off', i) * TURN * 0.35 ? turn : turn - 1,
+      k = t - turn * TURN > this.luck(turn, 'sets off', i) * TURN * 0.08 ? turn : turn - 1,
       x = this.seat(p, k);
     if (x === undefined) return true;
     if (p.key !== this.on || Math.abs(p.x - x) > NEAR * w.unit) {
@@ -147,6 +147,20 @@ export class Room {
     p.did = n;
     if (!late) this.small(p, n, i);
     return true;
+  }
+  /* Do they stand where they do on every screen? A scene that begins on the way there begins with everybody somewhere else on each of
+     them, and looks like another one */
+  get settled() {
+    const t = this.now?.clock() || 0,
+      part = (t % TURN) / TURN,
+      l = this.pets();
+    return (
+      part > 0.25 &&
+      part < 0.85 &&
+      l.every(
+        p => p.key !== this.on || Math.abs(p.x - this.seat(p, Math.floor(t / TURN))) < NEAR * 2 * this.w.unit || p.held || p.air,
+      )
+    );
   }
   /* is something going on that is for everybody? */
   get playing() {
