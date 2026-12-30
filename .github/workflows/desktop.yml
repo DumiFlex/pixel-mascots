@@ -120,7 +120,8 @@ jobs:
       # the chat that pictures are dragged into runs on Electron itself
       - run: node desktop/node_modules/electron/install.js
       # in a pull request the packer leaves the signature out by itself. Ours is the free one, so there is no secret in it
-      - run: npm run dist:mac
+      # now and then macOS can't let go of the disk image it has just written (hdiutil: Resource busy): once more, then
+      - run: npm run dist:mac || { sleep 20; npm run dist:mac; }
         working-directory: desktop
         env:
           CSC_FOR_PULL_REQUEST: true

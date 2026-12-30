@@ -85,7 +85,8 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: desktop
-      - run: npm run dist:mac
+      # now and then macOS can't let go of the disk image it has just written (hdiutil: Resource busy): once more, then
+      - run: npm run dist:mac || { sleep 20; npm run dist:mac; }
         working-directory: desktop
       - run: codesign --verify --deep --strict desktop/dist/mac*/*.app
       # a small Dock leaves room on either side of it, so they are tried there too

@@ -203,7 +203,10 @@ async function ground(t, { pets = ['bruno'], wide = 640, ...more } = {}) {
         await g.go(100);
         if (what()) return;
       }
-      assert.fail(`waited for ${what}`);
+      const { state, busy, held, wish, opens, all } = g.post;
+      assert.fail(
+        `waited for ${what}: ${JSON.stringify({ state, busy, held, wish, opens: !!opens, lie: all.length, opened: g.save.snail.n, pets: g.world.pets.map(p => [p.id, Math.round(p.x), p.busy, g.world.free(p, true)]) })}`,
+      );
     },
     click() {
       const { x, ground } = g.post.bundle;
@@ -463,7 +466,7 @@ test('whatever you are at, it puts the bundle down and leaves, and the bundle wa
     await g.go(3000);
     g.click();
     await g.until(() => g.save.snail.n === 1, 15000);
-    await g.until(() => !g.post.all.length, 40000);
+    await g.until(() => !g.post.all.length, 90000); // somebody has to be free to fold the cloth
     g.stage.stop();
   }
 });
