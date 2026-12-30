@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
+
 ## 0.6.0
 
 - **The app speaks your language.** English, German, Spanish, French, Japanese, Portuguese, Russian and Chinese: the panel, the book, the newspaper, the stream window, the menu by the clock and what the mascots say. It takes the language of your system. **Settings › App › Language** has another one, and it changes at once.
