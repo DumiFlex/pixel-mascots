@@ -40,33 +40,47 @@ export const extra =
           clearInterval(again);
         };
       }, []);
-      const pick = (id, away) => {
-        desktop.say('own', { app: id, off: away });
+      const pick = (id, change) => {
+        desktop.say('own', { app: id, ...change });
         asked.current++;
-        set(l.map(x => (x.id === id ? { ...x, off: away } : x)));
+        set(l.map(x => (x.id === id ? { ...x, ...change } : x)));
       };
+      const { over, mac, linux } = own().can,
+        flip = (p, label, checked, change) =>
+          h('input', {
+            type: 'checkbox',
+            role: 'switch',
+            className: 'pxm-switch',
+            'aria-label': t(label, { name: p.name }),
+            title: t(label, { name: p.name }),
+            disabled: off,
+            checked,
+            onChange: e => pick(p.id, change(e.target.checked)),
+          });
       return h(
         Field,
-        { label: t('sApps'), help: t('appsHelp'), tall: true },
+        {
+          label: t('sApps'),
+          help: [t('appsHelp'), over && t('overHelp'), over && !mac && !linux && t('overNot')].filter(Boolean).join(' '),
+          tall: true,
+        },
         h(
           'div',
           { className: 'pxm-programs' },
+          over &&
+            h('div', { className: 'pxm-heads', 'aria-hidden': true }, h('b', null, t('appEdges')), h('b', null, t('appFull'))),
           l.map(p =>
             h(
-              'label',
+              'div',
               { key: p.id, className: p.open ? '' : 'pxm-closed' },
               p.icon ? h('img', { src: p.icon, alt: '' }) : h('i', null, p.name[0]),
               h('span', { title: p.id }, p.name),
-              h('small', null, t(p.off ? 'appOff' : 'appOn')),
-              h('input', {
-                type: 'checkbox',
-                role: 'switch',
-                className: 'pxm-switch',
-                'aria-label': t('appOf', { name: p.name }),
-                disabled: off,
-                checked: !p.off,
-                onChange: e => pick(p.id, !e.target.checked),
-              }),
+              h(
+                'span',
+                { className: 'pxm-flips' },
+                flip(p, 'appOf', !p.off, on => ({ off: !on })),
+                over && flip(p, 'overOf', !!p.over, on => ({ over: on })),
+              ),
             ),
           ),
         ),

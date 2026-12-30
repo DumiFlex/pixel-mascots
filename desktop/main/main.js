@@ -29,7 +29,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as backups from './backup.js';
-import { choose, cleanOwn, files, staysOff } from './files.js';
+import { choose, chooseOver, cleanOwn, files, staysOff } from './files.js';
 import { createFriends } from './friends.js';
 import { cleanEar, createEar } from './ear.js';
 import { createEars, createKeys, pretended } from './ears.js';
@@ -52,6 +52,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)),
   FAST = 16, // ms between two looks while a window moves
   SLOW = 60, // and while nothing does
   ALL = 250, // ms between two looks at everything
+  STAYS = 4000, // ms something fills a screen before it counts: a program for screenshots does that for a moment too
   QUIET = 30_000; // ms without a word from the page: then it hangs
 const icon = f => path.join(here, '../icons', f),
   linux = process.platform === 'linux',
@@ -340,13 +341,25 @@ async function start() {
 
   /* ---- what the page has to know ---- */
   let despite = '', // the screen the panel comes up on although a program fills it, see settings()
-    hides = ''; // why nobody can see them
+    hides = '', // why nobody can see them
+    filler = null; // the last program that had a screen to itself: { id, name, since, kept }
+  /* It stands in the settings from then on, and in the menu by the clock, so you can choose it when it no longer runs */
+  function filled(l) {
+    const w = l.find(q => q.file && q.app);
+    if (!w) return filler && !filler.kept && (filler = null);
+    if (filler?.id !== w.app) filler = { id: w.app, name: win.nameOf(w.file), since: Date.now(), kept: false };
+    if (filler.kept || Date.now() - filler.since < STAYS) return;
+    filler.kept = true;
+    const { id, name } = filler;
+    own = cleanOwn({ ...own, filled: [...own.filled.filter(x => x.id !== id), { id, name: name.slice(0, 190) }] });
+    store.write('app', own);
+    menu();
+  }
   function look(fresh) {
     if (!ready) return false;
     if (fresh) {
       cached = win.windows(ours()).map(shakes.still);
       playing = win.playing();
-      if (shown) win.above(hwnd);
     } else {
       /* only the ones that matter right now: what they stand on, and what you may be dragging */
       const front = win.front();
@@ -354,8 +367,21 @@ async function start() {
     }
     const s = scale(),
       o = all(),
-      map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, despite, scale: s });
-    game = map.full || playing;
+      map = survey({
+        windows: cached,
+        screens: monitors,
+        stayOff: x => staysOff(own, x),
+        stayOver: x => win.can.over && own.over.includes(x),
+        closed: own.closed,
+        despite,
+        scale: s,
+      });
+    if (fresh) {
+      const tops = map.over.map(x => x.win);
+      if (shown) win.above(hwnd, tops);
+      if (win.can.over) filled(map.filled);
+    }
+    game = map.full || map.over.length > 0 || playing;
     edges = name(map.edges, edges, () => `w${++count}`);
     /* a floor belongs to its screen and keeps its name while other screens come and go, so nobody is moved along with it */
     const named = (l, was) =>
@@ -384,6 +410,7 @@ async function start() {
       h: (o.y1 - o.y0) / s,
       at: shown ? [x(shown.x0), y(shown.y0)] : null,
       full: map.full,
+      over: map.over.map(x => x.screen),
       game,
       screens: map.free.map(m => ({
         id: m.id,
@@ -775,12 +802,14 @@ async function start() {
   };
   ipcMain.on(
     'own',
-    mine(({ startup, app: program, off, ...change }) => {
+    mine(({ startup, app: program, off, over, ...change }) => {
       if (typeof startup === 'boolean') {
         if (win.startup) win.startup.set(startup);
         else app.setLoginItemSettings({ openAtLogin: startup });
       }
-      set(typeof program === 'string' ? choose(own, program, !!off) : change);
+      if (typeof program !== 'string') set(change);
+      else set(typeof over === 'boolean' ? chooseOver(own, program, over) : choose(own, program, !!off));
+      menu();
     }),
   );
   ipcMain.on(
@@ -856,11 +885,19 @@ async function start() {
         name: win.nameOf(file),
         icon: icons.get(file),
         off: staysOff(own, id),
+        over: own.over.includes(id),
         open: true,
       })),
-      ...[...new Set([...own.off, ...own.on])]
+      ...[...new Set([...own.off, ...own.on, ...own.over, ...own.filled.map(x => x.id)])]
         .filter(id => !open.has(id))
-        .map(id => ({ id, name: id.replace(/\.(exe|app)$/, ''), icon: '', off: staysOff(own, id), open: false })),
+        .map(id => ({
+          id,
+          name: own.filled.find(x => x.id === id)?.name || id.replace(/\.(exe|app)$/, ''),
+          icon: '',
+          off: staysOff(own, id),
+          over: own.over.includes(id),
+          open: false,
+        })),
     ].sort((a, b) => a.name.localeCompare(b.name));
   });
 
@@ -1157,6 +1194,19 @@ async function start() {
         { type: 'separator' },
         { label: out ? 'Send them away' : 'Bring them back', click: () => show(!out) },
         { label: 'Everybody back home', enabled: out, click: () => send('home') },
+        ...(filler?.kept
+          ? [
+              {
+                label: `Stay in front of ${filler.name.replaceAll('&', '&&')} in full screen`,
+                type: 'checkbox',
+                checked: own.over.includes(filler.id),
+                click: x => {
+                  set(chooseOver(own, filler.id, x.checked));
+                  menu();
+                },
+              },
+            ]
+          : []),
         { type: 'separator' },
         time.run
           ? { label: time.run.part === 'rest' ? 'Stop the break' : 'Stop focusing', click: () => asked('stop') }

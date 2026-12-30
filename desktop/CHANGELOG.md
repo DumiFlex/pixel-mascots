@@ -8,6 +8,7 @@
 - Fixed: when Windows or a graphics driver stops the window the mascots live in, it comes back by itself instead of leaving an empty screen.
 - Fixed: the panel opens from the icon by the clock also while a program fills every screen, and the icon says why nobody is to be seen.
 - New: `log.txt` beside your settings notes when the line or the window broke. It stays on your computer and names no friends.
+- **Pick programs they stay in front of in full screen.** Under **Settings › Places › Programs** every program has a second switch, **Full screen**: with it they no longer leave when that game or film fills the screen. They stand at the very bottom there, make no sound, and every click goes to the program. Once a program has been in full screen, you can also tick it in the menu of the icon by the clock. It is off for every program from the start. If you can’t see them in a game, set it to borderless. On Linux this needs X11.
 
 ## 0.5.1
 

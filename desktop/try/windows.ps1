@@ -58,6 +58,7 @@ $timer.Add_Tick({
       }
       'min' { $forms[$c[1]].WindowState = 'Minimized' }
       'normal' { $f = $forms[$c[1]]; $f.FormBorderStyle = 'Sizable'; $f.WindowState = 'Normal' }
+      'top' { $forms[$c[1]].TopMost = $c[2] -eq 'on' } # in front of everything, as many games are
       'max' { $forms[$c[1]].WindowState = 'Maximized' }
       'full' { $f = $forms[$c[1]]; $f.WindowState = 'Normal'; $f.FormBorderStyle = 'None'; $f.WindowState = 'Maximized' }
       'fence' { [System.Windows.Forms.Cursor]::Clip = New-Object System.Drawing.Rectangle ([int]$c[1]), ([int]$c[2]), ([int]$c[3]), ([int]$c[4]) }
