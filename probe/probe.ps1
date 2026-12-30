@@ -56,7 +56,7 @@ $u="file:///"+$page.Replace('\','/')
 reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
 Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
-Start-Process notepad.exe; Start-Sleep 10
+Start-Process explorer.exe "shell:AppsFolder\Microsoft.WindowsNotepad_8wekyb3d8bbwe!App"; Start-Sleep 12
 Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker,SearchHost,StartMenuExperienceHost,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 2
 $h=(Get-Process notepad | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).MainWindowHandle
