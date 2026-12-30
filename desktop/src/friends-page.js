@@ -2,6 +2,7 @@
    main/friends.js. */
 import { codeIn, nameIn } from '../main/codes.js';
 import { CROSS } from '../../plugin/src/pieces.js';
+import { useTyped } from './typed.js';
 
 /* friends: see friends.js   time(): see main/timer.js   ours: the mascots everybody has   mail(how): see page.js   own(): the app's settings */
 export const friendsPage =
@@ -51,8 +52,7 @@ export const friendsPage =
     }
     /* What you call somebody, and nobody but you ever sees that. Empty, it is what they call themselves */
     function Name({ f }) {
-      const [text, set] = React.useState(f.given);
-      React.useEffect(() => set(f.given), [f.given]);
+      const [text, set] = useTyped(React, f.given);
       const done = () => text.trim() !== f.given && ask('name', { code: f.code, name: text });
       return h('input', {
         type: 'text',
@@ -197,11 +197,10 @@ export const friendsPage =
     /* the name you go by. Whoever has given you one of their own sees that instead */
     function Called() {
       const { called } = own(),
-        [name, set] = React.useState(called),
+        [name, set] = useTyped(React, called),
         now = React.useRef(),
         save = () => nameIn(now.current) !== own().called && desktop.say('own', { called: nameIn(now.current) });
       now.current = name;
-      React.useEffect(() => set(called), [called]);
       React.useEffect(() => () => void save(), []); // the panel closes while you are still in there
       return h(
         'label',

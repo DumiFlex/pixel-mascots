@@ -4,6 +4,7 @@ import { LENGTHS, RESTS, ROUNDS, lasts, leftOf, todayOf } from '../main/timer.js
 import { CROSS } from '../../plugin/src/pieces.js';
 import { spelled } from './diary.js';
 import { glass } from './glass.js';
+import { useTyped } from './typed.js';
 
 const two = n => String(n).padStart(2, '0');
 const clockOf = t => `${two(new Date(t).getHours())}:${two(new Date(t).getMinutes())}`;
@@ -55,8 +56,7 @@ export const timePage =
     /* your own number of minutes stands in the bar like the others: type it, and it is chosen */
     function Long({ now, off }) {
       const own = LENGTHS.includes(now) ? '' : String(now),
-        [text, setText] = React.useState(own);
-      React.useEffect(() => setText(own), [own]);
+        [text, setText] = useTyped(React, own);
       const n = /^\d+$/.test(text) ? Number(text) : 0;
       const keep = () => (lasts(n) ? n !== now && say('focus', { minutes: n }) : setText(own));
       return h(

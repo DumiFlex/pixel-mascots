@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: on a slow computer, what you typed into a field under **Friends** or **Time** while the panel was still coming up could vanish again.
+
 ## 0.6.0
 
 - **The app speaks your language.** English, German, Spanish, French, Japanese, Portuguese, Russian and Chinese: the panel, the book, the newspaper, the stream window, the menu by the clock and what the mascots say. It takes the language of your system. **Settings › App › Language** has another one, and it changes at once.

@@ -213,17 +213,29 @@ try {
   check('new clothes are seen there too', !!(await until(async () => (await worn(b, true)) === (await worn(a, false)), 4000)));
   /* a third one, who knows only the host */
   await say(c, 'on', true);
-  await c.run(() => pixelMascots.store.show(null) || pixelMascots.store.show(pixelMascots.store.settings.pets[0], 'friends'));
-  await wait(500);
-  await c.run(() => {
-    const e = document.querySelector('.pxm-called-me input');
-    e.focus();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'Tom');
-    e.dispatchEvent(new Event('input', { bubbles: true }));
-    e.dispatchEvent(new Event('focusout', { bubbles: true })); // it isn't the window in front, so blur() does nothing
-  });
+  /* it is typed the moment the field is there, as on a computer that is slow to finish the panel: nothing of it may be lost */
+  await c.run(
+    () =>
+      new Promise(done => {
+        const { store } = pixelMascots;
+        store.show(null);
+        new MutationObserver((_, all) => {
+          const e = document.querySelector('.pxm-called-me input');
+          if (!e) return;
+          all.disconnect();
+          e.focus();
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'Tom');
+          e.dispatchEvent(new Event('input', { bubbles: true }));
+          e.dispatchEvent(new Event('focusout', { bubbles: true })); // it isn't the window in front, so blur() does nothing
+          done();
+        }).observe(document, { childList: true, subtree: true });
+        store.show(store.settings.pets[0], 'friends');
+      }),
+  );
   await wait(600);
   await shot(c, 't0-name', '.pxm-panel');
+  const typed = await c.run(() => document.querySelector('.pxm-called-me input').value);
+  check('a name typed as soon as the field is there stays', typed === 'Tom', typed);
   await c.run(() => pixelMascots.store.show(null));
   await until(async () => (await state(c)).code, 15000);
   const cc = (await state(c)).code;
