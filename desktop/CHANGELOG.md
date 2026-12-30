@@ -16,6 +16,7 @@
 - **You hear when a friend is there.** One of yours says so, with a button to visit them. Not while you focus, not when their line only broke for a moment, and there is a switch for it under **Friends**.
 - **Move the panel.** Drag it by its picture, also over to another screen. From then on it opens in that place, on the screen of the mascot you clicked. A double click on the picture puts it back into the corner.
 - **Reminders for single days, and in 10 minutes.** Pick the days one comes on, Monday and Thursday for example, or press **In 10 minutes**, **In 30 minutes** or **In an hour**. Click a reminder in the list to change it.
+- **Pick programs they stay in front of in full screen.** Under **Settings › Places › Programs** every program has a second switch, **Full screen**: with it they no longer leave when that game or film fills the screen. They stand at the very bottom there, make no sound, and every click goes to the program. Once a program has been in full screen, you can also tick it in the menu of the icon by the clock. It is off for every program from the start. If you can’t see them in a game, set it to borderless. On Linux this needs X11.
 
 ## 0.5.1
 

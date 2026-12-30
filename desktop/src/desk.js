@@ -58,6 +58,13 @@ export function createDesk({ layer, marks, over = [] }) {
     get now() {
       return desk;
     },
+    /* something has a screen to itself, whether they are in front of it or not: then nothing is heard, and nobody asks for anything */
+    get quiet() {
+      return !!desk?.full || !!desk?.over?.length;
+    },
+    /* is this point on a screen with a program in full screen behind them? There they are only to be looked at */
+    over: (x, y) =>
+      !!desk?.over?.length && desk.screens.some(s => desk.over.includes(s.id) && x >= s.x0 && x < s.x1 && y >= s.y0 && y < s.y1),
     /* gives the edges that moved, and the windows that weren't there before */
     take(d) {
       const first = !desk,

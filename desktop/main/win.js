@@ -5,7 +5,7 @@ import koffi from 'koffi';
 import path from 'node:path';
 
 /* nothing to wait for, and nothing it can't do: Linux is more careful there (linux.js) */
-export const can = { windows: true, pointer: true, shake: true, private: true, keys: true, types: true },
+export const can = { windows: true, over: true, pointer: true, shake: true, private: true, keys: true, types: true },
   begin = () => {};
 
 const user = koffi.load('user32.dll'),
@@ -277,8 +277,9 @@ export function put(hwnd, { x0, y0, x1, y1 }) {
   return true;
 }
 /* You clicked on the taskbar, and it came to the front of everything that stays in front: it would lie over their feet. So
-   they go right in front of it again, and behind whatever else is there, an open Start menu for one */
-export function above(hwnd) {
+   they go right in front of it again, and behind whatever else is there, an open Start menu for one. over: windows that fill a
+   screen and that they are to be in front of. Many games put themselves in front of everything too */
+export function above(hwnd, over = []) {
   let to = 0;
   for (let q = GetWindow(hwnd, BEFORE), n = 0; q && n < 200; q = GetWindow(q, BEFORE), n++) {
     const cloaked = [0];
@@ -286,7 +287,7 @@ export function above(hwnd) {
     if (!IsWindowVisible(q) || cloaked[0]) continue;
     const c = classOf(q);
     if (MENU.test(c)) break;
-    if (/^Shell_(Secondary)?TrayWnd$/.test(c)) to = q;
+    if (over.includes(q) || /^Shell_(Secondary)?TrayWnd$/.test(c)) to = q;
   }
   if (!to) return false;
   return !!SetWindowPos(hwnd, GetWindow(to, BEFORE) || -1, 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x200 | 0x400); // place, size and focus as they are

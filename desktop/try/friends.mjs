@@ -172,7 +172,14 @@ try {
   await shot(b, 'e4-here');
   await wait(5000);
   check('and gone again', !(await up(a)) && !(await up(b)));
-  /* the same scene on both, with the same end */
+  /* The same scene on both, with the same end. The room may just have begun one by itself: one asked for in the middle of that
+     would only be played here, so it is over first */
+  const calm = p =>
+    p.run(() => {
+      const w = pixelMascots.store.world;
+      return !w.pets.some(q => q.scene || w.together.sharing(q));
+    });
+  await until(async () => (await calm(a)) && (await calm(b)), 60000);
   await a.run(() => {
     const w = pixelMascots.store.world,
       p = pixelMascots.friends.mine();

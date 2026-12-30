@@ -113,7 +113,7 @@ const orders = {
     );
   },
   idle: () => '0',
-  shot: f => void execFileSync('import', ['-window', 'root', f], there),
+  shot: f => void execFileSync('import', ['-window', 'root', '-depth', '8', `png32:${f}`], there),
   /* would a list of windows show the app? A panel is left out, everything else is offered */
   async picked() {
     const dock = await atom('_NET_WM_WINDOW_TYPE_DOCK');

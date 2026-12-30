@@ -67,7 +67,7 @@ export function createHung({ root, desk, store, album, own, put, open, carried =
     root.append(el);
   };
   async function step() {
-    if (!own().frame || !desk.now?.at || desk.now.full) {
+    if (!own().frame || !desk.now?.at || desk.quiet) {
       el?.remove();
       el = null;
       if (stood) desk.stand('frame', null); // whoever is on it falls
