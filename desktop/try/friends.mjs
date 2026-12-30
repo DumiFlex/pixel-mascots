@@ -310,9 +310,34 @@ try {
   check('Mia is asked', !!(await until(() => press(b, '.pxm-say', 'Yes'), 10000)));
   check('Tom too', !!(await until(() => press(c, '.pxm-say', 'Yes'), 10000)));
   const glassed = p => p.run(() => [...pixelMascots.store.world.things.kept].some(t => t.thing.id === 'hourglass' && !t.by));
+  /* whoever is in the middle of a scene plays it to its end first, and that takes up to 75 seconds */
+  const glasses = !!(await until(async () => (await glassed(a)) && (await glassed(b)) && (await glassed(c)), 100000));
   check(
     'each of them has the hourglass',
-    !!(await until(async () => (await glassed(a)) && (await glassed(b)) && (await glassed(c)), 45000)),
+    glasses,
+    glasses
+      ? ''
+      : await Promise.all(
+          [a, b, c].map(p =>
+            p.run(() => {
+              const w = pixelMascots.store.world;
+              return {
+                mode: w.mode(),
+                kept: [...w.things.kept].map(t => [t.thing.id, !!t.by]),
+                pets: w.pets.map(({ id, busy, status, scene, shared, asking, air, x }) => [
+                  id,
+                  busy,
+                  status,
+                  scene?.name,
+                  !!shared,
+                  !!asking,
+                  !!air,
+                  Math.round(x),
+                ]),
+              };
+            }),
+          ),
+        ),
   );
   await wait(3000);
   check(
