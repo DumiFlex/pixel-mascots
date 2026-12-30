@@ -165,7 +165,7 @@ const bitten = (d, item, x, y, left, how) => {
   const lim = v => Math.round(lerp(a, b + 1, left)) - [0, 1, 2, 1, 0][(v % 5)]; for (let i = 0; i < t.length; i++) { const u = i % W, v = i / W | 0, l = lim(v); if (t[i] && u <= l) d[i] = u === l ? INK : t[i]; }
 };
 
-const ID = 'noodle', NAME = 'Noodle', SHADE = 38, WIDE = 20, PULL = 34;
+const ID = 'noodle', NAME = 'Noodle', SHADE = 38, WIDE = 20, PULL = 54;
 /* what he can wear: one thing on his head, one round his neck and one in his mouth, joined with a plus, or a whole costume */
 const SLOTS = { head: [], neck: [], full: [] };
 const wears = o => (o.outfit || 'plain').split('+');
@@ -407,9 +407,9 @@ function figure(d, P, o = {}) {
    He swings it round to the front, puts his nose in, rummages, and comes out with the thing in his mouth. It goes back the same way. */
 const given = o => !!(o?.inHand || o?.lying);
 const pull = (a, k, P) => {
-  const [tx] = a.at, id = a.item, p = holdOf(id), y0 = clamp(55 - (p.h - 1 - p.y), 30, 50), dn = go(k, .1, .28), up = go(k, .54, .68), put = go(k, .7, .84), w = bump(k, .1, .28, .88, 1), stir = bump(k, .26, .3, .48, .54), j = stir * Math.sin(k * 80);
-  P.wrap = Math.max(P.wrap * go(k, .8, 1), go(k, 0, .22) * (1 - go(k, .62, .88))); P.sit = k > .9 ? P.sit : 0; P.lie = k > .9 ? P.lie : 0;
-  const hx = lerp(-5, tx - 22, put), hy = lerp(lerp(8, 0, up), y0 - 41, put); P.hx = lerp(P.hx, hx, w) + 1.4 * j; P.hy = lerp(P.hy, hy + stir * (Math.sin(k * 50) > 0 ? 1 : 0), w); P.a = lerp(P.a, 2 * dn * (1 - up), w); P.ha = lerp(P.ha, 6 * j, w); P.face = lerp(P.face, 1, w); P.ny = 0;
+  const [tx] = a.at, id = a.item, p = holdOf(id), y0 = clamp(55 - (p.h - 1 - p.y), 30, 50), dn = go(k, .1, .28), up = go(k, .54, .68), put = go(k, .7, .84), w = bump(k, .1, .28, .88, 1), stir = bump(k, .26, .3, .48, .54), j = stir * Math.sin(k * 50);
+  P.wrap = Math.max(P.wrap * go(k, .8, 1), go(k, 0, .22) * (1 - go(k, .62, .88))); P.sit *= go(k, .86, 1); P.lie *= go(k, .86, 1);
+  const hx = lerp(-5, tx - 22, put), hy = lerp(lerp(8, 0, up), y0 - 41, put); P.hx = lerp(P.hx, hx, w) + 1.4 * j; P.hy = lerp(P.hy, hy + stir * (Math.sin(k * 34) > 0 ? 1 : 0), w); P.a = lerp(P.a, 2 * dn * (1 - up), w); P.ha = lerp(P.ha, 6 * j, w); P.face = lerp(P.face, 1, w); P.ny = 0;
   P.e1 = lerp(P.e1, .8 * dn * (1 - up) + .5 * j, w); P.e2 = lerp(P.e2, .8 * dn * (1 - up) - .5 * j, w); P.eye = stir > .1 ? 'shut' : up > .3 && k < .8 ? 'glad' : undefined; P.ty = 1.4 * j; P.beak = 0;
   return { x: tx, y: 55, size: k > .46 ? 1 : 0, held: go(k, .86, .92), k };
 };
@@ -842,7 +842,7 @@ const signOf = (d, x, y, k) => { flat(d, CREAM, l => rect(l, x - 10, y - 8, 21, 
 /* ---- done ---- */
 add('party', 'Done', 'Is awake for this', { len: 64, pose: f => { const g = f % 32, up = g > 5 && g < 20, t = up ? (g - 5) / 15 : 0, j = arc(t), low = Math.max(bump(g, 0, 4, 4, 7), bump(g, 19, 21, 22, 27)), turn = go(g, 9, 16), to = f < 32 ? 1 - turn : turn; return { dy: -10 * j, by: 2 * low, hy: low - (up && t < .5 ? 1 : 0), e1: up ? 1.1 - 1.7 * t : .3 + .8 * low, e2: up ? 1.1 - 1.7 * t : .3 + .8 * low, l1x: -4 * j, l2x: -2 * j, l3x: 2 * j, l4x: 4 * j, l1y: -2 * j, l4y: -2 * j, tail: 2.2 * Math.sin(TAU * (f - 4) / 32), ty: up ? 3 - 6 * t : 2 * low, eye: 'glad', beak: .5 * bump(g, 5, 8, 15, 20), face: to }; }, fx: (d, f) => { confetti(d, f, 14, 14, 4); confetti(d, f, 60, 12, 36); dust(d, f % 32 - 20, 38, 14); } });
 add('dance', 'Done', 'Dances. Mostly from the neck up', { len: 64, pose: f => { const s = Math.sin(TAU * f / 32), b = f % 8 < 3, l = ease(clamp(.5 + s)); return { ...paws([28 - 11 * l, 46 - 10 * l], [51 - 11 * l, 36 + 10 * l]), hx: Math.round(3 * s), ha: 9 * s, hy: b ? 1 : 0, e1: .4 + .6 * s, e2: .4 - .6 * s, tail: -2.6 * s, eye: 'glad', grin: 'tongue' }; }, fx: (d, f) => notes(d, f, 64, [[2, 26, 0, '#ffd166'], [64, 24, 32, '#f79bee']]) });
-add('proud', 'Done', 'Shows you the picture. It only took four hundred tries', { len: 96, item: 'picture', at: [8, 55], intro: { len: 14, pose: f => glide(f, [0, SIT], [13, { ...paws([24, 47], [44, 47]) }]), fx: (d, f) => ITEMS.picture(d, lerp(8, 34, go(f, 2, 13)), lerp(55, 54, go(f, 2, 13))) }, pose: f => ({ ...paws([25, 46], [43, 46]), hy: -2, eye: f % 48 < 30 ? 'glad' : 'open', e1: .15 * wave(f, 4), e2: -.15 * wave(f, 4), tail: 2 * wave(f, 3), blush: 1 }), fx: (d, f) => { ITEMS.picture(d, 34, 54); twinkle(d, f, [[22, 38, 4], [48, 44, 20]]); }, grip: [1, 2] });
+add('proud', 'Done', 'Shows you the picture. It only took four hundred tries', { len: 96, item: 'picture', at: [8, 55], intro: { len: 22, pose: f => glide(f, [0, SIT], [21, { ...paws([24, 47], [44, 47]) }]), fx: (d, f) => ITEMS.picture(d, lerp(8, 34, go(f, 3, 21)), lerp(55, 54, go(f, 3, 21))) }, pose: f => ({ ...paws([25, 46], [43, 46]), hy: -2, eye: f % 48 < 30 ? 'glad' : 'open', e1: .15 * wave(f, 4), e2: -.15 * wave(f, 4), tail: 2 * wave(f, 3), blush: 1 }), fx: (d, f) => { ITEMS.picture(d, 34, 54); twinkle(d, f, [[22, 38, 4], [48, 44, 20]]); }, grip: [1, 2] });
 add('drop', 'Done', 'Done. And down', { len: 88, once: 1, hold: 0, pose: f => { const d1 = go(f, 14, 22), u = go(f, 70, 86); const L = { ...LIE, hy: 8, ny: 2, hx: -2, wrap: 0 }; return { ...glide(f, [0, {}], [12, { hy: -2, ny: -1 }], [22, L], [70, L], [87, {}]), eye: f > 12 && f < 72 ? 'shut' : 'glad', e1: f > 20 && f < 28 ? .9 : .5 * d1 * (1 - u), e2: f > 20 && f < 28 ? 1.1 : .6 * d1 * (1 - u), fluff: .4 * bump(f, 22, 24, 27, 34), beak: f < 12 && f > 3 ? .5 : 0 }; }, fx: (d, f) => { saysAt(d, f, 1, 16, 44, -4, 'DONE'); dust(d, f - 21, 38, 22); if (f > 30 && f < 70) zzz(d, f, 34, 26); } });
 
 /* ---- it failed ---- */

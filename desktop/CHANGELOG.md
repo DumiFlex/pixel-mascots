@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
+- **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Noodle takes the time to get things out and put them away again, and after a game with you nobody rushes through a long move anymore. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
 
 ## 0.6.0
 

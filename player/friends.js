@@ -24,8 +24,8 @@ export const rnd = (a, b) => a + Math.random() * (b - a),
     return p.play(id, { rate: clamp((p.pack.total(id) / p.pack.fps(id) / long) * 1000, 0.8, 2) });
   },
   brief = (p, state, long = 1800) => {
-    const id = p.pick(state);
-    return p.play(id, { rate: clamp((p.pack.total(id) / p.pack.fps(id) / long) * 1000, 0.8, 2.4) });
+    const id = p.brief(state);
+    return p.play(id, { rate: clamp((p.pack.total(id) / p.pack.fps(id) / long) * 1000, 0.8, 1.8) });
   };
 
 /* friends who have been sent home, as their packs, the closest first */

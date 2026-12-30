@@ -430,8 +430,11 @@ export class Pet {
   /* with others waiting: one that is short by itself, if it has any. A long one would have to be hurried, and looks like it */
   brief(state) {
     const { pack } = this,
-      short = pack.states[state]?.filter(id => pack.total(id) / pack.fps(id) <= 4.5);
-    return short?.length ? one(short) : this.pick(state);
+      long = id => pack.total(id) / pack.fps(id),
+      all = pack.states[state] || [],
+      least = Math.max(4.5, Math.min(...all.map(long)) + 0.5),
+      short = all.filter(id => long(id) <= least);
+    return short.length ? one(short) : this.pick(state);
   }
   idle() {
     return this.pick(this.world.calm() || this.world.together?.hush?.open ? 'quiet' : 'idle');
