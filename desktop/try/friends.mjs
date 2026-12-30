@@ -193,6 +193,15 @@ try {
   await wait(3500);
   await shot(a, '8-scene');
   await shot(b, '8-scene-there');
+  /* another one in the middle of it: the relay lets two through that are four seconds apart */
+  await wait(1500);
+  const next = scenes?.[0] === 'race' ? 'yawn' : 'race';
+  await a.run(id => pixelMascots.store.world.together.play(id, pixelMascots.friends.mine(), true), next);
+  const others = await until(async () => {
+    const l = [await playing(a), await playing(b)];
+    return l.every(x => x === next) && l;
+  }, 15000);
+  check('and the one picked in the middle of it', !!others, others || [await playing(a), await playing(b)]);
   await until(async () => !(await playing(a)) && !(await playing(b)), 40000);
   /* what somebody puts on is seen by everybody */
   await b.run(() => {
