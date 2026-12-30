@@ -6,7 +6,7 @@ import { CROSS } from '../../plugin/src/pieces.js';
 /* friends: see friends.js   time(): see main/timer.js   ours: the mascots everybody has   mail(how): see page.js   own(): the app's settings */
 export const friendsPage =
   ({ friends, acted, ours, time, mail, own, desktop }) =>
-  ({ React, h, t, useStore, Portrait, Switch }) => {
+  ({ React, h, t, useStore, Portrait, Switch, undo }) => {
     const { ask } = friends,
       face = (me, size = 40) => {
         const pack = ours.find(p => p.id === me?.pack);
@@ -123,7 +123,11 @@ export const friendsPage =
                 className: 'pxm-go',
                 disabled: !!s.door,
               }),
-        h(X, { name: f.name, onClick: () => ask('drop', f.code) }),
+        h(X, {
+          name: f.name,
+          onClick: () =>
+            undo.offer({ key: `friend ${f.code}`, text: t('gone', { name: f.name }), go: () => ask('drop', f.code) }),
+        }),
       );
     }
     function Add({ s }) {
@@ -300,7 +304,10 @@ export const friendsPage =
           'section',
           null,
           h('h3', null, t('friends')),
-          [...s.list].sort((a, b) => b.here - a.here || a.name.localeCompare(b.name)).map(f => h(Friend, { key: f.code, f, s })),
+          [...s.list]
+            .filter(f => !undo.leaving(`friend ${f.code}`))
+            .sort((a, b) => b.here - a.here || a.name.localeCompare(b.name))
+            .map(f => h(Friend, { key: f.code, f, s })),
           h(Add, { s }),
           h('p', null, t('friendsHelp')),
         ),

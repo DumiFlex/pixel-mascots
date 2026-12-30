@@ -97,7 +97,7 @@ body {
     animation: none;
   }
 }
-/* the tabs share the whole width. There is one more than elsewhere, for the time */
+/* the tabs share the whole width. */
 #panel .pxm-tabs button {
   flex: 1 1 auto;
   padding-inline: 5px;
@@ -113,15 +113,15 @@ body {
 #panel .pxm-offer.pxm-foot {
   padding: 12px 18px;
 }
+#panel .pxm-head {
+  padding-inline: 14px;
+}
 #panel .pxm-hud {
   inset: 12px 12px auto 18px;
 }
 #panel .pxm-body {
   padding: 16px 18px;
   scrollbar-width: auto;
-}
-#panel .pxm-top {
-  top: -16px;
 }
 #panel ::-webkit-scrollbar {
   width: 10px;
@@ -600,14 +600,6 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   .pxm-quick {
     animation: none;
   }
-}
-/* seven tabs in one row */
-#panel .pxm-tabs {
-  padding-inline: 8px;
-}
-#panel .pxm-tabs button {
-  padding-inline: 7px;
-  font-size: 21px;
 }
 /* ---- friends ---- */
 .pxm-code {

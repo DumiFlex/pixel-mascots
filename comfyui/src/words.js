@@ -20,6 +20,7 @@ export const MINE = {
   sideButtonHelp: 'Without it, click one of them and then the three dots beside it.',
   toNode: 'Go to the node that is at work',
   toNodeHelp: 'The first of them walks along from node to node.',
+  sub_about: 'Version and credits',
 };
 /* the award for a hundred answers */
 export const RUNS = 'Finish 100 runs together';

@@ -130,7 +130,7 @@ export function createBook({ React, store, desktop, t }) {
   };
 
   const extra = kit => {
-    const { useStore, Switch } = kit;
+    const { useStore, Switch, Rare, Fold } = kit;
     const Shown = ({ off, View }) => {
       useStore();
       return here ? h(View, { off }) : null;
@@ -139,9 +139,13 @@ export function createBook({ React, store, desktop, t }) {
       const [no, set] = React.useState(false),
         n = album.news;
       return h(
-        'section',
-        null,
-        h('h3', null, t('book')),
+        Fold,
+        {
+          id: 'book',
+          glyph: 'book',
+          title: t('book'),
+          sub: n > 0 ? t(n > 1 ? 'book_new_n' : 'book_new_1', { n }) : t('keepNow'),
+        },
         h(
           'div',
           { className: 'pxm-row' },
@@ -166,7 +170,7 @@ export function createBook({ React, store, desktop, t }) {
     const Does = ({ off }) => {
       const { photos, askMe } = store.settings,
         row = (k, on, no) => h(Switch, { label: t(k), help: t(`${k}Help`), off: off || no, on, set: x => store.set({ [k]: x }) });
-      return h(React.Fragment, null, row('photos', photos), row('askMe', askMe, !photos));
+      return h(React.Fragment, null, row('photos', photos), h(Rare, null, row('askMe', askMe, !photos)));
     };
     /* where the panel is a page of a sidebar nothing can look out from behind it: there the book is a button over the stage */
     const Hud = () => {

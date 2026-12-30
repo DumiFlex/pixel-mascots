@@ -1,4 +1,5 @@
-/* The settings, in six small tabs. */
+/* The settings: a list of what there is, with a field to look for something, and a page for each. The rows are short, and what you
+   rarely need is behind "More about ..." at the end of its page. */
 import { CHOICES, MAX_HELPERS, MAX_THINGS } from '../../player/rules.js';
 import { PARCELS } from '../../player/parcels.js';
 import { unitOf } from '../../player/util.js';
@@ -8,7 +9,28 @@ import { createOwn } from './own.js';
 /* as they are on this screen beside each other, only smaller */
 const sizeIn = x => (unitOf(x) / unitOf('huge')) * 1.5;
 export function createSettings(kit) {
-  const { React, h, t, useStore, Portrait, From, Arrivals, Field, Kinds, Switch, OneOf, Slide, Level, picked, extra = {} } = kit,
+  const {
+      React,
+      h,
+      t,
+      useStore,
+      Portrait,
+      From,
+      Arrivals,
+      Field,
+      Row,
+      Glyph,
+      Fold,
+      Shelf,
+      Rare,
+      Switch,
+      Answer,
+      Level,
+      About,
+      picked,
+      undo,
+      extra = {},
+    } = kit,
     Own = createOwn(kit);
 
   /* The window, small. Each place is where it is in DSH, and somebody who can get there sits on it */
@@ -73,7 +95,7 @@ export function createSettings(kit) {
           key: id,
           label: h(React.Fragment, null, name, h(From, { x: { from }, small: true })),
           name,
-          help: last && t('lastPlace'),
+          note: last && t('lastPlace'),
           off: off || last,
           on: on.includes(id),
           set: x => s.set({ places: x ? [...on, id] : on.filter(y => y !== id) }),
@@ -145,22 +167,30 @@ export function createSettings(kit) {
     );
   }
 
-  return function Settings({ pack }) {
+  /* what stands in front of each, and which of them have something behind "More" */
+  const RARE = { who: s => s.shelf || s.addons.length, where: () => true, does: () => true, app: () => kit.more?.app },
+    IDS = ['who', 'where', 'does', 'sound', 'progress', 'app', 'about'];
+  const titleOf = id => t(id === 'about' ? 'about' : `group_${id}`);
+
+  /* the rows of one page. part: 'main', 'more' or 'all' */
+  function Rows({ id, pack, part, q = '' }) {
     const s = useStore(),
       v = s.settings,
       off = !s.writable,
       model = pack || s.pack(v.pets[0]) || s.packs[0],
-      ref = React.useRef(null);
-    /* somebody sent you here */
-    React.useEffect(() => {
-      if (!picked.sent) return;
-      picked.sent = false;
-      ref.current.querySelector('[aria-selected=true]')?.focus({ preventScroll: true });
-    });
-    const pick = (k, label, name = x => t(`${k}_${x}`), help) =>
-      h(OneOf, { label, help, off, now: v[k], list: CHOICES[k].map(x => [x, name(x)]), set: x => s.set({ [k]: x }) });
+      More = extra[id];
+    const pick = (k, label, name = x => t(`${k}_${x}`), help, set = x => s.set({ [k]: x })) =>
+      h(Answer, { label, help, off, now: v[k], list: CHOICES[k].map(x => [x, name(x)]), set });
     const tick = (k, label, help) => h(Switch, { label, help, off, on: v[k], set: x => s.set({ [k]: x }) });
-    const slide = (k, label, max, help) => h(Slide, { label, help, off, max, now: v[k], set: x => s.set({ [k]: x }) });
+    const count = (k, label, max, help) =>
+      h(Answer, {
+        label,
+        help,
+        off,
+        now: v[k],
+        list: Array.from({ length: max + 1 }, (_, n) => [n, n ? `${n}` : t('none')]),
+        set: x => s.set({ [k]: x }),
+      });
     const minutesOr = x => (x ? t('min', { n: x }) : t('never'));
     const sizes = () =>
       h(
@@ -217,8 +247,7 @@ export function createSettings(kit) {
         h(Field, { label: t('sWho'), tall: true }, h(Arrivals, { off })),
         sizes(),
         tick('season', t('season')),
-        s.shelf && h(Field, { label: t('sOwn'), tall: true }, h(Own, { off })),
-        others(s, off),
+        h(Rare, null, s.shelf && h(Field, { label: t('sOwn'), tall: true }, h(Own, { off })), others(s, off)),
       ],
       where: () => [
         h(Field, { label: t('places'), help: t('placesHelp'), tall: true }, h(Map, { off })),
@@ -226,29 +255,37 @@ export function createSettings(kit) {
         pick('wander', t('wander')),
         pick('side', t('side'), undefined, t('sideHelp')),
         h(
-          Field,
-          { label: t('forget'), help: t('forgetHelp') },
-          h('button', { type: 'button', onClick: () => s.goHome() }, t('forgetDo')),
+          Rare,
+          null,
+          h(
+            Field,
+            { label: t('forget'), help: t('forgetHelp') },
+            h('button', { type: 'button', onClick: () => s.goHome() }, t('forgetDo')),
+          ),
         ),
       ],
       does: () => [
         pick('surprises', t('surprisesOften')),
-        slide('things', t('things'), MAX_THINGS, t('thingsHelp')),
+        count('things', t('things'), MAX_THINGS, t('thingsHelp')),
         pick('tidy', t('tidy'), minutesOr),
         pick('sleep', t('sleep'), minutesOr),
         tick('hunger', t('hunger')),
         tick('wishes', t('wishes')),
         tick('bubbles', t('bubbles')),
-        tick('eyes', t('eyes')),
-        kit.types !== false && tick('company', t('company')),
-        kit.shakes !== false && tick('shake', t('shake'), t('shakeHelp')),
-        !kit.alone && kit.helpers !== false && slide('helpers', t('helpers'), MAX_HELPERS),
-        s.rival?.here && h(Switch, { label: t('rival'), help: t('rivalHelp'), off, on: s.rival.on, set: x => s.rival.turn(x) }),
+        h(
+          Rare,
+          null,
+          tick('eyes', t('eyes')),
+          kit.types !== false && tick('company', t('company')),
+          kit.shakes !== false && tick('shake', t('shake'), t('shakeHelp')),
+          !kit.alone && kit.helpers !== false && count('helpers', t('helpers'), MAX_HELPERS),
+          s.rival?.here && h(Switch, { label: t('rival'), help: t('rivalHelp'), off, on: s.rival.on, set: x => s.rival.turn(x) }),
+        ),
       ],
       sound: () => [
         h(Field, { label: t('sound'), help: t('soundHelp') }, h(Level, { off }), h('output', null, v.sound ? v.volume : 0)),
         pick('ears', t('ears'), undefined, t('earsHelp')),
-        pick('quiet', t('quiet')),
+        pick('quiet', t('quiet'), undefined, undefined, x => s.set({ quiet: x, hushTill: 0 })),
         hours(),
         !kit.alone && tick('quietTyping', t('quietTyping')),
       ],
@@ -258,48 +295,153 @@ export function createSettings(kit) {
         tick('unlocked', t('unlocked'), t('unlockedHelp')),
         tick('snacks', t('earn')),
       ],
-      app: () => [!kit.alone && pick('panel', t('panel'), undefined, t('panelHelp'))],
+      app: () => [
+        !kit.alone && pick('panel', t('panel'), undefined, t('panelHelp')),
+        s.asks && tick('updates', t('updates'), t('updatesHelp', { who: s.asks })),
+      ],
     };
-    const now = picked.settings,
-      More = extra[now];
-    const turn = id => {
-      picked.settings = id;
-      s.tell();
-      /* another group begins at its top */
-      const page = ref.current.closest('.pxm-body');
-      if (page) page.scrollTop = 0;
+    return h(Shelf.Provider, { value: { part, q } }, h(React.Fragment, null, ...GROUPS[id]()), More && h(More, { off }));
+  }
+  /* what can't be undone, or puts everything back, is always at the end */
+  function Last({ id, q }) {
+    const s = useStore(),
+      off = !s.writable;
+    const reset = () => {
+      const before = { ...s.settings };
+      s.reset();
+      undo.offer({ text: t('resetDone'), back: () => s.set(before) });
     };
-    if (!v.on)
-      return h('div', { ref, className: 'pxm-settings' }, h('div', { className: 'pxm-set' }, tick('on', t('on'), t('away'))));
+    return h(
+      Shelf.Provider,
+      { value: { part: 'main', q } },
+      id === 'progress' && h(Again, { off }),
+      id === 'app' &&
+        h(
+          Field,
+          { label: t('reset'), help: t('resetHelp') },
+          h('button', { type: 'button', disabled: off, onClick: reset }, t('resetDo')),
+        ),
+    );
+  }
+  function Page({ id, pack }) {
+    const s = useStore();
+    if (id === 'about') return h(About);
+    return h(
+      React.Fragment,
+      null,
+      h('div', { className: 'pxm-set' }, h(Rows, { id, pack, part: 'main' })),
+      RARE[id]?.(s) &&
+        h(
+          Fold,
+          { id: `more ${id}`, title: t('moreAbout', { name: titleOf(id) }), sub: t(`more_${id}`) },
+          h('div', { className: 'pxm-set' }, h(Rows, { id, pack, part: 'more' })),
+        ),
+      ['progress', 'app'].includes(id) && h('div', { className: 'pxm-set' }, h(Last, { id, q: '' })),
+    );
+  }
+  /* everything that has these words in it, under the page it is on */
+  const Hits = ({ q, pack }) =>
+    h(
+      'div',
+      { className: 'pxm-hits' },
+      IDS.filter(id => id !== 'about').map(id =>
+        h(
+          'section',
+          { key: id },
+          h('h3', null, titleOf(id)),
+          h('div', { className: 'pxm-set' }, h(Rows, { id, pack, part: 'all', q }), h(Last, { id, q })),
+        ),
+      ),
+      h('p', { role: 'status' }, t('searchNone')),
+    );
+  const Search = ({ q, set }) =>
+    h(
+      'label',
+      { className: 'pxm-search' },
+      h(Glyph, { id: 'search' }),
+      h('input', {
+        type: 'search',
+        value: q,
+        placeholder: t('search'),
+        'aria-label': t('search'),
+        spellCheck: false,
+        onChange: e => set(e.target.value),
+        onKeyDown: e => {
+          if (e.key !== 'Escape' || !q) return;
+          e.stopPropagation();
+          set('');
+        },
+      }),
+    );
+  const List = ({ at, go }) =>
+    h(
+      'nav',
+      { className: 'pxm-ways', 'aria-label': t('settings') },
+      IDS.map(id =>
+        h(Row, {
+          key: id,
+          'data-group': id,
+          glyph: id,
+          title: titleOf(id),
+          sub: t(`sub_${id}`),
+          'aria-current': at === id ? 'page' : undefined,
+          onClick: () => go(id),
+        }),
+      ),
+    );
+  const Off = () => {
+    const s = useStore();
+    return h(
+      'div',
+      { className: 'pxm-set' },
+      h(Switch, { label: t('on'), note: t('away'), off: !s.writable, on: false, set: x => s.set({ on: x }) }),
+    );
+  };
+
+  /* in the panel: the list, or one page. at: which one, '' for the list */
+  function Settings({ pack, at }) {
+    const s = useStore(),
+      [q, set] = React.useState(''),
+      ref = React.useRef(null);
+    /* the keyboard goes along: onto the page, and back to the row you came from */
+    React.useEffect(() => {
+      const e = at
+        ? ref.current.closest('.pxm-inside')?.querySelector('.pxm-head button')
+        : picked.left && ref.current.querySelector(`[data-group=${picked.left}]`);
+      picked.left = '';
+      if (e) e.focus({ preventScroll: !!at });
+    }, []);
     return h(
       'div',
       { ref, className: 'pxm-settings' },
-      h(Kinds, {
-        className: 'pxm-top',
-        label: t('settings'),
-        list: Object.keys(GROUPS).map(id => [id, t(`group_${id}`)]),
-        now,
-        pick: turn,
-      }),
+      !s.settings.on
+        ? h(Off)
+        : at
+          ? h(Page, { id: at, pack })
+          : h(
+              React.Fragment,
+              null,
+              h(Search, { q, set }),
+              q.trim() ? h(Hits, { q: q.trim(), pack }) : h(List, { go: id => kit.settings(id) }),
+            ),
+    );
+  }
+  /* on a page of the host's own: the list stands beside what it leads to, or over it where there is less room */
+  function Card() {
+    const s = useStore(),
+      [q, set] = React.useState(''),
+      [at, go] = React.useState('who');
+    if (!s.settings.on) return h(Off);
+    return h(
+      'div',
+      { className: 'pxm-settings pxm-beside' },
+      h('div', null, h(Search, { q, set }), h(List, { at: q.trim() ? '' : at, go: id => (set(''), go(id)) })),
       h(
         'div',
-        { key: now, className: 'pxm-set', role: 'tabpanel', 'aria-label': t(`group_${now}`) },
-        ...GROUPS[now](),
-        More && h(More, { off }),
-        /* what can't be undone is always at the end */
-        now === 'progress' && h(Again, { off }),
-        now === 'app' &&
-          h(
-            React.Fragment,
-            null,
-            s.asks && tick('updates', t('updates'), t('updatesHelp', { who: s.asks })),
-            h(
-              Field,
-              { label: t('reset'), help: t('resetHelp') },
-              h('button', { type: 'button', disabled: off, onClick: () => s.reset() }, t('resetDo')),
-            ),
-          ),
+        { key: at },
+        q.trim() ? h(Hits, { q: q.trim() }) : h(React.Fragment, null, h('h3', null, titleOf(at)), h(Page, { id: at })),
       ),
     );
-  };
+  }
+  return { Settings, Card, titleOf };
 }

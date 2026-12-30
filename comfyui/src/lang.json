@@ -19,7 +19,8 @@
       "sideButton": "侧边栏里的按钮",
       "sideButtonHelp": "没有它的话，点一下其中一只，再点它旁边的三个点。",
       "toNode": "走到正在运行的节点",
-      "toNodeHelp": "第一只会跟着从一个节点走到下一个。"
+      "toNodeHelp": "第一只会跟着从一个节点走到下一个。",
+      "sub_about": "版本与致谢"
     },
     "texts": {
       "Finish 100 runs together": "一起完成 100 次运行"
@@ -45,7 +46,8 @@
       "sideButton": "サイドバーのボタン",
       "sideButtonHelp": "ないときは、だれかをクリックして、横の三つの点を押してください。",
       "toNode": "動いているノードへ行く",
-      "toNodeHelp": "最初の子がノードからノードへついて行きます。"
+      "toNodeHelp": "最初の子がノードからノードへついて行きます。",
+      "sub_about": "バージョンとクレジット"
     },
     "texts": {
       "Finish 100 runs together": "いっしょに実行を100回終える"
@@ -71,7 +73,8 @@
       "sideButton": "Botón en la barra lateral",
       "sideButtonHelp": "Sin él, haz clic en uno de ellos y luego en los tres puntos que tiene al lado.",
       "toNode": "Ir al nodo que está trabajando",
-      "toNodeHelp": "El primero de ellos va de nodo en nodo."
+      "toNodeHelp": "El primero de ellos va de nodo en nodo.",
+      "sub_about": "Versión y créditos"
     },
     "texts": {
       "Finish 100 runs together": "Terminad 100 ejecuciones juntos"
@@ -97,7 +100,8 @@
       "sideButton": "Bouton dans la barre latérale",
       "sideButtonHelp": "Sans lui, clique sur l’un d’eux, puis sur les trois points à côté.",
       "toNode": "Aller au nœud qui travaille",
-      "toNodeHelp": "Le premier d’entre eux va de nœud en nœud."
+      "toNodeHelp": "Le premier d’entre eux va de nœud en nœud.",
+      "sub_about": "Version et crédits"
     },
     "texts": {
       "Finish 100 runs together": "Terminez 100 exécutions ensemble"
@@ -123,7 +127,8 @@
       "sideButton": "Knopf in der Seitenleiste",
       "sideButtonHelp": "Ohne ihn klickst du einen von ihnen an und dann die drei Punkte daneben.",
       "toNode": "Zum Node gehen, der gerade arbeitet",
-      "toNodeHelp": "Der erste von ihnen geht von Node zu Node mit."
+      "toNodeHelp": "Der erste von ihnen geht von Node zu Node mit.",
+      "sub_about": "Version und Dank"
     },
     "texts": {
       "Finish 100 runs together": "Beendet zusammen 100 Durchläufe"
@@ -149,7 +154,8 @@
       "sideButton": "Кнопка на боковой панели",
       "sideButtonHelp": "Без неё нажми на одного из них, а потом на три точки рядом.",
       "toNode": "Идти к узлу, который работает",
-      "toNodeHelp": "Первый из них ходит от узла к узлу."
+      "toNodeHelp": "Первый из них ходит от узла к узлу.",
+      "sub_about": "Версия и авторы"
     },
     "texts": {
       "Finish 100 runs together": "Закончите вместе 100 запусков"
@@ -175,7 +181,8 @@
       "sideButton": "Botão na barra lateral",
       "sideButtonHelp": "Sem ele, clique em um deles e depois nos três pontos ao lado.",
       "toNode": "Ir até o nó que está trabalhando",
-      "toNodeHelp": "O primeiro deles vai de nó em nó."
+      "toNodeHelp": "O primeiro deles vai de nó em nó.",
+      "sub_about": "Versão e créditos"
     },
     "texts": {
       "Finish 100 runs together": "Terminem 100 execuções juntos"

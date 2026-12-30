@@ -38,7 +38,7 @@ const daysOf = x => ({ daily: WEEK, weekdays: [1, 2, 3, 4, 5], days: x.days })[x
 /* time() what main/timer.js says   say(what, value) asks it for something */
 export const timePage =
   ({ time, say }) =>
-  ({ React, h, t, useStore, Field, Pic, OneOf }) => {
+  ({ React, h, t, useStore, Field, Pic, OneOf, undo }) => {
     /* the clock on the page goes on while something runs */
     function useNow(on) {
       const [now, set] = React.useState(Date.now);
@@ -283,7 +283,11 @@ export const timePage =
                           title: t('unremind', { text: x.text }),
                           onClick: () => {
                             if (edit === x.id) empty();
-                            say('remove', x.id);
+                            undo.offer({
+                              key: `reminder ${x.id}`,
+                              text: t('gone', { name: `“${x.text}”` }),
+                              go: () => say('remove', x.id),
+                            });
                           },
                         },
                         h(
@@ -385,7 +389,7 @@ export const timePage =
         React.Fragment,
         null,
         now.run ? h(Running, { run: now.run, off }) : h(Ready, { focus: now.focus, off }),
-        h(Reminders, { list: now.reminders, off }),
+        h(Reminders, { list: now.reminders.filter(x => !undo.leaving(`reminder ${x.id}`)), off }),
       );
     };
   };

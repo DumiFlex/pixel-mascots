@@ -128,7 +128,11 @@ export async function start(host) {
             React.createElement(
               React.Fragment,
               null,
-              React.createElement(Extra, { name: 'Follow', label: 'toNode', help: 'toNodeHelp', off }),
+              React.createElement(
+                k.Rare,
+                null,
+                React.createElement(Extra, { name: 'Follow', label: 'toNode', help: 'toNodeHelp', off }),
+              ),
               React.createElement(extra.does, { off }),
             ),
           app: ({ off }) => React.createElement(Extra, { name: 'Button', label: 'sideButton', help: 'sideButtonHelp', off }),

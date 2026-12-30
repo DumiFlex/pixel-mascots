@@ -2,7 +2,9 @@
 import { achievementsOf, medalDay, secretsOf } from '../../player/book.js';
 import { PHOTO, boardOf, drawBoard } from '../../player/board.js';
 import { icon } from '../../player/icons.js';
-import { RARITY, bought, byRarity, coloured, hungry, one, onShow, rarityOf, sealed } from '../../player/rules.js';
+import { RARITY, bought, byRarity, coloured, dayOf, hungry, one, onShow, pieces, rarityOf, sealed } from '../../player/rules.js';
+import { FAVS, sameLook, wearable } from '../../player/looks.js';
+import { CROSS } from './pieces.js';
 import { here, notesOf } from './board.js';
 import { language } from './words.js';
 
@@ -68,6 +70,9 @@ export function createPages(kit) {
     act,
     invite,
     picked,
+    undo,
+    Fold,
+    Switch,
   } = kit;
   const free = (s, pack) => !!s.hand(pack.id) && s.world.mode() !== 'hidden';
   const about = x => [x.from && source(x.from), rarity(x), x.season && t(`free_${x.season}`)].filter(Boolean).join('. ');
@@ -96,55 +101,104 @@ export function createPages(kit) {
     );
   }
 
+  /* What there is to eat right now. The rest is one click away: what it has none of, and what can be bought */
   function Snacks({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
       pet = s.hand(pack.id),
       [sel, setSel] = React.useState(null),
+      [every, setEvery] = React.useState(picked.foods),
       has = f => bought('foods', f, own, s.settings),
-      want = pack.foods.find(f => f.id === sel && !has(f));
+      foods = byRarity(pack.foods.filter(f => onShow('foods', f, own))),
+      there = foods.filter(f => has(f) && own.snacks[f.id] > 0),
+      want = every && foods.find(f => f.id === sel && !has(f));
+    /* everybody who is out gets what they have most of */
+    const most = p =>
+        p.foods
+          .filter(f => bought('foods', f, s.save.pets[p.id], s.settings) && s.save.pets[p.id].snacks[f.id] > 0)
+          .sort((x, y) => s.save.pets[p.id].snacks[y.id] - s.save.pets[p.id].snacks[x.id])[0],
+      hungryOnes = s.settings.pets.map(id => s.pack(id)).filter(p => p && free(s, p) && most(p));
+    const eat = (p, f) => {
+      s.hand(p.id).feed(f.id);
+      if (p === pack) act(pack, f.after || f.eat, { item: f.id, skip: f.skip });
+    };
     return h(
       'section',
       null,
-      h('div', { className: 'pxm-title' }, h('h3', null, t('snacks')), h('small', null, t('snacksHelp'))),
       h(
         'div',
-        { className: 'pxm-grid' },
-        byRarity(pack.foods.filter(f => onShow('foods', f, own))).map(f => {
-          const open = has(f),
-            n = own.snacks[f.id] || 0;
-          return h(
+        { className: 'pxm-title' },
+        h('h3', null, t('snacks')),
+        s.settings.pets.length > 1 &&
+          h(
             'button',
             {
-              key: f.id,
               type: 'button',
-              className: `pxm-item${open ? '' : ' pxm-shop'}`,
-              style: { '--rare': RARITY[rarityOf(f)].colour },
-              title: [f.name, rarity(f), f.from && source(f.from)].filter(Boolean).join(', '),
-              'aria-label': open ? `${f.name}, ${t('left', { n })}` : t('buyFor', { name: f.name, n: s.priceOf(f) }),
-              'aria-pressed': open ? undefined : want === f,
-              disabled: open && (!n || !free(s, pack)),
+              className: 'pxm-link',
+              disabled: !hungryOnes.length,
               onClick: () => {
-                if (!open) return setSel(sel === f.id ? null : f.id);
-                pet.feed(f.id);
-                act(pack, f.after || f.eat, { item: f.id, skip: f.skip });
+                for (const p of hungryOnes) eat(p, most(p));
                 s.tell();
-                kit.acted?.(pack.id);
+                kit.acted?.();
               },
             },
-            h(From, { x: f }),
-            h(Thing, { pack, id: f.id }),
-            h('span', null, f.name),
-            open ? h('em', null, n) : h(Coins, { n: s.priceOf(f) }),
-          );
-        }),
+            t('feedAll'),
+          ),
       ),
+      (every || there.length > 0) &&
+        h(
+          'div',
+          { className: 'pxm-grid' },
+          (every ? foods : there).map(f => {
+            const open = has(f),
+              n = own.snacks[f.id] || 0;
+            return h(
+              'button',
+              {
+                key: f.id,
+                type: 'button',
+                className: `pxm-item${open ? '' : ' pxm-shop'}`,
+                style: { '--rare': RARITY[rarityOf(f)].colour },
+                title: [f.name, rarity(f), f.from && source(f.from)].filter(Boolean).join(', '),
+                'aria-label': open ? `${f.name}, ${t('left', { n })}` : t('buyFor', { name: f.name, n: s.priceOf(f) }),
+                'aria-pressed': open ? undefined : want === f,
+                disabled: open && (!n || !free(s, pack)),
+                onClick: () => {
+                  if (!open) return setSel(sel === f.id ? null : f.id);
+                  eat(pack, f);
+                  s.tell();
+                  kit.acted?.(pack.id);
+                },
+              },
+              h(From, { x: f }),
+              h(Thing, { pack, id: f.id }),
+              h('span', null, f.name),
+              open ? h('em', null, n) : h(Coins, { n: s.priceOf(f) }),
+            );
+          }),
+        ),
       want &&
         h(
           Offer,
           { title: want.name, sub: `${about(want)}. ${t('snackNew')}` },
           h(Buy, { n: s.priceOf(want), name: want.name, onBuy: () => s.buy(pack.id, 'foods', want.id) && setSel(null) }),
         ),
+      h(
+        'div',
+        { className: 'pxm-title' },
+        h('small', null, every || !there.length ? t(there.length ? 'snacksHelp' : 'snacksOut') : ''),
+        foods.length > there.length &&
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'pxm-link',
+              'aria-expanded': every,
+              onClick: () => setEvery((picked.foods = !every)),
+            },
+            t(every ? 'snacksFew' : 'snacksAll', { n: foods.length }),
+          ),
+      ),
     );
   }
 
@@ -170,139 +224,166 @@ export function createPages(kit) {
     );
   }
 
-  function Together({ pack }) {
+  /* Everything they can be asked for, each with a name of its own, so any of it can be a favourite: { key, name, go, off, x } */
+  function deeds(s, pack) {
+    const pet = s.hand(pack.id),
+      here = s.pet(pack.id),
+      ok = free(s, pack),
+      w = s.world?.together,
+      many = w && s.settings.pets.length > 1,
+      own = (key, name, fn, more) => ({ key, name, off: !ok, go: () => (fn(), kit.acted?.(pack.id)), ...more });
+    return {
+      with: [
+        own('do:bring', t('bring'), () => pet.fetch(), { off: !ok || !s.settings.things }),
+        own('do:trick', t('trick'), () => {
+          pet.trick();
+          act(pack, 'moment');
+        }),
+        ...(pack.acts || []).map(a =>
+          own(
+            `act:${a.id}`,
+            a.name,
+            () => {
+              pet.special(a.id);
+              act(pack, typeof a.play === 'string' ? a.play : pack.anims[a.id] ? a.id : 'moment');
+            },
+            { x: a },
+          ),
+        ),
+        /* last, so nothing moves when it says something else */
+        own('do:ball', t(s.world?.toy ? 'ballAway' : 'playBall'), () => {
+          if (!s.world.toy) act(pack, 'kick');
+          if (pet.far) pet.ball();
+          else s.world.ball(pet);
+          s.tell();
+        }),
+      ],
+      games: ((here && s.world?.games.list(here)) || []).map(id =>
+        own(`game:${id}`, t(`game_${id}`), () => s.world.games.start(id, here)),
+      ),
+      all: many
+        ? w.scenes(s.settings.pets).map(k => ({
+            key: `all:${k}`,
+            id: k,
+            name: w.nameOf(k) || t(`all_${k}`),
+            off: !here || !ok,
+            go() {
+              w.start(k, here);
+              act(pack, 'party');
+              kit.acted?.();
+            },
+          }))
+        : [],
+    };
+  }
+  /* One of them as a button. A right-click, or the menu key, puts it into your favourites and takes it out again */
+  function Deed({ d }) {
+    const s = useStore(),
+      on = s.settings.favs.includes(d.key);
+    return h(
+      'button',
+      {
+        type: 'button',
+        disabled: d.off,
+        onClick: d.go,
+        title: t(on ? 'favOut' : 'favIn'),
+        onContextMenu: e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!s.writable) return;
+          const was = s.settings.favs;
+          s.set({ favs: on ? was.filter(x => x !== d.key) : [...was, d.key].slice(-FAVS) });
+          undo.offer({ text: t(on ? 'favGone' : 'favNew', { name: d.name }), back: () => s.set({ favs: was }) });
+        },
+      },
+      d.name,
+      d.x && h(From, { x: d.x, small: true }),
+    );
+  }
+  const Deeds = ({ list }) =>
+    h(
+      'div',
+      { className: 'pxm-row' },
+      list.map(d => h(Deed, { key: d.key, d })),
+    );
+  /* the first few by name, and how many more there are */
+  const some = (list, n = 2) =>
+    [...list.slice(0, n), list.length > n && t('andMore', { n: list.length - n })].filter(Boolean).join(', ');
+
+  function Favourites({ all }) {
+    const s = useStore(),
+      list = s.settings.favs.map(k => all.find(d => d.key === k)).filter(Boolean);
+    return h('section', null, h('h3', null, t('favs')), list.length ? h(Deeds, { list }) : h('p', null, t('favsNone')));
+  }
+
+  function Together({ pack, all }) {
     const s = useStore(),
       [now, setNow] = React.useState(picked.together),
-      w = s.world?.together,
-      pet = s.pet(pack.id),
-      ok = !!pet && free(s, pack);
-    if (!w || s.settings.pets.length < 2) return null;
-    const all = w.scenes(s.settings.pets),
-      kindOf = k => (w.nameOf(k) ? 'yours' : GAMES.includes(k) ? 'games' : COSY.includes(k) ? 'cosy' : 'pranks'),
-      kinds = ['games', 'cosy', 'pranks', 'yours'].filter(x => all.some(k => kindOf(k) === x)),
+      w = s.world?.together;
+    if (!all.length) return null;
+    const kindOf = k => (w.nameOf(k) ? 'yours' : GAMES.includes(k) ? 'games' : COSY.includes(k) ? 'cosy' : 'pranks'),
+      kinds = ['games', 'cosy', 'pranks', 'yours'].filter(x => all.some(d => kindOf(d.id) === x)),
       kind = kinds.includes(now) ? now : kinds[0];
-    const go = k => {
-      w.start(k, pet);
-      act(pack, 'party');
-      kit.acted?.();
-    };
     return h(
-      'section',
-      null,
+      Fold,
+      { id: 'all', glyph: 'friends', title: t('everybody'), sub: kinds.map(x => t(`kind_${x}`)).join(', ') },
       h(
         'div',
         { className: 'pxm-title' },
-        h('h3', null, t('everybody')),
-        h('button', { type: 'button', className: 'pxm-link', disabled: !ok, onClick: () => go(one(all)) }, t('surprise')),
+        h(Kinds, {
+          label: t('everybody'),
+          list: kinds.map(x => [x, t(`kind_${x}`)]),
+          now: kind,
+          pick: x => setNow((picked.together = x)),
+        }),
+        h('button', { type: 'button', className: 'pxm-link', disabled: all[0].off, onClick: () => one(all).go() }, t('surprise')),
       ),
-      h(Kinds, {
-        label: t('everybody'),
-        list: kinds.map(x => [x, t(`kind_${x}`)]),
-        now: kind,
-        pick: x => setNow((picked.together = x)),
-      }),
-      h(
-        'div',
-        { className: 'pxm-row' },
-        all
-          .filter(k => kindOf(k) === kind)
-          .map(k => h('button', { key: k, type: 'button', disabled: !ok, onClick: () => go(k) }, w.nameOf(k) || t(`all_${k}`))),
-      ),
+      h(Deeds, { list: all.filter(d => kindOf(d.id) === kind) }),
       h(Ties, { pack }),
-    );
-  }
-
-  /* the small games you play with it, see player/games.js */
-  function Games({ pack }) {
-    const s = useStore(),
-      pet = s.pet(pack.id),
-      list = (pet && s.world?.games.list(pet)) || [];
-    if (!list.length) return null;
-    return h(
-      'section',
-      null,
-      h('div', { className: 'pxm-title' }, h('h3', null, t('game')), h('small', null, t('gameHelp'))),
-      h(
-        'div',
-        { className: 'pxm-row' },
-        list.map(id =>
-          h(
-            'button',
-            {
-              key: id,
-              type: 'button',
-              disabled: !free(s, pack),
-              onClick: () => {
-                s.world.games.start(id, pet);
-                kit.acted?.(pack.id);
-              },
-            },
-            t(`game_${id}`),
-          ),
-        ),
-      ),
     );
   }
 
   function Care({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
-      pet = s.hand(pack.id),
-      ok = free(s, pack),
+      l = deeds(s, pack),
       count = k => own.n[k] || 0;
-    const does = (name, fn, { x = {}, ...more } = {}) =>
-      h(
-        'button',
-        { key: x.id || name, type: 'button', disabled: !ok, onClick: () => (fn(), kit.acted?.(pack.id)), ...more },
-        name,
-        h(From, { x, small: true }),
-      );
     return h(
       React.Fragment,
       null,
       h(Notes),
       h(Snacks, { pack }),
+      h(Favourites, { all: [...l.with, ...l.games, ...l.all] }),
       h(
-        'section',
-        null,
-        h('h3', null, t('with', { name: s.nameOf(pack.id) })),
+        'div',
+        { className: 'pxm-ways' },
         h(
-          'div',
-          { className: 'pxm-row' },
-          does(t('bring'), () => pet.fetch(), { disabled: !ok || !s.settings.things }),
-          does(t('trick'), () => {
-            pet.trick();
-            act(pack, 'moment');
-          }),
-          (pack.acts || []).map(a =>
-            does(
-              a.name,
-              () => {
-                pet.special(a.id);
-                act(pack, typeof a.play === 'string' ? a.play : pack.anims[a.id] ? a.id : 'moment');
-              },
-              { x: a },
-            ),
+          Fold,
+          {
+            id: 'with',
+            glyph: 'care',
+            title: t('with', { name: s.nameOf(pack.id) }),
+            sub: some(l.with.map(d => d.name)),
+          },
+          h(Deeds, { list: l.with }),
+          h(
+            'p',
+            null,
+            s.settings.hunger && `${t(hungry(own, s.settings) ? 'peckish' : 'content')} `,
+            t('stats', { fed: count('feed'), played: count('play'), days: own.days || 1 }),
+            own.since && ` ${t('since', { day: medalDay(own.since, language()) })}`,
           ),
-          /* last, so nothing moves when it says something else */
-          does(t(s.world?.toy ? 'ballAway' : 'playBall'), () => {
-            if (!s.world.toy) act(pack, 'kick');
-            if (pet.far) pet.ball();
-            else s.world.ball(pet);
-            s.tell();
-          }),
         ),
-        h(
-          'p',
-          null,
-          s.settings.hunger && `${t(hungry(own, s.settings) ? 'peckish' : 'content')} `,
-          t('stats', { fed: count('feed'), played: count('play'), days: own.days || 1 }),
-          own.since && ` ${t('since', { day: medalDay(own.since, language()) })}`,
-        ),
+        l.games.length > 0 &&
+          h(
+            Fold,
+            { id: 'games', glyph: 'play', title: t('game'), sub: some(l.games.map(d => d.name)) },
+            h(Deeds, { list: l.games }),
+            h('p', null, t('gameHelp')),
+          ),
+        h(Together, { pack, all: l.all }),
+        kit.extra?.care && h(kit.extra.care, { off: !s.writable }),
       ),
-      h(Games, { pack }),
-      h(Together, { pack }),
-      kit.extra?.care && h(kit.extra.care, { off: !s.writable }),
     );
   }
 
@@ -515,9 +596,9 @@ export function createPages(kit) {
   function Looks({ pack }) {
     const s = useStore(),
       own = s.save.pets[pack.id],
-      racks = racksOf(pack, own),
+      racks = [['mine', t('looksMine'), []], ...racksOf(pack, own)],
       [now, setNow] = React.useState(picked.looks),
-      [kind, , list] = racks.find(r => r[0] === now) || racks[0],
+      [kind, , list] = racks.find(r => r[0] === now) || racks[s.settings.looks[pack.id] ? 0 : 1],
       type = kind === 'colours' ? 'colours' : 'wear',
       colour = coloured(pack, own, s.settings);
     const click = x => {
@@ -545,8 +626,9 @@ export function createPages(kit) {
           s.tell();
         },
       }),
+      kind === 'mine' && h(Mine, { pack }),
       kind === 'backs' && h(Views, { pack }),
-      kind !== 'backs' &&
+      !['mine', 'backs'].includes(kind) &&
         h(
           'div',
           { className: 'pxm-grid' },
@@ -584,6 +666,106 @@ export function createPages(kit) {
             );
           }),
         ),
+    );
+  }
+  /* whole looks: outfit, colour and background as one */
+  function Mine({ pack }) {
+    const s = useStore(),
+      own = s.save.pets[pack.id],
+      { looks, daily } = s.settings,
+      list = looks[pack.id] || [],
+      now = s.look(pack.id),
+      known = list.some(x => sameLook(x, now)),
+      nameOf = x =>
+        pack.wear
+          .filter(w => pieces(x.wear).includes(w.id))
+          .map(w => w.name)
+          .join(', ');
+    return h(
+      'section',
+      { className: 'pxm-looks' },
+      h('p', null, t('looksHelp')),
+      h(
+        'div',
+        { className: 'pxm-row' },
+        h(
+          'button',
+          { type: 'button', className: 'pxm-go', disabled: known || !s.writable, onClick: () => s.keepLook(pack.id) },
+          t(known ? 'looksKept' : 'looksKeep'),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            disabled: !s.writable,
+            onClick: () => {
+              s.dealLook(pack.id);
+              act(pack, 'tap');
+              s.tell();
+            },
+          },
+          t('surprise'),
+        ),
+      ),
+      list.length > 0 &&
+        h(
+          'div',
+          { className: 'pxm-grid pxm-views' },
+          list.map(x => {
+            const back = s.backs(pack.id).find(b => b.id === x.back),
+              name = nameOf(x);
+            return h(
+              'div',
+              { key: `${x.wear} ${x.colour} ${x.back}`, className: 'pxm-look' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'pxm-item',
+                  'aria-pressed': sameLook(x, now),
+                  disabled: !s.writable || !wearable(pack, own, s.settings, x),
+                  onClick: () => {
+                    s.putLook(pack.id, x);
+                    act(pack, 'tap');
+                    s.tell();
+                  },
+                },
+                back && h(View, { scene: back.scene }),
+                h(Portrait, { pack, wear: x.wear, colour: x.colour, size: 72, pad: 20, k: 1, tall: 72 }),
+                h('span', null, name),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'pxm-x',
+                  'aria-label': t('looksDrop', { name }),
+                  title: t('looksDrop', { name }),
+                  disabled: !s.writable,
+                  onClick: () => {
+                    s.dropLook(pack.id, x);
+                    undo.offer({ text: t('gone', { name }), back: () => s.set({ looks }) });
+                  },
+                },
+                h(
+                  'svg',
+                  { viewBox: '0 0 7 7', width: 10.5, height: 10.5, shapeRendering: 'crispEdges', 'aria-hidden': true },
+                  h('path', { fill: 'currentColor', d: CROSS }),
+                ),
+              ),
+            );
+          }),
+        ),
+      h(Switch, {
+        label: t('looksDaily'),
+        help: t('looksDailyHelp'),
+        off: !s.writable,
+        on: pack.id in daily,
+        set: on => {
+          const { [pack.id]: _, ...rest } = daily;
+          s.set({ daily: on ? { ...rest, [pack.id]: dayOf(new Date()) } : rest });
+        },
+      }),
     );
   }
   /* what is behind it. A trip is tried on like an outfit */

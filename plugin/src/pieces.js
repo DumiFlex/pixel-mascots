@@ -5,11 +5,12 @@ import { coinIcon } from '../../player/coin.js';
 import { still } from '../../player/tidy.js';
 import { rarityOf, seasonOf } from '../../player/rules.js';
 import { markOf, shortened } from './badges.js';
+import { drawnOf } from './glyphs.js';
 import { partsOf, sizeOf } from './tips.js';
 
 export const CROSS =
   'M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z';
-export function createPieces({ React, h, t, useStore }) {
+export function createPieces({ React, h, t, useStore, picked }) {
   /* k: how large a drawn pixel is; without it, as large as fits into max */
   function Pic({ data, max, k }) {
     const ref = React.useRef(null);
@@ -187,29 +188,229 @@ export function createPieces({ React, h, t, useStore }) {
     );
   };
 
-  /* ---- settings ---- */
-  const Field = ({ label, help, tall, children }) =>
+  const Glyph = ({ id, k = 2 }) => {
+    const { w, h: high, d } = drawnOf(id);
+    return h(
+      'svg',
+      {
+        className: 'pxm-glyph',
+        viewBox: `0 0 ${w} ${high}`,
+        width: w * k,
+        height: high * k,
+        shapeRendering: 'crispEdges',
+        'aria-hidden': true,
+      },
+      h('path', { fill: 'currentColor', d }),
+    );
+  };
+  /* a row that leads somewhere, or opens what is under it: what it is, and in small what is in there */
+  const Row = ({ glyph, title, sub, open, ...more }) =>
     h(
+      'button',
+      { type: 'button', className: 'pxm-way', 'aria-expanded': open, ...more },
+      glyph && h('i', null, h(Glyph, { id: glyph })),
+      h('span', null, h('b', null, title), sub && !open && h('small', null, sub)),
+      h(Glyph, { id: open ? 'down' : 'go', k: 1.5 }),
+    );
+  /* what you rarely need is folded away. It stays as you left it while this window is open */
+  function Fold({ id, children, ...row }) {
+    const [open, set] = React.useState(!!picked.folds[id]),
+      ref = React.useRef(null);
+    const turn = () => {
+      picked.folds[id] = !open;
+      set(!open);
+      if (!open) requestAnimationFrame(() => ref.current?.scrollIntoView({ block: 'nearest' }));
+    };
+    return h(
+      'div',
+      { ref, className: 'pxm-fold' },
+      h(Row, { ...row, open, onClick: turn }),
+      open && h('div', { className: 'pxm-folded' }, children),
+    );
+  }
+
+  /* A short list that opens under a button. [id, name, sub?]. The arrow keys go through it, Escape or a click elsewhere closes it */
+  function Menu({ label, list, now, pick, close }) {
+    const ref = React.useRef(null),
+      [up, setUp] = React.useState(false);
+    React.useLayoutEffect(() => {
+      const e = ref.current,
+        page = e.closest('.pxm-body')?.getBoundingClientRect(),
+        r = e.getBoundingClientRect();
+      if (page && r.bottom > page.bottom && r.top - page.top > r.height + 40) setUp(true);
+      (e.querySelector('[aria-checked=true]') || e.firstChild).focus({ preventScroll: true });
+    }, []);
+    const keys = e => {
+      const l = [...ref.current.children],
+        i = l.indexOf(document.activeElement),
+        next = { ArrowDown: l[i + 1] || l[0], ArrowUp: l[i - 1] || l.at(-1), Home: l[0], End: l.at(-1) }[e.key];
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        close(true);
+      }
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
+    };
+    return h(
+      'div',
+      {
+        ref,
+        role: 'menu',
+        'aria-label': label,
+        className: `pxm-answers${up ? ' pxm-up' : ''}`,
+        onKeyDown: keys,
+        onBlur: e => !ref.current.parentNode.contains(e.relatedTarget) && close(false),
+      },
+      list.map(([id, name]) =>
+        h(
+          'button',
+          {
+            key: id,
+            type: 'button',
+            role: now === undefined ? 'menuitem' : 'menuitemradio',
+            'aria-checked': now === undefined ? undefined : now === id,
+            onClick: () => {
+              close(true);
+              pick(id);
+            },
+          },
+          name,
+        ),
+      ),
+    );
+  }
+  /* a button with such a list. The button gets the keyboard back */
+  function Opens({ label, list, now, off, pick, face, className, ...more }) {
+    const [open, set] = React.useState(false),
+      ref = React.useRef(null);
+    return h(
+      'span',
+      { className: 'pxm-opens' },
+      h(
+        'button',
+        {
+          ref,
+          type: 'button',
+          className,
+          disabled: off,
+          'aria-haspopup': 'menu',
+          'aria-expanded': open,
+          ...more,
+          onClick: () => set(!open),
+        },
+        face,
+      ),
+      open &&
+        h(Menu, {
+          label,
+          list,
+          now,
+          pick,
+          close: back => {
+            set(false);
+            if (back) ref.current.focus();
+          },
+        }),
+    );
+  }
+
+  /* ---- settings ----
+     On the pages of the settings the rows are short: what helps is behind a question mark, and `note` is what you have to see at
+     once. There `part` says which rows are there, 'main', 'more' or 'all', and `q` what is being looked for */
+  const Shelf = React.createContext(null);
+  const plain = x => (typeof x === 'string' ? x : '');
+  const finds = (q, ...words) => {
+    const all = words.map(plain).join(' ').toLowerCase();
+    return q
+      .toLowerCase()
+      .split(/\s+/)
+      .every(w => all.includes(w));
+  };
+  const useShown = (...words) => {
+    const on = React.useContext(Shelf);
+    return { on, shown: !on || (on.part !== 'more' && (!on.q || finds(on.q, ...words))) };
+  };
+  /* what stands behind "More about ..." */
+  const Rare = ({ children }) => {
+    const on = React.useContext(Shelf);
+    if (on?.part === 'main') return null;
+    return h(Shelf.Provider, { value: on && { ...on, part: 'all' } }, children);
+  };
+  /* and what doesn't, for a row that is no Field itself */
+  const Common = ({ children }) => (React.useContext(Shelf)?.part === 'more' ? null : children);
+  function Name({ label, help, note, on }) {
+    const [open, set] = React.useState(false);
+    if (!on) return h('span', null, label, (note || help) && h('small', null, note || help));
+    return h(
+      'span',
+      null,
+      label,
+      help &&
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pxm-help',
+            'aria-expanded': open,
+            'aria-label': t('helpOf', { name: plain(label) }),
+            onClick: e => {
+              e.preventDefault();
+              set(!open);
+            },
+          },
+          '?',
+        ),
+      note && h('small', null, note),
+      help && open && h('small', null, help),
+    );
+  }
+  const Field = ({ label, name, help, note, tall, children }) => {
+    const { on, shown } = useShown(label, name, help);
+    if (!shown) return null;
+    return h(
       'div',
       { className: `pxm-field${tall ? ' pxm-tall' : ''}` },
-      h('span', null, label, help && h('small', null, help)),
-      children,
+      label && h(Name, { label, help, note, on }),
+      on ? h(Shelf.Provider, { value: { part: 'all', q: '' } }, children) : children,
     );
-  const Switch = ({ label, name = label, help, on, off, set }) =>
-    h(
+  };
+  const Switch = ({ label, name = label, help, note, on: is, off, set }) => {
+    const { on, shown } = useShown(label, name, help);
+    if (!shown) return null;
+    return h(
       'label',
       { className: 'pxm-field' },
-      h('span', null, label, help && h('small', null, help)),
+      h(Name, { label, help, note, on }),
       h('input', {
         type: 'checkbox',
         role: 'switch',
         className: 'pxm-switch',
         'aria-label': name,
         disabled: off,
-        checked: on,
+        checked: is,
         onChange: e => set(e.target.checked),
       }),
     );
+  };
+  /* one of a few answers: the chosen one is on the button, the others come out under it */
+  const Answer = ({ label, help, note, list, now, off, set }) => {
+    const name = list.find(x => x[0] === now)?.[1];
+    return h(
+      Field,
+      { label, help, note },
+      h(Opens, {
+        className: 'pxm-pick',
+        label,
+        'aria-label': `${label}: ${name}`,
+        list,
+        now,
+        off,
+        pick: set,
+        face: h(React.Fragment, null, name, h(Glyph, { id: 'down', k: 1.5 })),
+      }),
+    );
+  };
   /* a few answers side by side, so you see them all */
   const OneOf = ({ label, help, list, now, off, set }) =>
     h(
@@ -222,21 +423,6 @@ export function createPieces({ React, h, t, useStore }) {
           h('button', { key: id, type: 'button', disabled: off, 'aria-pressed': now === id, onClick: () => set(id) }, name),
         ),
       ),
-    );
-  const Slide = ({ label, help, max, now, off, set }) =>
-    h(
-      Field,
-      { label, help },
-      h('input', {
-        type: 'range',
-        'aria-label': label,
-        disabled: off,
-        min: 0,
-        max,
-        value: now,
-        onChange: e => set(Number(e.target.value)),
-      }),
-      h('output', null, now),
     );
   /* what a newer version is called, and the buttons that go with it (store.offer) */
   const newer = x => (x.version ? t('newer', { v: x.version }) : t('newerNew'));
@@ -285,9 +471,16 @@ export function createPieces({ React, h, t, useStore }) {
     Offer,
     Buy,
     Kinds,
+    Glyph,
+    Row,
+    Fold,
+    Opens,
+    Shelf,
+    Rare,
+    Common,
     Field,
     Switch,
+    Answer,
     OneOf,
-    Slide,
   };
 }

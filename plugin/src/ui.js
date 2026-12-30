@@ -37,20 +37,57 @@ export function createUi(React, store, marks, start, more) {
      and the small tabs you looked at last */
   const cue = { pet: '', id: '', opts: {}, n: 0 },
     trying = { now: null },
-    picked = { looks: '', finds: 'secrets', together: 'games', settings: 'who', sent: false };
+    picked = { looks: '', finds: 'secrets', together: 'games', settings: '', from: 'care', folds: {}, foods: false, left: '' };
+  /* What you just took away, or put back to how it was. For a while the panel says so, with a way back. `go` is done only when that
+     while is over: so nothing is really gone before */
+  const LINGERS = 8000;
+  let gone = null;
+  const undo = {
+    get now() {
+      return gone;
+    },
+    /* back() makes it as it was; go() does what was asked for, later. key: what is on its way out, for leaving(key) */
+    offer({ text, back, go, key }) {
+      undo.done();
+      const x = (gone = { text, back, go, key });
+      x.timer = setTimeout(() => gone === x && undo.done(), LINGERS);
+      store.tell();
+    },
+    done() {
+      const x = gone;
+      if (!x) return;
+      gone = null;
+      clearTimeout(x.timer);
+      x.go?.();
+      store.tell();
+    },
+    take() {
+      const x = gone;
+      gone = null;
+      clearTimeout(x?.timer);
+      x?.back?.();
+      store.tell();
+    },
+    leaving: key => gone?.key === key,
+  };
   const act = (pack, id, opts = {}) => {
     const l = pack.anims[id] ? [id] : pack.states[id] || [];
     if (l.length) Object.assign(cue, { pet: pack.id, id: l[Math.floor(Math.random() * l.length)], opts, n: cue.n + 1 });
   };
   const turn = x => {
     trying.now = null;
+    if (!inSettings()) picked.from = store.tab;
     store.tab = x;
     store.tell();
   };
-  const invite = () => {
-    Object.assign(picked, { settings: 'who', sent: true });
+  /* The settings are a page of their own, without the stage: first a list of what there is, then one of them. 'about' is one
+     of them too, and the hosts can still ask for it by that name */
+  const inSettings = () => ['settings', 'about'].includes(store.tab);
+  const settings = (id = '') => {
+    picked.settings = id;
     turn('settings');
   };
+  const invite = () => settings('who');
 
   /* How loud they are. It works while the sound is off too: moving it turns the sound on, and all the way down turns it off.
      The level from before that is kept for the next time */
@@ -107,13 +144,13 @@ export function createUi(React, store, marks, start, more) {
       h('span', { className: 'pxm-level' }, h('span', null, h(Level, { off: !s.writable }))),
     );
   }
-  const kit = { React, h, t, useStore, cue, act, trying, picked, invite, Level };
+  const kit = { React, h, t, useStore, cue, act, trying, picked, invite, settings, undo, Level };
   Object.assign(kit, createPieces(kit));
   Object.assign(kit, more?.(kit));
   const pages = kit.pages || [],
     brought = Object.fromEntries(pages.map(p => [p.id, p.View]));
-  const TABS = ['care', ...pages.map(p => p.id), 'looks', 'finds', 'settings', 'about'];
-  const { Portrait, Coins, Bar, From, Offer, Buy, News } = kit,
+  const TABS = ['care', ...pages.map(p => p.id), 'looks', 'finds'];
+  const { Portrait, Coins, Bar, From, Offer, Buy, News, Glyph, Opens } = kit,
     Stage = createStage(kit);
 
   /* everybody there is: those who live here go in and out, and somebody new can move in */
@@ -158,6 +195,83 @@ export function createUi(React, store, marks, start, more) {
       }),
     );
   }
+  /* who is out together: everybody, or a group you made of those who were */
+  function Groups({ off }) {
+    const s = useStore(),
+      [name, set] = React.useState(null),
+      { groups, pets } = s.settings,
+      same = l => l.length === pets.length && l.every(id => pets.includes(id)),
+      all = groups.map(g => ({ ...g, pets: g.pets.filter(id => s.met.includes(id)) })),
+      now = all.find(g => same(g.pets));
+    const chip = (word, l) =>
+      h(
+        'button',
+        {
+          key: word,
+          type: 'button',
+          disabled: off || !l.length,
+          'aria-pressed': same(l),
+          onClick: () => s.set({ pets: [...pets.filter(id => l.includes(id)), ...l.filter(id => !pets.includes(id))] }),
+        },
+        word,
+      );
+    const keep = e => {
+      e.preventDefault();
+      const word = name.trim();
+      if (word) s.set({ groups: [...groups.filter(g => g.name !== word), { name: word, pets: [...pets] }] });
+      set(null);
+    };
+    return h(
+      'div',
+      { className: 'pxm-groups' },
+      h(
+        'div',
+        { className: 'pxm-row', role: 'group', 'aria-label': t('groups') },
+        chip(t('groupAll'), s.met),
+        all.map(g => chip(g.name, g.pets)),
+        name === null &&
+          !now &&
+          !same(s.met) &&
+          groups.length < 8 &&
+          h('button', { type: 'button', className: 'pxm-link', disabled: off, onClick: () => set('') }, t('groupKeep')),
+        now &&
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'pxm-link',
+              disabled: off,
+              onClick: () => {
+                s.set({ groups: groups.filter(g => g.name !== now.name) });
+                undo.offer({ text: t('gone', { name: now.name }), back: () => s.set({ groups }) });
+              },
+            },
+            t('groupDrop', { name: now.name }),
+          ),
+      ),
+      name !== null &&
+        h(
+          'form',
+          { className: 'pxm-row', onSubmit: keep },
+          h('input', {
+            type: 'text',
+            className: 'pxm-text',
+            autoFocus: true,
+            maxLength: 20,
+            value: name,
+            placeholder: t('groupName'),
+            'aria-label': t('groupName'),
+            onChange: e => set(e.target.value),
+            onKeyDown: e => {
+              if (e.key !== 'Escape') return;
+              e.stopPropagation();
+              set(null);
+            },
+          }),
+          h('button', { type: 'submit', className: 'pxm-go', disabled: !name.trim() }, t('keep')),
+        ),
+    );
+  }
   kit.Arrivals = function Arrivals({ off }) {
     const s = useStore(),
       [sel, setSel] = React.useState(null),
@@ -168,6 +282,7 @@ export function createUi(React, store, marks, start, more) {
       'div',
       { className: 'pxm-arrivals' },
       h('p', null, price === null ? t('whoHelp') : price ? t('soonerHelp', s.next) : t('moreHelp')),
+      s.met.length > 1 && h(Groups, { off }),
       h(Faces, { sel, setSel, off }),
       open &&
         h(
@@ -218,8 +333,112 @@ export function createUi(React, store, marks, start, more) {
   }
 
   const { Care, Finds, Looks, Till } = createPages(kit),
-    Settings = createSettings(kit),
-    About = createAbout(kit);
+    { Settings, Card: Wide, titleOf } = createSettings(Object.assign(kit, { About: createAbout(kit) }));
+
+  const Cross = () =>
+    h(
+      'svg',
+      { viewBox: '0 0 7 7', width: 14, height: 14, shapeRendering: 'crispEdges', 'aria-hidden': true },
+      h('path', { fill: 'currentColor', d: CROSS }),
+    );
+  /* the line over the settings: back, where you are, and out */
+  function Head({ close }) {
+    const s = useStore(),
+      at = s.tab === 'about' ? 'about' : picked.settings,
+      on = s.settings.on && s.settings.pets.length > 0,
+      word = t(at ? 'settings' : picked.from);
+    return h(
+      'header',
+      { className: 'pxm-head' },
+      (at || on) &&
+        s.settings.on &&
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pxm-x',
+            'aria-label': t('backTo', { name: word }),
+            title: t('backTo', { name: word }),
+            onClick: () => (at ? ((picked.left = at), settings()) : turn(picked.from)),
+          },
+          h(Glyph, { id: 'back' }),
+        ),
+      h('h3', null, at && s.settings.on ? titleOf(at) : t('settings')),
+      close &&
+        h(
+          'button',
+          { type: 'button', className: 'pxm-x', 'aria-label': t('close'), title: t('close'), onClick: close },
+          h(Cross),
+        ),
+    );
+  }
+  /* what just went, and the way back */
+  const Undo = () => {
+    useStore();
+    return (
+      undo.now &&
+      h(
+        'div',
+        { className: 'pxm-undo', role: 'status' },
+        h('span', null, undo.now.text),
+        h('button', { type: 'button', className: 'pxm-link', onClick: undo.take }, t('undo')),
+      )
+    );
+  };
+  /* quiet for a while, or until you say so. While it is quiet the same button ends it */
+  function Quiet() {
+    const s = useStore(),
+      { hushTill, quiet } = s.settings,
+      on = s.hushed,
+      [, again] = React.useState(0);
+    React.useEffect(() => {
+      const left = hushTill - Date.now();
+      if (left <= 0) return undefined;
+      const wait = setTimeout(() => again(n => n + 1), Math.min(left + 50, 2 ** 31 - 1));
+      return () => clearTimeout(wait);
+    }, [hushTill]);
+    const sun = h(
+        'svg',
+        {
+          viewBox: on ? '0 0 12 13' : '0 0 13 13',
+          width: on ? 15 : 16.25,
+          height: 16.25,
+          shapeRendering: 'crispEdges',
+          'aria-hidden': true,
+        },
+        h('path', { fill: 'currentColor', d: on ? MOON : SUN }),
+      ),
+      till = quiet === 'off' && new Date(hushTill),
+      common = { type: 'button', className: 'pxm-key', disabled: !s.writable };
+    if (on)
+      return h(
+        'button',
+        {
+          ...common,
+          'aria-pressed': true,
+          'aria-label': t('unhush'),
+          title: till ? `${t('hushTill', { at: clock(till) })}\n${t('unhush')}` : t('unhush'),
+          onClick: () => s.hush(0),
+        },
+        sun,
+      );
+    return h(Opens, {
+      className: 'pxm-key',
+      off: !s.writable,
+      label: t('hush'),
+      'aria-label': t('hush'),
+      title: t('hush'),
+      face: sun,
+      list: [
+        [30, t('hush_30')],
+        [60, t('hush_60')],
+        ['tomorrow', t('hush_tomorrow')],
+        [true, t('hush_on')],
+      ],
+      pick: how => s.hush(how),
+    });
+  }
+  const clock = d => d.toTimeString().slice(0, 5);
 
   /* what lies over the stage: who this is, and the switches you want at hand on every page */
   function Hud({ pack, close }) {
@@ -227,7 +446,7 @@ export function createUi(React, store, marks, start, more) {
       own = s.save.pets[pack.id],
       level = levelOf(own.xp),
       pct = Math.floor(progress(own.xp) * 100),
-      { quiet, through } = s.settings;
+      { through } = s.settings;
     return h(
       'div',
       { className: 'pxm-hud' },
@@ -265,29 +484,7 @@ export function createUi(React, store, marks, start, more) {
           h(Coins, { n: s.coins }),
         ),
       !close && kit.hud && h(kit.hud),
-      h(
-        'button',
-        {
-          type: 'button',
-          className: 'pxm-key',
-          disabled: !s.writable,
-          'aria-pressed': quiet !== 'off',
-          'aria-label': t('hush'),
-          title: t(quiet === 'off' ? 'hush' : 'unhush'),
-          onClick: () => s.set({ quiet: quiet === 'off' ? 'peek' : 'off' }),
-        },
-        h(
-          'svg',
-          {
-            viewBox: quiet === 'off' ? '0 0 13 13' : '0 0 12 13',
-            width: quiet === 'off' ? 16.25 : 15,
-            height: 16.25,
-            shapeRendering: 'crispEdges',
-            'aria-hidden': true,
-          },
-          h('path', { fill: 'currentColor', d: quiet === 'off' ? SUN : MOON }),
-        ),
-      ),
+      h(Quiet),
       h(
         'button',
         {
@@ -306,18 +503,22 @@ export function createUi(React, store, marks, start, more) {
         ),
       ),
       h(Loud),
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'pxm-key',
+          'aria-label': t('settings'),
+          title: t('settings'),
+          onClick: () => settings(),
+        },
+        h(Glyph, { id: 'settings' }),
+      ),
       close &&
         h(
           'button',
           { type: 'button', className: 'pxm-key', 'aria-label': t('close'), title: t('close'), onClick: close },
-          h(
-            'svg',
-            { viewBox: '0 0 7 7', width: 14, height: 14, shapeRendering: 'crispEdges', 'aria-hidden': true },
-            h('path', {
-              fill: 'currentColor',
-              d: CROSS,
-            }),
-          ),
+          h(Cross),
         ),
     );
   }
@@ -339,16 +540,25 @@ export function createUi(React, store, marks, start, more) {
       ref.current.querySelector(`[data-tab=${next}]`).focus();
     };
     /* all of them are out: the settings are where they come back in */
-    if (!pack) return h('div', { className: 'pxm-inside' }, h('div', { className: 'pxm-body' }, h(Settings)));
+    if (!pack || !s.settings.on || inSettings())
+      return h(
+        'div',
+        { className: 'pxm-inside' },
+        h(Head, { close }),
+        h(News),
+        h(
+          'div',
+          { key: `${tab} ${picked.settings}`, className: 'pxm-body pxm-only' },
+          h(Settings, { pack, at: tab === 'about' ? 'about' : picked.settings }),
+        ),
+        h(Undo),
+      );
     const own = s.save.pets[id],
       now = trying.now?.pet === id && tab === 'looks' ? trying.now : null,
       wear = now?.type === 'wear' ? putOn(pack, s.wears(pack), now.x.id) : s.wears(pack),
       colour = now?.type === 'colours' ? now.x.id : coloured(pack, own, s.settings),
       scene = now?.type === 'backs' ? now.x.scene : s.scene(id).scene,
-      off = !s.settings.on,
-      View = off
-        ? Settings
-        : { care: Care, finds: Finds, looks: Looks, settings: Settings, about: About, ...brought }[tab] || Care;
+      View = { care: Care, finds: Finds, looks: Looks, ...brought }[tab] || Care;
     return h(
       'div',
       { ref, className: 'pxm-inside', onKeyDown: keys },
@@ -391,52 +601,51 @@ export function createUi(React, store, marks, start, more) {
             }),
           );
         }),
-        !off &&
-          (s.roomPrice !== null || s.settings.pets.length < s.packs.length) &&
+        s.packs.length > 1 &&
           h(
             'button',
             {
               type: 'button',
               className: `pxm-face pxm-new${s.room ? ' pxm-room' : ''}`,
-              'aria-label': t(s.room ? 'more' : 'sooner'),
-              title: t(s.room ? 'more' : 'sooner'),
+              'aria-label': t(s.room ? 'more' : s.roomPrice === null ? 'sWho' : 'sooner'),
+              title: t(s.room ? 'more' : s.roomPrice === null ? 'sWho' : 'sooner'),
               onClick: invite,
             },
             '+',
           ),
       ),
-      !off &&
-        h(
-          'div',
-          { role: 'tablist', className: 'pxm-tabs' },
-          TABS.map(x =>
-            h(
-              'button',
-              {
-                key: x,
-                type: 'button',
-                role: 'tab',
-                'data-tab': x,
-                tabIndex: x === tab ? 0 : -1,
-                'aria-selected': x === tab,
-                onClick: () => turn(x),
-              },
-              t(x),
-            ),
+      h(
+        'div',
+        { role: 'tablist', className: 'pxm-tabs' },
+        TABS.map(x =>
+          h(
+            'button',
+            {
+              key: x,
+              type: 'button',
+              role: 'tab',
+              'data-tab': x,
+              tabIndex: x === tab ? 0 : -1,
+              'aria-selected': x === tab,
+              onClick: () => turn(x),
+            },
+            t(x),
           ),
         ),
+      ),
       /* another page begins at its top */
       h(
         'div',
         {
-          key: tab + (['settings', 'about', ...pages.map(p => p.id)].includes(tab) ? '' : id),
+          key: tab + (pages.some(p => p.id === tab) ? '' : id),
           className: 'pxm-body',
           role: 'tabpanel',
           'aria-label': t(tab),
         },
         h(View, { pack }),
       ),
-      !off && tab === 'looks' && h(Till, { pack }),
+      tab === 'looks' && h(Till, { pack }),
+      h(Undo),
     );
   }
 
@@ -481,7 +690,7 @@ export function createUi(React, store, marks, start, more) {
     React.useEffect(() => {
       if (!id) return undefined;
       const back = document.activeElement;
-      ref.current?.querySelector('.pxm-tabs [aria-selected=true]')?.focus();
+      ref.current?.querySelector('.pxm-tabs [aria-selected=true], .pxm-head button')?.focus();
       return () => {
         trying.now = null;
         if (back?.isConnected) back.focus?.();
@@ -542,7 +751,7 @@ export function createUi(React, store, marks, start, more) {
     );
   }
 
-  const Card = () => h('div', { className: 'pxm-card pxm-ui' }, h(Settings));
+  const Card = () => h('div', { className: 'pxm-card pxm-ui' }, h(Wide), h(Undo));
   const Layer = () => {
     const ref = React.useRef(null);
     React.useEffect(() => start(ref.current), []);

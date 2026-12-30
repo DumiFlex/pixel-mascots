@@ -512,6 +512,7 @@
   border-bottom: 1px solid var(--pxm-line);
 }
 .pxm-ui .pxm-tabs button {
+  flex: 1 1 auto;
   min-height: 40px;
   padding: 5px 10px 2px 11px;
   white-space: nowrap;
@@ -521,7 +522,7 @@
   font: 23px/1 var(--pxm-pixel);
   color: var(--pxm-text-soft);
 }
-/* five of them in languages with longer words */
+/* in languages with longer words */
 .pxm-ui .pxm-tabs:is(:lang(es), :lang(fr), :lang(pt)) button {
   padding-inline: 5px;
   font-size: 20px;
@@ -547,13 +548,12 @@
 .pxm-kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 12px;
+  gap: 0 10px;
   border-bottom: 1px solid var(--pxm-line);
 }
-/* this keeps the six groups of the settings in one row, and in languages with longer words the others too */
-.pxm-kinds.pxm-top,
+/* in languages with longer words they stand closer */
 .pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {
-  column-gap: 10px;
+  column-gap: 8px;
 }
 .pxm-ui .pxm-kinds button {
   min-height: 32px;
@@ -976,16 +976,256 @@
   font-size: 12px;
 }
 /* small tabs that begin a page are at the same height on all of them */
-.pxm-body > .pxm-kinds,
-.pxm-body .pxm-top {
+.pxm-body > .pxm-kinds {
   margin-top: -8px;
 }
-/* the groups stay in reach while a long one scrolls under them */
-.pxm-body .pxm-top {
-  position: sticky;
-  top: -14px;
-  z-index: 3;
-  background: var(--pxm-page);
+/* the page without the stage: where you are, and the way back */
+.pxm-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pxm-line);
+}
+.pxm-head h3 {
+  flex: 1;
+  min-width: 0;
+}
+.pxm-head > h3:first-child {
+  padding-left: 4px;
+}
+.pxm-ui .pxm-head button.pxm-x {
+  width: 32px;
+  min-height: 32px;
+}
+.pxm-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 4px;
+  color: var(--pxm-dim);
+  cursor: text;
+}
+.pxm-search:hover,
+.pxm-search:focus-within {
+  border-color: var(--pxm-accent);
+}
+.pxm-ui .pxm-search input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--pxm-text);
+  font: inherit;
+}
+.pxm-glyph {
+  flex: none;
+  display: block;
+}
+/* rows that lead somewhere, or open what is under them */
+.pxm-ui button.pxm-way {
+  display: flex;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 6px 6px 4px;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  color: var(--pxm-text-soft);
+}
+.pxm-way > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+}
+.pxm-way > span {
+  flex: 1;
+  min-width: 0;
+}
+.pxm-way :is(b, small) {
+  display: block;
+}
+.pxm-way b {
+  color: var(--pxm-text);
+  font-weight: 500;
+}
+.pxm-way small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pxm-ui button.pxm-way:hover:not(:disabled) {
+  background: var(--pxm-fill);
+}
+.pxm-ui button.pxm-way[aria-current] {
+  background: var(--pxm-tint);
+  box-shadow: inset 3px 0 var(--pxm-accent);
+}
+:is(.pxm-ways > * + *, .pxm-settings > .pxm-fold) {
+  border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);
+}
+/* the last things on a page that has to fit */
+.pxm-body > .pxm-ways {
+  margin-top: -8px;
+}
+.pxm-grid + .pxm-title {
+  flex-wrap: nowrap;
+  margin-top: -4px;
+}
+.pxm-folded {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 14px;
+}
+.pxm-settings .pxm-folded {
+  padding-block: 0;
+}
+.pxm-hits {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+.pxm-hits > section:not(:has(.pxm-field)),
+.pxm-hits:has(.pxm-field) > p {
+  display: none;
+}
+/* the button of an answer, and the list that comes out under it */
+.pxm-opens {
+  position: relative;
+  flex: none;
+}
+.pxm-ui button.pxm-pick {
+  min-height: 32px;
+  padding: 4px 10px 4px 12px;
+}
+.pxm-pick .pxm-glyph {
+  color: var(--pxm-dim);
+}
+.pxm-answers {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--pxm-bg);
+  box-shadow:
+    0 0 0 1px var(--pxm-line),
+    0 8px 24px rgb(0 0 0 / 0.24);
+  color: var(--pxm-text);
+}
+.pxm-answers.pxm-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.pxm-ui .pxm-answers button {
+  justify-content: flex-start;
+  min-height: 32px;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.pxm-ui .pxm-answers button:hover {
+  background: var(--pxm-fill);
+}
+.pxm-ui .pxm-answers button[aria-checked='true'] {
+  background: var(--pxm-tint);
+  font-weight: 600;
+}
+.pxm-ui button.pxm-help {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  min-height: 18px;
+  margin-left: 7px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pxm-text) 38%, transparent);
+  color: var(--pxm-dim);
+  font-size: 11px;
+  line-height: 1;
+}
+.pxm-ui button.pxm-help[aria-expanded='true'] {
+  background: var(--pxm-tint);
+  color: var(--pxm-text);
+}
+/* what just went, and the way back */
+.pxm-undo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-top: 1px solid var(--pxm-line);
+  background: var(--pxm-tint);
+}
+.pxm-undo > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pxm-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pxm-ui .pxm-groups button[aria-pressed='true'] {
+  background: var(--pxm-tint);
+  box-shadow: inset 0 0 0 2px var(--pxm-accent);
+}
+.pxm-ui input.pxm-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--pxm-line);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+/* a whole look: the mascot in front of its background, and a cross to take it out */
+.pxm-look {
+  position: relative;
+  display: flex;
+}
+.pxm-ui .pxm-look > button.pxm-item {
+  flex: 1;
+}
+.pxm-look .pxm-item > .pxm-pic {
+  position: absolute;
+  top: 74px;
+  translate: 0 -100%;
+}
+.pxm-look .pxm-item > span {
+  padding: 0 6px;
+}
+.pxm-ui .pxm-look > button.pxm-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  min-height: 24px;
+  background: rgb(23 19 43 / 0.85);
+  color: #fff;
 }
 .pxm-set,
 .pxm-credits {
@@ -1389,27 +1629,21 @@ label.pxm-field {
     font-size: 17px;
   }
 }
-/* A page of its own with room for it: the settings stand in two columns, so an answer stays near its words. Who is here goes
-   over both, and as many as fit stand in one row. */
+/* A page of its own with room for it: the list stands beside what it leads to */
+.pxm-beside {
+  display: grid;
+  gap: 24px;
+}
+.pxm-beside > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
 @container pxm-card (min-width: 780px) {
-  .pxm-set {
-    display: block;
-    columns: 2;
-    column-gap: 56px;
-    /* the line above the first of each column is the one of the tabs already */
-    clip-path: inset(1px -8px -8px);
-  }
-  .pxm-set > * {
-    break-inside: avoid;
-  }
-  .pxm-set > .pxm-field:first-child {
-    border-top: 1px solid transparent;
-  }
-  .pxm-set > :has(> .pxm-arrivals) {
-    column-span: all;
-  }
-  .pxm-kinds.pxm-top {
-    column-gap: 22px;
+  .pxm-beside {
+    grid-template-columns: 290px minmax(0, 640px);
+    gap: 48px;
   }
 }
 @container pxm-card (min-width: 560px) {

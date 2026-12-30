@@ -11,7 +11,7 @@
 import { cloud } from './cloud.js';
 import { emblem } from './icons.js';
 import { WISH } from './odds.js';
-import { FRIENDS, bought, coloured, dayOf, isOn, one, putOn, wearing } from './rules.js';
+import { FRIENDS, bought, coloured, dayOf, hushedNow, isOn, one, putOn, wearing } from './rules.js';
 import { now } from './util.js';
 
 const HERE = 60000, // whoever has done nothing for so long isn't there to see it
@@ -144,7 +144,7 @@ export class Wishes {
       p.taps = 3;
       p.tap();
     });
-    if (s.quiet === 'off') add('quiet', this.words('wishQuiet'), MOON, 'quiet', () => this.quiet(p));
+    if (!hushedNow(s)) add('quiet', this.words('wishQuiet'), MOON, 'quiet', () => this.quiet(p));
     this.own(p, add);
     return out;
   }
@@ -242,7 +242,7 @@ export class Wishes {
       o = this.on,
       p = o.pet;
     if (!w.pets.includes(p)) return this.drop();
-    if (o.needs === 'quiet' && w.settings.quiet !== 'off') return this.saw(p, 'quiet');
+    if (o.needs === 'quiet' && hushedNow(w.settings)) return this.saw(p, 'quiet');
     if (o.asked) {
       /* you did your part. When something came in between it is still there to be wished for */
       if (t - o.asked < LATE || p.busy) return;

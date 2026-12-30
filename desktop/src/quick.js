@@ -261,7 +261,7 @@ export function createQuick({
       s = store.settings,
       food = snackFor(pack, p.own, s),
       left = pack.foods.reduce((n, f) => n + (p.own.snacks[f.id] || 0), 0),
-      calm = s.quiet !== 'off',
+      calm = store.hushed,
       e = document.createElement('div'),
       add = (to, tag, name, text = '') =>
         to.appendChild(Object.assign(document.createElement(tag), { className: name, textContent: text }));
@@ -359,9 +359,7 @@ export function createQuick({
       ).className = 'pxm-play';
     tile('quick_looks', iconOf('looks', ink), () => does.panel(p.id, 'looks'));
     tile('quick_book', iconOf('book', ink), () => does.book());
-    tile(calm ? 'quick_loud' : 'quick_quiet', iconOf(calm ? 'loud' : 'quiet', ink), () =>
-      store.set({ quiet: calm ? 'off' : 'peek' }),
-    );
+    tile(calm ? 'quick_loud' : 'quick_quiet', iconOf(calm ? 'loud' : 'quiet', ink), () => store.hush(!calm));
     if (friends) grid.classList.add('pxm-four');
     if (friends && store.emojis(p.id).length) tile('quick_emoji', iconOf('emoji', ink), () => show(p.id, false, true));
     if (friends) tile('quick_friends', iconOf('friends', ink), () => does.panel(p.id, 'friends'));
