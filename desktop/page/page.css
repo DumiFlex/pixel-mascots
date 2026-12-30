@@ -878,6 +878,21 @@ html:not(.keys) .pxm-book :is(button, .pxm-strip, textarea):focus-visible {
   gap: 8px;
   justify-items: start;
 }
+/* it stays in sight while you look through what is below */
+.pxm-stays {
+  position: sticky;
+  z-index: 2;
+  top: -4px;
+  flex-wrap: nowrap;
+  padding: 4px 0 10px;
+  margin-bottom: 0;
+  background: var(--pxm-page);
+}
+@media (max-height: 560px) {
+  .pxm-stays {
+    position: static;
+  }
+}
 .pxm-preview {
   flex: 0 1 484px;
   overflow: hidden;

@@ -13,6 +13,9 @@ const LEAST = [160, 100],
   MOST = 3840,
   LINES = 12, // so many lines are enough for any stream
   SHORT = 60; // px: nobody can stand on less
+/* how large they are in it. Over the whole stream they are seen from afar, so they are larger the larger it is */
+export const sizeIn = (s, usual, high = 0) =>
+  s.size || (s.shape === 'whole' && high ? (high < 480 ? 'medium' : high < 900 ? 'large' : 'huge') : usual) || 'medium';
 export const BAR = 34, // px: how high the bar with its name is
   EDGE = 10; // and how wide the frame around it that can be pulled
 

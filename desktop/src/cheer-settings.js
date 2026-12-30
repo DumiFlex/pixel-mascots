@@ -53,7 +53,6 @@ export const cheerPages = (kit, { own, desktop }) => {
       c.height = p.height;
       c.getContext('2d').drawImage(p, 0, 0);
     }, [play, raid, one?.pack.id, JSON.stringify(one?.dress)]);
-    name ||= t('tryStep', { play: called(play, raid) });
     return h(
       'button',
       {
@@ -69,8 +68,10 @@ export const cheerPages = (kit, { own, desktop }) => {
       children,
     );
   };
-  /* The celebration itself, over and over: as it is, only smaller. Without moving it is one picture */
-  const Preview = ({ play, raid, one, cast, note, own: words }) => {
+  const viewer = () => (own().stream.cheers.names ? NAME : t('heardNobody'));
+  /* The celebrations themselves, one after the other and over again: as they are, only smaller. Without moving it is one
+     picture. list: [{ play, note, told }], turn(i): the i-th of them begins */
+  const Preview = ({ list, one, cast, turn }) => {
     const ref = React.useRef();
     React.useEffect(() => {
       const c = ref.current;
@@ -80,8 +81,7 @@ export const cheerPages = (kit, { own, desktop }) => {
         s = new Stage(w, Math.round((w * 9) / 16), write),
         ctx = c.getContext('2d'),
         image = new ImageData(new Uint8ClampedArray(s.px.buffer), s.w, s.h),
-        still = matchMedia('(prefers-reduced-motion: reduce)').matches,
-        line = lineOf(t, note, words);
+        still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       c.width = s.w;
       c.height = s.h;
       let raf = 0,
@@ -90,8 +90,18 @@ export const cheerPages = (kit, { own, desktop }) => {
         from = 0,
         last = 0;
       const next = at => {
-        const kind = play === ANY ? SMALL[(n * 3 + 2) % SMALL.length] : play;
-        now = sample(kind, raid, { one: cast[n % cast.length] || one, cast, name: NAME, line, tint: n });
+        const { play, note, told } = list[n % list.length],
+          kind = play === ANY ? SMALL[(n * 3 + 2) % SMALL.length] : play,
+          line = lineOf(t, note, own().stream.cheers.says[note.what] || '');
+        now = sample(kind, note.what === 'raid', {
+          one: cast[n % cast.length] || one,
+          cast,
+          name: viewer(),
+          line,
+          tint: n,
+          told,
+        });
+        turn?.(n % list.length);
         n++;
         from = at;
       };
@@ -111,7 +121,12 @@ export const cheerPages = (kit, { own, desktop }) => {
       if (still) paint(now.still);
       else raf = requestAnimationFrame(step);
       return () => cancelAnimationFrame(raf);
-    }, [play, raid, words, JSON.stringify(note), cast.map(x => x.pack.id + JSON.stringify(x.dress)).join()]);
+    }, [
+      JSON.stringify(list),
+      viewer(),
+      JSON.stringify(own().stream.cheers.says),
+      cast.map(x => x.pack.id + JSON.stringify(x.dress)).join(),
+    ]);
     return h('div', { className: 'pxm-preview' }, h('canvas', { ref, 'aria-hidden': true }));
   };
   /* written down when you are done with it, not after every letter */
@@ -227,7 +242,7 @@ export const cheerPages = (kit, { own, desktop }) => {
         h(
           'div',
           { className: 'pxm-shows' },
-          h(Preview, { play: now.play, raid, one, cast, note: { what, n: now.from, title }, own: c.says[what] || '' }),
+          h(Preview, { list: [{ play: now.play, note: { what, n: now.from, title } }], one, cast }),
           h(
             'div',
             null,
@@ -330,9 +345,18 @@ export const cheerPages = (kit, { own, desktop }) => {
   }
 
   /* how much happens at all, and everything there is to see */
-  function Mixes({ off, one }) {
+  function Mixes({ off, one, cast }) {
+    const [picked, pick] = React.useState(null), // one of them; without it everything the mix does, one after the other
+      [at, turn] = React.useState(0);
     useStore();
-    const c = own().stream.cheers;
+    const c = own().stream.cheers,
+      all = WHAT.filter(what => !c.off.includes(what)).flatMap(what =>
+        stepsOf(c, what).map(s => ({ play: s.play, tier: s.tier, note: { what, n: s.from, title: t('what_points') } })),
+      ),
+      list = picked ? [picked] : all,
+      now = list[at] || list[0],
+      { what, n } = now?.note || {},
+      show = x => (turn(0), pick(x));
     return h(
       React.Fragment,
       null,
@@ -341,13 +365,46 @@ export const cheerPages = (kit, { own, desktop }) => {
         h(
           React.Fragment,
           null,
+          now
+            ? h(
+                'div',
+                { className: 'pxm-shows pxm-stays' },
+                h(Preview, { list, one, cast, turn }),
+                h(
+                  'div',
+                  null,
+                  h('b', null, called(now.play, what === 'raid')),
+                  !picked &&
+                    h(
+                      'small',
+                      null,
+                      PLAIN.includes(what)
+                        ? t(`what_${what}`)
+                        : now.tier
+                          ? `${t(`what_${what}`)}, ${t(`tier_${now.tier}`)}`
+                          : t('mixNow', { what: t(`what_${what}`), n, unit: t(`unit_${what}`) }),
+                    ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'pxm-go',
+                      disabled: off || !own().stream.on,
+                      onClick: () => say('try', { ...now.note, play: now.play }),
+                    },
+                    t('tryIt'),
+                  ),
+                  h('small', null, t('tryStream')),
+                ),
+              )
+            : h('small', null, t('stepsNone')),
           h(OneOf, {
             label: t('mix'),
             help: t('mixHelp'),
             off,
             now: c.mix,
             list: [...Object.keys(MIXES), 'own'].map(x => [x, t(`mix_${x}`)]),
-            set: mix => change({ mix }),
+            set: mix => (show(null), change({ mix })),
           }),
           h(
             Field,
@@ -355,10 +412,19 @@ export const cheerPages = (kit, { own, desktop }) => {
             h(
               'div',
               { className: 'pxm-plays' },
-              PLAYS.map(play =>
+              CHOICES.map(play =>
                 h(
                   Thumb,
-                  { key: play, play, one, off, line: '', click: () => say('try', { what: 'follow', n: 1, play }) },
+                  {
+                    key: play,
+                    play,
+                    one,
+                    off,
+                    line: '',
+                    name: called(play),
+                    on: now?.play === play,
+                    click: () => show({ play, note: { what: 'follow', n: 1 } }),
+                  },
                   h('span', null, called(play)),
                 ),
               ),
@@ -369,9 +435,18 @@ export const cheerPages = (kit, { own, desktop }) => {
             help: t('cheerNamesHelp'),
             off,
             on: c.names,
-            set: names => change({ names }),
+            set: names => (picked?.told && show(null), change({ names })),
           }),
-          h(Switch, { label: t('cheerChat'), help: t('cheerChatHelp'), off, on: c.chat, set: chat => change({ chat }) }),
+          h(Switch, {
+            label: t('cheerChat'),
+            help: t('cheerChatHelp'),
+            off,
+            on: c.chat,
+            set: chat => (
+              show({ play: 'move', note: { what: 'follow', n: 1 }, told: chat && c.names ? 'jump' : 'nothing' }),
+              change({ chat })
+            ),
+          }),
         ),
     );
   }
