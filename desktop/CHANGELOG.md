@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0
+
 - **The app speaks your language.** English, German, Spanish, French, Japanese, Portuguese, Russian and Chinese: the panel, the book, the newspaper, the stream window, the menu by the clock and what the mascots say. It takes the language of your system. **Settings › App › Language** has another one, and it changes at once.
 - **A calmer panel.** Five tabs, and a page shows what you came for: the snacks they have, your favourites, and rows that open when you want them. **All 7 snacks** shows the ones that are empty, too. The settings are behind the gear on the picture, as a page of their own with a **search**. Explanations are behind the "?", and what most people never touch is under **More about …**.
 - **Undo.** Reset settings, something you removed: a line at the bottom brings it back for a few seconds.
@@ -14,9 +16,6 @@
 - **You hear when a friend is there.** One of yours says so, with a button to visit them. Not while you focus, not when their line only broke for a moment, and there is a switch for it under **Friends**.
 - **Move the panel.** Drag it by its picture, also over to another screen. From then on it opens in that place, on the screen of the mascot you clicked. A double click on the picture puts it back into the corner.
 - **Reminders for single days, and in 10 minutes.** Pick the days one comes on, Monday and Thursday for example, or press **In 10 minutes**, **In 30 minutes** or **In an hour**. Click a reminder in the list to change it.
-
-## 0.6.0
-
 - **The book fills itself, if you like.** Under **Settings › Behaviour**, **When there is a picture** now has three choices. **Ask me** is the window with the buttons, as before. **Keep it** asks nothing: a small photo comes up over whoever took it and slips into the book, and a click on it opens the picture there, where you can share, change or discard it. **Let it wait** only shows a number on the book. So that it doesn't fill up with the same thing, the newest three of each kind stay, and never does one go that you changed, copied or shared, nor the first of anything.
 - **Friends stay.** A short drop of the line no longer sends anybody home: your place in the room is kept for two minutes, also when you swap your mascot, a game fills the screen or the server restarts. Lost lines are noticed sooner and are back in about a second.
 - **Everybody plays together.** While friends are here, all of them stand on the floor in the same order on every screen, move on together and answer each other. A scene waits until everybody has come over, also from up on a window, and begins on all screens at the same moment. There is a new one every minute or two. An emoji of somebody who is hiding just then goes up once they come out.
