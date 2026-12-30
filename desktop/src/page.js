@@ -23,6 +23,7 @@ import { createFriendly } from './friends.js';
 import { createHung } from './hung.js';
 import { createLife } from './life.js';
 import { Moments, going } from './moments.js';
+import { createMoving, wayOut } from './moving.js';
 import * as movie from './movie.js';
 import { Tape, begins } from './tape.js';
 import { createNews } from './news.js';
@@ -243,14 +244,25 @@ async function begin() {
       r = e.getBoundingClientRect(),
       gap = 16,
       at = { x0: r.left - b.left - gap, x1: r.right - b.left + gap, y0: r.top - b.top, y1: r.bottom - b.top };
+    const s = desk.screenAt((at.x0 + at.x1) / 2, (at.y0 + at.y1) / 2) || { x0: 0, x1: b.width };
     /* from the panel on, everybody makes room for the next one */
     const run = all => {
+      const pets = (store.world?.pets || []).filter(p => !(p.held || p.air || p.roof || Math.abs(p.y - at.y1) > 40)),
+        out = p => wayOut(p.x, at, s, 160);
       let x = at.x0;
-      for (const p of [...(store.world?.pets || [])].sort((a, b) => b.x - a.x)) {
-        if (p.held || p.air || p.roof || Math.abs(p.y - at.y1) > 40 || p.x - p.half > at.x1) continue;
+      for (const p of [...pets].sort((a, b) => b.x - a.x)) {
+        if (p.x - p.half > at.x1 || (p.x + p.half > at.x0 && out(p) !== -1)) continue;
         const to = Math.min(p.x, x - p.half);
         x = to - p.half * 0.9;
         if (to < p.x - 4 && (all || !p.busy)) p.go(() => p.walk(to, 'run'));
+      }
+      /* the same on the other side */
+      x = at.x1;
+      for (const p of [...pets].sort((a, b) => a.x - b.x)) {
+        if (p.x + p.half < at.x0 || (p.x - p.half < at.x1 && out(p) !== 1)) continue;
+        const to = Math.max(p.x, x + p.half);
+        x = to + p.half * 0.9;
+        if (to > p.x + 4 && (all || !p.busy)) p.go(() => p.walk(to, 'run'));
       }
     };
     run(false);
@@ -330,6 +342,28 @@ async function begin() {
       store.world?.wake();
     }
   };
+  /* it goes where you drag it, also over to another screen, and opens there the next time */
+  const moving = createMoving({
+    root: $('panel'),
+    to(x, y) {
+      const [dx, dy] = desk.now?.at || [0, 0],
+        s = desk.screenAt(x + dx, y + dy);
+      if (!s || s.id === spot?.id) return;
+      spot = { ...s, all: `${desk.now?.w} ${desk.now?.h}` };
+      seat(false);
+    },
+    moves() {
+      ledge();
+      peek.place();
+    },
+    end(panelAt) {
+      desktop.say('own', { panelAt });
+      ledge();
+      peek.place();
+      aside();
+    },
+  });
+  moving.show(own.panelAt);
   const watch = new MutationObserver(frame);
   for (const id of ['panel', 'book', 'menu']) watch.observe($(id), { childList: true });
   const show = tab => {

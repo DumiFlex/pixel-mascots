@@ -24,6 +24,8 @@ A letter from all of them, on paper that is as light in the dark as in the light
 
 Whoever is shown stands in front of their background ([player/backgrounds](../player/backgrounds/index.js)), one drawn pixel of it as large as one of the mascot, never stretched: where there is less room, less of it is seen. It moves in DeepSeek Harness, in ComfyUI and on Windows; OpenCode, Pi and Claude show it still. A trip that isn't paid for is tried on like an outfit.
 
+_Windows: the picture is also what you drag the panel by. It keeps its place, as a part of the screen, and a double click puts it back into the corner._
+
 At the top right, from left to right: the coins, _Open the book_ (only where the panel has no upper edge for the book to look out from, in DeepSeek Harness, ComfyUI, Claude and OpenCode's app; the red number is on it), _quiet for now_ (a sun while they are up, a moon while it is quiet), _clicks go through them_ (the pointer), the sound, close. These are the switches you want at hand on every page, so _clicks go through them_ is only here and not in the settings.
 
 ## A new version

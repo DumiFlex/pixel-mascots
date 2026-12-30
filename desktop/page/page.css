@@ -63,15 +63,27 @@ body {
 }
 /* ---- the panel, like the windows that come up above the clock ---- */
 #panel .pxm-panel {
-  right: 12px;
-  bottom: 12px;
-  width: 420px;
-  max-width: calc(100% - 24px);
-  height: min(740px, calc(100% - 80px)); /* the book looks out above it */
+  --w: min(420px, calc(100% - 24px));
+  --h: min(740px, calc(100% - 80px)); /* the book looks out above it */
+  /* at-x and at-y: where in the room there is, see src/moving.js */
+  right: calc(12px + (1 - var(--at-x, 1)) * (100% - 24px - var(--w)));
+  bottom: calc(12px + (1 - var(--at-y, 1)) * (100% - 80px - var(--h)));
+  width: var(--w);
+  height: var(--h);
   overflow: hidden;
   animation: come 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
+#panel .pxm-stage,
+#panel .pxm-stage .pxm-poke {
+  cursor: grab;
+}
+#panel.pxm-moves,
+#panel.pxm-moves * {
+  cursor: grabbing !important;
+}
 #panel .pxm-panel.pxm-first {
+  right: 12px;
+  bottom: 12px;
   height: min(580px, calc(100% - 24px));
 }
 @keyframes come {

@@ -28,7 +28,9 @@ export function createPeek({ root, album, open, t }) {
     el.title = word;
   };
   const place = () => {
-    if (el && seen) el.style.bottom = `${root.offsetHeight - seen.offsetTop}px`;
+    if (!el || !seen) return;
+    el.style.bottom = `${root.offsetHeight - seen.offsetTop}px`;
+    el.style.right = `${root.offsetWidth - seen.offsetLeft - seen.offsetWidth + 28}px`;
   };
   const size = new ResizeObserver(place);
   return {
@@ -46,5 +48,6 @@ export function createPeek({ root, album, open, t }) {
       place();
     },
     say: () => el && say(),
+    place,
   };
 }
