@@ -4,12 +4,13 @@ import { test } from 'node:test';
 import { ANY, MIXES, PLAYS, STEPS, chosen, cleanCheers, copied, queued } from '../desktop/main/cheers.js';
 import { createEars, createKeys, pretended } from '../desktop/main/ears.js';
 import { WHAT, fromStreamerBot, fromTwitch } from '../desktop/main/heard.js';
-import { cleanStream } from '../desktop/main/streams.js';
+import { cleanStream, sizeIn } from '../desktop/main/streams.js';
 import { nextStep } from '../desktop/src/cheer-settings.js';
 import { ACTS, actOf } from '../desktop/src/cheers/acts.js';
 import { another, lineOf } from '../desktop/src/cheers/index.js';
 import { glyphOf, cut } from '../desktop/src/cheers/letters.js';
 import { sample } from '../desktop/src/cheers/sample.js';
+import { boxOf, strolls, viewOf, zoom } from '../desktop/src/on-air.js';
 import { SHOW } from '../desktop/src/cheers/show.js';
 import { SMALL } from '../desktop/src/cheers/small.js';
 import { Stage } from '../desktop/src/cheers/stage.js';
@@ -312,4 +313,49 @@ test('nothing flashes faster than three times a second', () => {
         assert.ok(at.filter(j => j >= i && j < i + 30).length <= 3, `${id}, part ${part}, at ${(i / 30).toFixed(1)} s`);
     }
   }
+});
+
+test('the preview of the window: all of the stream first, then the window from near', () => {
+  assert.equal(zoom(0), 0);
+  assert.equal(zoom(6), 1);
+  for (let t = 0; t < 40; t += 0.1) assert.ok(zoom(t) >= 0 && zoom(t) <= 1);
+  for (const shape of ['strip', 'picture', 'whole'])
+    for (const size of [undefined, [160, 100], [3840, 3000]]) {
+      const s = cleanStream({ shape, sizes: size && { [shape]: size } }),
+        b = boxOf(s),
+        v = viewOf(b);
+      for (const r of [b, v])
+        assert.ok(r.x >= -0.01 && r.y >= -0.01 && r.x + r.w <= 1920.01 && r.y + r.h <= 1080.01, `${shape} ${size}`);
+      assert.ok(v.x <= b.x + 0.01 && v.x + v.w >= b.x + b.w - 0.01, `${shape} ${size} is seen whole`);
+      assert.ok(Math.abs(v.w / v.h - 16 / 9) < 0.001);
+    }
+});
+
+test('in the preview they stay on their part of the ground and never jump', () => {
+  for (let i = 0; i < 4; i++)
+    for (let t = 0, was = null; t < 60; t += 0.05) {
+      const [x] = strolls(t, 20, 90, i);
+      assert.ok(x >= 20 && x <= 90);
+      assert.ok(was === null || Math.abs(x - was) < 2);
+      was = x;
+    }
+  assert.deepEqual(strolls(5, 30, 34, 0), [32, 'idle', -1]);
+});
+
+test('how large they are in the window is the same in the preview', () => {
+  assert.equal(sizeIn({ size: '', shape: 'whole' }, 'small', 720), 'large');
+  assert.equal(sizeIn({ size: '', shape: 'strip' }, 'small', 180), 'small');
+  assert.equal(sizeIn({ size: 'huge', shape: 'whole' }, 'small', 720), 'huge');
+});
+
+test('somebody who moved in jumps in the preview when the chat is listened to', () => {
+  const s = new Stage(240, 136, letter),
+    cast = packs.map(p => ({ pack: p, dress: p.dress('', '') })),
+    top = told => {
+      const x = sample('move', false, { one: cast[0], cast, name: 'Mira', line: '', told });
+      s.clear();
+      x.draw(s, x.still);
+      return s.px.slice();
+    };
+  assert.notDeepEqual(top('jump'), top('nothing'));
 });

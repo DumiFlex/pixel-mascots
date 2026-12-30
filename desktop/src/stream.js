@@ -6,6 +6,7 @@ import { unitOf } from '../../player/util.js';
 import look from '../../plugin/src/style.css';
 import font from '../../plugin/src/jersey-10.woff2';
 import { WORDS, say } from '../../plugin/src/words.js';
+import { sizeIn } from '../main/streams.js';
 import { newer } from './away.js';
 import { createCheers } from './cheers/index.js';
 import { letters } from './cheers/letters.js';
@@ -18,14 +19,12 @@ Object.assign(WORDS, MINE);
 
 /* Your settings, as they are in a stream: they walk about more, nobody hides at night or sends for parcels there, and who, where and how large is
    chosen for this window alone */
-/* over the whole stream they are seen from afar, so they are larger the larger it is */
-const fits = high => (high < 480 ? 'medium' : high < 900 ? 'large' : 'huge');
 export const inStream = (settings, s, high = 0) => ({
   ...settings,
   on: true,
   pets: s.who,
   places: [s.shape === 'whole' && s.lines.length ? 'lines' : 'floor'],
-  size: s.size || (s.shape === 'whole' && high ? fits(high) : settings?.size) || 'medium',
+  size: sizeIn(s, settings?.size, high),
   side: 'middle',
   wander: 'lots', // the whole window is theirs
   quiet: 'off',
