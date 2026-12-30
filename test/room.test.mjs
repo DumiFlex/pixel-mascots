@@ -132,9 +132,10 @@ test('a scene begins with everybody, also with somebody up on a window or in you
   gus.go(() => gus.jump(s, 200));
   for (let i = 0; i < 160 && gus.key !== s.key; i++) await go(50, [a]);
   assert.equal(gus.key, s.key);
-  const done = a.w.together.perform('party', a.ids, 5);
-  await go(9000, [a]);
-  assert.equal(await done, true);
+  let began = null;
+  a.w.together.perform('party', a.ids, 5).then(x => (began = x));
+  for (let i = 0; i < 200 && began === null; i++) await go(50, [a]); // a party can be over in less than nine seconds
+  assert.equal(began, true);
   assert.equal(bruno.scene?.name, 'party');
   for (const p of [gus, moby]) assert.equal(p.part || p.cast, p.part ? bruno.scene : bruno);
   await go(30_000, [a]);

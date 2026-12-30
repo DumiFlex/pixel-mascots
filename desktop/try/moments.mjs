@@ -33,12 +33,12 @@ const start = async () => {
     page = await connect();
     await until(() => page.run(() => !!window.pixelMascots?.store.world), 30000);
   },
-  shot = async n => {
+  shot = async (n, of = '.pxm-book') => {
     await wait(400);
-    const clip = await page.run(() => {
-      const b = document.querySelector('.pxm-book').getBoundingClientRect();
+    const clip = await page.run(of => {
+      const b = document.querySelector(of).getBoundingClientRect();
       return { x: b.left - 20, y: b.top - 20, width: b.width + 40, height: b.height + 40, scale: 1 };
-    });
+    }, of);
     const x = await page.send('Page.captureScreenshot', { format: 'png', clip });
     fs.writeFileSync(path.join(out, `moments-${n}.png`), x.result.data, 'base64');
   },
@@ -249,7 +249,7 @@ try {
   await wait(1000);
   await page.run(() => pixelMascots.photographer.show('rollo', null, { last: true }));
   check('a small photo comes up', !!(await until(() => page.run(() => !!document.querySelector('.pxm-slip')), 10000)));
-  await shot('5-by-itself');
+  await shot('5-by-itself', '.pxm-slip');
   check(
     'it is in the book already',
     !!(await until(async () => list().at(-1).auto && !list().at(-1).waits, 10000)),
