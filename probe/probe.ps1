@@ -7,7 +7,7 @@ public static class P {
   [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint t, ref G g);
   [DllImport("user32.dll")] static extern int MapWindowPoints(IntPtr a, IntPtr b, ref R r, int n);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int hh,uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int hh,bool p);
@@ -56,10 +56,20 @@ $u="file:///"+$page.Replace('\','/')
 reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
 Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
-Start-Process notepad.exe; Start-Sleep 12
-Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep 4
-Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep 3
-try-app Notepad notepad.exe $null 8 500 350
-try-app Notepad2 notepad.exe $null 6 500 350
+Start-Process notepad.exe; Start-Sleep 10
+Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker,SearchHost,StartMenuExperienceHost,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep 2
+$h=(Get-Process notepad | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).MainWindowHandle
+Write-Host "window $h"
+[void][P]::ShowWindow($h,9); [void][P]::SetWindowPos($h,[IntPtr](-1),60,40,850,600,0x40); Start-Sleep 1
+function click($x,$y){ [void][P]::SetCursorPos($x,$y); [P]::mouse_event(2,0,0,0,[IntPtr]::Zero); [P]::mouse_event(4,0,0,0,[IntPtr]::Zero); Start-Sleep 1 }
+click 500 400; click 500 420
+Write-Host "=== Notepad 11"
+Write-Host ("start   " + [P]::Look())
+[Windows.Forms.SendKeys]::SendWait("hello there"); Start-Sleep -m 700
+Write-Host ("typed   " + [P]::Look())
+[Windows.Forms.SendKeys]::SendWait("{ENTER}{ENTER}abc"); Start-Sleep -m 700
+Write-Host ("2 lines " + [P]::Look())
+[void][P]::SetWindowPos($h,[IntPtr](-1),160,90,850,600,0x40); Start-Sleep -m 700
+Write-Host ("moved   " + [P]::Look())
+shot Notepad11
