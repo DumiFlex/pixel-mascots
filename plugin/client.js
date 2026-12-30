@@ -22775,6 +22775,7 @@ mop","lump","noodle"].map(id4=>{let p=PIXEL_MASCOTS[id4];return p.colours||=[],p
   background: none;
   color: var(--pxm-accent);
   font-weight: 500;
+  white-space: nowrap;
 }
 .pxm-ui button.pxm-link:hover:not(:disabled) {
   background: var(--pxm-tint);

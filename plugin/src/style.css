@@ -203,6 +203,7 @@
   background: none;
   color: var(--pxm-accent);
   font-weight: 500;
+  white-space: nowrap;
 }
 .pxm-ui button.pxm-link:hover:not(:disabled) {
   background: var(--pxm-tint);
