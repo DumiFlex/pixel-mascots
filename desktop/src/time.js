@@ -1,7 +1,8 @@
 /* The page Time in the panel: the focus timer and the reminders. What is set and what runs is kept by main/timer.js, this
    only shows it and says what you pressed. */
-import { LENGTHS, REPEATS, RESTS, ROUNDS, leftOf } from '../main/timer.js';
+import { LENGTHS, RESTS, ROUNDS, lasts, leftOf, todayOf } from '../main/timer.js';
 import { CROSS } from '../../plugin/src/pieces.js';
+import { spelled } from './diary.js';
 import { glass } from './glass.js';
 
 const two = n => String(n).padStart(2, '0');
@@ -28,10 +29,16 @@ export const days = (t, now) => {
   return Math.round((day(t) - day(now)) / 864e5);
 };
 
+/* Monday first */
+const WEEK = [1, 2, 3, 4, 5, 6, 0],
+  SOON = [10, 30, 60];
+/* the days a reminder comes on: none for one that comes once */
+const daysOf = x => ({ daily: WEEK, weekdays: [1, 2, 3, 4, 5], days: x.days })[x.repeat] || [];
+
 /* time() what main/timer.js says   say(what, value) asks it for something */
 export const timePage =
   ({ time, say }) =>
-  ({ React, h, t, useStore, Pic, OneOf }) => {
+  ({ React, h, t, useStore, Field, Pic, OneOf }) => {
     /* the clock on the page goes on while something runs */
     function useNow(on) {
       const [now, set] = React.useState(Date.now);
@@ -45,6 +52,63 @@ export const timePage =
     }
     const button = (word, onClick, more) => h('button', { type: 'button', onClick, ...more }, t(word));
 
+    /* your own number of minutes stands in the bar like the others: type it, and it is chosen */
+    function Long({ now, off }) {
+      const own = LENGTHS.includes(now) ? '' : String(now),
+        [text, setText] = React.useState(own);
+      React.useEffect(() => setText(own), [own]);
+      const n = /^\d+$/.test(text) ? Number(text) : 0;
+      const keep = () => (lasts(n) ? n !== now && say('focus', { minutes: n }) : setText(own));
+      return h(
+        Field,
+        { label: t('focusLong'), tall: true },
+        h(
+          'div',
+          { className: 'pxm-seg', role: 'group', 'aria-label': t('focusLong') },
+          LENGTHS.map(x =>
+            h(
+              'button',
+              {
+                key: x,
+                type: 'button',
+                disabled: off,
+                'aria-pressed': now === x,
+                onClick: () => (setText(''), say('focus', { minutes: x })),
+              },
+              t('minutes', { n: x }),
+            ),
+          ),
+          h(
+            'label',
+            { className: 'pxm-length', 'data-on': own ? '' : undefined },
+            h('input', {
+              type: 'text',
+              inputMode: 'numeric',
+              maxLength: 3,
+              autoComplete: 'off',
+              'aria-label': t('focusOwn'),
+              title: t('focusOwn'),
+              placeholder: t('focusOwnShort'),
+              value: text,
+              disabled: off,
+              onChange: e => setText(e.target.value.replace(/\D/g, '')),
+              onBlur: keep,
+              onKeyDown: e => e.key === 'Enter' && keep(),
+            }),
+            text && h('span', { 'aria-hidden': true }, t('minutesShort')),
+          ),
+        ),
+      );
+    }
+    /* what you got done today, once there is something */
+    const Today = () => {
+      const { times, minutes } = todayOf(time(), Date.now());
+      return (
+        times > 0 && h('small', null, t(times > 1 ? 'focusToday' : 'focusTodayOne', { n: times, time: spelled(minutes, t) }))
+      );
+    };
+    const Title = ({ word }) => h('div', { className: 'pxm-title' }, h('h3', null, t(word)), h(Today));
+
     function Ready({ focus, off }) {
       const minutes = l => l.map(n => [n, t('minutes', { n })]),
         one = (label, key, list) =>
@@ -52,11 +116,11 @@ export const timePage =
       return h(
         'section',
         null,
-        h('h3', null, t('focus')),
+        h(Title, { word: 'focus' }),
         h(
           'div',
           { className: 'pxm-set' },
-          one('focusLong', 'minutes', minutes(LENGTHS)),
+          h(Long, { now: focus.minutes, off }),
           one(
             'focusTimes',
             'rounds',
@@ -82,7 +146,7 @@ export const timePage =
       return h(
         'section',
         null,
-        h('h3', null, t(rest ? 'rest' : 'focus')),
+        h(Title, { word: rest ? 'rest' : 'focus' }),
         h(
           'div',
           { className: 'pxm-run' },
@@ -116,6 +180,10 @@ export const timePage =
     }
 
     const when = x => {
+      if (x.repeat === 'days')
+        return WEEK.filter(d => x.days.includes(d))
+          .map(d => t(`day_${d}`))
+          .join(', ');
       if (x.repeat !== 'once') return t(`repeat_${x.repeat}`);
       const n = days(x.next, Date.now());
       return n < 1 ? t('today') : n < 2 ? t('tomorrow') : new Date(x.next).toLocaleDateString('en-GB');
@@ -125,7 +193,10 @@ export const timePage =
     function Reminders({ list, off }) {
       const [clock, setClock] = React.useState(soon),
         [text, setText] = React.useState(''),
-        [repeat, setRepeat] = React.useState('once');
+        [on, setOn] = React.useState([]), // the days it comes again on
+        [wait, setWait] = React.useState(0), // so many minutes from now, instead of a time of day
+        [edit, setEdit] = React.useState(null), // the one you are changing
+        what = React.useRef(null);
       const right = clockIn(clock);
       const step = e => {
         const by = { ArrowUp: 5, ArrowDown: -5 }[e.key];
@@ -134,14 +205,36 @@ export const timePage =
         const [hour, min] = right.split(':').map(Number),
           at = (hour * 60 + min + by + 1440) % 1440;
         setClock(`${two(Math.floor(at / 60))}:${two(at % 60)}`);
+        setWait(0);
       };
+      const empty = () => {
+        setText('');
+        setOn([]);
+        setWait(0);
+        setEdit(null);
+      };
+      const change = x => {
+        setEdit(x.id);
+        setClock(x.clock);
+        setText(x.text);
+        setOn(daysOf(x));
+        setWait(0);
+        what.current?.focus();
+      };
+      /* it may have come, or gone, while you were typing */
+      const known = list.some(x => x.id === edit && !x.due);
       const add = e => {
         e.preventDefault();
         if (!right || !text.trim()) return;
-        say('add', { clock: right, text, repeat });
+        const x = {
+          clock: right,
+          text,
+          ...(wait ? { in: wait } : on.length ? { repeat: 'days', days: on } : { repeat: 'once' }),
+        };
+        if (known) say('change', { ...x, id: edit });
+        else say('add', x);
         setClock(right);
-        setText('');
-        setRepeat('once');
+        empty();
       };
       return h(
         'section',
@@ -158,7 +251,21 @@ export const timePage =
                   'li',
                   { key: x.id, className: x.due ? 'pxm-due' : '' },
                   h('b', null, x.due ? x.clock : clockOf(x.next)),
-                  h('span', null, x.text, h('small', null, x.due ? t('dueNow') : when(x))),
+                  x.due
+                    ? h('span', null, x.text, h('small', null, t('dueNow')))
+                    : h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'pxm-words',
+                          disabled: off,
+                          title: t('remindChange'),
+                          'aria-pressed': edit === x.id,
+                          onClick: () => (edit === x.id ? empty() : change(x)),
+                        },
+                        x.text,
+                        h('small', null, when(x)),
+                      ),
                   x.due
                     ? h(
                         React.Fragment,
@@ -174,7 +281,10 @@ export const timePage =
                           disabled: off,
                           'aria-label': t('unremind', { text: x.text }),
                           title: t('unremind', { text: x.text }),
-                          onClick: () => say('remove', x.id),
+                          onClick: () => {
+                            if (edit === x.id) empty();
+                            say('remove', x.id);
+                          },
                         },
                         h(
                           'svg',
@@ -185,6 +295,28 @@ export const timePage =
                 ),
               ),
           ),
+        h(
+          'div',
+          { className: 'pxm-row pxm-soon', role: 'group', 'aria-label': t('remindAt') },
+          SOON.map(n =>
+            h(
+              'button',
+              {
+                key: n,
+                type: 'button',
+                disabled: off,
+                'aria-pressed': wait === n,
+                onClick: () => {
+                  setWait(wait === n ? 0 : n);
+                  setClock(clockOf(Date.now() + n * 60000));
+                  setOn([]);
+                  what.current?.focus();
+                },
+              },
+              t(n < 60 ? 'inMinutes' : 'inHour', { n }),
+            ),
+          ),
+        ),
         h(
           'form',
           { className: 'pxm-add', onSubmit: add },
@@ -199,11 +331,12 @@ export const timePage =
             spellCheck: false,
             value: clock,
             disabled: off,
-            onChange: e => setClock(e.target.value),
+            onChange: e => (setClock(e.target.value), setWait(0)),
             onKeyDown: step,
             onBlur: () => right && setClock(right),
           }),
           h('input', {
+            ref: what,
             type: 'text',
             'aria-label': t('remindWhat'),
             placeholder: t('remindWhat'),
@@ -215,15 +348,32 @@ export const timePage =
           h(
             'div',
             { className: 'pxm-seg', role: 'group', 'aria-label': t('repeat') },
-            REPEATS.map(x =>
+            h(
+              'button',
+              { type: 'button', disabled: off, 'aria-pressed': !on.length, onClick: () => setOn([]) },
+              t('repeat_once'),
+            ),
+            WEEK.map(d =>
               h(
                 'button',
-                { key: x, type: 'button', disabled: off, 'aria-pressed': repeat === x, onClick: () => setRepeat(x) },
-                t(`repeat_${x}`),
+                {
+                  key: d,
+                  type: 'button',
+                  disabled: off,
+                  'aria-pressed': on.includes(d),
+                  'aria-label': t(`dayLong_${d}`),
+                  title: t(`dayLong_${d}`),
+                  onClick: () => {
+                    setOn(l => (l.includes(d) ? l.filter(x => x !== d) : [...l, d]));
+                    setWait(0);
+                  },
+                },
+                t(`day_${d}`),
               ),
             ),
           ),
-          h('button', { type: 'submit', disabled: off || !right || !text.trim() }, t('remind')),
+          known && button('remindLeave', empty),
+          h('button', { type: 'submit', disabled: off || !right || !text.trim() }, t(known ? 'remindKeep' : 'remind')),
         ),
       );
     }

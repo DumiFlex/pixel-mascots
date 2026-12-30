@@ -11,6 +11,8 @@
 - **You see what you set up for your stream.** In the settings of the stream window, **The window** shows a small stream with your mascots in it: first all of it, then from near. The shape, the size, the place or the colour behind them, who is in it and the lines you drew change there as you press them. Under **Celebrations** each one plays right there when you press it, and so does everything a ready-made mix does, one after the other. **Try it** still plays it in the stream itself.
 - Fixed: when you chose another celebration, the preview now and then went on with the one before as well, and the two flickered over each other.
 - Fixed: **Reset settings** sends no mascots home anymore when **Open everything now** is on. It leaves that switch as it is.
+- **Your own focus length.** Next to 15, 25, 50 and 90 minutes you can type your own, up to three hours. **Today: 3 times, 1 h 15** beside the title says what you got done.
+- **Reminders for single days, and in 10 minutes.** Pick the days one comes on, Monday and Thursday for example, or press **In 10 minutes**, **In 30 minutes** or **In an hour**. Click a reminder in the list to change it.
 
 ## 0.5.1
 

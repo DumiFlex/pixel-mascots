@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clockIn } from '../desktop/src/time.js';
-import { ask, clean, leftOf, nextAt, step } from '../desktop/main/timer.js';
+import { ask, clean, leftOf, nextAt, step, todayOf } from '../desktop/main/timer.js';
 
 const MIN = 60000,
   at = (d, h, m = 0) => +new Date(2026, 11, d, h, m), // the 25th of December 2026 is a Friday
@@ -124,6 +124,52 @@ test('nonsense from a file or the page is left out', () => {
   );
   assert.deepEqual(ask(s, 'constructor', null, T), s);
   assert.deepEqual(ask(s, 'add', null, T), s);
+});
+
+test('any length up to three hours, and what you did today is counted until midnight', () => {
+  let s = ask(fresh(), 'focus', { minutes: 40, rounds: 2, rest: 5 }, T);
+  assert.equal(s.focus.minutes, 40);
+  for (const minutes of [0, 181, 12.5, '40', null]) assert.equal(ask(s, 'focus', { minutes }, T).focus.minutes, 25, `${minutes}`);
+  s = ask(s, 'start', null, T);
+  assert.deepEqual(todayOf(s, T), { times: 0, minutes: 0 });
+  s = step(s, T + 40 * MIN)[0];
+  assert.deepEqual(todayOf(s, T + 40 * MIN), { times: 1, minutes: 40 });
+  s = step(s, T + 45 * MIN)[0];
+  assert.equal(todayOf(s, T + 45 * MIN).times, 1, 'a break is no focus');
+  assert.equal(todayOf(ask(s, 'skip', null, T + 50 * MIN), T + 50 * MIN).times, 1, 'and what you skip is none either');
+  assert.equal(todayOf(step(s, T + 300 * MIN)[0], T + 300 * MIN).times, 1, 'nor what the PC slept through');
+  s = clean(JSON.parse(JSON.stringify(step(s, T + 85 * MIN)[0])), T + 85 * MIN);
+  assert.deepEqual(todayOf(s, T + 85 * MIN), { times: 2, minutes: 80 });
+  assert.deepEqual(todayOf(s, at(26, 0, 1)), { times: 0, minutes: 0 });
+});
+
+test('a reminder on single days, and so many minutes from now', () => {
+  const add = x => ask(fresh(), 'add', { text: 'Bins', clock: '15:00', ...x }, T).reminders[0];
+  const mo = add({ repeat: 'days', days: [4, 1, 1, 9, 'x'] });
+  assert.deepEqual([mo.days, mo.next], [[1, 4], at(28, 15)]);
+  assert.equal(add({ repeat: 'days', days: [5] }).next, at(25, 15), 'today is one of them');
+  assert.equal(add({ repeat: 'days', days: [0, 1, 2, 3, 4, 5, 6] }).repeat, 'daily');
+  assert.equal(add({ repeat: 'days', days: [5, 4, 3, 2, 1] }).repeat, 'weekdays');
+  assert.equal(add({ repeat: 'days', days: [] }).repeat, 'once');
+  let s = ask(fresh(), 'add', { text: 'Bins', clock: '15:00', repeat: 'days', days: [5] }, T);
+  s = ask(step(s, at(25, 15))[0], 'done', 1, at(25, 15, 1));
+  assert.equal(s.reminders[0].next, +new Date(2027, 0, 1, 15), 'a week later');
+  const soon = add({ in: 30, repeat: 'daily' });
+  assert.deepEqual([soon.clock, soon.repeat, soon.next], ['14:30', 'once', T + 30 * MIN]);
+});
+
+test('a reminder can be changed, and nonsense leaves it as it was', () => {
+  const s = ask(ask(fresh(), 'add', { text: 'Tea', clock: '16:00' }, T), 'add', { text: 'Bins', clock: '17:00' }, T);
+  const next = ask(s, 'change', { id: 1, text: 'Coffee', clock: '13:00', repeat: 'daily' }, T);
+  assert.deepEqual(next.reminders[0], { id: 1, text: 'Coffee', clock: '13:00', repeat: 'daily', next: at(26, 13), due: false });
+  assert.deepEqual(next.reminders[1], s.reminders[1]);
+  for (const x of [
+    null,
+    { id: 1, text: '', clock: '13:00' },
+    { id: 1, text: 'a', clock: '99' },
+    { id: 7, text: 'a', clock: '13:00' },
+  ])
+    assert.deepEqual(ask(s, 'change', x, T), s);
 });
 
 test('a time of day can be typed in many ways', () => {
