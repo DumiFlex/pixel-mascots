@@ -56,5 +56,10 @@ $u="file:///"+$page.Replace('\','/')
 reg add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
 Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
-try-app Notepad notepad.exe $null 6 500 350
-try-app Edge msedge.exe "--no-first-run --new-window $u" 10 500 400
+Start-Process notepad.exe; Start-Sleep 12
+Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep 4
+Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 3
+try-app Notepad notepad.exe $null 8 500 350
+try-app Notepad2 notepad.exe $null 6 500 350
