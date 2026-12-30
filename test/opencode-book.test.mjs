@@ -39,7 +39,7 @@ test('a moment is kept, looked at, written about and closed again', async () => 
     dir = join(at, 'book'),
     pets = ['gus', 'bruno'],
     play = createPlay({ kept: { save: { met: pets }, settings: { pets } }, book: { dir, downloads: join(at, 'Downloads') } }),
-    fields = { note: editor(), name: editor() },
+    fields = { note: editor(), name: editor(), want: editor(), group: editor() },
     pictures = new Map(),
     shelf = {
       has: n => pictures.has(n),
@@ -90,6 +90,7 @@ test('a moment is kept, looked at, written about and closed again', async () => 
   try {
     panel.toggle('care');
     await beat(60);
+    await press('The book of moments');
     await press('Keep this moment');
     await press('Keep in the book');
     await press('Open the book');
@@ -123,7 +124,7 @@ test('Escape closes the book first, and the panel after that', () => {
     onChange() {},
     quick: {},
     menu: { close() {} },
-    fields: { note: editor(), name: editor() },
+    fields: { note: editor(), name: editor(), want: editor(), group: editor() },
     soon() {},
   });
   const frame = () => panel.render({ dark: false, window: { w: 900, h: 700 } });

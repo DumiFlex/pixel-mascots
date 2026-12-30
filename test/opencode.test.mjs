@@ -282,7 +282,7 @@ test('feeding everybody gives each what there is most of', () => {
     pack = { foods: [{ id: 'a' }, { id: 'b' }] },
     s = {
       settings: { pets: ['one', 'two'] },
-      save: { pets: { one: { snacks: { a: 1, b: 3 } }, two: { snacks: {} } } },
+      save: { pets: { one: { bought: {}, snacks: { a: 1, b: 3 } }, two: { bought: {}, snacks: {} } } },
       pack: () => pack,
       pet: id => ({ feed: f => eaten.push([id, f.id ?? f]) }),
       feed: (id, f) => eaten.push([id, f.id ?? f]),
