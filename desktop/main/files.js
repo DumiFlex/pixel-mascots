@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { nameIn } from './codes.js';
 import { cleanStream } from './streams.js';
-import { placeIn } from '../src/moving.js';
+import { placeIn } from './place.js';
 import { TOOLS } from './tools.js';
 
 export function files(dir) {

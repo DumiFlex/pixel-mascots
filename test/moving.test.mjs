@@ -1,6 +1,7 @@
 /* Where the panel of the desktop app is, once you have dragged it */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { CORNER, placeIn, placeOf, wayOut } from '../desktop/src/moving.js';
 
 test('a place is a part of the room there is, and close to a side is at it', () => {
@@ -24,4 +25,10 @@ test('who is in its way runs out on the closer side with room', () => {
   assert.equal(way(100, 12), 1);
   assert.deepEqual([way(800, 750), way(1100, 750)], [-1, 1]);
   assert.equal(wayOut(200, { x0: 100, x1: 500 }, { x0: 0, x1: 600 }, 160), 0, 'nowhere to go');
+});
+
+test('the app needs nothing that is not packed into it', () => {
+  const dir = new URL('../desktop/main/', import.meta.url);
+  for (const f of readdirSync(dir).filter(f => /\.c?js$/.test(f)))
+    assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /(from |require\(|import\()'\.\.\//, f);
 });
