@@ -75,6 +75,7 @@ try {
   await wait(300);
   await dots();
   await shot('2-dark', true);
+  if (!(await is('.pxm-quick:not(.pxm-going)'))) await dots(); // your pointer is far away, and a slow computer takes its time for a picture
   check(
     'all of it is on the screen, and nobody’s face is behind it',
     await page.run(() => {

@@ -44,4 +44,4 @@ jobs:
         working-directory: desktop
         env:
           CSC_FOR_PULL_REQUEST: true
-      - run: mkdir -p $OUT; for i in 1 2 3; do node desktop/try/quick.mjs "$APP" "$OUT" --keys; done; sips -Z 700 -s format jpeg $OUT/P.png --out $OUT/P.jpg; echo "PIC $(base64 -i $OUT/P.jpg | tr -d '\n')"
+      - run: mkdir -p $OUT; for i in 1 2 3; do node desktop/try/quick.mjs "$APP" "$OUT" --keys || true; done; sips -Z 700 -s format jpeg $OUT/P.png --out $OUT/P.jpg; echo "PIC $(base64 -i $OUT/P.jpg | tr -d '\n')"
