@@ -31,7 +31,9 @@ While installing, Claude Code may warn that a hook could approve or rewrite tool
 
 ## First steps
 
-- `/mascots` opens their panel: care, outfits, finds and settings.
+- `/mascots` opens their panel: care, outfits and finds. The settings are behind the gear on the picture, with a search.
+- The sun beside it makes it quiet: for half an hour, an hour, until tomorrow or until you turn it off.
+- **Outfits › My looks** keeps outfit, colour and background as one, and can change them every day. **Settings › Mascots** keeps who is out together as a group.
 - Pick one up with the mouse and let go, or throw him.
 - Behind each of them in the panel is a place of its own. **Outfits › Backgrounds** has their rooms, a meadow and trips too; a trip costs coins once, and then all of them can go.
 - They keep a book of moments: the button with the open book, over the picture in the panel. Now and then one of them takes a picture of something special, and a red number says how many are new. **Save** puts one into your `Downloads` folder, and **Keep this moment** under **Care** takes one of the last ten seconds. The book needs Claude Code 2.1.337 or newer.

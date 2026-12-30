@@ -16,11 +16,12 @@ Then start Pi, or type `/reload`. It needs Pi 1.12 or newer and a terminal with 
 
 - The first time, a window asks who moves in. The others follow for coins, which levels and the snail post bring.
 - Each of them has a birthday, counted from the day it moved in: a cupcake after a month, and every year a cake, a song and a hat nobody can buy.
-- `/mascots` opens the panel: snacks, tricks, outfits, what they found, their album, settings. The three dots beside a mascot do the same. The arrows or Tab go from button to button, Enter presses, 1 to 6 change the page, Escape closes it.
+- `/mascots` opens the panel: snacks, tricks, outfits, what they found, their album, settings. The three dots beside a mascot do the same. The arrows or Tab go from button to button, Enter presses, 1 to 5 change the page, Escape closes it. In the settings you just type what you look for.
 - `/feed` gives everybody a snack.
 - They keep an album, a page in the panel: now and then one of them takes a picture of something special, and a red number says how many are new. **Save** and **Save film** put one into your `Downloads` folder, and **Keep this moment** under **Care** takes one of the last ten seconds. The pictures are in `pixel-mascots/book` in Pi's own folder.
 - Click them, stroke them, pick them up and put them down somewhere else. They walk on the message box, Rollo can hang from the top, and Gus flies up to your messages. **Settings › Places** turns places off.
-- Are they in the way? **Settings › Sound** has a quiet mode: sit still, only peek or hide.
+- Are they in the way? **Quiet** beside the pages sends them away for half an hour, an hour, until tomorrow or until you turn it off. **Settings › Sound** has a quiet mode for good: sit still, only peek or hide.
+- **Outfits › My looks** keeps outfit, colour and background as one, and can change them every day. **Settings › Mascots** keeps who is out together as a group.
 
 ## Good to know
 
