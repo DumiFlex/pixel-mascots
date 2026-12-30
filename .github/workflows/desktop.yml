@@ -50,6 +50,8 @@ jobs:
       - run: node desktop/try/mail.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/drag.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
       - run: node desktop/try/tools.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try
+      - run: npm ci
+        working-directory: relay
       - run: node desktop/try/friends.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe" desktop/dist/try/friends
       - run: node desktop/try/back.mjs "desktop/dist/win-unpacked/Pixel Mascots.exe"
       - if: always()
