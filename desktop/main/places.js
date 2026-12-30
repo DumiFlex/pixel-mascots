@@ -38,10 +38,11 @@ export function filling(windows, m) {
              doesn't go from one side to the other, as on a Mac: then the screen goes on beside it
    stayOff   (app) => true for the ones nobody may stand on or in front of
    closed    ids of screens they are to stay away from
+   despite   id of a screen you want them on now, whatever fills it: you have asked for the panel
    scale     how large things are drawn, 1.5 for 150%
-   Gives { free, full, floors, ceilings, edges }: the screens they can be on, whether something fills one of the others, and
-   the places on the free ones */
-export function survey({ windows, screens, stayOff = () => false, closed = [], scale = 1 }) {
+   Gives { free, full, fills, floors, ceilings, edges }: the screens they can be on, whether something fills one of the others
+   and which program that is, and the places on the free ones */
+export function survey({ windows, screens, stayOff = () => false, closed = [], despite = '', scale = 1 }) {
   const px = n => n * scale,
     off = windows.map((w, i) => ({ ...w, i })).filter(w => stayOff(w.app));
   /* where one of those can be seen in this strip, so whoever stands there would be in front of it */
@@ -55,8 +56,9 @@ export function survey({ windows, screens, stayOff = () => false, closed = [], s
           .reduce((l, v) => cut(l, v.x0, v.x1), [[w.x0, w.x1]]),
       );
   const long = ([a, b]) => b - a >= px(SHORT);
-  const full = screens.filter(m => filling(windows, m));
-  let free = screens.filter(m => !closed.includes(m.id) && !full.includes(m));
+  const fills = screens.map(m => m.id !== despite && filling(windows, m)),
+    full = screens.filter((_, i) => fills[i]);
+  let free = screens.filter(m => m.id === despite || (!closed.includes(m.id) && !full.includes(m)));
   const floors = [],
     ceilings = [];
   for (const m of free) {
@@ -105,6 +107,7 @@ export function survey({ windows, screens, stayOff = () => false, closed = [], s
   return {
     free,
     full: full.length > 0,
+    fills: fills.find(Boolean)?.app || '',
     floors: floors.filter(f => here(f.screen)),
     ceilings: ceilings.filter(c => here(c.screen)),
     edges: edges.filter(e => free.some(m => hits({ x0: e.x0, x1: e.x1, y0: e.y - 1, y1: e.y + 1 }, m))),

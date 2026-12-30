@@ -8,8 +8,8 @@ export const isCode = s => typeof s === 'string' && CODE.test(s),
   isPiece = s => typeof s === 'string' && s.split(':').length < 3 && s.split(':').every(isId),
   isId = s => typeof s === 'string' && ID.test(s);
 
-/* what one of them can do in front of the others: an emoji, a snack, or one of these */
-export const DOES = /^(emoji:[a-z]{1,16}|snack|dance|wave|nap|wake|dress)$/;
+/* what one of them can do in front of the others: an emoji, an easter egg, a snack, or one of these */
+export const DOES = /^(emoji:[a-z]{1,16}|egg:[a-z][a-z0-9-]{0,30}|snack|dance|wave|nap|wake|dress)$/;
 
 /* what somebody wants to be called: one short line, with nothing in it that can't be seen, turns the line round or piles up.
    The same as nameIn in desktop/main/codes.js, since an app doesn't take the relay's word for it either */

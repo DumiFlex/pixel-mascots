@@ -6,11 +6,12 @@ import { createRooms } from './rooms.js';
 export const LIMITS = {
   size: 8192, // bytes in a message
   burst: 40, // messages at once, and
-  rate: 5, // as many more every second
+  rate: 5, // as many more every second. What is over that is dropped
+  much: 400, // and whoever goes on and on is hung up on
   address: 12, // lines from one address: a family, or an office
   all: 2000,
   hello: 10_000, // ms to say who you are
-  beat: 30_000, // ms between two looks whether somebody is still there
+  beat: 15_000, // ms between two looks whether somebody is still there
 };
 
 /* proxies: how many of our own stand in front. The address is the one the outermost of them has written down; what stands
@@ -61,7 +62,8 @@ export function createRelay({ proxies = 0, limits = {}, log = () => {} } = {}) {
       const t = Date.now();
       left = Math.min(max.burst, left + ((t - at) / 1000) * max.rate) - 1;
       at = t;
-      if (left < 0 || binary) return ws.close(4002, 'too much');
+      if (left < -max.much || binary) return ws.close(4002, 'too much');
+      if (left < 0) return;
       let m;
       try {
         m = JSON.parse(data);

@@ -37,6 +37,7 @@ import { dayKey, spelled } from './diary.js';
 import { issueOf } from './issue.js';
 import { PARTS, latest, maps } from '../../player/story.js';
 import { BIRD } from './reporter.js';
+import { theirs } from './pictures/facts.js';
 import { LINKS, signed } from '../../plugin/src/tips.js';
 import { cardsOf, daysOf, newsOf, wideAsPhoto } from './shelves.js';
 
@@ -437,7 +438,8 @@ export function createAlbum({
         const x = m === lead ? f : await film(m.id);
         if (canDress(x))
           for (const [id, [wear, colour]] of pictures.clothes.worn(x))
-            if (!seen.has(id) || pictures.wornBy(store.pack(id), wear)) seen.set(id, [id, m.clothes?.[id] || wear, colour]);
+            if (!theirs(id) && (!seen.has(id) || pictures.wornBy(store.pack(id), wear)))
+              seen.set(id, [id, m.clothes?.[id] || wear, colour]);
       }
     const looks = (is.wear.length ? is.wear : [...seen.values()]).filter(([id]) => store.pack(id)).slice(0, 3),
       wornBy = ([id, wear]) => pictures.wornBy(store.pack(id), wear),
@@ -493,7 +495,7 @@ export function createAlbum({
       rest: is.rest > 0 && is.short.length ? some('paper_rest', is.rest) : '',
       most: t('paper_most'),
       stars: stars
-        .filter(([id]) => store.pack(id))
+        .filter(([id]) => store.pack(id) && !theirs(id))
         .map(([id, n]) => ({ head: headOf(51, id, store.wears(store.pack(id))), word: some('paper_shots', n) })),
       ads: [adOf(), adOf()],
     };
@@ -641,7 +643,7 @@ export function createAlbum({
   /* only what is yours. Where it can have been: at home with anybody who is in it, on the meadow, and wherever a trip was paid for */
   const small = new Map();
   const placesOf = async r => {
-    const all = r.who.filter(id => store.pack(id)).flatMap(id => store.backs(id).filter(x => x.open)),
+    const all = r.who.filter(id => store.pack(id) && !theirs(id)).flatMap(id => store.backs(id).filter(x => x.open)),
       order = ['place', 'room', 'meadow', 'trip', 'reward'],
       scenes = [...all].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(x => x.scene),
       { season, dark } = pictures.lookOf(r);
@@ -729,6 +731,7 @@ export function createAlbum({
       l = clothes.parts(f, at, m.clothes || {}, await loadedThings(f), store.pack);
     return clothes
       .places(l)
+      .filter(([id]) => !theirs(id)) // what a friend's mascot wears is up to them
       .map(([id, b]) => {
         const pack = store.pack(id),
           [first, colour] = was.get(id),
@@ -1553,8 +1556,11 @@ export function createAlbum({
       return kept();
     },
     /* is there one of this easter egg, or of what they do together? */
-    pictured: ({ kind, by, id }) =>
-      book.moments.some(m => m.of === id && (kind === 'egg') === (m.kind === 'egg') && (kind !== 'egg' || m.by === by)),
+    pictured: ({ kind, by, id, with: l = [] }) =>
+      /* with friends in it: is there one with friends in it? */
+      [by, ...l].some(theirs)
+        ? book.moments.some(m => m.of === id && m.who.some(theirs))
+        : book.moments.some(m => m.of === id && (kind === 'egg') === (m.kind === 'egg') && (kind !== 'egg' || m.by === by)),
     /* how many lie in it that you haven't seen */
     get news() {
       return new Set(newIn().all.map(x => x.id)).size;

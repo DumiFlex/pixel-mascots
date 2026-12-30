@@ -23,6 +23,7 @@ const HEARD = [
   ],
   SAID = [
     'ready',
+    'alive',
     'keep',
     'solid',
     'riding',
