@@ -1,10 +1,8 @@
 /* Where the panel is: you drag it by its picture, and it opens there from then on. Kept as a part of the room there is, 0 at the
    left and the top and 1 at the right and the bottom, so it is the same corner on another screen, too */
-export const CORNER = [1, 1];
+import { CORNER, placeIn } from '../main/place.js';
+export { CORNER, placeIn };
 const near = 0.03; // so close to a side it is meant to be at it
-
-export const placeIn = raw =>
-  Array.isArray(raw) && raw.length === 2 && raw.every(n => Number.isFinite(n) && n >= 0 && n <= 1) ? raw : CORNER;
 const LEFT = 12, // px that stay free beside it
   ABOVE = 68; // and above it, where the book looks out
 /* corner: [x, y] of the panel in the room it is in, size: [width, height] of it, all: of the room */
