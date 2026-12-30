@@ -157,6 +157,7 @@ async function begin() {
       moments,
       ours: packs,
       called: () => own.called,
+      keeping: () => own.keeping,
       thanks,
       news: true,
       shares: !!can.share,
@@ -560,7 +561,16 @@ async function begin() {
   });
   desktop.on('snap', () => album.open || snap());
   moments.start();
-  const asked = createAsked({ root: $('shot'), desk, store, album, closed: () => !open, asks: () => own.askMe, t: say });
+  const asked = createAsked({
+    root: $('shot'),
+    desk,
+    store,
+    album,
+    closed: () => !open,
+    asks: () => own.keeping === 'ask',
+    keeps: () => own.keeping === 'keep',
+    t: say,
+  });
   quick = createQuick({
     friends,
     cards,

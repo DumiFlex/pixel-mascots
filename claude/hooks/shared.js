@@ -430,93 +430,94 @@ k=>pack3.slots?.[k]?.includes(id));function fits(pack3,wear){let l=pieces(wear);
 pack3,x));return!l.includes(pack3.wear[0].id)&&at4.every((n,i)=>n>=0&&(!i||n>at4[i-1]))}function putOn(pack3,now4,id){let bare2=pack3.wear[0].id,slot=slotOf(pack3,id);if(slot<0)return id;
 let on2=SLOTS.map((_,n)=>pieces(now4).find(x=>x!==bare2&&slotOf(pack3,x)===n));return on2[slot]=id===bare2||on2[slot]===id?void 0:id,on2.filter(Boolean).join("+")||bare2}function isOn(pack3,now4,id){
 let l=pieces(now4),slot=slotOf(pack3,id);return l.includes(id)?!0:id===pack3.wear[0].id&&slot>=0&&l.every(x=>slotOf(pack3,x)>=0&&slotOf(pack3,x)!==slot)}var MAX_THINGS=8,MAX_HELPERS=8,MAX_VOLUME=10,MAX_LEVEL=20,MAX_SNACKS=99,DEFAULTS={on:!0,pets:[],muted:[],places:[],size:"medium",wander:"some",side:"auto",things:3,tidy:5,helpers:4,
-surprises:"sometimes",sleep:5,quiet:"off",panel:"side",quietTyping:!0,company:!0,photos:!0,askMe:!1,snail:!0,stories:!0,quietFrom:"",quietTo:"",bubbles:!0,eyes:!0,through:!1,shake:!1,
-snacks:!0,hunger:!0,wishes:!0,unlocked:!1,season:!0,sound:!1,volume:5,ears:"single",updates:!0,post:null,without:[],rival:""},isForeign=x=>typeof x=="string"&&/^[a-z][a-z0-9-]{0,30}:[a-z][a-z0-9-]{0,30}$/.
+surprises:"sometimes",sleep:5,quiet:"off",panel:"side",quietTyping:!0,company:!0,photos:!0,keeping:"wait",snail:!0,stories:!0,quietFrom:"",quietTo:"",bubbles:!0,eyes:!0,through:!1,
+shake:!1,snacks:!0,hunger:!0,wishes:!0,unlocked:!1,season:!0,sound:!1,volume:5,ears:"single",updates:!0,post:null,without:[],rival:""},isForeign=x=>typeof x=="string"&&/^[a-z][a-z0-9-]{0,30}:[a-z][a-z0-9-]{0,30}$/.
 test(x),CHOICES={size:["small","compact","medium","large","huge"],wander:["none","little","some","lots"],side:["auto","left","middle","right"],tidy:[1,5,15,0],surprises:["never","r\
-arely","sometimes","often"],sleep:[1,5,15,0],quiet:["off","calm","peek","hidden"],panel:["side","window"],ears:["stereo","single"]},SWITCHES=["on","bubbles","quietTyping","snail","\
-photos","askMe","stories","company","eyes","through","shake","snacks","hunger","wishes","season","unlocked","sound","updates"],clamp3=(n,a,b)=>Math.max(a,Math.min(b,n)),towards=(x,from,was,near6=0)=>Math.
-abs(x-from)>near6?Math.sign(x-from):was;function luckOf(seed,word){let n=(seed^2654435769)>>>0;for(let c of`${word}`)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return n=Math.imul(
-n^n>>>15,2246822507),n=Math.imul(n^n>>>13,3266489909),((n^n>>>16)>>>0)/2**32}var one=list=>list[Math.floor(Math.random()*list.length)],isTime2=t=>typeof t=="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.
-test(t),text=(v,n)=>typeof v=="string"?v.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n):"",isAward=x=>typeof x=="string"&&/^[a-z][\w-]{0,40}$/i.test(x),isId3=x=>/^[a-z][\w-]{0,40}$/i.
-test(x),count2=v=>Number.isFinite(v)?clamp3(Math.floor(v),0,1e7):0,only=(list,known3)=>known3.filter(x=>Array.isArray(list)&&list.includes(x));function cleanSettings(raw,{ids,places:places3,
-defaults={},fresh=[]}){let s=raw&&typeof raw=="object"?raw:{},out2={...DEFAULTS,pets:ids.slice(0,1),places:places3.slice(0,1),...defaults};for(let k in CHOICES)CHOICES[k].includes(
-s[k])&&(out2[k]=s[k]);s.ears==="stereo"&&s.ownEars!==!0?out2.ears=defaults.ears||DEFAULTS.ears:s.ears==="stereo"&&(out2.ownEars=!0);for(let k of SWITCHES)typeof s[k]=="boolean"&&(out2[k]=
-s[k]);Number.isFinite(s.things)&&(out2.things=clamp3(Math.round(s.things),0,MAX_THINGS)),Number.isFinite(s.helpers)&&(out2.helpers=clamp3(Math.round(s.helpers),0,MAX_HELPERS)),Number.
-isFinite(s.volume)&&(out2.volume=clamp3(Math.round(s.volume),0,MAX_VOLUME)),typeof s.rival=="string"&&/^[a-z]{0,20}$/.test(s.rival)&&(out2.rival=s.rival);for(let k of["quietFrom","\
-quietTo"])isTime2(s[k])&&(out2[k]=s[k]);if(s.post&&typeof s.post=="object"&&/^[\w.+-]{1,40}$/.test(s.post.v)&&(out2.post={v:s.post.v,at:s.post.at>0&&Number.isFinite(s.post.at)?s.post.
-at:0,done:s.post.done===!0,hid:s.post.hid===!0}),Array.isArray(s.pets)){let l=[...new Set(s.pets)].filter(x=>typeof x=="string"&&isId3(x));out2.pets=[...l.filter(x=>ids.includes(x)),
-...l.filter(x=>!ids.includes(x)).slice(0,40)]}Array.isArray(s.muted)&&(out2.muted=[...new Set(s.muted)].filter(k=>typeof k=="string"&&/^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0,2e3)),
-Array.isArray(s.without)&&(out2.without=[...new Set(s.without)].filter(x=>typeof x=="string"&&isId3(x)).slice(0,40));let absent2=l=>Array.isArray(l)?[...new Set(l)].filter(x=>isForeign(
-x)&&!places3.includes(x)).slice(0,60):[],saved=only(s.places,places3),later2=places3.filter(p=>(Array.isArray(s.knows)?!s.knows.includes(p):fresh.includes(p))&&defaults.places?.includes(
-p));return saved.length&&(out2.places=only([...saved,...later2],places3)),out2.places=[...only(out2.places,places3),...absent2(s.places)],out2.knows=[...places3,...absent2(s.knows)],
-out2}function along(x,was,is2,half2=0){let a=was.x0+half2,b=was.x1-half2,a2=is2.x0+half2,b2=is2.x1-half2;return x<=a||b<=a?x+is2.x0-was.x0:x>=b?x+is2.x1-was.x1:b2>a2?a2+(x-a)/(b-a)*
-(b2-a2):(a2+b2)/2}function carriedAlong(x,was,is2,half2=0){let off=p=>Math.max(p.x0-x,x-p.x1,0),from=was.parts.reduce((p,q)=>off(q)<off(p)?q:p),to=is2.parts.find(p=>p.key===from.key);
-if(to)return along(x,from,to,half2);let[a,b]=[is2.x0+half2,is2.x1-half2];return b>a?Math.min(b,Math.max(a,x)):(a+b)/2}var TOOLS=4,XP={done:6,tool:1,helper:2,fed:3,play:2,game:6,secret:5,
-thing:2,badge:8},levelXp=level=>15*(level-1)**2,levelOf=xp=>Math.min(MAX_LEVEL,1+Math.floor(Math.sqrt(Math.max(0,xp)/15))),progress=xp=>{let l=levelOf(xp);return l>=MAX_LEVEL?1:(xp-
-levelXp(l))/(levelXp(l+1)-levelXp(l))},ROOMS=[3,7,12,18],STEP=7,roomAt=n=>ROOMS[n-1]??ROOMS[ROOMS.length-1]+STEP*(n-ROOMS.length),levelsOf=save=>save.met.reduce((n,id)=>n+levelOf(save.
-pets[id].xp),0);function roomFor(save){let sum2=levelsOf(save),n=1;for(;sum2>=roomAt(n);)n++;return n}var allowed=(thing,level)=>(thing.level||1)<=level,RARITY={common:{price:1,colour:"\
-#667085",ink:"#ffffff",from:2},uncommon:{price:2,colour:"#2e7d4f",ink:"#ffffff",from:4},rare:{price:3,colour:"#2b6cb0",ink:"#ffffff",from:6},epic:{price:5,dear:6,colour:"#7c3fc4",ink:"\
-#ffffff",from:8},legendary:{price:8,dear:10,colour:"#f2b632",ink:"#2a1c04",from:9}},TIERS2=Object.keys(RARITY),DEAREST=Math.max(...Object.values(RARITY).map(r=>r.dear||r.price)),MASCOT_PRICE=5,
-LUCKY=1,KINDS=["wear","colours","foods"],levelCoins=level=>level-1+2*Math.floor(level/5),rarityOf=thing=>Object.hasOwn(RARITY,thing.rarity||"")?thing.rarity:"common",priceOf=(thing,dear=!1)=>{
-let r=RARITY[rarityOf(thing)];return thing.rarity&&!thing.reward?dear&&r.dear||r.price:0},byRarity=list=>[...list].sort((a,b)=>!!a.rarity-!!b.rarity||TIERS2.indexOf(rarityOf(a))-TIERS2.
-indexOf(rarityOf(b))),keyOf=(kind2,id)=>`${kind2}:${id}`,bought=(kind2,thing,own3,settings)=>keyOf(kind2,thing.id)in own3.bought||!thing.reward&&(settings.unlocked||!priceOf(thing)),
-onShow=(kind2,thing,own3)=>!thing.reward||keyOf(kind2,thing.id)in own3.bought,sealed=(kind2,thing,own3)=>thing.reward==="tip"&&!onShow(kind2,thing,own3);function rewards(pack3,own3,awards){
-let l=KINDS.flatMap(k=>pack3[k].filter(x=>(awards.includes(x.reward)||awards.includes(x.gift))&&!(keyOf(k,x.id)in own3.bought)).map(x=>[k,x]));for(let[k,x]of l)own3.bought[keyOf(k,
-x.id)]=0;return l.map(x=>x[1])}var sum=l=>Object.values(l).reduce((a,b)=>a+b,0),purse=save=>[...Object.values(save.pets),...Object.values(save.away)].reduce((n,p)=>n+levelCoins(levelOf(
-p.xp))-sum(p.bought||{}),save.purse.found+save.purse.made-sum(save.purse.rooms)-sum(save.purse.trips)),coinsOf=save=>Math.max(0,purse(save)),isChristmas=d=>d.getMonth()===11||d.getMonth()===
-0&&d.getDate()<=6,minutes=t=>+t.slice(0,2)*60+ +t.slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||s.quietFrom===s.quietTo)return!1;let n=d.getHours()*60+d.getMinutes(),
-a=minutes(s.quietFrom),b=minutes(s.quietTo);return a<b?n>=a&&n<b:n>=a||n<b}var quietMode=(s,d=new Date)=>s.quiet!=="off"?s.quiet:inQuietHours(s,d)?"peek":"off",isWinter=d=>[11,0,1].
-includes(d.getMonth()),seasonOf=d=>isWinter(d)?"winter":["spring","summer","autumn"][Math.floor((d.getMonth()-2)/3)];function easter(year){let a=year%19,b=Math.floor(year/100),c=year%
-100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(
-year,Math.floor(n/31)-1,n%31+1)}var day=d=>(d.getMonth()+1)*100+d.getDate(),sinceEaster=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-easter(d.getFullYear()))/864e5),
-SEASONS={newyear:{on:!0,is:d=>day(d)>=1231||day(d)<=102,big:()=>!0},valentine:{on:!0,is:d=>day(d)>=207&&day(d)<=215,big:d=>day(d)===214},easter:{on:!0,is:d=>{let n=sinceEaster(d);return n>=
--14&&n<=1},big:d=>sinceEaster(d)>=0},halloween:{on:!0,is:d=>day(d)>=1015&&day(d)<=1031,big:d=>day(d)>=1030},christmas:{on:!0,is:isChristmas,big:d=>day(d)>=1224&&day(d)<=1226},winter:{
-on:!0,is:isWinter},spring:{is:d=>[2,3,4].includes(d.getMonth())},summer:{is:d=>[5,6,7].includes(d.getMonth())},autumn:{is:d=>[8,9,10].includes(d.getMonth())}},isNow=(x,now4=new Date)=>!!SEASONS[x.
-season]?.is(now4);function gifts(pack3,own3,now4=new Date){let l=KINDS.flatMap(k=>pack3[k].filter(x=>priceOf(x)&&isNow(x,now4)&&!(keyOf(k,x.id)in own3.bought)).map(x=>[k,x]));for(let[
-k,x]of l)own3.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}function festive(pack3,settings,now4=new Date){let other2;for(let s of settings.season?Object.keys(SEASONS):[]){let{on:on2,
-is:is2,big}=SEASONS[s];if(!on2||!is2(now4))continue;let all2=pack3.wear.filter(x=>x.season===s&&x.auto!==!1),l=all2.filter(x=>!!pack3.slots?.full?.includes(x.id)==!!big?.(now4));if(l.
-length)return l[now4.getDate()%l.length];big&&(other2||=all2[now4.getDate()%all2.length])}return other2}var fitsLater=(pack3,wear)=>{let l=pieces(wear),here=l.filter(x=>!isForeign(
-x)||pack3.wear.some(w=>w.id===x));return l.length<=SLOTS.length&&(!here.length||fits(pack3,here.join("+")))},BARE_DAYS=45;function wearing(pack3,own3,settings,now4=new Date){let auto=festive(
-pack3,settings,now4),open=id=>{let x=pack3.wear.find(w=>w.id===id);return!!x&&(x===auto||bought("wear",x,own3,settings))},here=own3.wear&&pieces(own3.wear).filter(x=>!isForeign(x)||
-pack3.wear.some(w=>w.id===x));return here&&!here.length?pack3.wear[0].id:here&&fits(pack3,here.join("+"))&&here.every(open)?here.join("+"):((own3.bare?(now4-new Date(`${own3.bare}T\
-00:00`))/864e5:BARE_DAYS)<BARE_DAYS?pack3.wear[0]:auto||pack3.wear[0]).id}var coloured=(pack3,own3,settings)=>pack3.colours.find(x=>x.id===own3.colour&&bought("colours",x,own3,settings))?.
-id||pack3.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own3,now4=new Date){let today=dayOf(
-now4),y=new Date(now4);return y.setDate(y.getDate()-1),own3.day===today?!1:(own3.days=own3.day===dayOf(y)?own3.days+1:1,own3.day=today,!0)}function moveIn(own3,now4=new Date){if(own3.
-since)return!1;let today=dayOf(now4),first=firstDay(own3,dayOf);return own3.since=first&&first<today?first:today,!0}var HUNGRY=90,hungry=(own3,settings)=>settings.hunger&&own3.empty>=
-HUNGRY,counters=raw=>Object.fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k,v])=>/^[a-z][\w:-]{0,40}$/.test(k)&&count2(v)>0).slice(0,200).map(([k,v])=>[k,count2(
-v)]));function visiting(pack3,{name,xp,wear,colour,place,at:at4}={}){let own3=cleanSave({pets:{[pack3.id]:{name,xp,wear,colour,place,at:at4}}},[pack3]).pets[pack3.id];for(let[kind2,
-l]of[["wear",pieces(own3.wear)],["colours",[own3.colour]]])for(let id of l)pack3[kind2].some(x=>x.id===id)&&(own3.bought[keyOf(kind2,id)]=0);return own3}var paid=(raw,ok2)=>Object.
-fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).filter(([k])=>ok2(k)).map(([k,v])=>[k,Math.min(DEAREST,count2(v))])),cleanPurse=raw=>{let p=raw&&typeof raw=="object"?raw:
-{};return{found:count2(p.found),made:count2(p.made),rooms:paid(p.rooms,isId3),trips:paid(p.trips,isId3),day:isDay(p.day)?p.day:"",lucky:count2(p.lucky),won:isDay(p.won)?p.won:""}};
-function cleanSave(raw,packs){let s=raw&&typeof raw=="object"?raw:{},out2={v:1,met:[],anew:count2(s.anew),pets:{},away:{},purse:cleanPurse(s.purse),bonds:cleanBonds(s.bonds),ties:cleanTies(
-s.ties)};s.ties||(out2.bonds=sortOut(out2.bonds)),s.pace&&(out2.pace=cleanPace(s.pace)),s.snail&&(out2.snail=cleanSnail(s.snail)),isDay(s.wish?.day)&&(out2.wish={day:s.wish.day,had:s.
-wish.had===!0}),s.story&&(out2.story=cleanStory(s.story)),out2.awards=Array.isArray(s.awards)?[...new Set(s.awards.filter(isAward))].slice(0,40):[];for(let p of packs){let q=s.pets?.[p.
-id]||s.away?.[p.id]||{};out2.pets[p.id]={name:text(q.name,24),xp:count2(q.xp),wear:q.wear&&fitsLater(p,q.wear)?q.wear:"",colour:p.colours.some(c=>c.id===q.colour)||isForeign(q.colour)?
-q.colour:"",back:typeof q.back=="string"&&isId3(q.back)?q.back:"",snacks:{...Object.fromEntries(Object.entries(q.snacks||{}).filter(([k,v])=>isForeign(k)&&count2(v)>0).slice(0,100).
-map(([k,v])=>[k,Math.min(MAX_SNACKS,count2(v))])),...Object.fromEntries(p.foods.map((f,i)=>[f.id,q.snacks?Math.min(MAX_SNACKS,count2(q.snacks[f.id])):i===0?3:0]))},empty:Math.min(HUNGRY,
-count2(q.empty)),place:text(q.place,24),at:Number.isFinite(q.at)?clamp3(q.at,0,1):null,secrets:only(q.secrets,p.secrets.map(x=>x.id)),badges:only(q.badges,p.achievements.map(x=>x.id)),
-n:counters(q.n),again:count2(q.again),bare:isDay(q.bare)?q.bare:"",day:isDay(q.day)?q.day:"",days:count2(q.days),since:isDay(q.since)?q.since:"",feted:count2(q.feted)},out2.pets[p.
-id].medals=cleanMedals(q.medals,p,out2.pets[p.id]);let own3=out2.pets[p.id],all2=Object.fromEntries(KINDS.flatMap(k=>p[k].map(x=>[keyOf(k,x.id),x])));own3.bought=q.bought?paid(q.bought,
-k=>k in all2||isEmojiKey(k)||isForeign(k.slice(k.indexOf(":")+1))):Object.fromEntries(Object.entries(all2).filter(([,x])=>priceOf(x)&&levelOf(own3.xp)>=(x.level||RARITY[rarityOf(x)].
-from)).map(([k])=>[k,0])),rewards(p,own3,out2.awards),tidyHat(own3)}for(let[id,q]of Object.entries({...s.away,...s.pets}).slice(0,60))!out2.pets[id]&&isId3(id)&&q&&typeof q=="objec\
-t"&&(out2.away[id]={...q,xp:count2(q.xp),bought:q.bought&&paid(q.bought,()=>!0),here:q.here??!!s.met?.includes?.(id)});let ids=packs.filter(p=>!p.custom).map(p=>p.id);return out2.met=
-Array.isArray(s.met)?[...new Set([...s.met,...ids.filter(id=>s.away?.[id]?.here)])].filter(x=>ids.includes(x)):ids.some(id=>out2.pets[id].xp>0)?ids:[],out2}function mergeSaves(a,b,packs){
-let out2=cleanSave(a,packs),other2=cleanSave(b,packs);out2.met=out2.anew===other2.anew?[...new Set([...out2.met,...other2.met])]:out2.anew>other2.anew?out2.met:other2.met;let known3=s=>Object.
-values(s.pets).reduce((n,p)=>n+p.xp,0),again=(s,k)=>k.split("|").reduce((n,id)=>n+(s.pets[id]?.again||s.away[id]?.again||0),s.anew*1e6),ahead=known3(other2)>known3(out2),[mine,theirs]=[
-out2.bonds,other2.bonds],[ours,others2]=[out2.ties,other2.ties];out2.bonds={},out2.ties={};for(let k of new Set([mine,theirs,ours,others2].flatMap(Object.keys))){let later2=again(other2,
-k)-again(out2,k),take2=later2?later2>0:ahead?k in theirs||k in others2:!(k in mine||k in ours),[n,tie]=take2?[theirs[k],others2[k]]:[mine[k],ours[k]];n&&(out2.bonds[k]=n),tie&&(out2.
-ties[k]=tie)}if(other2.anew>out2.anew)out2.away=other2.away;else if(other2.anew===out2.anew)for(let[id,q]of Object.entries(other2.away))out2.away[id]?.xp>=q.xp||(out2.away[id]=q);let[
-c,d]=[out2.purse,other2.purse];if(other2.anew>out2.anew)out2.purse=d;else if(other2.anew===out2.anew){let late2=c.day>=d.day?c:d;out2.purse={found:Math.max(c.found,d.found),made:Math.
-max(c.made,d.made),rooms:{...d.rooms,...c.rooms},trips:{...d.trips,...c.trips},day:late2.day,lucky:c.day===d.day?Math.max(c.lucky,d.lucky):late2.lucky,won:c.won>=d.won?c.won:d.won}}
-other2.snail&&(!out2.snail||other2.anew>out2.anew)?out2.snail={...other2.snail,topped:other2.snail.topped||!!out2.snail?.topped}:other2.snail&&other2.anew===out2.anew&&(out2.snail=
-mergeSnail(out2.snail,other2.snail)),other2.wish&&!(out2.wish?.day>other2.wish.day)&&(out2.wish={day:other2.wish.day,had:other2.wish.had||out2.wish?.day===other2.wish.day&&out2.wish.
-had}),other2.story&&(!out2.story||other2.anew>out2.anew)?out2.story=other2.story:other2.story&&other2.anew===out2.anew&&(out2.story=mergeStory(out2.story,other2.story)),out2.pace&&
-other2.pace?out2.pace=mergePace(out2.pace,other2.pace):other2.pace&&(out2.pace=other2.pace),out2.anew=Math.max(out2.anew,other2.anew);for(let p of packs){let x=out2.pets[p.id],y=other2.
-pets[p.id],z=out2.pets[p.id]=y.xp>x.xp?y:x;if(x.again!==y.again){out2.pets[p.id]=x.again>y.again?x:y;continue}z.n=Object.fromEntries([...new Set([...Object.keys(x.n),...Object.keys(
-y.n)])].map(k=>[k,Math.max(x.n[k]||0,y.n[k]||0)]));for(let k of["secrets","badges"])z[k]=p[k==="badges"?"achievements":k].map(s=>s.id).filter(s=>x[k].includes(s)||y[k].includes(s));
-z.medals=mergeMedals(x.medals,y.medals),z.bought={...y.bought,...x.bought};let late2=x.day>y.day?x:x.day<y.day?y:x.days>y.days?x:y;[z.day,z.days]=[late2.day,late2.days],Object.assign(
-z,mergeDays(x,y)),tidyHat(z)}out2.awards=[...new Set([...out2.awards,...other2.awards])];for(let p of packs)rewards(p,out2.pets[p.id],out2.awards);return out2}var called=(text2,was,name)=>!text2||
-!was||name===was||name.includes(was)&&text2.includes(name)?text2:text2.replaceAll(was,()=>name).replaceAll(was.toUpperCase(),()=>name.toUpperCase());var TALKS=/^(happy|done|tap-)/,TALK=24,GOES=/^(walking|rolling|jumping)$/,Little=class{constructor(world,pet,{look:look2=0,x=pet.x,surface=pet.key,sink=1,below=!1,watch:watch2=null}={}){
+arely","sometimes","often"],sleep:[1,5,15,0],quiet:["off","calm","peek","hidden"],panel:["side","window"],ears:["stereo","single"],keeping:["ask","keep","wait"]},SWITCHES=["on","bu\
+bbles","quietTyping","snail","photos","stories","company","eyes","through","shake","snacks","hunger","wishes","season","unlocked","sound","updates"],clamp3=(n,a,b)=>Math.max(a,Math.
+min(b,n)),towards=(x,from,was,near6=0)=>Math.abs(x-from)>near6?Math.sign(x-from):was;function luckOf(seed,word){let n=(seed^2654435769)>>>0;for(let c of`${word}`)n=Math.imul(n^c.charCodeAt(
+0),16777619)>>>0;return n=Math.imul(n^n>>>15,2246822507),n=Math.imul(n^n>>>13,3266489909),((n^n>>>16)>>>0)/2**32}var one=list=>list[Math.floor(Math.random()*list.length)],isTime2=t=>typeof t==
+"string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t),text=(v,n)=>typeof v=="string"?v.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,n):"",isAward=x=>typeof x=="string"&&/^[a-z][\w-]{0,40}$/i.
+test(x),isId3=x=>/^[a-z][\w-]{0,40}$/i.test(x),count2=v=>Number.isFinite(v)?clamp3(Math.floor(v),0,1e7):0,only=(list,known3)=>known3.filter(x=>Array.isArray(list)&&list.includes(x));
+function cleanSettings(raw,{ids,places:places3,defaults={},fresh=[]}){let s=raw&&typeof raw=="object"?raw:{},out2={...DEFAULTS,pets:ids.slice(0,1),places:places3.slice(0,1),...defaults};
+for(let k in CHOICES)CHOICES[k].includes(s[k])&&(out2[k]=s[k]);s.askMe===!0&&!CHOICES.keeping.includes(s.keeping)&&(out2.keeping="ask"),s.ears==="stereo"&&s.ownEars!==!0?out2.ears=
+defaults.ears||DEFAULTS.ears:s.ears==="stereo"&&(out2.ownEars=!0);for(let k of SWITCHES)typeof s[k]=="boolean"&&(out2[k]=s[k]);Number.isFinite(s.things)&&(out2.things=clamp3(Math.round(
+s.things),0,MAX_THINGS)),Number.isFinite(s.helpers)&&(out2.helpers=clamp3(Math.round(s.helpers),0,MAX_HELPERS)),Number.isFinite(s.volume)&&(out2.volume=clamp3(Math.round(s.volume),
+0,MAX_VOLUME)),typeof s.rival=="string"&&/^[a-z]{0,20}$/.test(s.rival)&&(out2.rival=s.rival);for(let k of["quietFrom","quietTo"])isTime2(s[k])&&(out2[k]=s[k]);if(s.post&&typeof s.post==
+"object"&&/^[\w.+-]{1,40}$/.test(s.post.v)&&(out2.post={v:s.post.v,at:s.post.at>0&&Number.isFinite(s.post.at)?s.post.at:0,done:s.post.done===!0,hid:s.post.hid===!0}),Array.isArray(
+s.pets)){let l=[...new Set(s.pets)].filter(x=>typeof x=="string"&&isId3(x));out2.pets=[...l.filter(x=>ids.includes(x)),...l.filter(x=>!ids.includes(x)).slice(0,40)]}Array.isArray(s.
+muted)&&(out2.muted=[...new Set(s.muted)].filter(k=>typeof k=="string"&&/^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0,2e3)),Array.isArray(s.without)&&(out2.without=[...new Set(s.without)].
+filter(x=>typeof x=="string"&&isId3(x)).slice(0,40));let absent2=l=>Array.isArray(l)?[...new Set(l)].filter(x=>isForeign(x)&&!places3.includes(x)).slice(0,60):[],saved=only(s.places,
+places3),later2=places3.filter(p=>(Array.isArray(s.knows)?!s.knows.includes(p):fresh.includes(p))&&defaults.places?.includes(p));return saved.length&&(out2.places=only([...saved,...later2],
+places3)),out2.places=[...only(out2.places,places3),...absent2(s.places)],out2.knows=[...places3,...absent2(s.knows)],out2}function along(x,was,is2,half2=0){let a=was.x0+half2,b=was.
+x1-half2,a2=is2.x0+half2,b2=is2.x1-half2;return x<=a||b<=a?x+is2.x0-was.x0:x>=b?x+is2.x1-was.x1:b2>a2?a2+(x-a)/(b-a)*(b2-a2):(a2+b2)/2}function carriedAlong(x,was,is2,half2=0){let off=p=>Math.
+max(p.x0-x,x-p.x1,0),from=was.parts.reduce((p,q)=>off(q)<off(p)?q:p),to=is2.parts.find(p=>p.key===from.key);if(to)return along(x,from,to,half2);let[a,b]=[is2.x0+half2,is2.x1-half2];
+return b>a?Math.min(b,Math.max(a,x)):(a+b)/2}var TOOLS=4,XP={done:6,tool:1,helper:2,fed:3,play:2,game:6,secret:5,thing:2,badge:8},levelXp=level=>15*(level-1)**2,levelOf=xp=>Math.min(
+MAX_LEVEL,1+Math.floor(Math.sqrt(Math.max(0,xp)/15))),progress=xp=>{let l=levelOf(xp);return l>=MAX_LEVEL?1:(xp-levelXp(l))/(levelXp(l+1)-levelXp(l))},ROOMS=[3,7,12,18],STEP=7,roomAt=n=>ROOMS[n-
+1]??ROOMS[ROOMS.length-1]+STEP*(n-ROOMS.length),levelsOf=save=>save.met.reduce((n,id)=>n+levelOf(save.pets[id].xp),0);function roomFor(save){let sum2=levelsOf(save),n=1;for(;sum2>=
+roomAt(n);)n++;return n}var allowed=(thing,level)=>(thing.level||1)<=level,RARITY={common:{price:1,colour:"#667085",ink:"#ffffff",from:2},uncommon:{price:2,colour:"#2e7d4f",ink:"#f\
+fffff",from:4},rare:{price:3,colour:"#2b6cb0",ink:"#ffffff",from:6},epic:{price:5,dear:6,colour:"#7c3fc4",ink:"#ffffff",from:8},legendary:{price:8,dear:10,colour:"#f2b632",ink:"#2a\
+1c04",from:9}},TIERS2=Object.keys(RARITY),DEAREST=Math.max(...Object.values(RARITY).map(r=>r.dear||r.price)),MASCOT_PRICE=5,LUCKY=1,KINDS=["wear","colours","foods"],levelCoins=level=>level-
+1+2*Math.floor(level/5),rarityOf=thing=>Object.hasOwn(RARITY,thing.rarity||"")?thing.rarity:"common",priceOf=(thing,dear=!1)=>{let r=RARITY[rarityOf(thing)];return thing.rarity&&!thing.
+reward?dear&&r.dear||r.price:0},byRarity=list=>[...list].sort((a,b)=>!!a.rarity-!!b.rarity||TIERS2.indexOf(rarityOf(a))-TIERS2.indexOf(rarityOf(b))),keyOf=(kind2,id)=>`${kind2}:${id}`,
+bought=(kind2,thing,own3,settings)=>keyOf(kind2,thing.id)in own3.bought||!thing.reward&&(settings.unlocked||!priceOf(thing)),onShow=(kind2,thing,own3)=>!thing.reward||keyOf(kind2,thing.
+id)in own3.bought,sealed=(kind2,thing,own3)=>thing.reward==="tip"&&!onShow(kind2,thing,own3);function rewards(pack3,own3,awards){let l=KINDS.flatMap(k=>pack3[k].filter(x=>(awards.includes(
+x.reward)||awards.includes(x.gift))&&!(keyOf(k,x.id)in own3.bought)).map(x=>[k,x]));for(let[k,x]of l)own3.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}var sum=l=>Object.values(l).
+reduce((a,b)=>a+b,0),purse=save=>[...Object.values(save.pets),...Object.values(save.away)].reduce((n,p)=>n+levelCoins(levelOf(p.xp))-sum(p.bought||{}),save.purse.found+save.purse.made-
+sum(save.purse.rooms)-sum(save.purse.trips)),coinsOf=save=>Math.max(0,purse(save)),isChristmas=d=>d.getMonth()===11||d.getMonth()===0&&d.getDate()<=6,minutes=t=>+t.slice(0,2)*60+ +t.
+slice(3);function inQuietHours(s,d){if(!s.quietFrom||!s.quietTo||s.quietFrom===s.quietTo)return!1;let n=d.getHours()*60+d.getMinutes(),a=minutes(s.quietFrom),b=minutes(s.quietTo);return a<
+b?n>=a&&n<b:n>=a||n<b}var quietMode=(s,d=new Date)=>s.quiet!=="off"?s.quiet:inQuietHours(s,d)?"peek":"off",isWinter=d=>[11,0,1].includes(d.getMonth()),seasonOf=d=>isWinter(d)?"wint\
+er":["spring","summer","autumn"][Math.floor((d.getMonth()-2)/3)];function easter(year){let a=year%19,b=Math.floor(year/100),c=year%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.
+floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(year,Math.floor(n/31)-1,n%31+1)}var day=d=>(d.getMonth()+
+1)*100+d.getDate(),sinceEaster=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-easter(d.getFullYear()))/864e5),SEASONS={newyear:{on:!0,is:d=>day(d)>=1231||day(d)<=
+102,big:()=>!0},valentine:{on:!0,is:d=>day(d)>=207&&day(d)<=215,big:d=>day(d)===214},easter:{on:!0,is:d=>{let n=sinceEaster(d);return n>=-14&&n<=1},big:d=>sinceEaster(d)>=0},halloween:{
+on:!0,is:d=>day(d)>=1015&&day(d)<=1031,big:d=>day(d)>=1030},christmas:{on:!0,is:isChristmas,big:d=>day(d)>=1224&&day(d)<=1226},winter:{on:!0,is:isWinter},spring:{is:d=>[2,3,4].includes(
+d.getMonth())},summer:{is:d=>[5,6,7].includes(d.getMonth())},autumn:{is:d=>[8,9,10].includes(d.getMonth())}},isNow=(x,now4=new Date)=>!!SEASONS[x.season]?.is(now4);function gifts(pack3,own3,now4=new Date){
+let l=KINDS.flatMap(k=>pack3[k].filter(x=>priceOf(x)&&isNow(x,now4)&&!(keyOf(k,x.id)in own3.bought)).map(x=>[k,x]));for(let[k,x]of l)own3.bought[keyOf(k,x.id)]=0;return l.map(x=>x[1])}
+function festive(pack3,settings,now4=new Date){let other2;for(let s of settings.season?Object.keys(SEASONS):[]){let{on:on2,is:is2,big}=SEASONS[s];if(!on2||!is2(now4))continue;let all2=pack3.
+wear.filter(x=>x.season===s&&x.auto!==!1),l=all2.filter(x=>!!pack3.slots?.full?.includes(x.id)==!!big?.(now4));if(l.length)return l[now4.getDate()%l.length];big&&(other2||=all2[now4.
+getDate()%all2.length])}return other2}var fitsLater=(pack3,wear)=>{let l=pieces(wear),here=l.filter(x=>!isForeign(x)||pack3.wear.some(w=>w.id===x));return l.length<=SLOTS.length&&(!here.
+length||fits(pack3,here.join("+")))},BARE_DAYS=45;function wearing(pack3,own3,settings,now4=new Date){let auto=festive(pack3,settings,now4),open=id=>{let x=pack3.wear.find(w=>w.id===
+id);return!!x&&(x===auto||bought("wear",x,own3,settings))},here=own3.wear&&pieces(own3.wear).filter(x=>!isForeign(x)||pack3.wear.some(w=>w.id===x));return here&&!here.length?pack3.
+wear[0].id:here&&fits(pack3,here.join("+"))&&here.every(open)?here.join("+"):((own3.bare?(now4-new Date(`${own3.bare}T00:00`))/864e5:BARE_DAYS)<BARE_DAYS?pack3.wear[0]:auto||pack3.
+wear[0]).id}var coloured=(pack3,own3,settings)=>pack3.colours.find(x=>x.id===own3.colour&&bought("colours",x,own3,settings))?.id||pack3.colours[0]?.id||"",dayOf=d=>`${d.getFullYear()}\
+-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;function greet(own3,now4=new Date){let today=dayOf(now4),y=new Date(now4);return y.setDate(y.getDate()-
+1),own3.day===today?!1:(own3.days=own3.day===dayOf(y)?own3.days+1:1,own3.day=today,!0)}function moveIn(own3,now4=new Date){if(own3.since)return!1;let today=dayOf(now4),first=firstDay(
+own3,dayOf);return own3.since=first&&first<today?first:today,!0}var HUNGRY=90,hungry=(own3,settings)=>settings.hunger&&own3.empty>=HUNGRY,counters=raw=>Object.fromEntries(Object.entries(
+raw&&typeof raw=="object"?raw:{}).filter(([k,v])=>/^[a-z][\w:-]{0,40}$/.test(k)&&count2(v)>0).slice(0,200).map(([k,v])=>[k,count2(v)]));function visiting(pack3,{name,xp,wear,colour,
+place,at:at4}={}){let own3=cleanSave({pets:{[pack3.id]:{name,xp,wear,colour,place,at:at4}}},[pack3]).pets[pack3.id];for(let[kind2,l]of[["wear",pieces(own3.wear)],["colours",[own3.colour]]])
+for(let id of l)pack3[kind2].some(x=>x.id===id)&&(own3.bought[keyOf(kind2,id)]=0);return own3}var paid=(raw,ok2)=>Object.fromEntries(Object.entries(raw&&typeof raw=="object"?raw:{}).
+filter(([k])=>ok2(k)).map(([k,v])=>[k,Math.min(DEAREST,count2(v))])),cleanPurse=raw=>{let p=raw&&typeof raw=="object"?raw:{};return{found:count2(p.found),made:count2(p.made),rooms:paid(
+p.rooms,isId3),trips:paid(p.trips,isId3),day:isDay(p.day)?p.day:"",lucky:count2(p.lucky),won:isDay(p.won)?p.won:""}};function cleanSave(raw,packs){let s=raw&&typeof raw=="object"?raw:
+{},out2={v:1,met:[],anew:count2(s.anew),pets:{},away:{},purse:cleanPurse(s.purse),bonds:cleanBonds(s.bonds),ties:cleanTies(s.ties)};s.ties||(out2.bonds=sortOut(out2.bonds)),s.pace&&
+(out2.pace=cleanPace(s.pace)),s.snail&&(out2.snail=cleanSnail(s.snail)),isDay(s.wish?.day)&&(out2.wish={day:s.wish.day,had:s.wish.had===!0}),s.story&&(out2.story=cleanStory(s.story)),
+out2.awards=Array.isArray(s.awards)?[...new Set(s.awards.filter(isAward))].slice(0,40):[];for(let p of packs){let q=s.pets?.[p.id]||s.away?.[p.id]||{};out2.pets[p.id]={name:text(q.
+name,24),xp:count2(q.xp),wear:q.wear&&fitsLater(p,q.wear)?q.wear:"",colour:p.colours.some(c=>c.id===q.colour)||isForeign(q.colour)?q.colour:"",back:typeof q.back=="string"&&isId3(q.
+back)?q.back:"",snacks:{...Object.fromEntries(Object.entries(q.snacks||{}).filter(([k,v])=>isForeign(k)&&count2(v)>0).slice(0,100).map(([k,v])=>[k,Math.min(MAX_SNACKS,count2(v))])),
+...Object.fromEntries(p.foods.map((f,i)=>[f.id,q.snacks?Math.min(MAX_SNACKS,count2(q.snacks[f.id])):i===0?3:0]))},empty:Math.min(HUNGRY,count2(q.empty)),place:text(q.place,24),at:Number.
+isFinite(q.at)?clamp3(q.at,0,1):null,secrets:only(q.secrets,p.secrets.map(x=>x.id)),badges:only(q.badges,p.achievements.map(x=>x.id)),n:counters(q.n),again:count2(q.again),bare:isDay(
+q.bare)?q.bare:"",day:isDay(q.day)?q.day:"",days:count2(q.days),since:isDay(q.since)?q.since:"",feted:count2(q.feted)},out2.pets[p.id].medals=cleanMedals(q.medals,p,out2.pets[p.id]);
+let own3=out2.pets[p.id],all2=Object.fromEntries(KINDS.flatMap(k=>p[k].map(x=>[keyOf(k,x.id),x])));own3.bought=q.bought?paid(q.bought,k=>k in all2||isEmojiKey(k)||isForeign(k.slice(
+k.indexOf(":")+1))):Object.fromEntries(Object.entries(all2).filter(([,x])=>priceOf(x)&&levelOf(own3.xp)>=(x.level||RARITY[rarityOf(x)].from)).map(([k])=>[k,0])),rewards(p,own3,out2.
+awards),tidyHat(own3)}for(let[id,q]of Object.entries({...s.away,...s.pets}).slice(0,60))!out2.pets[id]&&isId3(id)&&q&&typeof q=="object"&&(out2.away[id]={...q,xp:count2(q.xp),bought:q.
+bought&&paid(q.bought,()=>!0),here:q.here??!!s.met?.includes?.(id)});let ids=packs.filter(p=>!p.custom).map(p=>p.id);return out2.met=Array.isArray(s.met)?[...new Set([...s.met,...ids.
+filter(id=>s.away?.[id]?.here)])].filter(x=>ids.includes(x)):ids.some(id=>out2.pets[id].xp>0)?ids:[],out2}function mergeSaves(a,b,packs){let out2=cleanSave(a,packs),other2=cleanSave(
+b,packs);out2.met=out2.anew===other2.anew?[...new Set([...out2.met,...other2.met])]:out2.anew>other2.anew?out2.met:other2.met;let known3=s=>Object.values(s.pets).reduce((n,p)=>n+p.
+xp,0),again=(s,k)=>k.split("|").reduce((n,id)=>n+(s.pets[id]?.again||s.away[id]?.again||0),s.anew*1e6),ahead=known3(other2)>known3(out2),[mine,theirs]=[out2.bonds,other2.bonds],[ours,
+others2]=[out2.ties,other2.ties];out2.bonds={},out2.ties={};for(let k of new Set([mine,theirs,ours,others2].flatMap(Object.keys))){let later2=again(other2,k)-again(out2,k),take2=later2?
+later2>0:ahead?k in theirs||k in others2:!(k in mine||k in ours),[n,tie]=take2?[theirs[k],others2[k]]:[mine[k],ours[k]];n&&(out2.bonds[k]=n),tie&&(out2.ties[k]=tie)}if(other2.anew>
+out2.anew)out2.away=other2.away;else if(other2.anew===out2.anew)for(let[id,q]of Object.entries(other2.away))out2.away[id]?.xp>=q.xp||(out2.away[id]=q);let[c,d]=[out2.purse,other2.purse];
+if(other2.anew>out2.anew)out2.purse=d;else if(other2.anew===out2.anew){let late2=c.day>=d.day?c:d;out2.purse={found:Math.max(c.found,d.found),made:Math.max(c.made,d.made),rooms:{...d.
+rooms,...c.rooms},trips:{...d.trips,...c.trips},day:late2.day,lucky:c.day===d.day?Math.max(c.lucky,d.lucky):late2.lucky,won:c.won>=d.won?c.won:d.won}}other2.snail&&(!out2.snail||other2.
+anew>out2.anew)?out2.snail={...other2.snail,topped:other2.snail.topped||!!out2.snail?.topped}:other2.snail&&other2.anew===out2.anew&&(out2.snail=mergeSnail(out2.snail,other2.snail)),
+other2.wish&&!(out2.wish?.day>other2.wish.day)&&(out2.wish={day:other2.wish.day,had:other2.wish.had||out2.wish?.day===other2.wish.day&&out2.wish.had}),other2.story&&(!out2.story||other2.
+anew>out2.anew)?out2.story=other2.story:other2.story&&other2.anew===out2.anew&&(out2.story=mergeStory(out2.story,other2.story)),out2.pace&&other2.pace?out2.pace=mergePace(out2.pace,
+other2.pace):other2.pace&&(out2.pace=other2.pace),out2.anew=Math.max(out2.anew,other2.anew);for(let p of packs){let x=out2.pets[p.id],y=other2.pets[p.id],z=out2.pets[p.id]=y.xp>x.xp?
+y:x;if(x.again!==y.again){out2.pets[p.id]=x.again>y.again?x:y;continue}z.n=Object.fromEntries([...new Set([...Object.keys(x.n),...Object.keys(y.n)])].map(k=>[k,Math.max(x.n[k]||0,y.
+n[k]||0)]));for(let k of["secrets","badges"])z[k]=p[k==="badges"?"achievements":k].map(s=>s.id).filter(s=>x[k].includes(s)||y[k].includes(s));z.medals=mergeMedals(x.medals,y.medals),
+z.bought={...y.bought,...x.bought};let late2=x.day>y.day?x:x.day<y.day?y:x.days>y.days?x:y;[z.day,z.days]=[late2.day,late2.days],Object.assign(z,mergeDays(x,y)),tidyHat(z)}out2.awards=
+[...new Set([...out2.awards,...other2.awards])];for(let p of packs)rewards(p,out2.pets[p.id],out2.awards);return out2}var called=(text2,was,name)=>!text2||!was||name===was||name.includes(
+was)&&text2.includes(name)?text2:text2.replaceAll(was,()=>name).replaceAll(was.toUpperCase(),()=>name.toUpperCase());var TALKS=/^(happy|done|tap-)/,TALK=24,GOES=/^(walking|rolling|jumping)$/,Little=class{constructor(world,pet,{look:look2=0,x=pet.x,surface=pet.key,sink=1,below=!1,watch:watch2=null}={}){
 Object.assign(this,{world,pet,pack:pet.pack.little,look:look2,x,surface,sink,below,watch:watch2,side:0,pace:1,lift:0,back:0,size:1,dir:-1,state:"resting",opts:{},left:1/0,f:0,seen:-1,
 start:now(),moves:[],alive:!0,done:null}),this.canvas=el("canvas","pxm-little",world.layer),this.canvas.onclick=()=>{world.touched=now(),this.onclick?this.onclick():this.lift===0&&
 !this.leaving&&this.hop()},world.littles.add(this)}get cell(){return cellOf(this.world.unit,this.pack.scale)}get ground(){return this.world.surface(this.surface)}set(state,opts={},loops=1/0){
@@ -5032,13 +5033,15 @@ ar?",dress_now:"Now: {what}",dress_other:"Click somebody else to dress them",dre
 till",moving:"Moving",save:"Save",copy:"Copy",before:"a moment before",after:"a moment after",pressed:"when you pressed",makes:"One moment …",ago:"{n} seconds ago",ago_1:"A secon\
 d ago",dragIt:"Drag to choose the moment",shot_took:"{name} took a picture!",shot_self:"We took a selfie!",shot_us:"We took a picture!",shot_by:"Taken by {name}.",shot_bird:"a litt\
 le bird",shot_Bird:"A bird",shot_waits:"It stays here for a week, unless you keep it.",shot_first:"The first time! It stays here until you decide.",shot_share:"Share …",shot_keep:"\
-Keep",shot_no:"Discard",shot_now:"{name}, just now",shot_copied:"Copied! Paste me into a chat.",photos:"They take pictures",photosHelp:"Now and then one of them takes a picture of \
-something special. It waits in the book for a week, unless you keep it. Only the mascots are in it.",askMe:"Ask me about each picture",askMeHelp:"A small window shows it right away\
-. Without it, a number on the book says how many are waiting for you.",keepNow:"Keep this moment",keepNowHelp:"The last ten seconds are still there. Only the mascots get into the p\
-icture, never your screen.",keepNobody:"There is nobody to see right now.",keepIn:"Keep in the book",keep_egg:"An easter egg, so the card shines.",keep_together:"They are together,\
- so the card is gold.",keep_season:"Dressed up, so the card is silver.",keep_everyday:"Only the mascots are in it, never your screen.",keptIn:"It is in the book now.",keptNot:"The \
-book is full. Take something out first.",savedAs:"Saved as {file}",savedNot:"That didn’t work. Try another folder.",copied:"Copied. Paste it into a chat or a picture.",copiedNot:"\
-That didn’t work. Try Save.",share:"Share"},other={},tongue2="en";var language=()=>tongue2,say=(k,v={})=>fill(other[k]??WORDS2[k]??k,v);function snailLine(way,{odds,snacks:[a,b],sure}){let minutes2=way&&Math.max(1,Math.ceil(way.left/60)),now4=way&&
+Keep",shot_no:"Discard",shot_now:"{name}, just now",shot_copied:"Copied! Paste me into a chat.",shot_in:"It is in your book now",photos:"They take pictures",photosHelp:"Now and the\
+n one of them takes a picture of something special. Only the mascots are in it.",keeping:"When there is a picture",keeping_ask:"Ask me",keeping_keep:"Keep it",keeping_wait:"Let it \
+wait",keepingHelp_ask:"A small window asks right away. Without an answer the picture waits in the book for a week.",keepingHelp_keep:"Every picture goes into the book by itself, an\
+d you can take it out there. Of the same moment the newest three stay.",keepingHelp_wait:"A number on the book says how many are waiting for you. Each stays for a week, unless you \
+keep it.",keepNow:"Keep this moment",keepNowHelp:"The last ten seconds are still there. Only the mascots get into the picture, never your screen.",keepNobody:"There is nobody to se\
+e right now.",keepIn:"Keep in the book",keep_egg:"An easter egg, so the card shines.",keep_together:"They are together, so the card is gold.",keep_season:"Dressed up, so the card i\
+s silver.",keep_everyday:"Only the mascots are in it, never your screen.",keptIn:"It is in the book now.",keptNot:"The book is full. Take something out first.",savedAs:"Saved as {f\
+ile}",savedNot:"That didn’t work. Try another folder.",copied:"Copied. Paste it into a chat or a picture.",copiedNot:"That didn’t work. Try Save.",share:"Share"},other={},tongue2="\
+en";var language=()=>tongue2,say=(k,v={})=>fill(other[k]??WORDS2[k]??k,v);function snailLine(way,{odds,snacks:[a,b],sure}){let minutes2=way&&Math.max(1,Math.ceil(way.left/60)),now4=way&&
 (way.ready?say("snailReady"):way.done?say("snailDone"):say("snailLeft",{n:minutes2}));return[say("snailHelp"),now4,way?.next&&say("snailNext",way),say("snailOdds",{a,b,sure,...odds,
 coins:odds.coin+odds.coins})].filter(Boolean).join(" ")}var VERSION=1,MOST3=36e5,bytesOf=text2=>Uint8Array.from(atob(text2),c=>c.charCodeAt(0)),textOf=bytes=>{let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(
 i,i+8192));return btoa(s)},Bytes=class{constructor(){this.a=new Uint8Array(65536),this.n=0}put(v){if(this.n+5>this.a.length){let a=new Uint8Array(this.a.length*2);a.set(this.a),this.

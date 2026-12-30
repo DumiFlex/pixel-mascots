@@ -97,6 +97,11 @@ const WORDS = Object.fromEntries(
       ...[
         'photos',
         'photosHelp',
+        'keeping',
+        'keeping_keep',
+        'keeping_wait',
+        'keepingHelp_keep',
+        'keepingHelp_wait',
         'keepNow',
         'keepNobody',
         'book',
@@ -182,10 +187,12 @@ export function menuOf(s, pet) {
         'places',
         'updates',
         'photos',
+        'keeping',
       ].map(k => [k, settings[k]]),
     ),
     choices: {
       ...CHOICES,
+      keeping: ['keep', 'wait'], // there is no window that could ask
       things: Array.from({ length: MAX_THINGS + 1 }, (_, i) => i),
       helpers: Array.from({ length: MAX_HELPERS + 1 }, (_, i) => i),
     },

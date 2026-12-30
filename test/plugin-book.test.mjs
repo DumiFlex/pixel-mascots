@@ -134,6 +134,10 @@ test('two programs on one book see what the other one did', t => {
 test('they take pictures from the start, and ask about them only when you want that', () => {
   const rules = { ids: ['a'], places: ['box'] },
     s = cleanSettings({}, rules);
-  assert.deepEqual([s.photos, s.askMe], [true, false]);
-  assert.deepEqual([cleanSettings({ photos: false }, rules).photos, cleanSettings({ askMe: true }, rules).askMe], [false, true]);
+  assert.deepEqual([s.photos, s.keeping], [true, 'wait']);
+  assert.deepEqual(
+    [cleanSettings({ photos: false }, rules).photos, cleanSettings({ askMe: true }, rules).keeping],
+    [false, 'ask'],
+  );
+  assert.equal(cleanSettings({ askMe: true, keeping: 'keep' }, rules).keeping, 'keep');
 });

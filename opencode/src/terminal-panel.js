@@ -699,6 +699,7 @@ export function createPanel({
             tick('company', t('company')),
             slides() && tick('photos', t('photos')),
           ),
+          slides() && v.photos && pick('keeping', t('keeping')),
           many('helpers', t('helpers')),
         ],
         sound: () => [pick('quiet', t('quiet')), say('There is no sound in the terminal.', { dim: true })],

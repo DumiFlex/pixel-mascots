@@ -1141,6 +1141,7 @@ export function createPanel({ ui, shelf, ask, onChange, quick, menu: tray, updat
         tick('eyes', t('eyes')),
         tick('company', t('company')),
         menu.book && tick('photos', t('photos'), t('photosHelp')),
+        menu.book && v.photos && choice('keeping', t('keeping'), undefined, t(`keepingHelp_${v.keeping}`)),
         slide('helpers', t('helpers')),
       ],
       sound: () => [loudness(), choice('quiet', t('quiet'))],
