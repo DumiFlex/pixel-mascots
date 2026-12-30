@@ -164,7 +164,8 @@ module.exports = plugin.defineWindow(ctx => {
       update: () => Layout.OpenSettings(),
       notes: () => System.OpenExternal(NOTES),
       open: url => System.OpenExternal(url),
-      fields: { note: ctx.CreateEditor(), name: ctx.CreateEditor() }, // what is written in the book of moments
+      /* what is written: in the book of moments, looked for in the settings, and what a group is called */
+      fields: { note: ctx.CreateEditor(), name: ctx.CreateEditor(), want: ctx.CreateEditor(), group: ctx.CreateEditor() },
       soon: (s, fn) => task.delay(s, fn),
     });
 

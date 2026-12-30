@@ -19,8 +19,10 @@ const DRAWN = {
   go: '##...|.##..|..##.|...##|..##.|.##..|##...',
   down: '##...##|.##.##.|..###..|...#...',
 };
+/* as rows of dots, for who draws them out of boxes */
+export const rowsOf = id => DRAWN[id].split('|');
 export const drawnOf = id => {
-  const rows = DRAWN[id].split('|'),
+  const rows = rowsOf(id),
     d = rows.flatMap((l, y) => [...l.matchAll(/#+/g)].map(m => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`));
   return { w: rows[0].length, h: rows.length, d: d.join('') };
 };

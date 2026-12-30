@@ -9,15 +9,19 @@ import {
   bought,
   byRarity,
   coloured,
+  dayOf,
   hungry,
   levelOf,
+  mostOf,
   onShow,
   sealed,
+  pieces,
   priceOf,
   progress,
   putOn,
   rarityOf,
 } from '../../player/rules.js';
+import { sameLook, wearable } from '../../player/looks.js';
 import { hearNews } from './news.js';
 import { crewOf } from '../../plugin/src/tips.js';
 import { nameOf } from '../../player/backgrounds/list.js';
@@ -91,17 +95,20 @@ export function feedAll(s) {
   let fed = 0;
   if (s.settings.on === false) return fed;
   for (const id of s.settings.pets) {
-    const { snacks } = s.save.pets[id],
-      [best] = s
-        .pack(id)
-        .foods.filter(f => snacks[f.id] > 0)
-        .sort((a, b) => snacks[b.id] - snacks[a.id]);
+    const best = mostOf(s.pack(id), s.save.pets[id], s.settings);
     if (!best) continue;
     s.pet(id)?.feed(best.id);
     fed++;
   }
   return fed;
 }
+/* what can be brought back for a moment, for each of the stores: { text, back } */
+const undos = new WeakMap();
+const offer = (s, text, back) => {
+  const mine = { text, back };
+  undos.set(s, mine);
+  setTimeout(() => undos.get(s) === mine && undos.delete(s), 8000).unref?.();
+};
 /* What can be asked from the panel */
 const ASKS = {
   feed: (s, id, food) => s.pet(id)?.feed(food),
@@ -122,7 +129,38 @@ const ASKS = {
   put: (s, id, piece) => s.putOn(id, piece),
   colour: (s, id, colour) => s.colour(id, colour),
   restart: (s, id) => s.restart(id),
-  reset: s => s.reset(),
+  reset(s) {
+    const before = { ...s.settings };
+    s.reset();
+    offer(s, t('resetDone'), () => s.set(before));
+  },
+  undo(s) {
+    undos.get(s)?.back();
+    undos.delete(s);
+  },
+  hush: (s, how) => s.hush(how),
+  keepLook: (s, id) => s.keepLook(id),
+  dealLook: (s, id) => s.dealLook(id),
+  putLook: (s, id, n) => s.putLook(id, s.settings.looks[id]?.[n]),
+  dropLook(s, id, n, name) {
+    const { looks } = s.settings;
+    if (!looks[id]?.[n]) return;
+    s.dropLook(id, looks[id][n]);
+    offer(s, t('gone', { name }), () => s.set({ looks }));
+  },
+  daily(s, id, on) {
+    const { [id]: _, ...rest } = s.settings.daily;
+    s.set({ daily: on ? { ...rest, [id]: dayOf(new Date()) } : rest });
+  },
+  group(s, name) {
+    const { groups, pets } = s.settings;
+    s.set({ groups: [...groups.filter(g => g.name !== name), { name, pets: [...pets] }] });
+  },
+  dropGroup(s, name) {
+    const { groups } = s.settings;
+    s.set({ groups: groups.filter(g => g.name !== name) });
+    offer(s, t('gone', { name }), () => s.set({ groups }));
+  },
   news: hearNews,
   dismiss: s => s.dismiss(),
   thank: s => s.thank(),
@@ -135,6 +173,11 @@ export function menuOf(s, pet) {
   const { settings } = s;
   return {
     coins: s.coins,
+    undo: undos.get(s)?.text,
+    hushed: s.hushed,
+    hushTill:
+      s.hushed && settings.quiet === 'off' ? t('hushTill', { at: new Date(settings.hushTill).toTimeString().slice(0, 5) }) : '',
+    met: [...s.met], // everybody who has moved in
     snail: snailLine(s.snail, PARCELS),
     roomPrice: s.roomPrice,
     ball: !!s.world?.toy,
@@ -171,6 +214,8 @@ export function menuOf(s, pet) {
         'places',
         'updates',
         'photos',
+        'groups',
+        'daily',
       ].map(k => [k, settings[k]]),
     ),
     choices: CHOICES,
@@ -237,6 +282,17 @@ export function menuOf(s, pet) {
               ? { sealed: true, about: t('sealed') }
               : { price: priceOf(x, true), about: `${t(`rarity_${x.rarity}`)}. ${t('backTrip')}` }),
           ...(x.id === scene.id ? { on: true } : {}),
+        })),
+        mine: (settings.looks[id] || []).map(x => ({
+          wear: x.wear,
+          colour: x.colour,
+          name: pack.wear
+            .filter(w => pieces(x.wear).includes(w.id))
+            .map(w => w.name)
+            .join(', '),
+          scene: s.backs(id).find(b => b.id === x.back)?.scene,
+          ...(sameLook(x, s.look(id)) ? { on: true } : {}),
+          ...(wearable(pack, own, settings, x) ? {} : { gone: true }),
         })),
         acts: (pack.acts || []).map(a => [
           a.id,
