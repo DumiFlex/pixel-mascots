@@ -177,31 +177,108 @@ test('off the list means off the line: no more asking either', async () => {
   assert.ok(b.s.list[0].here, 'until you add them yourself');
 });
 
-test('the relay goes away: everybody goes home, and it tries again later and later', async () => {
-  const w = world(),
-    a = await w.app(),
-    b = await w.app('gus');
+/* runs what waits for its time, the ones of so many ms */
+const pass = (a, ms) => a.waits.splice(0).forEach(x => (x.ms === ms ? x.fn() : a.waits.push(x)));
+async function together(w, a, b) {
   await befriend(a, b);
   a.say('visit', b.s.code);
   await flush();
+  assert.equal(a.s.room.who.length, 2);
+  a.heard.length = b.heard.length = 0;
+}
+const homes = (...l) => l.flatMap(a => a.heard.filter(m => m.is === 'home').map(m => m.why));
+
+test('a line that breaks: nobody goes home, and it is back at once', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await together(w, a, b);
+  const n = w.dials.length;
+  [...w.lines][0].end();
+  await flush();
+  assert.equal(a.s.line, 'trying');
+  assert.equal(a.s.room.who.length, 2, 'who is here stays');
+  assert.equal(b.s.room.who.find(x => x.code === a.s.code).busy, 'away');
+  const next = a.waits.at(-1);
+  assert.ok(next.ms <= 1000, 'the first try comes at once');
+  next.fn();
+  await flush();
+  assert.equal(w.dials.length, n + 1);
+  assert.equal(a.s.line, 'on');
+  assert.equal(b.s.room.who.find(x => x.code === a.s.code).busy, '');
+  pass(a, 120_000);
+  pass(a, 15_000);
+  assert.deepEqual(homes(a, b), []);
+});
+
+test('the relay starts anew: they find each other again. When it stays away they go home in the end', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await together(w, a, b);
   w.down();
   await flush();
-  for (const x of [a, b]) {
-    assert.equal(x.s.room, null);
-    assert.equal(x.s.line, 'trying');
-    assert.equal(x.heard.at(-1).is, 'home');
-  }
+  for (const x of [a, b]) assert.ok(x.s.room && x.s.line === 'trying');
   const first = a.waits.at(-1);
   first.fn();
   await flush();
   const second = a.waits.at(-1);
-  assert.ok(second.ms > first.ms / 2 && second !== first);
+  assert.ok(second.ms > first.ms / 2 && second !== first, 'later and later');
   w.back();
   second.fn();
   b.waits.at(-1).fn();
   await flush();
   assert.equal(a.s.line, 'on');
-  assert.ok(a.s.list[0].here);
+  pass(a, 15_000);
+  pass(b, 15_000);
+  assert.deepEqual(homes(a, b), []);
+  assert.equal(b.s.room.who.length, 2);
+  w.down();
+  await flush();
+  pass(a, 120_000);
+  assert.equal(a.s.room, null);
+  assert.deepEqual(homes(a), ['lost']);
+});
+
+test('one mascot for another, and a program that covers everything: nobody goes home for that', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await together(w, a, b);
+  const n = w.dials.length;
+  a.say('me', { me: null });
+  a.say('me', { me: { pack: 'moby' } });
+  pass(a, 20_000);
+  await flush();
+  assert.equal(b.s.room.who.find(x => x.code === a.s.code).me.pack, 'moby');
+  assert.equal(w.dials.length, n, 'the same line');
+  a.f.seen(false);
+  await flush();
+  assert.equal(b.s.room.who.find(x => x.code === a.s.code).busy, 'away');
+  b.say('do', 'dance');
+  await flush();
+  assert.equal(a.heard.length, 0, 'nobody would see it');
+  a.f.seen(true);
+  await flush();
+  assert.equal(b.s.room.who.find(x => x.code === a.s.code).busy, '');
+  assert.deepEqual(homes(a, b), []);
+  /* and without any mascot for longer you are gone */
+  a.say('me', { me: null });
+  pass(a, 20_000);
+  await flush();
+  assert.equal(a.s.line, 'off');
+  assert.deepEqual(homes(b), ['alone']);
+});
+
+test('leaving works without a line too', async () => {
+  const w = world(),
+    a = await w.app(),
+    b = await w.app('gus');
+  await together(w, a, b);
+  w.down();
+  await flush();
+  a.say('leave');
+  assert.equal(a.s.room, null);
 });
 
 test('a line that no longer answers is given up', async () => {

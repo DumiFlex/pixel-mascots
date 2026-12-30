@@ -255,7 +255,7 @@ export function createMascots({
     /* a trip nobody paid for any more, and it is back at home */
     scene(id) {
       const l = s.backs(id);
-      return l.find(x => x.id === s.save.pets[id].back && x.open) || l[0];
+      return l.find(x => x.id === s.save.pets[id]?.back && x.open) || l[0];
     },
     back(id, back) {
       if (!s.writable || !s.backs(id).some(x => x.id === back && x.open)) return false;
@@ -479,9 +479,10 @@ export function createMascots({
     },
     pet: id => s.world?.pets.find(p => p.id === id),
     hand: id => s.pet(id) || elsewhere?.hand(id),
-    pack: id => packs.find(p => p.id === id),
+    /* also of a friend's mascot, whose id is `gus@…` */
+    pack: id => packs.find(p => p.id === id) || (id?.includes('@') ? packs.find(p => p.id === id.split('@')[0]) : undefined),
     wears: p => wearing(p, s.save.pets[p.id], s.settings),
-    nameOf: id => s.save.pets[id].name || s.pack(id).name,
+    nameOf: id => s.world?.friends.get(id)?.own.name || s.save.pets[id]?.name || s.pack(id)?.name || '',
     show(id, tab) {
       s.open = id;
       if (tab) s.tab = tab;

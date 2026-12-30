@@ -6,6 +6,7 @@ import { OFTEN, Photographer, REST, free } from '../desktop/src/photographer.js'
 import { goings, inPixels } from '../desktop/src/moments.js';
 import { createAsked } from '../desktop/src/asked.js';
 import { draw, perch } from '../desktop/src/reporter.js';
+import { recordOf } from '../desktop/src/pictures/facts.js';
 import { packs } from '../dist/pixel-mascots.mjs';
 import { moveUp } from '../desktop/src/pick.js';
 
@@ -380,4 +381,44 @@ test('a hat that lies upside down doesn’t stop the camera', () => {
     'translate(4px,8px) scale(1,1) translateY(-20px) scaleY(-1)',
   );
   assert.equal(inPixels('translate(50%, 10%)', 30, 20), 'translate(15px,2px)');
+});
+test('the first time with friends always gets a picture, also of what there is one of at home', () => {
+  const s = stage({ dice: 0.99 }),
+    had = [];
+  s.w.together = { inRoom: () => false };
+  s.p.pictured = on => (had.push(on.with), !on.with.some(id => id.includes('@')));
+  s.pets[1].id = 'gus@ABCD';
+  assert.equal(s.play({ name: 'listen' }, [s.pets[2]]), 0, 'at home there is one');
+  assert.equal(s.play({ name: 'listen' }, [s.pets[1]]), 1);
+  assert.deepEqual(had.at(-1), ['gus@ABCD']);
+  assert.equal(
+    free({ ...s.w, together: { inRoom: () => true } }, { run: { pet: s.pets[0] } }).length,
+    0,
+    'nobody of the room takes it',
+  );
+});
+test('a picture with a friend in it is about yours, and says whose the other one is', () => {
+  const all = Object.values(packs),
+    store = {
+      pack: id => all.find(p => p.id === id.split('@')[0]),
+      nameOf: id => (id === 'gus@ABCD' ? 'Alex’s Gus' : 'Rollo'),
+      scene: () => ({ scene: 'meadow' }),
+      world: { together: { nameOf: () => '' } },
+    },
+    of = on =>
+      recordOf({
+        m: {
+          on,
+          crew: [
+            { id: 'rollo', wear: '' },
+            { id: 'gus@ABCD', wear: '' },
+          ],
+        },
+        at: { who: ['gus@ABCD', 'rollo'] },
+        store,
+      });
+  const race = of({ kind: 'group', id: 'race', by: 'gus@ABCD', with: ['rollo'] });
+  assert.deepEqual([race.by, race.kind, race.names], ['rollo', 'together', ['Alex’s Gus', 'Rollo']]);
+  const egg = of({ kind: 'egg', id: all.find(p => p.id === 'gus').secrets[0].id, by: 'gus@ABCD', with: [] });
+  assert.deepEqual([egg.kind, egg.nr], ['together', undefined], 'no find of yours');
 });

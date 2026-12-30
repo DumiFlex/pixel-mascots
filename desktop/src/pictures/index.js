@@ -18,7 +18,7 @@ export { storyPages } from './story.js';
 export * as little from './little.js';
 export * as clothes from './clothes.js';
 export * as airmail from './airmail.js';
-export { wornBy } from './facts.js';
+export { theirs, wornBy } from './facts.js';
 export { backdrop, lookOf };
 export { partsOf, show };
 

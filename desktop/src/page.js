@@ -124,7 +124,6 @@ async function begin() {
         return !!focus?.running;
       },
     },
-    full: () => !desk.now?.at || desk.now.full,
     locked: () => locked,
     mailed: () => cards?.ids || [],
   });
@@ -636,5 +635,6 @@ async function begin() {
     },
   }; // to look inside
   desktop.say('ready');
+  setInterval(() => desktop.say('alive'), 5000); // or the app takes this page for one that hangs
 }
 begin();

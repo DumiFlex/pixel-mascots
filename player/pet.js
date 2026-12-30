@@ -264,6 +264,7 @@ export class Pet {
     const s = this.ground,
       [a, b] = this.range(s);
     this.stray = 0;
+    this.world.together.shared.moved(this);
     this.own.place = s.place;
     this.perched = now() + (s.high || s.hang ? 600000 : 0); // you put it there, so it stays a while
     this.own.at = b > a ? clamp((this.x - a) / (b - a), 0, 1) : 0;
@@ -1613,6 +1614,7 @@ export class Pet {
       });
       return;
     }
+    if (w.together.shared.think(this)) return;
     if (w.spots.thinks(this, t)) return;
     if (this.makeWay(t)) return;
     if (this.busy || this.status !== 'idle') return;

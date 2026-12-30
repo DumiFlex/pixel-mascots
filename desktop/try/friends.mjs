@@ -161,10 +161,11 @@ try {
   await press(b, '.pxm-how', 'Buy');
   await wait(300);
   await press(b, '.pxm-quick', 'Popcorn');
-  const up = p => p.run(() => document.querySelector('.pxm-emoji img')?.src.split('/').pop());
+  /* whoever is behind a bush just then holds it up on coming out */
+  const up = p => p.run(() => document.querySelector('.pxm-emoji:not([hidden]) img')?.src.split('/').pop());
   check(
     'it is held up on both screens',
-    (await until(() => up(a), 3000)) === 'bruno_popcorn.png' && (await up(b)) === 'bruno_popcorn.png',
+    (await Promise.all([a, b].map(p => until(() => up(p), 21000)))).every(x => x === 'bruno_popcorn.png'),
   );
   await wait(400);
   await shot(a, 'e4-there');

@@ -5,6 +5,7 @@
 import {
   app,
   BrowserWindow,
+  crashReporter,
   Menu,
   Notification,
   Tray,
@@ -34,6 +35,7 @@ import { cleanEar, createEar } from './ear.js';
 import { createEars, createKeys, pretended } from './ears.js';
 import { createHooks } from './hooks.js';
 import { journal } from './journal.js';
+import { createLog } from './log.js';
 import { gallery } from './gallery.js';
 import { newest } from './newest.js';
 import { fileName, kindOf } from './pictures.js';
@@ -50,7 +52,8 @@ const TIP = /^https:\/\/(ko-fi\.com\/dumiflex|paypal\.me\/DumiFlex|wp\.dumiflex\
 const here = path.dirname(fileURLToPath(import.meta.url)),
   FAST = 16, // ms between two looks while a window moves
   SLOW = 60, // and while nothing does
-  ALL = 250; // ms between two looks at everything
+  ALL = 250, // ms between two looks at everything
+  QUIET = 30_000; // ms without a word from the page: then it hangs
 const icon = f => path.join(here, '../icons', f),
   linux = process.platform === 'linux',
   mac = process.platform === 'darwin',
@@ -77,13 +80,16 @@ const again = more => {
 const X11 = '--ozone-platform=x11',
   moves = linux && process.env.WAYLAND_DISPLAY && !process.argv.includes(X11);
 
+/* what is left of a crash stays in the folder of the app, and is sent to nobody */
+crashReporter.start({ uploadToServer: false });
 app.setAppUserModelId?.('io.github.dumiflex.pixel-mascots'); // Windows shows no notes of a program without a name
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 /* or Chromium stops drawing the stream window as soon as a game covers it, and it stands still in the stream */
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 if (process.env.PIXEL_MASCOTS_DATA) app.setPath('userData', process.env.PIXEL_MASCOTS_DATA); // for tests
 const data = path.join(app.getPath('userData'), 'mascots'),
-  store = files(data);
+  store = files(data),
+  log = createLog(data);
 /* With animations turned off in Windows they hold still. Whoever wants them to move all the same says so in the settings */
 if (cleanOwn(store.read('app')).move) app.commandLine.appendSwitch('force-prefers-no-reduced-motion');
 /* PIXEL_MASCOTS_HOME: for tests, a folder in which the settings of the coding tools are looked for instead of your own */
@@ -183,6 +189,8 @@ async function start() {
     }),
     hears = () => ears.turn(out && own.stream.on && own.stream.who.length > 0);
 
+  log.note(`${app.getVersion()} starts on ${process.platform} ${process.getSystemVersion()}, ${monitors.length} screens`);
+
   /* ---- the window ---- */
   /* everything is counted from the top left corner of all screens together, at the scale of the main one */
   const scale = () => win.unit?.() ?? screen.getPrimaryDisplay().scaleFactor,
@@ -226,10 +234,13 @@ async function start() {
     });
     page.on('will-navigate', e => e.preventDefault());
     page.session.setPermissionRequestHandler((_, what, ok) => ok(false));
-    page.on('render-process-gone', () => {
-      ready = false;
-      setTimeout(() => app.quitting || page.isDestroyed() || page.reload(), 1000);
-    });
+    page.on(
+      'render-process-gone',
+      (_, x) => app.quitting || page.isDestroyed() || renew(`the page is gone, ${x.reason} ${x.exitCode}`),
+    );
+    page.on('did-fail-load', (_, nr, what) => log.note(`the page wasn't read: ${what} ${nr}`));
+    page.on('console-message', e => e.level === 'error' && log.note(`page: ${e.message}`));
+    alive = Date.now();
     if (process.env.PIXEL_MASCOTS_LOG) page.on('console-message', e => console.log('page:', e.message));
     overlay.on('close', e => {
       if (!app.quitting) e.preventDefault(); // Alt+F4 in the panel closes nothing but the panel
@@ -240,6 +251,46 @@ async function start() {
     overlay.on('blur', () => panel && !app.quitting && !sharing?.busy() && typing(false));
     overlay.loadFile(path.join(here, '../page/index.html'));
   }
+  /* The page has stopped, or can't be seen any more: another window with a new one. Your friends stay meanwhile. When that doesn't
+     help it is tried again, but not all the time */
+  let alive = 0, // when the page last said something
+    tries = 0,
+    fresh = 0, // when the last new window came: for a moment there was none, and that is no reason to close the app
+    renewing = null;
+  function renew(why) {
+    log.note(`${why}, so there is a new window`);
+    ready = false;
+    clearTimeout(renewing);
+    renewing = setTimeout(
+      () => {
+        renewing = null;
+        if (app.quitting || rest) return;
+        fresh = Date.now();
+        shut();
+        said = '';
+        lastAll = lastScreens = 0;
+        open();
+      },
+      Math.min(60_000, 1000 * 2 ** tries++),
+    );
+  }
+  /* what draws everything on the screen, for all windows. After it was gone a see-through window can stay empty for good */
+  app.on('child-process-gone', (_, x) => {
+    if (x.reason === 'clean-exit' || app.quitting) return;
+    if (x.type === 'GPU') renew(`what draws is gone, ${x.reason} ${x.exitCode}`);
+    else log.note(`${x.type} ${x.serviceName || ''} is gone, ${x.reason} ${x.exitCode}`);
+  });
+  let looked = Date.now();
+  setInterval(() => {
+    const t = Date.now(),
+      slept = t - looked > 15_000; // the whole computer did
+    looked = t;
+    if (slept || renewing || rest || !overlay || (ready && !shown)) alive = t;
+    else if (t - alive > QUIET) {
+      alive = t;
+      renew(ready ? 'the page hangs' : 'the page never got ready');
+    } else if (ready && t - began > 600_000) tries = 0;
+  }, 5000);
   /* Nobody is out: the page goes too, and gives back what it took. It is read again when you open the panel or call them */
   function shut() {
     ready = solid = false;
@@ -289,6 +340,8 @@ async function start() {
   }
 
   /* ---- what the page has to know ---- */
+  let despite = '', // the screen the panel comes up on although a program fills it, see settings()
+    hides = ''; // why nobody can see them
   function look(fresh) {
     if (!ready) return false;
     if (fresh) {
@@ -302,7 +355,7 @@ async function start() {
     }
     const s = scale(),
       o = all(),
-      map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, scale: s });
+      map = survey({ windows: cached, screens: monitors, stayOff: x => staysOff(own, x), closed: own.closed, despite, scale: s });
     game = map.full || playing;
     edges = name(map.edges, edges, () => `w${++count}`);
     /* a floor belongs to its screen and keeps its name while other screens come and go, so nobody is moved along with it */
@@ -315,6 +368,13 @@ async function start() {
     floors = named(map.floors, floors);
     ceilings = named(map.ceilings, ceilings);
     place(map.free);
+    friends.seen(!!shown);
+    const none = shown || locked || asks ? '' : map.fills ? `${map.fills} has the whole screen` : 'no screen is left for them';
+    if (none !== hides) {
+      if (!none || !hides) log.note(none ? `hidden: ${map.fills ? 'a program has the whole screen' : none}` : 'to be seen again');
+      hides = none;
+      tell();
+    }
     if (shown && !map.free.length) return false; // only while the panel is open: they wait until there is room again
     const x = v => (v - o.x0) / s,
       y = v => (v - o.y0) / s,
@@ -439,6 +499,7 @@ async function start() {
       write: x => store.write('friends', x),
       tell: x => send('friends', x),
       hear: x => send('friend', x),
+      note: log.note,
     }),
     there = () => friends.out(out && !rest && ready);
   const lock = on => () => {
@@ -482,10 +543,12 @@ async function start() {
   let tip = '';
   const tell = () => {
     const { run } = time,
-      now = !run
-        ? 'Pixel Mascots'
-        : `Pixel Mascots: ${run.part === 'rest' ? 'break' : 'focus'}, ${minutes()} min left${run.left ? ', paused' : ''}`;
-    if (tip !== now) tray.setToolTip((tip = now));
+      now = hides
+        ? `Pixel Mascots: hidden, ${hides}`.slice(0, 120)
+        : !run
+          ? 'Pixel Mascots'
+          : `Pixel Mascots: ${run.part === 'rest' ? 'break' : 'focus'}, ${minutes()} min left${run.left ? ', paused' : ''}`;
+    if (tray && tip !== now) tray.setToolTip((tip = now));
   };
   const timed = next => {
     if (next === time || done) return;
@@ -582,11 +645,12 @@ async function start() {
     tell();
   };
 
+  let began = 0; // when the page was ready
   /* ---- what the page asks for ---- */
   const mine =
     fn =>
     (e, ...a) =>
-      e.sender === overlay?.webContents && fn(...a);
+      overlay && !overlay.isDestroyed() && e.sender === overlay.webContents && fn(...a);
   const about = () => ({
     ...own,
     can: { ...win.can, share: !!sharing?.can() },
@@ -604,6 +668,7 @@ async function start() {
     'ready',
     mine(() => {
       ready = true;
+      alive = began = Date.now();
       said = '';
       send('music', music);
       send('time', time);
@@ -614,6 +679,10 @@ async function start() {
       for (const [kind, value] of waiting) send(kind, value);
       waiting.clear();
     }),
+  );
+  ipcMain.on(
+    'alive',
+    mine(() => (alive = Date.now())),
   );
   ipcMain.on(
     'keep',
@@ -679,6 +748,7 @@ async function start() {
     mine(on => {
       if (panel === !!on) return;
       panel = !!on;
+      if (!panel) despite = '';
       if (panel) sleep(false);
       if (!panel && sharing?.busy()) return; // Windows' share window has it, or is about to
       typing(panel);
@@ -1075,6 +1145,15 @@ async function start() {
   };
   const settings = tab => {
     sleep(false);
+    /* You have clicked, so you are there. And the panel comes up where you are, even when a program has all of that screen */
+    if (locked) lock(false)();
+    if (ready && !shown) {
+      const p = win.cursor?.();
+      despite = (monitors.find(m => p && p.x >= m.x0 && p.x < m.x1 && p.y >= m.y0 && p.y < m.y1) || monitors[0])?.id || '';
+      lastAll = 0;
+      turn();
+      setTimeout(() => panel || (despite = ''), 5000);
+    }
     if (!ready) return send('panel', tab || true);
     setTimeout(() => send('panel', tab || true), 120);
   };
@@ -1098,7 +1177,7 @@ async function start() {
     );
   }
   tray = new Tray(nativeImage.createFromPath(icon(linux ? 'tray.png' : mac ? 'trayTemplate.png' : 'tray.ico')));
-  tray.setToolTip('Pixel Mascots');
+  tell();
   tray.on('click', () => settings());
   menu();
   app.on('second-instance', () => settings());
@@ -1116,7 +1195,7 @@ async function start() {
     ears.stop();
     win.end?.();
   });
-  app.on('window-all-closed', () => rest || app.quit());
+  app.on('window-all-closed', () => rest || Date.now() - fresh < 5000 || app.quit());
   shortcuts();
   open();
   onAir.turn(out);

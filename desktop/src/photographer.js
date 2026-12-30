@@ -4,6 +4,7 @@ import { Scene } from '../../player/scene.js';
 import { selfie, snap, spotFor } from '../../player/snap.js';
 import { going, goings, shotsOf } from './moments.js';
 import { seenBest } from './pick.js';
+import { theirs } from './pictures/facts.js';
 import { BIRD, Reporter } from './reporter.js';
 
 export const REST = 10 * 60e3, // ms between two pictures nobody asked for, twice as long after each one you didn't answer
@@ -36,6 +37,7 @@ export const free = (w, on) =>
       p.key === lead.key &&
       only &&
       !(p.scene?.open && p.scene !== on.run) &&
+      !w.together?.inRoom(p) && // they do the same on every screen, and there is no camera on the others
       !(p.dead || p.gone || p.leaving || p.parting || p.held || p.air || p.roof || p.side || p.sink || p.asleep || p.item) &&
       !['held', 'drop', 'thrown', 'secret', 'moment', 'danger', 'play', 'leave', 'sleep'].includes(p.busy)
     );
@@ -49,7 +51,9 @@ export const SHOTS =
 const waits = on => on?.kind === 'group' && SHOTS.includes(on.id);
 const missedIt = on => waits(on) && !on.run.shown;
 
-const keyOf = on => (on.kind === 'egg' ? `${on.by}:${on.id}` : `all:${on.id}`);
+const /* with friends it is another picture than at home, and the first one counts again */
+  along = on => [on.by, ...(on.with || [])].some(theirs),
+  keyOf = on => (on.kind === 'egg' ? `${on.by}:${on.id}` : `all:${on.id}`) + (along(on) ? '@' : '');
 /* everybody who is in it now */
 const castOf = (w, on) => w.pets.filter(p => p === on.run.pet || p.part === on.run);
 
@@ -113,8 +117,9 @@ export class Photographer {
   plan(on, now, hush) {
     const key = keyOf(on),
       without = !this.shot.has(key) && !this.pictured(on),
-      first =
-        on.kind === 'egg'
+      first = along(on)
+        ? without
+        : on.kind === 'egg'
           ? !this.shot.has(key) && (!this.known(on.by, on.id) || this.news.has(key))
           : without && BIG.includes(on.id),
       /* found before there were pictures, or when nobody could take one: the next time it is taken */
@@ -168,7 +173,8 @@ export class Photographer {
       if (r.id === 'photo') {
         const p = w.pets.find(q => q.id === r.by);
         this.show(r.by, r.on);
-        p?.go(() => this.stay(p), 'moment');
+        /* with friends it goes on with the others, as it does on their screens */
+        if (p && !w.together?.inRoom(p)) p.go(() => this.stay(p), 'moment');
       } else if (r.kind === 'group' && r.id !== 'selfie' && !r.taken && this.rested && this.dice() < SELFIE) this.together(w);
     }
     this.hit(w, now);
@@ -327,6 +333,7 @@ export class Photographer {
   }
   /* whoever has a phone holds it up, and the others come over */
   together(w) {
+    if (w.together?.room) return; // on this screen only
     const p = w.pets.find(q => q.pack.anims.selfie && !q.busy && !q.asleep && !q.air && !q.roof && !q.gone);
     if (!p) return false;
     p.go(async () => {

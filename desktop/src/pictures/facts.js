@@ -119,18 +119,22 @@ export const wornBy = (pack, wear) =>
     .map(x => low(x.name))
     .join(', ');
 
+/* a friend's mascot */
+export const theirs = id => !!id?.includes('@');
 /* what is saved with a moment besides its pictures. k: what pick() and aim() found */
 export function recordOf({ m, at, store, now = new Date() }) {
   const { on } = m,
     line = store.line || (x => x), // these names are English in here
-    lead = on?.by || at.who[0],
+    /* everybody who took part, also those there was no room for in the picture */
+    who = [...new Set([...at.who, on?.by, ...(on?.with || [])])].filter(id => at.who.includes(id) || store.pack(id)),
+    first = on?.by || at.who[0],
+    /* with friends there it is about yours: theirs has no page in your book, and its easter eggs aren't your finds */
+    lead = theirs(first) ? who.find(id => !theirs(id)) || first : first,
     of = m.crew.find(c => c.id === lead),
     pack = store.pack(lead),
-    egg = on?.kind === 'egg' && pack?.secrets.find(s => s.id === on.id),
+    egg = on?.kind === 'egg' && lead === first && !theirs(first) && pack?.secrets.find(s => s.id === on.id),
     wear = of?.wear || '',
     dressed = clothesOf(pack, wear),
-    /* everybody who took part, also those there was no room for in the picture */
-    who = [...new Set([...at.who, lead, ...(on?.with || [])])].filter(id => at.who.includes(id) || store.pack(id)),
     kind = egg ? 'egg' : who.length > 1 ? 'together' : dressed.length ? 'season' : 'everyday';
   return {
     at: now.getTime(),

@@ -40,7 +40,7 @@ test('says hello, hears of a friend, and notices when one is gone', async t => {
 });
 
 test('whoever says nothing, nonsense, too much or something too long is hung up on', async t => {
-  const { dial } = await relay(t, { limits: { hello: 80, burst: 5, rate: 0, size: 300 } });
+  const { dial } = await relay(t, { limits: { hello: 80, burst: 5, rate: 0, much: 2, size: 300 } });
   assert.equal(await closed(dial()), 4001);
   const x = dial();
   await once(x, 'open');
@@ -54,6 +54,17 @@ test('whoever says nothing, nonsense, too much or something too long is hung up 
   await hello(z);
   z.send('x'.repeat(400));
   assert.equal(await closed(z), 1009);
+});
+
+test('a little too much is only dropped', async t => {
+  const { dial } = await relay(t, { limits: { burst: 5, rate: 100 } }),
+    a = dial();
+  await hello(a);
+  for (let i = 0; i < 12; i++) a.send('{"is":"leave"}');
+  await new Promise(ok => setTimeout(ok, 200));
+  const there = once(a, 'message');
+  a.send('{"is":"there"}');
+  assert.deepEqual(JSON.parse((await there)[0]), { is: 'there' });
 });
 
 test('only so many from one address, and nobody can make theirs up', async t => {

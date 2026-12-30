@@ -9,13 +9,25 @@ import { nameIn } from '../../desktop/main/codes.js';
 const secret = () => randomBytes(32).toString('base64url');
 function world() {
   let n = 7; // another one each time, as real luck is
-  const rooms = createRooms({ random: () => n++ });
+  const clock = { t: 1e6, due: [] },
+    rooms = createRooms({
+      random: () => n++,
+      now: () => clock.t,
+      later: (fn, ms) => (clock.due.push({ fn, at: clock.t + ms }), clock.due.at(-1)),
+      never: x => (clock.due = clock.due.filter(y => y !== x)),
+    });
   return {
     rooms,
-    come(friends = [], pack = 'bruno', s = secret()) {
+    pass(ms) {
+      clock.t += ms;
+      const now = clock.due.filter(x => x.at <= clock.t);
+      clock.due = clock.due.filter(x => x.at > clock.t);
+      for (const x of now) x.fn();
+    },
+    come(friends = [], pack = 'bruno', s = secret(), at = undefined) {
       const got = [],
         code = codeOf(s),
-        line = rooms.join({ is: 'hello', secret: s, me: { pack }, friends }, m => got.push(m));
+        line = rooms.join({ is: 'hello', secret: s, me: { pack }, friends, at }, m => got.push(m));
       return {
         s,
         code,
@@ -135,7 +147,7 @@ test('everybody in the room gets the same scene with the same luck', () => {
   a.say('scene', { id: 'pile', cast: [a.code, a.code] });
   assert.deepEqual([...a.take(), ...b.take()], [], 'not by or with somebody from outside, nobody twice');
   b.say('scene', { id: 'pile', cast: [b.code, a.code], text: 'hello' });
-  const m = { is: 'scene', id: 'pile', cast: [b.code, a.code], luck: 7 };
+  const m = { is: 'scene', id: 'pile', cast: [b.code, a.code], luck: 7, at: 1e6 + 500 };
   assert.deepEqual([a.take(), b.take(), c.take()], [[m], [m], []]);
   a.say('focus', { minutes: 25 });
   a.say('focus', { minutes: 1e9 });
@@ -155,7 +167,7 @@ test('sent home, taken off the list, or gone: out of the room at once', () => {
   a.say('friends', { friends: [b.code] });
   assert.equal(c.take('home')[0].why, 'sent');
   a.take();
-  b.leave();
+  b.say('bye');
   assert.equal(a.take('home')[0].why, 'alone');
   assert.deepEqual(w.rooms.count, { people: 2, rooms: 0 });
 });
@@ -216,4 +228,77 @@ test('no other texts get through', () => {
   });
   assert.deepEqual(clean({ pack: { a: 1 }, wear: 'hat+call me', xp: -1 }), { pack: 'bruno' });
   assert.deepEqual(clean(null), { pack: 'bruno' });
+});
+
+test('a line that breaks costs nobody the place in the room', () => {
+  const w = world(),
+    [a, b, c] = friends(w, 3),
+    codes = [a, b, c].map(x => x.code);
+  visit(b, a);
+  visit(c, a);
+  for (const x of [a, b, c]) x.take();
+  b.leave();
+  assert.deepEqual(a.take(), [{ is: 'here', code: b.code, me: { pack: 'bruno' }, busy: 'away' }], 'away, and not gone');
+  w.pass(60_000);
+  const b2 = w.come(codes, 'bruno', b.s);
+  assert.deepEqual(
+    b2.take('room')[0].who.map(x => [x.code, x.busy]),
+    codes.map(c => [c, '']),
+  );
+  w.pass(120_000);
+  assert.equal(a.take('home').length, 0, 'nothing is left of the time it was away');
+  /* the host as well */
+  a.leave();
+  assert.equal(b2.take('home').length, 0);
+  const a2 = w.come(codes, 'bruno', a.s);
+  assert.equal(a2.take('room')[0].host, a.code);
+  /* and whoever doesn't come back is gone in the end */
+  b2.take();
+  c.leave();
+  w.pass(119_000);
+  assert.equal(b2.take('room').length, 0);
+  w.pass(2000);
+  assert.equal(b2.take('room')[0].who.length, 2);
+  /* goodbye is goodbye */
+  a2.say('bye');
+  assert.equal(b2.take('home')[0].why, 'over');
+});
+
+test('the relay was gone for a moment: those who were together are together again', () => {
+  const s = [secret(), secret(), secret()],
+    codes = s.map(codeOf),
+    [host] = codes,
+    w = world(),
+    b = w.come(codes, 'gus', s[1], host);
+  assert.equal(b.take('room').length, 0, 'not without the host');
+  const a = w.come(codes, 'bruno', s[0], host);
+  assert.equal(b.take('room')[0].host, host);
+  const c = w.come(codes, 'moby', s[2], host);
+  assert.equal(a.take('room').at(-1).who.length, 3);
+  /* whoever was sent home stays there, whatever their app says */
+  a.say('send', { who: codes[2] });
+  c.say('bye');
+  assert.equal(w.come(codes, 'moby', s[2], host).take('room').length, 0);
+  /* nor does anybody get in with somebody who wasn't there */
+  const w2 = world(),
+    x = w2.come(codes, 'gus', s[1], host);
+  w2.come(codes, 'bruno', s[0]);
+  assert.equal(x.take('room').length, 0);
+});
+
+test('two who have the same idea at once: one scene', () => {
+  const w = world(),
+    [a, b] = friends(w, 2),
+    cast = [a.code, b.code];
+  visit(b, a);
+  a.take();
+  a.say('scene', { id: 'race', cast });
+  b.say('scene', { id: 'party', cast });
+  assert.deepEqual(a.take('scene').map(m => [m.id, m.at]), [['race', 1e6 + 500]]); // prettier-ignore
+  /* somebody whose line broke just then still hears of it */
+  b.leave();
+  assert.deepEqual(w.come([a.code], 'gus', b.s).take('scene').map(m => m.id), ['race']); // prettier-ignore
+  w.pass(5000);
+  a.say('scene', { id: 'party', cast });
+  assert.equal(a.take('scene').length, 1);
 });

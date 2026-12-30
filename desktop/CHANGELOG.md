@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Friends stay.** A short drop of the line no longer sends anybody home: your place in the room is kept for two minutes, also when you swap your mascot, a game fills the screen or the server restarts. Lost lines are noticed sooner and are back in about a second.
+- **Everybody plays together.** While friends are here, all of them stand on the floor in the same order on every screen, move on together and answer each other. A scene waits until everybody has come over, also from up on a window, and begins on all screens at the same moment. There is a new one every minute or two. An emoji of somebody who is hiding just then goes up once they come out.
+- **Pictures with friends.** The little bird takes a picture of the first time your mascots do something with a friend's, also when you have one of it from home.
+- Fixed: when Windows or a graphics driver stops the window the mascots live in, it comes back by itself instead of leaving an empty screen.
+- Fixed: the panel opens from the icon by the clock also while a program fills every screen, and the icon says why nobody is to be seen.
+- New: `log.txt` beside your settings notes when the line or the window broke. It stays on your computer and names no friends.
 - **You see what you set up for your stream.** In the settings of the stream window, **The window** shows a small stream with your mascots in it: first all of it, then from near. The shape, the size, the place or the colour behind them, who is in it and the lines you drew change there as you press them. Under **Celebrations** each one plays right there when you press it, and so does everything a ready-made mix does, one after the other. **Try it** still plays it in the stream itself.
 - Fixed: when you chose another celebration, the preview now and then went on with the one before as well, and the two flickered over each other.
 - Fixed: the small menu at the three dots closes as soon as you press anywhere outside it, also on another window or the desktop.
