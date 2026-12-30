@@ -633,6 +633,10 @@ export const WORDS = {
   backupDo: 'Save …',
   restoreDo: 'Go back to one …',
   backupNot: 'That didn’t work. Try another folder.',
+  weekly: 'A backup every week',
+  weeklyHelp: 'By itself, in the folder of the app. The last three are kept.',
+  weeklyBack: 'Go back to the one of',
+  weeklyNot: 'That one is broken. Try another.',
   restoreNot: 'That file is no backup of Pixel Mascots, or it is broken.',
 };
 /* what has another name on Linux, where no two desktops are alike */

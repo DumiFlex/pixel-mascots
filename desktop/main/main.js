@@ -149,7 +149,8 @@ async function start() {
     time = clocks.clean(store.read('time'), Date.now()), // the focus timer and the reminders
     tray = null,
     done = false; // everything was just replaced by a backup: nothing old is written over it
-  const book = journal(data);
+  const book = journal(data),
+    everyWeek = backups.weekly(path.join(data, 'backups'));
   /* what the page is told while it is still being read waits for it: that you opened the panel, or want them back */
   const waiting = new Map();
   const send = (kind, value) => {
@@ -648,6 +649,7 @@ async function start() {
     startup: !app.isPackaged ? null : win.startup ? win.startup.get() : app.getLoginItemSettings().openAtLogin,
     still: systemPreferences.getAnimationSettings().prefersReducedMotion,
     version: app.getVersion(),
+    backups: everyWeek.list(),
     taken, // shortcuts another program has already
     monitors: monitors.map((m, i) => ({ id: m.id, n: i + 1, main: m.main, w: m.x1 - m.x0, h: m.y1 - m.y0 })),
   });
@@ -1034,14 +1036,30 @@ async function start() {
   answer('backup', () =>
     saveAs(backups.packed(store, book, app.getVersion(), Date.now()), `Pixel Mascots ${dated()}`, BACKUP, 'documents'),
   );
-  answer('restore', async () => {
-    const { filePaths } = INTO
-      ? { filePaths: [path.join(INTO, 'back.mascots')] }
-      : await question(dialog.showOpenDialog, {
-          defaultPath: app.getPath('documents'),
-          filters: [{ name: BACKUP.name, extensions: [BACKUP.id] }],
-          properties: ['openFile'],
-        });
+  /* once a week by itself, as soon as somebody lives here */
+  const save = () => {
+    if (!own.weekly || done || !everyWeek.due(Date.now()) || !Object.keys(store.read('save')?.pets || {}).length) return;
+    try {
+      everyWeek.keep(backups.packed(store, book, app.getVersion(), Date.now()), Date.now());
+      send('own', about());
+    } catch (e) {
+      log.note(`no backup this week, ${e.code || e.name}`);
+    }
+  };
+  setTimeout(save, INTO ? 3000 : 60_000);
+  setInterval(save, 36e5);
+  /* one of those from the list, or a file you choose */
+  answer('restore', async name => {
+    const kept = typeof name === 'string' ? everyWeek.at(name) : '';
+    const { filePaths } = kept
+      ? { filePaths: [kept] }
+      : INTO
+        ? { filePaths: [path.join(INTO, 'back.mascots')] }
+        : await question(dialog.showOpenDialog, {
+            defaultPath: app.getPath('documents'),
+            filters: [{ name: BACKUP.name, extensions: [BACKUP.id] }],
+            properties: ['openFile'],
+          });
     if (!filePaths[0]) return null;
     let x = null;
     try {

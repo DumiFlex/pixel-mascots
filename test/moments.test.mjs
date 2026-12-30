@@ -166,6 +166,23 @@ test('a backup brings everything back, and nothing of what was there stays', t =
   assert.equal(fs.existsSync(path.join(to, 'moments', `${id(7)}.json`)), false);
 });
 
+test('a backup a week, the last three, and never less than there were when one fails', t => {
+  const dir = path.join(folder(t), 'backups'),
+    w = backups.weekly(dir),
+    day = n => +new Date(2026, 11, n, 18);
+  assert.deepEqual([w.list(), w.due(day(1))], [[], true]);
+  for (const n of [1, 8, 15, 22]) w.keep(Buffer.from(`${n}`), day(n));
+  assert.deepEqual(w.list(), ['2026-12-22', '2026-12-15', '2026-12-08']);
+  assert.deepEqual([w.due(day(28)), w.due(day(29)), w.due(day(2))], [false, true, true]);
+  fs.writeFileSync(path.join(dir, 'mine.mascots'), 'x');
+  assert.equal(w.list().length, 3, 'a file somebody put there is none of them, and stays');
+  assert.equal(fs.readFileSync(w.at('2026-12-15'), 'utf8'), '15');
+  assert.equal(w.at('../save'), '');
+  fs.mkdirSync(path.join(dir, '2026-12-29.mascots.new'));
+  assert.throws(() => w.keep(Buffer.from('29'), day(29)));
+  assert.equal(w.list().length, 3);
+});
+
 test('a picture knows the poses it was drawn from, and goes without when something is wrong with them', t => {
   const [from, to] = [folder(t), folder(t)],
     m = [1, 0, 0, 1, 12, 40.5],

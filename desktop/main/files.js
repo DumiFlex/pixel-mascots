@@ -58,6 +58,7 @@ export const cleanOwn = raw => {
     pointer: yes('pointer', false), // Gus may fly off with it
     tools: Object.fromEntries(TOOLS.map(x => [x, name(s.tools?.[x])])), // who works for which coding tool, '' for the usual one
     stream: cleanStream(s.stream), // the window for streams, see stream.js
+    weekly: yes('weekly', true), // a backup once a week
     keys: { away: key(s.keys?.away), keep: key(s.keys?.keep) }, // shortcuts, none from the start
   };
 };

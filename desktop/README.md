@@ -33,7 +33,7 @@ Clicks go through to your windows, except on a mascot itself. Click one to tickl
 
 **Settings › Places** has the screens they may use, and says at its end for every program whether they may stand on its edges or stay off it. DeepSeek Harness is left alone from the start, because it can have mascots of its own. When you use it in a browser, the browser is the program.
 
-**Settings › App** has start with the computer and, on Windows, hiding them from recordings. It also has two shortcuts, both off until you choose the keys: one sends everybody away or brings them back, one keeps the moment. And it saves a **backup**, one file with their progress, your settings, the reminders and the book, and goes back to one. What was there before is kept as `before the backup.mascots` in the folder of the app. With animations turned off in Windows they hold still; then the app asks once whether they may move all the same, and there is a switch for it.
+**Settings › App** has start with the computer and, on Windows, hiding them from recordings. It also has two shortcuts, both off until you choose the keys: one sends everybody away or brings them back, one keeps the moment. And it saves a **backup**, one file with their progress, your settings, the reminders and the book, and goes back to one. Once a week it makes one by itself and keeps the last three, in `backups` in the folder of the app; a click on its day goes back to it. What was there before is kept as `before the backup.mascots` in the folder of the app. With animations turned off in Windows they hold still; then the app asks once whether they may move all the same, and there is a switch for it.
 
 ## On a Mac
 

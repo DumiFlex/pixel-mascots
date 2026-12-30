@@ -148,8 +148,8 @@ export const extra =
     }
     function Backup() {
       const [word, set] = React.useState(''),
-        ask = what => async () => {
-          const x = await desktop[what]();
+        ask = (what, name) => async () => {
+          const x = await desktop[what](name);
           set(x === false ? t(`${what}Not`) : typeof x === 'string' ? t('savedAs', { file: x }) : '');
         };
       return h(
@@ -161,6 +161,29 @@ export const extra =
           h('button', { type: 'button', onClick: ask('backup') }, t('backupDo')),
           h('button', { type: 'button', onClick: ask('restore') }, t('restoreDo')),
         ),
+      );
+    }
+    /* once a week by itself, and the way back to one of those */
+    function Weekly({ off }) {
+      const [word, set] = React.useState(''),
+        l = own().backups;
+      const back = name => async () => set((await desktop.restore(name)) === false ? t('weeklyNot') : '');
+      return h(
+        React.Fragment,
+        null,
+        tick(off, 'weekly', 'weeklyHelp'),
+        l.length > 0 &&
+          h(
+            Field,
+            { label: t('weeklyBack'), help: word || undefined, tall: true },
+            h(
+              'span',
+              { className: 'pxm-keys' },
+              l.map(x =>
+                h('button', { key: x, type: 'button', disabled: off, onClick: back(x) }, x.split('-').reverse().join('/')),
+              ),
+            ),
+          ),
       );
     }
     const tick = (off, k, help) =>
@@ -305,6 +328,7 @@ export const extra =
         own().can.keys && h(Shortcut, { which: 'away' }),
         own().can.keys && h(Shortcut, { which: 'keep' }),
         h(Backup),
+        h(Weekly, { off }),
       );
     return {
       extra: { care: p => h(React.Fragment, null, h(Kept, p), h(ShowMe, p)), where: Where, does: Does, app: Desk },
