@@ -320,6 +320,7 @@ public final class Over extends Service {
       if (s.isAttachedToWindow() || s.there) windows.updateViewLayout(s, where(s.x, s.y, side, side));
       else windows.addView(s, where(s.x, s.y, side, side));
       s.there = true;
+      s.drawn = false;
       s.invalidate();
     } else if (spare.size() < SPARE) {
       s.setVisibility(View.GONE);
@@ -347,7 +348,7 @@ public final class Over extends Service {
 
   private final class Square extends View {
     int x, y;
-    boolean there;
+    boolean there, drawn;
 
     Square(Context c) {
       super(c);
@@ -355,6 +356,8 @@ public final class Over extends Service {
 
     @Override
     protected void onDraw(Canvas c) {
+      if (Log.isLoggable("mascots-at", Log.DEBUG) && !drawn) Log.d("mascots-sq", "first draw at " + x + "," + y + " " + (picture != null) + " " + getVisibility());
+      drawn = true;
       if (picture == null || !solid) return;
       from.set(x, Math.max(0, y), Math.min(w, x + side), y + side);
       to.set(0, from.top - y, from.width(), side);

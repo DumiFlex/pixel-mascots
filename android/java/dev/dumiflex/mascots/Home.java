@@ -43,12 +43,17 @@ public final class Home extends Activity {
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     web.loadUrl("file:///android_asset/home.html");
     if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
+    web.postDelayed(() -> told(getIntent()), 1500);
   }
 
-  /** Only in the version for try/try.sh, which can be debugged: what is chosen, and whether they are out. */
   @Override
   protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
+    told(i);
+  }
+
+  /** Only in the version for try/try.sh, which can be debugged: what is chosen, and whether they are out. */
+  private void told(Intent i) {
     if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
     if (i.hasExtra("own")) Kept.write(this, i.getStringExtra("own"));
     if (i.hasExtra("out")) out(i.getBooleanExtra("out", false));
