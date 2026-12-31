@@ -20,6 +20,8 @@ Pequeñas mascotas vivas, dibujadas con código. Sin imágenes, sin bibliotecas.
 
 Mira a **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**, **[Nook](https://mascots.dumiflex.dev/nook.html)**, **[Dunk](https://mascots.dumiflex.dev/dunk.html)**, **[Mop](https://mascots.dumiflex.dev/mop.html)**, **[Lump](https://mascots.dumiflex.dev/lump.html)** y **[Noodle](https://mascots.dumiflex.dev/noodle.html)** en vivo, o a **[todos a la vez](https://mascots.dumiflex.dev/together.html)**: haz clic, lánzalos, envía un mensaje, haz clic en lo que te traen, o déjalos en paz y mira.
 
+Todas son dibujos nuestros. Siete son fan art de herramientas que nos gustan, ninguna es oficial y nada está a la venta: [de quién son y cómo contactarnos](https://mascots.dumiflex.dev/fan-made.html) (en inglés).
+
 ## Dónde viven
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | Dónde                | Qué hacen allí                                                                                          | Estado                            |                                    |
@@ -210,10 +212,12 @@ Cómo trabajar en este repositorio, y cómo sale una versión nueva: [CONTRIBUTI
 
 ## Créditos
 
-Salty es una mascota hecha por fans y basada en la mascota de [Basalt](https://github.com/jesdga95/basalt). Sin relación con el proyecto Basalt. Moby es una mascota hecha por fans y basada en la ballena de DeepSeek. Sin relación con DeepSeek. Brick es una mascota hecha por fans y basada en Claude, y en Clawd, la mascota de Claude Code. Sin relación con Anthropic. Nimbo es una mascota hecha por fans y basada en ChatGPT, y en el compañero de la app Codex. Sin relación con OpenAI. Nook es una mascota hecha por fans y basada en el logotipo de OpenCode. Sin relación con el proyecto OpenCode. Noodle es una mascota hecha por fans y basada en ComfyUI, y en el fénec al que tienen cariño quienes lo usan. Sin relación con Comfy Org.
+Salty es una mascota hecha por fans y basada en la mascota de [Basalt](https://github.com/jesdga95/basalt). Sin relación con el proyecto Basalt. Moby es una mascota hecha por fans y basada en la ballena de DeepSeek. Sin relación con DeepSeek. Brick es una mascota hecha por fans y basada en Claude, y en Clawd, la mascota de Claude Code. Sin relación con Anthropic. Nimbo es una mascota hecha por fans y basada en ChatGPT, y en el compañero de la app Codex. Sin relación con OpenAI. Nook es una mascota hecha por fans y basada en el logotipo de OpenCode. Sin relación con el proyecto OpenCode. Mop es una mascota hecha por fans y basada en Llama y Ollama. Sin relación con Meta ni con Ollama. Noodle es una mascota hecha por fans y basada en ComfyUI, y en el fénec al que tienen cariño quienes lo usan. Sin relación con Comfy Org.
 
 Algunos trucos de Gus se inspiran en Desktop Goose y Untitled Goose Game. Sin relación con ellos. Algunos trucos de Moby se inspiran en la ballena de Docker. Sin relación con ellos. Muchos easter eggs y disfraces son un guiño a películas, juegos y memes, todos con dibujos nuestros: mira los [créditos](../../CREDITS.md) (en inglés).
 
 Los logotipos de los lugares donde viven pertenecen a sus dueños.
+
+¿Una de ellas se basa en algo tuyo y quieres que cambiemos los créditos o la mascota, o que la quitemos? [Dínoslo](https://mascots.dumiflex.dev/fan-made.html#yours) (en inglés) y lo arreglamos.
 
 El código y los dibujos están bajo la [licencia MIT](../../LICENSE). [NOTICE.md](../../NOTICE.md) dice en qué se basan las mascotas.

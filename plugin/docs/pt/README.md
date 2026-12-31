@@ -105,8 +105,10 @@ Para usá-lo a partir do repositório, clone-o e adicione a pasta `plugin`: `dsh
 
 ## Créditos
 
-Salty é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode. Noodle é um mascote feito por fãs e baseado no ComfyUI, e no feneco de que gosta quem o usa. Sem ligação com a Comfy Org.
+Salty é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode. Mop é um mascote feito por fãs e baseado no Llama e no Ollama. Sem ligação com a Meta nem com o Ollama. Noodle é um mascote feito por fãs e baseado no ComfyUI, e no feneco de que gosta quem o usa. Sem ligação com a Comfy Org.
 
 Alguns truques do Gus são inspirados em Desktop Goose e Untitled Goose Game. Sem ligação com eles. Alguns truques do Moby são inspirados na baleia do Docker. Sem ligação com eles. Muitos easter eggs e fantasias são uma homenagem a filmes, jogos e memes, todos com desenhos nossos: veja os [créditos](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md) (em inglês).
+
+Um deles se baseia em algo seu e você quer mudar o crédito ou o mascote, ou que ele saia? [Avise a gente](https://mascots.dumiflex.dev/fan-made.html#yours) (em inglês), e resolvemos.
 
 O código e os desenhos estão sob a licença MIT. [NOTICE.md](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/NOTICE.md) diz em que os mascotes se baseiam.

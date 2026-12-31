@@ -44,6 +44,8 @@ Gus、Moby、Brick、Nimbo はメッセージやサイドバーのカードま�
 
 このウィンドウのチャットの状態（実行中、待機中、完了）を読みます。書かれている内容は読みません。設定と進みぐあいは、DSH のプロファイルとこのブラウザーに保存されます。1日に1回、DSH を通して npm に最新のバージョンを確認します（**設定 › アプリ** でオフにできます）。それ以外は何も送りません。追加したマスコットは、DSH のホームフォルダーの `pixel-mascots` か、このブラウザーに保存されます。
 
-Salty は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。Noodle は ComfyUI と、それを使う人たちに愛されているフェネックをもとにしたファンメイドのマスコットです。Comfy Org とは関係ありません。
+Salty は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。Mop は Llama と Ollama をもとにしたファンメイドのマスコットです。Meta とも Ollama とも関係ありません。Noodle は ComfyUI と、それを使う人たちに愛されているフェネックをもとにしたファンメイドのマスコットです。Comfy Org とは関係ありません。
 
 Gus のいたずらの一部は Desktop Goose と Untitled Goose Game から着想を得ています。どちらとも関係ありません。Moby の芸の一部は Docker のクジラから着想を得ています。Docker とは関係ありません。
+
+あなたのものをもとにしたマスコットがいて、クレジットの変更、修正、または取り下げを希望される場合は、[お知らせください](https://mascots.dumiflex.dev/fan-made.html#yours)（英語）。対応します。

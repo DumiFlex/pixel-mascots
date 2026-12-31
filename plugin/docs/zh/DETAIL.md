@@ -44,6 +44,8 @@ Gus、Moby、Brick 和 Nimbo 会飞到你的消息和侧边栏的卡片上，Rol
 
 它读取这个窗口中对话的状态（运行中、等待中、已完成），不读取里面写了什么。设置和进度保存在你的 DSH 配置和这个浏览器中。它每天通过 DSH 向 npm 查询一次最新版本，可以在 **设置 › 应用** 里关掉。除此之外，它不发送任何内容。你添加的吉祥物保存在 DSH 主目录的 `pixel-mascots` 里，或保存在这个浏览器中。
 
-Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。Noodle 是以 ComfyUI 以及它的用户喜爱的耳廓狐为原型的粉丝作品，与 Comfy Org 无关。
+Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。Mop 是以 Llama 和 Ollama 为原型的粉丝作品，与 Meta 和 Ollama 无关。Noodle 是以 ComfyUI 以及它的用户喜爱的耳廓狐为原型的粉丝作品，与 Comfy Org 无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。
+
+其中某个吉祥物以你的东西为原型，而你希望换一种署名方式、修改它或将它撤下？[告诉我们](https://mascots.dumiflex.dev/fan-made.html#yours)（英文），我们会妥善处理。

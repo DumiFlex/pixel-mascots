@@ -495,6 +495,7 @@
     "basedOn": "{name} es una mascota hecha por fans e inspirada en {what}. Sin relación con {owner}.",
     "inspiredBy": "Algunos trucos de {name} están inspirados en {what}. Sin relación con ellos.",
     "credits": "Muchos huevos de Pascua y disfraces son un guiño a películas, juegos y memes.",
+    "fanMade": "Hechas por fans",
     "creditsAll": "Todos los créditos",
     "fromPlugin": "Del complemento {name}",
     "madeBy": "Hecho por {name}",

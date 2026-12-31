@@ -109,4 +109,6 @@ Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/je
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md).
 
+Is one of them based on something of yours, and you would like it credited differently, changed or gone? [Tell us](https://mascots.dumiflex.dev/fan-made.html#yours), and we will sort it out.
+
 The code and the drawings are under the MIT license. [NOTICE.md](https://github.com/DumiFlex/pixel-mascots/blob/main/plugin/NOTICE.md) says what the mascots are based on.

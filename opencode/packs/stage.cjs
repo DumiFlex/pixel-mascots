@@ -7954,31 +7954,31 @@ hunger:"Get peckish now and then",wishes:"Wish for something now and then",earn:
 cots and progress stay.",resetDo:"Reset",sAgain:"Start over",againHelp:"Wipes level, snacks, outfits, secrets and achievements. Names and settings stay. Starting over with all of t\
 hem also empties the purse and lets you choose your first one again.",againAll:"All of them",againSure:"Start over with {name}? This cannot be undone.",againSureAll:"Start over wit\
 h every mascot? This cannot be undone.",againYes:"Yes, start over",againNo:"Keep everything",basedOn:"{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",inspiredBy:"\
-Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",creditsAll:"All credits",fromPlugin:"\
-From the plugin {name}",madeBy:"Made by {name}",handmade:"Handmade",addons:"From other plugins",addonsHelp:"Switch one off and nothing of it is here. What you bought is kept.",addonTells:"\
-Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",brings_snacks:"snacks",brings_tricks:"tricks",brings_mascots:"mascots",forget:"\
-Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send",minutes:"{n} min",nothing:"nothing special",nrOf:"{n} of {all}",justOne:"Just {name}",friendsN:"{n} \
-friends",card_when:"When",card_wears:"Wears",card_where:"Where",card_everyday:"Everyday",card_season:"Dressed up",card_together:"Together",card_egg:"Easter egg",stage_any:"Somewher\
-e special",in_winter:"winter",in_spring:"spring",in_summer:"summer",in_autumn:"autumn",book:"The book of moments",book_open:"Open the book",book_days:"Days",book_cards:"Cards",book_name:"\
-Our moments",book_close:"Close",book_new:"new",book_rest:"Everyday and together",book_since:"since {day}",book_count:"{n} moments, {eggs} easter eggs",book_count_1:"1 moment",book_empty:"\
-Nothing in it yet",book_none:"No picture on this day.",book_hint:"Say yes when one of them has taken a picture.",book_found:"{name} found {egg}. First time!",book_level:"{name} is \
-level {n} now.",book_tried:"{name} tried {food}.",book_hours:"{h} h {m}",book_worked:"You worked side by side for {time}.",book_note:"Write something about this day",book_eggs:"{n}\
- of {all} easter eggs",book_more:"{n} more cards of {name}",book_more_1:"1 more card of {name}",book_more_0:"The other cards of {name} go here",book_back:"Back",book_on:"Turn the p\
-age",book_sure:"Really? Press once more",book_as:"Save it as",book_where:"Background",book_room:"{name}’s room",book_picture:"Picture",book_waits:"Keep it?",book_name_edit:"The n\
-ame of this moment",book_new_n:"{n} new pictures in it",book_new_1:"A new picture in it",book_toss:"Discard this picture",dress_them:"What they wear",dress_who:"What does {name} we\
-ar?",dress_now:"Now: {what}",dress_other:"Click somebody else to dress them",dress_done:"Done",dress_was:"As it was",as_postcard:"Postcard",as_photo:"Photo",as_card:"Card",still:"S\
-till",moving:"Moving",save:"Save",copy:"Copy",before:"a moment before",after:"a moment after",pressed:"when you pressed",makes:"One moment …",ago:"{n} seconds ago",ago_1:"A secon\
-d ago",dragIt:"Drag to choose the moment",shot_took:"{name} took a picture!",shot_self:"We took a selfie!",shot_us:"We took a picture!",shot_by:"Taken by {name}.",shot_bird:"a litt\
-le bird",shot_Bird:"A bird",shot_waits:"It stays here for a week, unless you keep it.",shot_first:"The first time! It stays here until you decide.",shot_share:"Share …",shot_keep:"\
-Keep",shot_no:"Discard",shot_now:"{name}, just now",shot_copied:"Copied! Paste me into a chat.",shot_in:"It is in your book now",photos:"They take pictures",photosHelp:"Now and the\
-n one of them takes a picture of something special. Only the mascots are in it.",keeping:"When there is a picture",keeping_ask:"Ask me",keeping_keep:"Keep it",keeping_wait:"Let it \
-wait",keepingHelp_ask:"A small window asks right away. Without an answer the picture waits in the book for a week.",keepingHelp_keep:"Every picture goes into the book by itself, an\
-d you can take it out there. Of the same moment the newest three stay.",keepingHelp_wait:"A number on the book says how many are waiting for you. Each stays for a week, unless you \
-keep it.",keepNow:"Keep this moment",keepNowHelp:"The last ten seconds are still there. Only the mascots get into the picture, never your screen.",keepNobody:"There is nobody to se\
-e right now.",keepIn:"Keep in the book",keep_egg:"An easter egg, so the card shines.",keep_together:"They are together, so the card is gold.",keep_season:"Dressed up, so the card i\
-s silver.",keep_everyday:"Only the mascots are in it, never your screen.",keptIn:"It is in the book now.",keptNot:"The book is full. Take something out first.",savedAs:"Saved as {f\
-ile}",savedNot:"That didn’t work. Try another folder.",copied:"Copied. Paste it into a chat or a picture.",copiedNot:"That didn’t work. Try Save.",share:"Share"},other={},tongue2="\
-en";var language=()=>tongue2,say=(k,v={})=>fill(other[k]??WORDS3[k]??k,v);function snailLine(way,{odds,snacks:[a,b],sure}){let minutes2=way&&Math.max(1,Math.ceil(way.left/60)),now4=way&&
+Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",credits:"Many easter eggs and costumes are a nod to films, games and memes.",fanMade:"Fan-made",creditsAll:"\
+All credits",fromPlugin:"From the plugin {name}",madeBy:"Made by {name}",handmade:"Handmade",addons:"From other plugins",addonsHelp:"Switch one off and nothing of it is here. What \
+you bought is kept.",addonTells:"Tells them what is going on.",brings_places:"places",brings_outfits:"outfits",brings_colours:"colours",brings_snacks:"snacks",brings_tricks:"tricks",
+brings_mascots:"mascots",forget:"Everybody back home",forgetHelp:"After you dragged them around",forgetDo:"Send",minutes:"{n} min",nothing:"nothing special",nrOf:"{n} of {all}",justOne:"\
+Just {name}",friendsN:"{n} friends",card_when:"When",card_wears:"Wears",card_where:"Where",card_everyday:"Everyday",card_season:"Dressed up",card_together:"Together",card_egg:"East\
+er egg",stage_any:"Somewhere special",in_winter:"winter",in_spring:"spring",in_summer:"summer",in_autumn:"autumn",book:"The book of moments",book_open:"Open the book",book_days:"Da\
+ys",book_cards:"Cards",book_name:"Our moments",book_close:"Close",book_new:"new",book_rest:"Everyday and together",book_since:"since {day}",book_count:"{n} moments, {eggs} easter e\
+ggs",book_count_1:"1 moment",book_empty:"Nothing in it yet",book_none:"No picture on this day.",book_hint:"Say yes when one of them has taken a picture.",book_found:"{name} found {\
+egg}. First time!",book_level:"{name} is level {n} now.",book_tried:"{name} tried {food}.",book_hours:"{h} h {m}",book_worked:"You worked side by side for {time}.",book_note:"Write\
+ something about this day",book_eggs:"{n} of {all} easter eggs",book_more:"{n} more cards of {name}",book_more_1:"1 more card of {name}",book_more_0:"The other cards of {name} go h\
+ere",book_back:"Back",book_on:"Turn the page",book_sure:"Really? Press once more",book_as:"Save it as",book_where:"Background",book_room:"{name}’s room",book_picture:"Picture",book_waits:"\
+Keep it?",book_name_edit:"The name of this moment",book_new_n:"{n} new pictures in it",book_new_1:"A new picture in it",book_toss:"Discard this picture",dress_them:"What they wear",
+dress_who:"What does {name} wear?",dress_now:"Now: {what}",dress_other:"Click somebody else to dress them",dress_done:"Done",dress_was:"As it was",as_postcard:"Postcard",as_photo:"\
+Photo",as_card:"Card",still:"Still",moving:"Moving",save:"Save",copy:"Copy",before:"a moment before",after:"a moment after",pressed:"when you pressed",makes:"One moment …",ago:"{\
+n} seconds ago",ago_1:"A second ago",dragIt:"Drag to choose the moment",shot_took:"{name} took a picture!",shot_self:"We took a selfie!",shot_us:"We took a picture!",shot_by:"Taken\
+ by {name}.",shot_bird:"a little bird",shot_Bird:"A bird",shot_waits:"It stays here for a week, unless you keep it.",shot_first:"The first time! It stays here until you decide.",shot_share:"\
+Share …",shot_keep:"Keep",shot_no:"Discard",shot_now:"{name}, just now",shot_copied:"Copied! Paste me into a chat.",shot_in:"It is in your book now",photos:"They take pictures",photosHelp:"\
+Now and then one of them takes a picture of something special. Only the mascots are in it.",keeping:"When there is a picture",keeping_ask:"Ask me",keeping_keep:"Keep it",keeping_wait:"\
+Let it wait",keepingHelp_ask:"A small window asks right away. Without an answer the picture waits in the book for a week.",keepingHelp_keep:"Every picture goes into the book by its\
+elf, and you can take it out there. Of the same moment the newest three stay.",keepingHelp_wait:"A number on the book says how many are waiting for you. Each stays for a week, unle\
+ss you keep it.",keepNow:"Keep this moment",keepNowHelp:"The last ten seconds are still there. Only the mascots get into the picture, never your screen.",keepNobody:"There is nobod\
+y to see right now.",keepIn:"Keep in the book",keep_egg:"An easter egg, so the card shines.",keep_together:"They are together, so the card is gold.",keep_season:"Dressed up, so the\
+ card is silver.",keep_everyday:"Only the mascots are in it, never your screen.",keptIn:"It is in the book now.",keptNot:"The book is full. Take something out first.",savedAs:"Save\
+d as {file}",savedNot:"That didn’t work. Try another folder.",copied:"Copied. Paste it into a chat or a picture.",copiedNot:"That didn’t work. Try Save.",share:"Share"},other={},
+tongue2="en";var language=()=>tongue2,say=(k,v={})=>fill(other[k]??WORDS3[k]??k,v);function snailLine(way,{odds,snacks:[a,b],sure}){let minutes2=way&&Math.max(1,Math.ceil(way.left/60)),now4=way&&
 (way.ready?say("snailReady"):way.done?say("snailDone"):say("snailLeft",{n:minutes2}));return[say("snailHelp"),now4,way?.next&&say("snailNext",way),say("snailOdds",{a,b,sure,...odds,
 coins:odds.coin+odds.coins})].filter(Boolean).join(" ")}var made4=new Map,form=(kind2,o)=>{let lang=language(),key=`${lang} ${JSON.stringify(o)}`;return made4.has(key)||made4.set(key,new Intl[kind2](lang==="en"?"en-GB":lang,o)),made4.get(
 key)},day2=o=>form("DateTimeFormat",o),longDate=at5=>day2({day:"numeric",month:"long",year:"numeric"}).format(at5),monthYear=at5=>day2({month:"long",year:"numeric"}).format(new Date(
@@ -8819,9 +8819,10 @@ at5.y,1300,-8)}async click(ready2=()=>!0,goes=()=>!0){await this.over(320,t=>thi
 t=>this.up=1-t)}async flash(){this.holds=!0;let{u,w}=this,[{w:n,h,px}]=LIGHTS,light4=el("canvas","pxm-extra pxm-front pxm-snap",w.layer),show4=l=>paint(light4,n,h,l);show4(px),light4.
 style.width=n*u+"px",light4.style.transform=`translate(${crisp(this.x+this.dir*14*u-n/2*u)}px,${crisp(this.y-9*u-h/2*u)}px)`,shine(light4,show4,()=>light4.remove()),w.sounds.effect(
 "camera",{x:this.x}),await this.over(420),this.holds=!1}async land(y){await this.to(this.x,y,700,0),this.fly=!1}async leave(){this.look=null;let side2=this.at.side,top2=this.top(this.
-x,this.y);await this.to(this.x+side2*110*this.u,top2-4*this.u,1200,-10)}gone(){this.el.remove()}};var LINKS=[["website","https://mascots.dumiflex.dev/"],["gallery","https://mascots.dumiflex.dev/gallery.html"],["problem","https://github.com/DumiFlex/pixel-mascots/issues"],["cred\
-itsAll","https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md"],["impressum","https://wp.dumiflex.dev/impressum"]],signed=packs3=>packs3.filter(p=>!p.custom&&!p.from),dressed3=(p,tipped2)=>(tipped2&&
-p.wear.find(x=>x.reward==="tip")||p.wear[0]).id,crewOf=(packs3,tipped2)=>signed(packs3).map(p=>({id:p.id,name:p.name,looks:[dressed3(p,tipped2),p.colours[0]?.id||""]}));function share2(moments,wide5){let out2=[];for(let l=[...moments];l.length||!out2.length;){let[big,...rest2]=l,n=rest2.length?wide5(rest2[0])?rest2[1]&&!wide5(rest2[1])?2:1:[...rest2.
+x,this.y);await this.to(this.x+side2*110*this.u,top2-4*this.u,1200,-10)}gone(){this.el.remove()}};var LINKS=[["website","https://mascots.dumiflex.dev/"],["gallery","https://mascots.dumiflex.dev/gallery.html"],["problem","https://github.com/DumiFlex/pixel-mascots/issues"],["fanM\
+ade","https://mascots.dumiflex.dev/fan-made.html"],["creditsAll","https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md"],["impressum","https://wp.dumiflex.dev/impressum"]],
+signed=packs3=>packs3.filter(p=>!p.custom&&!p.from),dressed3=(p,tipped2)=>(tipped2&&p.wear.find(x=>x.reward==="tip")||p.wear[0]).id,crewOf=(packs3,tipped2)=>signed(packs3).map(p=>({
+id:p.id,name:p.name,looks:[dressed3(p,tipped2),p.colours[0]?.id||""]}));function share2(moments,wide5){let out2=[];for(let l=[...moments];l.length||!out2.length;){let[big,...rest2]=l,n=rest2.length?wide5(rest2[0])?rest2[1]&&!wide5(rest2[1])?2:1:[...rest2.
 slice(0,3),null].findIndex(m=>!m||wide5(m)):0;out2.push([big,...rest2.slice(0,n)].filter(Boolean)),l=rest2.slice(n)}return out2}var POCKETS=6,widthOf=m=>m.box[2]-m.box[0],wideAsPhoto=m=>widthOf(m)>94,wideAsCard=m=>widthOf(m)>112;function daysOf({moments,days:days2},dayKey2,now4=0){let all3=new Map;for(let[k,
 v]of Object.entries(days2))(v.note||v.minutes||v.lines?.length)&&all3.set(k,[]);for(let m of moments){let k=dayKey2(m.at);all3.set(k,[...all3.get(k)||[],m])}let out2=[...all3].sort(
 ([a],[b])=>a<b?-1:1).flatMap(([day3,l])=>share2(l.sort((a,b)=>a.at-b.at),wideAsPhoto).map(m=>({day:day3,moments:m}))),papers=monthsOf(moments,dayKey2,now4);return papers.forEach((day3,n)=>{

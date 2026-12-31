@@ -495,6 +495,7 @@
     "basedOn": "{name}是以{what}为灵感的同人宠物。与{owner}没有关联。",
     "inspiredBy": "{name}的一些绝活灵感来自{what}。与其没有关联。",
     "credits": "许多彩蛋和服装是在向电影、游戏和网络梗致敬。",
+    "fanMade": "同人作品",
     "creditsAll": "全部致谢",
     "fromPlugin": "来自插件 {name}",
     "madeBy": "{name}制作",

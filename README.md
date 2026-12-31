@@ -20,6 +20,8 @@ Small living mascots, drawn in code. No images, no libraries. They live in the t
 
 See **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**, **[Nook](https://mascots.dumiflex.dev/nook.html)**, **[Dunk](https://mascots.dumiflex.dev/dunk.html)**, **[Mop](https://mascots.dumiflex.dev/mop.html)**, **[Lump](https://mascots.dumiflex.dev/lump.html)** and **[Noodle](https://mascots.dumiflex.dev/noodle.html)** live, or **[everybody at once](https://mascots.dumiflex.dev/together.html)**: click, throw, send a message, click what you are brought, or leave them alone and watch.
 
+All of them are our own drawings. Seven are fan art of tools we like, none is official, and nothing is for sale: [whose they are, and how to reach us](https://mascots.dumiflex.dev/fan-made.html).
+
 ## Where they live
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                                        | Where                | What they do there                                                                        | State                             |                                          |
@@ -72,7 +74,7 @@ There are 139 animations, each also a GIF in [`mascots/gus/gifs/`](mascots/gus/g
 
 ## Moby
 
-Our take on DeepSeek: a small whale. Everything you lose is probably in him.
+Our fan-made take on DeepSeek: a small whale. Everything you lose is probably in him.
 
 <p><img src="mascots/moby/gifs/spout.gif" width="205" alt="Blowing a fountain"> <img src="mascots/moby/gifs/sonar.gif" width="286" alt="Looking something up by sonar"> <img src="mascots/moby/gifs/crew.gif" width="289" alt="With his pod"></p>
 
@@ -80,7 +82,7 @@ There are 131 animations, each also a GIF in [`mascots/moby/gifs/`](mascots/moby
 
 ## Brick
 
-Our take on Claude: a small block of clay. He was here first, says Brick.
+Our fan-made take on Claude: a small block of clay. He was here first, says Brick.
 
 <p><img src="mascots/brick/gifs/click.gif" width="196" alt="Snapping his pincers"> <img src="mascots/brick/gifs/oz.gif" width="340" alt="Four red shoes from Oz"> <img src="mascots/brick/gifs/crew.gif" width="244" alt="With the small blocks"></p>
 
@@ -88,7 +90,7 @@ There are 134 animations, each also a GIF in [`mascots/brick/gifs/`](mascots/bri
 
 ## Nimbo
 
-Our take on ChatGPT: a cloud with a face on a screen. He was here first, says Nimbo.
+Our fan-made take on ChatGPT: a cloud with a face on a screen. He was here first, says Nimbo.
 
 <p><img src="mascots/nimbo/gifs/drizzle.gif" width="200" alt="A light drizzle"> <img src="mascots/nimbo/gifs/thunder.gif" width="266" alt="One thunderclap"> <img src="mascots/nimbo/gifs/crew.gif" width="314" alt="With the small clouds"></p>
 
@@ -96,7 +98,7 @@ There are 140 animations, each also a GIF in [`mascots/nimbo/gifs/`](mascots/nim
 
 ## Nook
 
-Our take on OpenCode: a small house on two legs, and somebody is home. What he needs he fetches from inside.
+Our fan-made take on OpenCode: a small house on two legs, and somebody is home. What he needs he fetches from inside.
 
 <p><img src="mascots/nook/gifs/blinds.gif" width="190" alt="Letting the blinds down and peeking through"> <img src="mascots/nook/gifs/baba.gif" width="190" alt="On chicken legs, like his relative in the woods"> <img src="mascots/nook/gifs/crew.gif" width="290" alt="With the small houses"></p>
 
@@ -112,7 +114,7 @@ There are 152 animations, each also a GIF in [`mascots/dunk/gifs/`](mascots/dunk
 
 ## Mop
 
-Our take on Llama and Ollama: a llama for people who run their models at home. The wool hangs in his eyes, so he has never seen any of this. He is sure he has.
+Our fan-made take on Llama and Ollama: a llama for people who run their models at home. The wool hangs in his eyes, so he has never seen any of this. He is sure he has.
 
 <p><img src="mascots/mop/gifs/flute.gif" width="200" alt="Playing the pan pipes"> <img src="mascots/mop/gifs/greet.gif" width="170" alt="Saying hello to somebody he knows"> <img src="mascots/mop/gifs/carpet.gif" width="260" alt="There is a flying carpet under his fringe"></p>
 
@@ -128,7 +130,7 @@ There are 148 animations, each also a GIF in [`mascots/lump/gifs/`](mascots/lump
 
 ## Noodle
 
-Our take on ComfyUI: a fennec, and mostly ears. He hears everything, he sleeps through none of it, and he would rather do it lying down. Every now and then he hunts a wire.
+Our fan-made take on ComfyUI: a fennec, and mostly ears. He hears everything, he sleeps through none of it, and he would rather do it lying down. Every now and then he hunts a wire.
 
 <p><img src="mascots/noodle/gifs/wire.gif" width="190" alt="Catching a wire"> <img src="mascots/noodle/gifs/harp.gif" width="190" alt="Playing the harp"> <img src="mascots/noodle/gifs/castle.gif" width="190" alt="Building a sandcastle"></p>
 
@@ -214,6 +216,6 @@ Salty is a fan-made mascot based on the mascot of [Basalt](https://github.com/je
 
 Some of Gus's tricks are inspired by Desktop Goose and Untitled Goose Game. Not affiliated with them. Some of Moby's tricks are inspired by Docker's whale. Not affiliated with them. Many easter eggs and costumes are a nod to films, games and memes, all in our own drawings: see the [credits](CREDITS.md).
 
-The logos of the places they live in belong to their owners.
+The logos of the places they live in belong to their owners. Is one of them based on something of yours, and you would like it credited differently, changed or gone? [Tell us](https://mascots.dumiflex.dev/fan-made.html#yours), and we will sort it out.
 
 The code and the drawings are under the [MIT license](LICENSE). [NOTICE.md](NOTICE.md) says what the mascots are based on.

@@ -495,6 +495,7 @@
     "basedOn": "{name} ist ein von Fans gemachtes Maskottchen. Vorbild: {what}. Keine Verbindung zu {owner}.",
     "inspiredBy": "Einige Streiche von {name} sind angeregt durch: {what}. Keine Verbindung zu ihnen.",
     "credits": "Viele Easter Eggs und Kostüme sind eine Anspielung auf Filme, Spiele und Memes.",
+    "fanMade": "Von Fans gemacht",
     "creditsAll": "Alle Mitwirkenden",
     "fromPlugin": "Vom Plugin {name}",
     "madeBy": "Gemacht von {name}",

@@ -20,6 +20,8 @@ Pequenos mascotes vivos, desenhados em código. Sem imagens, sem bibliotecas. El
 
 Veja **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**, **[Nook](https://mascots.dumiflex.dev/nook.html)**, **[Dunk](https://mascots.dumiflex.dev/dunk.html)**, **[Mop](https://mascots.dumiflex.dev/mop.html)**, **[Lump](https://mascots.dumiflex.dev/lump.html)** e **[Noodle](https://mascots.dumiflex.dev/noodle.html)** ao vivo, ou **[todos de uma vez](https://mascots.dumiflex.dev/together.html)**: clique, arremesse, envie uma mensagem, clique no que trazem para você, ou deixe-os em paz e observe.
 
+Todos são desenhos nossos. Sete são fan art de ferramentas de que gostamos, nenhum é oficial e nada está à venda: [de quem são e como falar com a gente](https://mascots.dumiflex.dev/fan-made.html) (em inglês).
+
 ## Onde eles vivem
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | Onde                 | O que fazem lá                                                                                          | Situação                     |                                    |
@@ -210,10 +212,12 @@ Como trabalhar neste repositório, e como sai uma versão nova: [CONTRIBUTING.md
 
 ## Créditos
 
-Salty é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode. Noodle é um mascote feito por fãs e baseado no ComfyUI, e no feneco de que gosta quem o usa. Sem ligação com a Comfy Org.
+Salty é um mascote feito por fãs e baseado no mascote do [Basalt](https://github.com/jesdga95/basalt). Sem ligação com o projeto Basalt. Moby é um mascote feito por fãs e baseado na baleia do DeepSeek. Sem ligação com a DeepSeek. Brick é um mascote feito por fãs e baseado no Claude, e no Clawd, o mascote do Claude Code. Sem ligação com a Anthropic. Nimbo é um mascote feito por fãs e baseado no ChatGPT, e no companheiro do app Codex. Sem ligação com a OpenAI. Nook é um mascote feito por fãs e baseado no logotipo do OpenCode. Sem ligação com o projeto OpenCode. Mop é um mascote feito por fãs e baseado no Llama e no Ollama. Sem ligação com a Meta nem com o Ollama. Noodle é um mascote feito por fãs e baseado no ComfyUI, e no feneco de que gosta quem o usa. Sem ligação com a Comfy Org.
 
 Alguns truques do Gus são inspirados em Desktop Goose e Untitled Goose Game. Sem ligação com eles. Alguns truques do Moby são inspirados na baleia do Docker. Sem ligação com eles. Muitos easter eggs e fantasias são uma homenagem a filmes, jogos e memes, todos com desenhos nossos: veja os [créditos](../../CREDITS.md) (em inglês).
 
 Os logotipos dos lugares onde eles vivem pertencem aos seus donos.
+
+Um deles se baseia em algo seu e você quer mudar o crédito ou o mascote, ou que ele saia? [Avise a gente](https://mascots.dumiflex.dev/fan-made.html#yours) (em inglês), e resolvemos.
 
 O código e os desenhos estão sob a [licença MIT](../../LICENSE). [NOTICE.md](../../NOTICE.md) diz em que os mascotes se baseiam.

@@ -495,6 +495,7 @@
     "basedOn": "{name} est une mascotte faite par des fans, inspirée par {what}. Aucun lien avec {owner}.",
     "inspiredBy": "Certains tours de {name} sont inspirés par {what}. Aucun lien avec eux.",
     "credits": "Beaucoup d’easter eggs et de costumes sont un clin d’œil à des films, des jeux et des mèmes.",
+    "fanMade": "Créations de fans",
     "creditsAll": "Tous les crédits",
     "fromPlugin": "Du plugin {name}",
     "madeBy": "Fait par {name}",

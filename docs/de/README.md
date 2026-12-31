@@ -20,6 +20,8 @@ Kleine lebendige Maskottchen, in Code gezeichnet. Keine Bilder, keine Bibliothek
 
 Sieh dir **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**, **[Nook](https://mascots.dumiflex.dev/nook.html)**, **[Dunk](https://mascots.dumiflex.dev/dunk.html)**, **[Mop](https://mascots.dumiflex.dev/mop.html)**, **[Lump](https://mascots.dumiflex.dev/lump.html)** und **[Noodle](https://mascots.dumiflex.dev/noodle.html)** live an, oder **[alle auf einmal](https://mascots.dumiflex.dev/together.html)**: klicken, werfen, eine Nachricht schicken, anklicken, was sie dir bringen, oder sie einfach machen lassen und zuschauen.
 
+Alle sind unsere eigenen Zeichnungen. Sieben sind Fan-Art zu Werkzeugen, die wir mögen, keins ist offiziell, und nichts steht zum Verkauf: [wessen Vorbilder es sind und wie man uns erreicht](https://mascots.dumiflex.dev/fan-made.html) (Englisch).
+
 ## Wo sie leben
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | Wo                   | Was sie dort tun                                                                                             | Stand                                |                                         |
@@ -210,10 +212,12 @@ Wie man an diesem Repository arbeitet und wie eine neue Version erscheint: [CONT
 
 ## Danksagung
 
-Salty ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI. Nook ist ein Fan-Maskottchen nach dem Vorbild des OpenCode-Logos. Keine Verbindung zum OpenCode-Projekt. Noodle ist ein Fan-Maskottchen nach dem Vorbild von ComfyUI und von dem Fennek, den seine Nutzer gern haben. Keine Verbindung zu Comfy Org.
+Salty ist ein Fan-Maskottchen nach dem Vorbild des Maskottchens von [Basalt](https://github.com/jesdga95/basalt). Keine Verbindung zum Basalt-Projekt. Moby ist ein Fan-Maskottchen nach dem Vorbild des DeepSeek-Wals. Keine Verbindung zu DeepSeek. Brick ist ein Fan-Maskottchen nach dem Vorbild von Claude und von Clawd, dem Maskottchen von Claude Code. Keine Verbindung zu Anthropic. Nimbo ist ein Fan-Maskottchen nach dem Vorbild von ChatGPT und des Begleiters in der Codex-App. Keine Verbindung zu OpenAI. Nook ist ein Fan-Maskottchen nach dem Vorbild des OpenCode-Logos. Keine Verbindung zum OpenCode-Projekt. Mop ist ein Fan-Maskottchen nach dem Vorbild von Llama und Ollama. Keine Verbindung zu Meta oder Ollama. Noodle ist ein Fan-Maskottchen nach dem Vorbild von ComfyUI und von dem Fennek, den seine Nutzer gern haben. Keine Verbindung zu Comfy Org.
 
 Einige Tricks von Gus sind von Desktop Goose und Untitled Goose Game inspiriert. Keine Verbindung zu ihnen. Einige Tricks von Moby sind vom Wal von Docker inspiriert. Keine Verbindung dazu. Viele Easter Eggs und Kostüme sind eine Verbeugung vor Filmen, Spielen und Memes, alle in unseren eigenen Zeichnungen: siehe die [Danksagungen](../../CREDITS.md) (Englisch).
 
 Die Logos der Orte, an denen sie leben, gehören ihren Eigentümern.
+
+Beruht eins davon auf etwas, das dir gehört, und du möchtest es anders genannt, geändert oder entfernt haben? [Sag es uns](https://mascots.dumiflex.dev/fan-made.html#yours) (Englisch), dann klären wir das.
 
 Der Code und die Zeichnungen stehen unter der [MIT-Lizenz](../../LICENSE). In [NOTICE.md](../../NOTICE.md) steht, worauf die Maskottchen beruhen.

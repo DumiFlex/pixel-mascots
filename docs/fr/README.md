@@ -20,6 +20,8 @@ De petites mascottes vivantes, dessinées en code. Pas d'images, pas de biblioth
 
 Regarde **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**, **[Nook](https://mascots.dumiflex.dev/nook.html)**, **[Dunk](https://mascots.dumiflex.dev/dunk.html)**, **[Mop](https://mascots.dumiflex.dev/mop.html)**, **[Lump](https://mascots.dumiflex.dev/lump.html)** et **[Noodle](https://mascots.dumiflex.dev/noodle.html)** en direct, ou **[tout le monde à la fois](https://mascots.dumiflex.dev/together.html)** : clique, lance, envoie un message, clique sur ce qu'on t'apporte, ou laisse-les tranquilles et regarde.
 
+Elles sont toutes dessinées par nous. Sept sont du fan art d'outils que nous aimons, aucune n'est officielle et rien n'est à vendre : [à qui elles sont, et comment nous joindre](https://mascots.dumiflex.dev/fan-made.html) (en anglais).
+
 ## Où elles vivent
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | Où                   | Ce qu'elles y font                                                                                         | État                           |                                     |
@@ -210,10 +212,12 @@ Comment travailler sur ce dépôt, et comment sort une nouvelle version : [CONTR
 
 ## Crédits
 
-Salty est une mascotte de fan d'après la mascotte de [Basalt](https://github.com/jesdga95/basalt). Sans lien avec le projet Basalt. Moby est une mascotte de fan d'après la baleine de DeepSeek. Sans lien avec DeepSeek. Brick est une mascotte de fan d'après Claude, et d'après Clawd, la mascotte de Claude Code. Sans lien avec Anthropic. Nimbo est une mascotte de fan d'après ChatGPT, et d'après le compagnon de l'app Codex. Sans lien avec OpenAI. Nook est une mascotte de fan d'après le logo d'OpenCode. Sans lien avec le projet OpenCode. Noodle est une mascotte de fan d'après ComfyUI, et d'après le fennec que ses utilisateurs aiment bien. Sans lien avec Comfy Org.
+Salty est une mascotte de fan d'après la mascotte de [Basalt](https://github.com/jesdga95/basalt). Sans lien avec le projet Basalt. Moby est une mascotte de fan d'après la baleine de DeepSeek. Sans lien avec DeepSeek. Brick est une mascotte de fan d'après Claude, et d'après Clawd, la mascotte de Claude Code. Sans lien avec Anthropic. Nimbo est une mascotte de fan d'après ChatGPT, et d'après le compagnon de l'app Codex. Sans lien avec OpenAI. Nook est une mascotte de fan d'après le logo d'OpenCode. Sans lien avec le projet OpenCode. Mop est une mascotte de fan d'après Llama et Ollama. Sans lien avec Meta ni Ollama. Noodle est une mascotte de fan d'après ComfyUI, et d'après le fennec que ses utilisateurs aiment bien. Sans lien avec Comfy Org.
 
 Certains tours de Gus s'inspirent de Desktop Goose et d'Untitled Goose Game. Sans lien avec eux. Certains tours de Moby s'inspirent de la baleine de Docker. Sans lien avec eux. Beaucoup d'easter eggs et de costumes sont des clins d'œil à des films, des jeux et des mèmes, tous dans nos propres dessins : voir les [crédits](../../CREDITS.md) (en anglais).
 
 Les logos des endroits où elles vivent appartiennent à leurs propriétaires.
+
+L'une d'elles s'inspire de quelque chose qui t'appartient, et tu voudrais un autre crédit, un changement ou son retrait ? [Dis-le-nous](https://mascots.dumiflex.dev/fan-made.html#yours) (en anglais), et nous réglerons ça.
 
 Le code et les dessins sont sous [licence MIT](../../LICENSE). [NOTICE.md](../../NOTICE.md) dit de quoi les mascottes s'inspirent.

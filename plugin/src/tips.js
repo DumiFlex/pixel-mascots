@@ -10,6 +10,7 @@ export const LINKS = [
   ['website', 'https://mascots.dumiflex.dev/'],
   ['gallery', 'https://mascots.dumiflex.dev/gallery.html'], // everybody who left a tip
   ['problem', 'https://github.com/DumiFlex/pixel-mascots/issues'],
+  ['fanMade', 'https://mascots.dumiflex.dev/fan-made.html'], // whose they are, and how their owners reach us
   ['creditsAll', 'https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md'],
   ['impressum', 'https://wp.dumiflex.dev/impressum'],
 ];

@@ -35,4 +35,6 @@ The mascots love films, games, old stories and memes, and it shows. Every drawin
 - **Lump**: The Godfather, Longcat, the Cheshire Cat of Alice in Wonderland, Schrödinger's cat, Puss in Boots in Shrek, the Pied Piper of Hamelin, The Princess and the Pea, the sushi belt, cats riding robot vacuums, the red dot, cats and cucumbers, "If it fits, I sits", cats on keyboards, the paper "On the rheology of cats" by Marc-Antoine Fardin, the maneki-neko, the lion of MGM, the sawn-in-half trick, the black cat of The Matrix, the comic cat who sings on the fence and gets a shoe for it, sumo.
 - **Noodle**: The Little Prince and his fox, Aesop's fox and the grapes, the lamp of Aladdin, Dumbo and his feather, the "Wow!" signal of 1977, the spaghetti harvest the BBC reported on 1 April 1957, the hands of early computer pictures, the avocado armchair and the astronaut on a horse, the Sandman, Inception, the nine tails of the kitsune, Miles "Tails" Prower, the fox on a globe, a song that asked what the fox says, the bat-eared animals on Egyptian tombs, Anubis, Leon Theremin, Sleeping Beauty. "The Ears Without Fear" is a nod to Daredevil.
 
-Something of yours is in here and you would like it credited differently, or gone? Open an issue.
+## Something of yours?
+
+Something of yours is in here and you would like it credited differently, changed or gone? Tell us, and we will sort it out: [by e-mail or with an issue](https://mascots.dumiflex.dev/fan-made.html#yours).

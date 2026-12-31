@@ -20,6 +20,8 @@
 
 **[Salty](https://mascots.dumiflex.dev/salty.html)**、**[Rollo](https://mascots.dumiflex.dev/rollo.html)**、**[Bruno](https://mascots.dumiflex.dev/bruno.html)**、**[Gus](https://mascots.dumiflex.dev/gus.html)**、**[Moby](https://mascots.dumiflex.dev/moby.html)**、**[Brick](https://mascots.dumiflex.dev/brick.html)**、**[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**、**[Nook](https://mascots.dumiflex.dev/nook.html)**、**[Dunk](https://mascots.dumiflex.dev/dunk.html)**、**[Mop](https://mascots.dumiflex.dev/mop.html)**、**[Lump](https://mascots.dumiflex.dev/lump.html)**、**[Noodle](https://mascots.dumiflex.dev/noodle.html)** を実際に見るか、**[全員をまとめて](https://mascots.dumiflex.dev/together.html)** 見てみましょう。クリックする、投げる、メッセージを送る、持ってきたものをクリックする、または放っておいて眺めるだけでも楽しめます。
 
+絵はすべて自分たちで描いています。そのうち七体は好きなツールのファンアートで、公式のものはなく、販売しているものもありません。[何をもとにしているか、連絡先はどこか](https://mascots.dumiflex.dev/fan-made.html)（英語）。
+
 ## どこで暮らすか
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | 場所                 | そこですること                                                                            | 状態                           |                                      |
@@ -210,10 +212,12 @@ node tools/film/edit.mjs takes out              # 編集する: banner.gif（sit
 
 ## クレジット
 
-Salty は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。Noodle は ComfyUI と、それを使う人たちに愛されているフェネックをもとにしたファンメイドのマスコットです。Comfy Org とは関係ありません。
+Salty は [Basalt](https://github.com/jesdga95/basalt) のマスコットをもとにしたファンメイドのマスコットです。Basalt プロジェクトとは関係ありません。Moby は DeepSeek のクジラをもとにしたファンメイドのマスコットです。DeepSeek とは関係ありません。Brick は Claude と、Claude Code のマスコット Clawd をもとにしたファンメイドのマスコットです。Anthropic とは関係ありません。Nimbo は ChatGPT と、Codex アプリの相棒をもとにしたファンメイドのマスコットです。OpenAI とは関係ありません。Nook は OpenCode のロゴをもとにしたファンメイドのマスコットです。OpenCode プロジェクトとは関係ありません。Mop は Llama と Ollama をもとにしたファンメイドのマスコットです。Meta とも Ollama とも関係ありません。Noodle は ComfyUI と、それを使う人たちに愛されているフェネックをもとにしたファンメイドのマスコットです。Comfy Org とは関係ありません。
 
 Gus のいたずらの一部は Desktop Goose と Untitled Goose Game から着想を得ています。どちらとも関係ありません。Moby の芸の一部は Docker のクジラから着想を得ています。Docker とは関係ありません。イースターエッグや衣装の多くは映画、ゲーム、ミームへのオマージュで、絵はすべて自分たちで描いています。[クレジット](../../CREDITS.md)（英語）を見てください。
 
 暮らす場所のロゴは、それぞれの所有者のものです。
+
+あなたのものをもとにしたマスコットがいて、クレジットの変更、修正、または取り下げを希望される場合は、[お知らせください](https://mascots.dumiflex.dev/fan-made.html#yours)（英語）。対応します。
 
 コードと絵は [MIT ライセンス](../../LICENSE) です。マスコットが何をもとにしているかは [NOTICE.md](../../NOTICE.md) にあります。

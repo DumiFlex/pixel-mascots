@@ -20,6 +20,8 @@
 
 Посмотри на **[Salty](https://mascots.dumiflex.dev/salty.html)**, **[Rollo](https://mascots.dumiflex.dev/rollo.html)**, **[Bruno](https://mascots.dumiflex.dev/bruno.html)**, **[Gus](https://mascots.dumiflex.dev/gus.html)**, **[Moby](https://mascots.dumiflex.dev/moby.html)**, **[Brick](https://mascots.dumiflex.dev/brick.html)**, **[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**, **[Nook](https://mascots.dumiflex.dev/nook.html)**, **[Dunk](https://mascots.dumiflex.dev/dunk.html)**, **[Mop](https://mascots.dumiflex.dev/mop.html)**, **[Lump](https://mascots.dumiflex.dev/lump.html)** и **[Noodle](https://mascots.dumiflex.dev/noodle.html)** вживую или на **[всех сразу](https://mascots.dumiflex.dev/together.html)**: нажимай, бросай, отправь сообщение, нажми на то, что тебе принесли, или оставь их в покое и наблюдай.
 
+Все они нарисованы нами. Семь из них — фан-арт по инструментам, которые нам нравятся; официальных среди них нет, и ничего не продаётся: [на чём они основаны и как с нами связаться](https://mascots.dumiflex.dev/fan-made.html) (на английском).
+
 ## Где они живут
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | Где                  | Что они там делают                                                                                  | Состояние                       |                                           |
@@ -210,10 +212,12 @@ node tools/film/edit.mjs takes out              # и монтирует их: ba
 
 ## Благодарности
 
-Salty — фанатский маскот по мотивам маскота [Basalt](https://github.com/jesdga95/basalt). Не связан с проектом Basalt. Moby — фанатский маскот по мотивам кита DeepSeek. Не связан с DeepSeek. Brick — фанатский маскот по мотивам Claude и Clawd, маскота Claude Code. Не связан с Anthropic. Nimbo — фанатский маскот по мотивам ChatGPT и компаньона из приложения Codex. Не связан с OpenAI. Nook — фанатский маскот по мотивам логотипа OpenCode. Не связан с проектом OpenCode. Noodle — фанатский маскот по мотивам ComfyUI и фенека, которого любят его пользователи. Не связан с Comfy Org.
+Salty — фанатский маскот по мотивам маскота [Basalt](https://github.com/jesdga95/basalt). Не связан с проектом Basalt. Moby — фанатский маскот по мотивам кита DeepSeek. Не связан с DeepSeek. Brick — фанатский маскот по мотивам Claude и Clawd, маскота Claude Code. Не связан с Anthropic. Nimbo — фанатский маскот по мотивам ChatGPT и компаньона из приложения Codex. Не связан с OpenAI. Nook — фанатский маскот по мотивам логотипа OpenCode. Не связан с проектом OpenCode. Mop — фанатский маскот по мотивам Llama и Ollama. Не связан ни с Meta, ни с Ollama. Noodle — фанатский маскот по мотивам ComfyUI и фенека, которого любят его пользователи. Не связан с Comfy Org.
 
 Некоторые выходки Gus вдохновлены Desktop Goose и Untitled Goose Game. Мы с ними не связаны. Некоторые трюки Moby вдохновлены китом Docker. Мы с ними не связаны. Многие пасхалки и костюмы отсылают к фильмам, играм и мемам, и всё нарисовано нами: смотри [благодарности](../../CREDITS.md) (на английском).
 
 Логотипы мест, где они живут, принадлежат их владельцам.
+
+Один из них основан на чём-то вашем, и вы хотите изменить указание авторства, самого маскота или убрать его? [Напишите нам](https://mascots.dumiflex.dev/fan-made.html#yours) (на английском), и мы всё уладим.
 
 Код и рисунки распространяются по [лицензии MIT](../../LICENSE). В [NOTICE.md](../../NOTICE.md) написано, на чём основаны маскоты.

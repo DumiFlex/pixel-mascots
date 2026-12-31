@@ -20,6 +20,8 @@
 
 来看看活生生的 **[Salty](https://mascots.dumiflex.dev/salty.html)**、**[Rollo](https://mascots.dumiflex.dev/rollo.html)**、**[Bruno](https://mascots.dumiflex.dev/bruno.html)**、**[Gus](https://mascots.dumiflex.dev/gus.html)**、**[Moby](https://mascots.dumiflex.dev/moby.html)**、**[Brick](https://mascots.dumiflex.dev/brick.html)**、**[Nimbo](https://mascots.dumiflex.dev/nimbo.html)**、**[Nook](https://mascots.dumiflex.dev/nook.html)**、**[Dunk](https://mascots.dumiflex.dev/dunk.html)**、**[Mop](https://mascots.dumiflex.dev/mop.html)**、**[Lump](https://mascots.dumiflex.dev/lump.html)**和**[Noodle](https://mascots.dumiflex.dev/noodle.html)**，或者 **[大家一起](https://mascots.dumiflex.dev/together.html)**：点一点、扔一扔、发条消息、点它们带给你的东西，或者什么都不做，看着就好。
 
+它们全部由我们自己绘制。其中七个是为我们喜欢的工具创作的粉丝作品，没有一个是官方的，也没有任何东西出售：[它们的原型属于谁，以及如何联系我们](https://mascots.dumiflex.dev/fan-made.html)（英文）。
+
 ## 它们住在哪里
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;                                                                                                                                                                               | 位置                 | 它们在那里做什么                                                     | 状态                |                                    |
@@ -210,10 +212,12 @@ node tools/film/edit.mjs takes out              # 并剪辑: banner.gif（放进
 
 ## 致谢
 
-Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。Noodle 是以 ComfyUI 以及它的用户喜爱的耳廓狐为原型的粉丝作品，与 Comfy Org 无关。
+Salty 是以 [Basalt](https://github.com/jesdga95/basalt) 的吉祥物为原型的粉丝作品，与 Basalt 项目无关。Moby 是以 DeepSeek 的鲸鱼为原型的粉丝作品，与 DeepSeek 无关。Brick 是以 Claude 以及 Claude Code 的吉祥物 Clawd 为原型的粉丝作品，与 Anthropic 无关。Nimbo 是以 ChatGPT 以及 Codex 应用里的伙伴为原型的粉丝作品，与 OpenAI 无关。Nook 是以 OpenCode 的标志为原型的粉丝作品，与 OpenCode 项目无关。Mop 是以 Llama 和 Ollama 为原型的粉丝作品，与 Meta 和 Ollama 无关。Noodle 是以 ComfyUI 以及它的用户喜爱的耳廓狐为原型的粉丝作品，与 Comfy Org 无关。
 
 Gus 的一些把戏受 Desktop Goose 和 Untitled Goose Game 启发，与它们无关。Moby 的一些把戏受 Docker 的鲸鱼启发，与 Docker 无关。许多彩蛋和服装是在向电影、游戏和梗致敬，全部由我们自己绘制：见 [致谢](../../CREDITS.md)（英文）。
 
 它们居住之处的标志归各自的所有者所有。
+
+其中某个吉祥物以你的东西为原型，而你希望换一种署名方式、修改它或将它撤下？[告诉我们](https://mascots.dumiflex.dev/fan-made.html#yours)（英文），我们会妥善处理。
 
 代码和图画采用 [MIT 许可证](../../LICENSE)。[NOTICE.md](../../NOTICE.md) 说明了吉祥物的原型。

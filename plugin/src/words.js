@@ -471,6 +471,7 @@ export const WORDS = {
   basedOn: '{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.',
   inspiredBy: "Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
   credits: 'Many easter eggs and costumes are a nod to films, games and memes.',
+  fanMade: 'Fan-made',
   creditsAll: 'All credits',
   fromPlugin: 'From the plugin {name}',
   madeBy: 'Made by {name}',

@@ -263,6 +263,7 @@ test('who is based on somebody else says so everywhere', () => {
       'plugin/README.md',
       'plugin/NOTICE.md',
       'site/pages/together.html',
+      'site/pages/fan-made.html',
       `site/pages/${p.id === 'cobble' ? 'salty' : p.id}.html`,
     ]) {
       const text = read(f);
@@ -277,6 +278,7 @@ test('who is based on somebody else says so everywhere', () => {
       'plugin/README.md',
       'plugin/NOTICE.md',
       'site/pages/together.html',
+      'site/pages/fan-made.html',
       `site/pages/${p.id}.html`,
     ])
       assert.ok(
