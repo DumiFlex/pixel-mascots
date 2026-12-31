@@ -120,7 +120,7 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
   .map(([to, name]) => `<a href="${to}"${to === here ? ' aria-current="page"' : ''}>${name}</a>`)
   .join('')}</div></nav>
 ${body}
-<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="fan-made.html">Fan-made</a><a href="${GITHUB}CREDITS.md">Credits</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
+<footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="fan-made.html">Fan-made</a><a href="${GITHUB}CREDITS.md">Credits</a><a href="privacy.html">Privacy</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
 <script type="module" src="site/guide.js?v=139"></script>${script}</body></html>
 `;
 

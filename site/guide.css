@@ -78,10 +78,10 @@ th { font: 400 23px/1 "Jersey 10", monospace; background: #e9d9ba; }
   .code pre { padding-top: 58px; padding-right: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
-/* Whose they are: fan-made.html */
+/* Whose they are, and what we know: fan-made.html, privacy.html */
 .fan section > p { margin-top: 12px; max-width: 46em; }
 .fan .crowd { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
 .fan .crowd li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px 18px; background: #fff7e6; box-shadow: inset 0 -4px #dcc9a6; }
 .fan .crowd img { display: block; object-fit: contain; }
-.fan .crowd span a { color: #8f2721; }
+.fan :is(.crowd span, section > p) a { color: #8f2721; }
 .fan .yours { padding: 24px 28px 30px; background: #fff7e6; box-shadow: inset 0 -4px #dcc9a6; scroll-margin-top: 20px; }
