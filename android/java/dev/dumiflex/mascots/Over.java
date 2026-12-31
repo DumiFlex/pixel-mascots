@@ -113,6 +113,23 @@ public final class Over extends Service {
     return START_NOT_STICKY;
   }
 
+  /** They run a race, and the pictures that get onto the screen are counted: the most there were in one second. */
+  void measure(java.util.function.IntConsumer say) {
+    run("store.world.together.start('race',store.world.pets[0])");
+    int[] most = {0}, left = {8};
+    main.postDelayed(
+        new Runnable() {
+          @Override
+          public void run() {
+            if (left[0] < 8) most[0] = Math.max(most[0], shown);
+            shown = 0;
+            if (left[0]-- > 0 && stage != null) main.postDelayed(this, 1000);
+            else say.accept(most[0]);
+          }
+        },
+        1000);
+  }
+
   void run(String script) {
     if (stage != null) stage.run(script);
   }
@@ -236,7 +253,7 @@ public final class Over extends Service {
     windows.addView(probe, p);
   }
 
-  private int bottom = -1, top = -1, asked, shown;
+  private int bottom = -1, top = -1, shown;
   private final Map<String, String> heard = new HashMap<>();
 
   /**
@@ -267,8 +284,6 @@ public final class Over extends Service {
         @Override
         public void run() {
           if (stage == null) return;
-          if (Log.isLoggable("mascots-at", Log.DEBUG) && ++asked % 10 == 0) Log.i("mascots", "pictures in 5 s: " + shown);
-          if (asked % 10 == 0) shown = 0;
           if (!off) around("asked", windows.getCurrentWindowMetrics().getWindowInsets());
           main.postDelayed(this, 500);
         }

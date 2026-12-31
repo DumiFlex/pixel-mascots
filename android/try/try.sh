@@ -43,23 +43,7 @@ home; sleep 4; shot 1-app
 home --ez out true
 go; sleep 6; shot 2-home
 load "standing about"
-F="{let n=0,t=performance.now();const g=()=>{n++;const d=performance.now()-t;d<5000?requestAnimationFrame(g):console.log('frames '+Math.round(n*1000/d)+' a second, WHO')};g()}"
-speed() { local n="$1"; shift; home --ez out false "$@"; home --ez out true; sleep 3; run "store.set({wander:'lots'});store.world.together.start('race',store.world.pets[0])"; go; sleep 3; adb shell "am start -W -n $A/$H --es run \"${F/WHO/$n}\"" > /dev/null; adb shell input keyevent HOME; sleep 7; }
-calm() { for i in $(seq 1 20); do l=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "$l" -lt 4 ] && break; sleep 5; done; echo "load $(adb shell cat /proc/loadavg)"; }
-here() { adb shell "am start -W -n $A/$H --es here \"${F/WHO/$1}\"" > /dev/null; sleep 7; }
-race="store.set({wander:'lots'});store.world.together.start('race',store.world.pets[0])"
-home --ez out false; calm; here "own page, plain"
-home --es url "stage.html?over"; sleep 5; adb shell "am start -W -n $A/$H --es here \"$race\"" > /dev/null; sleep 2; here "the mascots in an ordinary app window"; shot v-window
-adb shell top -b -n 1 -d 3 | head -14 | cut -c1-120
-home --es url "home.html"; sleep 2; calm
-speed "small squares"; calm
-speed "drawn but not shown" --ez hidden true
-run "store.set({pets:[]});document.body.append(Object.assign(document.createElement('div'),{id:'z',style:'position:fixed;width:80px;height:80px;background:red'}));setInterval(()=>z.style.left=performance.now()/20%300+'px',16)"; go; sleep 3
-run "${F/WHO/hidden screen, one plain square moving}"; go; sleep 5
-adb shell top -b -n 1 -d 3 | head -14 | cut -c1-120
-own '{"solid":true}'; home --ez out false --ef scale 1 --ei square 56; home --ez out true; sleep 3
-adb logcat -d -s mascots | grep -E "frames|pictures"; adb shell uptime; uptime; nproc
-[ -n "${ONLY_SPEED:-1}" ] && exit 0
+home; adb shell input swipe 540 1700 540 500 400; home --ez measure true; sleep 13; shot 2b-measured
 adb shell am start -W -a android.intent.action.SHOW_ALARMS > /dev/null; sleep 4; shot 3-clock
 echo "a tap beside them, on Chrome:"; go; look; press 'text="Phone"|text="Photos"'; echo "  now in front: $(front)"
 run "store.world.pets[1].say('Nobody cuts off what I say here',()=>{},9000)"; go; shot 3b-bubble
@@ -79,9 +63,9 @@ film drag 6 & sleep 1; adb shell input draganddrop $((x+w/2)) $((y+h-50)) $((W/2
 run "console.log('scene '+store.world.together.start('party',store.world.pets[0]))"; go & sleep 1; film party 12 & load "a party"; wait; shot 8-party
 adb shell dumpsys meminfo $A | grep -E "TOTAL PSS|TOTAL RSS" | head -2
 adb shell input keyevent SLEEP; sleep 2; load "screen off"; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 3; shot 9-awake
-echo "wallpaper:"; home --ez out false; home --ez paper true; sleep 7; shot w1-preview
+echo "wallpaper:"; home --ez out false; home --ez paper true; sleep 10; shot w1-preview
 adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml $O/u.xml > /dev/null
-press 'text="Set wallpaper"'; press 'text="Home (and lock )?screens?"|text="Home screen"'
+press 'text="Set wallpaper"'; sleep 3; press 'text="Home (and lock )?screens?"|text="Home screen"'
 adb shell input keyevent HOME; sleep 10; shot w2-wallpaper
 adb shell screenrecord --time-limit 8 --bit-rate 6000000 /sdcard/c.mp4 && adb pull /sdcard/c.mp4 $O/wallpaper.mp4 > /dev/null
 adb logcat -d | grep -E "mascots|AndroidRuntime|untrusted|Untrusted" | grep -v mascots-at | tail -60 > $O/log.txt

@@ -68,6 +68,7 @@ public final class Home extends Activity {
     }
     if (i.hasExtra("keys")) web.postDelayed(() -> { web.requestFocus(); web.evaluateJavascript("{const i=document.createElement('input');document.body.prepend(i);i.focus()}", null); getSystemService(InputMethodManager.class).showSoftInput(web, 0); }, 500);
     if (i.hasExtra("here")) web.evaluateJavascript(i.getStringExtra("here"), null);
+    if (i.hasExtra("measure")) web.evaluateJavascript("document.getElementById('measure').click()", null);
     if (i.hasExtra("run") && Over.now != null) Over.now.run(i.getStringExtra("run"));
   }
 
@@ -113,6 +114,14 @@ public final class Home extends Activity {
     @JavascriptInterface
     public void out(boolean on) {
       runOnUiThread(() -> Home.this.out(on));
+    }
+
+    @JavascriptInterface
+    public void measure() {
+      runOnUiThread(
+          () -> {
+            if (Over.now != null) Over.now.measure(n -> web.evaluateJavascript("window.measured&&measured(" + n + ")", null));
+          });
     }
 
     @JavascriptInterface

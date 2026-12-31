@@ -60,6 +60,16 @@ for (const s of SCENES) {
 }
 for (const g of Object.keys(GROUNDS)) button($('ground'), g, g, () => keep({ ground: g }));
 $('out').onclick = () => phone.out(!phone.out());
+$('measure').onclick = () => {
+  if (!phone.out()) return ($('fast').textContent = 'Let them out first.');
+  $('measure').disabled = true;
+  $('fast').textContent = 'Counting for ten seconds…';
+  phone.measure();
+};
+window.measured = n => {
+  $('measure').disabled = false;
+  $('fast').textContent = `${n} pictures a second at best. ${n >= 45 ? 'That is smooth.' : n >= 24 ? 'That is fine, not perfect.' : 'That is too few, please tell me.'}`;
+};
 $('paper').onclick = () => phone.paper();
 
 function show() {
