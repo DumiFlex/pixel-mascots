@@ -28,7 +28,7 @@ const QUIET = [
 const tunes = tunesOf(KIT);
 const [gus, nook] = ['gus', 'nook'].map(id => packs.find(p => p.id === id));
 const sane = (name, x) => {
-  const most = ['dancepop', 'birthday'].includes(name) || tunes[name] ? 9 : 3; // seconds
+  const most = name === 'newyear' ? 18 : ['dancepop', 'birthday'].includes(name) || tunes[name] ? 9 : 3; // seconds; that one is the tune of a whole show
   const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   assert.ok(x.every(Number.isFinite), `${name} is broken`);
   assert.ok(top > 0.05 && top <= 0.85, `${name} peaks at ${top}`);

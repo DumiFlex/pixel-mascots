@@ -23,6 +23,7 @@ import { Odds } from './odds.js';
 import { order } from './order.js';
 import { Spots } from './spot.js';
 import { Party } from './party.js';
+import { NewYear } from './newyear.js';
 import { Post } from './post.js';
 import { Games } from './games.js';
 import { Wishes } from './wishes.js';
@@ -148,6 +149,7 @@ export class World {
     this.snailpost = new SnailPost(this, parcels);
     this.stories = new Stories(this, tale);
     this.party = new Party(this, birthdays);
+    this.newyear = new NewYear(this, () => !!birthdays?.hush());
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.manners = new Manners(this);
@@ -1019,6 +1021,7 @@ export class World {
     this.safely(() => this.post.step(t));
     this.safely(() => this.snailpost.think(t));
     this.safely(() => this.party.think(t));
+    this.safely(() => this.newyear.think());
     this.safely(() => this.wishes.think(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';

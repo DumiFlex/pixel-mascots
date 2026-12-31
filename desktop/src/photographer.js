@@ -22,7 +22,7 @@ const TAKES = ['photo', 'selfie'], // they take one themselves
   STORY = 'tornmap', // and a part of the story goes into the book by itself, nobody comes or asks
   /* what all of them do together, or what there is only now and then: the first time counts as it does for an easter egg */
   BIG =
-    'party birthday heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal standoff bathhouse pile tilt vee heist wall shimmer street tempest fountains taller headcount'.split(
+    'party birthday newyear heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal standoff bathhouse pile tilt vee heist wall shimmer street tempest fountains taller headcount'.split(
       ' ',
     );
 

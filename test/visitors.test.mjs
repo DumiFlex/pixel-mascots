@@ -66,6 +66,7 @@ function page(t, mine = ['bruno', 'gus']) {
     layer: { append() {} },
     still: false,
     calm: () => false,
+    newyear: { on: null, soon: false },
     mode: () => 'off',
     family: mine.map(id => pet(id, pack(id), saved(id))),
     guests: [],

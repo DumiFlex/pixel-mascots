@@ -1430,6 +1430,7 @@ export class Pet {
     this.turned = now() + Math.random() * 450; // not all of them at the same instant
     if (was === 'idle') this.alert = this === this.world.pets[0];
     if (this.held || ((this.busy === 'moment' || this.busy === 'secret') && status !== 'waiting')) return;
+    if (this.world.newyear?.on && this.busy === 'group' && status !== 'waiting') return; // midnight comes first, and then it works on
     if (this.busy === 'over' && status !== 'waiting') return; // quiet hours: only when a chat needs you it comes up
     if (status === 'idle') {
       if (this.busy === 'work')

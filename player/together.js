@@ -412,6 +412,16 @@ const SCENES = {
   ...SEDAN,
   ...TIES,
   ...PAIRS,
+  /* at midnight on New Year's Eve, see newyear.js. Nobody can ask for it */
+  newyear: {
+    hidden: true,
+    whole: true,
+    several: true,
+    mood: 1,
+    longest: 130000,
+    lead: p => !!p.world?.newyear?.near,
+    play: (s, l) => s.world.newyear.show(s, l),
+  },
 };
 /* who a scene of a custom mascot can be with; anything else is the id of a mascot */
 const KIND = {
@@ -626,7 +636,7 @@ export class Together {
     return ids.length < 2
       ? []
       : [...this.choices, ...Object.keys(SCENES), ...this.brought.keys(), 'steal'].filter(
-          id => GROUP[id] || this.possible(id, ids),
+          id => GROUP[id] || (!SCENES[id]?.hidden && this.possible(id, ids)),
         );
   }
   /* what they are to each other: friends, rivals, or nothing yet */
@@ -920,14 +930,17 @@ export class Together {
     return near[0] || l.sort((a, b) => size(b) - size(a))[0] || here;
   }
   /* side by side around the middle of where they are, in the order they stand in. free: room to keep at the lead's right.
-     edge: room to keep beside all of them, on the left when it is negative */
+     edge: room to keep beside all of them, on the left when it is negative. Those who fill most of the place take the middle of it when
+     the scene is `central`, or the outermost would stand half outside while there is room on the other side */
   async gather(stage, guests, free = 0, edge = 0) {
     const lead = stage.pet,
       all = [lead, ...guests.map(g => g.pet)].sort((a, b) => a.x - b.x),
       wide = all.reduce((n, p) => n + p.half * 2.7, free + Math.abs(edge)),
       s = this.stage(lead, wide),
-      k = Math.min(1, (s.x1 - s.x0) / wide);
-    let x = clamp(lead.x - (wide * k) / 2, s.x0, Math.max(s.x0, s.x1 - wide * k));
+      full = stage.central && wide > (s.x1 - s.x0) * 0.55,
+      rim = full ? 14 * this.world.unit : 0, // for the tails of the outermost
+      k = Math.min(1, (s.x1 - s.x0 - rim * 2) / wide);
+    let x = full ? (s.x0 + s.x1 - wide * k) / 2 : clamp(lead.x - (wide * k) / 2, s.x0, Math.max(s.x0, s.x1 - wide * k));
     if (edge < 0) x -= edge * k;
     const spots = new Map();
     for (const p of all) {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Happy New Year!** When your clock strikes midnight on New Year's Eve, whoever is out gathers round a big golden clock, counts down the last ten seconds with you and sets off fireworks, with the new year written in the sky. It comes by itself, once a year. Got there late? Within the hour the fireworks still go up for you, and later that day somebody wishes you a happy new year. Quiet modes are left in peace. With friends in a room everybody celebrates together, and each other's midnight too when somebody lives in another time zone.
 - **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Noodle takes the time to get things out and put them away again, and after a game with you nobody rushes through a long move anymore. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
 - Fixed: on a slow computer, what you typed into a field under **Friends** or **Time** while the panel was still coming up could vanish again.
 
