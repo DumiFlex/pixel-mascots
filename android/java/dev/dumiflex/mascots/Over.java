@@ -154,11 +154,14 @@ public final class Over extends Service {
     look(c);
     stage = new Stage(this, reader.getSurface(), w, h, dpi, "over", new Says());
     Kept.hear(ear);
+    main.postDelayed(ask, 500);
   }
 
   private void finish() {
     if (stage == null) return;
     Kept.leave(ear);
+    main.removeCallbacks(ask);
+    heard.clear();
     reader.setOnImageAvailableListener(null, null);
     stage.end();
     stage = null;
@@ -220,29 +223,47 @@ public final class Over extends Service {
     p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
     probe.setOnApplyWindowInsetsListener(
         (v, i) -> {
-          around(i);
+          around("probe", i);
           return i;
         });
     windows.addView(probe, p);
   }
 
   private int bottom = -1, top = -1;
+  private final Map<String, String> heard = new HashMap<>();
 
-  private void around(WindowInsets i) {
+  /**
+   * The system doesn't tell every window each time. So several are listened to, and it is asked twice a second as well: whoever
+   * has something new to say is right.
+   */
+  private void around(String who, WindowInsets i) {
+    if (i == null) return;
     Insets bars = i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()), keys = i.getInsets(WindowInsets.Type.ime());
     boolean f = !i.isVisible(WindowInsets.Type.statusBars());
     int b = Math.max(bars.bottom, keys.bottom);
-    Log.i("mascots", "around: bottom " + bars.bottom + ", keyboard " + keys.bottom + ", full " + f);
+    String now = bars.top + "," + bars.bottom + "," + keys.bottom + "," + f;
+    if (now.equals(heard.put(who, now))) return;
+    Log.i("mascots", "around, " + who + ": bottom " + bars.bottom + ", keyboard " + keys.bottom + ", full " + f);
     if (b != bottom || bars.top != top) {
       bottom = b;
       top = bars.top;
-      if (stage != null) stage.run("window.edges&&edges(" + top + "," + bottom + "," + (keys.bottom > 0) + ")");
+      if (stage != null) stage.run("window.edges&&edges(" + top + "," + bottom + ")");
     }
     if (f != full) {
       full = f;
       rest();
     }
   }
+
+  private final Runnable ask =
+      new Runnable() {
+        @Override
+        public void run() {
+          if (stage == null) return;
+          if (!off) around("asked", windows.getCurrentWindowMetrics().getWindowInsets());
+          main.postDelayed(this, 500);
+        }
+      };
 
   /** What the page says. */
   final class Says {
@@ -296,6 +317,7 @@ public final class Over extends Service {
       wide = big;
       see();
     }
+    if (wide) everything.invalidate();
   }
 
   private void see() {
@@ -320,7 +342,7 @@ public final class Over extends Service {
       if (s.isAttachedToWindow() || s.there) windows.updateViewLayout(s, where(s.x, s.y, side, side));
       else windows.addView(s, where(s.x, s.y, side, side));
       s.there = true;
-      s.drawn = false;
+      s.drawn = s.seen = false;
       s.invalidate();
     } else if (spare.size() < SPARE) {
       s.setVisibility(View.GONE);
@@ -348,7 +370,7 @@ public final class Over extends Service {
 
   private final class Square extends View {
     int x, y;
-    boolean there, drawn;
+    boolean there, drawn, seen;
 
     Square(Context c) {
       super(c);
@@ -356,8 +378,15 @@ public final class Over extends Service {
 
     @Override
     protected void onDraw(Canvas c) {
-      if (Log.isLoggable("mascots-at", Log.DEBUG) && !drawn) Log.d("mascots-sq", "first draw at " + x + "," + y + " " + (picture != null) + " " + getVisibility());
-      drawn = true;
+      if (!drawn) {
+        drawn = true;
+        main.postDelayed(
+            () -> {
+              seen = drawn;
+              if (wide) everything.invalidate();
+            },
+            100);
+      }
       if (picture == null || !solid) return;
       from.set(x, Math.max(0, y), Math.min(w, x + side), y + side);
       to.set(0, from.top - y, from.width(), side);
@@ -374,7 +403,7 @@ public final class Over extends Service {
     }
   }
 
-  /** Lies under the squares and shows the same there, so there is no hole while a new square isn't on the screen yet. */
+  /** Lies under the squares, and leaves them out once they are on the screen. */
   private final class Everything extends View {
     Everything(Context c) {
       super(c);
@@ -383,6 +412,7 @@ public final class Over extends Service {
     @Override
     protected void onDraw(Canvas c) {
       if (picture == null) return;
+      if (solid) for (Square s : squares.values()) if (s.seen) c.clipOutRect(s.x, s.y, s.x + side, s.y + side);
       c.drawBitmap(picture, 0, 0, paint);
     }
   }

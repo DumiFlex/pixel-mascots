@@ -53,8 +53,8 @@ own '{"solid":true}'; go
 run "store.set({wander:'lots'});console.log('scene '+store.world.together.start('race',store.world.pets[0]))"; go & sleep 1; film over 14; wait
 echo "windows of ours: $(adb shell dumpsys window windows | grep -c 'Window{.*Pixel Mascots')"
 adb logcat -d -s mascots | grep scene
-echo "keyboard:"; home --ez keys true; for i in 1 2 3 4; do sleep 4; shot 5-keyboard-$i; done; adb logcat -d -v time -s mascots-at mascots-sq | tail -40; adb logcat -d -s mascots | grep around | tail -4; adb shell dumpsys input_method | grep -m3 -E "mInputShown|mImeWindowVis|inputShown"; adb shell input keyevent BACK; sleep 5; shot 5b-keyboard-gone; go
-echo "full screen:"; home --ez full true; sleep 5; shot 6-full; home --ez full false; sleep 2; shot 7-back; adb logcat -d -s mascots | grep around | tail -4
+echo "keyboard:"; home --ez keys true; sleep 3; adb shell input tap 200 165; for i in 1 2 3; do sleep 4; shot 5-keyboard-$i; done; adb logcat -d -s mascots | grep around | tail -12; adb shell dumpsys input_method | grep -m3 -E "mInputShown|mImeWindowVis|inputShown"; adb shell input keyevent BACK; sleep 5; shot 5b-keyboard-gone; go
+echo "full screen:"; home --ez full true; sleep 5; shot 6-full; home --ez full false; sleep 2; shot 7-back; adb logcat -d -s mascots | grep around | tail -12
 go; sleep 4
 L=$(adb logcat -d -s mascots-at | tail -1 | sed 's/.*: //' | cut -d';' -f1); echo "drag from $L"
 IFS=, read -r x y w h <<< "$L"
