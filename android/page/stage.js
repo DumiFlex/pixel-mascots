@@ -11,7 +11,9 @@ const { phone } = window,
   back = document.getElementById('back'),
   DOT = 3, // px: a drawn pixel of the wallpaper
   SPARE = 10, // px around everything, so there is a window before somebody gets there
-  WIDE = 0.45; // of the screen: what is wider than that isn't put into small windows
+  WIDE = 0.45, // of the screen: what is wider than that isn't put into small windows
+  TINY = 12, // px: confetti and sparks aren't either, there are many and nobody taps them
+  DRAWN = 'canvas, .pxm-say, .pxm-track, .pxm-line, .pxm-extra, svg, img';
 
 /* Where in a canvas something is drawn: most of them are far larger than whoever is in them */
 const inked = new WeakMap(),
@@ -104,12 +106,15 @@ function look() {
   requestAnimationFrame(look);
   const list = [];
   let big = false;
-  for (const e of layer.querySelectorAll('canvas, .pxm-say, svg, img')) {
+  for (const e of layer.querySelectorAll(DRAWN)) {
     if (e.closest('.pxm-say') && !e.matches('.pxm-say')) continue;
     const s = getComputedStyle(e);
     if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') continue;
+    const say = e.matches('.pxm-say'),
+      picture = e.matches('canvas, svg, img');
+    if (!say && !picture && s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)' && !e.textContent.trim()) continue;
     const r = e.getBoundingClientRect(),
-      i = e.tagName === 'CANVAS' ? inked.get(e) : [0, 0, 1, 1];
+      i = inked.has(e) ? inked.get(e) : [0, 0, 1, 1];
     if (!i || !r.width || !r.height) continue;
     /* somebody who looks the other way is the same picture turned round */
     const turned = new DOMMatrix(s.transform).a < 0,
@@ -119,11 +124,9 @@ function look() {
       w = (c - a) * r.width,
       h = (i[3] - i[1]) * r.height;
     if (x > innerWidth || y > innerHeight || x + w < 0 || y + h < 0) continue;
-    if (w > innerWidth * WIDE || h > innerHeight * WIDE) {
-      if (!e.matches('.pxm-say')) {
-        big = true;
-        continue;
-      }
+    if (!say && (w > innerWidth * WIDE || h > innerHeight * WIDE || (!picture && w < TINY && h < TINY))) {
+      big = true;
+      continue;
     }
     list.push(
       [(x - SPARE) * ratio, (y - SPARE) * ratio, (w + 2 * SPARE) * ratio, (h + SPARE) * ratio].map(n => Math.round(n / 8) * 8),

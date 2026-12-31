@@ -18,7 +18,7 @@ for m in re.finditer(r'<node[^>]*>',t):
     b=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)',s).group(1))));print((b[0]+b[2])//2,(b[1]+b[3])//2);break
 " "$1"); echo "  press $1 at $b"; [ -n "$b" ] && adb shell input tap $b; sleep 3; adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml $O/u.xml > /dev/null; }
 adb wait-for-device
-adb shell settings put global window_animation_scale 1
+adb shell settings put global window_animation_scale 1; adb shell settings put global transition_animation_scale 1; adb shell settings put global animator_duration_scale 1
 adb shell settings put global stay_on_while_plugged_in 7
 adb install -r -g out/try.apk
 adb shell appops set $A SYSTEM_ALERT_WINDOW allow
@@ -44,19 +44,19 @@ go; sleep 6; shot 2-home
 load "standing about"
 adb shell am start -W -a android.intent.action.SHOW_ALARMS > /dev/null; sleep 4; shot 3-clock
 echo "a tap beside them, on Chrome:"; go; look; press 'text="Phone"|text="Photos"'; echo "  now in front: $(front)"
-own '{\"solid\":false}'; go; shot 4-see-through; look; echo "a tap through the see-through one:"; press 'text="Photos"|text="Phone"'; echo "  now in front: $(front)"
-own '{\"solid\":true}'; go
-run "store.world.pets.forEach(p=>p.go&&store.world.together.play('chase',p,true))" ; go & sleep 1; film over 12; wait
+run "store.world.pets[1].say('Nobody cuts off what I say here',()=>{},9000)"; go; shot 3b-bubble
+own '{"solid":false}'; go; shot 4-see-through; look; echo "a tap through the see-through one:"; press 'text="Photos"|text="Phone"'; echo "  now in front: $(front)"
+own '{"solid":true}'; go
+run "store.set({wander:'lots'});console.log('scene '+store.world.together.start('race',store.world.pets[0]))"; go & sleep 1; film over 14; wait
 echo "windows of ours: $(adb shell dumpsys window windows | grep -c 'Window{.*Pixel Mascots')"
-adb logcat -d -s mascots-at | awk '{print $NF?$7:""}' | sort -n | uniq -c | tail -12
-echo "keyboard:"; adb shell am start -W -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact > /dev/null; sleep 4; look; press 'text="First name"'; sleep 4; shot 5-keyboard; adb logcat -d -s mascots | grep around | tail -4
-adb shell input keyevent BACK; adb shell input keyevent BACK; go
-echo "full screen:"; home --ez full true; sleep 2; shot 6-full; home --ez full false; sleep 2; shot 7-back
+adb logcat -d -s mascots | grep scene
+echo "keyboard:"; home --ez keys true; sleep 4; shot 5-keyboard; adb logcat -d -s mascots | grep around | tail -4; adb shell input keyevent BACK; sleep 3; shot 5b-keyboard-gone; go
+echo "full screen:"; home --ez full true; sleep 2; shot 6-full; home --ez full false; sleep 2; shot 7-back; adb logcat -d -s mascots | grep around | tail -4
 go; sleep 4
 L=$(adb logcat -d -s mascots-at | tail -1 | sed 's/.*: //' | cut -d';' -f1); echo "drag from $L"
 IFS=, read -r x y w h <<< "$L"
 film drag 6 & sleep 1; adb shell input draganddrop $((x+w/2)) $((y+h-50)) $((W/2)) $((HI/3)) 1500; wait
-run "store.world.together.play('party',store.world.pets[0],true)"; go & sleep 1; film party 12 & load "a party"; wait; shot 8-party
+run "console.log('scene '+store.world.together.start('party',store.world.pets[0]))"; go & sleep 1; film party 12 & load "a party"; wait; shot 8-party
 adb shell dumpsys meminfo $A | grep -E "TOTAL PSS|TOTAL RSS" | head -2
 adb shell input keyevent SLEEP; sleep 2; load "screen off"; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 3; shot 9-awake
 echo "wallpaper:"; home --ez out false; home --ez paper true; sleep 7; shot w1-preview

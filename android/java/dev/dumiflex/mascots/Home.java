@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -56,6 +57,7 @@ public final class Home extends Activity {
       if (i.getBooleanExtra("full", false)) getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
       else getWindow().getInsetsController().show(WindowInsets.Type.systemBars());
     }
+    if (i.hasExtra("keys")) web.postDelayed(() -> { web.requestFocus(); web.evaluateJavascript("{const i=document.createElement('input');document.body.prepend(i);i.focus()}", null); getSystemService(InputMethodManager.class).showSoftInput(web, 0); }, 500);
     if (i.hasExtra("run") && Over.now != null) Over.now.run(i.getStringExtra("run"));
   }
 
