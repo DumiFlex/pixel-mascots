@@ -24,7 +24,7 @@ final class Stage {
   private final VirtualDisplay display;
   private final Presentation window;
   final WebView web;
-  private final Consumer<String> ear = own -> run("own(" + JSONObject.quote(own) + ")");
+  private final Consumer<String> ear = own -> run("window.own&&own(" + JSONObject.quote(own) + ")");
 
   /** says: what the page can call, as `phone`. query: how the page starts. */
   @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})

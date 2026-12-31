@@ -130,7 +130,7 @@ public final class Over extends Service {
       squares.clear();
       wide = false;
       see();
-    } else stage.run("again()");
+    } else stage.run("window.again&&again()");
   }
 
   private void begin() {
@@ -236,7 +236,7 @@ public final class Over extends Service {
     if (b != bottom || bars.top != top) {
       bottom = b;
       top = bars.top;
-      if (stage != null) stage.run("edges(" + top + "," + bottom + "," + (keys.bottom > 0) + ")");
+      if (stage != null) stage.run("window.edges&&edges(" + top + "," + bottom + "," + (keys.bottom > 0) + ")");
     }
     if (f != full) {
       full = f;

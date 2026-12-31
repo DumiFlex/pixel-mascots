@@ -52,6 +52,10 @@ public final class Home extends Activity {
     if (i.hasExtra("own")) Kept.write(this, i.getStringExtra("own"));
     if (i.hasExtra("out")) out(i.getBooleanExtra("out", false));
     if (i.hasExtra("paper")) new Says().paper();
+    if (i.hasExtra("full")) {
+      if (i.getBooleanExtra("full", false)) getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
+      else getWindow().getInsetsController().show(WindowInsets.Type.systemBars());
+    }
     if (i.hasExtra("run") && Over.now != null) Over.now.run(i.getStringExtra("run"));
   }
 

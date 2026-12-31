@@ -55,7 +55,7 @@ public final class Paper extends WallpaperService {
       Insets b = i.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
       top = b.top;
       bottom = b.bottom;
-      if (stage != null) stage.run("edges(" + top + "," + bottom + ",false)");
+      if (stage != null) stage.run("window.edges&&edges(" + top + "," + bottom + ",false)");
     }
 
     final class Says {

@@ -3,7 +3,7 @@ import { packs } from '../../player/all.js';
 import { cut, nameOf } from '../../player/backgrounds/index.js';
 import { still } from '../../player/tidy.js';
 import { paint } from '../../player/animator.js';
-import { MOST, SCENES, SIZES, choice } from './own.js';
+import { GROUNDS, MOST, SCENES, SIZES, choice } from './own.js';
 
 const { phone } = window,
   $ = id => document.getElementById(id);
@@ -58,6 +58,7 @@ for (const s of SCENES) {
   cut(s, 90, 150, { feet: 132 }).onto(c);
   button($('scene'), nameOf(s), s, () => keep({ scene: s }), c);
 }
+for (const g of Object.keys(GROUNDS)) button($('ground'), g, g, () => keep({ ground: g }));
 $('out').onclick = () => phone.out(!phone.out());
 $('paper').onclick = () => phone.paper();
 
@@ -78,6 +79,7 @@ function show() {
   mark('who', x => own.who.includes(x));
   mark('size', x => x === own.size);
   mark('solid', x => x === String(own.solid));
+  mark('ground', x => x === own.ground);
   mark('scene', x => x === own.scene);
 }
 window.fresh = show;

@@ -2,7 +2,7 @@
    the bars and the keyboard are. Over other apps this page says in return where something is to be seen, see Over.java. */
 import { createMascots, css, packs } from '../../player/all.js';
 import { FEET, HIGH, SPEED, cut } from '../../player/backgrounds/index.js';
-import { choice } from './own.js';
+import { GROUNDS, choice } from './own.js';
 
 const { phone } = window,
   q = new URLSearchParams(location.search),
@@ -53,11 +53,12 @@ window.store = store;
 const ratio = devicePixelRatio;
 let top = 0,
   bottom = 0;
+const ground = () => bottom + (paper ? 10 + innerHeight * GROUNDS[own.ground] : 0);
 window.edges = (t, b) => {
   top = t / ratio;
   bottom = b / ratio;
   layer.style.top = `${top}px`;
-  layer.style.bottom = `${bottom + (paper ? 10 : 0)}px`;
+  layer.style.bottom = `${ground()}px`;
   draw();
 };
 window.own = text => {
@@ -67,6 +68,7 @@ window.own = text => {
 /* Over other apps they are there already: then nobody is in the wallpaper as well */
 const here = () => !paper || q.has('preview') || !phone.out();
 function apply() {
+  layer.style.bottom = `${ground()}px`;
   store.set({ pets: own.who, size: own.size, bubbles: own.bubbles });
   if (here() && !stop) stop = store.mount(layer);
   else if (!here() && stop) {
@@ -81,7 +83,7 @@ function draw() {
   if (!paper) return;
   const w = Math.ceil(innerWidth / DOT),
     h = Math.ceil(innerHeight / DOT),
-    feet = Math.round((innerHeight - bottom - 10) / DOT);
+    feet = Math.round((innerHeight - ground()) / DOT);
   if (w < 20 || h < HIGH - FEET) return;
   const p = cut(own.scene, w, h, { f, feet, dark: false });
   back.width = w;
