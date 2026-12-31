@@ -12,7 +12,7 @@ let bytes = 0,
 function alone() {
   worker?.terminate();
   worker = null;
-  here ||= import('./film-draw.mjs?v=138');
+  here ||= import('./film-draw.mjs?v=139');
   for (const [k, { of, done }] of waiting) {
     waiting.delete(k);
     onPage(of).then(done);
@@ -22,7 +22,7 @@ const onPage = of => here.then(({ drawn }) => drawn(of)).catch(() => null);
 function ask(of) {
   if (!worker && !here)
     try {
-      worker = new Worker(new URL('./film-worker.mjs?v=138', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('./film-worker.mjs?v=139', import.meta.url), { type: 'module' });
       let ready = false;
       worker.onmessage = ({ data }) => {
         ready ||= !!data.ready;

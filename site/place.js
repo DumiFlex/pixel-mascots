@@ -1,8 +1,8 @@
 /* Where the mascots are on their own pages: at home between the neighbours, in a place of their own, or on a trip. It is drawn
    before the player is there, because that is a big file. */
 import { FEET, HIGH, NAMES, OWN, SPEED, TRIPS, cut } from '../dist/parts/backgrounds.mjs';
-import { scene as columns } from './columns.js?v=138';
-import { branch, landing, outside } from './outside.js?v=138';
+import { scene as columns } from './columns.js?v=139';
+import { branch, landing, outside } from './outside.js?v=139';
 
 const $ = id => document.getElementById(id),
   id = document.body.dataset.mascot,
