@@ -43,11 +43,17 @@ home; sleep 4; shot 1-app
 home --ez out true
 go; sleep 6; shot 2-home
 load "standing about"
-F="{let n=0,t=performance.now();const g=()=>{n++;const d=performance.now()-t;d<5000?requestAnimationFrame(g):console.log('frames '+Math.round(n*1000/d)+' a second, WHO, '+document.visibilityState)};g()}"
-run "${F/WHO/stage}"; sleep 6; adb shell "am start -W -n $A/$H --es here \"${F/WHO/our own page}\"" > /dev/null; sleep 7
-home --ez out false; adb shell "am start -W -n $A/$H --es here \"${F/WHO/our own page, nobody out}\"" > /dev/null; sleep 7; home --ez out true; sleep 5
-run "store.world.together.start('party',store.world.pets[0]);${F/WHO/stage at a party}"; go; sleep 5
+F="{let n=0,t=performance.now();const g=()=>{n++;const d=performance.now()-t;d<5000?requestAnimationFrame(g):console.log('frames '+Math.round(n*1000/d)+' a second, WHO')};g()}"
+speed() { local n="$1"; shift; home --ez out false "$@"; home --ez out true; sleep 3; run "store.set({wander:'lots'});store.world.together.start('race',store.world.pets[0])"; go; sleep 3; adb shell "am start -W -n $A/$H --es run \"${F/WHO/$n}\"" > /dev/null; adb shell input keyevent HOME; sleep 7; }
+speed "small squares"
+speed "drawn but not shown" --ez hidden true
+speed "large squares" --ez hidden false --ei square 112
+speed "half as fine, large squares" --ef scale 0.5
+own '{"solid":false}'; speed "see-through, one window" --ef scale 1
+speed "see-through, half as fine" --ef scale 0.5
+own '{"solid":true}'; home --ez out false --ef scale 1 --ei square 56; home --ez out true; sleep 3
 adb logcat -d -s mascots | grep -E "frames|pictures"; adb shell uptime; uptime; nproc
+[ -n "${ONLY_SPEED:-1}" ] && exit 0
 adb shell am start -W -a android.intent.action.SHOW_ALARMS > /dev/null; sleep 4; shot 3-clock
 echo "a tap beside them, on Chrome:"; go; look; press 'text="Phone"|text="Photos"'; echo "  now in front: $(front)"
 run "store.world.pets[1].say('Nobody cuts off what I say here',()=>{},9000)"; go; shot 3b-bubble

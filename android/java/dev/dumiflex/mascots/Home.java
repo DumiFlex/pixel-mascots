@@ -55,6 +55,9 @@ public final class Home extends Activity {
   /** Only in the version for try/try.sh, which can be debugged: what is chosen, and whether they are out. */
   private void told(Intent i) {
     if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+    if (i.hasExtra("square")) Over.square = i.getIntExtra("square", 56);
+    if (i.hasExtra("scale")) Over.scale = i.getFloatExtra("scale", 1);
+    if (i.hasExtra("hidden")) Over.hidden = i.getBooleanExtra("hidden", false);
     if (i.hasExtra("own")) Kept.write(this, i.getStringExtra("own"));
     if (i.hasExtra("out")) out(i.getBooleanExtra("out", false));
     if (i.hasExtra("paper")) new Says().paper();

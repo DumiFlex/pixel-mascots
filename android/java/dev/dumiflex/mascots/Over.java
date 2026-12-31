@@ -24,6 +24,7 @@ import android.media.Image;
 import android.media.ImageReader;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
@@ -51,8 +52,10 @@ import org.json.JSONObject;
  */
 public final class Over extends Service {
   static Over now;
-  private static final int SQUARE = 56, // dp
-      SPARE = 6; // windows kept for the next square
+  static int square = 56; // dp
+  static float scale = 1; // how large they are drawn, against the screen
+  static boolean hidden; // for measuring: drawn, but not shown
+  private static final int SPARE = 6; // windows kept for the next square
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Map<Integer, Square> squares = new HashMap<>();
   private final ArrayDeque<Square> spare = new ArrayDeque<>();
@@ -62,6 +65,7 @@ public final class Over extends Service {
   private WindowManager windows;
   private Stage stage;
   private ImageReader reader;
+  private HandlerThread drawer;
   private Bitmap picture;
   private Everything everything;
   private View probe;
@@ -140,11 +144,13 @@ public final class Over extends Service {
     w = b.width();
     h = b.height();
     int dpi = getResources().getConfiguration().densityDpi;
-    side = Math.round(SQUARE * dpi / 160f);
+    side = Math.round(square * dpi / 160f);
     across = w / side + 1;
     solid = solidIn(Kept.read(this));
-    reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 5, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE | HardwareBuffer.USAGE_GPU_COLOR_OUTPUT);
-    reader.setOnImageAvailableListener(this::show, main);
+    reader = ImageReader.newInstance(Math.round(w * scale), Math.round(h * scale), PixelFormat.RGBA_8888, 6, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE | HardwareBuffer.USAGE_GPU_COLOR_OUTPUT);
+    drawer = new HandlerThread("pictures");
+    drawer.start();
+    reader.setOnImageAvailableListener(this::take, new Handler(drawer.getLooper()));
     everything = new Everything(c);
     WindowManager.LayoutParams p = where(0, 0, w, h);
     p.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
@@ -152,7 +158,7 @@ public final class Over extends Service {
     everything.setVisibility(View.GONE);
     windows.addView(everything, p);
     look(c);
-    stage = new Stage(this, reader.getSurface(), w, h, dpi, "over", new Says());
+    stage = new Stage(this, reader.getSurface(), Math.round(w * scale), Math.round(h * scale), Math.round(dpi * scale), "over", new Says());
     Kept.hear(ear);
     main.postDelayed(ask, 500);
   }
@@ -163,6 +169,7 @@ public final class Over extends Service {
     main.removeCallbacks(ask);
     heard.clear();
     reader.setOnImageAvailableListener(null, null);
+    drawer.quitSafely();
     stage.end();
     stage = null;
     for (Square s : squares.values()) windows.removeViewImmediate(s);
@@ -247,7 +254,7 @@ public final class Over extends Service {
     if (b != bottom || bars.top != top) {
       bottom = b;
       top = bars.top;
-      if (stage != null) stage.run("window.edges&&edges(" + top + "," + bottom + ")");
+      if (stage != null) stage.run("window.edges&&edges(" + top * scale + "," + bottom * scale + ")");
     }
     if (f != full) {
       full = f;
@@ -276,7 +283,7 @@ public final class Over extends Service {
 
     @JavascriptInterface
     public String edges() {
-      return "[" + Math.max(0, top) + "," + Math.max(0, bottom) + "]";
+      return "[" + Math.max(0, top) * scale + "," + Math.max(0, bottom) * scale + "]";
     }
 
     /** Where they are: `x,y,w,h;…` in pixels, and whether there is something too big for squares. */
@@ -296,10 +303,11 @@ public final class Over extends Service {
   private void place(String boxes, boolean big) {
     if (stage == null || off || full) return;
     Set<Integer> want = new HashSet<>();
+    if (hidden) boxes = "";
     for (String s : boxes.split(";")) {
       if (s.isEmpty()) continue;
       String[] a = s.split(",");
-      int x0 = Math.max(0, Integer.parseInt(a[0])), y0 = Math.max(0, Integer.parseInt(a[1])), x1 = Math.min(w, Integer.parseInt(a[0]) + Integer.parseInt(a[2])), y1 = Math.min(h, Integer.parseInt(a[1]) + Integer.parseInt(a[3]));
+      int ax = Math.round(Integer.parseInt(a[0]) / scale), ay = Math.round(Integer.parseInt(a[1]) / scale), x0 = Math.max(0, ax), y0 = Math.max(0, ay), x1 = Math.min(w, ax + Math.round(Integer.parseInt(a[2]) / scale)), y1 = Math.min(h, ay + Math.round(Integer.parseInt(a[3]) / scale));
       if (x1 <= x0 || y1 <= y0) continue;
       /* counted from the bottom, where they mostly are: then somebody standing there is in one row */
       for (int r = (h - y1) / side; r <= (h - y0 - 1) / side; r++) for (int q = x0 / side; q <= (x1 - 1) / side; q++) want.add(r * across + q);
@@ -323,7 +331,7 @@ public final class Over extends Service {
   }
 
   private void see() {
-    if (everything != null) everything.setVisibility((wide || !solid) && !off && !full ? View.VISIBLE : View.GONE);
+    if (everything != null) everything.setVisibility((wide || !solid) && !hidden && !off && !full ? View.VISIBLE : View.GONE);
   }
 
   private WindowManager.LayoutParams where(int x, int y, int w, int h) {
@@ -352,14 +360,25 @@ public final class Over extends Service {
     } else windows.removeViewImmediate(s);
   }
 
-  /** The next picture of the page is there. The one before is kept until nobody can be drawing it any more. */
-  private void show(ImageReader r) {
-    Image i = r.acquireLatestImage();
-    if (i == null) return;
+  /** The next picture of the page is there. Waiting until it is finished happens beside the main thread. */
+  private void take(ImageReader r) {
+    Image i;
     try {
+      i = r.acquireLatestImage();
+      if (i == null) return;
       if (Build.VERSION.SDK_INT >= 33) i.getFence().awaitForever();
     } catch (Exception e) {
       Log.w("mascots", e);
+      return;
+    }
+    main.post(() -> show(r, i));
+  }
+
+  /** The one before is kept until nobody can be drawing it any more. */
+  private void show(ImageReader r, Image i) {
+    if (r != reader || stage == null) {
+      i.close();
+      return;
     }
     try (HardwareBuffer b = i.getHardwareBuffer()) {
       picture = Bitmap.wrapHardwareBuffer(b, null);
@@ -391,8 +410,8 @@ public final class Over extends Service {
             100);
       }
       if (picture == null || !solid) return;
-      from.set(x, Math.max(0, y), Math.min(w, x + side), y + side);
-      to.set(0, from.top - y, from.width(), side);
+      to.set(0, Math.max(0, -y), Math.min(w, x + side) - x, side);
+      from.set(Math.round(x * scale), Math.round((y + to.top) * scale), Math.round((x + to.right) * scale), Math.round((y + side) * scale));
       c.drawBitmap(picture, from, to, paint);
     }
 
@@ -400,6 +419,7 @@ public final class Over extends Service {
     public boolean onTouchEvent(MotionEvent e) {
       MotionEvent m = MotionEvent.obtain(e);
       m.offsetLocation(x, y);
+      if (scale != 1) m.setLocation(m.getX() * scale, m.getY() * scale);
       if (stage != null) stage.touch(m);
       m.recycle();
       return true;
@@ -416,7 +436,8 @@ public final class Over extends Service {
     protected void onDraw(Canvas c) {
       if (picture == null) return;
       if (solid) for (Square s : squares.values()) if (s.seen) c.clipOutRect(s.x, s.y, s.x + side, s.y + side);
-      c.drawBitmap(picture, 0, 0, paint);
+      to.set(0, 0, w, h);
+      c.drawBitmap(picture, null, to, paint);
     }
   }
 }
