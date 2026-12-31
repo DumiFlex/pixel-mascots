@@ -1189,7 +1189,7 @@ const HOLDS = { bell: [.5, 0], fan: [.5, 1], fork: [.5, 1], baton: [1, .5], stam
 /* what they call a thing of somebody else is 'whose what'; one that says itself where its grip is (player/twists.js) is held there */
 /* a grip in thin air, beside an aerial for one, goes to the nearest bit of the thing itself */
 const onIt = (pic, x, y) => { let best = [Math.round(x), Math.round(y)], far = Infinity; pic.px.forEach((c, i) => { const u = i % pic.w, v = Math.floor(i / pic.w), n = Math.hypot(u - x, v - y); if (c && n < far) { far = n; best = [u, v]; } }); return far > 2 ? { x: best[0], y: best[1] } : { x: Math.round(x), y: Math.round(y) }; };
-const holdOf = id => (held[id + MIRROR] ??= (() => { const pic = crop(l => ITEMS[id](l, 30, 50)), own = ITEMS[id].grip, [x, y, turn = 0] = HOLDS[id] || HOLDS[id.split(' ').pop()] || [.5, 0]; return own ? { ...pic, turn: 0, x: 30 + OX + own[0] - pic.x0, y: 50 + OY + own[1] - pic.y0 } : { ...pic, turn, ...onIt(pic, x * (pic.w - 1), y * (pic.h - 1)) }; })());
+const holdOf = id => { const n = id + MIRROR, f = ITEMS[id]; return held[n]?.f === f ? held[n] : (held[n] = { ...(() => { const pic = crop(l => ITEMS[id](l, 30, 50)), own = ITEMS[id].grip, [x, y, turn = 0] = HOLDS[id] || HOLDS[id.split(' ').pop()] || [.5, 0]; return own ? { ...pic, turn: 0, x: 30 + OX + own[0] - pic.x0, y: 50 + OY + own[1] - pic.y0 } : { ...pic, turn, ...onIt(pic, x * (pic.w - 1), y * (pic.h - 1)) }; })(), f }); }; // f: what is lent to him can be another thing under the same name
 /* k 1: at x, y in his mouth. k 0: on the floor with its bottom middle at fx, fy. In between it is on its way */
 const hold = (d, id, x, y, k = 1, fx = 0, fy = 55) => {
   if (!ITEMS[id]) return;

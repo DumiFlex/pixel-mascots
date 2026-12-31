@@ -2,7 +2,7 @@
    scenes in pranks.js. The one who starts them has the drawings for it (listen, unfinished, tailrest); who else is in it can be
    anybody. */
 import { clamp } from './rules.js';
-import { hill, lerp } from './util.js';
+import { ease, hill, lerp } from './util.js';
 import { aside, face } from './pranks.js';
 
 const has = (p, state) => !!p.pack.states[state],
@@ -15,8 +15,8 @@ const has = (p, state) => !!p.pack.states[state],
     await s.wait(ms);
   };
 
-/* A wire that hangs between two points, in whole pixels, with its outline. Gives the picture, and where on it something is that
-   has come so far, 0 to 1 */
+/* A wire that hangs between two points, in whole pixels, with its outline. Gives its pixels in a picture of w by h, and where on
+   it something is that has come so far, 0 to 1 */
 const WIRES = [
   ['#8b62e0', '#c9b2ff'],
   ['#3fa7a0', '#9be8dc'],
@@ -24,17 +24,13 @@ const WIRES = [
   ['#d9588c', '#ffb0cf'],
   ['#5b8cff', '#b4ccff'],
 ];
-const wire = (dx, dy, [base, light]) => {
-  const w = Math.max(4, Math.round(Math.abs(dx))) + 4,
-    sag = clamp(w / 5, 3, 12),
-    path = t => [2 + (w - 5) * (dx < 0 ? 1 - t : t), lerp(0, dy, t) + sag * hill(t)],
-    low = Math.min(0, dy),
-    h = Math.ceil(Math.abs(dy) + sag) + 6,
+const wire = (w, h, [x0, y0], [x1, y1], [base, light]) => {
+  const far = Math.abs(x1 - x0),
+    sag = clamp(far / 5, Math.min(3, far), 12),
+    path = t => [lerp(x0, x1, t), lerp(y0, y1, t) + sag * hill(t)],
     px = Array(w * h).fill(null),
-    dots = Array.from({ length: w * 3 }, (_, i) => path(i / (w * 3 - 1))).map(([x, y]) => [
-      Math.round(x),
-      Math.round(y - low) + 2,
-    ]),
+    n = Math.ceil(far + Math.abs(y1 - y0)) * 3 + 2,
+    dots = Array.from({ length: n }, (_, i) => path(i / (n - 1)).map(Math.round)),
     dot = (r, c) => {
       for (const [x, y] of dots)
         for (let v = -r; v <= r; v++)
@@ -44,8 +40,30 @@ const wire = (dx, dy, [base, light]) => {
     };
   dot(2, '#17131f');
   dot(1, base);
-  for (const [x, y] of dots) px[Math.max(0, y - 1) * w + x] = light;
-  return { pic: { w, h, px }, path, low };
+  for (const [x, y] of dots) if (x >= 0 && x < w && y > 0 && y <= h) px[(y - 1) * w + x] = light;
+  return { px, path };
+};
+/* One he has for the two of them. It runs out of his paws to the first, and then the other end goes to the second: pull(k), k
+   from 0 to 1, and back again. In pixels, from a corner that has room for all of it */
+const cable = (s, p, q, next, port, colours) => {
+  const u = s.u,
+    all = [port(p, q), port(q, next), port(next, q)],
+    x = Math.min(...all.map(a => a[0])) - 4 * u,
+    y = Math.min(...all.map(a => a[1])) - 4 * u,
+    [from, a, b] = all.map(([v, w]) => [(v - x) / u, (w - y) / u]),
+    w = Math.ceil(Math.max(from[0], a[0], b[0])) + 4,
+    h = Math.ceil(Math.max(from[1], a[1], b[1])) + 16,
+    mid = (k, c, d) => [lerp(c[0], d[0], k), lerp(c[1], d[1], k)],
+    draw = k => wire(w, h, mid(ease(clamp(k / 0.6, 0, 1)), from, a), mid(ease(clamp((k - 0.5) / 0.5, 0, 1)), from, b), colours),
+    prop = s.prop({ w, h, px: draw(0).px }, x + (w * u) / 2, y + h * u, '', { of: [q, next] }),
+    { path } = draw(1);
+  return {
+    q,
+    next,
+    pull: k => prop.show(draw(k).px),
+    away: () => prop.away(0),
+    at: t => [x + path(t)[0] * u, y + path(t)[1] * u],
+  };
 };
 const SPARK = { w: 5, h: 5, px: [...'..y...ywy.ywwwy.ywy...y..'].map(c => ({ y: '#ffd45e', w: '#ffffff' })[c] || null) };
 /* what everybody is in there, one after the other */
@@ -99,15 +117,13 @@ export const DROWSY = {
         if (!g.here) continue;
         const q = g.pet,
           next = chain.slice(i + 1).find(o => o.here)?.pet || p,
-          [x0, y0] = port(q, next),
-          [x1, y1] = port(next, q),
-          w = wire((x1 - x0) / u, (y1 - y0) / u, WIRES[i % WIRES.length]),
-          high = w.pic.h * u,
-          prop = s.prop(w.pic, (x0 + x1) / 2, Math.min(y0, y1) - 2 * u + high, '', { of: [q, next] });
-        s.sound('snap', { x: x0 });
-        wires.push({ q, next, at: t => [x0 + (x1 - x0) * t, Math.min(y0, y1) + (w.path(t)[1] - w.low) * u], prop });
+          w = cable(s, p, q, next, port, WIRES[i % WIRES.length]);
+        s.sound('whoosh', { x: p.x, loud: 0.4 });
+        await s.carry(460, w.pull);
+        s.sound('snap', { x: q.x });
+        wires.push(w);
         s.says(p, PARTS[i % PARTS.length], 1250);
-        await s.wait(chain.length > 5 ? 900 : 1350);
+        await s.wait(chain.length > 5 ? 700 : 1100);
       }
       await says(s, p, 'And I am the output. I just have to wait.', 2100);
       s.set('idle');
@@ -144,7 +160,8 @@ export const DROWSY = {
         await says(s, p, 'Is it done? I heard nothing.', 2000);
       }
       s.sound('unknot');
-      for (const w of wires) w.prop.away(260);
+      await s.carry(460, t => wires.forEach(w => w.pull(1 - t)));
+      for (const w of wires) w.away();
       s.world.count(p, 'wired');
     },
   },

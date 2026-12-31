@@ -99,3 +99,39 @@ for (const [id, move] of OWN)
     assert.ok(own(p.draw('idle', 3, { from: there, mix: 0.8 })) < all * 0.8, 'it is still there just before the end');
     assert.ok(own(p.draw('idle', 0, { from: there, mix: 0.2 })) > all * 0.2, 'it is gone at once');
   });
+
+/* What somebody brings lies there as large as it was carried, in the last picture too, and is taken up as large as it lay. And
+   what is lent to them under a name can be something else the next time. */
+for (const p of packs.filter(p => p.hands && p.anims.give && p.anims.take))
+  test(`${p.id}: what is put down and picked up keeps its size, and is what it is`, () => {
+    const lent = (color, w) => (d, x, y) => {
+        const draw = () => {
+          for (let i = 0; i < w; i++)
+            for (let j = 0; j < 8; j++) p.hands.rect(d, Math.round(x) - (w >> 1) + i, Math.round(y) - 7 + j, 1, 1, color);
+        };
+        if (p.hands.whole) p.hands.whole(x, y, draw);
+        else draw();
+      },
+      count = (id, f, color) => p.draw(id, f, { item: 'lent', cycles: 1 }).filter(c => c === color).length,
+      ends = [
+        ['give', p.total('give') - 1],
+        ['take', 0],
+      ];
+    try {
+      p.hands.items.lent = lent('#010203', 8);
+      for (const [id, f] of ends) assert.ok(count(id, f, '#010203') > 40, `${id}: it is a crumb in picture ${f}`);
+      p.hands.items.lent = lent('#030201', 12);
+      for (const [id, f] of ends) {
+        assert.equal(count(id, f, '#010203'), 0, `${id}: that was the thing before`);
+        assert.ok(count(id, f, '#030201') > 60, `${id}: it is as wide as this one`);
+      }
+    } finally {
+      delete p.hands.items.lent;
+    }
+  });
+
+test('noodle: playing ball can be broken off', () => {
+  const p = packs.find(p => p.id === 'noodle');
+  p.draw('ball', 60, {});
+  assert.ok(p.draw('idle', 1, { from: p.draw('ball', 60, {}), mix: 0.4 }).some(Boolean));
+});

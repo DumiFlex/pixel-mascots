@@ -128,8 +128,13 @@ export function spotOf(pack, id, item, dir, last = false) {
   const known = spots.get(pack),
     d = pack.turn === 'dir' ? dir : pack.faces,
     key = `${id} ${item} ${d} ${last}`;
-  if (!known.has(key)) known.set(key, look(pack, id, item, d, last));
-  return known.get(key);
+  /* something lent can be another thing under the same name */
+  const drawn = pack.hands?.items[item],
+    was = known.get(key);
+  if (was && was.drawn === drawn) return was.at;
+  const at = look(pack, id, item, d, last);
+  known.set(key, { drawn, at });
+  return at;
 }
 function look(pack, id, item, dir, last) {
   const t = trim(pack.thing(item)),
