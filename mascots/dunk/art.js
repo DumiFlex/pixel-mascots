@@ -943,14 +943,15 @@ add('eat-jelly', 'Eating', 'Bows to his jelly, and it bows back', { len: 124, on
 /* ---- his pond (player/spots/pond.js draws it, and what he throws from the moment he lets go of it) ---- */
 /* He taps the ground with his bill, and there is water. Then he goes under and comes up with something, three times */
 const TAPPED = [10, 20, 30], FETCHED = [57, 81, 105], PONDS = 128;
-const ponding = f => { const tap = TAPPED.reduce((n, t) => n + bump(f, t - 6, t, t + 2, t + 7), 0), i = FETCHED.findIndex(t => f < t + 12), t = FETCHED[i < 0 ? 2 : i], g = f - t, out = { eye: f > 110 ? 'happy' : 'calm', pool: .05, tail: f > 112 && f < 126 ? (f % 4 < 2 ? 1 : -1) : 0 };
+const ponding = f => { const tap = TAPPED.reduce((n, t) => n + bump(f, t - 6, t, t + 2, t + 7), 0), i = FETCHED.findIndex((t, n) => f < t + (n < 2 ? 5 : 12)), t = FETCHED[i < 0 ? 2 : i], OVER = { hx: -6, hy: 3, ha: -8, lean: -7 }, g = f - t, out = { eye: f > 110 ? 'happy' : 'calm', pool: .05, tail: f > 112 && f < 126 ? (f % 4 < 2 ? 1 : -1) : 0 };
   if (f < 36) return { ...pose(DOWN(12, 54, -44), tap), ...out, eye: tap > .8 ? 'half' : 'calm' };
-  return { ...glide(g, [-24, {}], [-17, DOWN(14, 60, -62, { lean: -14 })], [-12, DOWN(14, 60, -62, { lean: -14 })], [-6, { hx: 3, hy: -1, ha: 18, lean: 6 }], [-4, { hx: 3, hy: -1, ha: 18, lean: 6 }], [0, { hx: -5, hy: 0, ha: 8, lean: -5 }], [4, { hx: -6, hy: 3, ha: -8, lean: -7 }], [12, {}]), ...out, eye: g > -19 && g < -8 ? 'shut' : g > -8 && g < 6 ? 'open' : out.eye }; };
+  return { ...glide(g, ...(i ? [[-20, OVER], [-13, DOWN(14, 60, -62, { lean: -14 })]] : [[-24, {}], [-17, DOWN(14, 60, -62, { lean: -14 })]]), [-12, DOWN(14, 60, -62, { lean: -14 })], [-6, { hx: 3, hy: -1, ha: 18, lean: 6 }], [-4, { hx: 3, hy: -1, ha: 18, lean: 6 }], [0, { hx: -5, hy: 0, ha: 8, lean: -5 }], [4, OVER], [12, {}]), ...out, eye: g > -19 && g < -8 ? 'shut' : g > -8 && g < 6 ? 'open' : out.eye }; };
 const RUSH = [['#5f8f3e', '#6fae4a', '#7fbe5a', '#7fbe5a'], ['#5a3422', '#7a4a30', '#a86c44', '#a86c44']];
 const fetched = (d, f, P) => { const i = FETCHED.findIndex(t => f > t - 13 && f < t); if (i < 0) return; const [x, y] = tip(P); if (i === 2) { for (const [u, v] of [[-3, 1], [2, 2], [-1, -1]]) part(d, l => ell(l, x + u, y + v, 2.4, 1.8, 1), ['#6d6a7a', '#a09cac', '#cfccd8', '#cfccd8']); return; }
   /* he has them by the lower end, the heads ahead of him */
   const a = lerp(1.35, .95, ramp(f - FETCHED[i], -12, 0)), l = i ? [[-1, 32], [2, 26]] : [[-3, 32], [0, 40], [3, 35]], on = (o, u) => [x - 1 + o * Math.sin(a) - u * Math.cos(a), y - o * Math.cos(a) - u * Math.sin(a)];
-  part(d, t => { for (const [o, h] of l) line(t, ...on(o * .4, -3), ...on(o, h), 1); }, RUSH[0], { tidy: false }); for (const [o, h] of l) part(d, t => { for (let q = -7; q <= 0; q++) ell(t, ...on(o, h + q), 1.1, 1.1, 1); }, RUSH[1], { tidy: false }); };
+  const reeds = layer(); // they come up out of the ground with his head
+  part(reeds, t => { for (const [o, h] of l) line(t, ...on(o * .4, -3), ...on(o, h), 1); }, RUSH[0], { tidy: false }); for (const [o, h] of l) part(reeds, t => { for (let q = -7; q <= 0; q++) ell(t, ...on(o, h + q), 1.1, 1.1, 1); }, RUSH[1], { tidy: false }); lower(d, reeds, 44 * (1 - go(f - FETCHED[i], -13, -5))); };
 add('pond', 'part', 'Taps on the ground until there is a pond', { len: PONDS, once: 1, pose: ponding, held: (d, f, P) => fetched(d, f, P) });
 add('unpond', 'part', 'Puts his pond away', { len: 96, once: 1, pose: f => ponding(127 - f * 127 / 95), held: (d, f, P) => fetched(d, 127 - f * 127 / 95, P) });
 /* in it, or on a puddle of his own when it isn't there */
