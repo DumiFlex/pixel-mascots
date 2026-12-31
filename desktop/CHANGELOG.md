@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Noodle takes the time to get things out and put them away again, and after a game with you nobody rushes through a long move anymore. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
 - Fixed: on a slow computer, what you typed into a field under **Friends** or **Time** while the panel was still coming up could vanish again.
 
 ## 0.6.0

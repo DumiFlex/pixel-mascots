@@ -29,7 +29,7 @@ Object.assign(own, {
   thing: id => kit.crop(l => kit.ITEMS[id](l, 30, 50)),
   /* a thing of his own that stays on the page (player/spot.js) */
   spot: { kind: 'wires', sits: ['sleep', 'plump', 'doze'], leads: ['plump'], unpacks: { in: 'nest', out: 'unnest' }, name: 'A nest of wires', moved: ['Mind the plug.', 'I was nearly asleep.', 'It is still loading.'] },
-  games: { hand: 'stays', glad: 'proud', bite: [16, 10, 14] }, // when it plays with you, see mascots/README.md
+  games: { hand: 'stays', glad: 'party', bite: [16, 10, 14] }, // when it plays with you, see mascots/README.md
   wish: { act: 'harp', pic: 'harp-10' }, // what only he wishes for
   copies: { 'rollo:rocket': 'steal-rocket', 'bruno:zen': 'steal-zen', 'moby:orchestra': 'steal-orchestra', 'brick:qblock': 'steal-qblock' }, // whose easter egg he has a version of his own of, after he has watched it
   costume: 'hero', // what he wears among the heroes

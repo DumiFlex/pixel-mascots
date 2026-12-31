@@ -219,8 +219,8 @@ const pic = ({ w, h, px }, k) => {
   });
   return c;
 };
-/* one of its drawings, over in so many seconds at the most */
-const brief = (p, id, secs) => p.play(id, { rate: Math.max(1, p.pack.total(id) / p.pack.fps(id) / secs) });
+/* one of its drawings, over in about so many seconds: a long one takes longer, or it would look like a film on fast forward */
+const brief = (p, id, secs) => p.play(id, { rate: Math.min(1.6, Math.max(1, p.pack.total(id) / p.pack.fps(id) / secs)) });
 const hop = (s, p, high = 5) => {
   if (s.still) return;
   p.root.animate?.(

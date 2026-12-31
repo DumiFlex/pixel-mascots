@@ -65,8 +65,22 @@ export function sharpen(layer) {
   }
 }
 
-const STEPS = 5,
-  ON_AND_ON = 1e6;
+const STEPS = 5, // pictures it takes from one pose to the next
+  FAR = 8, // and when there is a long way between them: from lying down to standing up
+  ON_AND_ON = 1e6,
+  ABRUPT = ['air', 'drag', 'shaken', 'land', 'faint', 'tap', 'slip', 'scared'];
+/* somebody is thrown, falls or gets a fright: that is over in a moment */
+const abrupt = (pack, id) => !pack.states || !!pack.moves?.[id] || ABRUPT.some(k => pack.states[k]?.includes(id));
+/* Is a big part of the mascot somewhere else in the other picture? */
+export const farApart = (a, b) => {
+  let was = 0,
+    other = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i]) was++;
+    if (!a[i] !== !b[i]) other++;
+  }
+  return other > was * 0.35;
+};
 export class Animator {
   constructor(pack, canvas, still = () => false) {
     Object.assign(this, {
@@ -110,6 +124,8 @@ export class Animator {
     this.settle(false);
     if (!this.pack.anims[id]) id = this.pack.states.idle[0];
     this.from = this.pic;
+    this.was = this.id;
+    this.steps = 0;
     this.mix = this.pic && !this.still ? 0 : 1;
     if (skip) opts.lying = true;
     Object.assign(this, {
@@ -239,11 +255,17 @@ export class Animator {
       id = this.id;
     return Math.round((p.total(id) - p.intro(id) - p.outro(id)) * 0.55);
   }
+  /* a long way from the picture before to this one, and nobody in a hurry */
+  long(f, o) {
+    const { pack, id, from, was } = this;
+    return !!from && !pack.custom && !abrupt(pack, id) && !abrupt(pack, was) && farApart(from, pack.draw(id, f, o));
+  }
   draw(f, look) {
     const o = { ...this.dress, ...this.opts, ...this.bare, ...look, cycles: this.cycles };
     if (this.open) o.talk = this.open;
     if (this.mix < 1) {
-      this.mix = Math.min(1, this.mix + 1 / STEPS);
+      this.steps ||= this.long(f, o) ? FAR : STEPS;
+      this.mix = this.mix + 1 / this.steps > 0.999 ? 1 : this.mix + 1 / this.steps;
       o.from = this.from;
       o.mix = this.mix;
     }

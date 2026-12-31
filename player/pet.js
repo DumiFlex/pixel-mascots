@@ -427,6 +427,15 @@ export class Pet {
     if (state === 'quiet' && !this.quietly()) return ((this.roof && this.pack.hang?.states.idle) || this.pack.states.idle)[0];
     return one((this.roof && this.pack.hang?.states[state]) || this.pack.states[state] || this.pack.states.idle);
   }
+  /* with others waiting: one that is short by itself, if it has any. A long one would have to be hurried, and looks like it */
+  brief(state) {
+    const { pack } = this,
+      long = id => pack.total(id) / pack.fps(id),
+      all = pack.states[state] || [],
+      least = Math.max(4.5, Math.min(...all.map(long)) + 0.5),
+      short = all.filter(id => long(id) <= least);
+    return short.length ? one(short) : this.pick(state);
+  }
   idle() {
     return this.pick(this.world.calm() || this.world.together?.hush?.open ? 'quiet' : 'idle');
   }
@@ -514,7 +523,7 @@ export class Pet {
     /* the nightcap it sleeps in is still on its head */
     const next = state === 'waking' && this.pack.wakes?.[this.player.id];
     if (next) return this.play(next, { skip: true, ...o });
-    const id = this.pick(state);
+    const id = this.cast && !this.roof && BRIEF.includes(state) ? this.brief(state) : this.pick(state);
     o = this.empty(['take', 'give'].includes(state), o);
     /* with others waiting for it nobody takes a bow for seven seconds */
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp(this.pack.total(id) / this.pack.fps(id) / 3.2, 1, 1.8), ...o };

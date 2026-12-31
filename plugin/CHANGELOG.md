@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Noodle takes the time to get things out and put them away again, and after a game with you nobody rushes through a long move anymore. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
+
 ## 1.8.0 — 2026-12-30
 
 - **A calmer panel.** Five tabs, and a page shows what you came for: the snacks they have, your favourites, and rows that open when you want them. **All 7 snacks** shows the ones that are empty, too. The settings are behind the gear on the picture, as a page of their own with a **search**. Explanations are behind the "?", and what most people never touch is under **More about …**.
