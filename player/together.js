@@ -418,7 +418,7 @@ const SCENES = {
     whole: true,
     several: true,
     mood: 1,
-    longest: 130000,
+    longest: 170000,
     lead: p => !!p.world?.newyear?.near,
     play: (s, l) => s.world.newyear.show(s, l),
   },

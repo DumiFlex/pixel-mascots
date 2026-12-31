@@ -1,7 +1,8 @@
 /* New Year: when it is midnight, here and for friends elsewhere, and what the fireworks are drawn with */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEAD, midnight, passed, somewhere, yearOf } from '../player/newyear.js';
+import { packs } from '../dist/pixel-mascots.mjs';
+import { LEAD, ROCKETS, gala, midnight, passed, somewhere, yearOf } from '../player/newyear.js';
 import { CLOCK, KINDS, clock, firework, yearInSky } from '../player/fireworks.js';
 
 const here = (...x) => new Date(...x).getTime();
@@ -49,4 +50,15 @@ test('every firework opens and is gone in the end', () => {
     assert.ok(lit(l[1]) > 20);
     assert.equal(lit(l[2]), 0);
   }
+});
+
+test('everybody has something to wear tonight, and the rockets go up from those who wear some', () => {
+  const night = new Date(2026, 11, 31, 23, 59),
+    worn = packs.map(p => [p.id, gala(p, night)]);
+  for (const [id, wear] of worn) assert.ok(wear, id);
+  for (const k of Object.keys(ROCKETS))
+    assert.ok(
+      worn.some(w => w.join(' ') === k),
+      k,
+    );
 });

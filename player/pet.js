@@ -236,6 +236,11 @@ export class Pet {
     if (Math.abs(x - this.x) > 8) await this.walk(x);
   }
   arrive() {
+    const { called } = this.friend || {};
+    if (called) {
+      Object.assign(this, { on: called.surface.key, x: called.x, y: called.surface.y, heading: '', gone: true, sink: 1 });
+      return void this.loop(this.idle());
+    }
     const s = this.fallback();
     this.on = s.key;
     this.heading = '';
@@ -332,7 +337,11 @@ export class Pet {
   wobble(k) {
     const up = 2 + 22 * k;
     this.root.animate?.(
-      [0, -up, 0, -up * 0.4, 0].map((y, i) => ({ translate: `0 ${y}px`, rotate: `${[0, 1.6, -1.6, 0.8, 0][i]}deg` })),
+      [0, -up, 0, -up * 0.4, 0].map((y, i) => ({
+        translate: `0 ${y}px`,
+        rotate: `${[0, 1.6, -1.6, 0.8, 0][i]}deg`,
+        transformOrigin: `${this.x}px ${this.y}px`, // its feet, or it would swing round the corner of the page
+      })),
       { duration: 420, easing: 'ease-out' },
     );
   }
@@ -363,6 +372,7 @@ export class Pet {
   }
   /* back to normal after whatever was interrupted */
   async recover() {
+    if (this.friend?.called?.waits) return; // it is still out of sight, until a scene has it come in
     this.size = this.flat = 1;
     this.lane = this.row = 0;
     this.player.bare = null;
@@ -839,6 +849,7 @@ export class Pet {
   }
   /* comes in as far as it was going to, but never makes you wait for a long walk */
   async enter(side = 0) {
+    if (this.friend?.called) this.friend.called.waits = false;
     const [a, b] = this.range(),
       to = clamp(this.x, a, b),
       m = this.pack.moves;

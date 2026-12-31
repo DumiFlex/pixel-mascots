@@ -1,24 +1,26 @@
-/* New Year's Eve. A minute before midnight on the 31st of December everybody comes together, a big clock comes up between them,
-   they count down with it, and at midnight, by your own clock, there are fireworks. Nobody has to have been told, and there is
-   no switch: whoever is there sees it, once a year.
+/* New Year's Eve. A minute before midnight on the 31st of December everybody comes: whoever is out goes and puts on its costume, and
+   the others walk in, as many as there is room for. A big clock comes up between them, they count down with it, and at midnight, by
+   your own clock, there are fireworks, from those who carry some. Then the visitors leave, and the rest changes back. Nobody has to
+   have been told, and there is no switch: whoever is there sees it, once a year.
    With friends the whole room celebrates every midnight there is in it, each time zone its own: whoever gets there tells the
    others, and all of them start on all screens together. Midnight itself then comes from everybody's own clock again, since the
    whole hour is the same one everywhere. */
 import { CLOCK, HUES, board, clock, crate, firework, rocket, yearInSky } from './fireworks.js';
 import { teller } from './plays.js';
-import { clamp, one } from './rules.js';
+import { clamp, festive, one } from './rules.js';
 import { Scene } from './scene.js';
 import { Guest } from './together.js';
 import { ease, lerp, now } from './util.js';
 
-export const LEAD = 32000, // ms before midnight it begins
+export const LEAD = 52000, // ms before midnight it begins
   LAST = 13000; // and for whoever comes later than this there is no time to count
 const QUARTER = 15 * 60000, // every time zone is so many of these away from every other
   HOUR = 36e5,
   LATE = HOUR, // so long after midnight there are fireworks for somebody who wasn't there
-  LONGEST = 130000,
+  LONGEST = 170000,
   AFTER = 24000, // ms the party goes on after midnight
   AGAIN = 1500, // ms until a room is asked once more
+  READY = 27000, // ms before midnight everybody has to be there
   ALONE = 5000, // and when it doesn't answer for so long they begin by themselves
   KEY = 'pixel-mascots.newyear';
 
@@ -43,6 +45,16 @@ export const somewhere = (t = Date.now(), ahead = LEAD + 15000) => {
 /* the year that begins at a midnight, wherever that is */
 export const yearOf = at => new Date(at + 15 * HOUR).getUTCFullYear();
 
+/* Who has rockets on, and where the tops of them are, in dots from its feet: [ahead, up] */
+export const ROCKETS = {
+  'moby firework': [[-6, 46]],
+  'rollo fireworks': [[-5, 41]],
+  'nook stand': [[-10, 50], [-1, 54], [7, 50]], // prettier-ignore
+};
+const rocketsOf = p => ROCKETS[`${p.pack.id} ${p.wears}`];
+/* what it wears tonight */
+export const gala = (pack, t) => festive(pack, { season: true }, t)?.id;
+
 const said = {
   get last() {
     try {
@@ -63,7 +75,7 @@ const said = {
 export class NewYear {
   /* hush(): you want nobody to begin anything just now */
   constructor(world, hush = () => false) {
-    Object.assign(this, { world, hush, on: null, asked: 0, first: 0, done: 0 });
+    Object.assign(this, { world, hush, on: null, asked: 0, first: 0, done: 0, pause: 0 });
   }
   /* may a scene with friends begin now? Not just before midnight, whoever's that is: it would still be going on */
   get soon() {
@@ -82,7 +94,8 @@ export class NewYear {
     if (this.on) return;
     const t = Date.now(),
       at = midnight(t);
-    if (at && at - t <= LEAD && at - t > LAST && this.done !== at) return void (this.quiet || this.world.still || this.call(at));
+    if (at && at - t <= LEAD && at - t > LAST && this.done !== at)
+      return void (this.quiet || this.world.still || now() < this.pause || this.call(at));
     const was = passed(t);
     if (!was || this.quiet || said.last >= yearOf(was) || now() - this.world.born < 6000) return;
     /* you weren't there, or it was quiet: then it is made up for */
@@ -168,12 +181,19 @@ export class NewYear {
       this.on = null;
       this.first = this.asked = 0;
       if (here && left() < 0) said.last = year;
+      /* somebody was petted or picked up in the middle of it: there is time to get together once more */
+      else if (left() * 1000 > LAST) Object.assign(this, { done: 0, pause: now() + 6000 });
     });
     if (here) this.done = at;
     if (!late) {
-      s.says(me, here ? 'Almost midnight!' : 'Somewhere it is almost midnight!', 2600);
+      s.says(me, here ? 'Almost midnight!' : 'Somewhere it is almost midnight!', 3200);
       s.each(l, p => p.play(p.pick('meet')));
-      await s.wait(1200);
+      await s.wait(1600);
+    }
+    const came = [];
+    if (late || left() > READY / 1000 + 8) {
+      const most = late ? 15000 : left() * 1000 - READY;
+      await s._(Promise.race([this.arrives(s, l, all, came, tell), s.wait(most)]));
     }
     /* ---- everybody round the clock ---- */
     const wide = s.ground.x1 - s.ground.x0,
@@ -213,7 +233,7 @@ export class NewYear {
       shown = key;
       return true;
     });
-    const boxed = boxes && !late ? this.boxes(s, mid, base) : null;
+    const boxed = boxes && !late && !all.some(rocketsOf) ? this.boxes(s, mid, base) : null;
     await s.all([big.up(1100), boxed?.up()]);
     if (!late && left() > 15) {
       const p = one(all.filter(p => p !== me).concat(all.length < 2 ? me : []));
@@ -237,16 +257,9 @@ export class NewYear {
       );
       w.count(p, 'party');
     }
-    /* those at home who aren't in the room celebrate as well */
-    for (const p of w.pets)
-      if (!all.includes(p) && !p.busy && !p.asking && !p.held && p.status === 'idle')
-        p.go(async () => {
-          await p.down();
-          for (let i = 0; i < 4 && s.open; i++) await p.act('party');
-        });
     s.best(all, big);
     this.cheer(s, all);
-    await this.sky(s, mid, base, year, boxed);
+    await this.sky(s, mid, base, year, boxed, all.filter(rocketsOf));
     tune.stop();
     s.shade(0);
     s.endShot();
@@ -255,6 +268,102 @@ export class NewYear {
     s.sound('creak', { x: mid, loud: 0.4 });
     for (const p of all) tell(p, async q => q.loop(q.idle()));
     await s.all([big.down(900), boxed?.down()]);
+    await s.wait(500);
+    this.leave(came);
+    await s.all(all.filter(p => p.tries?.gala).map(p => tell(p, q => this.redress(q, null), 25000)));
+  }
+  /* It goes out by the side, and comes back in something else. Nobody changes while you look */
+  async redress(p, wear) {
+    const { x } = p;
+    p.looks = null;
+    await p.exit();
+    this.wears(p, wear);
+    p.asked = true; // it comes right in and doesn't look round the corner first
+    await p.wait(500 + Math.random() * 500);
+    await p.enter();
+    await p.walk(x, 'run');
+    p.loop(p.idle());
+  }
+  wears(p, wear) {
+    p.tryOn(wear && [wear, p.colour]);
+    if (p.tries) p.tries.gala = true;
+  }
+  /* The visitors go home */
+  leave(came) {
+    const w = this.world;
+    for (const p of came) if (w.friends.get(p.id) === p.friend) w.farewell(p.id);
+  }
+  /* Everybody in costume, and those who aren't out come as well: one of each, as many as fit beside each other */
+  async arrives(s, l, all, came, tell) {
+    const w = this.world,
+      me = s.pet,
+      g = s.ground,
+      wide = g.x1 - g.x0;
+    /* yours who aren't in the room are in it for this */
+    for (const p of w.pets)
+      if (
+        !all.includes(p) &&
+        !p.asking &&
+        !p.held &&
+        !p.gone &&
+        !p.dead &&
+        p.status !== 'waiting' &&
+        w.standing(p).some(q => q.key === g.key)
+      )
+        this.joins(s, l, all, p);
+    s.risks.push(() => {
+      this.leave(came);
+      if (now() < this.pause) return; // it goes on in a moment, so yours stay in costume
+      for (const p of all)
+        if (p.tries?.gala && !p.dead) setTimeout(() => !p.dead && !this.on && p.go(() => this.redress(p, null)), 1500);
+    });
+    const own = all.map(p => gala(p.pack) && p.wears !== gala(p.pack) && tell(p, q => this.redress(q, gala(q.pack)), 25000)),
+      out = new Set(w.pets.map(p => p.pack.id)),
+      rest = w.packs.filter(p => gala(p) && !out.has(p.id)).sort((a, b) => !ROCKETS[`${a.id} ${gala(a)}`] - !ROCKETS[`${b.id} ${gala(b)}`] || Math.random() - 0.5), // prettier-ignore
+      size = p => (p.pack || p).body.w * w.unit;
+    let room = wide - (CLOCK.w + 10) * s.u - all.reduce((n, p) => n + size(p) * 1.15, 0);
+    const fit = rest.filter(p => (room > size(p) * 1.15 ? ((room -= size(p) * 1.15), true) : false));
+    /* from both sides, those who stand further in first */
+    const sides = [[], []],
+      [a, b] = [-1, 1].map(d => all.filter(p => Math.sign(p.x - (g.x0 + g.x1) / 2) === d).length);
+    fit.sort(() => Math.random() - 0.5).forEach(p => sides[+(a + sides[0].length > b + sides[1].length)].push(p));
+    const in_ = sides.flatMap((list, i) => {
+      let x = i ? g.x1 : g.x0;
+      return list
+        .map(p => {
+          const to = x + (i ? -1 : 1) * size(p) * 0.6;
+          x += (i ? -1 : 1) * size(p) * 1.15;
+          return [p, to];
+        })
+        .reverse()
+        .map(([p, to], n) => {
+          /* there is only one of its kind, so it goes by its own name like at home */
+          const q = w.invite(p.id, p.id, { wear: gala(p) }, g, to);
+          if (!q) return null;
+          came.push(q);
+          this.joins(s, l, all, q);
+          return tell(
+            q,
+            async q => {
+              q.asked = true;
+              await q.wait(300 + n * 1400 + i * 500);
+              await q.enter();
+              await q.walk(to, 'run');
+              q.dir = i ? -1 : 1;
+              q.loop(q.idle());
+            },
+            25000,
+          );
+        });
+    });
+    await s.all([...own, ...in_].filter(Boolean));
+  }
+  joins(s, l, all, p) {
+    const g = new Guest(p, s.pet);
+    p.part = s;
+    s.guests.push(g);
+    l.push(g);
+    all.push(p);
   }
   /* the last ten seconds: everybody says a number, one after the other */
   async count(s, all, left, tell) {
@@ -267,9 +376,6 @@ export class NewYear {
       const p = row[(from + n * Math.max(1, Math.round(row.length * 0.38))) % row.length];
       if (!p.silent) s.says(p, `${n}!`, 800);
       s.sound(n > 3 ? 'tick' : 'drum', { x: p.x, loud: n > 3 ? 0.9 : 0.7 });
-      if (n < 4) for (const q of all) q.wobble(0.25 + (3 - n) * 0.15);
-      else p.wobble(0.2);
-      if (n === 4) for (const q of all) tell(q, async q => q.loop(q.pick('happy') || q.pick('quiet')));
     }
   }
   /* they wish each other a happy new year: a few at a time, or nobody could read it */
@@ -317,7 +423,7 @@ export class NewYear {
     };
   }
   /* ---- the sky ---- */
-  async sky(s, mid, base, year, boxes) {
+  async sky(s, mid, base, year, boxes, armed) {
     const { u } = s,
       v = s.world.view(mid, base() - 60 * u),
       top = v.y0,
@@ -378,14 +484,23 @@ export class NewYear {
                 top + (4 + 3.5 * each) * u + Math.max(0, high - 14 * each * u) * 0.35,
               ]
             : [spot(x), height(y)],
-        from = boxes?.take(to[0] < mid ? -1 : 1);
+        from = this.muzzle(armed, to[0], u) || boxes?.take(to[0] < mid ? -1 : 1);
       await this.rises(s, from, to, hues?.[0] || 'gold', base);
       const f = kind === 'year' ? yearInSky(year, each) : firework(kind, Math.round(size * k), hues, i + 1);
       await this.bursts(s, f, to, kind);
     });
     await s.all([...shots, s.wait(AFTER - 4000)]);
   }
-  /* from its box, or from behind the edge, up to where it bursts */
+  /* Where the next one takes off: behind one of those that somebody has on, most of the time whoever is nearest */
+  muzzle(armed, x, u) {
+    const l = armed.filter(p => !p.dead && !p.gone && !p.held).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)),
+      p = Math.random() < 0.7 ? l[0] : one(l);
+    if (!p) return null;
+    const [ahead, up] = one(rocketsOf(p) || [[0, 30]]);
+    p.wobble(0.05);
+    return { x: p.x + p.dir * ahead * u, y: p.y - (up - 23) * u };
+  }
+  /* from who has it on, from its box, or from behind the edge, up to where it bursts */
   async rises(s, from, [x1, y1], hue, base) {
     const { u } = s,
       x0 = from ? from.x : x1 + (Math.random() - 0.5) * 40 * u,
