@@ -1,0 +1,59 @@
+name: android-tryout
+
+# Builds the try-out for the phone and tries it on an emulator. Pictures, films and the app itself also go into the log, as text.
+on:
+  push:
+    branches: [feat/android-tryout]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-tryout
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      # the same key every time, so a newer one can be put over the one before
+      - uses: actions/cache@v5
+        with:
+          path: android/tryout.keystore
+          key: android-tryout-key
+      - run: android/build.sh
+      - run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: android/try/try.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-tryout
+          path: |
+            android/out/*.apk
+            android/out/try
+      - if: always()
+        name: files as text
+        run: |
+          cd android/out
+          sudo apt-get install -y -q ffmpeg > /dev/null 2>&1 || true
+          for f in try/*.png; do ffmpeg -v error -y -i "$f" -vf scale=540:-2 -q:v 4 "${f%.png}.jpg"; done
+          for f in try/*.mp4; do ffmpeg -v error -y -i "$f" -vf scale=540:-2 -crf 28 -an "${f%.mp4}.small.mp4"; done
+          for f in pixel-mascots.apk try/*.jpg try/*.small.mp4 try/*.txt; do [ -f "$f" ] && echo "@@ $f" && base64 -w 4000 "$f" && echo "@@ end"; done; true

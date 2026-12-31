@@ -1,0 +1,122 @@
+@font-face {
+  font-family: 'Pixel Mascots';
+  src: url('jersey.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pixel Mascots Small';
+  font-weight: 700;
+  src: url('nunito.woff2') format('woff2');
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: #fdf6e3;
+  color: #2b2433;
+  font:
+    16px/1.4 'Pixel Mascots Small',
+    system-ui,
+    sans-serif;
+}
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+}
+h1,
+h2,
+.go {
+  font-family: 'Pixel Mascots', sans-serif;
+  font-weight: 400;
+}
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 36px;
+}
+h1 img {
+  width: 44px;
+  image-rendering: pixelated;
+}
+h2 {
+  margin: 0 0 6px;
+  font-size: 25px;
+}
+p {
+  margin: 4px 0;
+  color: #6b6275;
+}
+section {
+  margin-top: 26px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 2px solid #d9cdb4;
+  border-radius: 12px;
+  background: #fffdf7;
+  min-height: 48px;
+  padding: 6px 12px;
+}
+button[aria-pressed='true'] {
+  border-color: #2f8f4e;
+  background: #e2f4e3;
+}
+.go {
+  width: 100%;
+  min-height: 60px;
+  font-size: 26px;
+  color: #fff;
+  background: #2f8f4e;
+  border-color: #23703c;
+}
+.go.on {
+  background: #6b6275;
+  border-color: #51495a;
+}
+.go.soft {
+  margin-top: 12px;
+}
+#who {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#who button {
+  padding: 6px 2px;
+  font-size: 14px;
+}
+#who canvas {
+  display: block;
+  width: 100%;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+#scene {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#scene button {
+  padding: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+#scene canvas {
+  display: block;
+  width: 100%;
+  border-radius: 7px;
+  margin-bottom: 4px;
+  image-rendering: pixelated;
+}
