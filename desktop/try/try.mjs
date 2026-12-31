@@ -7,7 +7,7 @@
    Runs in GitHub Actions (desktop.yml). Don't use the mouse meanwhile. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { begin, check, climb as climbOn, cost, failed, scrolling, until, wait, settings } from './kit.mjs';
+import { begin, check, climb as climbOn, cost, failed, free, ours, scrolling, until, wait, settings } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
@@ -185,26 +185,17 @@ try {
   check('a click on him tickles him', taps === px.taps + 1, [px, taps]);
   if (can.mac) console.log('and then:', now.who, now.key);
   check('and doesn’t take the keyboard away from your window', now.front === front && front !== 0, [front, now.front]);
-  /* beside him somebody else may be passing by just then, and would take the click: then we wait until the place is free */
-  const beside = [one.x + 120, one.y + 90 + 200],
-    there = () =>
-      page.run(([x, y]) => {
-        const e = document.elementFromPoint(x / devicePixelRatio, y / devicePixelRatio);
-        return !e || e === document.documentElement || e === document.body ? '' : String(e.className) || e.tagName;
-      }, beside),
-    isFree = async () => {
-      if (await there()) return false;
-      await point(...beside);
-      const who = await there();
-      if (who) console.log('in the way of the click:', who);
-      return !who;
-    };
-  await until(isFree, 30000);
+  /* beside him somebody else may be passing by just then, and would take the click */
+  const beside = await free(
+    page,
+    [130, 100, 160, 200].map(d => [one.x + 120, one.y + 90 + d]),
+    point,
+  );
   await tell('down');
   await tell('up');
   await until(async () => (await ask()).clicks > was.clicks, 3000);
   const beyond = (await ask()).clicks;
-  check('a click beside him goes to the window', beyond === was.clicks + 1, [was.clicks, beyond, await there()]);
+  check('a click beside him goes to the window', beyond === was.clicks + 1, [was.clicks, beyond, await ours(page, beside)]);
   /* something lying beside him says what it is, with the pointer resting on it */
   const coin = await page.run(() => {
     const p = pixelMascots.store.pet('cobble'),

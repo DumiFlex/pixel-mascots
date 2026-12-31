@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { begin, check, failed, linux, until, wait } from './kit.mjs';
+import { begin, check, failed, free, linux, ours, until, wait } from './kit.mjs';
 
 const [exe, out] = process.argv.slice(2, 4).map(p => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
@@ -136,11 +136,19 @@ try {
       await click();
       await wait(400);
       check('and when you press on it', await is('.pxm-quick:not(.pxm-going)'));
-      await go(...beside);
+      /* the other one may be standing there just then, and would take the press */
+      const empty = await free(
+        page,
+        [90, 60, 130, 160].map(d => [beside[0], y0 + d]),
+        go,
+      );
       const had = await clicks();
       await click();
-      check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside, card: [x0, y0, x1] });
-      check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 2000)), await tell('ask'));
+      check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside: empty, card: [x0, y0, x1] });
+      check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 3000)), [
+        await tell('ask'),
+        await ours(page, empty),
+      ]);
       await tell('close near').catch(() => {});
       await wait(800);
       await dots();
