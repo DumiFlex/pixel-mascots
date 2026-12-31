@@ -63,6 +63,7 @@ public final class Home extends Activity {
       else getWindow().getInsetsController().show(WindowInsets.Type.systemBars());
     }
     if (i.hasExtra("keys")) web.postDelayed(() -> { web.requestFocus(); web.evaluateJavascript("{const i=document.createElement('input');document.body.prepend(i);i.focus()}", null); getSystemService(InputMethodManager.class).showSoftInput(web, 0); }, 500);
+    if (i.hasExtra("here")) web.evaluateJavascript(i.getStringExtra("here"), null);
     if (i.hasExtra("run") && Over.now != null) Over.now.run(i.getStringExtra("run"));
   }
 

@@ -229,7 +229,7 @@ public final class Over extends Service {
     windows.addView(probe, p);
   }
 
-  private int bottom = -1, top = -1;
+  private int bottom = -1, top = -1, asked, shown;
   private final Map<String, String> heard = new HashMap<>();
 
   /**
@@ -260,6 +260,8 @@ public final class Over extends Service {
         @Override
         public void run() {
           if (stage == null) return;
+          if (Log.isLoggable("mascots-at", Log.DEBUG) && ++asked % 10 == 0) Log.i("mascots", "pictures in 5 s: " + shown);
+          if (asked % 10 == 0) shown = 0;
           if (!off) around("asked", windows.getCurrentWindowMetrics().getWindowInsets());
           main.postDelayed(this, 500);
         }
@@ -363,6 +365,7 @@ public final class Over extends Service {
       picture = Bitmap.wrapHardwareBuffer(b, null);
     }
     images.add(i);
+    shown++;
     while (images.size() > 2) images.poll().close();
     for (Square s : squares.values()) s.invalidate();
     if (everything.getVisibility() == View.VISIBLE) everything.invalidate();
