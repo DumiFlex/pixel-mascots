@@ -734,22 +734,23 @@ Math.sin((f-94)*1.2)*(1-ramp(f,94,112)):0;return{...pose({...reach(14,48,-24),le
 {},l1x:3*b,dx:Math.round(j),beak:f>80&&f<92?.35:0,eye:b>.4?"shut":p>.5?"open":f>52&&f<70?"happy":f>80&&f<92?"shut":f>94&&f<108?"wide":f>108?"happy":"open",tail:f>94&&f<112?2*j:wag(
 f,54,64)+wag(f,112,122)}},fx:(d,f)=>{const w=f<9?.5*Math.sin(f*.8):f<52?3.4*Math.sin((f-9)*.95)*Math.exp(-(f-9)/11):0,b=bump(f,48,56,60,67),after=f>66&&f<80?1.2*Math.sin((f-66)*.95)*
 Math.exp(-(f-66)/8):0,k=1-ramp(f,80,91);sunk(d,1-go(f,110,121),14,l=>ITEMS.jelly(l,8,55,w+5*b+after+3*(1-k)*(k>0?1:0),k))}});const TAPPED=[10,20,30],FETCHED=[57,81,105],PONDS=128,ponding=f=>{
-const tap=TAPPED.reduce((n,t2)=>n+bump(f,t2-6,t2,t2+2,t2+7),0),i=FETCHED.findIndex(t2=>f<t2+12),t=FETCHED[i<0?2:i],g=f-t,out={eye:f>110?"happy":"calm",pool:.05,tail:f>112&&f<126?f%
-4<2?1:-1:0};return f<36?{...pose(DOWN(12,54,-44),tap),...out,eye:tap>.8?"half":"calm"}:{...glide(g,[-24,{}],[-17,DOWN(14,60,-62,{lean:-14})],[-12,DOWN(14,60,-62,{lean:-14})],[-6,{hx:3,
-hy:-1,ha:18,lean:6}],[-4,{hx:3,hy:-1,ha:18,lean:6}],[0,{hx:-5,hy:0,ha:8,lean:-5}],[4,{hx:-6,hy:3,ha:-8,lean:-7}],[12,{}]),...out,eye:g>-19&&g<-8?"shut":g>-8&&g<6?"open":out.eye}},RUSH=[
-["#5f8f3e","#6fae4a","#7fbe5a","#7fbe5a"],["#5a3422","#7a4a30","#a86c44","#a86c44"]],fetched=(d,f,P)=>{const i=FETCHED.findIndex(t=>f>t-13&&f<t);if(i<0)return;const[x,y]=tip(P);if(i===
-2){for(const[u,v]of[[-3,1],[2,2],[-1,-1]])part(d,l2=>ell(l2,x+u,y+v,2.4,1.8,1),["#6d6a7a","#a09cac","#cfccd8","#cfccd8"]);return}const a=lerp(1.35,.95,ramp(f-FETCHED[i],-12,0)),l=i?
-[[-1,32],[2,26]]:[[-3,32],[0,40],[3,35]],on=(o,u)=>[x-1+o*Math.sin(a)-u*Math.cos(a),y-o*Math.cos(a)-u*Math.sin(a)];part(d,t=>{for(const[o,h]of l)line(t,...on(o*.4,-3),...on(o,h),1)},
-RUSH[0],{tidy:!1});for(const[o,h]of l)part(d,t=>{for(let q=-7;q<=0;q++)ell(t,...on(o,h+q),1.1,1.1,1)},RUSH[1],{tidy:!1})};add("pond","part","Taps on the ground until there is a pon\
-d",{len:PONDS,once:1,pose:ponding,held:(d,f,P)=>fetched(d,f,P)}),add("unpond","part","Puts his pond away",{len:96,once:1,pose:f=>ponding(127-f*127/95),held:(d,f,P)=>fetched(d,127-f*
-127/95,P)});const SWIMS={by:7,hy:5,noshadow:1,pool:.05},wake=(d,f,P)=>{const w=18+(f>>3)%3;for(const s of[-1,1])rect(d,39+P.dx+s*w-2,55,4,1,"#d8f0ff"),rect(d,39+P.dx+s*(w+5)-1,55,2,
-1,"#8edaf4")},wet={bg:(d,f,P,o)=>{o.laid||pool3(d,1,f)}},into={intro:{len:16,pose:f=>({...glide(f,[0,{}],[15,{by:7,hy:5}]),noshadow:f>8?1:0,pool:.05}),bg:(d,f)=>pool3(d,go(f,0,9),f)}};
-add("paddle","Small moments","Goes for a swim, head well above the water",{len:144,...into,...wet,pose:f=>{const b=Math.sin(TAU*f/48)>0?1:0,k=bump(f,60,66,92,98);return{...SWIMS,by:7-
-b,dx:Math.round(3*Math.sin(TAU*f/144)),hy:5-2*k,face:f>66&&f<92?-1:f>61&&f<97?0:1,tail:f>20&&f<34||f>108&&f<120?f%4<2?1:-1:0,eye:f%48>30&&f%48<33?"shut":k>.5?"happy":"calm"}},fx:wake}),
-add("dabble","Small moments","Tail up. One does look away for a moment",{len:128,...into,...wet,pose:f=>{const k=bump(f,14,26,70,82),r=bump(f,86,89,102,107),s=f%4<2?1:-1;return{...SWIMS,
-by:7*(1-k)+(k<.1&&Math.sin(TAU*f/48)>0?-1:0),dy:7*k,dx:2*k,rot:-1.3*k,hx:2*s*r*.6-6*k,hy:5*(1-k)+11*k,ha:8*s*r,tail:k>.9?f%6<3?2:-2:2*s*r,l1x:k>.6?3*Math.sin(f*.8):0,l2x:k>.6?-3*Math.
-sin(f*.8):0,eye:r>.2?"shut":f>108&&f<122?"happy":"calm"}},fx:(d,f,P)=>{(f<14||f>84)&&wake(d,f,{dx:0}),splash(d,f-22,26,8),splash(d,f-78,30,8);for(let i=0;i<14;i++){const k=f-87-i;if(k<
-0||k>9)continue;const a=-Math.PI*hash(i),v=2+1.4*hash(i+30),x=28+Math.cos(a)*(9+v*k),y=34+Math.sin(a)*(6+v*k)+k*k*.16;y<55&&drop(d,x,y)}}});const CUT=d=>d.map((c,i)=>i>=8008?0:c),scene=(d,f,L,fn,x=4)=>rises(
+const tap=TAPPED.reduce((n,t2)=>n+bump(f,t2-6,t2,t2+2,t2+7),0),i=FETCHED.findIndex((t2,n)=>f<t2+(n<2?5:12)),t=FETCHED[i<0?2:i],OVER={hx:-6,hy:3,ha:-8,lean:-7},g=f-t,out={eye:f>110?
+"happy":"calm",pool:.05,tail:f>112&&f<126?f%4<2?1:-1:0};return f<36?{...pose(DOWN(12,54,-44),tap),...out,eye:tap>.8?"half":"calm"}:{...glide(g,...i?[[-20,OVER],[-13,DOWN(14,60,-62,
+{lean:-14})]]:[[-24,{}],[-17,DOWN(14,60,-62,{lean:-14})]],[-12,DOWN(14,60,-62,{lean:-14})],[-6,{hx:3,hy:-1,ha:18,lean:6}],[-4,{hx:3,hy:-1,ha:18,lean:6}],[0,{hx:-5,hy:0,ha:8,lean:-5}],
+[4,OVER],[12,{}]),...out,eye:g>-19&&g<-8?"shut":g>-8&&g<6?"open":out.eye}},RUSH=[["#5f8f3e","#6fae4a","#7fbe5a","#7fbe5a"],["#5a3422","#7a4a30","#a86c44","#a86c44"]],fetched=(d,f,P)=>{
+const i=FETCHED.findIndex(t=>f>t-13&&f<t);if(i<0)return;const[x,y]=tip(P);if(i===2){for(const[u,v]of[[-3,1],[2,2],[-1,-1]])part(d,l2=>ell(l2,x+u,y+v,2.4,1.8,1),["#6d6a7a","#a09cac",
+"#cfccd8","#cfccd8"]);return}const a=lerp(1.35,.95,ramp(f-FETCHED[i],-12,0)),l=i?[[-1,32],[2,26]]:[[-3,32],[0,40],[3,35]],on=(o,u)=>[x-1+o*Math.sin(a)-u*Math.cos(a),y-o*Math.cos(a)-
+u*Math.sin(a)],reeds=layer();part(reeds,t=>{for(const[o,h]of l)line(t,...on(o*.4,-3),...on(o,h),1)},RUSH[0],{tidy:!1});for(const[o,h]of l)part(reeds,t=>{for(let q=-7;q<=0;q++)ell(t,
+...on(o,h+q),1.1,1.1,1)},RUSH[1],{tidy:!1});lower(d,reeds,44*(1-go(f-FETCHED[i],-13,-5)))};add("pond","part","Taps on the ground until there is a pond",{len:PONDS,once:1,pose:ponding,
+held:(d,f,P)=>fetched(d,f,P)}),add("unpond","part","Puts his pond away",{len:96,once:1,pose:f=>ponding(127-f*127/95),held:(d,f,P)=>fetched(d,127-f*127/95,P)});const SWIMS={by:7,hy:5,
+noshadow:1,pool:.05},wake=(d,f,P)=>{const w=18+(f>>3)%3;for(const s of[-1,1])rect(d,39+P.dx+s*w-2,55,4,1,"#d8f0ff"),rect(d,39+P.dx+s*(w+5)-1,55,2,1,"#8edaf4")},wet={bg:(d,f,P,o)=>{
+o.laid||pool3(d,1,f)}},into={intro:{len:16,pose:f=>({...glide(f,[0,{}],[15,{by:7,hy:5}]),noshadow:f>8?1:0,pool:.05}),bg:(d,f)=>pool3(d,go(f,0,9),f)}};add("paddle","Small moments","\
+Goes for a swim, head well above the water",{len:144,...into,...wet,pose:f=>{const b=Math.sin(TAU*f/48)>0?1:0,k=bump(f,60,66,92,98);return{...SWIMS,by:7-b,dx:Math.round(3*Math.sin(
+TAU*f/144)),hy:5-2*k,face:f>66&&f<92?-1:f>61&&f<97?0:1,tail:f>20&&f<34||f>108&&f<120?f%4<2?1:-1:0,eye:f%48>30&&f%48<33?"shut":k>.5?"happy":"calm"}},fx:wake}),add("dabble","Small mo\
+ments","Tail up. One does look away for a moment",{len:128,...into,...wet,pose:f=>{const k=bump(f,14,26,70,82),r=bump(f,86,89,102,107),s=f%4<2?1:-1;return{...SWIMS,by:7*(1-k)+(k<.1&&
+Math.sin(TAU*f/48)>0?-1:0),dy:7*k,dx:2*k,rot:-1.3*k,hx:2*s*r*.6-6*k,hy:5*(1-k)+11*k,ha:8*s*r,tail:k>.9?f%6<3?2:-2:2*s*r,l1x:k>.6?3*Math.sin(f*.8):0,l2x:k>.6?-3*Math.sin(f*.8):0,eye:r>
+.2?"shut":f>108&&f<122?"happy":"calm"}},fx:(d,f,P)=>{(f<14||f>84)&&wake(d,f,{dx:0}),splash(d,f-22,26,8),splash(d,f-78,30,8);for(let i=0;i<14;i++){const k=f-87-i;if(k<0||k>9)continue;
+const a=-Math.PI*hash(i),v=2+1.4*hash(i+30),x=28+Math.cos(a)*(9+v*k),y=34+Math.sin(a)*(6+v*k)+k*k*.16;y<55&&drop(d,x,y)}}});const CUT=d=>d.map((c,i)=>i>=8008?0:c),scene=(d,f,L,fn,x=4)=>rises(
 d,go(f,0,12)*(1-go(f,L-13,L-1)),x,fn),WATER=["#2f62b8","#4f8fe0","#a9d8ff"],ICE=["#7fb2d8","#c6e8fb","#ffffff"],WALNUT=["#4d2c1c","#7a4a2e","#a8714a"],NIGHT=[["#132549","#1a3160","\
 #4a72a8"],["#1a3160","#24406e","#7aa4d4"]],LOCH=[["#47566a","#5c6e82","#98aab8"],["#3c4a5e","#50627a","#a8bac6"]],waves=(l,y,f,o=0,x0=-13,x1=84,C=WATER)=>part(l,m=>{for(let x=x0;x<=
 x1;x++){const e=clamp(Math.min(x-x0,x1-x)/7),t=Math.round(y+1.5*Math.sin((x+f*.7+o)*TAU/18)+9*(1-ease(e)));t<57&&rect(m,x,t,1,57-t)}},C,{tidy:!1}),E=(id,name,len,def)=>add(id,EGG,name,

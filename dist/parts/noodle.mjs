@@ -822,12 +822,12 @@ rect(d,x+m*12-1,y-9,3,2,GOLD[1]);part(d,l=>{rect(l,x-1,y-28,3,4),ell(l,x+.5,y-29
 6,y-18,1.6,2),ell(l,x+7,y-18,1.6,2)},B,{n:2});for(let i of[-3,2])wink?rect(d,x+i,y-19,3,1,INK):(rect(d,x+i,y-21,3,3,WHITE),rect(d,x+i+1,y-21,2,3,INK),rect(d,x+i+1,y-21,1,1,WHITE)),
 rect(d,x+i+(i<0?-1:0),y-23,4,1,INK);rect(d,x-2,y-16,6,1,INK),rect(d,x-1,y-15,4,1,WHITE),rect(d,x,y-13,2,3,INK),rect(d,x-6,y-16,1,2,GOLD[1]),rect(d,x+7,y-16,1,2,GOLD[1])},oilLamp=(d,x,y)=>{
 part(d,l=>{ell(l,x,y-3,6,3),poly(l,[[x-5,y-4],[x-12,y-8],[x-11,y-5],[x-5,y-1]]),rect(l,x-3,y,6,1)},GOLD,{tidy:!1}),rect(d,x-1,y-7,2,2,GOLD[0]),line(d,x+6,y-5,x+8,y-3,GOLD[0])};E("g\
-enie","Three wishes",184,{pose:f=>{let rub=f>14&&f<36,z=go(f,128,142)*(1-go(f,172,182));return z>.5||f>134&&f<182?{...pose({...LIE,hy:4},z),eye:f>176?"open":"shut",dy:-4*z}:{...SIT,
-sit:1-z,...rub?paws([19+(f%8<4?2:-1),50],null,{hx:-3,hy:3}):{},...breathe(f),face:f>40?.6:0,ny:f>40&&!rub?-1:0,eye:within(f,38,60)?"wide":"calm",beak:within(f,60,74)||within(f,88,98)||
-within(f,112,122)?.4:0,e1:rub?.3:0,e2:within(f,38,46)?1.4:0}},bg:(d,f)=>{let n=f>124?2:f>100?1:0;for(let i=0;i<2;i++){let a=100+i*24,k=f-a;if(k<0)continue;let y=lerp(-30,54-i*5,Math.
-min(1,k/9)**2),out=go(f,172,182);lowerFn(d,16*out,l=>part(l,m=>{rect(m,22-i,y-4,44+i*2,5),rect(m,21-i,y-3,46+i*2,3)},i?ROSE:BLUE,{tidy:!1}))}},fx:(d,f)=>{let k=go(f,36,52)*(1-go(f,
-150,164));sunk(d,go(f,0,10)*(1-go(f,166,180)),16,l=>oilLamp(l,10,55)),k>.05&&grow(d,k,-1,47,l=>djinn(l,2,26+Math.round(1.5*Math.sin(f/7)),f,f>74)),f<40&&f>26&&twinkle(d,f*2,[[4,46,
-0],[14,48,16]],GOLD[2]),saysAt(d,f,60,78,44,-2,"A PILLOW",-1),saysAt(d,f,86,102,44,-2,"BIGGER",-1),saysAt(d,f,108,126,44,-2,"SHHH",-1),f>144&&f<172&&zz(d,f,40,14)}});let quill=(d,x,y,a=0)=>inFrame(
+enie","Three wishes",184,{pose:f=>{let rub=f>14&&f<36,z=go(f,128,142)*(1-go(f,172,182));return z>.5?{...pose({...LIE,hy:4},z),eye:f>176?"open":"shut",dy:-4*z}:{...SIT,sit:1-z,...rub?
+paws([19+(f%8<4?2:-1),50],null,{hx:-3,hy:3}):{},...breathe(f),face:f>40?.6:0,ny:f>40&&!rub?-1:0,eye:within(f,38,60)?"wide":"calm",beak:within(f,60,74)||within(f,88,98)||within(f,112,
+122)?.4:0,e1:rub?.3:0,e2:within(f,38,46)?1.4:0}},bg:(d,f)=>{let n=f>124?2:f>100?1:0;for(let i=0;i<2;i++){let a=100+i*24,k=f-a;if(k<0)continue;let y=lerp(-30,54-i*5,Math.min(1,k/9)**
+2),out=go(f,172,182);lowerFn(d,16*out,l=>part(l,m=>{rect(m,22-i,y-4,44+i*2,5),rect(m,21-i,y-3,46+i*2,3)},i?ROSE:BLUE,{tidy:!1}))}},fx:(d,f)=>{let k=go(f,36,52)*(1-go(f,150,164));sunk(
+d,go(f,0,10)*(1-go(f,166,180)),16,l=>oilLamp(l,10,55)),k>.05&&grow(d,k,-1,47,l=>djinn(l,2,26+Math.round(1.5*Math.sin(f/7)),f,f>74)),f<40&&f>26&&twinkle(d,f*2,[[4,46,0],[14,48,16]],
+GOLD[2]),saysAt(d,f,60,78,44,-2,"A PILLOW",-1),saysAt(d,f,86,102,44,-2,"BIGGER",-1),saysAt(d,f,108,126,44,-2,"SHHH",-1),f>144&&f<172&&zz(d,f,40,14)}});let quill=(d,x,y,a=0)=>inFrame(
 x,y,a,0,0,()=>{part(d,l=>poly(l,[[0,0],[-3,-4],[-3,-10],[0,-14],[2,-10],[2,-4]]),["#3a3550","#5b5478","#9088b0"],{tidy:!1}),line(d,0,1,0,-12,"#d9d5ea")});E("feather","It has to be \
 the feather",176,{pose:f=>{let up=go(f,40,70)*(1-go(f,142,162)),dip=bump(f,96,102,104,112),fl=up>.02,s=Math.sin(f*TAU/8),w=f>26&&f<160;return{dy:-20*up+9*dip+(fl?Math.round(-1.4*s):
 0),e1:w?.7+1.1*s:0,e2:w?.7+1.1*s:0,by:bump(f,32,38,40,44)*2,...fl?{...feet([-4,-1],[-3,-1],[3,0],[4,0]),noshadow:up>.5?1:0}:{},eye:f>94&&f<116?"wide":f>116&&f<156?"glad":f>26&&f<94?

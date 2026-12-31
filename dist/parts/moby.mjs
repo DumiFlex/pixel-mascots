@@ -804,7 +804,7 @@ if(!(k<=.02))for(let x=1;x<103;x++){let e=Math.min(1,x/10,(104-x)/10),y=Math.rou
 v-y<4?c[1]:c[0]}};add("steal-bow",EGG,"Too heavy for the front of the ship",{len:176,once:1,keep:1,pose:f=>{let on=go(f,24,36),k=bump(f,40,52,92,100),t=go(f,84,112),sunk2=go(f,88,128)*
 (1-go(f,148,168)),h=f>24&&f<38?arc(ramp(f,24,38)):0;return{dy:-15*on*(1-go(f,86,118))-8*h+27*sunk2+(f>38&&f<84?Math.round(wave(f,1)):0),rot:.12*k-.28*t*(1-go(f,118,134)),...pose(WIDEUP,
 k),lean:0,tail:12*k+6*wave(f,2)*k,eye:f>52&&f<84?"shut":f>86&&f<118?"wide":f>118&&f<150?"half":"calm",smile:f>50&&f<86,noshadow:1}},bg:(d,f)=>{let h=34*(1-go(f,6,26)),t=go(f,84,124),
-y=30*go(f,96,134);f<134&&f>5&&ground(d,d2=>inFrame(52,50,-.32*t,0,y+h,()=>{part(d2,l=>poly(l,[[-54,-11],[-44,-8],[33,-8],[31,14],[-34,14]]),["#23273c","#3a4060","#5d6690"],{tidy:!1}),
+y=30*go(f,96,134);f<134&&f>5&&ground(d,d2=>inFrame(52,50+y+h,-.32*t,0,0,()=>{part(d2,l=>poly(l,[[-54,-11],[-44,-8],[33,-8],[31,14],[-34,14]]),["#23273c","#3a4060","#5d6690"],{tidy:!1}),
 rect(d2,-45,-5,77,1,REDS[1]),rect(d2,-44,-4,76,1,REDS[1]);for(let i of[-24,-12,0,12,24])rect(d2,i,-1,3,2,"#ffe08a");for(let i of[-50,-44,20,26,32])rect(d2,i,-16,1,7,"#dcd8f0");line(
 d2,-53,-17,-43,-15,"#dcd8f0"),rect(d2,20,-16,13,1,"#dcd8f0")}),57)},post:(d,f)=>{pour(d,go(f,0,14)*(1-go(f,152,174)),f);for(let i=0;i<5;i++){let t=(f+i*8)%20;f-t>110&&f-t<136&&airy(
 d,14+i*13%60,46-t*.5,1+i%3*.7)}return d},fx:(d,f)=>{if(f>44&&f<86)for(let i=0;i<4;i++){let x=(f*3+i*31)%110-16;line(d,x,4+i*9,x+7,4+i*9,"#dcd8f088")}}});let spook=(d,x,y,f,o={})=>{

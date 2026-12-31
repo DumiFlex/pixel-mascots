@@ -992,29 +992,29 @@ y+v,6,1,"#b9c4d6")})},BEAT=[[8,"scissors"],[44,"rock"],[80,"paper"]];add("rps",E
 f%14<5?2:0,dy:won?-3*arc(f%6/6):0,tx:show?1.4:0,lx:show?1.3:0,ly:show&&k>17||lost?-1:0,dx:under2&&f>112?wave(f,3):0,eye:won?"happy":tie?"half":lost?"wide":f>146&&f<162?"cross":f>161?
 "happy":"open",mouth:won?"grin":tie?"flat":lost?"o":f>140&&f<162?"side":"smile",glow:won?1.5:1}},fx:(d,f)=>{for(let[i,[a,what]]of BEAT.entries()){let k=f-a,end=i===2?24:34;if(k<0||
 k>end)continue;let z=Math.min(1,(k+1)/5,(end-k+1)/4);bubble(d,50,-14,21,19,(x,y,d2)=>{if(k<18)for(let n=0;n<=Math.floor(k/6);n++)rect(d2,55+n*5,-5,2,2,INK);else SIGN[what](d2,60.5,
--4.5)},z)}if(f>27&&f<42)for(let[x,y]of[[-2,8],[48,12],[3,-4]])star(d,x,y,f%10<5?1:2);if(f>101){let k=ease(ramp(f,102,114)),off=ease(ramp(f,140,152));if(off>=1)return;let x=lerp(60,
-26,k)+26*off,y=lerp(-5,2,k)+45*off*off,w=lerp(5,23,k)*(1-.45*off),sway2=f>114&&f<140?wave(f,3)*1.5:0,low=lerp(y+6,46,k)-0;if(off){part(d,t=>poly(t,[[x-w,45-12*(1-off)],[x+w,43-16*(1-
-off)],[x+w,47],[x-w,47]],WHITE)),line(d,[[x-w+3,45],[x+w-4,44]],"#b9c4d6");return}if(part(d,t=>{poly(t,[[x-w*.74+sway2,y],[x+w*.74+sway2,y],[x+w,low],[x+w*.7,low-2*k],[x+w*.35,low],
-[x,low-2*k],[x-w*.35,low],[x-w*.7,low-2*k],[x-w,low]],WHITE),poly(t,[[x+w*.45+sway2,y],[x+w*.74+sway2,y],[x+w,low],[x+w*.7,low-2*k]],"#d5dcea");for(let v of[.24,.42,.6,.78])(v<.4||
-v>.7||k<1)&&line(t,[[x-w*(.35+.3*v),lerp(y,low,v)],[x+w*(.3+.3*v),lerp(y,low,v)]],"#b9c4d6")}),k>=1)for(let u of[-7,6]){let s=f>128&&f<131;rect(d,x+u-1,s?31:28,4,s?1:6,INK),s||put(
-d,x+u,29,WHITE)}}}});let STONE={a:"#cdc8d3",b:"#aea8b6",c:"#918b99",d:"#6f6a78",e:"#4b4656"},HEAD=["...aaaaaaaab...","..aabbbbbbbbc..",".aabbbbbbbbbcd.",".abbbbbbbbbbcd.",".abaaabb\
-aaabcd.",".abddddbddddcd.",".abdeedadeedcd.",".abbddbabddbcd.",".abbbbbabcbbcd.",".abbbbaabcbbcd.",".abbbbaaacbbcd.",".bbbbbdddbbccd.",".bbbbbbbbbbbcd.","..bbbdddddbccd.","..bbbbaa\
-bbbcd..","...bbbbbbbbcd..","....bbbbbccd...",".....dddddd...."],FOUNDERS=[{0:"..aaaaaaaaabb..",1:".aaaaaaaaaabbc.",2:"aaabbbbbbbbbccd",6:"aabdeedadeedcbd",7:"aabbddbabddbcbd",8:"dd\
-dbbbbabcbbddd",9:"aabbbbbabcbbcbd",10:"aabbbbaaacbbcbd",11:"dddbbbdddbbcddd"},{0:".aaabaaabaabb..",1:"aabaabaabaabbc.",2:"aabaadbabaadbcd",3:"aabdbbbbbbdbbcd",4:"abdaaabbaaabdcd",5:"\
-abdddddbddddddd",6:"aabdeedadeeddcd",7:".adbddbabddbdd."},{0:"...ddddddddd...",1:"..dcccccccccd..",5:".addddddddddcd.",6:".adeeedadeeedd.",7:".abdddbabdddcd.",11:".bdddddddddddd.",
-12:".dcccddddccccd.",13:"..dddbdddbdddd."},{0:"..dddddddddd...",1:".dccdcccdcccd..",2:".dcdbbbbbbddcd.",3:".dbbbbbbbbbbcd.",8:".dbbbbbabcbbdd.",9:".dcbbbaabcbcdd.",10:".dccbbaaaccc\
-dd.",11:".dccbbbbbbccdd.",12:".dcccdddddccdd.",13:"..dccccccccdd..",14:"..dcdccdccdcd..",15:"...dccdccdcd..."}].map(o=>HEAD.map((r,i)=>o[i]||r)),mount=(d,y)=>{part(d,t=>{poly(t,[[-23,
-49+y],[-23,14+y],[-20,4+y],[-14,-1+y],[-7,0+y],[-2,3+y],[6,1+y],[10,6+y],[13,23+y],[39,23+y],[42,5+y],[48,0+y],[56,0+y],[60,3+y],[66,1+y],[71,6+y],[73,16+y],[73,49+y]],STONE.c),poly(
-t,[[13,23+y],[39,23+y],[43,28+y],[9,28+y]],STONE.a),poly(t,[[9,28+y],[43,28+y],[40,31+y],[12,31+y]],STONE.b);for(let[x,v,w,h]of[[-19,28,9,21],[-6,32,10,17],[8,35,11,14],[24,34,9,15],
-[37,36,10,13],[50,31,9,18],[62,30,8,19]])poly(t,[[x,v+y],[x+w*.45,v-2+y],[x+w*.5,49+y],[x-3,49+y]],STONE.b),poly(t,[[x+w*.45,v-2+y],[x+w,v+3+y],[x+w+1,49+y],[x+w*.5,49+y]],STONE.d);
-for(let[a,b,c]of[[11,8,18],[41,9,17]])line(t,[[a,b+y],[a+1,c+y]],STONE.d)}),[[-22,5],[-5,7],[42,6],[57,5]].forEach(([x,v],i)=>art(d,x,v+y,FOUNDERS[i],STONE))};add("mount",EGG,"The \
-fifth one",{once:1,len:164,pose:f=>{let up=ease(ramp(f,48,60))*(1-ease(ramp(f,134,144))),hop=12*(arc(ramp(f,48,60))+.7*arc(ramp(f,134,144))),still=f>68&&f<128,st=bump(f,64,72,126,132),
-look=f>24&&f<46;return{dy:-24*up-hop,air:f>47&&f<145?1:0,br:f>43&&f<48||f>59&&f<63||f>143&&f<148?3:0,by:f>43&&f<48?1:0,cold:st,glow:1-.95*st,gem:1-.7*st,lx:look?f<35?-1.5:1.5:still&&
-f>104&&f<118?1.5:0,ly:look||still&&f>104&&f<118?-1:0,tx:look?f<35?-1.4:1.4:0,eye:still?f>104&&f<118?"open":"half":f>144?"happy":"open",mouth:still?"flat":look?"o":f>144?"grin":"smi\
-le"}},bg:(d,f)=>{let y=Math.round(54*(1-ease(ramp(f,4,26))*(1-ease(ramp(f,144,160)))));if(ground(d,t=>mount(t,y),79),f>4&&f<26||f>144&&f<160)for(let i=0;i<9;i++){let k=(f*3+i*7)%12;
-ell(d,-20+i*11.5,47-k/4,3-k/6,2.4-k/7,"#8a8494")}},fx:(d,f)=>{if(f>60&&f<66&&dust(d,f-60,26,23),f>80&&f<134){let a=ease(ramp(f,80,94)),b=ease(ramp(f,122,133)),x=lerp(-20,28,a)+40*b,
-y=lerp(-22,-22,a)-8*arc(a)-5*b,sit=a>=1&&!b,w=f%4<2;part(d,t=>{ell(t,x,y,3,2.2,"#8fd3ff"),ell(t,x+2.6,y-1.8,1.8,1.8,"#8fd3ff"),rect(t,x-5,y-1,2,1,"#4f9fd6"),sit||line(t,[[x,y],[x-2,
-y+(w?-4:3)]],"#4f9fd6")}),put(d,x+3,y-2,INK),rect(d,x+5,y-2,1,1,"#ffb02e"),sit&&f>98&&f<112&&art(d,x+7,y-4-(f-98)/4,[".##",".#.","##."],{"#":L2})}}});let press=(d,y,bend,f,broke)=>{
+-4.5)},z)}if(f>27&&f<42)for(let[x,y]of[[-2,8],[48,12],[3,-4]])star(d,x,y,f%10<5?1:2);if(f>101){let k=ease(ramp(f,102,114)),off=ease(ramp(f,147,157)),sag2=ease(ramp(f,140,148));if(off>=
+1)return;let x=lerp(60,26,k)+26*off,y=lerp(-5,2,k)+34*sag2,w=lerp(5,23,k)*(1-.45*off),sway2=f>114&&f<140?wave(f,3)*1.5:0,low=lerp(y+6,46,k)-0;if(off){part(d,t=>poly(t,[[x-w,45-8*(1-
+off)],[x+w,43-9*(1-off)],[x+w,47],[x-w,47]],WHITE)),line(d,[[x-w+3,45],[x+w-4,44]],"#b9c4d6");return}if(part(d,t=>{poly(t,[[x-w*.74+sway2,y],[x+w*.74+sway2,y],[x+w,low],[x+w*.7,low-
+2*k],[x+w*.35,low],[x,low-2*k],[x-w*.35,low],[x-w*.7,low-2*k],[x-w,low]],WHITE),poly(t,[[x+w*.45+sway2,y],[x+w*.74+sway2,y],[x+w,low],[x+w*.7,low-2*k]],"#d5dcea");for(let v of[.24,
+.42,.6,.78])(v<.4||v>.7||k<1)&&line(t,[[x-w*(.35+.3*v),lerp(y,low,v)],[x+w*(.3+.3*v),lerp(y,low,v)]],"#b9c4d6")}),k>=1)for(let u of[-7,6]){let s=f>128&&f<131;rect(d,x+u-1,s?31:28,4,
+s?1:6,INK),s||put(d,x+u,29,WHITE)}}}});let STONE={a:"#cdc8d3",b:"#aea8b6",c:"#918b99",d:"#6f6a78",e:"#4b4656"},HEAD=["...aaaaaaaab...","..aabbbbbbbbc..",".aabbbbbbbbbcd.",".abbbbbb\
+bbbbcd.",".abaaabbaaabcd.",".abddddbddddcd.",".abdeedadeedcd.",".abbddbabddbcd.",".abbbbbabcbbcd.",".abbbbaabcbbcd.",".abbbbaaacbbcd.",".bbbbbdddbbccd.",".bbbbbbbbbbbcd.","..bbbddd\
+ddbccd.","..bbbbaabbbcd..","...bbbbbbbbcd..","....bbbbbccd...",".....dddddd...."],FOUNDERS=[{0:"..aaaaaaaaabb..",1:".aaaaaaaaaabbc.",2:"aaabbbbbbbbbccd",6:"aabdeedadeedcbd",7:"aabb\
+ddbabddbcbd",8:"dddbbbbabcbbddd",9:"aabbbbbabcbbcbd",10:"aabbbbaaacbbcbd",11:"dddbbbdddbbcddd"},{0:".aaabaaabaabb..",1:"aabaabaabaabbc.",2:"aabaadbabaadbcd",3:"aabdbbbbbbdbbcd",4:"\
+abdaaabbaaabdcd",5:"abdddddbddddddd",6:"aabdeedadeeddcd",7:".adbddbabddbdd."},{0:"...ddddddddd...",1:"..dcccccccccd..",5:".addddddddddcd.",6:".adeeedadeeedd.",7:".abdddbabdddcd.",11:"\
+.bdddddddddddd.",12:".dcccddddccccd.",13:"..dddbdddbdddd."},{0:"..dddddddddd...",1:".dccdcccdcccd..",2:".dcdbbbbbbddcd.",3:".dbbbbbbbbbbcd.",8:".dbbbbbabcbbdd.",9:".dcbbbaabcbcdd.",
+10:".dccbbaaacccdd.",11:".dccbbbbbbccdd.",12:".dcccdddddccdd.",13:"..dccccccccdd..",14:"..dcdccdccdcd..",15:"...dccdccdcd..."}].map(o=>HEAD.map((r,i)=>o[i]||r)),mount=(d,y)=>{part(
+d,t=>{poly(t,[[-23,49+y],[-23,14+y],[-20,4+y],[-14,-1+y],[-7,0+y],[-2,3+y],[6,1+y],[10,6+y],[13,23+y],[39,23+y],[42,5+y],[48,0+y],[56,0+y],[60,3+y],[66,1+y],[71,6+y],[73,16+y],[73,
+49+y]],STONE.c),poly(t,[[13,23+y],[39,23+y],[43,28+y],[9,28+y]],STONE.a),poly(t,[[9,28+y],[43,28+y],[40,31+y],[12,31+y]],STONE.b);for(let[x,v,w,h]of[[-19,28,9,21],[-6,32,10,17],[8,
+35,11,14],[24,34,9,15],[37,36,10,13],[50,31,9,18],[62,30,8,19]])poly(t,[[x,v+y],[x+w*.45,v-2+y],[x+w*.5,49+y],[x-3,49+y]],STONE.b),poly(t,[[x+w*.45,v-2+y],[x+w,v+3+y],[x+w+1,49+y],
+[x+w*.5,49+y]],STONE.d);for(let[a,b,c]of[[11,8,18],[41,9,17]])line(t,[[a,b+y],[a+1,c+y]],STONE.d)}),[[-22,5],[-5,7],[42,6],[57,5]].forEach(([x,v],i)=>art(d,x,v+y,FOUNDERS[i],STONE))};
+add("mount",EGG,"The fifth one",{once:1,len:164,pose:f=>{let up=ease(ramp(f,48,60))*(1-ease(ramp(f,134,144))),hop=12*(arc(ramp(f,48,60))+.7*arc(ramp(f,134,144))),still=f>68&&f<128,
+st=bump(f,64,72,126,132),look=f>24&&f<46;return{dy:-24*up-hop,air:f>47&&f<145?1:0,br:f>43&&f<48||f>59&&f<63||f>143&&f<148?3:0,by:f>43&&f<48?1:0,cold:st,glow:1-.95*st,gem:1-.7*st,lx:look?
+f<35?-1.5:1.5:still&&f>104&&f<118?1.5:0,ly:look||still&&f>104&&f<118?-1:0,tx:look?f<35?-1.4:1.4:0,eye:still?f>104&&f<118?"open":"half":f>144?"happy":"open",mouth:still?"flat":look?
+"o":f>144?"grin":"smile"}},bg:(d,f)=>{let y=Math.round(54*(1-ease(ramp(f,4,26))*(1-ease(ramp(f,144,160)))));if(ground(d,t=>mount(t,y),79),f>4&&f<26||f>144&&f<160)for(let i=0;i<9;i++){
+let k=(f*3+i*7)%12;ell(d,-20+i*11.5,47-k/4,3-k/6,2.4-k/7,"#8a8494")}},fx:(d,f)=>{if(f>60&&f<66&&dust(d,f-60,26,23),f>80&&f<134){let a=ease(ramp(f,80,94)),b=ease(ramp(f,122,133)),x=lerp(
+-20,28,a)+40*b,y=lerp(-22,-22,a)-8*arc(a)-5*b,sit=a>=1&&!b,w=f%4<2;part(d,t=>{ell(t,x,y,3,2.2,"#8fd3ff"),ell(t,x+2.6,y-1.8,1.8,1.8,"#8fd3ff"),rect(t,x-5,y-1,2,1,"#4f9fd6"),sit||line(
+t,[[x,y],[x-2,y+(w?-4:3)]],"#4f9fd6")}),put(d,x+3,y-2,INK),rect(d,x+5,y-2,1,1,"#ffb02e"),sit&&f>98&&f<112&&art(d,x+7,y-4-(f-98)/4,[".##",".#.","##."],{"#":L2})}}});let press=(d,y,bend,f,broke)=>{
 y>-23&&part(d,t=>{rect(t,22,-29,9,y+26,"#8d97a8"),rect(t,22,-29,2,y+26,"#c4ccd8")}),part(d,t=>{for(let x=-4;x<=56;x++){let v=Math.round(y-bend*(1-((x-26)/30)**2));rect(t,x,v-5,1,6,
 (x+60>>2)%2?"#e8b33a":"#2b2a33"),rect(t,x,v-5,1,1,"#ffd871"),rect(t,x,v+1,1,2,"#6b7484")}}),broke&&line(d,[[18,y-bend-5],[21,y-bend-2],[19,y-bend],[23,y-bend+2]],INK)},FOUND=f=>bump(
 f,114,121,147,154),diamond=(d,f)=>{let k=FOUND(f),u=Math.round(lerp(-17,0,k)),v=Math.round(lerp(-3,0,k)),q=l=>l.map(([x,y])=>[x+u,y+v]);part(d,t=>{poly(t,q([[42,19],[45,16],[50,16],
