@@ -64,13 +64,16 @@ export function createFocus({ store, time, say, desktop }) {
     }, what);
     ways.set(keeper, { pet: p, run: p.run });
   };
-  const awake = p => world().free(p, true) && !p.scene && ['', 'work', 'sleep'].includes(p.busy);
+  /* whoever sits in a nest gets up for it: by itself nobody leaves one while you focus, and then the hourglass never came */
+  const seated = p => !!world().spots?.rests(p),
+    awake = p => world().free(p, true) && !p.scene && (['', 'work', 'sleep'].includes(p.busy) || seated(p));
   /* whoever has the least to do, and can hold something */
   const somebody = (l = world().family.filter(awake)) => {
     const best = f => l.some(f) && (l = l.filter(f));
     best(p => p.pack.hands);
     best(p => p !== worker);
     best(p => !p.asleep);
+    best(p => !seated(p));
     return one(l);
   };
 

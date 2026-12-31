@@ -166,6 +166,17 @@ test('one of them brings the hourglass and works, the others sleep, and in the b
   assert.deepEqual(s.lies(), [], 'and it is taken away again');
 });
 
+test('whoever sits in a nest gets up to bring the hourglass', async t => {
+  const s = stage(t, ['a']),
+    [p] = s.w.pets;
+  p.busy = 'nest';
+  s.w.spots = { rests: q => q.busy === 'nest' };
+  s.ask('focus', { minutes: 15, rest: 5, rounds: 2 });
+  s.ask('start');
+  await s.go(10);
+  assert.deepEqual(s.lies(), ['hourglass']);
+});
+
 test('after a restart it goes on, and nobody says that it begins', async t => {
   const s = stage(t);
   s.ask('start');
