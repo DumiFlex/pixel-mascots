@@ -137,10 +137,25 @@ try {
       await wait(400);
       check('and when you press on it', await is('.pxm-quick:not(.pxm-going)'));
       await go(...beside);
+      /* the other one may be standing there just then, and would take the press: then we wait until the place is free */
+      const there = () =>
+        page.run(([x, y]) => {
+          const e = document.elementFromPoint(x / devicePixelRatio, y / devicePixelRatio);
+          return !e || e === document.documentElement || e === document.body ? '' : String(e.className) || e.tagName;
+        }, beside);
+      await until(async () => {
+        const who = await there();
+        if (who) console.log('in the way of the press:', who);
+        await wait(300);
+        return !who && !(await there());
+      }, 20000);
       const had = await clicks();
       await click();
       check('a press right beside it, on another window, closes it', !!(await gone(2000)), { beside, card: [x0, y0, x1] });
-      check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 2000)), await tell('ask'));
+      check('and that window gets it too', !!(await until(async () => (await clicks()) === had + 1, 3000)), [
+        await tell('ask'),
+        await there(),
+      ]);
       await tell('close near').catch(() => {});
       await wait(800);
       await dots();
