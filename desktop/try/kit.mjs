@@ -16,6 +16,30 @@ export const until = async (fn, ms = 15000) => {
   }
   return null;
 };
+/* What of ours is at a place on the screen, '' for nothing: there a press goes to the window behind */
+export const ours = (page, spot) =>
+  page.run(([x, y]) => {
+    const e = document.elementFromPoint(x / devicePixelRatio, y / devicePixelRatio);
+    return !e || e === document.documentElement || e === document.body ? '' : String(e.className) || e.tagName;
+  }, spot);
+/* The first of these places where nobody of ours is, with the pointer on it. Waiting at one of them is no good: whoever comes by stays
+   with a pointer that rests beside them, and shows the dots under it */
+export const free = async (page, spots, go) => {
+  let at = spots[0];
+  const found = async () => {
+    for (const spot of spots) {
+      if (await ours(page, spot)) continue;
+      await go(...(at = spot));
+      await wait(300);
+      const who = await ours(page, spot);
+      if (!who) return true;
+      console.log('in the way of the press:', who, spot);
+    }
+    return false;
+  };
+  await until(found, 20000);
+  return at;
+};
 /* Until nobody listens there any more: an app that was stopped may still hold its port for a while, and the next one would start
    without. In a process of its own, so whoever starts the app needn't wait for it by itself */
 const freed = (port, ms = 15000) =>
