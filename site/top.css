@@ -45,10 +45,11 @@ a { color: inherit; text-underline-offset: 3px; }
 .stamps a { flex: 1 1 130px; display: grid; justify-items: center; gap: 8px; padding: 18px 12px 13px; background: #fff; outline: 4px dashed #e0b98c; outline-offset: -4px; font: 24px/1 "Jersey 10", monospace; text-align: center; text-decoration: none; }
 .stamps a:hover { background: #fff0d0; }
 .stamps a:focus-visible { outline: 4px solid var(--red); }
-@media (max-width: 620px) {
-  .top .in { padding-block: 8px; gap: 0 2px; }
-  .top b { flex: 1 0 100%; }
-  .top .in { justify-content: space-between; }
-  .top a { padding: 10px 0; font-size: clamp(15px, 4.7vw, 24px); }
+@media (max-width: 900px) { .top a { padding-inline: 8px; font-size: 21px; } .top .in { gap: 0; } }
+@media (max-width: 760px) {
+  /* two rows: the name and the first two, then the other four */
+  .top .in { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; padding-block: 8px; }
+  .top b { grid-column: span 2; }
+  .top a { padding: 10px 0; font-size: clamp(18px, 5.6vw, 24px); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

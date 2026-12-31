@@ -289,6 +289,7 @@ div.steps .head .plain { width: 36px; padding: 0; }
 .band ul { display: grid; gap: 10px; margin-top: 16px; padding-left: 22px; }
 .band h2 { margin-bottom: 14px; }
 .band a { color: #8f2721; }
+.band p code { overflow-wrap: anywhere; }
 .band .code { margin-top: 16px; }
 .band .code pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 58px; padding-right: 20px; }
 #tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 0 32px; margin-top: 22px; }

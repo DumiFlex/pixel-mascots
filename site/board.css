@@ -3,6 +3,7 @@
 .pins .sky .in { min-height: 178px; }
 .pins button { border: 0; border-radius: 0; font: inherit; color: inherit; cursor: pointer; }
 .pins .sky .in > div:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 860px) { .pins .sky .in > div:last-child { padding-bottom: 20px; } }
 .pins main { padding-block: 24px 60px; }
 #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }

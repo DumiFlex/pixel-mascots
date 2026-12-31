@@ -39,11 +39,11 @@ div.ledge { height: 24px; }
 .next span { position: absolute; inset: 14px 10px auto; padding: 7px 4px 11px; background: var(--paper); box-shadow: inset 0 -4px #d3bf9c, 0 0 0 2px #17131c; font: 25px/1 'Jersey 10', monospace; text-align: center; }
 .next:hover span { background: #ffd45e; }
 /* the windows of all the others */
-.who { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 4px; padding: 20px 0 20px; }
-.who a { flex: 1 0 88px; display: grid; justify-items: center; gap: 8px; font: 21px/1 'Jersey 10', monospace; text-decoration: none; white-space: nowrap; }
+/* fourteen of them, in two even rows */
+.who { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px 4px; padding: 20px 0 20px; }
+.who a { display: grid; justify-items: center; gap: 8px; font: 21px/1 'Jersey 10', monospace; text-decoration: none; white-space: nowrap; }
 .who img { width: 76px; height: 64px; padding: 6px 4px; object-fit: none; background: #4c3640; image-rendering: pixelated; }
 .who span { padding: 3px 8px 6px; background: #d9c39a; box-shadow: 0 0 0 2px #17131c; }
-@media (min-width: 761px) and (max-width: 1159px) { .who { display: grid; grid-template-columns: repeat(6, 1fr); } }
 .who a:hover img, .who [aria-current] img { background: #ffcf73; }
 .who a:not([aria-current]):hover span { background: var(--paper); }
 .who [aria-current] span { background: #17131c; color: #fff; }
@@ -504,10 +504,10 @@ div.ledge { height: 24px; }
   .ledge input { flex: 1; min-width: 0; }
   .next { grid-row: 3; height: 128px; margin-top: 14px; }
   .next span { inset: 8px 8px auto; padding-block: 4px 8px; }
-  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: 16px 0; }
+  .who { gap: 16px 0; }
   .who img { width: 60px; height: 54px; padding: 0; object-fit: scale-down; }
-  .who a { font-size: 18px; }
-  .who span { padding-inline: 4px; }
+  .who a { font-size: 17px; }
+  .who span { padding-inline: 2px; }
   .tabs { overflow-x: auto; scrollbar-width: none; }
   .friend .tabs button { flex: none; padding-inline: 14px; font-size: 24px; }
   #play { grid-template-columns: minmax(0, 1fr); }
@@ -524,3 +524,4 @@ div.ledge { height: 24px; }
   .band .crew a { grid-template: auto 1fr / 110px 1fr; gap: 0 14px; padding: 12px; }
   .crew :is(canvas, img) { grid-row: 1 / 3; align-self: center; justify-self: center; max-height: 90px; }
 }
+@media (max-width: 520px) { .who { grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); } }
