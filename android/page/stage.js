@@ -135,10 +135,10 @@ function look() {
   const now = `${big}|${list.map(l => l.join()).join(';')}`;
   if (now === said) return;
   said = now;
-  phone.at(now.slice(now.indexOf('|') + 1), big);
+  phone.at?.(now.slice(now.indexOf('|') + 1), big);
 }
 window.again = () => (said = '');
 
-window.edges(...JSON.parse(phone.edges()));
+window.edges(...JSON.parse(phone.edges?.() ?? '[0,0]'));
 apply();
 if (!paper) look();

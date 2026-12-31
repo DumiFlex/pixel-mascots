@@ -45,12 +45,18 @@ go; sleep 6; shot 2-home
 load "standing about"
 F="{let n=0,t=performance.now();const g=()=>{n++;const d=performance.now()-t;d<5000?requestAnimationFrame(g):console.log('frames '+Math.round(n*1000/d)+' a second, WHO')};g()}"
 speed() { local n="$1"; shift; home --ez out false "$@"; home --ez out true; sleep 3; run "store.set({wander:'lots'});store.world.together.start('race',store.world.pets[0])"; go; sleep 3; adb shell "am start -W -n $A/$H --es run \"${F/WHO/$n}\"" > /dev/null; adb shell input keyevent HOME; sleep 7; }
-speed "small squares"
+calm() { for i in $(seq 1 20); do l=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "$l" -lt 4 ] && break; sleep 5; done; echo "load $(adb shell cat /proc/loadavg)"; }
+here() { adb shell "am start -W -n $A/$H --es here \"${F/WHO/$1}\"" > /dev/null; sleep 7; }
+race="store.set({wander:'lots'});store.world.together.start('race',store.world.pets[0])"
+home --ez out false; calm; here "own page, plain"
+home --es url "stage.html?over"; sleep 5; adb shell "am start -W -n $A/$H --es here \"$race\"" > /dev/null; sleep 2; here "the mascots in an ordinary app window"; shot v-window
+adb shell top -b -n 1 -d 3 | head -14 | cut -c1-120
+home --es url "home.html"; sleep 2; calm
+speed "small squares"; calm
 speed "drawn but not shown" --ez hidden true
-speed "large squares" --ez hidden false --ei square 112
-speed "half as fine, large squares" --ef scale 0.5
-own '{"solid":false}'; speed "see-through, one window" --ef scale 1
-speed "see-through, half as fine" --ef scale 0.5
+run "store.set({pets:[]});document.body.append(Object.assign(document.createElement('div'),{id:'z',style:'position:fixed;width:80px;height:80px;background:red'}));setInterval(()=>z.style.left=performance.now()/20%300+'px',16)"; go; sleep 3
+run "${F/WHO/hidden screen, one plain square moving}"; go; sleep 5
+adb shell top -b -n 1 -d 3 | head -14 | cut -c1-120
 own '{"solid":true}'; home --ez out false --ef scale 1 --ei square 56; home --ez out true; sleep 3
 adb logcat -d -s mascots | grep -E "frames|pictures"; adb shell uptime; uptime; nproc
 [ -n "${ONLY_SPEED:-1}" ] && exit 0
