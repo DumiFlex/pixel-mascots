@@ -374,6 +374,7 @@ public final class Over extends Service {
     }
   }
 
+  /** Lies under the squares and shows the same there, so there is no hole while a new square isn't on the screen yet. */
   private final class Everything extends View {
     Everything(Context c) {
       super(c);
@@ -382,7 +383,6 @@ public final class Over extends Service {
     @Override
     protected void onDraw(Canvas c) {
       if (picture == null) return;
-      if (solid) for (Square s : squares.values()) c.clipOutRect(s.x, s.y, s.x + side, s.y + side);
       c.drawBitmap(picture, 0, 0, paint);
     }
   }

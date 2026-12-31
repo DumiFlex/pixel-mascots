@@ -46,14 +46,14 @@ load "standing about"
 adb shell am start -W -a android.intent.action.SHOW_ALARMS > /dev/null; sleep 4; shot 3-clock
 echo "a tap beside them, on Chrome:"; go; look; press 'text="Phone"|text="Photos"'; echo "  now in front: $(front)"
 run "store.world.pets[1].say('Nobody cuts off what I say here',()=>{},9000)"; go; shot 3b-bubble
-adb logcat -d -s mascots-at mascots-sq | tail -25; adb shell dumpsys window windows | grep -E "Window #.*Pixel Mascots|^ *Frames:|isOnScreen|mHasSurface|mViewVisibility|mDrawState" | grep -A5 "Pixel Mascots" | tr -s ' ' | cut -c1-200 | head -150
+adb logcat -d -s mascots-at mascots-sq | tail -25
 sleep 3; shot 3c-bubble
 own '{"solid":false}'; go; shot 4-see-through; look; echo "a tap through the see-through one:"; press 'text="Photos"|text="Phone"'; echo "  now in front: $(front)"
 own '{"solid":true}'; go
 run "store.set({wander:'lots'});console.log('scene '+store.world.together.start('race',store.world.pets[0]))"; go & sleep 1; film over 14; wait
 echo "windows of ours: $(adb shell dumpsys window windows | grep -c 'Window{.*Pixel Mascots')"
 adb logcat -d -s mascots | grep scene
-echo "keyboard:"; home --ez keys true; sleep 6; shot 5-keyboard; adb logcat -d -s mascots | grep around | tail -4; adb shell dumpsys input_method | grep -m3 -E "mInputShown|mImeWindowVis|inputShown"; adb shell input keyevent BACK; sleep 3; shot 5b-keyboard-gone
+echo "keyboard:"; home --ez keys true; for i in 1 2 3 4; do sleep 4; shot 5-keyboard-$i; done; adb logcat -d -v time -s mascots-at mascots-sq | tail -40; adb logcat -d -s mascots | grep around | tail -4; adb shell dumpsys input_method | grep -m3 -E "mInputShown|mImeWindowVis|inputShown"; adb shell input keyevent BACK; sleep 5; shot 5b-keyboard-gone; go
 echo "full screen:"; home --ez full true; sleep 5; shot 6-full; home --ez full false; sleep 2; shot 7-back; adb logcat -d -s mascots | grep around | tail -4
 go; sleep 4
 L=$(adb logcat -d -s mascots-at | tail -1 | sed 's/.*: //' | cut -d';' -f1); echo "drag from $L"
