@@ -2,11 +2,14 @@
 
 ## Unreleased
 
+- **Nothing out of nowhere.** Dunk's violin, Bruno's trumpet, Salty's guitar and the headphones of Noodle and Mop are taken out from behind them and put away again, and Brick's hat, Nimbo's charger, Nook's sandwich, Bruno's carpet and more come from somewhere instead of popping up. What Noodle and Mop put down or pick up keeps its size, Noodle's wires are pulled from one mascot to the next, and Mop's headphones sit on the ears.
+
+## 1.9.0 — 2026-12-31
+
 - **Happy New Year!** Keep a mascot out when your clock strikes midnight on New Year's Eve. A minute before, whoever is out goes and changes into a New Year costume, and the others walk in, as many as there is room for. They gather round a big golden clock and count down the last ten seconds with you. Then the rockets that Moby, Rollo and Nook carry go up, and the new year is written in the sky. Afterwards the visitors go home and yours change back. It comes by itself, once a year. Got there late? Within the hour the fireworks still go up for you, and later that day somebody wishes you a happy new year. Quiet modes are left in peace.
 - **Smoother moves.** Noodle's celebrating no longer looks sped up: one paw goes up, then the other, then a hop with both. Noodle takes the time to get things out and put them away again, and after a game with you nobody rushes through a long move anymore. Many of Noodle's and Mop's other moves no longer snap from one pose to the next, and all twelve take a little longer to lie down, sit and get up.
 - **Fewer sudden jumps.** We looked at every move of all twelve again: Moby's ship now rises out of the sea, Dunk pulls his reeds out of the ground, the wolf at Nook's really falls over, Nimbo's snow angel stays in the snow while it melts, Salty's paper slides off him, and Mop and Noodle get up without a jump.
 - **Livelier dances.** Dunk celebrates with both wings and dances a real two-step, Moby, Bruno and Mop put their whole body into their dances, Bruno looks where the rumbling comes from, and Dunk taps a foot while waiting with the violin.
-- **Nothing out of nowhere.** Dunk's violin, Bruno's trumpet, Salty's guitar and the headphones of Noodle and Mop are taken out from behind them and put away again, and Brick's hat, Nimbo's charger, Nook's sandwich, Bruno's carpet and more come from somewhere instead of popping up. What Noodle and Mop put down or pick up keeps its size, Noodle's wires are pulled from one mascot to the next, and Mop's headphones sit on the ears.
 
 ## 1.8.0 — 2026-12-30
 
