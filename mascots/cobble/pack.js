@@ -27,11 +27,21 @@ const glowing = (P, deg, to) => {
 
 /* One frame, easing out of the one before: the pose glides, what was around him shrinks away, a costume goes in a puff. */
 const worn_ = P => [P.hat, P.rod, P.moai, P.beard].join();
+const GUITAR = ['guitar', 'guitar-wait'];
+/* The guitar comes out from behind his back while the staff goes there, and the other way round. e: how far this one is there */
+const swaps = (d, P, o, e) => {
+  if (e <= 0) return;
+  const full = render({ ...P }, { ...o }), bare = render({ ...P, guitar: 0, rod: 'none' }, { ...o }), own = full.map((c, i) => (c !== bare[i] ? c : null)); let n = 0, x = 0, y = 0;
+  own.forEach((c, i) => { if (c) { n++; x += i % W; y += (i / W) | 0; } }); if (!n) return;
+  const u = Math.round((26 + OX - x / n) * (1 - e)), v = Math.round((30 + OY - y / n) * (1 - e));
+  own.forEach((c, i) => { const a = (i % W) + u, b = ((i / W) | 0) + v, j = b * W + a; if (c && a >= 0 && a < W && b >= 0 && b < H && !(e < .55 && d[j])) d[j] = c; });
+};
 const frame = (id, f, o = {}) => {
   if (id === 'star-alone') { const d = layer(); ox = OX; oy = OY; ITEMS.star(d, 26, 14, f); return d; }
   const was = o.from, k = was?.P ? o.mix : 1, last = was?.P?._, opts = { ...o, joined: JOIN[last?.id]?.includes(id) }, P = poseAt(id, f, opts);
   if (k < 1) { for (const key in REST) P[key] = lerp(was.P[key], P[key], ease(k)); if (was.P.ride) P.hy -= (1 - ease(k)) * was.P.ride; if (A[last.id].curl && !A[id].curl) unroll(P, was.P, k); }
-  const d = render(P, opts);
+  const swap = k < 1 && GUITAR.includes(last.id) !== GUITAR.includes(id) && !P.ball && !was.P.ball, e = ease(k), d = render(swap ? { ...P, guitar: 0, rod: 'none' } : P, opts);
+  if (swap) { swaps(d, { ...P, guitar: was.P.guitar, rod: was.P.rod, _: was.P._ }, was.o, 1 - e); swaps(d, { ...P, guitar: GUITAR.includes(id) ? .01 : 0 }, opts, e); }
   if (k < 1) { if (last.left > 5 && last.id !== id && !opts.joined) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (worn_(was.P) !== worn_(P)) puff(d, k * 5 - 1, 0, 18, 1.2); }
   const c = LAVAS[o.lava] && glowing(P, LAVA[o.lava], new Map(LAVAS[o.lava])); if (c) for (let i = 0; i < d.length; i++) if (c.has(d[i])) d[i] = c.get(d[i]); d.P = P; d.o = opts; return d;
 };

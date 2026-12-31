@@ -487,7 +487,7 @@ const pull = (a, k, P, m) => {
   if (s > 0 && s < 1) P.puffs = [...PUFFS, lump(s, 7.6 * Math.min(1, s * 6, (1 - s) * 6) + 1)]; if (k > .16 && k < .47) P.show = (l, q, G) => loader(l, q, G, Math.round(k * PULL));
   P.lean += 5 * bump(k, .1, .2, .24, .34) - 5 * bump(k, .26, .36, .4, .5); P.sq += .05 * bump(k, .5, .55, .57, .66); P.face = lerp(P.face, .1, bump(k, 0, .1, .5, .7)); P.lx = k > .56 && k < .95 ? -1 : 0; P.ly = k > .7 && k < .95 ? 1 : 0; P.eye = found ? 'wide' : 'calm';
   const [x, y] = aside(aside(aside(HANDS[0], IN, near), a.out || [clamp(tx + 5, 3, 9), 38], out), [tx + 5, Math.min(52, ty - h * .4)], low), q = H1(x, y); P.a1x = lerp(q.a1x, sit, off); P.a1y = lerp(q.a1y, sat, off); P.z1 = k > .7 && k < .96 ? 1 : 0;
-  const [u, v] = palm(P, 0), on = k > .88; return { x: on ? tx : u - 5 * clamp((k - .56) / .15) + 7 * (1 - go(k, .5, .64)), y: on ? ty : Math.min(55, v + h * .4), size: k < .5 ? 0 : 1, under: k < .73, beak: k >= .73 };
+  const [u, v] = palm(P, 0), on = k > .88, wide = a.item === 'plug' || a.item === 'cable'; return { x: on ? tx : u - 5 * clamp((k - .56) / .15) + (wide ? 25 * (1 - go(k, .42, .64)) : 7 * (1 - go(k, .5, .64))),   /* what stands far out to the side comes from further behind him */ y: on ? ty : Math.min(55, v + h * .4), size: k < (wide ? .42 : .5) ? 0 : 1, under: k < .73, beak: k >= .73 };
 };
 /* ---- the animations both of them have ----
    pose(f)       numbers from REST to change, plus an eye

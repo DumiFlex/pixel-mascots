@@ -1244,7 +1244,7 @@ E('rapunzel', 'Let it down', 184, { pose: f => { const p = f > 60 && f < 124; re
   scene(d, f, 184, l => { TOWER(l); }, 34);
   const k = go(f, 34, 56) * (1 - go(f, 132, 148)), C = coat(o), top = 26 + P.dy + P.hy, n = Math.round((55 - top) * k); if (n > 2) { part(d, l => { for (let j = 0; j < n; j++) rect(l, 14 + (j % 6 < 3 ? 0 : 1), top + j, 6, 1); }, [C[1], C[2], C[3]], { tidy: false }); for (let j = 3; j < n; j += 6) { line(d, 15, top + j, 19, top + 2 + j, C[1]); line(d, 19, top + 3 + j, 16, top + 5 + j, C[1]); } rect(d, 14, top + n - 3, 6, 1, ROSE[1]); }
   if (f > 14 && f < 136) { const c = go(f, 62, 122), x = f < 60 ? lerp(-13, 2, go(f, 26, 58)) : 3; if (c > 0 && c < 1) inFrame(0, 0, 0, 0, 0, () => cria(d, x + 4 * c, 55 - 32 * c - (f % 12 < 6 ? 1 : 0), f, { kind: 1, walk: 1, up: 2 })); else if (f < 63) sunk(d, go(f, 14, 26), 24, l => cria(l, x, 55, f, { kind: 1, walk: f > 26 && f < 58, up: f > 56 ? 2 : 0 })); }
-  if (f > 121 && f < 184) { const t = go(f, 122, 134), l = layer(); cria(l, lerp(7, 47, t), 31 - 14 * arc(t), f, { kind: 1, wag: 1, open: f % 16 < 6 }); lower(d, l, 27 * go(f, 160, 180)); } hearts(d, f, 40, 18, 3, 136); } });
+  if (f > 121 && f < 184) { const t = go(f, 122, 134), l = layer(); cria(l, lerp(7, 47, t), 31 - 14 * arc(t), f, { kind: 1, wag: 1, open: f % 16 < 6 }); lower(d, l, 44 * go(f, 171, 183)); } hearts(d, f, 40, 18, 3, 136); } });
 
 /* a small one with very quick scissors. It took him four seconds, and the wool about as long */
 ITEMS.scissors = (d, x, y, o = 0) => { flat(d, SILVER, l => { line(l, x, y, x - 8, y - 4 * o, 1, 2); line(l, x, y + 1, x - 8, y + 1 + 4 * o, 1, 2); }); ell(d, x + 2, y - 1.6, 1.4, 1.4, REDS[1]); ell(d, x + 2, y + 1.6, 1.4, 1.4, REDS[1]); };
@@ -1366,11 +1366,14 @@ function render(P, o = {}) {
   LOOK = o;
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], q = P._.part, now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];
   if (now && q.bg) props(l => q.bg(l, g, P, o)); const thing = l => still(() => { if (!it || !it.size) return; const t = layer(); ITEMS[phase === 'out' && a.back || a.item](t, it.x, it.y); for (let i = Math.max(0, (Math.round(it.clip) + OY) * W); i < t.length; i++) if (t[i]) l[i] = t[i]; });   // the wool hides what is above its edge
-  const him = (l, w) => figure(l, P, { ...o, ...(now && q.dress ? q.dress(g, o) : null), f, held: now && q.held ? l => still(() => q.held(l, g, P, o)) : it?.beak ? thing : null, onHead: now && q.onHead ? (l, X) => q.onHead(l, X, g, P, o) : null, wear: now && q.neck ? l => q.neck(l, g, P, o) : null, behind: it?.under ? thing : now && q.mid ? l => q.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); own.forEach((c, i) => { if (c) d[i] = c; }); if (it?.size) thing(d);
+  const him = (l, w) => figure(l, P, { ...o, ...(now && q.dress ? q.dress(g, o) : null), f, held: now && q.held && !o.nohold ? l => still(() => q.held(l, g, P, o)) : it?.beak ? thing : null, onHead: now && q.onHead && !o.nohold ? (l, X) => q.onHead(l, X, g, P, o) : null, wear: now && q.neck ? l => q.neck(l, g, P, o) : null, behind: it?.under ? thing : now && q.mid ? l => q.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); own.forEach((c, i) => { if (c) d[i] = c; }); if (it?.size) thing(d);
   if (now && q.fx) props(l => q.fx(l, g, P, o)); if (o.shadow !== false && !P.noshadow) shadow(d, SHADE + P.dx + (P.sx || 0), Math.max(5, WIDE + Math.min(0, P.dy) * .3), 1 + P.dy / 40);
   const all = now && q.post && !o.nopost ? q.post(d, g, P, o) : d; return P.sunk > .4 ? peeping(all, P, q.edge && now ? l => q.edge(l, g, P, o) : null) : all;
 }
 const around = (P, o) => { const { id, g, phase, it, part: q } = P._, a = A[id], under = layer(), over = layer(); if (phase === 'loop') { q.bg?.(under, g, P, o); q.fx?.(over, g, P, o); } else if (it && it.size !== 0) ITEMS[phase === 'out' && a.back || a.item](over, it.x, it.y); if (phase === 'loop' && q.post) { const p = { ...P }, was = render(p, { ...o, nopost: 1 }), now = q.post(was.slice(), g, p, o); now.forEach((c, i) => { if (c && c !== was[i]) over[i] = c; }); } return [under, over]; };
+/* What he plays or listens with is his own and isn't there at once: it comes up behind his head and down onto the wool, and goes back the same way. e: how far it is there */
+const OWN = { tunes: 'headphones' };
+const getsOwn = (d, P, o, e) => { if (e <= 0) return; const full = render(P, { ...o, steady: 1 }), bare = render(P, { ...o, steady: 1, nohold: 1 }), own = full.map((c, i) => (c !== bare[i] ? c : null)); const over = e < .5, [u, v] = over ? [0, lerp(0, -15, e * 2)] : [0, lerp(-15, 0, e * 2 - 1)], hides = over; for (let i = 0; i < own.length; i++) if (own[i]) { const a = i % W + Math.round(u), b = (i / W | 0) + Math.round(v), n = b * W + a; if (a >= 0 && a < W && b >= 0 && b < H && !(hides && d[n])) d[n] = own[i]; } };
 const draw = (id, f, o) => render(poseAt(id, f, o), o);
 const paint = (canvas, d) => {
   const x = canvas.getContext('2d'), img = x.createImageData(W, H);
@@ -1415,7 +1418,7 @@ const frame = (id, f, o = {}) => {
   try {
     const P = poseAt(id, f, o); if (k < 1) { const e = ease(k); for (const key in REST) { let v = was.P[key]; if (key === 'rot') v -= Math.round((v - P[key]) / TAU) * TAU; P[key] = lerp(v, P[key], e); } }
     
-    const last = was?.P?._.id, d = render(P, k < 1 && last !== id && !(HANDED.includes(last) && HANDED.includes(id)) ? { ...o, coming: k } : o); if (k < 1 && was.P._.left > 5 && was.P._.id !== id) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); }
+    const last = was?.P?._.id, stays = HANDED.includes(last) && HANDED.includes(id), out = k < 1 && OWN[last] && OWN[last] !== OWN[id], in_ = k < 1 && OWN[id] && OWN[last] !== OWN[id], d = render(P, { ...o, ...(k < 1 && last !== id && !stays && { coming: k }), ...((in_ || out) && { nohold: 1 }) }); if (k < 1 && last !== id && (was.P._.left > 5 || A[last].keep && !stays)) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (out) getsOwn(d, { ...was.P, ...Object.fromEntries(Object.keys(REST).map(key => [key, P[key]])), _: was.P._ }, was.o, 1 - ease(k)); if (in_) getsOwn(d, P, o, ease(k));
     d.P = P; d.o = o; return d;
   } finally { MIRROR = false; ROOM = null; }
 };

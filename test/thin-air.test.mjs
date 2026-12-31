@@ -48,6 +48,9 @@ const FREE = [
   ['nook', 'train', 28, 40],
   ['nook', 'train', 184, 200],
   ['gus', 'ring', 118, 126],
+  ['nook', 'sudo', 142, 158],
+  ['bruno', 'fanfare', 0, 14],
+  ['bruno', 'fanfare', 172, 183],
 ];
 for (const [id, move, from, to] of FREE)
   test(`${id}: everything in ${move} comes from somewhere, pictures ${from} to ${to}`, () => {
@@ -73,3 +76,26 @@ test('Gus pulls the megaphone out from under his wing bit by bit', () => {
   }
   assert.ok(was > 150, 'he has it');
 });
+
+/* What somebody holds or wears for one animation only: it is taken out when the animation begins and put away after it.
+   In the first picture of the change most of it may not be there yet, and before the last one most of it has gone. */
+const OWN = [
+  ['dunk', 'fiddle'],
+  ['noodle', 'tunes'],
+  ['mop', 'tunes'],
+  ['bruno', 'trumpet'],
+  ['cobble', 'guitar'],
+];
+for (const [id, move] of OWN)
+  test(`${id}: what ${move} needs is taken out and put away`, () => {
+    const p = packs.find(p => p.id === id),
+      idle = p.draw('idle', 4, {}),
+      known = new Set(idle.filter(Boolean)),
+      own = d => d.filter(c => c && !known.has(c)).length,
+      there = p.draw(move, 4, {}),
+      all = own(there);
+    assert.ok(all > 10, 'it can be seen');
+    assert.ok(own(p.draw(move, 0, { from: idle, mix: 0.2 })) < all * 0.8, 'it is there at once');
+    assert.ok(own(p.draw('idle', 3, { from: there, mix: 0.8 })) < all * 0.8, 'it is still there just before the end');
+    assert.ok(own(p.draw('idle', 0, { from: there, mix: 0.2 })) > all * 0.2, 'it is gone at once');
+  });

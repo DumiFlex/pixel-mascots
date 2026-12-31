@@ -1295,7 +1295,7 @@ const frame = (id, f, o = {}) => {
   try {
     const P = poseAt(id, f, o); if (k < 1) { const e = ease(k); for (const key in REST) { let v = was.P[key]; if (key === 'rot') v -= Math.round((v - P[key]) / TAU) * TAU; P[key] = lerp(v, P[key], e); } }
     if (k < 1) { if (was.P.shades && !P.shades) P.shades = was.P.shades * (1 - k); if (was.P.birdshades && k < .6) P.birdshades = 1; const w = was.P.wig; if (w && !P.wig) P.wig = (d, X, front) => { const [u, v] = at(X(26), 20); grow(d, 1 - k, u, v, l => w(l, X, front)); }; }
-    const last = was?.P?._.id, d = render(P, k < 1 && last !== id && !(HANDED.includes(last) && HANDED.includes(id)) ? { ...o, coming: k } : o); if (k < 1 && was.P._.left > 5 && was.P._.id !== id) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); }
+    const last = was?.P?._.id, d = render(P, k < 1 && last !== id && !(HANDED.includes(last) && HANDED.includes(id)) ? { ...o, coming: k } : o); if (k < 1 && last !== id && (was.P._.left > 5 || A[last].keep && !(HANDED.includes(last) && HANDED.includes(id)))) { was.rest ??= around(was.P, was.o); if (HANDED.includes(last)) { was.rest[1].forEach((c, i) => { if (c) was.rest[0][i] = c; }); was.rest[1] = layer(); } pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); }
     d.P = P; d.o = o; return d;
   } finally { MIRROR = false; ROOM = null; }
 };

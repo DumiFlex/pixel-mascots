@@ -1187,11 +1187,14 @@ function render(P, o = {}) {
   LOOK = o;
   const d = layer(), { g, phase, it, f } = P._, a = A[P._.id], q = P._.part, now = phase === 'loop', size = sizeOf(a, P, o), props = fn => { if (size >= 1) return fn(d); const t = layer(); fn(t); pieces(d, t, size); }; M = [1, 0, 0, 1, 0, 0];
   if (now && q.bg) props(l => q.bg(l, g, P, o)); const what = phase === 'out' && a.back || a.item, thing = it?.size ? l => still(() => { const [x, y] = tip(P), h = m => hold(m, what, Math.round(x), Math.round(y) + 1, 1 - it.held, it.x, it.y); if (it.k < .7) into(l, holdOf(what).h * (1 - go(it.k, .46, .6)), lerp(49, 58, go(it.k, .58, .7)), h); else h(l); }) : null;
-  const him = (l, w) => figure(l, P, { ...o, ...(now && q.dress ? q.dress(g, o) : null), f, held: now && q.held ? l => still(() => q.held(l, g, P, o)) : thing, onHead: now && q.onHead ? l => q.onHead(l, g, P, o) : null, wear: now && q.neck ? l => q.neck(l, g, P, o) : null, grip: now ? q.grip : null, behind: now && q.mid ? l => q.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); own.forEach((c, i) => { if (c) d[i] = c; }); 
+  const him = (l, w) => figure(l, P, { ...o, ...(now && q.dress ? q.dress(g, o) : null), f, held: now && q.held && !o.nohold ? l => still(() => q.held(l, g, P, o)) : thing, onHead: now && q.onHead && !o.nohold ? l => q.onHead(l, g, P, o) : null, wear: now && q.neck ? l => q.neck(l, g, P, o) : null, grip: now ? q.grip : null, behind: now && q.mid ? l => q.mid(l, g, P, o) : null }); const own = layer(); if (P.zoom < 1) grow(own, P.zoom, SHADE + P.dx, 43 + P.dy, him); else him(own); own.forEach((c, i) => { if (c) d[i] = c; }); 
   if (now && q.fx) props(l => q.fx(l, g, P, o)); if (o.shadow !== false && !P.noshadow) shadow(d, SHADE + P.dx + (P.sx || 0), Math.max(5, WIDE + Math.min(0, P.dy) * .3), 1 + P.dy / 40);
   const all = now && q.post && !o.nopost ? q.post(d, g, P, o) : d; return P.sunk > .4 ? peeping(all, P, q.edge && now ? l => q.edge(l, g, P, o) : null) : all;
 }
 const around = (P, o) => { const { id, g, phase, it, part: q } = P._, a = A[id], under = layer(), over = layer(); if (phase === 'loop') { q.bg?.(under, g, P, o); q.fx?.(over, g, P, o); } else if (it && it.size !== 0) { const [x, y] = tip(P); hold(over, phase === 'out' && a.back || a.item, Math.round(x), Math.round(y) + 1, 1 - it.held, it.x, it.y); } if (phase === 'loop' && q.post) { const p = { ...P }, was = render(p, { ...o, nopost: 1 }), now = q.post(was.slice(), g, p, o); now.forEach((c, i) => { if (c && c !== was[i]) over[i] = c; }); } return [under, over]; };
+/* What he plays or listens with is his own and isn't there at once: it comes up behind his ears and down onto his head, and goes back the same way. e: how far it is there */
+const OWN = { tunes: 'headphones' };
+const getsOwn = (d, P, o, e) => { if (e <= 0) return; const full = render(P, { ...o, steady: 1 }), bare = render(P, { ...o, steady: 1, nohold: 1 }), own = full.map((c, i) => (c !== bare[i] ? c : null)); const over = e < .5, [u, v] = over ? [0, lerp(0, -15, e * 2)] : [0, lerp(-15, 0, e * 2 - 1)], hides = over; for (let i = 0; i < own.length; i++) if (own[i]) { const a = i % W + Math.round(u), b = (i / W | 0) + Math.round(v), n = b * W + a; if (a >= 0 && a < W && b >= 0 && b < H && !(hides && d[n])) d[n] = own[i]; } };
 const draw = (id, f, o) => render(poseAt(id, f, o), o);
 const paint = (canvas, d) => {
   const x = canvas.getContext('2d'), img = x.createImageData(W, H);
@@ -1236,7 +1239,7 @@ const frame = (id, f, o = {}) => {
   try {
     const P = poseAt(id, f, o); if (k < 1) { const e = ease(k); for (const key in REST) { let v = was.P[key]; if (key === 'rot') v -= Math.round((v - P[key]) / TAU) * TAU; P[key] = lerp(v, P[key], e); } }
     
-    const last = was?.P?._.id, d = render(P, k < 1 && last !== id && !(HANDED.includes(last) && HANDED.includes(id)) ? { ...o, coming: k } : o); if (k < 1 && was.P._.left > 5 && was.P._.id !== id) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); }
+    const last = was?.P?._.id, stays = HANDED.includes(last) && HANDED.includes(id), out = k < 1 && OWN[last] && OWN[last] !== OWN[id], in_ = k < 1 && OWN[id] && OWN[last] !== OWN[id], d = render(P, { ...o, ...(k < 1 && last !== id && !stays && { coming: k }), ...((in_ || out) && { nohold: 1 }) }); if (k < 1 && last !== id && (was.P._.left > 5 || A[last].keep && !stays)) { was.rest ??= around(was.P, was.o); pieces(d, was.rest[0], 1 - k, true); pieces(d, was.rest[1], 1 - k); } if (out) getsOwn(d, { ...was.P, ...Object.fromEntries(Object.keys(REST).map(key => [key, P[key]])), _: was.P._ }, was.o, 1 - ease(k)); if (in_) getsOwn(d, P, o, ease(k));
     d.P = P; d.o = o; return d;
   } finally { MIRROR = false; ROOM = null; }
 };
