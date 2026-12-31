@@ -245,7 +245,9 @@ export class NewYear {
     s.shade(0.45);
     s.sound('gong', { x: mid, loud: 0.9 });
     s.sound('crowd', { x: mid, loud: 0.6 });
-    const tune = s.music('newyear', { loud: 0.6 });
+    const tune = s.music('newyear', { loud: 0.45 });
+    /* a few of them are enough to hear, or nobody would hear the fireworks */
+    const hush = s.mute(all.filter((_, i) => i % 4));
     for (const p of all) {
       tell(
         p,
@@ -261,6 +263,7 @@ export class NewYear {
     this.cheer(s, all);
     await this.sky(s, mid, base, year, boxed, all.filter(rocketsOf));
     tune.stop();
+    hush();
     s.shade(0);
     s.endShot();
     for (const p of all) tell(p, async q => q.loop(q.pick('happy') || q.idle()));
@@ -507,7 +510,7 @@ export class NewYear {
       y0 = from ? from.y : base() + 22 * u,
       it = from?.prop || s.prop(rocket(hue), x0, y0, 'pxm-back'),
       ms = clamp(((y0 - y1) / (230 * u)) * 1000, 520, 1150);
-    s.sound('whistle', { x: x1, loud: 0.16, pitch: 0.9 + Math.random() * 0.5 });
+    s.sound('whistle', { x: x1, loud: 0.32, pitch: 0.9 + Math.random() * 0.5 });
     let trail = 0;
     await s.carry(ms, t => {
       const k = 1 - (1 - t) ** 1.7,
@@ -533,8 +536,8 @@ export class NewYear {
       ms = kind === 'year' ? 5200 : kind === 'willow' ? 2700 : 1900,
       t0 = now();
     c.at(x, y + down);
-    s.sound('boom', { x, loud: 0.34, pitch: 1.1 + Math.random() * 0.4 });
-    if (kind !== 'peony') s.wait(kind === 'year' ? 900 : 700).then(() => s.sound('crackle', { x, loud: 0.5 }));
+    s.sound('boom', { x, loud: 0.85, pitch: 1.1 + Math.random() * 0.4 });
+    if (kind !== 'peony') s.wait(kind === 'year' ? 900 : 700).then(() => s.sound('crackle', { x, loud: 0.85 }));
     let last = 0;
     return s._(
       new Promise(ok => {
