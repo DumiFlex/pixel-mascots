@@ -7,7 +7,7 @@
   const timers = new Map(),
     pass = new MessageChannel(),
     waits = [],
-    start = Date.UTC(2026, 2, 10, 12); // an ordinary day, so nobody dresses up for a season
+    start = window.TAKE?.date ?? Date.UTC(2026, 2, 10, 12); // an ordinary day, so nobody dresses up for a season
   pass.port1.onmessage = () => waits.shift()();
   const settle = () =>
     new Promise(ok => {
@@ -22,6 +22,13 @@
   };
   performance.now = () => t;
   Date.now = () => start + t;
+  /* a take that is about one day has that day everywhere */
+  if (window.TAKE?.date)
+    window.Date = class extends Date {
+      constructor(...a) {
+        super(...(a.length ? a : [start + t]));
+      }
+    };
   const add = (fn, at, every) => {
     timers.set(++ids, { fn, at, every });
     return ids;

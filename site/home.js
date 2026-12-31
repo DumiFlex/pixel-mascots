@@ -1,8 +1,8 @@
 /* The front page: a house with somebody in each room. Everything is drawn in the pixels the mascots are drawn in, and each
    of those is a whole number of pixels of the screen. */
-import { room, workshop } from './rooms.js?v=138';
-import { OVER, cloud, earth, kerb, outside, plan, roof, shop, street, walls } from './outside.js?v=138';
-import { INK, Picture, hash, tones } from './pixels.mjs?v=138';
+import { room, workshop } from './rooms.js?v=139';
+import { OVER, cloud, earth, kerb, outside, plan, roof, shop, street, walls } from './outside.js?v=139';
+import { INK, Picture, hash, tones } from './pixels.mjs?v=139';
 
 const $ = id => document.getElementById(id),
   all = q => [...document.querySelectorAll(q)],

@@ -1,8 +1,8 @@
 /* Take it home: its name, what is still missing, the file, and where it can live */
-import { named } from './pet.mjs?v=138';
+import { named } from './pet.mjs?v=139';
 import { packs } from '../dist/parts/all.mjs';
-import { REPO } from './board-list.mjs?v=138';
-import { petFile } from './pet-file.mjs?v=138';
+import { REPO } from './board-list.mjs?v=139';
+import { petFile } from './pet-file.mjs?v=139';
 
 const HERE = /win/i.test(navigator.userAgentData?.platform || navigator.platform)
   ? ['%USERPROFILE%\\.codex\\pets', 'the address bar of a folder']

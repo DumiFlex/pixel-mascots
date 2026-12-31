@@ -19,7 +19,10 @@ const several = (pack, colours, at, seconds, id, more) => ({
   start: `film.world.together.play('${id}', film.pet('${pack}'), true)`,
   ...more,
 });
+const EVE = Date.UTC(2026, 11, 31, 23, 58, 55); // the film begins nine seconds later
 export const TAKES = {
+  /* midnight on New Year's Eve (player/newyear.js): it comes by itself */
+  newyear: { cast: ['gus', 'lump', 'cobble'], date: EVE, seconds: 100, settings: { season: false }, start: '' },
   tilt: several('gus', ['grey'], [0.25, 0.75], 26, 'tilt'),
   vee: several('gus', ['grey', 'night'], [0.5, 0.3, 0.7], 27, 'vee'),
   heist: several('gus', ['grey', 'night', 'gold'], [0.2, 0.4, 0.6, 0.8], 34, 'heist'),

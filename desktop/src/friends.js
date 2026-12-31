@@ -129,7 +129,7 @@ export function createFriendly({ store, ours, say, desktop, focus, locked, calle
   function direct() {
     const w = world(),
       room = w?.together.room;
-    if (!room || w.still || document.hidden || focus.on || w.calm()) return;
+    if (!room || w.still || document.hidden || focus.on || w.calm() || w.newyear.soon) return;
     const up = state.room.who.filter(x => !x.busy).map(x => x.code),
       rank = up.indexOf(state.code),
       on = w.pets.some(p => room.ids.includes(p.id) && (p.scene?.shared || p.scene?.secret));
@@ -304,6 +304,8 @@ export function createFriendly({ store, ours, say, desktop, focus, locked, calle
         ASKS,
       );
     } else if (m.is === 'scene') {
+      /* midnight is not cut short by whatever an older version comes up with, nor begun twice */
+      if (w.newyear.on) return;
       const [a, b] = NEXT;
       due = clock() + a + luckOf(m.luck, 'next') * (b - a);
       const cast = m.cast.map(petOf);

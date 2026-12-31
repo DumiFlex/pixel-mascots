@@ -23,6 +23,7 @@ import { Odds } from './odds.js';
 import { order } from './order.js';
 import { Spots } from './spot.js';
 import { Party } from './party.js';
+import { NewYear } from './newyear.js';
 import { Post } from './post.js';
 import { Games } from './games.js';
 import { Wishes } from './wishes.js';
@@ -148,6 +149,7 @@ export class World {
     this.snailpost = new SnailPost(this, parcels);
     this.stories = new Stories(this, tale);
     this.party = new Party(this, birthdays);
+    this.newyear = new NewYear(this, () => !!birthdays?.hush());
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.manners = new Manners(this);
@@ -314,6 +316,7 @@ export class World {
         if (!this.pets.some(p => p.friend === f)) {
           const p = new Pet(this, f.pack, f);
           this.pets.push(p);
+          if (f.called) continue;
           p.x = p.free(p.homeX());
           setTimeout(() => this.greet(p), 2600);
         }
@@ -345,6 +348,15 @@ export class World {
       this.friends.set(id, { id, pack: p, of, own: visiting(p, how) });
       this.apply(this.settings);
     }
+    return this.pets.find(q => q.id === id) || null;
+  }
+  /* The same for a scene: it isn't seen until somebody has it come in, and there it goes to x on that surface. Everybody else takes
+     no notice */
+  invite(id, pack, how, surface, x) {
+    const p = this.packs.find(q => q.id === pack);
+    if (!p || this.empty || this.friends.has(id) || this.pets.some(q => q.id === id)) return null;
+    this.friends.set(id, { id, pack: p, of: '', own: visiting(p, how), called: { surface, x, waits: true } });
+    this.apply(this.settings);
     return this.pets.find(q => q.id === id) || null;
   }
   /* and goes home, by the side like everybody who leaves. Without an id: all of them */
@@ -1019,6 +1031,7 @@ export class World {
     this.safely(() => this.post.step(t));
     this.safely(() => this.snailpost.think(t));
     this.safely(() => this.party.think(t));
+    this.safely(() => this.newyear.think());
     this.safely(() => this.wishes.think(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 60000);
     const hidden = this.mode() === 'hidden';
