@@ -130,7 +130,7 @@ export function createBook({ React, store, desktop, t }) {
   };
 
   const extra = kit => {
-    const { useStore, Switch, Rare, Fold } = kit;
+    const { useStore, Switch, Keeping, Fold } = kit;
     const Shown = ({ off, View }) => {
       useStore();
       return here ? h(View, { off }) : null;

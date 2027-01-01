@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Behaviour opens again.** A click on **Behaviour** in the settings made the whole panel disappear, and so did looking for something in the settings. That came with 1.8.0.
 - **Whose they are.** All the mascots are our own drawings, seven of them are fan art, and nothing is for sale. **Settings › About** links to a new page that says so, with what each one is based on and how to reach us when something of yours is in it.
 - **Nothing out of nowhere.** Dunk's violin, Bruno's trumpet, Salty's guitar and the headphones of Noodle and Mop are taken out from behind them and put away again, and Brick's hat, Nimbo's charger, Nook's sandwich, Bruno's carpet and more come from somewhere instead of popping up. What Noodle and Mop put down or pick up keeps its size, Noodle's wires are pulled from one mascot to the next, and Mop's headphones sit on the ears.
 

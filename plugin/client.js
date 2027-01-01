@@ -26626,7 +26626,7 @@ ok,()=>!1),say:(_,what2,...x)=>void send(what2,...x).catch(()=>{}),...ways2}}fun
 album2.show(tab,from2),store.show(null)},moments=new Moments(()=>store.world),peek=null;album2=createAlbum({React,store,moments,t,shares:!1,stills:!0,desktop:{...desktop,book:()=>desktop.
 book().then(b=>(here2||(here2=!0,setTimeout(()=>store.tell())),b),()=>null)},changed:()=>{peek?.say(),store.tell()},room:()=>({w:(at3.book?.offsetWidth||innerWidth)-EDGE4*2,h:(at3.
 book?.offsetHeight||innerHeight)-EDGE4*2})});let Layer=({name,children})=>h("div",{ref:e2=>{at3[name]=e2},className:`pxm-over-page pxm-over-${name}`,onKeyDown:e2=>e2.stopPropagation()},
-children),Places={shot:()=>h(Layer,{name:"shot"}),peek:()=>h(Layer,{name:"peek"}),book:()=>h(Layer,{name:"book"},h(album2.View))},extra2=kit2=>{let{useStore,Switch,Rare,Fold}=kit2,
+children),Places={shot:()=>h(Layer,{name:"shot"}),peek:()=>h(Layer,{name:"peek"}),book:()=>h(Layer,{name:"book"},h(album2.View))},extra2=kit2=>{let{useStore,Switch,Keeping,Fold}=kit2,
 Shown=({off:off2,View})=>(useStore(),here2?h(View,{off:off2}):null),Kept2=({off:off2})=>{let[no2,set2]=React.useState(!1),n=album2.news;return h(Fold,{id:"book",glyph:"book",title:t(
 "book"),sub:n>0?t(n>1?"book_new_n":"book_new_1",{n}):t("keepNow")},h("div",{className:"pxm-row"},h("button",{type:"button",onClick:()=>open4()},t("book_open"),n>0&&h("i",{className:"\
 pxm-fresh"},n)),h("button",{type:"button",disabled:off2,onClick:()=>{let ok2=album2.keep();set2(!ok2),ok2&&store.show(null)}},t("keepNow"))),h("p",null,t(no2?"keepNobody":"keepNowH\
@@ -26777,12 +26777,12 @@ pxm-switch","aria-label":name,disabled:off2,checked:is2,onChange:e2=>set2(e2.tar
 let name=list6.find(x=>x[0]===now4)?.[1];return h(Field,{label:label2,help,note:note3},h(Opens,{className:"pxm-pick",label:label2,"aria-label":`${label2}: ${name}`,list:list6,now:now4,
 off:off2,pick:set2,face:h(React.Fragment,null,name,h(Glyph,{id:"down",k:1.5}))}))},OneOf=({label:label2,help,list:list6,now:now4,off:off2,set:set2})=>h(Field,{label:label2,help,tall:!0},
 h("div",{className:"pxm-seg",role:"group","aria-label":label2},list6.map(([id4,name])=>h("button",{key:id4,type:"button",disabled:off2,"aria-pressed":now4===id4,onClick:()=>set2(id4)},
-name)))),Keeping2=p=>h(OneOf,{label:t("keeping"),help:t(`keepingHelp_${p.now}`),list:CHOICES.keeping.map(x=>[x,t(`keeping_${x}`)]),...p}),newer=x=>x.version?t("newer",{v:x.version}):
+name)))),Keeping=p=>h(OneOf,{label:t("keeping"),help:t(`keepingHelp_${p.now}`),list:CHOICES.keeping.map(x=>[x,t(`keeping_${x}`)]),...p}),newer=x=>x.version?t("newer",{v:x.version}):
 t("newerNew"),Notes=({x})=>x.notes&&h("a",{className:"pxm-notes",href:x.notes,target:"_blank",rel:"noreferrer"},t("whatsNew")),Update=({x})=>x.update&&h("button",{type:"button",className:"\
 pxm-go",onClick:()=>x.update()},t(x.word||"update"));function News(){let s=useStore(),x=s.newer;return!x||x.hid?null:h("div",{className:"pxm-news",role:"status"},h("span",null,h("b",
 null,newer(x))," ",h(Notes,{x})),h(Update,{x}),h("button",{type:"button",className:"pxm-x","aria-label":t("dismiss"),title:t("dismiss"),onClick:()=>s.dismiss()},h("svg",{viewBox:"0\
  0 7 7",width:10.5,height:10.5,shapeRendering:"crispEdges","aria-hidden":!0},h("path",{fill:"currentColor",d:CROSS3}))))}return{newer,Notes,Update,News,Pic,cut:cut3,Portrait,Alive,
-Thing:Thing2,View,Coins,Stamp,Bar,rarity,From,source,Offer,Buy,Kinds,Glyph,Row,Fold,Opens,Shelf,Rare,Common,Field,Switch,Answer,OneOf,Keeping:Keeping2}}var ORDER2=["rivals","best","friends"],here=s=>s.settings.pets.filter(id4=>s.pack(id4)),notesOf=(s,who2)=>here(s).filter(id4=>id4!==who2).map(id4=>({id:id4,tie:knotOf(s.save,who2,id4)})).
+Thing:Thing2,View,Coins,Stamp,Bar,rarity,From,source,Offer,Buy,Kinds,Glyph,Row,Fold,Opens,Shelf,Rare,Common,Field,Switch,Answer,OneOf,Keeping}}var ORDER2=["rivals","best","friends"],here=s=>s.settings.pets.filter(id4=>s.pack(id4)),notesOf=(s,who2)=>here(s).filter(id4=>id4!==who2).map(id4=>({id:id4,tie:knotOf(s.save,who2,id4)})).
 filter(x=>x.tie).sort((a2,b)=>ORDER2.indexOf(a2.tie)-ORDER2.indexOf(b.tie)).map(({id:id4,tie})=>({id:id4,tie,name:s.nameOf(id4),word:say(`tie_${tie}`),ink:STRING2[tie][0],why:whyOf(
 s.save,who2,id4,{t:say,name:x=>s.nameOf(x),today:dayOf(new Date),lang:language()})}));var GAMES2=["race","goal","hide","snow","ice","chase","tower","heroes","copy","fountain","ride"],COSY=["party","campfire","carol","band","listen","housecall","lapcat","bath","story",
 "photo","sit","lullaby","share","yawn","setfree","court","kings","dragon","sorry","rub","shake","finish","keep","door","standup","sauna","siesta","contest","cycle","repairs","hotel",
