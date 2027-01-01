@@ -1,7 +1,7 @@
 [project]
 name = "pixel-mascots"
 description = "Pixel mascots that live on your canvas. They stand on your nodes, watch your runs, eat, grow and play. No nodes, nothing to wire up."
-version = "0.3.0"
+version = "0.3.1"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = []

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.1
+
 - **Nothing out of nowhere.** Dunk's violin, Bruno's trumpet, Salty's guitar and the headphones of Noodle and Mop are taken out from behind them and put away again, and Brick's hat, Nimbo's charger, Nook's sandwich, Bruno's carpet and more come from somewhere instead of popping up. What Noodle and Mop put down or pick up keeps its size, Noodle's wires are pulled from one mascot to the next, and Mop's headphones sit on the ears.
 - Fixed: when a mascot sat in its nest as you started a focus timer, it stayed there and never brought the hourglass.
 

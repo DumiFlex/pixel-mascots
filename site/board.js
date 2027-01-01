@@ -2,10 +2,10 @@
    lives there and does everything it can. board.html#clothes/name are clothes, and ours wear them. What is on it comes from board-list.mjs. */
 import { createMascots, css, open, packs, wornAs } from '../dist/parts/all.mjs';
 import { FEET, HIGH, SPEED, cut } from '../dist/parts/backgrounds.mjs';
-import { KINDS, REPO, both, bytes } from './board-list.mjs?v=139';
-import { INK, Picture, hash, mix } from './pixels.mjs?v=139';
-import { sameLevel, sounds } from './sounds.js?v=139';
-import { portrait } from './wardrobe.js?v=139';
+import { KINDS, REPO, both, bytes } from './board-list.mjs?v=140';
+import { INK, Picture, hash, mix } from './pixels.mjs?v=140';
+import { sameLevel, sounds } from './sounds.js?v=140';
+import { portrait } from './wardrobe.js?v=140';
 
 const $ = id => document.getElementById(id),
   make = (tag, props = {}, ...kids) => {

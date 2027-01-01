@@ -105,9 +105,9 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
 <html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="${escape(about)}">
-<link rel="icon" href="site/icons/logo.ico?v=139" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(about)}"><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="${SITE}site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A tall house with a pixel mascot in every room, and a cat carried across the roof by three mice">
-<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=139">
-<link rel="stylesheet" href="site/top.css?v=139"><link rel="stylesheet" href="site/guide.css?v=139"><link rel="modulepreload" href="site/guide.js?v=139"><link rel="modulepreload" href="site/outside.js?v=139"><link rel="modulepreload" href="site/rooms.js?v=139"><link rel="modulepreload" href="site/pixels.mjs?v=139"></head>
+<link rel="icon" href="site/icons/logo.ico?v=140" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(about)}"><meta property="og:site_name" content="Pixel mascots"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="${SITE}site/card-house.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A tall house with a pixel mascot in every room, and a cat carried across the roof by three mice">
+<link rel="preload" href="site/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="site/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/fonts.css?v=140">
+<link rel="stylesheet" href="site/top.css?v=140"><link rel="stylesheet" href="site/guide.css?v=140"><link rel="modulepreload" href="site/guide.js?v=140"><link rel="modulepreload" href="site/outside.js?v=140"><link rel="modulepreload" href="site/rooms.js?v=140"><link rel="modulepreload" href="site/pixels.mjs?v=140"></head>
 <body>
 <nav class="top" aria-label="Pages"><div class="in"><b><a href="./">Pixel mascots</a></b>${[
   ['./#house', 'Meet them'],
@@ -121,7 +121,7 @@ export const page = ({ title, about, here, body, script = '' }) => `<!DOCTYPE ht
   .join('')}</div></nav>
 ${body}
 <footer class="foot"><div class="in"><nav aria-label="More"><a href="https://github.com/DumiFlex/pixel-mascots">GitHub</a><a href="https://github.com/DumiFlex/pixel-mascots/issues">Report a problem</a><a href="fan-made.html">Fan-made</a><a href="${GITHUB}CREDITS.md">Credits</a><a href="privacy.html">Privacy</a><a href="https://wp.dumiflex.dev/impressum">Impressum</a></nav><p>Made by <a href="https://github.com/DumiFlex">DumiFlex</a>. The mascots are fan-made and not affiliated with any of the projects they are based on or live in. Salty is based on the mascot of <a href="https://github.com/jesdga95/basalt">Basalt</a>.</p></div></footer>
-<script type="module" src="site/guide.js?v=139"></script>${script}</body></html>
+<script type="module" src="site/guide.js?v=140"></script>${script}</body></html>
 `;
 
 const button = ([name, href, kind], i) =>

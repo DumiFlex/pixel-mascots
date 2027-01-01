@@ -1,6 +1,6 @@
 /* The house from outside, and what is round it: roof, walls, seven shops, sky, garden and the ground below. */
-import { INK, Picture, hash, mix, tones } from './pixels.mjs?v=139';
-import { ROOM } from './rooms.js?v=139';
+import { INK, Picture, hash, mix, tones } from './pixels.mjs?v=140';
+import { ROOM } from './rooms.js?v=140';
 
 const BRICK = ['#a8503c', '#b85c44', '#9c4635', '#c26a4e'],
   MORTAR = '#6e3a34';

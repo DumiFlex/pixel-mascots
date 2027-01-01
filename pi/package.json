@@ -1,6 +1,6 @@
 {
   "name": "pi-pixel-mascots",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Pixel mascots that live on Pi's message box. They show what Pi is doing, bring you things, eat, grow and play.",
   "keywords": [
     "pi-package",
